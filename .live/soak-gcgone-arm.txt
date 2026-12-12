@@ -1,0 +1,32 @@
+# bratul gc-gone (Shenandoah), 2026-12-12T17:39:11Z, rc=0
+== soak: 24h fara restart, cu optimizarile noastre
+   2026-12-12T17:29:41Z  heap 4G  esantion la 60s  port 25670
+   flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
+   java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
+   bratul MOD: 1 jar(uri), inclusiv al nostru
+   moduri: 1   pluginuri: 14
+   flag-uri acceptate de JVM (verificate inainte de boot)
+   pid 4075, bootez...
+   boot: Done (33.221s)
+   49 chunk-uri forceload. Incep esantioanele.
+  ora 0h0m  tick 9.024ms  rss 4841MB  cpu 258%  gc 200 pauze/39.89ms
+  ora 0h1m  tick 1.643ms  rss 4866MB  cpu 198%  gc 212 pauze/40.855ms
+  ora 0h2m  tick 1.366ms  rss 4866MB  cpu 159%  gc 220 pauze/41.58ms
+  ora 0h3m  tick 1.451ms  rss 4866MB  cpu 135%  gc 228 pauze/42.282ms
+  ora 0h4m  tick 1.423ms  rss 4872MB  cpu 118%  gc 236 pauze/42.961ms
+  ora 0h5m  tick 1.268ms  rss 4882MB  cpu 106%  gc 244 pauze/43.633ms
+  ora 0h6m  tick 1.292ms  rss 4882MB  cpu 97.0%  gc 252 pauze/44.28ms
+
+================ SOAK ================
+  durata: 7 minute, 8 esantioane
+  tick: primul 9.02ms  ultimul 1.29ms  min 1.27  max 9.02
+  degradare: -85.7% fata de primul esantion
+  rss: primul 4841MB  ultimul 4882MB  max 4882MB
+  crestere memorie: +0.8%
+  gc: 44 pauze, 44ms total
+  fractiune din timp: 0.01%
+
+  esantioane: bench/live/SOAK-LAST.tsv
+
+-- jurnalul (ziua de azi langa ziua de ieri) --
+  gc log:     bench/live/SOAK-GC.log
