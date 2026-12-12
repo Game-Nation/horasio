@@ -863,12 +863,16 @@ impl NormalNoise {
         let octave_count = amplitudes.len();
         if legacy {
             let octaves = build_octaves(first_octave, 1.0, octave_count, true, amplitudes);
-            let mut target_amplitude: f64 = octaves.iter().map(|o| o.amplitude.abs()).sum();
+            let target_amplitude: f64 = octaves.iter().map(|o| o.amplitude.abs()).sum();
             let mut normalization_factor = compute_normalization_factor(target_amplitude, &octaves);
             if normalization_factor != 0.0 {
-                let parity = parity_normalization_factor(1.0, octave_count, amplitudes);
-                target_amplitude *= parity / normalization_factor;
-                normalization_factor = parity;
+                // `target_amplitude` used to be reassigned here too, because the
+                // old max_value formula read it afterwards. That formula is gone
+                // (see the derivation further down), so the reassignment was
+                // dead and clippy said so: "value assigned to `target_amplitude`
+                // is never read". The scaling itself was never the point -- the
+                // parity factor is, and it is assigned on the next line.
+                normalization_factor = parity_normalization_factor(1.0, octave_count, amplitudes);
             }
             let first = legacy_fbm(random, first_octave, amplitudes);
             let second = legacy_fbm(random, first_octave, amplitudes);
