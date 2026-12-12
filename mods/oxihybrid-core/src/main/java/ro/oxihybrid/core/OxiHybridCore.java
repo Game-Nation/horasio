@@ -196,6 +196,15 @@ public final class OxiHybridCore {
             } catch (Throwable t) {
                 LOG.warning("OxiHybrid hook: cull counters unavailable: " + t);
             }
+            // WHICH FIELD IS THE BOX. Read from the class, not from memory.
+            // SweepKernelHook has been written and uninvoked for a week because
+            // the AABB it needs is one of eight obfuscated fields, and guessing
+            // one has already cost this project twice. This line answers it.
+            try {
+                LOG.info("OxiHybrid probe: " + ro.oxihybrid.core.net.MethodProbe.describeSpliterator());
+            } catch (Throwable t) {
+                LOG.warning("OxiHybrid probe: spliterator unavailable: " + t);
+            }
         }, "oxihybrid-hook-summary"));
     }
 

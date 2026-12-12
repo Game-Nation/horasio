@@ -72,6 +72,43 @@ public final class MethodProbe {
      * see whether this class owns a Deflater at all, and if so which member
      * mentions it. One boot turns three guesses into one observation.
      */
+    /**
+     * The fields of {@code VoxelShapeSpliterator}, read from the loaded class.
+     *
+     * <p>{@code SweepKernelHook} is written and uninvoked because the AABB it
+     * needs is one of eight obfuscated fields, and the project has already paid
+     * twice for inventing a field name. This method is the cheap way to stop
+     * guessing: the class is loaded on any server, the fields are there by
+     * their runtime names, and their types say which one is the bounding box.
+     *
+     * <p>Look for a field of type {@code net.minecraft.util.math.AxisAlignedBB}
+     * (or its SRG name). If exactly one exists, that is the box. If none does,
+     * the box is computed inside the method and no field read will find it --
+     * which is also an answer, and it means the kernel cannot be wired there at
+     * all without rewriting the sweep.
+     */
+    public static String describeSpliterator() {
+        try {
+            Class<?> cls = Class.forName("net.minecraft.util.math.shapes.VoxelShapeSpliterator");
+            List<String> fields = new ArrayList<>();
+            for (java.lang.reflect.Field f : cls.getDeclaredFields()) {
+                fields.add(f.getName() + ":" + f.getType().getSimpleName());
+            }
+            List<String> aabbFields = new ArrayList<>();
+            for (String f : fields) {
+                if (f.endsWith(":AxisAlignedBB")) {
+                    aabbFields.add(f);
+                }
+            }
+            return "VoxelShapeSpliterator: " + fields.size() + " fields ["
+                    + String.join(" ", fields) + "], AABB candidates: "
+                    + (aabbFields.isEmpty() ? "NONE -- the box is computed inline,"
+                        + " so the kernel cannot be wired here" : String.join(" ", aabbFields));
+        } catch (Throwable t) {
+            return "VoxelShapeSpliterator probe failed: " + t;
+        }
+    }
+
     public static String describeCompressionEncoder() {
         try {
             Class<?> enc = Class.forName("net.minecraft.network.NettyCompressionEncoder");
