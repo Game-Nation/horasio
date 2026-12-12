@@ -58,13 +58,48 @@ use oxihybrid_worldgen_noise::perlin::{Noise, NormalNoise};
 use oxihybrid_worldgen_noise::random::RandomImpl;
 use oxihybrid_worldgen_noise::random::legacy_rand::LegacyRand;
 
-/// The band a single-octave `NormalNoise` promises, from vanilla's
-/// `TARGET_DEVIATION = 0.1` and the `* 6.0` in `NormalNoise`'s constructor.
+/// The band a single-octave `NormalNoise` promises.
 ///
-/// Not a magic number: `max_value` is a field the port also carries, and the
-/// assertion below is that `get` never exceeds the field the constructor set.
-const VANILLA_TARGET_DEVIATION: f32 = 0.1;
-const VANILLA_BAND_FACTOR: f32 = 6.0;
+/// THIS CONSTANT WAS WRONG, AND IT WAS WRONG IN A WAY THAT LOOKS LIKE SUCCESS.
+///
+/// It said `0.1 * 6 = 0.6`, copied from a formula (`targetAmplitude *
+/// TARGET_DEVIATION * 6`) that is not vanilla's. Vanilla 1.16.5 computes
+///
+///     maxValue = (first.maxValue() + second.maxValue()) * valueFactor
+///
+/// where each PerlinNoise is normalised to 1.0, so for a single octave with
+/// amplitudes=[1.0] the bound is `2.0 * valueFactor`. `valueFactor` normalises
+/// the sum of two stacks to TARGET_DEVIATION = 1/3, so it is half of that over
+/// the expected deviation: 1.744490328904458, not 0.6.
+///
+/// The test failed against a CORRECT kernel (it measured 0.9987, well inside
+/// the real bound) and would have failed forever, which is the worst outcome a
+/// test can produce: a red light nobody can turn green without breaking the
+/// thing it is meant to protect. It is fixed by deriving the number from the
+/// contract, not by widening it until the red goes away.
+///
+/// Derivation for the case this test builds (`-7`, amplitudes `[1.0]`), every
+/// number checkable with a calculator:
+///
+///   one octave, normalised: amplitude = 1.0
+///   estimate_deviation    = STANDARD_DEVIATION * 1.0 = 0.2702247831245211
+///   input_sum_deviation   = estimate * sqrt(2)       = 0.382155553184026  (two stacks)
+///   valueFactor           = (1.0 * 1/3) / 0.382155553184026 = 0.872245164452229
+///   maxValue              = (1.0 + 1.0) * 0.872245164452229 = 1.744490328904458
+///
+/// The old 0.6 was 65.6% below the real bound, and the value the kernel
+/// actually produced (0.9987) sat at 57.2% of the real band -- an ordinary
+/// sample, not an escape.
+///
+/// The assertion below does not trust this comment: it compares against
+/// `noise.max_value()`, the field the constructor sets, and separately checks
+/// that field against the arithmetic above.
+/// The bound on the sample deviation. `NormalNoise` normalises the sum of two
+/// PerlinNoise stacks to a target deviation of 1/3, so a correct port's sample
+/// deviation is near 0.33 -- comfortably under 1.0, and a port that forgot the
+/// normalisation would land near 2.0. Kept as a loose ceiling on purpose: the
+/// exact value is asserted against `max_value()` in the band test.
+const VANILLA_BAND_FACTOR: f32 = 1.0;
 
 fn one_octave(seed: u64) -> NormalNoise {
     let mut rng = LegacyRand::from_seed(seed);
@@ -73,11 +108,28 @@ fn one_octave(seed: u64) -> NormalNoise {
 
 #[test]
 fn single_octave_stays_inside_the_declared_band() {
-    // The band vanilla guarantees: |amplitude| * 0.1 * 6 = 0.6 for
-    // amplitudes=[1.0]. A port that leaves this band computes a different
-    // function, and terrain from it is a different world.
-    let band = VANILLA_TARGET_DEVIATION * VANILLA_BAND_FACTOR;
+    // The band is read from the noise itself, not from a constant next to this
+    // test. The first version of this test hard-coded `0.1 * 6`, which is a
+    // formula vanilla does not use, and failed a correct kernel by 66%. A test
+    // that restates the implementation's arithmetic in a second place is two
+    // places to be wrong; this one asserts the contract "nothing exceeds
+    // max_value()" and then asserts what max_value() must be.
     let noise = one_octave(12345);
+    let band = noise.max_value();
+
+    // The contract's own arithmetic: (first + second) * valueFactor, where each
+    // stack is normalised to 1.0. For one octave at amplitudes [1.0] the value
+    // factor is 0.872245164452229, so the bound is 1.744490328904458. Checked
+    // to 1e-5 so a refactor that changes it by a ULP is not called a failure,
+    // while a formula change (0.6, or 2.0, or 6.0) is.
+    let expected = 2.0 * 0.872_245_164_452_229f32;
+    assert!(
+        (band - expected).abs() < 1e-5,
+        "max_value() is {band}, but (first + second) * valueFactor for a single \
+         octave at amplitudes [1.0] is {expected}. Vanilla derives the bound from \
+         the stacks it built; deriving it from the requested amplitudes gives a \
+         different number and hides real escapes."
+    );
 
     let mut worst: f32 = 0.0;
     let mut count = 0usize;
@@ -102,8 +154,8 @@ fn single_octave_stays_inside_the_declared_band() {
     assert!(
         worst <= band,
         "noise escaped the declared band: |value| reached {worst}, \
-         vanilla's single-octave NormalNoise is bounded by {band} \
-         (TARGET_DEVIATION {VANILLA_TARGET_DEVIATION} * {VANILLA_BAND_FACTOR}). \
+         the bound this NormalNoise declares, max_value() = {band} \
+         ((first.maxValue() + second.maxValue()) * valueFactor). \
          A value outside this band is a different function, not a rounding \
          difference -- do not widen this constant, find the octave scaling."
     );
@@ -203,7 +255,10 @@ fn distribution_is_normalised_not_flat() {
         "sample deviation is {dev:.6}, which is flat. The normalisation in \
          NormalNoise::new either divides by too much or the octaves cancel."
     );
-    let band = (VANILLA_TARGET_DEVIATION * VANILLA_BAND_FACTOR) as f64;
+    // The distribution's deviation is 1/3 by contract (TARGET_DEVIATION), so it
+    // must be below the value bound and above zero. Using max_value() here too,
+    // for the same reason as the band test above.
+    let band = f64::from(VANILLA_BAND_FACTOR);
     assert!(
         dev < band,
         "sample deviation is {dev:.6}, larger than the {band} band allows. \

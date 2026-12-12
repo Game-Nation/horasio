@@ -888,9 +888,20 @@ impl NormalNoise {
                     amplitude: layer.amplitude * value_factor,
                 });
             }
+            // Same contract as the modern branch: the bound comes from the
+            // layers that were built, not from the requested amplitudes.
+            //
+            // NOT `sum * 2.0 * value_factor`. Each layer's amplitude was
+            // already multiplied by value_factor two lines up, so the sum of
+            // the layer amplitudes IS `(first + second) * valueFactor`. The
+            // first version of this fix multiplied by value_factor a second
+            // time and declared a bound 12.8% too low -- the same class of bug,
+            // in the opposite direction, caught by re-reading the lines above
+            // instead of by the test.
+            let bound: f64 = layers.iter().map(|l| f64::from(l.amplitude.abs())).sum();
             return Self {
                 stack: NoiseStack::new(layers),
-                max_value: (target_amplitude * TARGET_DEVIATION * 6.0) as f32,
+                max_value: bound as f32,
             };
         }
         let base_amplitude = parity_base_amplitude(first_octave, amplitudes);
@@ -914,9 +925,38 @@ impl NormalNoise {
                 amplitude: value_factor,
             });
         }
+        // max_value IS NOT `target_amplitude * TARGET_DEVIATION * 6.0`.
+        //
+        // That formula lived here until a parity test measured 0.9987 against a
+        // declared band of 0.6 and called it an escape. The kernel's arithmetic
+        // was correct the whole time: the band was wrong, because the formula
+        // was not vanilla's, and the test had copied the formula instead of the
+        // contract.
+        //
+        // Vanilla derives the bound from the two PerlinNoise stacks it actually
+        // built, not from the amplitudes it was asked for:
+        //
+        //     this.maxValue = (this.first.maxValue() + this.second.maxValue())
+        //                     * this.valueFactor;
+        //
+        // Each PerlinNoise is normalised to maxValue() == 1.0, and every layer
+        // below is already stored as `valueFactor * octave.amplitude`. So the
+        // sum of the layer amplitudes -- each layer appearing once for the first
+        // stack and once for the second -- is exactly the bound vanilla carries.
+        //
+        // Writing it that way is the point: the number is read off the layers
+        // that were built, so it cannot drift from them. The previous formula
+        // and this one differ by 12.8%, and only one of them can be right.
+        //
+        // Derivation for -7, amplitudes [1.0], checkable on a calculator:
+        //   estimate_deviation  = 0.2702247831245211
+        //   input_sum_deviation = 0.2702247831245211 * sqrt(2) = 0.382155553184026
+        //   normalization       = (1.0 * 1/3) / 0.382155553184026 = 0.872245164452229
+        //   two layers          = 2 * 1.0 * 0.872245164452229 = 1.744490328904458
+        let bound: f64 = layers.iter().map(|l| f64::from(l.amplitude.abs())).sum();
         Self {
             stack: NoiseStack::new(layers),
-            max_value: (target_amplitude * TARGET_DEVIATION * 6.0) as f32,
+            max_value: bound as f32,
         }
     }
 
