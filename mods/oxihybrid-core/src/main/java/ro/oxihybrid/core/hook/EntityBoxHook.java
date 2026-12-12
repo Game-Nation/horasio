@@ -104,8 +104,14 @@ public final class EntityBoxHook {
         // SAMPLED, AND THE LINE SAYS SO. A number that reads like a measurement
         // when it is one in 256 is the same lie as the empty manifest: it looks
         // like evidence. "~" and the word "sampled" are the whole difference.
+        // THE KERNEL'S OWN LINE, APPENDED TO THIS ONE.
+        // "native=true" says a library is loaded. It does not say a kernel ran,
+        // and for weeks this line said native=true while nothing was called --
+        // the most misleading sentence in the project. The second half is the
+        // counter that cannot be true unless a call actually happened.
         return "collision sweeps: ~" + sweepsEstimated() + " (sampled 1 in 256)"
-                + ", " + sweepsSeen + " counted, native=" + nativeAvailable();
+                + ", " + sweepsSeen + " counted, native=" + nativeAvailable()
+                + " || " + ro.oxihybrid.core.hook.SweepKernelHook.stats();
     }
 
     /** Test seam: forget the counters. Called by the unit test only. */

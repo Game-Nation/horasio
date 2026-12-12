@@ -218,14 +218,34 @@ cd "$D" || exit 1
 # unlocks ("The unlock option must precede ..."), and the flag list is checked
 # after boot by grepping boot.log for the two known fatal lines -- a soak that
 # cannot start must say so in one line, not after 400 retries.
-JVM_FLAGS=(
-  -XX:+UnlockExperimentalVMOptions
-  -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200
-  -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M
-  -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15
-  -XX:SurvivorRatio=32 -XX:MaxTenuringThreshold=1 -XX:+DisableExplicitGC
-  -Xlog:gc*:file=gc.log:time,uptime,level,tags
-)
+# SOAK_GC picks the collector. The default stays G1-tuned so every earlier
+# receipt remains comparable; `gcgone` is the set built for the requirement
+# "GC should look like it does not exist" and it is a separate arm on purpose --
+# a collector change that is not A/B'd is a belief with a flag attached.
+case "${SOAK_GC:-g1}" in
+  g1)
+    JVM_FLAGS=(
+      -XX:+UnlockExperimentalVMOptions
+      -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200
+      -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M
+      -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15
+      -XX:SurvivorRatio=32 -XX:MaxTenuringThreshold=1 -XX:+DisableExplicitGC
+      -Xlog:gc*:file=gc.log:time,uptime,level,tags
+    ) ;;
+  gcgone)
+    # Shenandoah. See jvm_flags.sh for why this and not ZGC on JDK 11.
+    JVM_FLAGS=(
+      -XX:+UseShenandoahGC
+      -XX:+UnlockExperimentalVMOptions
+      -XX:ShenandoahGCHeuristics=compact
+      -XX:ShenandoahUncommitDelay=1000
+      -XX:+AlwaysPreTouch
+      -XX:+DisableExplicitGC
+      -XX:+ParallelRefProcEnabled
+      -Xlog:gc*:file=gc.log:time,uptime,level,tags
+    ) ;;
+  *) echo "SOAK_GC trebuie sa fie 'g1' sau 'gcgone', nu '${SOAK_GC}'" >&2; exit 4 ;;
+esac
 # A flag set that is not accepted by this JVM is a finding, not an environment
 # detail: the whole soak is invalid if the server was not running under the
 # flags the A/B was supposed to hold constant.

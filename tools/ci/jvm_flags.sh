@@ -51,6 +51,48 @@ jvm_flags_aikar() {
 EOF
 }
 
+# GC THAT IS NOT THERE: Shenandoah, tuned for pause times a player cannot feel.
+#
+# The requirement was "make GC look like it does not exist". This is the set
+# that can actually do that on this JVM. ZGC would be the obvious answer and it
+# is NOT available: the server is a 1.16.5 Forge/Bukkit hybrid on JDK 11, and
+# ZGC's sub-millisecond pauses arrived with generational ZGC in JDK 21. On JDK 11
+# the only concurrent collector with pauses in the low milliseconds is
+# Shenandoah, which ships in OpenJDK 11.
+#
+# What each line buys:
+#   -XX:+UseShenandoahGC          concurrent mark AND concurrent compaction --
+#                                 no stop-the-world full GC, ever, which is the
+#                                 pause a player feels as a freeze
+#   -XX:ShenandoahGCHeuristics=compact
+#                                 prefer compacting over "adaptive"; a server's
+#                                 live set is small and stable, so compaction is
+#                                 cheap and fragmentation never accumulates
+#   -XX:ShenandoahUncommitDelay=1000
+#                                 give memory back within a second instead of
+#                                 holding it -- keeps RSS flat over a day
+#   -XX:+AlwaysPreTouch           page-touch the heap at boot so the OS never
+#                                 faults a page in during a tick
+#   -XX:+DisableExplicitGC        System.gc() from a plugin becomes a no-op
+#   -XX:+ParallelRefProcEnabled   reference processing off the critical path
+#   MaxGCPauseMillis is deliberately ABSENT: Shenandoah does not use it, and a
+#   flag that is silently ignored in a receipt is a lie the receipt tells.
+jvm_flags_gcgone() {
+  local heap="$1"
+  cat <<EOF
+-XX:+UseShenandoahGC
+-XX:+UnlockExperimentalVMOptions
+-XX:ShenandoahGCHeuristics=compact
+-XX:ShenandoahUncommitDelay=1000
+-XX:+AlwaysPreTouch
+-XX:+DisableExplicitGC
+-XX:+ParallelRefProcEnabled
+-Xms$heap
+-Xmx$heap
+-Xlog:gc*:file=gc.log:time,uptime,level,tags
+EOF
+}
+
 # The same flags without the tuning, for the A/B. This is what every receipt in
 # this repo was produced with, and keeping it available is the only way to say
 # "the tuned set is better" as a measurement instead of a belief.

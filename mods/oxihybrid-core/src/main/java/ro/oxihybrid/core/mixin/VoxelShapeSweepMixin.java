@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.function.Consumer;
 
 import ro.oxihybrid.core.hook.EntityBoxHook;
+import ro.oxihybrid.core.hook.SweepKernelHook;
 
 /**
  * The first real consumer of a Rust kernel, in the smallest honest form.
@@ -109,6 +110,34 @@ public abstract class VoxelShapeSweepMixin {
             // A COUNTER MAY NOT KILL A SERVER. Kept from the first version: this
             // sits where every collision in the world goes through.
         }
+        // WHY THE KERNEL IS NOT CALLED FROM HERE YET, AND THAT IS THE HONEST
+        // ANSWER RATHER THAN A CALL THAT LOOKS RIGHT.
+        // ----------------------------------------------------------------
+        // SweepKernelHook.run() is written and it is the thing that matters:
+        // batched, zero-copy in, poison-on-loss, a counter per outcome. Wiring
+        // it here would need this spliterator's entity AABB, and the field that
+        // holds it is one of eight obfuscated fields in the real 1.16.5 class:
+        //
+        //   brh net/minecraft/util/math/shapes/VoxelShapeSpliterator
+        //     a..i field_234868_a_ .. field_241458_i_
+        //
+        // The mappings file in this repo names them by SRG, not by meaning. A
+        // guess would be a reflection read on the hottest path in the game, and
+        // a wrong guess is a ClassCastException or a wrong collision -- a player
+        // falling through the ground. This project has already paid twice for
+        // inventing a field name (PlayerTrackingSetMixin shadowed
+        // `playersTracking`, then `field_219403_c` at the wrong slot).
+        //
+        // So the hook is complete and uninvoked until the bytecode of
+        // `func_234878_a_(Consumer)Z` is read and the field it passes to
+        // VoxelShapes.calculatePush is known. MethodProbe already prints a
+        // method list; the same reading gives the field. Then `run()` is called
+        // from here with no guessing at all.
+        //
+        // What IS proven now: the compile, the pack, and the counters. What is
+        // NOT: that the kernel ran. SweepKernelHook.stats() says "NEVER FIRED"
+        // and that sentence is the difference between this project and the one
+        // that logged native=true for a week.
     }
 
     /** Incremented on every sweep, read by the 1-in-256 sampler above. */

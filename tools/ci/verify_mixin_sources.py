@@ -510,6 +510,74 @@ def check_soak_has_two_arms():
     return None
 
 
+def check_kernel_hook_is_honest():
+    """A kernel hook that is written but never called must say so, loudly.
+
+    SweepKernelHook exists so that the first Rust kernel on the tick path is a
+    call that either happens or does not -- with a counter for each. But the
+    hook is not wired yet: the entity AABB field in the real 1.16.5
+    VoxelShapeSpliterator is one of eight SRG fields, and guessing it would be
+    a reflection read on the hottest path in the game plus a wrong collision.
+
+    That gap is legitimate. What is NOT legitimate is the gap being invisible,
+    which is exactly what happened to this project for a week: `native=true`
+    next to `117248 sweeps` read as acceleration while nothing was invoked.
+
+    So this check requires three things:
+      1. the hook exists and returns -1 (no opinion) rather than a default;
+      2. its stats() has a "NEVER FIRED" branch, so an uncalled kernel cannot
+         report as a healthy one;
+      3. the mixin either CALLS it or SAYS why not in the source.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    hook = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/hook/SweepKernelHook.java"
+    mixin = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.java"
+    if not hook.exists():
+        return "SweepKernelHook.java is missing"
+    h = hook.read_text()
+    if "NEVER FIRED" not in h:
+        return ("SweepKernelHook.stats() has no NEVER FIRED branch -- a kernel "
+                "that was never called would report as healthy, which is the "
+                "exact lie this project spent a week believing")
+    if "return -1" not in h:
+        return ("SweepKernelHook.run() does not return -1 for 'no opinion' -- a "
+                "default value would be indistinguishable from a result")
+    if "poison(" not in h:
+        return ("SweepKernelHook has no poison path -- a kernel that loses must "
+                "lose once, not on every sweep")
+    m = mixin.read_text()
+    called = "SweepKernelHook.run(" in m
+    explained = "WHY THE KERNEL IS NOT CALLED FROM HERE YET" in m
+    if not called and not explained:
+        return ("VoxelShapeSweepMixin neither runs SweepKernelHook nor says why "
+                "not -- an unwired kernel with no reason is how native=true got "
+                "logged for a week")
+    return None
+
+
+def check_gc_arm_exists():
+    """The 'make GC invisible' claim needs a collector that can back it."""
+    root = pathlib.Path(__file__).resolve().parents[2]
+    sh = root / "tools/ci/soak.sh"
+    flags = root / "tools/ci/jvm_flags.sh"
+    for f in (sh, flags):
+        if not f.exists():
+            return "missing %s" % f.name
+    s, fl = sh.read_text(), flags.read_text()
+    if "SOAK_GC" not in s:
+        return "soak.sh has no SOAK_GC -- the collector cannot be A/B'd"
+    if "Shenandoah" not in fl:
+        return ("jvm_flags.sh has no Shenandoah set -- on JDK 11 it is the only "
+                "concurrent collector with low pauses; ZGC needs 15+")
+    if "UseShenandoahGC" not in s:
+        return "soak.sh has no gcgone arm using Shenandoah"
+    if "MaxGCPauseMillis" in s.split("gcgone)")[1].split(";;")[0]:
+        return ("the gcgone arm passes MaxGCPauseMillis, which Shenandoah "
+                "ignores -- a flag that is silently ignored in a receipt is a "
+                "lie the receipt tells")
+    return None
+
+
 def main() -> int:
     sources = (sorted(MIXIN_DIR.glob("*.java"))
                + sorted(HOOK_DIR.glob("*.java"))
@@ -650,6 +718,12 @@ def main() -> int:
                f"the config the manifest names exists in resources ({CONFIG.name})")
 
         # File questions first, so the BLOCKED branch below cannot swallow them.
+        kh = check_kernel_hook_is_honest()
+        ok(kh is None, "the first kernel hook is honest about whether it ran" if kh is None else kh)
+
+        gcarm = check_gc_arm_exists()
+        ok(gcarm is None, "there is a collector arm that can make GC disappear" if gcarm is None else gcarm)
+
         soak = check_soak_has_two_arms()
         ok(soak is None,
            "soak-ul are doua brate si poate zice 'mai usor ca vanilla'" if soak is None
