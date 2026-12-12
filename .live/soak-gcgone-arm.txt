@@ -1,11 +1,34 @@
-# bratul gc-gone (Shenandoah), 2026-12-12T19:26:53Z, rc=8
+# bratul gc-gone (Shenandoah), 2026-12-12T20:22:11Z, rc=0
 == soak: 24h fara restart, cu optimizarile noastre
-   2026-12-12T19:26:53Z  heap 4G  esantion la 60s  port 25670
+   2026-12-12T20:11:56Z  heap 4G  esantion la 60s  port 25670
    flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
    java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
-   pack: srv-live -- 1 moduri, 14 pluginuri
-   bratul MOD: 0 mod(uri) ale owner-ului + 1 al nostru
-ESEC: bratul mod are 0 moduri straine, minimul cerut e 9.
-  Un soak pe un server aproape gol nu e o masuratoare a serverului ownerului.
-  Modurile vin din bench/lineup/modpack/mods (fetch_server_mods.py),
-  iar cele 14 kind=local ale ownerului nu pot fi aduse de pe un runner.
+   pack: moduri din modpack, pluginuri din srv-live -- 11 moduri, 14 pluginuri
+   bratul MOD: 10 mod(uri) ale owner-ului + 1 al nostru
+   moduri: 11   pluginuri: 14
+   flag-uri acceptate de JVM (verificate inainte de boot)
+   pid 4379, bootez...
+   boot: Done (43.567s)
+   49 chunk-uri forceload. Incep esantioanele.
+  ora 0h0m  tick 15.354ms  rss 4943MB  cpu 243%  gc 196 pauze/313.319ms
+  ora 0h1m  tick 1.601ms  rss 4929MB  cpu 204%  gc 239 pauze/317.678ms
+  ora 0h2m  tick 1.762ms  rss 4929MB  cpu 159%  gc 247 pauze/318.389ms
+  ora 0h3m  tick 1.739ms  rss 4929MB  cpu 130%  gc 255 pauze/319.059ms
+  ora 0h4m  tick 1.905ms  rss 4931MB  cpu 111%  gc 263 pauze/319.717ms
+  ora 0h5m  tick 1.607ms  rss 4939MB  cpu 97.9%  gc 268 pauze/320.1ms
+  ora 0h6m  tick 1.396ms  rss 4939MB  cpu 87.0%  gc 275 pauze/320.729ms
+  ora 0h7m  tick 1.553ms  rss 4939MB  cpu 78.4%  gc 283 pauze/321.371ms
+
+================ SOAK ================
+  durata: 8 minute, 9 esantioane
+  tick: primul 15.35ms  ultimul 1.55ms  min 1.40  max 15.35
+  degradare: -89.9% fata de primul esantion
+  rss: primul 4943MB  ultimul 4939MB  max 4943MB
+  crestere memorie: -0.1%
+  gc: 321 pauze, 321ms total
+  fractiune din timp: 0.08%
+
+  esantioane: bench/live/SOAK-LAST.tsv
+
+-- jurnalul (ziua de azi langa ziua de ieri) --
+  gc log:     bench/live/SOAK-GC.log

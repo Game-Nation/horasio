@@ -1,3 +1,16 @@
 == soak compare ==
-  LIPSA: bratul mod are 0 esantioane, minimul e 8 --
-  cu atatea, orice medie e zgomot si orice verdict e o inventie.
+  esantioane: mod=8 vanilla=8
+  mediana  mod    1.67 ms  vanilla    1.77 ms   -5.7%
+  p95      mod   10.65 ms  vanilla    8.65 ms   +23.1%
+
+  REGRESIE PE COADA: p95 e cu 23.1% mai mare (prag 10.0%).
+  Mediana e buna dar varfurile nu -- genul de problema care se
+  vede dupa 20 de ore si nu la boot, adica exact ce cauta soak-ul.
+  Cat de subtire e dovada: 1 din 8 esantioane ale modului sunt
+  peste p95-ul vanilla. Cu 8 valori, p95 e practic al doilea
+  maxim, deci cifra de mai sus poate fi un singur varf.
+
+  VERDICT INSTABIL: sub 30 de esantioane, o diferenta de coada
+  nu poate distinge un varf intamplator de un tipar. Verdictul
+  de mai sus e corect ca refuz, dar nu e o dovada de regresie.
+  Pentru asta e nevoie de o rulare de ore, nu de minute.

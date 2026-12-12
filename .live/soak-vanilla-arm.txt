@@ -1,32 +1,32 @@
-# bratul vanilla, 2026-12-12T19:36:16Z, rc=0
+# bratul vanilla, 2026-12-12T20:32:01Z, rc=0
 == soak: 24h fara restart, cu optimizarile noastre
-   2026-12-12T19:26:53Z  heap 4G  esantion la 60s  port 25670
+   2026-12-12T20:22:11Z  heap 4G  esantion la 60s  port 25670
    flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
    java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
-   pack: srv-live -- 1 moduri, 14 pluginuri
-   bratul VANILLA: scos 1 jar(uri) de-al nostru, 0 moduri straine ramase
-   moduri: 0   pluginuri: 14
+   pack: moduri din modpack, pluginuri din srv-live -- 11 moduri, 14 pluginuri
+   bratul VANILLA: scos 0 jar(uri) de-al nostru, 10 moduri straine ramase
+   moduri: 10   pluginuri: 14
    flag-uri acceptate de JVM (verificate inainte de boot)
-   pid 3903, bootez...
-   boot: Done (11.295s)
+   pid 5255, bootez...
+   boot: Done (30.782s)
    49 chunk-uri forceload. Incep esantioanele.
-  ora 0h0m  tick 3.029ms  rss 2850MB  cpu 189%  gc 60 pauze/759.442ms
-  ora 0h1m  tick 2.540ms  rss 2872MB  cpu 121%  gc 60 pauze/759.442ms
-  ora 0h2m  tick 0.794ms  rss 2930MB  cpu 91.3%  gc 61 pauze/781.777ms
-  ora 0h3m  tick 2.575ms  rss 2930MB  cpu 74.2%  gc 61 pauze/781.777ms
-  ora 0h4m  tick 2.712ms  rss 2930MB  cpu 64.2%  gc 61 pauze/781.777ms
-  ora 0h5m  tick 2.696ms  rss 2958MB  cpu 57.7%  gc 61 pauze/781.777ms
-  ora 0h6m  tick 2.661ms  rss 2958MB  cpu 52.6%  gc 61 pauze/781.777ms
-  ora 0h7m  tick 2.636ms  rss 2958MB  cpu 48.7%  gc 61 pauze/781.777ms
+  ora 0h0m  tick 12.187ms  rss 3157MB  cpu 240%  gc 67 pauze/1303.431ms
+  ora 0h1m  tick 1.767ms  rss 3172MB  cpu 165%  gc 67 pauze/1303.431ms
+  ora 0h2m  tick 1.966ms  rss 3173MB  cpu 123%  gc 67 pauze/1303.431ms
+  ora 0h3m  tick 1.610ms  rss 3179MB  cpu 99.2%  gc 68 pauze/1314.686ms
+  ora 0h4m  tick 2.084ms  rss 3179MB  cpu 83.0%  gc 68 pauze/1314.686ms
+  ora 0h5m  tick 1.780ms  rss 3189MB  cpu 72.1%  gc 68 pauze/1314.686ms
+  ora 0h6m  tick 1.753ms  rss 3189MB  cpu 63.6%  gc 68 pauze/1314.686ms
+  ora 0h7m  tick 1.377ms  rss 3189MB  cpu 56.9%  gc 68 pauze/1314.686ms
 
 ================ SOAK ================
   durata: 8 minute, 9 esantioane
-  tick: primul 3.03ms  ultimul 2.64ms  min 0.79  max 3.03
-  degradare: -13.0% fata de primul esantion
-  rss: primul 2850MB  ultimul 2958MB  max 2958MB
-  crestere memorie: +3.8%
-  gc: 781 pauze, 782ms total
-  fractiune din timp: 0.19%
+  tick: primul 12.19ms  ultimul 1.38ms  min 1.38  max 12.19
+  degradare: -88.7% fata de primul esantion
+  rss: primul 3157MB  ultimul 3189MB  max 3189MB
+  crestere memorie: +1.0%
+  gc: 1314 pauze, 1315ms total
+  fractiune din timp: 0.31%
 
   esantioane: bench/live/SOAK-LAST.tsv
 
