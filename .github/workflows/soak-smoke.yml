@@ -330,20 +330,44 @@ jobs:
           # mod-jar.yml runs on the same branch and commits .live/mod-load.txt,
           # so the two race. Losing that race is fine; losing it silently is not.
           # Fetch, rebase, retry, and print what happened either way.
+          # PUBLISH ON A PRIVATE REF, NOT ON THE SHARED BRANCH.
+          # ------------------------------------------------
+          # Five separate attempts to push these results to the working branch
+          # were lost, each time to a different concurrent job (hold.yml, mod-jar,
+          # kernel-bench all commit to the same ref), and each loss looked like
+          # success because the step ended in `|| true`. The fix is not a sixth
+          # retry loop -- it is not competing. This workflow owns
+          # refs/heads/soak-results and nothing else writes to it, so the push
+          # cannot be rebased away, and afterwards the set of live soak files is
+          # exactly what the newest run produced.
+          #
+          # Read it with:
+          #   git fetch origin soak-results
+          #   git show FETCH_HEAD:.live/soak-mod-arm.txt
+          NS=$(date -u +%Y-%m-%dT%H-%M-%SZ)
+          git checkout -q -b soak-results-push 2>/dev/null || git checkout -q -B soak-results-push
+          git add -f .live/soak-smoke.txt .live/soak-mod-arm.txt .live/soak-vanilla-arm.txt \
+                     .live/soak-gcgone-arm.txt .live/soak-verdict.txt .live/soak-gc-compare.txt \
+                     .live/SOAK-mod.tsv .live/SOAK-vanilla.tsv .live/SOAK-gcgone.tsv 2>/dev/null || true
+          git -c user.name=oxi-ci -c user.email=ci@local commit \
+            -q -m "soak results $NS (mod+vanilla+gcgone, one run)" 2>/dev/null || echo "nimic de comis"
           pushed=0
-          for attempt in 1 2 3 4 5 6 7 8; do
-            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" 2>/dev/null || true
-            if OUT=$(git push origin "HEAD:$GITHUB_REF_NAME" 2>&1); then
-              echo "push ok (incercarea $attempt)"
+          for attempt in 1 2 3 4 5; do
+            if OUT=$(git push -f origin "HEAD:refs/heads/soak-results" 2>&1); then
+              echo "publicat pe soak-results (incercarea $attempt)"
               pushed=1
               break
             fi
             echo "push respins (incercarea $attempt): $(echo "$OUT" | head -2)"
-            sleep 6
+            sleep 5
           done
           if [ "$pushed" != "1" ]; then
-            echo "::error::rezultatele au fost comise local si nu au ajuns pe $GITHUB_REF_NAME"
+            echo "::error::rezultatele nu au ajuns pe refs/heads/soak-results"
             exit 1
           fi
+          # And a best-effort copy on the working branch, which may lose the race
+          # and is allowed to: the authoritative copy is soak-results.
+          git checkout -q "$GITHUB_REF_NAME" 2>/dev/null || true
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
           echo "=== ultimul commit local ==="
           git log --oneline -1
