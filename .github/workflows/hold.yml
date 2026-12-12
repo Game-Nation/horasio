@@ -469,6 +469,14 @@ jobs:
       - name: boot each jar and hold players on it
         timeout-minutes: 100
         run: |
+          # PUBLISH THE RAW STREAM AS IT HAPPENS.
+          # -------------------------------------
+          # `... | tee -a .live/hold-run.txt` kept the whole log on the runner,
+          # and .live/ is gitignored, so when a run ends with "no receipt" the
+          # only trace is a 58-line file that says the build was fine. Three
+          # separate runs have now ended that way and the answer each time was
+          # in a log that no longer exists. tee to a path that the commit step
+          # can actually pick up.
           # RAMP is read by mf_hold.sh; empty means one population, one number.
           #
           # A push-triggered run has no inputs, so this falls back to the
@@ -531,12 +539,12 @@ jobs:
           # asked for and no receipt appeared. A green hold with no evidence is
           # worse than a red one, because it gets quoted.
           set +e
-          bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a .live/hold-run.txt
+          bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a srv/mf/hold-run.txt
           rc=${PIPESTATUS[0]}
           echo "== mf_hold exit=$rc"
           echo "== receipt: $(ls -l srv/mf/RAPORT.txt 2>/dev/null || echo MISSING)"
           echo "== first 40 lines of the run, for the next time the log expires:"
-          head -40 .live/hold-run.txt
+          head -40 srv/mf/hold-run.txt
           if [ ! -s srv/mf/RAPORT.txt ]; then
             echo "::error::mf_hold.sh exited $rc and wrote no receipt -- no server booted, and this run measures nothing"
             exit 1
@@ -602,6 +610,14 @@ jobs:
           # run nobody can learn from. build/diag/build.txt carries the rest.
           mkdir -p bench/hold
           dest="bench/hold/mf-$(date -u +%Y-%m-%dT%H-%M-%SZ).txt"
+          # THE RAW LOG IS EVIDENCE TOO, and it is the only evidence when there
+          # is no RAPORT. It used to go to .live/ (gitignored), so a run that
+          # died mid-boot left nothing but "the build was fine".
+          mkdir -p srv/mf
+          if [ -f srv/mf/hold-run.txt ]; then
+            cp srv/mf/hold-run.txt "bench/hold/raw-$(date -u +%Y-%m-%dT%H-%M-%SZ).txt"
+            git add bench/hold/raw-*.txt 2>/dev/null || true
+          fi
           if [ -f srv/mf/RAPORT.txt ]; then
             cp srv/mf/RAPORT.txt "$dest"
           else
