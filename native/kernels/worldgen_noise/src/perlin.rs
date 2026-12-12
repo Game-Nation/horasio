@@ -948,11 +948,16 @@ impl NormalNoise {
         // that were built, so it cannot drift from them. The previous formula
         // and this one differ by 12.8%, and only one of them can be right.
         //
-        // Derivation for -7, amplitudes [1.0], checkable on a calculator:
-        //   estimate_deviation  = 0.2702247831245211
-        //   input_sum_deviation = 0.2702247831245211 * sqrt(2) = 0.382155553184026
-        //   normalization       = (1.0 * 1/3) / 0.382155553184026 = 0.872245164452229
-        //   two layers          = 2 * 1.0 * 0.872245164452229 = 1.744490328904458
+        // Derivation for -7, amplitudes [1.0], from vanilla's contract:
+        //   expectedDeviation(0) = 0.1 * (1 + 1/1)      = 0.2
+        //   valueFactor          = (1/6) / 0.2          = 0.8333333333333333
+        //   bound                = (1.0 + 1.0) * that   = 1.6666666666666665
+        //
+        // An earlier draft of this comment said 1.7445, from dividing by the raw
+        // Perlin deviation without the 0.5*(1/3)/0.2 scaling that
+        // parity_base_amplitude applies. The test measured 1.6666666 and was
+        // right; the derivation was wrong. Recorded because the wrong number
+        // looked more plausible than the right one.
         let bound: f64 = layers.iter().map(|l| f64::from(l.amplitude.abs())).sum();
         Self {
             stack: NoiseStack::new(layers),

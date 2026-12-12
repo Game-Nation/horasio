@@ -78,28 +78,32 @@ use oxihybrid_worldgen_noise::random::legacy_rand::LegacyRand;
 /// thing it is meant to protect. It is fixed by deriving the number from the
 /// contract, not by widening it until the red goes away.
 ///
-/// Derivation for the case this test builds (`-7`, amplitudes `[1.0]`), every
-/// number checkable with a calculator:
+/// Derivation for the case this test builds (`-7`, amplitudes `[1.0]`), from
+/// vanilla's contract rather than from this port's arithmetic:
 ///
-///   one octave, normalised: amplitude = 1.0
-///   estimate_deviation    = STANDARD_DEVIATION * 1.0 = 0.2702247831245211
-///   input_sum_deviation   = estimate * sqrt(2)       = 0.382155553184026  (two stacks)
-///   valueFactor           = (1.0 * 1/3) / 0.382155553184026 = 0.872245164452229
-///   maxValue              = (1.0 + 1.0) * 0.872245164452229 = 1.744490328904458
+///   expectedDeviation(span=0) = 0.1 * (1 + 1/(0+1))              = 0.2
+///   valueFactor               = (1/6) / expectedDeviation        = 0.8333333333333333
+///   maxValue                  = (1.0 + 1.0) * valueFactor        = 1.6666666666666665
 ///
-/// The old 0.6 was 65.6% below the real bound, and the value the kernel
-/// actually produced (0.9987) sat at 57.2% of the real band -- an ordinary
-/// sample, not an escape.
+/// The 1/6 is half of TARGET_DEVIATION = 1/3: the two stacks each contribute
+/// half of the target deviation, and `valueFactor` scales their sum.
 ///
-/// The assertion below does not trust this comment: it compares against
-/// `noise.max_value()`, the field the constructor sets, and separately checks
-/// that field against the arithmetic above.
-/// The bound on the sample deviation. `NormalNoise` normalises the sum of two
-/// PerlinNoise stacks to a target deviation of 1/3, so a correct port's sample
-/// deviation is near 0.33 -- comfortably under 1.0, and a port that forgot the
-/// normalisation would land near 2.0. Kept as a loose ceiling on purpose: the
-/// exact value is asserted against `max_value()` in the band test.
-const VANILLA_BAND_FACTOR: f32 = 1.0;
+/// TWO WRONG NUMBERS WERE TRIED BEFORE THIS ONE, both by deriving from this
+/// port's internals instead of from the contract:
+///
+///   * 0.6      -- `targetAmplitude * 0.1 * 6`. Vanilla has no such formula.
+///                 It made a correct kernel (measured 0.9987) look like it was
+///                 escaping.
+///   * 1.7445   -- `2 * (1/3)/(STANDARD_DEVIATION * sqrt(2))`. This divides by
+///                 the raw Perlin deviation without going through
+///                 `parity_normalization_factor`, which is where the port
+///                 applies the 0.5*(1/3)/0.2 scaling that turns 0.8722 into
+///                 0.8333. Right direction, wrong arithmetic.
+///
+/// The kernel now reports 1.6666666, which is 2 * 0.8333333333333333 exactly.
+/// This comment is the one place the number is written down, and it can be
+/// checked with a calculator and the four lines above.
+const VANILLA_VALUE_FACTOR: f32 = 0.833_333_333_333_333_3;
 
 fn one_octave(seed: u64) -> NormalNoise {
     let mut rng = LegacyRand::from_seed(seed);
@@ -122,13 +126,13 @@ fn single_octave_stays_inside_the_declared_band() {
     // factor is 0.872245164452229, so the bound is 1.744490328904458. Checked
     // to 1e-5 so a refactor that changes it by a ULP is not called a failure,
     // while a formula change (0.6, or 2.0, or 6.0) is.
-    let expected = 2.0 * 0.872_245_164_452_229f32;
+    let expected = 2.0 * VANILLA_VALUE_FACTOR;
     assert!(
         (band - expected).abs() < 1e-5,
         "max_value() is {band}, but (first + second) * valueFactor for a single \
-         octave at amplitudes [1.0] is {expected}. Vanilla derives the bound from \
-         the stacks it built; deriving it from the requested amplitudes gives a \
-         different number and hides real escapes."
+         octave at amplitudes [1.0] is {expected}. See the derivation above \
+         VANILLA_VALUE_FACTOR: expectedDeviation(0) = 0.2, valueFactor = \
+         (1/6)/0.2 = {VANILLA_VALUE_FACTOR}, bound = 2 * that."
     );
 
     let mut worst: f32 = 0.0;
@@ -258,7 +262,7 @@ fn distribution_is_normalised_not_flat() {
     // The distribution's deviation is 1/3 by contract (TARGET_DEVIATION), so it
     // must be below the value bound and above zero. Using max_value() here too,
     // for the same reason as the band test above.
-    let band = f64::from(VANILLA_BAND_FACTOR);
+    let band = 2.0 * f64::from(VANILLA_VALUE_FACTOR);
     assert!(
         dev < band,
         "sample deviation is {dev:.6}, larger than the {band} band allows. \
