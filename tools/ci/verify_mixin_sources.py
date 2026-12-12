@@ -620,6 +620,44 @@ def check_cull_kernel_parity():
     return None
 
 
+def check_soak_stops_gracefully():
+    """A soak that SIGKILLs the server never runs its shutdown hook.
+
+    The mod prints every verdict -- whether the cull kernel ran, whether its
+    self-test passed, which field holds the AABB -- from a Runtime shutdown
+    hook. `kill -9` does not run shutdown hooks. A week of soak runs collected
+    eight fine samples and then discarded the one block that said whether the
+    native path was alive, and the log looked complete because sampling had
+    worked.
+
+    Two conditions: a TERM must come before any KILL, and the verdict lines
+    must be pulled into the published output by name rather than hoped for in a
+    tail.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    sh = root / "tools/ci/soak.sh"
+    if not sh.exists():
+        return "tools/ci/soak.sh is missing"
+    # Comments are removed first. The prose above the fix quotes "kill -9" to
+    # explain why it was wrong, and a check that cannot tell a comment from a
+    # command would fail on its own documentation -- which is how a real check
+    # gets switched off.
+    t = "\n".join(line.split("#", 1)[0] for line in sh.read_text().splitlines())
+    term = t.find('kill -TERM')
+    kill9 = t.find('kill -9')
+    if term < 0:
+        return ("soak.sh never sends SIGTERM, so the mod's shutdown hook never "
+                "runs and every verdict it prints is lost")
+    if 0 <= kill9 < term:
+        return ("soak.sh sends SIGKILL before SIGTERM, which is the same as "
+                "never sending SIGTERM: shutdown hooks do not run")
+    if 'OxiHybrid (hook|probe|granita)' not in t:
+        return ("soak.sh does not pull the OxiHybrid verdict lines into the "
+                "published output by name -- a tail of 60 lines will not "
+                "contain them")
+    return None
+
+
 def check_gc_arm_exists():
     """The 'make GC invisible' claim needs a collector that can back it."""
     root = pathlib.Path(__file__).resolve().parents[2]
@@ -785,6 +823,10 @@ def main() -> int:
         # File questions first, so the BLOCKED branch below cannot swallow them.
         kh = check_kernel_hook_is_honest()
         ok(kh is None, "the first kernel hook is honest about whether it ran" if kh is None else kh)
+
+        graceful = check_soak_stops_gracefully()
+        ok(graceful is None, "the soak stops gracefully, so verdicts survive"
+           if graceful is None else graceful)
 
         cull = check_cull_kernel_parity()
         ok(cull is None, "the cull kernel has a hand-checked oracle" if cull is None else cull)

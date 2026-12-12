@@ -396,7 +396,39 @@ bash "$ROOT/tools/ci/soak_ledger.sh" 2>&1 | tee -a "$OUT" || true
 say "  gc log:     bench/live/SOAK-GC.log"
 cp "$D/gc.log" "$ROOT/bench/live/SOAK-GC.log" 2>/dev/null
 
-kill -9 "$SRV" 2>/dev/null
+# GRACEFUL FIRST, BECAUSE THE VERDICTS ARE IN THE SHUTDOWN HOOK.
+# --------------------------------------------------------------
+# This line was `kill -9` and nothing else. The mod prints every verdict it has
+# -- whether the cull kernel was called, whether its self-test passed, which
+# field holds the AABB -- from a Runtime shutdown hook. SIGKILL does not run
+# shutdown hooks. So every soak run for a week collected samples and then threw
+# away the one block of output that said whether the native path was alive, and
+# the log looked complete because the server had already been sampled 8 times.
+#
+# The 30-second wait is not politeness: a 4 GB heap writing its final log lines
+# and flushing the mod's journal takes a few seconds, and a `kill -0` loop is
+# how we know it finished rather than assuming it did.
+if [ -n "${SRV:-}" ]; then
+  say ""
+  say "-- oprire gratioasa, ca hook-ul de shutdown sa apuce sa scrie --"
+  kill -TERM "$SRV" 2>/dev/null
+  for _ in $(seq 1 30); do
+    kill -0 "$SRV" 2>/dev/null || break
+    sleep 1
+  done
+  if kill -0 "$SRV" 2>/dev/null; then
+    say "   n-a raspuns la TERM in 30s, il omor"
+    kill -9 "$SRV" 2>/dev/null
+  else
+    say "   oprit curat"
+  fi
+  # The verdict lines, pulled out of the full log by name so they are in the
+  # published file no matter where they appear.
+  say ""
+  say "-- verdictul modului (liniile care spun daca ceva a rulat) --"
+  grep -aE "OxiHybrid (hook|probe|granita)" "$D/boot.log" 2>/dev/null \
+    | sed 's/^/   /' | tee -a "$OUT" || say "   (nicio linie OxiHybrid in log)"
+fi
 # THE EXIT IS THE LAST STATEMENT AND NOTHING FOLLOWS IT.
 # The first version ended with 'say' after a failed guard, and say returns 0 --
 # so a script that could not find a JVM reported success to the runner, twice.
