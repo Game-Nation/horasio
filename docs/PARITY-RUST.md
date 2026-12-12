@@ -431,6 +431,41 @@ Pragul pe coadă există pentru întrebarea ta: o regresie care apare **doar dup
 îl vede niciodată. Testat cu date sintetice: mediană identică (+0,8%), p95 cu
 +27,5% → `REGRESIE PE COADĂ`, corect prinsă.
 
+### Primul A/B real: 10 minute per braț, pe `ubuntu-latest` (2026-12-12)
+
+După ce soak-ul a putut fi pornit, prima comparație reală dintre mod și vanilla
+fără el:
+
+| | mod | vanilla | diferență |
+|---|---|---|---|
+| RSS la 0h0m | 2543 MB | 2807 MB | |
+| RSS la 0h9m | 2597 MB | 2886 MB | **−10%, ~290 MB mai puțin** |
+| creștere RSS în 10 min | +2.1% | +2.8% | |
+| mediana tick | **1.62 ms** | 1.82 ms | **−11%** |
+| p95 tick | 3.61 ms | 3.23 ms | +11.9% |
+| GC din timp | 0.12% | 0.16% | |
+
+```
+esantioane: mod=10 vanilla=10
+mediana  mod 1.62 ms  vanilla 1.82 ms   -11.0%
+p95      mod 3.61 ms  vanilla 3.23 ms   +11.9%
+REGRESIE PE COADA, apoi: VERDICT INSTABIL, sub 30 de esantioane
+```
+
+**Ce se poate spune cu 10 eșantioane:** mediana e mai bună la mod și RSS-ul e
+sub vanilla cu aproape 300 MB. Asta e consistent și în date, nu doar la medie —
+RSS-ul e mai mic la fiecare eșantion pereche, nu doar la final.
+
+**Ce NU se poate spune:** că există o regresie pe coadă. Cu 10 valori, p95 *este*
+practic al doilea maxim, iar 2 din 10 eșantioane ale modului trec peste p95-ul
+vanilla. Un verdict de regresie pe o asemenea bază ar fi exact păcatul soak-ului
+cu un braț: o cifră îmbrăcată în concluzie. `soak_compare.py` scrie acum asta
+singur, în loc să lase cititorul să creadă că are o dovadă.
+
+**Ce ar trebui ca întrebarea ta să aibă răspuns:** o rulare de 12–24h per braț.
+Harness-ul poate, acum: două brațe, publicare incrementală, verdict care refuză
+când dovada e subțire. Ce lipsește e doar timpul de calculator.
+
 ### Ce rămâne de făcut
 
 `soak.yml` rulează acum ambele brațe. Până la prima rulare completă, răspunsul

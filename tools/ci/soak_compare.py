@@ -175,6 +175,24 @@ def main():
               % (d95, a.p95_pct))
         print("  Mediana e buna dar varfurile nu -- genul de problema care se")
         print("  vede dupa 20 de ore si nu la boot, adica exact ce cauta soak-ul.")
+        # HOW THIN IS THE EVIDENCE?
+        # A tail verdict from a handful of samples is a verdict from one or two
+        # spikes. p95 of ten values is essentially the second-largest one, so
+        # "p95 is 11% worse" can mean "one sample was 3.6 ms instead of 3.2".
+        # Saying REGRESSIE without saying that would be the same sin as a
+        # one-armed soak: a number dressed as a conclusion.
+        over = [v for v in tick_m if v > t95_v]
+        print("  Cat de subtire e dovada: %d din %d esantioane ale modului sunt"
+              % (len(over), len(tick_m)))
+        print("  peste p95-ul vanilla. Cu %d valori, p95 e practic al doilea"
+              % len(tick_m))
+        print("  maxim, deci cifra de mai sus poate fi un singur varf.")
+        if len(tick_m) < 30:
+            print()
+            print("  VERDICT INSTABIL: sub 30 de esantioane, o diferenta de coada")
+            print("  nu poate distinge un varf intamplator de un tipar. Verdictul")
+            print("  de mai sus e corect ca refuz, dar nu e o dovada de regresie.")
+            print("  Pentru asta e nevoie de o rulare de ore, nu de minute.")
         return 1
 
     print("  VERDICT: modul nu e mai lent decat vanilla fara el,"
