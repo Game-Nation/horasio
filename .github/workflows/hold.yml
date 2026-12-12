@@ -71,6 +71,10 @@ on:
         description: "how many bots"
         type: string
         default: "30"
+      motion:
+        description: "idle | walk | dig -- a bot standing still is not a player"
+        type: string
+        default: "walk"
       seconds:
         description: "seconds to hold"
         type: string
@@ -500,6 +504,7 @@ jobs:
           ls -l lineup-modjar/oxihybrid-core.jar
 
           export RAMP="${{ inputs.ramp || '30,60,100' }}"
+          export MOTION="${{ inputs.motion || 'walk' }}"
           export JAVA_XMX="${{ inputs.heap || '1024M' }}"
           if [ "${{ inputs.flags || 'none' }}" = "aikar" ]; then
             case "$JAVA_XMX" in

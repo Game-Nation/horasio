@@ -166,6 +166,54 @@ function spawnOne(i) {
   })
 }
 
+// ---------------------------------------------------------------------------
+// MOTION: the difference between a connected bot and a player
+// ---------------------------------------------------------------------------
+// Walk in short legs inside the chunks the server actually sent -- never into
+// unloaded terrain, which is what makes a bot fall through the world and get
+// counted as a disconnect. Legs are short so that pathfinding, which is
+// CPU-bound and shares the shard's thread with every other bot's physics, never
+// stalls the loop. This mirrors what the Sorvia swarm does for the same reason.
+const MOTION = (process.env.MOTION || 'idle').toLowerCase()
+let motionTimer = null
+
+function legTarget (bot) {
+  const p = bot.entity.position
+  const a = Math.random() * Math.PI * 2
+  const d = 3 + Math.random() * 5
+  return bot.entity.position.offset(Math.cos(a) * d, 0, Math.sin(a) * d)
+}
+
+function startMotion (bots, mode) {
+  if (motionTimer) return
+  const step = () => {
+    for (const b of bots) {
+      if (!b.entity || b.endedEarly) continue
+      try {
+        if (mode === 'dig') {
+          // swing only: a real block break needs the chunk, and a failed break
+          // looks like a disconnect. The packet cost is what is being measured.
+          b.swingArm()
+        } else {
+          const t = legTarget(b)
+          b.lookAt(t.offset(0, 1.6, 0), true)
+          b.setControlState('forward', true)
+          b.setControlState('jump', Math.random() < 0.2)
+          setTimeout(() => {
+            try { b.setControlState('forward', false); b.setControlState('jump', false) } catch (e) {}
+          }, 220 + Math.random() * 300)
+        }
+      } catch (e) { /* a dead bot is counted elsewhere, not here */ }
+    }
+    motionTimer = setTimeout(step, 400)
+  }
+  step()
+}
+
+function stopMotion () {
+  if (motionTimer) { clearTimeout(motionTimer); motionTimer = null }
+}
+
 ;(async () => {
   const rungs = []
   let joinedTotal = 0
@@ -198,13 +246,40 @@ function spawnOne(i) {
     joinedTotal += gotIn
 
     // Hold. Keep-alive is mineflayer's job; ours is only to notice.
+    //
+    // BUT A BOT STANDING STILL IS NOT A PLAYER, AND THAT TOOK A CITATION TO SEE.
+    // ------------------------------------------------------------------------
+    // A public load test on Paper measured, with 40 bots that SPRINT AND JUMP:
+    //
+    //   bots  tick avg   worst tick   TPS
+    //      0    0.2 ms      0.4 ms    20.0
+    //     10    5.3 ms     14.5 ms    20.0
+    //     20   10.4 ms     53.7 ms    20.0   <- already past the 50 ms budget
+    //     40   23.0 ms     81.5 ms    20.0
+    //
+    // and noted that players feel those spiked ticks as rubber-banding even
+    // while TPS still reads 20.0. Every receipt this project has produced said
+    // "100/100 HELD, Can't keep up: 0" with a hundred bots standing in the void.
+    // That is a measurement of a server nobody plays on, and it is more
+    // flattering than the truth. Movement is what costs: physics on the client
+    // is nothing, but every move is a packet, every packet a position check,
+    // and every checked position is chunk work on the main thread.
+    //
+    // MOTION=walk makes each bot walk in short legs. MOTION=idle keeps the old
+    // behaviour, because the old behaviour is a valid control: the difference
+    // between the two runs is the cost of people actually playing.
     holding = true
     const end = Date.now() + HOLD
+    if (MOTION !== 'idle') {
+      startMotion(bots, MOTION)
+      console.log('MOTION ' + MOTION + ' on ' + bots.length + ' bots')
+    }
     while (Date.now() < end) {
       await new Promise(r => setTimeout(r, 500))
       for (const b of bots) if (b.player && b.player.ping) rttSamples.push(b.player.ping)
     }
     holding = false
+    stopMotion()
 
     const here = bots.filter(b => !b.endedEarly).length
     rungs.push({

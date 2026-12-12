@@ -599,7 +599,7 @@ PY
       shard_ladder="$n"
     fi
     (
-      cd tools/ci/bot && NODE_PATH="${NODE_PATH:-}" BOT_SHARD="s$k" \
+      cd tools/ci/bot && NODE_PATH="${NODE_PATH:-}" BOT_SHARD="s$k" MOTION="${MOTION:-idle}" \
         $shard_pin node hold.js 127.0.0.1 25565 \
         "$n" "$SECONDS_TO_HOLD" "${name}-s$k" "$shard_ladder"
     ) >> "$dir/hold.raw.txt" 2>&1 &
@@ -631,6 +631,43 @@ PY
     else
       echo "    Can't keep up: 0 -- no tick overrun was reported under this population"
     fi
+    # THE NUMBER THAT ACTUALLY DECIDES WHETHER PLAYERS FEEL LAG.
+    # ---------------------------------------------------------
+    # "Can't keep up: 0" is a count of complaints, not a measurement. The public
+    # Paper test cited in docs/PLAN-O-ZI.md shows why that matters: TPS stayed
+    # 20.0 at forty sprinting bots while single ticks spiked to 81.5 ms, and
+    # players feel those spikes as rubber-banding. A server reporting 20 TPS and
+    # a server that feels smooth are not the same claim.
+    #
+    # Bukkit forks print the overrun itself ("Running 2386ms or 47 ticks
+    # behind"), which gives the ACTUAL lag in ms. Take the worst one and the
+    # median of all of them. Vanilla/Forge print "Can't keep up!" without the
+    # number, so the fallback is the count and the biggest single tick delay
+    # parsed out of the text where a number exists.
+    python3 - "$dir/stdout.log" <<'PY3'
+import re,sys
+worst,vals=0.0,[]
+try:
+    for line in open(sys.argv[1],errors="replace"):
+        if "Can't keep up" not in line: continue
+        m=re.search(r"Running (\d+)ms",line)
+        if m:
+            v=float(m.group(1)); vals.append(v); worst=max(worst,v)
+        m2=re.search(r"(\d+) ticks behind",line)
+        if m2 and not m:
+            v=float(m2.group(1))*50.0; vals.append(v); worst=max(worst,v)
+except Exception:
+    pass
+if vals:
+    vals.sort()
+    med=vals[len(vals)//2]
+    print("    tick lag real: varf %.0f ms, mediana %.0f ms, %d depasiri"
+          % (worst, med, len(vals)))
+    print("    (50 ms e bugetul; peste el jucatorii simt rubber-banding")
+    print("     chiar daca TPS scrie 20.0)")
+else:
+    print("    tick lag real: nicio depasire cu numar in log -- serverul nu s-a plans")
+PY3
     python3 - "$dir/hold.jsonl" <<'PY2'
 import json,sys,statistics
 vals=[]
