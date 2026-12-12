@@ -520,6 +520,10 @@ def check_soak_has_two_arms():
     if "modpack" not in s:
         return ("soak.sh has no modpack fallback -- the fetched jars live in "
                 "bench/lineup/modpack/mods and nothing reads them")
+    if "pick_dir" not in s:
+        return ("soak.sh resolves mods and plugins with one directory -- they "
+                "are in different places (modpack/mods fetched, srv-live/plugins"
+                " in git) and a single pick silently drops one of them")
     if "SOAK_MIN_MODS" not in s:
         return ("soak.sh has no minimum-mod floor -- an arm with one jar would "
                 "report capacity for a server nobody runs")

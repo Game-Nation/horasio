@@ -136,17 +136,28 @@ cp "$JAR" "$D/server.jar"
 # because that is the owner's actual pack; the fallback is the fetched subset,
 # and the arm prints which one it used so the receipt cannot be read as "his
 # server" when it was not.
-PACK_DIR=""
-for cand in "$ROOT/bench/lineup/srv-live" "$ROOT/bench/lineup/modpack"; do
-  if ls -1 "$cand"/mods/*.jar >/dev/null 2>&1; then PACK_DIR="$cand"; break; fi
-done
-if [ -n "$PACK_DIR" ]; then
-  cp "$PACK_DIR"/mods/*.jar "$D/mods/" 2>/dev/null || true
-  [ -d "$PACK_DIR/plugins" ] && cp "$PACK_DIR"/plugins/*.jar "$D/plugins/" 2>/dev/null || true
-  say "   pack: $(basename "$PACK_DIR") -- $(ls -1 "$D/mods"/*.jar 2>/dev/null|wc -l) moduri, $(ls -1 "$D/plugins"/*.jar 2>/dev/null|wc -l) pluginuri"
-else
-  say "   pack: NICIUNUL -- nici srv-live/mods, nici modpack/mods nu au jaruri"
-fi
+# MODS AND PLUGINS DO NOT LIVE IN THE SAME DIRECTORY, AND THEY NEVER DID.
+# ---------------------------------------------------------------------
+# mods/     -- srv-live/mods is the owner's own (gitignored); modpack/mods is
+#              what fetch_server_mods.py can fetch from Modrinth (9-15 jars).
+# plugins/  -- srv-live/plugins IS in git (14 jars, .gitignore has an explicit
+#              exception), because plugins have no download step in this repo.
+#
+# A single PACK_DIR picked one directory for both, so choosing modpack (the
+# populated one) silently dropped the 14 plugins that were sitting in git all
+# along. Each of the two is now resolved on its own.
+pick_dir() {
+  local sub="$1" d
+  for d in "$ROOT/bench/lineup/srv-live" "$ROOT/bench/lineup/modpack"; do
+    if ls -1 "$d/$sub"/*.jar >/dev/null 2>&1; then echo "$d"; return 0; fi
+  done
+  echo ""
+}
+MODS_FROM=$(pick_dir mods)
+PLUG_FROM=$(pick_dir plugins)
+[ -n "$MODS_FROM" ] && cp "$MODS_FROM"/mods/*.jar "$D/mods/" 2>/dev/null
+[ -n "$PLUG_FROM" ] && cp "$PLUG_FROM"/plugins/*.jar "$D/plugins/" 2>/dev/null
+say "   pack: moduri din $(basename "${MODS_FROM:-NIMIC}"), pluginuri din $(basename "${PLUG_FROM:-NIMIC}") -- $(ls -1 "$D/mods"/*.jar 2>/dev/null|wc -l) moduri, $(ls -1 "$D/plugins"/*.jar 2>/dev/null|wc -l) pluginuri"
 
 # The vanilla arm removes ONLY our jar. Everything else -- the other mods, the
 # plugins, the world, the seed, the forceload -- stays identical, because the
