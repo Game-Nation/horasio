@@ -1,0 +1,39 @@
+# bratul mod, 2026-12-12T13:02:56Z, rc=0
+== soak: 24h fara restart, cu optimizarile noastre
+   2026-12-12T12:48:45Z  heap 4G  esantion la 60s  port 25670
+   flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
+   java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
+   jarul nu e pe disc, il aduc (fetch_servers catserver-1d8d6313)...
+   adus: catserver-1d8d6313.jar (7.7M)
+   jarul nostru nu e in lineup, il construiesc...
+   construit: oxihybrid-core-0.1.0.jar
+   bratul MOD: 1 jar(uri), inclusiv al nostru
+   moduri: 1   pluginuri: 0
+   flag-uri acceptate de JVM (verificate inainte de boot)
+   pid 3066, bootez...
+   boot: Done (17.509s)
+   49 chunk-uri forceload. Incep esantioanele.
+  ora 0h0m  tick 3.896ms  rss 2543MB  cpu 56.4%  gc 49 pauze/657.064ms
+  ora 0h1m  tick 3.263ms  rss 2555MB  cpu 51.7%  gc 49 pauze/657.064ms
+  ora 0h2m  tick 2.879ms  rss 2555MB  cpu 46.7%  gc 49 pauze/657.064ms
+  ora 0h3m  tick 3.006ms  rss 2555MB  cpu 42.8%  gc 49 pauze/657.064ms
+  ora 0h4m  tick 1.587ms  rss 2590MB  cpu 39.8%  gc 50 pauze/673.473ms
+  ora 0h5m  tick 1.639ms  rss 2597MB  cpu 37.7%  gc 50 pauze/673.473ms
+  ora 0h6m  tick 1.525ms  rss 2597MB  cpu 35.6%  gc 50 pauze/673.473ms
+  ora 0h7m  tick 1.151ms  rss 2597MB  cpu 33.9%  gc 50 pauze/673.473ms
+  ora 0h8m  tick 1.509ms  rss 2597MB  cpu 32.4%  gc 50 pauze/673.473ms
+  ora 0h9m  tick 1.592ms  rss 2597MB  cpu 31.3%  gc 50 pauze/673.473ms
+
+================ SOAK ================
+  durata: 10 minute, 11 esantioane
+  tick: primul 3.90ms  ultimul 1.59ms  min 1.15  max 3.90
+  degradare: -59.1% fata de primul esantion
+  rss: primul 2543MB  ultimul 2597MB  max 2597MB
+  crestere memorie: +2.1%
+  gc: 673 pauze, 673ms total
+  fractiune din timp: 0.12%
+
+  esantioane: bench/live/SOAK-LAST.tsv
+
+-- jurnalul (ziua de azi langa ziua de ieri) --
+  gc log:     bench/live/SOAK-GC.log
