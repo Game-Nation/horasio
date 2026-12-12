@@ -33,8 +33,15 @@ permissions:
 jobs:
   soak:
     name: doua brate, minute nu ore
+    # 60 minutes was too short and run 48972384705 proved it: the mod arm
+    # finished and then the job was killed with the vanilla arm still pending.
+    # The arithmetic is boring and was not done: two arms x 900 s, plus boot
+    # (~22 s each), plus two Rust builds (cargo fetches the whole workspace),
+    # plus the server jar download. 2*15 + 2*0.4 + build + fetch is over an
+    # hour. A timeout that cuts the experiment in half wastes the half that
+    # already worked.
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
