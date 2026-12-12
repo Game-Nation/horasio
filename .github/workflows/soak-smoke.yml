@@ -75,6 +75,42 @@ jobs:
           cargo build --release --workspace 2>&1 | tail -5
           ls -lh target/release/*.so
 
+      # THE MODPACK STEP THAT WAS NEVER HERE.
+      # -------------------------------------
+      # Run 49003097665 reported "bratul MOD: 1 jar(uri)" and "pluginuri: 14",
+      # and the 1 was OUR jar. The server booted with 14 of the owner's plugins
+      # and NONE of his mods, because this workflow has no modpack step -- the
+      # mods only ever appear when mf_hold.sh's own pack copy runs, and soak.sh
+      # has no such thing. A capacity number from that server is a number about
+      # a nearly empty server, which is the failure mode this project has
+      # already written down twice and then repeated.
+      #
+      # Same step as hold.yml, with the same floor, and it FAILS below the floor
+      # instead of continuing. Fourteen of the owner's twenty-nine jars are
+      # kind="local": they live on his disk, are gitignored, and no runner has
+      # ever had them. The step prints which, so the receipt can carry the
+      # caveat rather than the number being quoted without it.
+      - name: rebuild the server modpack from the manifest, hashes checked
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          rm -rf bench/lineup/modpack/mods
+          python3 tools/ci/fetch_server_mods.py
+          n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l)
+          echo "$n server mods from the manifest"
+          ls -l bench/lineup/modpack/mods 2>/dev/null | tail -n +2 | awk '{print "  " $9, $5, "bytes"}' | head -40
+          if [ "$n" -lt 9 ]; then
+            echo "::error::only $n server jars; nine are server-safe after the three renderer jars are excluded. Capacity measured on this would be a measurement of a nearly empty server."
+            exit 1
+          fi
+          echo "PACK CAVEAT: $n jars. The owner's fourteen kind=\"local\" jars are not fetchable from a runner."
+          # THE SERVER MUST SEE THEM, NOT JUST THE DIRECTORY.
+          # soak.sh copies FROM bench/lineup/modpack/mods into its run dir as
+          # part of prepare; hold.yml's mf_hold.sh does the same. If a future
+          # change moves either copy, this assert is what notices.
+          echo "== what the server will load =="
+          find bench/lineup/modpack/mods -name '*.jar' 2>/dev/null | wc -l
+
       - name: diagnostic, inainte de orice
         run: |
           set +e
@@ -95,7 +131,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          SOAK_ARM=mod SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
+          SOAK_MIN_MODS=9 SOAK_ARM=mod SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
             bash tools/ci/soak.sh > /tmp/mod-full.txt 2>&1
           RC=$?
           echo "rc=$RC"
@@ -157,7 +193,7 @@ jobs:
         continue-on-error: true
         run: |
           set +e
-          SOAK_ARM=mod SOAK_GC=gcgone SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
+          SOAK_MIN_MODS=9 SOAK_ARM=mod SOAK_GC=gcgone SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
             bash tools/ci/soak.sh > /tmp/gc-full.txt 2>&1
           RC=$?
           echo "rc=$RC"

@@ -162,7 +162,26 @@ if [ "$ARM" = "mod" ]; then
       exit 7
     fi
   fi
-  say "   bratul MOD: $(ls -1 "$D/mods"/*.jar 2>/dev/null|wc -l) jar(uri), inclusiv al nostru"
+  # AN ARM WITH ONE JAR IS NOT THE OWNER'S SERVER.
+  # ----------------------------------------------
+  # Run 49003097665 printed "bratul MOD: 1 jar(uri), inclusiv al nostru" and
+  # then sampled a server that had the 14 plugins and none of the mods -- the
+  # 1 was ours. Every number after that line was about a server nobody runs.
+  #
+  # The floor is 0 by default so old receipts stay reproducible, and
+  # SOAK_MIN_MODS raises it. The workflow sets it. A step that can silently
+  # measure a nearly empty server is the same bug as a build that can silently
+  # publish an empty jar.
+  MINE=$(ls -1 "$D"/mods/oxihybrid*.jar 2>/dev/null|wc -l)
+  OTHERS=$(( $(ls -1 "$D/mods"/*.jar 2>/dev/null|wc -l) - MINE ))
+  say "   bratul MOD: $OTHERS mod(uri) ale owner-ului + $MINE al nostru"
+  if [ "$OTHERS" -lt "${SOAK_MIN_MODS:-0}" ]; then
+    say "ESEC: bratul mod are $OTHERS moduri straine, minimul cerut e ${SOAK_MIN_MODS}."
+    say "  Un soak pe un server aproape gol nu e o masuratoare a serverului ownerului."
+    say "  Modurile vin din bench/lineup/modpack/mods (fetch_server_mods.py),"
+    say "  iar cele 14 kind=local ale ownerului nu pot fi aduse de pe un runner."
+    exit 8
+  fi
 fi
 
 if [ "$ARM" = "vanilla" ]; then
