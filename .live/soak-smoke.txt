@@ -1,10 +1,10 @@
-# soak smoke, 2026-12-12T12:07:02Z
+# soak smoke, 2026-12-12T13:18:14Z
 
-## rc: mod=rc=0 vanilla=rc=5
+## rc: mod=rc=0 vanilla=rc=0
 
 ## bratul mod (ultimele 60 linii)
 == soak: 24h fara restart, cu optimizarile noastre
-   2026-12-12T11:59:33Z  heap 4G  esantion la 60s  port 25670
+   2026-12-12T12:48:45Z  heap 4G  esantion la 60s  port 25670
    flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
    java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
    jarul nu e pe disc, il aduc (fetch_servers catserver-1d8d6313)...
@@ -14,22 +14,28 @@
    bratul MOD: 1 jar(uri), inclusiv al nostru
    moduri: 1   pluginuri: 0
    flag-uri acceptate de JVM (verificate inainte de boot)
-   pid 2900, bootez...
-   boot: Done (21.628s)
+   pid 3066, bootez...
+   boot: Done (17.509s)
    49 chunk-uri forceload. Incep esantioanele.
-  ora 0h0m  tick 6.026ms  rss 2596MB  cpu 82.6%  gc 48 pauze/582.401ms
-  ora 0h1m  tick 3.703ms  rss 2607MB  cpu 72.2%  gc 48 pauze/582.401ms
-  ora 0h2m  tick 3.052ms  rss 2608MB  cpu 63.0%  gc 48 pauze/582.401ms
-  ora 0h3m  tick 1.836ms  rss 2622MB  cpu 56.4%  gc 49 pauze/595.404ms
+  ora 0h0m  tick 3.896ms  rss 2543MB  cpu 56.4%  gc 49 pauze/657.064ms
+  ora 0h1m  tick 3.263ms  rss 2555MB  cpu 51.7%  gc 49 pauze/657.064ms
+  ora 0h2m  tick 2.879ms  rss 2555MB  cpu 46.7%  gc 49 pauze/657.064ms
+  ora 0h3m  tick 3.006ms  rss 2555MB  cpu 42.8%  gc 49 pauze/657.064ms
+  ora 0h4m  tick 1.587ms  rss 2590MB  cpu 39.8%  gc 50 pauze/673.473ms
+  ora 0h5m  tick 1.639ms  rss 2597MB  cpu 37.7%  gc 50 pauze/673.473ms
+  ora 0h6m  tick 1.525ms  rss 2597MB  cpu 35.6%  gc 50 pauze/673.473ms
+  ora 0h7m  tick 1.151ms  rss 2597MB  cpu 33.9%  gc 50 pauze/673.473ms
+  ora 0h8m  tick 1.509ms  rss 2597MB  cpu 32.4%  gc 50 pauze/673.473ms
+  ora 0h9m  tick 1.592ms  rss 2597MB  cpu 31.3%  gc 50 pauze/673.473ms
 
 ================ SOAK ================
-  durata: 4 minute, 5 esantioane
-  tick: primul 6.03ms  ultimul 1.84ms  min 1.84  max 6.03
-  degradare: -69.5% fata de primul esantion
-  rss: primul 2596MB  ultimul 2622MB  max 2622MB
-  crestere memorie: +1.0%
-  gc: 595 pauze, 595ms total
-  fractiune din timp: 0.33%
+  durata: 10 minute, 11 esantioane
+  tick: primul 3.90ms  ultimul 1.59ms  min 1.15  max 3.90
+  degradare: -59.1% fata de primul esantion
+  rss: primul 2543MB  ultimul 2597MB  max 2597MB
+  crestere memorie: +2.1%
+  gc: 673 pauze, 673ms total
+  fractiune din timp: 0.12%
 
   esantioane: bench/live/SOAK-LAST.tsv
 
@@ -38,15 +44,46 @@
 
 ## bratul vanilla (ultimele 60 linii)
 == soak: 24h fara restart, cu optimizarile noastre
-   2026-12-12T12:07:02Z  heap 4G  esantion la 60s  port 25670
+   2026-12-12T13:03:02Z  heap 4G  esantion la 60s  port 25670
    flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
    java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
-ESEC: bratul vanilla nu a gasit jarul nostru in /home/runner/work/horasio/horasio/bench/live/soak-run/mods --
-  un 'vanilla' fara jar de scos ar fi de fapt tot bratul mod, si
-  comparatia ar iesi 0.00 ms diferenta, adica exact rezultatul care
-  nu spune nimic. Fisiere prezente: 
+   bratul VANILLA: scos 1 jar(uri) de-al nostru, 0 moduri straine ramase
+   moduri: 0   pluginuri: 14
+   flag-uri acceptate de JVM (verificate inainte de boot)
+   pid 4424, bootez...
+   boot: Done (13.484s)
+   49 chunk-uri forceload. Incep esantioanele.
+  ora 0h0m  tick 3.340ms  rss 2807MB  cpu 57.5%  gc 58 pauze/845.799ms
+  ora 0h1m  tick 3.089ms  rss 2802MB  cpu 53.6%  gc 58 pauze/845.799ms
+  ora 0h2m  tick 1.668ms  rss 2855MB  cpu 49.1%  gc 59 pauze/871.391ms
+  ora 0h3m  tick 1.493ms  rss 2855MB  cpu 45.3%  gc 59 pauze/871.391ms
+  ora 0h4m  tick 2.208ms  rss 2855MB  cpu 42.4%  gc 59 pauze/871.391ms
+  ora 0h5m  tick 1.905ms  rss 2861MB  cpu 40.4%  gc 59 pauze/871.391ms
+  ora 0h6m  tick 1.718ms  rss 2861MB  cpu 38.4%  gc 59 pauze/871.391ms
+  ora 0h7m  tick 2.409ms  rss 2861MB  cpu 36.7%  gc 59 pauze/871.391ms
+  ora 0h8m  tick 1.639ms  rss 2886MB  cpu 35.3%  gc 60 pauze/884.918ms
+  ora 0h9m  tick 1.726ms  rss 2886MB  cpu 34.0%  gc 60 pauze/884.918ms
+
+================ SOAK ================
+  durata: 10 minute, 11 esantioane
+  tick: primul 3.34ms  ultimul 1.73ms  min 1.49  max 3.34
+  degradare: -48.3% fata de primul esantion
+  rss: primul 2807MB  ultimul 2886MB  max 2886MB
+  crestere memorie: +2.8%
+  gc: 884 pauze, 885ms total
+  fractiune din timp: 0.16%
+
+  esantioane: bench/live/SOAK-LAST.tsv
+
+-- jurnalul (ziua de azi langa ziua de ieri) --
+  gc log:     bench/live/SOAK-GC.log
 
 ## comparatia
 == soak compare ==
-  LIPSA: bratul mod are 4 esantioane, minimul e 8 --
-  cu atatea, orice medie e zgomot si orice verdict e o inventie.
+  esantioane: mod=10 vanilla=10
+  mediana  mod    1.62 ms  vanilla    1.82 ms   -11.0%
+  p95      mod    3.61 ms  vanilla    3.23 ms   +11.9%
+
+  REGRESIE PE COADA: p95 e cu 11.9% mai mare (prag 10.0%).
+  Mediana e buna dar varfurile nu -- genul de problema care se
+  vede dupa 20 de ore si nu la boot, adica exact ce cauta soak-ul.
