@@ -102,6 +102,22 @@ jobs:
           echo "=== ultimele linii ==="
           tail -40 /tmp/mod-full.txt
           echo "rc=$RC" > /tmp/mod-rc.txt
+          # PUBLISH AS YOU GO.
+          # Run 48972384705 finished this arm with success and then the job hit
+          # its timeout with the vanilla arm still pending -- and because the
+          # only publishing step was LAST, fifteen minutes of real samples were
+          # thrown away with the container. A timeout, a cancelled run, or a
+          # killed runner all lose everything that was only in /tmp.
+          mkdir -p .live
+          cp -f /tmp/mod-full.txt .live/soak-mod-arm.txt 2>/dev/null
+          cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
+          {
+            echo "# bratul mod, $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
+            tail -70 /tmp/mod-full.txt
+          } > .live/soak-mod-arm.txt
+          git add -f .live/soak-mod-arm.txt .live/SOAK-mod.tsv 2>/dev/null
+          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: bratul mod, rc=$RC (publicat imediat)" -q 2>/dev/null
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
 
       # THE VANILLA ARM NEEDS A JAR TO REMOVE.
       # --------------------------------------
@@ -141,6 +157,15 @@ jobs:
           echo "rc=$RC"
           tail -40 /tmp/van-full.txt
           echo "rc=$RC" > /tmp/van-rc.txt
+          mkdir -p .live
+          cp -f bench/live/SOAK-vanilla.tsv .live/ 2>/dev/null
+          {
+            echo "# bratul vanilla, $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
+            tail -70 /tmp/van-full.txt
+          } > .live/soak-vanilla-arm.txt
+          git add -f .live/soak-vanilla-arm.txt .live/SOAK-vanilla.tsv 2>/dev/null
+          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: bratul vanilla, rc=$RC (publicat imediat)" -q 2>/dev/null
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
 
       - name: comparatia
         continue-on-error: true
@@ -148,6 +173,11 @@ jobs:
           set +e
           python3 tools/ci/soak_compare.py 2>&1 | tee /tmp/cmp.txt
           echo "rc=$?"
+          mkdir -p .live
+          cp -f /tmp/cmp.txt .live/soak-verdict.txt 2>/dev/null
+          git add -f .live/soak-verdict.txt 2>/dev/null
+          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: verdictul comparatiei" -q 2>/dev/null
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
 
       - name: pe branch, ca sa pot citi
         if: always()
