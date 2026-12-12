@@ -124,7 +124,21 @@ permissions:
 jobs:
   hold:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # TWO SERVERS DID NOT FIT IN SIXTY MINUTES, AND THAT IS A RESULT.
+    # -----------------------------------------------------------------
+    # Run 48980131912: the first jar (arclight-pack) reached 100/100 connected
+    # and held, then 30.4 minutes of sampling, and the job was cut with the
+    # second jar (oxihybrid) booted but not measured. The receipt in the repo
+    # ends mid-arm -- which is why the page looked like a failure while the
+    # first arm had actually answered the question.
+    #
+    # The budget was never arithmetic: boot ~55 s x N, plus ramp 30/60/100 x
+    # 600 s = 30 min per arm, times two = over an hour. A timeout that cuts the
+    # second arm is a timeout that wastes the first.
+    #
+    # 120 leaves room for two arms plus the rebuilds. GitHub-hosted jobs are
+    # capped at 6h, so this fits with room to spare.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -449,7 +463,7 @@ jobs:
           done
 
       - name: boot each jar and hold players on it
-        timeout-minutes: 55
+        timeout-minutes: 100
         run: |
           # RAMP is read by mf_hold.sh; empty means one population, one number.
           #

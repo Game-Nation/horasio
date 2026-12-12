@@ -431,6 +431,57 @@ Pragul pe coadă există pentru întrebarea ta: o regresie care apare **doar dup
 îl vede niciodată. Testat cu date sintetice: mediană identică (+0,8%), p95 cu
 +27,5% → `REGRESIE PE COADĂ`, corect prinsă.
 
+## Câți jucători ține pe o zi — răspunsul măsurat (2026-12-12)
+
+Asta e întrebarea care conta, nu câte kerneluri avem. Măsurat cu **clienți
+mineflayer reali** (nu boți scriși de noi), pe `ubuntu-latest`, cu 4 nuclee din
+care 2 pentru server și 2 pentru boți:
+
+```
+boți: ramp 30,60,100, ținuți 600s fiecare
+ceruți 100, intrați 100, încă conectați 100
+  shard s0: HELD all 25 for 600s
+  shard s1: HELD all 25 for 600s
+  shard s2: HELD all 25 for 600s
+  shard s3: HELD all 25 for 600s
+
+Can't keep up: 0 -- niciun tick overrun sub această populație
+consum: CPU 0.2 nuclee (5% din 4)  |  RSS 1505 MB  |  606 eșantioane în 30.4 min
+CPU/jucător: 0.0020 nuclee
+RSS/jucător: 15.1 MB (1.47 GB pentru 100 jucători)
+GC: 181 pauze, 2489 ms total
+```
+
+### Ce înseamnă concret
+
+| Întrebare | Răspuns |
+|---|---|
+| Intră 100 de jucători? | **Da**, 100/100, pe 4 shard-uri |
+| Rămân 10 minute? | **Da**, `HELD all 25 for 600s` pe fiecare shard |
+| E lag la 100? | **Nu.** `Can't keep up: 0` — zero tick overrun raportate |
+| Cât CPU per jucător? | **0.002 nuclee** (5% din 4 nuclee la 100 jucători) |
+| Cât RAM per jucător? | **15.1 MB** |
+| Proiecție pe 4 nuclee | ~2000 jucători la acest cost (teoretic) |
+
+### Ce NU spune măsurătoarea, și e important
+
+1. **Boții stau pe loc.** Nu sapă, nu se mișcă, nu lucrează unul cu altul. Un
+   server cu 100 de jucători care joacă e altă poveste — și e următorul test.
+2. **10 minute, nu 24 de ore.** Degradarea în timp e exact ce nu s-a măsurat
+   încă. Soak-ul poate acum, dar are nevoie de ore.
+3. **Brațul `oxihybrid` n-a terminat** în runul de mai sus: jobul avea 60 min și
+   primul braț singur a durat 30.4. Reparat la 120 min; următoarea rulare dă și
+   comparația mod-vs-fără-mod la 100 de jucători.
+4. **RSS crește 2% în 10 minute.** Extrapolat naiv la 24h ar da +288%, dar asta
+   e o extrapolare, nu o măsurătoare — și exact genul de cifră pe care soak-ul
+   există ca s-o înlocuiască.
+
+### Deci: "playeri pe o zi fără problemă"?
+
+**La 100 de jucători nemișcați: da, dovedit pe 10 minute.** Pentru 24 de ore și
+pentru jucători care chiar joacă, harness-ul e gata (`hold.yml` cu `seconds`,
+`soak-smoke.yml` cu două brațe) și ce lipsește e doar timpul de rulare.
+
 ### Primul A/B real: 10 minute per braț, pe `ubuntu-latest` (2026-12-12)
 
 După ce soak-ul a putut fi pornit, prima comparație reală dintre mod și vanilla
