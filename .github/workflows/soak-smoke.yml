@@ -115,9 +115,7 @@ jobs:
             echo "# bratul mod, $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
             tail -70 /tmp/mod-full.txt
           } > .live/soak-mod-arm.txt
-          git add -f .live/soak-mod-arm.txt .live/SOAK-mod.tsv 2>/dev/null
-          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: bratul mod, rc=$RC (publicat imediat)" -q 2>/dev/null
-          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
+          git add -f .live/soak-mod-arm.txt .live/SOAK-mod.tsv 2>/dev/null || true
 
       # THE VANILLA ARM NEEDS A JAR TO REMOVE.
       # --------------------------------------
@@ -170,9 +168,7 @@ jobs:
             echo "# bratul gc-gone (Shenandoah), $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
             tail -70 /tmp/gc-full.txt
           } > .live/soak-gcgone-arm.txt
-          git add -f .live/soak-gcgone-arm.txt .live/SOAK-gcgone.tsv 2>/dev/null
-          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: bratul gc-gone, rc=$RC" -q 2>/dev/null
-          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
+          git add -f .live/soak-gcgone-arm.txt .live/SOAK-gcgone.tsv 2>/dev/null || true
 
       - name: comparatia GC (Shenandoah vs G1)
         continue-on-error: true
@@ -216,9 +212,7 @@ jobs:
           PY
           cat /tmp/gccmp.txt
           cp -f /tmp/gccmp.txt .live/soak-gc-compare.txt
-          git add -f .live/soak-gc-compare.txt 2>/dev/null
-          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: comparatia GC" -q 2>/dev/null
-          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
+          git add -f .live/soak-gc-compare.txt 2>/dev/null || true
 
       - name: bratul vanilla
         continue-on-error: true
@@ -236,9 +230,7 @@ jobs:
             echo "# bratul vanilla, $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
             tail -70 /tmp/van-full.txt
           } > .live/soak-vanilla-arm.txt
-          git add -f .live/soak-vanilla-arm.txt .live/SOAK-vanilla.tsv 2>/dev/null
-          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: bratul vanilla, rc=$RC (publicat imediat)" -q 2>/dev/null
-          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
+          git add -f .live/soak-vanilla-arm.txt .live/SOAK-vanilla.tsv 2>/dev/null || true
 
       - name: comparatia
         continue-on-error: true
@@ -248,9 +240,7 @@ jobs:
           echo "rc=$?"
           mkdir -p .live
           cp -f /tmp/cmp.txt .live/soak-verdict.txt 2>/dev/null
-          git add -f .live/soak-verdict.txt 2>/dev/null
-          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: verdictul comparatiei" -q 2>/dev/null
-          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
+          git add -f .live/soak-verdict.txt 2>/dev/null || true
 
       - name: pe branch, ca sa pot citi
         if: always()
@@ -274,7 +264,19 @@ jobs:
           cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
           cp -f bench/live/SOAK-vanilla.tsv .live/ 2>/dev/null
           wc -l .live/soak-smoke.txt
-          git add -f .live/soak-smoke.txt .live/SOAK-mod.tsv .live/SOAK-vanilla.tsv 2>/dev/null
+          # ONE COMMIT FOR ALL ARMS, AT THE END, WITH REAL RETRIES.
+          # -----------------------------------------------------
+          # Every arm used to commit and push on its own. Three arms on the same
+          # branch at the same time means two of them lose the push race, and
+          # because each ended in `|| true` the loss was invisible: run
+          # 48999988396 completed every step green while .live/soak-gcgone-arm.txt
+          # was never written to the branch. That is the fourth time this project
+          # has thrown away a result by discarding the exit code of a push.
+          #
+          # One commit at the end, and a failure to push FAILS the step.
+          git add -f .live/soak-smoke.txt .live/SOAK-mod.tsv .live/SOAK-vanilla.tsv \
+                     .live/SOAK-gcgone.tsv .live/soak-gcgone-arm.txt \
+                     .live/soak-gc-compare.txt 2>/dev/null
           MODRC=$(cat /tmp/mod-rc.txt 2>/dev/null || echo "?")
           VANRC=$(cat /tmp/van-rc.txt 2>/dev/null || echo "?")
           git -c user.name=oxi-ci -c user.email=ci@local commit \
@@ -292,16 +294,20 @@ jobs:
           # mod-jar.yml runs on the same branch and commits .live/mod-load.txt,
           # so the two race. Losing that race is fine; losing it silently is not.
           # Fetch, rebase, retry, and print what happened either way.
-          for attempt in 1 2 3 4 5; do
-            if git pull --rebase --autostash origin "$GITHUB_REF_NAME" 2>&1 | tail -2; then
-              :
-            fi
+          pushed=0
+          for attempt in 1 2 3 4 5 6 7 8; do
+            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" 2>/dev/null || true
             if OUT=$(git push origin "HEAD:$GITHUB_REF_NAME" 2>&1); then
               echo "push ok (incercarea $attempt)"
+              pushed=1
               break
             fi
             echo "push respins (incercarea $attempt): $(echo "$OUT" | head -2)"
-            sleep 5
+            sleep 6
           done
+          if [ "$pushed" != "1" ]; then
+            echo "::error::rezultatele au fost comise local si nu au ajuns pe $GITHUB_REF_NAME"
+            exit 1
+          fi
           echo "=== ultimul commit local ==="
           git log --oneline -1
