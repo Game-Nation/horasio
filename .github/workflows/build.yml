@@ -62,8 +62,37 @@ jobs:
       # Every fallible step goes through tools/ci/annotate.py. The reason is
       # in that file: this integration cannot download job logs, so an
       # unannotated failure is a red build with no message.
+      # The output goes to a file AND to the console. The console is for a human
+      # reading the run page; the file is because job logs cannot be downloaded
+      # from this integration (see annotate.py), so the only way to read a test
+      # failure is to publish it somewhere a fetch can reach.
       - name: cargo test (all four kernels, all targets)
-        run: python3 tools/ci/annotate.py -- cargo test --manifest-path native/Cargo.toml --all-targets
+        shell: bash
+        run: |
+          set +e
+          python3 tools/ci/annotate.py -- cargo test --manifest-path native/Cargo.toml --all-targets 2>&1 | tee /tmp/cargo-test.log
+          rc=${PIPESTATUS[0]}
+          echo "cargo test rc=$rc"
+          if [ "$rc" != "0" ]; then
+            mkdir -p .live
+            cp /tmp/cargo-test.log .live/cargo-test.log
+            {
+              echo "cargo test rc=$rc"
+              echo "commit: $GITHUB_SHA"
+              echo
+              grep -nE "^(error|warning|failures:|test .* FAILED|---- )" /tmp/cargo-test.log | head -60
+            } > .live/cargo-test-summary.txt || true
+            git config user.name oxi-ci
+            git config user.email ci@local
+            git add -f .live/cargo-test.log .live/cargo-test-summary.txt
+            git commit -q -m "cargo test failure $GITHUB_SHA" || true
+            for a in 1 2 3; do
+              git push -f origin HEAD:refs/heads/soak-results && break
+              git fetch origin soak-results -q && git rebase FETCH_HEAD -q || true
+              sleep 3
+            done
+            exit 1
+          fi
       # --lib, not --all-targets. The test files are generated from the golden
       # vectors (`cargo test` compiles and runs all of them), and linting
       # generated `format!("{:?}", x)` bodies for style produced 33 findings
