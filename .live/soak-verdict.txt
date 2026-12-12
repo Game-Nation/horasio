@@ -1,0 +1,8 @@
+== soak compare ==
+  esantioane: mod=10 vanilla=10
+  mediana  mod    1.62 ms  vanilla    1.82 ms   -11.0%
+  p95      mod    3.61 ms  vanilla    3.23 ms   +11.9%
+
+  REGRESIE PE COADA: p95 e cu 11.9% mai mare (prag 10.0%).
+  Mediana e buna dar varfurile nu -- genul de problema care se
+  vede dupa 20 de ore si nu la boot, adica exact ce cauta soak-ul.
