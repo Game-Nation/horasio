@@ -177,9 +177,18 @@ jobs:
           JAR=$(find mods/oxihybrid-core/build/libs -name '*.jar' \
                 ! -name '*sources*' ! -name '*javadoc*' | head -1)
           test -n "$JAR" || { echo "ESEC: niciun jar construit"; exit 7; }
-          mkdir -p bench/lineup/srv-live/mods
-          cp -f "$JAR" bench/lineup/srv-live/mods/
-          echo "pus in lineup: $(basename "$JAR")"
+          # PUT IT IN THE MODPACK DIRECTORY, NOT IN srv-live.
+          # ---------------------------------------------
+          # soak.sh prefers srv-live/mods when it has any jar, because that is
+          # the owner's real pack. Creating srv-live/mods with ONE jar (ours)
+          # therefore shadowed the ten fetched mods in modpack/mods, and the
+          # gc-gone arm exited 8: "0 mod(uri) ale owner-ului". Writing where the
+          # mods actually are keeps the two arms identical, which is the whole
+          # point of an A/B.
+          mkdir -p bench/lineup/modpack/mods
+          cp -f "$JAR" bench/lineup/modpack/mods/
+          echo "pus in lineup: $(basename "$JAR") -> bench/lineup/modpack/mods"
+          echo "moduri acum in modpack: $(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null|wc -l)"
 
       # THE GC ARM: the same server, the same mods, a collector that does not
       # stop the world. The requirement was "make GC look like it does not
