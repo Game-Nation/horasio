@@ -1,34 +1,36 @@
-# bratul mod, 2026-12-12T17:29:35Z, rc=0
+# bratul mod, 2026-12-12T19:26:49Z, rc=0
 == soak: 24h fara restart, cu optimizarile noastre
-   2026-12-12T17:20:43Z  heap 4G  esantion la 60s  port 25670
+   2026-12-12T19:17:49Z  heap 4G  esantion la 60s  port 25670
    flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
    java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
    jarul nu e pe disc, il aduc (fetch_servers catserver-1d8d6313)...
    adus: catserver-1d8d6313.jar (7.7M)
+   pack: modpack -- 10 moduri, 0 pluginuri
    jarul nostru nu e in lineup, il construiesc...
    construit: oxihybrid-core-0.1.0.jar
-   bratul MOD: 1 jar(uri), inclusiv al nostru
-   moduri: 1   pluginuri: 0
+   bratul MOD: 10 mod(uri) ale owner-ului + 1 al nostru
+   moduri: 11   pluginuri: 0
    flag-uri acceptate de JVM (verificate inainte de boot)
-   pid 3112, bootez...
-   boot: Done (31.185s)
+   pid 2906, bootez...
+   boot: Done (6.146s)
    49 chunk-uri forceload. Incep esantioanele.
-  ora 0h0m  tick 5.617ms  rss 2561MB  cpu 220%  gc 53 pauze/737.554ms
-  ora 0h1m  tick 2.647ms  rss 2568MB  cpu 152%  gc 54 pauze/752.156ms
-  ora 0h2m  tick 1.438ms  rss 2569MB  cpu 117%  gc 54 pauze/752.156ms
-  ora 0h3m  tick 1.563ms  rss 2569MB  cpu 96.4%  gc 54 pauze/752.156ms
-  ora 0h4m  tick 1.416ms  rss 2569MB  cpu 83.1%  gc 54 pauze/752.156ms
-  ora 0h5m  tick 1.204ms  rss 2602MB  cpu 74.3%  gc 55 pauze/775.084ms
-  ora 0h6m  tick 1.088ms  rss 2602MB  cpu 67.2%  gc 55 pauze/775.084ms
+  ora 0h0m  tick 3.755ms  rss 1941MB  cpu 113%  gc 14 pauze/283.81ms
+  ora 0h1m  tick 0.559ms  rss 2013MB  cpu 62.0%  gc 15 pauze/309.901ms
+  ora 0h2m  tick 0.547ms  rss 2013MB  cpu 41.7%  gc 15 pauze/309.901ms
+  ora 0h3m  tick 0.638ms  rss 2014MB  cpu 31.7%  gc 15 pauze/309.901ms
+  ora 0h4m  tick 0.655ms  rss 2014MB  cpu 25.7%  gc 15 pauze/309.901ms
+  ora 0h5m  tick 1.023ms  rss 2058MB  cpu 22.0%  gc 16 pauze/325.08ms
+  ora 0h6m  tick 0.730ms  rss 2058MB  cpu 19.2%  gc 16 pauze/325.08ms
+  ora 0h7m  tick 0.996ms  rss 2058MB  cpu 17.0%  gc 16 pauze/325.08ms
 
 ================ SOAK ================
-  durata: 7 minute, 8 esantioane
-  tick: primul 5.62ms  ultimul 1.09ms  min 1.09  max 5.62
-  degradare: -80.6% fata de primul esantion
-  rss: primul 2561MB  ultimul 2602MB  max 2602MB
-  crestere memorie: +1.6%
-  gc: 775 pauze, 775ms total
-  fractiune din timp: 0.22%
+  durata: 8 minute, 9 esantioane
+  tick: primul 3.75ms  ultimul 1.00ms  min 0.55  max 3.75
+  degradare: -73.5% fata de primul esantion
+  rss: primul 1941MB  ultimul 2058MB  max 2058MB
+  crestere memorie: +6.0%
+  gc: 325 pauze, 325ms total
+  fractiune din timp: 0.08%
 
   esantioane: bench/live/SOAK-LAST.tsv
 
