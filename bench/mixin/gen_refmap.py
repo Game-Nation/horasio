@@ -276,8 +276,26 @@ def main() -> int:
         #   * "*"          -- every method of the class, by design
         #   * names in the table's own keys -- already checked above
         #   * java.* targets -- not obfuscated, not in an MCP table
-        table_text = MAP_FILE.read_text(encoding="utf-8", errors="replace") \
-            if MAP_FILE.is_file() else ""
+        # A MISSING MAPPINGS FILE IS NOT A PASS AND NOT A FAILURE.
+        # ------------------------------------------------------
+        # `bench/profile/*/libraries/` is gitignored, so on a fresh checkout (a
+        # CI runner, a new clone) the file is not there. The old code read it as
+        # an empty string, which made `declared` empty, which made EVERY SRG name
+        # look like it was not in the mappings -- a red build with nine
+        # accusations against code that was fine, and no mention of the real
+        # cause. That is worse than not checking: it teaches the reader to
+        # distrust the check.
+        #
+        # The check needs evidence. No evidence, no verdict -- and it says so
+        # in one line, naming the file and how to get it.
+        if not MAP_FILE.is_file():
+            print(f"SKIP --verify-mappings: {MAP_FILE.relative_to(REPO)} is not "
+                  "present (bench/profile/*/libraries/ is gitignored). The SRG "
+                  "names in the table are NOT verified in this checkout. To "
+                  "verify: start the server once (bench/profile/fetch), or "
+                  "point MAP_FILE at a mcp_config mappings file.")
+            return 0
+        table_text = MAP_FILE.read_text(encoding="utf-8", errors="replace")
         declared = set(re.findall(r'\b(?:func|field)_\d+_[a-z]?', table_text))
         bad = []
         for mixin in MAPPINGS:

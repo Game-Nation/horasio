@@ -97,11 +97,23 @@ jobs:
             git config user.email ci@local
             git add -f ".live/cargo-test-$SHORT.log" ".live/cargo-test-$SHORT-summary.txt" .live/cargo-test.log .live/cargo-test-summary.txt 2>/dev/null || true
             git commit -q -m "cargo test failure $GITHUB_SHA" || true
-            for a in 1 2 3; do
-              git push -f origin HEAD:refs/heads/soak-results && break
-              git fetch origin soak-results -q && git rebase FETCH_HEAD -q || true
-              sleep 3
+            # A bot commits to this branch continuously, so a losing push is the
+            # normal case, not the exception. Retry with a fresh force-push each
+            # time -- force replaces the branch, so the only thing that has to
+            # succeed is one push landing between two bot commits.
+            pushed=0
+            for a in $(seq 1 20); do
+              if git push -f origin "HEAD:refs/heads/soak-results" 2>/dev/null; then
+                echo "publicat pe soak-results (incercarea $a)"
+                pushed=1
+                break
+              fi
+              echo "push respins (incercarea $a)"
+              sleep 2
             done
+            if [ "$pushed" != "1" ]; then
+              echo "::error::logul cargo test nu a ajuns pe soak-results"
+            fi
             exit 1
           fi
       # --lib, not --all-targets. The test files are generated from the golden
