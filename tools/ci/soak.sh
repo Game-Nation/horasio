@@ -122,11 +122,30 @@ fi
 D="$ROOT/bench/live/soak-run"
 rm -rf "$D"; mkdir -p "$D/mods" "$D/plugins"
 cp "$JAR" "$D/server.jar"
-# modurile, daca sunt pe disc: testul e despre serverul owner-ului, nu despre unul gol
-MODS=$(find "$ROOT/bench/lineup/srv-live/mods" -name '*.jar' 2>/dev/null | wc -l)
-if [ "$MODS" -gt 0 ]; then
-  cp "$ROOT"/bench/lineup/srv-live/mods/*.jar "$D/mods/" 2>/dev/null
-  cp "$ROOT"/bench/lineup/srv-live/plugins/*.jar "$D/plugins/" 2>/dev/null
+# THE MODS COME FROM THE MODPACK DIRECTORY, NOT FROM srv-live.
+# -----------------------------------------------------------
+# This copied from bench/lineup/srv-live/mods, which is where the owner's own
+# server lives on HIS disk. `bench/lineup/srv-live/` is gitignored, so on a
+# runner it is empty and this block copied nothing -- while
+# fetch_server_mods.py was busy filling bench/lineup/modpack/mods with the
+# nine-to-fifteen jars it CAN fetch. The result was a soak that said
+# "moduri: 1" (ours) and measured a server nobody runs, twice, before anyone
+# looked at which directory was being read.
+#
+# modpack/mods is the populated one. srv-live is preferred when it exists
+# because that is the owner's actual pack; the fallback is the fetched subset,
+# and the arm prints which one it used so the receipt cannot be read as "his
+# server" when it was not.
+PACK_DIR=""
+for cand in "$ROOT/bench/lineup/srv-live" "$ROOT/bench/lineup/modpack"; do
+  if ls -1 "$cand"/mods/*.jar >/dev/null 2>&1; then PACK_DIR="$cand"; break; fi
+done
+if [ -n "$PACK_DIR" ]; then
+  cp "$PACK_DIR"/mods/*.jar "$D/mods/" 2>/dev/null || true
+  [ -d "$PACK_DIR/plugins" ] && cp "$PACK_DIR"/plugins/*.jar "$D/plugins/" 2>/dev/null || true
+  say "   pack: $(basename "$PACK_DIR") -- $(ls -1 "$D/mods"/*.jar 2>/dev/null|wc -l) moduri, $(ls -1 "$D/plugins"/*.jar 2>/dev/null|wc -l) pluginuri"
+else
+  say "   pack: NICIUNUL -- nici srv-live/mods, nici modpack/mods nu au jaruri"
 fi
 
 # The vanilla arm removes ONLY our jar. Everything else -- the other mods, the

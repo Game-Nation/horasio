@@ -507,6 +507,22 @@ def check_soak_has_two_arms():
     if "SOAK_SECONDS" not in s:
         return ("soak.sh cannot express a short run -- SOAK_HOURS is "
                 "integer-only in bash, so a smoke test needs SOAK_SECONDS")
+    # THE PACK DIRECTORY BUG, WHICH COST TWO RUNS.
+    # soak.sh copied mods from bench/lineup/srv-live/mods -- gitignored, so
+    # empty on a runner -- while fetch_server_mods.py was filling
+    # bench/lineup/modpack/mods. Two runs measured a server with one jar (ours)
+    # and reported success. The check: the mod source must be a variable that
+    # can fall back, not a single hardcoded gitignored path.
+    if "PACK_DIR" not in s:
+        return ("soak.sh copies mods from one hardcoded directory -- srv-live is "
+                "gitignored and empty on a runner, so the arm boots with only "
+                "our jar and still reports success")
+    if "modpack" not in s:
+        return ("soak.sh has no modpack fallback -- the fetched jars live in "
+                "bench/lineup/modpack/mods and nothing reads them")
+    if "SOAK_MIN_MODS" not in s:
+        return ("soak.sh has no minimum-mod floor -- an arm with one jar would "
+                "report capacity for a server nobody runs")
     return None
 
 
