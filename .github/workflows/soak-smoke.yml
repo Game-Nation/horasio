@@ -144,14 +144,34 @@ jobs:
           # only publishing step was LAST, fifteen minutes of real samples were
           # thrown away with the container. A timeout, a cancelled run, or a
           # killed runner all lose everything that was only in /tmp.
+          # THE FULL LOG IS THE FILE. DO NOT TRUNCATE IT AFTER COPYING IT.
+          # ------------------------------------------------------------
+          # Two lines here used to fight. Line one copied the whole log to
+          # .live/soak-mod-arm.txt; the very next block reopened that same path
+          # with `> ` and wrote `tail -70` into it. The copy was destroyed before
+          # anything read it, every run, and the published file was always the
+          # last 70 lines -- which is why the shutdown block (the cull verdict,
+          # the self-test, the AABB probe) was never in a published artifact even
+          # after the SIGTERM fix made it exist.
+          #
+          # The full log goes in whole, with a header. If it is large, that is
+          # fine: a text file of one server run is smaller than the mod jar.
+          #
+          # And the verdict lines are ALSO pulled out by name into their own
+          # file, because grepping by name survives any future truncation and is
+          # the reading a human actually wants.
           mkdir -p .live
-          cp -f /tmp/mod-full.txt .live/soak-mod-arm.txt 2>/dev/null
           cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
           {
             echo "# bratul mod, $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
-            tail -70 /tmp/mod-full.txt
+            echo "# log complet, netrunchiat"
+            cat /tmp/mod-full.txt 2>/dev/null
           } > .live/soak-mod-arm.txt
-          git add -f .live/soak-mod-arm.txt .live/SOAK-mod.tsv 2>/dev/null || true
+          grep -aE "OxiHybrid (hook|probe|granita)" /tmp/mod-full.txt \
+            > .live/soak-verdicts.txt 2>/dev/null || echo "(nicio linie OxiHybrid)" > .live/soak-verdicts.txt
+          echo "=== verdictul, pe scurt ==="
+          cat .live/soak-verdicts.txt
+          git add -f .live/soak-mod-arm.txt .live/soak-verdicts.txt .live/SOAK-mod.tsv 2>/dev/null || true
 
       # THE VANILLA ARM NEEDS A JAR TO REMOVE.
       # --------------------------------------
@@ -377,6 +397,7 @@ jobs:
           fi
           git add -f .live/soak-smoke.txt .live/soak-mod-arm.txt .live/soak-vanilla-arm.txt \
                      .live/soak-gcgone-arm.txt .live/soak-verdict.txt .live/soak-gc-compare.txt \
+                     .live/soak-verdicts.txt \
                      .live/SOAK-mod.tsv .live/SOAK-vanilla.tsv .live/SOAK-gcgone.tsv 2>/dev/null || true
           git -c user.name=oxi-ci -c user.email=ci@local commit \
             -q -m "soak results $NS (mod+vanilla+gcgone, one run)" 2>/dev/null || echo "nimic de comis"

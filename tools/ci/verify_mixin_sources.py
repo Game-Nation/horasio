@@ -620,6 +620,36 @@ def check_cull_kernel_parity():
     return None
 
 
+def check_soak_publishes_full_log():
+    """A log copied and then truncated is a log that never existed.
+
+    soak-smoke.yml copied /tmp/mod-full.txt to .live/soak-mod-arm.txt and then,
+    four lines later, reopened the same path with `> ` and wrote `tail -70`
+    into it. The copy was destroyed before anything read it -- every run. That
+    is why the shutdown block was absent from every published artifact even
+    after the SIGTERM fix made it exist.
+
+    Two conditions: the arm file is written with `cat`, and the verdict lines
+    are also pulled out by name into a file of their own.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    wf = root / ".github/workflows/soak-smoke.yml"
+    if not wf.exists():
+        return "soak-smoke.yml is missing"
+    t = wf.read_text()
+    if "cat /tmp/mod-full.txt" not in t:
+        return ("the mod arm is published without `cat` -- if it is a tail, the "
+                "shutdown block (cull verdict, self-test, AABB probe) is not in "
+                "the artifact")
+    if "tail -70 /tmp/mod-full.txt" in t:
+        return ("soak-smoke.yml still writes `tail -70` of the mod log into the "
+                "published file, which is the truncation that lost the verdict")
+    if ".live/soak-verdicts.txt" not in t:
+        return ("the OxiHybrid verdict lines are not pulled into their own "
+                "file; grepping by name is what survives a truncation")
+    return None
+
+
 def check_soak_stops_gracefully():
     """A soak that SIGKILLs the server never runs its shutdown hook.
 
@@ -823,6 +853,10 @@ def main() -> int:
         # File questions first, so the BLOCKED branch below cannot swallow them.
         kh = check_kernel_hook_is_honest()
         ok(kh is None, "the first kernel hook is honest about whether it ran" if kh is None else kh)
+
+        fulllog = check_soak_publishes_full_log()
+        ok(fulllog is None, "the soak publishes the full log, verdicts by name"
+           if fulllog is None else fulllog)
 
         graceful = check_soak_stops_gracefully()
         ok(graceful is None, "the soak stops gracefully, so verdicts survive"
