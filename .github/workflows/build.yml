@@ -74,17 +74,28 @@ jobs:
           rc=${PIPESTATUS[0]}
           echo "cargo test rc=$rc"
           if [ "$rc" != "0" ]; then
+            # THE FILENAME CARRIES THE COMMIT.
+            # ---------------------------------
+            # The first version wrote `.live/cargo-test.log`, a fixed name. A
+            # push that lost the race left an OLD log under the NEW-looking
+            # name, and reading it showed a failure from a commit three pushes
+            # ago -- the test looked unfixed when it was fixed. The commit is
+            # in the filename now, so a stale file cannot masquerade as this
+            # run's output, and the fixed name is deleted rather than left to
+            # be misread.
+            SHORT=$(echo "$GITHUB_SHA" | cut -c1-8)
             mkdir -p .live
-            cp /tmp/cargo-test.log .live/cargo-test.log
+            cp /tmp/cargo-test.log ".live/cargo-test-$SHORT.log"
+            rm -f .live/cargo-test.log .live/cargo-test-summary.txt
             {
               echo "cargo test rc=$rc"
               echo "commit: $GITHUB_SHA"
               echo
               grep -nE "^(error|warning|failures:|test .* FAILED|---- )" /tmp/cargo-test.log | head -60
-            } > .live/cargo-test-summary.txt || true
+            } > ".live/cargo-test-$SHORT-summary.txt" || true
             git config user.name oxi-ci
             git config user.email ci@local
-            git add -f .live/cargo-test.log .live/cargo-test-summary.txt
+            git add -f ".live/cargo-test-$SHORT.log" ".live/cargo-test-$SHORT-summary.txt" .live/cargo-test.log .live/cargo-test-summary.txt 2>/dev/null || true
             git commit -q -m "cargo test failure $GITHUB_SHA" || true
             for a in 1 2 3; do
               git push -f origin HEAD:refs/heads/soak-results && break
