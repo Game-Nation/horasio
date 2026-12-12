@@ -354,7 +354,27 @@ jobs:
           #   git fetch origin soak-results
           #   git show FETCH_HEAD:.live/soak-mod-arm.txt
           NS=$(date -u +%Y-%m-%dT%H-%M-%SZ)
-          git checkout -q -b soak-results-push 2>/dev/null || git checkout -q -B soak-results-push
+          # BRANCH FROM soak-results ITSELF, NOT FROM THE WORKING BRANCH.
+          # ----------------------------------------------------------
+          # The previous version created `soak-results-push` from whatever HEAD
+          # was, committed there, and force-pushed it over soak-results. A
+          # force-push built from the wrong base DELETES everything the previous
+          # run published -- and because nothing else writes to soak-results, it
+          # looked like the branch was simply stuck at an old commit. It was:
+          # every soak run since 20:55 was published by replacing the branch with
+          # a tree that did not contain the previous run's files.
+          #
+          # Starting from origin/soak-results means the commit CONTAINS the last
+          # published set, so the force-push is a fast-forward in content even if
+          # it is a rewrite in history. The branch accumulates; it never loses a
+          # file it had.
+          if git fetch -q origin soak-results 2>/dev/null; then
+            git checkout -q -B soak-results-push FETCH_HEAD
+            echo "baza: soak-results existent ($(git rev-parse --short FETCH_HEAD))"
+          else
+            git checkout -q -B soak-results-push
+            echo "baza: niciun soak-results inca, branch nou"
+          fi
           git add -f .live/soak-smoke.txt .live/soak-mod-arm.txt .live/soak-vanilla-arm.txt \
                      .live/soak-gcgone-arm.txt .live/soak-verdict.txt .live/soak-gc-compare.txt \
                      .live/SOAK-mod.tsv .live/SOAK-vanilla.tsv .live/SOAK-gcgone.tsv 2>/dev/null || true
