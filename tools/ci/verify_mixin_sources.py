@@ -575,6 +575,51 @@ def check_kernel_hook_is_honest():
     return None
 
 
+def check_cull_kernel_parity():
+    """The cull kernel must have a hand-counted answer, not a random one.
+
+    A cull test with random boxes passes by luck: a kernel that returns "all
+    visible" is right whenever most boxes are visible. The test that means
+    something has known answers on BOTH sides of every plane, and the expected
+    count written down as a number a reader can check by hand.
+
+    Three things are required:
+      1. NativeCull.selfTest() exists and asserts an exact expected count;
+      2. the Java oracle exists in the same shape as the kernel (strict `< 0`
+         and `>= 0` on the normal, because that is what entity_cull does -- a
+         `> 0` there is a one-bit disagreement on axis-aligned planes);
+      3. the mod calls the self-test at shutdown, so a wrong kernel is reported
+         and poisoned instead of being quietly trusted.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    nc = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/entity/NativeCull.java"
+    ch = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/entity/CullHook.java"
+    core = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java"
+    for f in (nc, ch, core):
+        if not f.exists():
+            return "missing %s" % f.name
+    n, c, k = nc.read_text(), ch.read_text(), core.read_text()
+    if "selfTest()" not in n:
+        return "NativeCull has no selfTest() -- an unexercised kernel is unproven"
+    if "expected 5" not in n:
+        return ("NativeCull.selfTest() does not assert a hand-counted number -- "
+                "a test without a known answer passes by luck")
+    if "nx >= 0" not in c:
+        return ("CullHook oracle uses `> 0` where the kernel uses `>= 0` -- a "
+                "one-bit disagreement on axis-aligned planes that the oracle "
+                "would then report as the kernel's fault")
+    if "< 0.0D" not in c:
+        return ("CullHook oracle does not use strict `< 0` -- vanilla's "
+                "Frustum.isVisible culls only on strictly negative, and <= would "
+                "cull boxes sitting exactly on the edge")
+    if "NativeCull.selfTest()" not in k:
+        return ("OxiHybridCore does not run the cull self-test -- a wrong kernel "
+                "would be trusted silently")
+    if "poison(" not in k:
+        return "the self-test failure path does not poison the kernel"
+    return None
+
+
 def check_gc_arm_exists():
     """The 'make GC invisible' claim needs a collector that can back it."""
     root = pathlib.Path(__file__).resolve().parents[2]
@@ -740,6 +785,9 @@ def main() -> int:
         # File questions first, so the BLOCKED branch below cannot swallow them.
         kh = check_kernel_hook_is_honest()
         ok(kh is None, "the first kernel hook is honest about whether it ran" if kh is None else kh)
+
+        cull = check_cull_kernel_parity()
+        ok(cull is None, "the cull kernel has a hand-checked oracle" if cull is None else cull)
 
         gcarm = check_gc_arm_exists()
         ok(gcarm is None, "there is a collector arm that can make GC disappear" if gcarm is None else gcarm)

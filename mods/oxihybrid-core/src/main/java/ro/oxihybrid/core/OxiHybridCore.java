@@ -168,6 +168,34 @@ public final class OxiHybridCore {
             } catch (Throwable t) {
                 LOG.warning("OxiHybrid hook: sweep counter unavailable: " + t);
             }
+            // THE CULL KERNEL, CHECKED BEFORE IT IS TRUSTED.
+            // -------------------------------------------
+            // The self-test runs here, at shutdown, against a hand-counted
+            // nine-box frustum: four inside, four outside (one per plane), one
+            // straddling the near plane. If the kernel disagrees with the Java
+            // oracle on data whose answer is known, that is printed as an error
+            // and the kernel is poisoned for the rest of the processes' life.
+            //
+            // A kernel that only ever reports "calls=0" has proved nothing, so
+            // the self-test result is the one line that says whether the code
+            // path is even correct -- separately from whether anything called it.
+            try {
+                final String cullSelf = ro.oxihybrid.entity.NativeCull.selfTest();
+                if (cullSelf == null) {
+                    LOG.info("OxiHybrid hook: cull kernel self-test OK (5 of 9 visible,"
+                            + " hand-counted)");
+                } else {
+                    LOG.severe("OxiHybrid hook: CULL KERNEL WRONG -- " + cullSelf);
+                    ro.oxihybrid.entity.NativeCull.poison("self-test: " + cullSelf);
+                }
+            } catch (Throwable t) {
+                LOG.warning("OxiHybrid hook: cull self-test unavailable: " + t);
+            }
+            try {
+                LOG.info("OxiHybrid hook: " + ro.oxihybrid.entity.CullHook.stats());
+            } catch (Throwable t) {
+                LOG.warning("OxiHybrid hook: cull counters unavailable: " + t);
+            }
         }, "oxihybrid-hook-summary"));
     }
 

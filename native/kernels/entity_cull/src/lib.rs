@@ -321,3 +321,46 @@ mod tests {
         assert_eq!(pairs_avoided(5, 9), 0, "cannot go negative");
     }
 }
+
+/// The nine-box case the Java oracle also asserts, in Rust.
+///
+/// <p>Two implementations of one arithmetic, checked against the same
+/// hand-counted answer in two languages. A disagreement between these tests is
+/// a disagreement between the two implementations, which is the thing the
+/// runtime oracle would otherwise discover on a live server at three in the
+/// morning. The number 5 is counted by hand in the comment on each side and can
+/// be recounted from the array without running anything.
+#[cfg(test)]
+mod cross_language_case {
+    use super::*;
+
+    #[test]
+    fn nine_boxes_five_visible() {
+        // Camera at the origin looking down -Z, 20-wide box, near plane 0.1 out.
+        let planes = vec![
+            0.0, 0.0, -1.0, -0.1,
+            0.0, 0.0, 1.0, 10.0,
+            1.0, 0.0, 0.0, 10.0,
+            -1.0, 0.0, 0.0, 10.0,
+            0.0, 1.0, 0.0, 10.0,
+            0.0, -1.0, 0.0, 10.0,
+        ];
+        // Four inside, one straddling the near plane, four outside (one per side).
+        let boxes = vec![
+            -1.0, -1.0, -5.0, 1.0, 1.0, -3.0,
+            2.0, 2.0, -9.0, 3.0, 3.0, -8.0,
+            0.0, 0.0, -4.0, 0.0, 0.0, -4.0,
+            -9.0, -9.0, -9.0, -8.0, -8.0, -8.0,
+            -1.0, -1.0, -1.0, 1.0, 1.0, 1.0,
+            -100.0, 0.0, -5.0, -99.0, 1.0, -4.0,
+            99.0, 0.0, -5.0, 100.0, 1.0, -4.0,
+            0.0, 99.0, -5.0, 1.0, 100.0, -4.0,
+            0.0, -100.0, -5.0, 1.0, -99.0, -4.0,
+        ];
+        let mut out = vec![0u8; 9];
+        let n = cull_boxes(&boxes, &planes, &mut out).expect("layout accepted");
+        assert_eq!(n, 9);
+        let visible: usize = out.iter().map(|&b| b as usize).sum();
+        assert_eq!(visible, 5, "hand-counted answer is 5 of 9; the same number the Java oracle asserts");
+    }
+}
