@@ -147,6 +147,79 @@ jobs:
           cp -f "$JAR" bench/lineup/srv-live/mods/
           echo "pus in lineup: $(basename "$JAR")"
 
+      # THE GC ARM: the same server, the same mods, a collector that does not
+      # stop the world. The requirement was "make GC look like it does not
+      # exist"; this is the run that can either support that sentence or kill
+      # it. It is an arm, not a default, because a collector changed without an
+      # A/B is a belief with a flag attached.
+      #
+      # Comparable to the mod arm above: same jar set, same seed, same
+      # forceload, same sample period. The only difference is SOAK_GC.
+      - name: bratul gc-gone (Shenandoah)
+        continue-on-error: true
+        run: |
+          set +e
+          SOAK_ARM=mod SOAK_GC=gcgone SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
+            bash tools/ci/soak.sh > /tmp/gc-full.txt 2>&1
+          RC=$?
+          echo "rc=$RC"
+          tail -40 /tmp/gc-full.txt
+          mkdir -p .live
+          cp -f bench/live/SOAK-mod.tsv .live/SOAK-gcgone.tsv 2>/dev/null
+          {
+            echo "# bratul gc-gone (Shenandoah), $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
+            tail -70 /tmp/gc-full.txt
+          } > .live/soak-gcgone-arm.txt
+          git add -f .live/soak-gcgone-arm.txt .live/SOAK-gcgone.tsv 2>/dev/null
+          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: bratul gc-gone, rc=$RC" -q 2>/dev/null
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
+
+      - name: comparatia GC (Shenandoah vs G1)
+        continue-on-error: true
+        run: |
+          set +e
+          echo "== GC: Shenandoah vs G1, aceleasi moduri, acelasi timp ==" > /tmp/gccmp.txt
+          python3 - <<'PY' >> /tmp/gccmp.txt
+          import os
+
+          def read(p):
+              if not os.path.exists(p):
+                  return None
+              rows = []
+              for line in open(p, errors="replace"):
+                  line = line.strip()
+                  if not line or line.startswith("hour"):
+                      continue
+                  parts = line.split("\t")
+                  if len(parts) < 2:
+                      continue
+                  try:
+                      rows.append(float(parts[1]))
+                  except ValueError:
+                      pass
+              return rows
+
+          g1 = read("bench/live/SOAK-mod.tsv")
+          she = read("bench/live/SOAK-gcgone.tsv")
+          if not g1 or not she:
+              print("  LIPSA: unul din brate nu are esantioane, deci nu e comparatie.")
+              print("  (g1=%s shenandoah=%s)" % (bool(g1), bool(she)))
+          else:
+              def pct(v, p):
+                  s = sorted(v)
+                  return s[min(len(s) - 1, int(len(s) * p / 100))]
+              print("  esantioane: g1=%d shenandoah=%d" % (len(g1), len(she)))
+              print("  mediana   G1 %6.2f ms   Shenandoah %6.2f ms" % (pct(g1, 50), pct(she, 50)))
+              print("  p95       G1 %6.2f ms   Shenandoah %6.2f ms" % (pct(g1, 95), pct(she, 95)))
+              d = (pct(she, 95) - pct(g1, 95)) / pct(g1, 95) * 100 if pct(g1, 95) else 0
+              print("  coada: %+.1f%% (negativ = Shenandoah mai bun)" % d)
+          PY
+          cat /tmp/gccmp.txt
+          cp -f /tmp/gccmp.txt .live/soak-gc-compare.txt
+          git add -f .live/soak-gc-compare.txt 2>/dev/null
+          git -c user.name=oxi-ci -c user.email=ci@local commit -m "soak: comparatia GC" -q 2>/dev/null
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
+
       - name: bratul vanilla
         continue-on-error: true
         run: |
