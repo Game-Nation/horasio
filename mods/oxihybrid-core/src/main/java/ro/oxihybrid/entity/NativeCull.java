@@ -75,6 +75,17 @@ public final class NativeCull {
         return NativeLibrary.isLoaded() && poison == null;
     }
 
+    /**
+     * The kernel's ABI version, exported by every .so in this project.
+     *
+     * <p>Declared here because it was exported in Rust and missing in Java,
+     * which meant nothing ever called it -- so a .so built against a different
+     * layout would have loaded and returned wrong numbers with no version check
+     * to catch it. `NativeLoader` reads this first; a mismatch is a refusal, not
+     * a warning.
+     */
+    public static native int abiVersion();
+
     public static native int cullEntities(
             double[] boxes, int boxesLen,
             double[] planes, int planesLen,

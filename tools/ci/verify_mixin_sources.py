@@ -1345,6 +1345,20 @@ def main() -> int:
            "every top-level method starts at class depth" if method_depth is None
            else method_depth)
 
+        # THE JAR MUST RUN ON JDK 8 THROUGH 17. The plugins span that range,
+        # and `--release 8` only fails this at compile time, seven minutes in.
+        # The check is already written; it just was not called from here, which
+        # is the same defect as every other one in this file: a check nobody
+        # consults is a check that does not exist.
+        import subprocess as _sp
+        _root = pathlib.Path(__file__).resolve().parents[2]
+        _j8 = _sp.run(["python3", str(_root / "tools/ci/check_java8_api.py")],
+                      capture_output=True, text=True)
+        ok(_j8.returncode == 0,
+           "no Java 9+ API or syntax in a --release 8 tree"
+           if _j8.returncode == 0
+           else _j8.stdout.strip().splitlines()[0][:160])
+
         sane = check_java_looks_sane()
         ok(not sane,
            "every mod source is structurally whole and not cut short"

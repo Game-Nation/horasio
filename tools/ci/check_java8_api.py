@@ -72,6 +72,44 @@ def main() -> int:
                         bad += 1
                         break
 
+    # ------------------------------------------------------------------
+    # THE SAME RULE, FOR SYNTAX RATHER THAN API, AND FOR THE OTHER END.
+    # ------------------------------------------------------------------
+    # The user's requirement is that the jar runs on JDK 8 THROUGH 17, because
+    # the plugins on these servers span that whole range. `--release 8` already
+    # refuses Java 9+ SYNTAX at compile time, so nothing can ship with a record
+    # in it -- but it refuses seven minutes into a runner, and the failure is one
+    # line in a log nobody reads until a soak has already run.
+    #
+    # Checking the constructs here costs a regex and names the file. The set is
+    # the ones that actually get typed by habit: `record`, `sealed`, text blocks,
+    # `var`, switch expressions, and the pattern-matching `instanceof`.
+    SYNTAX_RULES = [
+        (re.compile(r"\b(?:public|private|static|final|abstract)?\s*record\s+\w+\s*\("),
+         "record (Java 16) -- not available in a --release 8 build"),
+        (re.compile(r"\bsealed\s+(?:class|interface)\b"),
+         "sealed class (Java 17)"),
+        (re.compile(r'"""'),
+         "text block (Java 15)"),
+        (re.compile(r"\bvar\s+\w+\s*="),
+         "var (Java 10) -- use the explicit type"),
+        (re.compile(r"\binstanceof\s+\w+\s+\w+\b"),
+         "pattern-matching instanceof (Java 16)"),
+    ]
+    for f in sorted(ROOT.rglob("*.java")):
+        if "build" in f.parts:
+            continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        for n, line in enumerate(text.splitlines(), 1):
+            code = line.split("//")[0]
+            if code.lstrip().startswith("*"):
+                continue
+            for rx, why in SYNTAX_RULES:
+                if rx.search(code):
+                    print(f"{f.relative_to(ROOT)}:{n}: {why}\n    {line.strip()}")
+                    bad += 1
+                    break
+
     print(f"\n{'FAILED' if bad else 'ok:'} {bad} Java-9+ API use(s) in a --release 8 tree")
     print("Not a parser: javac --release 8 remains the authority. This fails in a")
     print("second instead of seven minutes, on the calls people actually type.")
