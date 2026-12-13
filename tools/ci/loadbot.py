@@ -786,11 +786,14 @@ class Client:
         `fml:handshake` never gets past the first question -- which is exactly
         the 28 seconds.
         """
+        print(f"[fml] loginwrapper called, body={body[:24].hex()} ({len(body)}B)",
+              flush=True)
         try:
             i = 0
             n, i = read_varint_bytes(body, i)
             chan = body[i:i + n].decode("utf-8", "replace")
             i += n
+            print(f"[fml]   channel={chan!r} n={n}", flush=True)
             if chan != self.FML_LOGINWRAPPER:
                 return False           # not ours; the caller tries the other
             wrapper_id, i = read_varint_bytes(body, i)
