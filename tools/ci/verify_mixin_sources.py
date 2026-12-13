@@ -529,6 +529,50 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_no_minecraft_types_outside_mixin() -> list[str]:
+    """The decision layer must not name a Minecraft type. Run 49166465546 died here.
+
+    `SweepKernelHook.observe(AxisAlignedBB)` looked right and cost a whole CI
+    run:
+
+      SweepKernelHook.java:103: error: package net.minecraft.util.math does not exist
+
+    `build_mod.sh` compiles the mod in two layers: the decision layer against a
+    plain classpath, and the mixin layer against generated Minecraft stubs. A
+    Minecraft type in a decision-layer SIGNATURE drags that class into needing
+    stubs it will never get -- the build fails, and it fails on the runner where
+    nobody is watching, after the previous run's 40 minutes.
+
+    This check runs in a second and names the file and line.
+
+    Allowed outside /mixin/: `net.minecraftforge.fml.common.Mod` (it has a real
+    stub), and any mention inside a comment or a string, because a reflective
+    `Class.forName("net.minecraft...")` is the whole point of MethodProbe -- it
+    is how these names get learned in the first place.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    base = root / "mods/oxihybrid-core/src/main/java"
+    if not base.exists():
+        return ["the mod source tree is missing"]
+    problems = []
+    for f in sorted(base.rglob("*.java")):
+        if "/mixin/" in f.as_posix().replace("\\", "/"):
+            continue                      # the mixin layer gets stubs on purpose
+        code = _strip_java_noise(f.read_text())
+        for i, line in enumerate(code.splitlines(), 1):
+            t = line.strip()
+            if not t or t.startswith("//") or t.startswith("*"):
+                continue
+            if "net.minecraft" not in t:
+                continue
+            if "net.minecraftforge.fml.common.Mod" in t:
+                continue
+            problems.append(
+                f"{f.name}:{i}: names a Minecraft type outside the mixin layer, "
+                f"which compiles without stubs -- {t[:70]}")
+    return problems
+
+
 def check_shadowed_fields_are_used() -> list[str]:
     """A @Shadow that nothing reads is a claim the mixin never cashes.
 
@@ -1401,6 +1445,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        mc = check_no_minecraft_types_outside_mixin()
+        ok(not mc,
+           "the decision layer names no Minecraft type (it compiles without stubs)"
+           if not mc else "; ".join(mc[:3]))
 
         shadows = check_shadowed_fields_are_used()
         ok(not shadows,

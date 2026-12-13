@@ -186,7 +186,9 @@ public abstract class VoxelShapeSweepMixin {
         try {
             final AxisAlignedBB box = this.field_234869_b_;
             if (box != null) {
-                ro.oxihybrid.core.hook.SweepKernelHook.observe(box);
+                ro.oxihybrid.core.hook.SweepKernelHook.observe(
+                        box.minX, box.minY, box.minZ,
+                        box.maxX, box.maxY, box.maxZ);
             }
         } catch (Throwable t) {
             ro.oxihybrid.core.hook.SweepKernelHook.noteReadFailure(t);

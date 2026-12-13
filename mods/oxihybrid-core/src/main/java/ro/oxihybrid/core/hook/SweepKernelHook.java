@@ -98,9 +98,15 @@ public final class SweepKernelHook {
      * without an allocation per sweep, and an allocation on this path is the
      * exact cost the first version of this mixin was reverted for.
      *
-     * @param box the entity's bounding box, never null (the caller checks)
+     * <p>The box arrives as six doubles rather than as an AxisAlignedBB, and
+     * that is a build constraint talking: the decision layer compiles without
+     * Minecraft on the classpath (only the mixin layer gets stubs), so a method
+     * whose signature names a Minecraft type pushes the whole class into the
+     * mixin layer and breaks the build. The mixin has the box; this layer only
+     * ever needed six numbers.
      */
-    public static void observe(net.minecraft.util.math.AxisAlignedBB box) {
+    public static void observe(double minX, double minY, double minZ,
+                               double maxX, double maxY, double maxZ) {
         final long n = OFFERED.incrementAndGet();
         // SAMPLED THE SAME WAY THE COUNTER IS: one in 256.
         //
@@ -118,12 +124,12 @@ public final class SweepKernelHook {
                 UNREADABLE.incrementAndGet();
                 return;
             }
-            b[0] = box.minX;
-            b[1] = box.minY;
-            b[2] = box.minZ;
-            b[3] = box.maxX;
-            b[4] = box.maxY;
-            b[5] = box.maxZ;
+            b[0] = minX;
+            b[1] = minY;
+            b[2] = minZ;
+            b[3] = maxX;
+            b[4] = maxY;
+            b[5] = maxZ;
             EntityBoxHook.observeSweep(EntityBoxHook.SAMPLED_ONE);
         } catch (Throwable t) {
             noteReadFailure(t);
