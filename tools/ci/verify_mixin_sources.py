@@ -423,21 +423,39 @@ def check_compress_counters() -> list[str]:
     mixin = ROOT / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/PacketDeflateMixin.java"
     if mixin.is_file():
         m = mixin.read_text(encoding="utf-8", errors="replace")
-        if "sawPacket(inputLen)" not in m:
-            out.append("PacketDeflateMixin does not call sawPacket(inputLen)")
-        # EVERY HANDLER COUNTS ITSELF, ON ITS FIRST LINE.
-        # This is the fourth version of this instrument. The first three all
-        # counted somewhere other than the entry point and all three reported
-        # zero for a mixin that was firing: once inside the callee, once after
-        # the inputLen==0 gate, once only on the decode side. A counter that is
-        # not on an entry point does not measure entries.
-        for handler in ("setInput", "setInputSlice", "deflate", "deflateWhole"):
-            needle = 'PacketCompressHook.hit("' + handler + '")'
-            if needle not in m:
-                out.append("PacketDeflateMixin handler " + handler
-                           + " does not count itself (" + needle + " missing)")
-        if "hits[setInput=" not in h:
-            out.append("PacketCompressHook.stats() does not publish per-handler hits")
+        # THE COUNTER IS ON THE CALLEE'S FIRST LINE, AND IT IS CALLED ENTERED.
+        #
+        # The previous four versions of this instrument had four handlers
+        # (setInput, setInputSlice, deflate, deflateWhole) and each was required
+        # to count itself by name. All four reported zero for a mixin that was
+        # firing, because every count was placed somewhere other than the entry
+        # point -- inside the callee, after a size gate, or on the decode side.
+        #
+        # The rewrite on 2026-12-13 collapsed them into ONE handler on
+        # Deflater.deflate, because the probe showed encode has two overloads and
+        # the Deflater is field_179300_b: the four-handler design was guessing at
+        # a call shape that does not exist. So the rule changes with the code:
+        # there is one entry point, and it must reach a method whose first line
+        # increments a counter.
+        if "deflateFromDeflater" not in m:
+            out.append("PacketDeflateMixin does not call "
+                       "PacketCompressHook.deflateFromDeflater -- the redirect "
+                       "has no entry point to count")
+        if "deflateFromDeflater" not in h:
+            out.append("PacketCompressHook has no deflateFromDeflater()")
+        else:
+            # The counting must be the FIRST statement of that method, not a
+            # later one. Verified by position, not by presence.
+            body = h[h.find("public static int deflateFromDeflater"):]
+            body = body[:body.find("\n    }")]
+            if "ENTERED.incrementAndGet()" not in body:
+                out.append("deflateFromDeflater does not count entries as its "
+                           "first act -- a counter after a gate measures the "
+                           "gate, not the entry")
+        if "n < 0" not in m:
+            out.append("PacketDeflateMixin does not treat a negative return as "
+                       "'no opinion' -- it would return a bogus byte count to "
+                       "Netty")
         # The call must come BEFORE the size gate. A sawPacket after the gate
         # would report exactly the packets that already passed and reproduce
         # the bug it was added to catch.

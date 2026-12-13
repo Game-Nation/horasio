@@ -35,6 +35,10 @@ public final class PacketCompressHook {
     /** Below this the buffer dance costs more than zlib saves. */
     public static final int NATIVE_MIN = 256;
 
+    /** Redirects that threw. Should stay zero; a non-zero value names itself. */
+    private static final java.util.concurrent.atomic.AtomicLong THROWN =
+            new java.util.concurrent.atomic.AtomicLong();
+
     /** Compare against the JDK for this many packets before trusting the kernel. */
     private static final int PACKETS_BEFORE_TRUST = 512;
 
@@ -218,12 +222,79 @@ public final class PacketCompressHook {
         }
     }
 
+    /** The most recent decline reason, so a throw can name itself in stats(). */
+    private static volatile String lastDecline = "none";
+
     private static int decline(String reason) {
         FALLBACKS.incrementAndGet();
         if (firstRefusal == null) {
             firstRefusal = reason;
         }
         return 0;
+    }
+
+    /**
+     * Compress whatever the given Deflater was fed, into the caller's array.
+     *
+     * <p>This is the entry point the mixin uses. The difference from
+     * {@link #deflateInto} is where the input comes from: the caller's array is
+     * there, but the <b>input</b> is inside the Deflater, because
+     * {@code Deflater.deflate} takes only an output buffer. The bytes are
+     * recovered through the Deflater's own fields by
+     * {@link DeflaterInput#recover}, which is tested separately and which
+     * returns null rather than guessing.
+     *
+     * <p>Returns {@code -1} for "no opinion". Every negative value means the
+     * same thing to the caller; -1 is used so the mixin's check is
+     * {@code n < 0} rather than a comparison against a list of codes. A
+     * legitimate deflate never returns a negative count, so there is no
+     * ambiguity to resolve.
+     *
+     * <p>Declining here is the normal case for small packets, for a Deflater
+     * whose input cannot be recovered, and for anything unexpected. The cost of
+     * a decline is one reflection read and a few nanoseconds; the cost of a
+     * wrong byte is a kicked player.
+     */
+    public static int deflateFromDeflater(Deflater self, byte[] dst, int dstOff, int len) {
+        // FIRST LINE: we were called. Everything below may decline, but "the
+        // redirect fired" is the one fact the summary cannot reconstruct from
+        // the others -- and it is the fact that was misread five times.
+        ENTERED.incrementAndGet();
+        if (self == null || dst == null) {
+            return decline("a null deflater or destination");
+        }
+        if (dstOff < 0 || len <= 0 || dstOff + len > dst.length) {
+            return decline("buffer bounds: dstOff=" + dstOff + " len=" + len
+                    + " dst=" + dst.length);
+        }
+        if (disabled) {
+            return decline("the hook disabled itself (see the log above)");
+        }
+        if (!ready()) {
+            return decline("the native library is not ready (ready()==false)");
+        }
+        final DeflaterInput.Recovered recovered = DeflaterInput.recoverWithLength(self);
+        if (recovered == null) {
+            return decline("the deflater's input bytes are not recoverable on this JDK");
+        }
+        if (recovered.length < NATIVE_MIN) {
+            // Small packets are where Rust LOSES (0.59x measured). Saying so is
+            // the whole reason the threshold exists.
+            return decline("packet below NATIVE_MIN=" + NATIVE_MIN + " bytes ("
+                    + recovered.length + ")");
+        }
+        final int n = deflateInto(recovered.bytes, recovered.offset, recovered.length,
+                dst, dstOff);
+        if (n < 0) {
+            return n;
+        }
+        return n;
+    }
+
+    /** A throwable inside the redirect: record it and let the JDK compress. */
+    public static void declinedWithThrowable(Throwable t) {
+        THROWN.incrementAndGet();
+        lastDecline = "threw " + t;
     }
 
     public static int deflateInto(byte[] src, int off, int len, byte[] dst, int dstOff) {

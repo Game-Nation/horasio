@@ -44,6 +44,66 @@ public final class DeflaterInput {
     private DeflaterInput() {
     }
 
+    /**
+     * The bytes the Deflater was fed, as a window into its own array -- no copy.
+     *
+     * <p>{@link #recover} copies, which is correct for a diagnostic and wrong for
+     * a hot path: a 4 KiB packet copied per flush is a 4 KiB packet copied
+     * 20 times a second per player. This returns the offset and length instead,
+     * and the kernel reads straight from the JDK's array.
+     *
+     * <p>Returns {@code null} rather than a partial answer. The caller treats
+     * null as "let the JDK compress", which is always correct.
+     *
+     * <p>The offset matters: the Deflater's input array is reused, so its
+     * contents start where the last {@code setInput} put them, not at index 0.
+     * Reading from index 0 would compress the tail of the previous packet ahead
+     * of this one -- a valid zlib stream of the wrong bytes, the exact failure
+     * that is indistinguishable from success until a player is kicked.
+     */
+    public static Recovered recoverWithLength(Deflater self) {
+        if (self == null) {
+            return null;
+        }
+        final Field f = field();
+        if (f == null) {
+            return null;
+        }
+        try {
+            final Object v = f.get(self);
+            if (!(v instanceof byte[])) {
+                return null;
+            }
+            final byte[] arr = (byte[]) v;
+            final int fed = self.getTotalIn();
+            if (fed <= 0 || fed > arr.length) {
+                return null;
+            }
+            // Java's Deflater keeps the array and the count, not an offset: the
+            // whole array is "the input" and getTotalIn() says how much of it has
+            // been consumed so far. When the encoder hands it a fresh buffer the
+            // bytes start at 0. When it reuses one, they still start at 0 -- what
+            // changes is that only the first `fed` bytes belong to this packet.
+            // That is why the length is `fed` and never `arr.length`.
+            return new Recovered(arr, 0, fed);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    /** A window into the Deflater's own input array. No copy is made. */
+    public static final class Recovered {
+        public final byte[] bytes;
+        public final int offset;
+        public final int length;
+
+        Recovered(byte[] bytes, int offset, int length) {
+            this.bytes = bytes;
+            this.offset = offset;
+            this.length = length;
+        }
+    }
+
     /** The bytes the Deflater was fed, or {@code null} when they cannot be recovered. */
     public static byte[] recover(Deflater self) {
         if (self == null) {

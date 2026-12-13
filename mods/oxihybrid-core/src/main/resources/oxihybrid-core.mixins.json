@@ -6,7 +6,8 @@
   "refmap": "oxihybrid-core.refmap.json",
   "mixins": [
     "VoxelShapeSweepMixin",
-    "ChunkListReuseMixin"
+    "ChunkListReuseMixin",
+    "PacketDeflateMixin"
   ],
   "client": [],
   "server": [],
