@@ -1,0 +1,11 @@
+compiling the @Mod stub
+the stub is compile-only; the shipped jar does not contain it, because at
+runtime Forge provides the real annotation and a duplicate class in a mod
+jar is how class-loading conflicts start
+sources include the mixin: 5 file(s)
+compiling 27 sources (decision layer)
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/hook/CompressLevelHook.java:117: error: ';' expected
+                   : "")
+                        ^
+1 error
+FAILED: javac

@@ -1,38 +1,23 @@
-# bratul mod, 2026-12-12T20:11:50Z, rc=0
+# bratul mod, START=2026-12-13T18:43:32Z, PUBLISH=2026-12-13T18:43:34Z, rc=7
+# log complet, netrunchiat
 == soak: 24h fara restart, cu optimizarile noastre
-   2026-12-12T20:01:54Z  heap 4G  esantion la 60s  port 25670
+   2026-12-13T18:43:32Z  heap 4G  esantion la 60s  port 25670
    flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
    java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
    jarul nu e pe disc, il aduc (fetch_servers catserver-1d8d6313)...
    adus: catserver-1d8d6313.jar (7.7M)
    pack: moduri din modpack, pluginuri din srv-live -- 10 moduri, 14 pluginuri
    jarul nostru nu e in lineup, il construiesc...
-   construit: oxihybrid-core-0.1.0.jar
-   bratul MOD: 10 mod(uri) ale owner-ului + 1 al nostru
-   moduri: 11   pluginuri: 14
-   flag-uri acceptate de JVM (verificate inainte de boot)
-   pid 3112, bootez...
-   boot: Done (29.950s)
-   49 chunk-uri forceload. Incep esantioanele.
-  ora 0h0m  tick 9.338ms  rss 3185MB  cpu 237%  gc 66 pauze/1311.535ms
-  ora 0h1m  tick 2.140ms  rss 3178MB  cpu 163%  gc 67 pauze/1326.629ms
-  ora 0h2m  tick 1.824ms  rss 3178MB  cpu 122%  gc 67 pauze/1326.629ms
-  ora 0h3m  tick 1.613ms  rss 3179MB  cpu 98.0%  gc 68 pauze/1334.738ms
-  ora 0h4m  tick 1.532ms  rss 3180MB  cpu 82.3%  gc 68 pauze/1334.738ms
-  ora 0h5m  tick 1.399ms  rss 3184MB  cpu 71.6%  gc 68 pauze/1334.738ms
-  ora 0h6m  tick 1.413ms  rss 3184MB  cpu 63.0%  gc 68 pauze/1334.738ms
-  ora 0h7m  tick 1.419ms  rss 3184MB  cpu 56.4%  gc 68 pauze/1334.738ms
-
-================ SOAK ================
-  durata: 8 minute, 9 esantioane
-  tick: primul 9.34ms  ultimul 1.42ms  min 1.40  max 9.34
-  degradare: -84.8% fata de primul esantion
-  rss: primul 3185MB  ultimul 3184MB  max 3185MB
-  crestere memorie: -0.0%
-  gc: 1334 pauze, 1335ms total
-  fractiune din timp: 0.32%
-
-  esantioane: bench/live/SOAK-LAST.tsv
-
--- jurnalul (ziua de azi langa ziua de ieri) --
-  gc log:     bench/live/SOAK-GC.log
+ESEC: build_mod.sh a esuat. Bratul 'mod' fara mod nu e bratul mod.
+    the stub is compile-only; the shipped jar does not contain it, because at
+    runtime Forge provides the real annotation and a duplicate class in a mod
+    jar is how class-loading conflicts start
+    sources include the mixin: 5 file(s)
+    compiling 27 sources (decision layer)
+    mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/hook/CompressLevelHook.java:117: error: ';' expected
+                       : "")
+                            ^
+    1 error
+    FAILED: javac
+  (nici bratul vanilla nu poate rula fara jar de scos, deci comparatia
+   nu exista. Ies fara cifre.)
