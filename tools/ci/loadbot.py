@@ -330,8 +330,18 @@ class Client:
                       f"({len(body)}B, compression={self.compression})",
                       flush=True)
             if pid == 0x04 and self.fml:
-                # Login Plugin Message on fml:handshake. This is the negotiation
-                # that decides whether we are allowed in at all.
+                # Login Plugin Message. TWO channels arrive here and they are
+                # different phases: `fml:loginwrapper` wraps the vanilla login
+                # sequence, `fml:handshake` negotiates registries afterwards.
+                # CATSERVER USES THE FIRST ONE, and this code only knew the
+                # second -- so the wrapper was handed to a handler that returned
+                # immediately, the server's query went unanswered, and it
+                # answered with a Disconnect whose first bytes are
+                # `1{"translate":"m` (multiplayer.disconnect.*). The client
+                # reported `connected 0/1 in 28.8s`, which looks like a
+                # timeout and is actually a refusal it never read.
+                if self._handle_fml_loginwrapper(body):
+                    continue
                 self._handle_fml_login(body)
                 continue
             # 0x02 = Login Success, 0x00 = Disconnect
@@ -738,6 +748,132 @@ class Client:
     #     rejects a reply whose channel versions do not match; the version the
     #     server itself published is the only one a bot without jars can send.
     FML_CHANNEL = "fml:handshake"
+    # THE OTHER FML CHANNEL, AND THE ONE CATSERVER ACTUALLY USES AT LOGIN.
+    # `fml:loginwrapper` carries wrapped vanilla login packets: query start,
+    # mod list, config data, and the wrapped Login Success. `fml:handshake`
+    # carries the post-join registry negotiation. They are different phases and
+    # a client that only knows one of them waits forever.
+    FML_LOGINWRAPPER = "fml:loginwrapper"
+
+    def _handle_fml_loginwrapper(self, body: bytes) -> bool:
+        """The Login Plugin Message on `fml:loginwrapper`. Returns True if handled.
+
+        WHAT CATSERVER ACTUALLY SENDS, AND WHY THIS WAS INVISIBLE
+        --------------------------------------------------------
+        The trace on run 49127992768 printed, before anything else:
+
+            [login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1319B)
+            [login] frame id=0x00 body=317b227472616e736c617465223a226d (50B)
+
+        `0010` is a 16-byte channel name: `fml:loginwrapper`. The next frame is
+        id 0x00, a Disconnect, whose body starts `1{"translate":"m` -- a
+        translated kick message. So the server did not time out: it asked its
+        question on a channel this client did not know, decided the client was
+        broken, and said so. The bot's summary line was `connected 0/1 in
+        28.8s`, which is the same sentence a timeout produces and a completely
+        different event.
+
+        THE FORMAT, from Forge 1.16.5's FMLHandshakeHandler.onLoginWrapper and
+        NetworkInitialization:
+            channel name (string)
+            login-wrapper packet id (varint) -- 0x01 for FMLHS
+            payload: message id (varint) then its body
+        Message ids on this channel are the same enum as the post-join
+        handshake: 1 = MOD_LIST, 2 = MOD_LIST_REPLY, 3 = REGISTRY, 99 = ACK.
+
+        Modern Forge wraps the ENTIRE login (query, mod list, config, and even
+        Login Success) inside this channel, so a client that only answers
+        `fml:handshake` never gets past the first question -- which is exactly
+        the 28 seconds.
+        """
+        try:
+            i = 0
+            n, i = read_varint_bytes(body, i)
+            chan = body[i:i + n].decode("utf-8", "replace")
+            i += n
+            if chan != self.FML_LOGINWRAPPER:
+                return False           # not ours; the caller tries the other
+            wrapper_id, i = read_varint_bytes(body, i)
+            # THE MESSAGE ID IS NOT THE FIRST FIELD OF THE PAYLOAD.
+            # The observed frame (run 49127992768) was
+            #   0x04 | "fml:loginwrapper" | 01 | 00 | 00 | <payload>
+            # which is wrapper packet id, login index, then the inner
+            # handshake message. Reading the payload straight after the wrapper
+            # id took the INDEX for the message id -- a message 0, which is
+            # neither MOD_LIST nor REGISTRY, so it fell through to the ack path
+            # and the server's real MOD_LIST was answered with an ack.
+            # Both fields are read here; the payload starts after them.
+            login_index, i = read_varint_bytes(body, i)
+            msg, i = read_varint_bytes(body, i)
+            payload = body[i:]
+
+            # Every wrapper message needs an answer, and the answer must carry
+            # the SAME wrapper id and the SAME index the server used. Forge
+            # tracks them as a transaction; an unmatched reply is discarded and
+            # the connection waits until the server's own deadline.
+            idx = login_index
+
+            if msg == 1:                   # MOD_LIST (server -> client)
+                j = 0
+                cnt, j = read_varint_bytes(payload, j)
+                self.fml_mods = []
+                for _ in range(cnt):
+                    ln, j = read_varint_bytes(payload, j)
+                    self.fml_mods.append(payload[j:j + ln].decode("utf-8", "replace"))
+                    j += ln
+                cnt, j = read_varint_bytes(payload, j)
+                self.fml_channels = {}
+                for _ in range(cnt):
+                    ln, j = read_varint_bytes(payload, j)
+                    k = payload[j:j + ln].decode("utf-8", "replace"); j += ln
+                    ln, j = read_varint_bytes(payload, j)
+                    v = payload[j:j + ln].decode("utf-8", "replace"); j += ln
+                    self.fml_channels[k] = v
+                cnt, j = read_varint_bytes(payload, j)
+                self.fml_registries = []
+                for _ in range(cnt):
+                    ln, j = read_varint_bytes(payload, j)
+                    self.fml_registries.append(payload[j:j + ln].decode("utf-8", "replace"))
+                    j += ln
+                self.fml_got_modlist = True
+                print(f"[fml] MOD_LIST {len(self.fml_mods)} mods, "
+                      f"{len(self.fml_channels)} channels, "
+                      f"{len(self.fml_registries)} registries", flush=True)
+                # MOD_LIST_REPLY, echoing the server's own versions: a server
+                # compares against a predicate it published, so its own answer
+                # is the only one guaranteed to satisfy it.
+                out = bytearray()
+                out += varint(len(self.fml_mods))
+                for m in self.fml_mods:
+                    out += pack_string(m)
+                out += varint(len(self.fml_channels))
+                for k, v in self.fml_channels.items():
+                    out += pack_string(k) + pack_string(v)
+                out += varint(0)
+                self._send_wrapper(wrapper_id, idx, 2, bytes(out))
+                return True
+
+            if msg == 3:                   # REGISTRY: acknowledge and go on
+                print(f"[fml] REGISTRY request acked", flush=True)
+                self._send_wrapper(wrapper_id, idx, 99, b"")
+                return True
+
+            if msg == 99:                  # ACK from the server: nothing to do
+                return True
+
+            print(f"[fml] wrapper msg={msg} len={len(payload)} -- acked", flush=True)
+            self._send_wrapper(wrapper_id, idx, 99, b"")
+            return True
+        except Exception as e:             # noqa: BLE001
+            print(f"[fml] loginwrapper parse failed: {type(e).__name__}: {e}",
+                  flush=True)
+            return True                    # do not fall through to the other handler
+
+    def _send_wrapper(self, wrapper_id: int, index: int, msg: int,
+                      payload: bytes) -> None:
+        """Send one Login Plugin Message on `fml:loginwrapper`."""
+        self._send(0x04, pack_string(self.FML_LOGINWRAPPER) + varint(wrapper_id)
+                   + varint(index) + varint(msg) + payload)
 
     def _handle_fml_login(self, body: bytes) -> None:
         i = 0
