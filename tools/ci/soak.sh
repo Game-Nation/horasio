@@ -408,8 +408,13 @@ print('joined=%s still_connected=%s fml_mods=%s fml_reg_acked=%s err=%s' % (
   else
     say "   bot report: not written (the bot never got far enough)"
   fi
-  say "   Ultimele linii din bot.log:"
-  tail -6 "$BOT_LOG" 2>/dev/null | sed 's/^/     /' | tee -a "$OUT"
+  # THE WHOLE CLIENT LOG, NOT THE LAST SIX LINES.
+  # The bot prints one line per distinct login frame and one per FML message it
+  # handles. With `tail -6` those lines sat above the cut, and the published
+  # evidence was the summary line plus nothing -- which is how a handler that
+  # WAS running looked identical to one that was not, for two dispatches.
+  say "   bot.log, integral ($(wc -l < "$BOT_LOG" 2>/dev/null || echo 0) linii):"
+  sed 's/^/     /' "$BOT_LOG" 2>/dev/null | tee -a "$OUT"
   # PUBLISHED, because the arm's own log said "the bot did not connect" and the
   # file with the reason was in a temp directory that dies with the runner.
   # TWO PLACES, BECAUSE ONE OF THEM DID NOT EXIST.
