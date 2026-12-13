@@ -638,6 +638,41 @@ def check_cull_kernel_parity():
     return None
 
 
+def check_java_braces_balance():
+    """A cut-and-paste that lands between a javadoc and its method breaks the file.
+
+    This happened on 2026-12-13: three helper methods were inserted between the
+    javadoc of `mixinConfigState` and `mixinConfigState` itself, so the class was
+    closed by a stray brace and the rest of the file sat outside it. javac found
+    it (`class, interface, or enum expected`, line 359) -- on the runner, in the
+    mod-build step, after a soak had already been dispatched.
+
+    Brace counting without removing comments and strings is useless here, because
+    this project's comments contain braces and are longer than the code. So:
+    strip block comments, line comments and string literals, then require the
+    counts to match AND the final depth to be zero.
+    """
+    import re as _re
+    root = pathlib.Path(__file__).resolve().parents[2]
+    core = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java"
+    if not core.exists():
+        return "OxiHybridCore.java is missing"
+    t = core.read_text()
+    t = _re.sub(r"/\*.*?\*/", "", t, flags=_re.S)
+    t = _re.sub(r"//[^\n]*", "", t)
+    t = _re.sub(r'"(?:\\.|[^"\\])*"', '""', t)
+    depth = 0
+    for i, line in enumerate(t.splitlines(), 1):
+        depth += line.count("{") - line.count("}")
+        if depth < 0:
+            return f"OxiHybridCore.java: brace depth goes negative at line {i}"
+    if depth != 0:
+        return (f"OxiHybridCore.java: brace depth ends at {depth}, not 0 -- a "
+                "method is not closed, usually because something was pasted "
+                "between a javadoc and the method it documents")
+    return None
+
+
 def check_shutdown_hook_is_registered():
     """A shutdown hook nobody registers prints nothing, and reports no error.
 
@@ -923,6 +958,9 @@ def main() -> int:
         # File questions first, so the BLOCKED branch below cannot swallow them.
         kh = check_kernel_hook_is_honest()
         ok(kh is None, "the first kernel hook is honest about whether it ran" if kh is None else kh)
+
+        braces = check_java_braces_balance()
+        ok(braces is None, "OxiHybridCore.java is brace-balanced" if braces is None else braces)
 
         hook = check_shutdown_hook_is_registered()
         ok(hook is None, "the shutdown hook is registered and its verdicts survive"

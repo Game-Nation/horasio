@@ -166,37 +166,6 @@ public final class OxiHybridCore {
         // UNPROVEN is printed when it is false. A run that ends before the
         // shutdown hook fires prints none of this, and absence is also a
         // truthful answer: the receipt then says the module wrote no verdict.
-    /**
-     * Print a verdict at shutdown, in a way that cannot be swallowed.
-     *
-     * <p>At shutdown the server's logger is already closed, so LOG.* writes
-     * vanish -- and so does the LOG.warning that reports the write failing.
-     * System.out is still connected and is what the server's own redirect sends
-     * to the log file.
-     *
-     * <p>Never throws. A diagnostic that can take down the shutdown of a server
-     * is worse than no diagnostic.
-     */
-    private static void emit(String line) {
-        try {
-            System.out.println(line);
-            System.out.flush();
-        } catch (Throwable ignored) {
-            // Nothing left to do, and nothing to report it to.
-        }
-    }
-
-    /** The compression counters, or the reason they could not be read. */
-    private static String describeCompress() {
-        try {
-            return (ro.oxihybrid.core.net.PacketCompressHook.proven()
-                    ? "PROVEN" : "UNPROVEN")
-                    + " -- " + ro.oxihybrid.core.net.PacketCompressHook.stats();
-        } catch (Throwable t) {
-            return "counters threw: " + t;
-        }
-    }
-
     private void registerShutdownVerdicts() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             // WHY THESE LINES GO TO System.out AND NOT THROUGH THE LOGGER.
@@ -281,6 +250,37 @@ public final class OxiHybridCore {
      * The constants below are compiled into the same jar as the code they
      * describe, so a build that drops one cannot leave this line unchanged.
      */
+    /**
+     * Print a verdict at shutdown, in a way that cannot be swallowed.
+     *
+     * <p>At shutdown the server's logger is already closed, so LOG.* writes
+     * vanish -- and so does the LOG.warning that reports the write failing.
+     * System.out is still connected and is what the server's own redirect sends
+     * to the log file.
+     *
+     * <p>Never throws. A diagnostic that can take down the shutdown of a server
+     * is worse than no diagnostic.
+     */
+    private static void emit(String line) {
+        try {
+            System.out.println(line);
+            System.out.flush();
+        } catch (Throwable ignored) {
+            // Nothing left to do, and nothing to report it to.
+        }
+    }
+
+    /** The compression counters, or the reason they could not be read. */
+    private static String describeCompress() {
+        try {
+            return (ro.oxihybrid.core.net.PacketCompressHook.proven()
+                    ? "PROVEN" : "UNPROVEN")
+                    + " -- " + ro.oxihybrid.core.net.PacketCompressHook.stats();
+        } catch (Throwable t) {
+            return "counters threw: " + t;
+        }
+    }
+
     /**
      * Whether the mixin can see a packet's bytes on this JVM.
      *
