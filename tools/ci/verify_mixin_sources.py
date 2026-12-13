@@ -416,6 +416,42 @@ def check_every_import_has_a_stub() -> list[str]:
     return problems
 
 
+def check_no_unmeasured_claims() -> list[str]:
+    """A diagnostic may not assert something its own numbers do not support.
+
+    `CompressLevelHook.summary()` printed, on every real server:
+
+        "0 Deflater(s) at level 1, 0 left at the requested level -- OFF BY
+         DESIGN (CompressLevelHook.enabled == false) ... The redirect IS applied;
+         the body declines to change the level"
+
+    `passthrough` is incremented by the very same redirect body, four lines
+    below the message that produced this text. Zero in BOTH counters means the
+    body never ran -- so the sentence "the redirect IS applied" was printed on
+    the one run whose own evidence said it was not, and it sent a dispatch to
+    the wrong question twice.
+
+    The rule this check enforces: a summary that reports a zero may not use the
+    words "IS applied" (or "is applied") about the thing that produced the zero.
+    State what the number supports, or state nothing.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    hook = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/hook/CompressLevelHook.java"
+    if not hook.exists():
+        return ["CompressLevelHook.java is missing"]
+    t = hook.read_text()
+    import re as _re
+    code = _re.sub(r"/\*.*?\*/", "", t, flags=_re.S)
+    # Keep string literals here: the claim lives inside one.
+    if _re.search(r'"\s*--[^"]*\bIS applied\b', code):
+        return ("CompressLevelHook.summary() claims 'the redirect IS applied' in a "
+                "string; that is an assertion the counters do not support")
+    if "levelOne.get()" not in code or "passthrough" not in code:
+        return ("summary() no longer reads both counters; a zero cannot then be "
+                "distinguished from a redirect that never ran")
+    return None
+
+
 def check_deflate_descriptor() -> list[str]:
     """The redirect must name the overload that 1.16.5's bytecode contains.
 
@@ -1195,6 +1231,11 @@ def main() -> int:
         ok(method_depth is None,
            "every top-level method starts at class depth" if method_depth is None
            else method_depth)
+
+        claims = check_no_unmeasured_claims()
+        ok(claims is None,
+           "the level summary does not claim more than its counters show"
+           if claims is None else claims)
 
         desc = check_deflate_descriptor()
         ok(not desc, "the deflate redirect targets the 1.16.5 overload"

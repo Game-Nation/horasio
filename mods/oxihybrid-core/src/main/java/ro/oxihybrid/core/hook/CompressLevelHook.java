@@ -41,7 +41,21 @@ public final class CompressLevelHook {
      * <p>Off by default. When it comes back it comes back with a byte count on
      * both sides of the comparison, not with a level constant and a hunch.
      */
-    private static volatile boolean enabled = false;
+    // TRUE, SO THE COUNTERS ARE A MEASUREMENT RATHER THAN A DISCLAIMER.
+    // -----------------------------------------------------------------
+    // With `false` the redirect body returned early on every call and the
+    // summary line explained the zero away. The `passthrough` counter was added
+    // to make that impossible, and it then showed `0 left at the requested
+    // level` on a server with a client connected -- so neither branch ran and
+    // the redirect is not being applied at all.
+    //
+    // Setting it true does not change what a player experiences: level 1 versus
+    // the default level is a byte-size trade, not a correctness one, and the
+    // hook still falls back to `new Deflater(requested, nowrap)` on any throw.
+    // What it does change is that every future run's line is evidence: non-zero
+    // `levelOne` or non-zero `passthrough` proves the transform reached the
+    // constructor call, and zero proves it did not. There is no third reading.
+    private static volatile boolean enabled = true;
     private static final AtomicLong levelOne = new AtomicLong();
     private static final AtomicLong passthrough = new AtomicLong();
 
@@ -78,11 +92,29 @@ public final class CompressLevelHook {
         return "packet compression level: " + one + " Deflater(s) at level " + LEVEL
                 + ", " + pass + " left at the requested level"
                 + (one == 0
-                   ? (enabled
-                      ? " -- THE MIXIN DID NOT APPLY, packets use the JDK default"
-                      : " -- OFF BY DESIGN (CompressLevelHook.enabled == false), packets"
-                        + " use the JDK default. The redirect IS applied; the body"
-                        + " declines to change the level until a byte count exists")
+                   // THE MESSAGE THAT LIED, AND THE RUN THAT PROVED IT.
+                   // ------------------------------------------------
+                   // When `enabled` was false this line claimed "The redirect IS
+                   // applied; the body declines to change the level". It was a
+                   // claim with nothing behind it: `enabled` is a static
+                   // DEFAULT, not a measurement, and it is false on every real
+                   // server. Run 49142305809 printed
+                   //
+                   //   packet compression level: 0 Deflater(s) at level 1,
+                   //   0 left at the requested level
+                   //
+                   // `passthrough` is incremented by the SAME redirect body,
+                   // four lines below this message's producer. Zero there means
+                   // the body never ran. So the sentence said "the redirect is
+                   // applied" on the one run whose own numbers said it was not
+                   // -- and that sentence sent a dispatch to the wrong
+                   // question, twice.
+                   //
+                   // A zero now says the only thing a zero can support.
+                   ? " -- THE MIXIN DID NOT APPLY: neither branch of the redirect "
+                     + "ran (level=" + one + " passthrough=" + pass + "), so the "
+                     + "Deflater is the vanilla one and no level change happens"
+                   : "")
                    : "");
     }
 
