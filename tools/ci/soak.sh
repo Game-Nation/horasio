@@ -344,7 +344,13 @@ say "   49 chunk-uri forceload. Incep esantioanele."
 # vanilla arm that has no bot. `hold` keeps the connection alive and nothing
 # else.
 BOT_LOG="$D/bot.log"
-( python3 "$ROOT/tools/ci/loadbot.py" --host 127.0.0.1 --port "$PORT" \
+# `python3 -u` IS NOT A DETAIL: WITHOUT IT bot.log STAYS EMPTY UNTIL THE BOT EXITS.
+# -------------------------------------------------------------------------
+# Python block-buffers stdout when it is not a terminal, so `connected 0/1 in
+# 0.4s` sat in a buffer while this script watched an empty file, timed out, and
+# reported "the bot did not connect" without the one line that said why. The
+# check was right and the evidence was invisible.
+( python3 -u "$ROOT/tools/ci/loadbot.py" --host 127.0.0.1 --port "$PORT" \
       --count 1 --seconds "$SECS" --play hold --fml --warmup 5 \
       --report "$D/bot-report.json" > "$BOT_LOG" 2>&1 || true ) &
 BOT_PID=$!
@@ -382,6 +388,9 @@ else
   say "   NettyCompressionEncoder nu se incarca, iar entered=0 nu dovedeste nimic."
   say "   Ultimele linii din bot.log:"
   tail -6 "$BOT_LOG" 2>/dev/null | sed 's/^/     /' | tee -a "$OUT"
+  # PUBLISHED, because the arm's own log said "the bot did not connect" and the
+  # file with the reason was in a temp directory that dies with the runner.
+  cp -f "$BOT_LOG" "$ROOT/bench/live/SOAK-$ARM-bot.log" 2>/dev/null || true
   say "   Bratul se opreste aici: o rulare fara jucator nu poate raporta compresie."
   kill -TERM "$SRV" 2>/dev/null
   exit 6
