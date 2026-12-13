@@ -529,6 +529,49 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_mixin_status_is_physical() -> list[str]:
+    """Whether a mixin applied must be read from the class, not from a list.
+
+    For a week the boot line said:
+
+      mixin config: unknown (NoSuchMethodException:
+        org.spongepowered.asm.service.IMixinService.getMixinConfigs())
+
+    Mixin 0.8 has no `getMixinConfigs()` on `IMixinService` at all. The question
+    could never be answered, so every boot printed `unknown`, and `unknown` was
+    read as "probably fine, the counters are zero for another reason". A
+    diagnostic that always throws is worse than no diagnostic: it occupies the
+    line where the answer belongs.
+
+    The honest question is per-target and physical: Mixin renames an injected
+    handler into the target class, so if `NettyCompressionEncoder` has no method
+    named `oxi$deflateNative`, the mixin did not apply -- whatever any config
+    list claims. This check requires that the status line is answered that way,
+    and rejects the reflective-list shape that never worked.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    core = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java"
+    if not core.is_file():
+        return ["OxiHybridCore.java is missing"]
+    code = _strip_java_noise(core.read_text())
+    problems = []
+    if 'getMethod("getMixinConfigs")' in code:
+        problems.append(
+            "OxiHybridCore still asks IMixinService.getMixinConfigs(), which does not "
+            "exist in Mixin 0.8 -- the answer is always an exception")
+    if "getDeclaredMethods()" not in code:
+        problems.append(
+            "OxiHybridCore does not read the target class's methods, so nothing "
+            "physical says whether a mixin applied")
+    # The handler name is the evidence, so it must be the name the mixin uses.
+    mixin = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/PacketDeflateMixin.java"
+    if mixin.is_file() and "oxi$deflateNative" not in mixin.read_text():
+        problems.append(
+            "PacketDeflateMixin does not declare the handler name the status probe "
+            "looks for (oxi$deflateNative), so APPLIED could never be reported")
+    return problems
+
+
 def check_mixin_config_is_declared_twice() -> list[str]:
     """A mixin config must be named in BOTH places Forge may look, or it is dead.
 
@@ -1509,6 +1552,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        phys = check_mixin_status_is_physical()
+        ok(not phys,
+           "mixin status is read from the target class, not from a config list"
+           if not phys else "; ".join(phys[:3]))
 
         cfg = check_mixin_config_is_declared_twice()
         ok(not cfg,

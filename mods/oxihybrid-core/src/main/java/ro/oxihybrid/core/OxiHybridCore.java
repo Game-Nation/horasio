@@ -336,14 +336,53 @@ public final class OxiHybridCore {
             //
             // The fix is to ask the INTERFACE. That is the type Mixin's own code
             // calls through, and it is the type whose contract we are reading.
-            final Class<?> iface =
-                    Class.forName("org.spongepowered.asm.service.IMixinService");
-            final java.lang.reflect.Method m = iface.getMethod("getMixinConfigs");
-            final Object v = m.invoke(service);
-            final String list = String.valueOf(v);
-            return list.contains("oxihybrid-core.mixins.json")
-                    ? "loaded"
-                    : "NOT LOADED (Mixin has: " + list + ")";
+            // THE QUESTION ABOVE NEVER WORKED, AND THAT IS THE POINT.
+            // ------------------------------------------------
+            // `IMixinService` in Mixin 0.8 has no `getMixinConfigs()` at all --
+            // not on the interface, not on the concrete service. So this branch
+            // has thrown NoSuchMethodException on EVERY boot of EVERY run and
+            // printed `mixin config: unknown`, and `unknown` was read as "the
+            // config is probably fine, the counters are just zero for some
+            // reason". A diagnostic that always fails is worse than none: it
+            // fills the line where the real answer should be.
+            //
+            // So the answer comes from the CLASS FILE, not from Mixin's list.
+            // Mixin renames an injected handler into the target class. If
+            // `NettyCompressionEncoder` has no method whose name contains
+            // `oxi$deflateNative`, then `PacketDeflateMixin` did not apply --
+            // whatever any config list says. This cannot be true by accident:
+            // the name is in no vanilla class.
+            //
+            // Per-target, because "the config loaded" and "the mixin applied"
+            // are different claims and only the second one matters.
+            final String[][] probes = {
+                // {target class, handler name fragment, what it enables}
+                {"net.minecraft.network.NettyCompressionEncoder", "oxi$deflateNative",
+                 "compression"},
+                {"net.minecraft.util.math.shapes.VoxelShapeSpliterator", "oxi$countSweep",
+                 "collision counter"},
+                {"net.minecraft.world.server.ServerChunkProvider", "oxihybrid$clearBetweenTicks",
+                 "chunk list reuse"},
+            };
+            final StringBuilder sb = new StringBuilder();
+            for (final String[] pr : probes) {
+                String verdict;
+                try {
+                    final Class<?> target = Class.forName(pr[0]);
+                    boolean found = false;
+                    for (final java.lang.reflect.Method tm : target.getDeclaredMethods()) {
+                        if (tm.getName().contains(pr[1])) { found = true; break; }
+                    }
+                    verdict = (pr[2] + "=" + (found ? "APPLIED" : "NOT APPLIED"));
+                } catch (Throwable t) {
+                    // The target class is not on this classpath -- not a mixin
+                    // failure, and it must not read like one.
+                    verdict = (pr[2] + "=no such class");
+                }
+                if (sb.length() > 0) { sb.append(' '); }
+                sb.append(verdict);
+            }
+            return sb.toString();
         } catch (Throwable t) {
             // ClassNotFound here means Mixin is not on this classpath at all,
             // which is itself the answer: nothing can have been applied.
