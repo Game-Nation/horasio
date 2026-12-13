@@ -487,6 +487,42 @@ public final class PacketCompressHook {
         return PACKETS.get() > 0 && MISMATCHES.get() == 0 && !disabled;
     }
 
+    /** HOW MANY TIMES THE MIXIN PROVED IT WAS APPLIED. */
+    private static final java.util.concurrent.atomic.AtomicLong APPLIED =
+            new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * Called from the injected constructor of {@code NettyCompressionEncoder}.
+     *
+     * <p>The only counter in this class that cannot be zero when the mixin is
+     * working and cannot be non-zero when it is not. Every other number here --
+     * entered, seen, native, refusals -- is a statement about packets, and a
+     * packet counter of zero is ambiguous: nobody compressed anything, or the
+     * hook that counts was never merged in. This one is a statement about the
+     * TRANSFORM, so the two cases become distinguishable in one line.
+     *
+     * <p>Printed on the first call only, because a busy server constructs one
+     * encoder per connection and the point is made once, not once per player.
+     */
+    public static void markApplied() {
+        final long n = APPLIED.incrementAndGet();
+        if (n == 1) {
+            try {
+                System.out.println("OxiHybrid mixin: APPLIED -- NettyCompressionEncoder "
+                        + "was transformed and its constructor ran with our injection "
+                        + "in it. The compression counters below are now evidence.");
+                System.out.flush();
+            } catch (Throwable ignored) {
+                // Nothing to do and nowhere to say it.
+            }
+        }
+    }
+
+    /** How many encoder constructions ran the injected body. */
+    public static long appliedCount() {
+        return APPLIED.get();
+    }
+
     public static String stats() {
         // THE NAMES THE RECEIPT READS. native= and refusals= are what
         // PacketCompressProof asserts and what the boot line quotes; the extra
@@ -497,7 +533,11 @@ public final class PacketCompressHook {
         final long out = BYTES_OUT.get();
         final StringBuilder sb = new StringBuilder(128);
         final long entered = ENTERED.get();
-        sb.append("native=").append(n);
+        // `applied=` FIRST. A zero here means the mixin never ran, and every
+        // number after it is a statement about nothing. A non-zero one means the
+        // transform happened and a zero after it is a real measurement.
+        sb.append("applied=").append(APPLIED.get());
+        sb.append(" native=").append(n);
         sb.append(" refusals=").append(FALLBACKS.get());
         // THE NUMBER THAT TURNS `native=0` INTO A STATEMENT.
         // ------------------------------------------------

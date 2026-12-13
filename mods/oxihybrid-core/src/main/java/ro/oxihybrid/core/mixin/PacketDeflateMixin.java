@@ -7,6 +7,8 @@ import net.minecraft.network.NettyCompressionEncoder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import ro.oxihybrid.core.net.PacketCompressHook;
@@ -89,6 +91,31 @@ public abstract class PacketDeflateMixin {
     private Deflater field_179300_b;
 
     /**
+     * PROOF THAT THIS CLASS WAS APPLIED AT ALL, PRINTED ONCE PER ENCODER.
+     *
+     * <p>Every counter in this project has been read as "the hook did not fire"
+     * when the truth was "the mixin was never applied" -- a config that failed
+     * to load, a required flag that made silence legal, a target that moved. The
+     * distinction matters because the fixes are completely different, and it has
+     * cost this project dispatch after dispatch.
+     *
+     * <p>So: one line, from the constructor, with a string that only exists in
+     * the class file if this mixin was merged into it. If a server with a client
+     * connected prints no `OxiHybrid mixin: applied`, then the config is not
+     * being read and no counter in this file can mean anything.
+     *
+     * <p>A constructor injection is used rather than a static initialiser
+     * because a `static {}` block would also run if the class were merely
+     * loaded -- on the CLASSPATH -- without Mixin having transformed it. This
+     * runs per instance of the encoder, which only exists because Mixin put it
+     * there.
+     */
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void oxi$proveApplied(CallbackInfo ci) {
+        ro.oxihybrid.core.net.PacketCompressHook.markApplied();
+    }
+
+    /**
      * Redirect the JDK's deflate to the kernel, with the JDK as the fallback.
      *
      * <p>The signature is the target's: {@code Deflater.deflate(byte[], int,
@@ -117,28 +144,51 @@ public abstract class PacketDeflateMixin {
     // This project's own NetworkCompressMixin records that from the mappings
     // (line 101: "func_179299_a (setThreshold, which builds it) and encode") --
     // the answer was in the file next door the whole time.
+    // THE TARGET IS THE ONE-ARGUMENT deflate, AND THAT IS THE WHOLE BUG.
+    // -----------------------------------------------------------------
+    // This redirect asked for `Deflater.deflate([BII)I` -- the three-argument
+    // form. Vanilla 1.16.5 never calls it on this path. `NettyCompressionEncoder
+    // .encode` writes its output through a reusable buffer:
+    //
+    //     deflater.setInput(bytes, 0, n);
+    //     deflater.deflate(this.buffer);        <-- ONE argument
+    //     while (!deflater.finished()) {
+    //         out.writeBytes(this.buffer);
+    //         deflater.deflate(this.buffer);    <-- ONE argument
+    //     }
+    //
+    // The three-argument overload is what 1.17+ uses. On 1.16.5 the instruction
+    // in the bytecode is `Ljava/util/zip/Deflater;deflate([B)I`, so a redirect
+    // declared against the other descriptor scanned `encode`, found no matching
+    // invocation, and never ran. `entered=0` on a server with a client connected
+    // and packets compressing is exactly what that produces.
+    //
+    // A NOTE ON WHY THIS DID NOT FAIL LOUDLY: it should have. The config sets
+    // `injectors.defaultRequire = 1`, and a redirect that matches nothing is an
+    // injection failure. If this change still leaves `entered=0` with a client
+    // on the server, then the mixin config itself is not being read, and that is
+    // the next thing to prove -- see the `@Inject` on the constructor below,
+    // which prints one line when this class is applied at all.
     @Redirect(
             method = "encode",
             at = @At(
                     value = "INVOKE",
-                    target = "Ljava/util/zip/Deflater;deflate([BII)I"))
-    private int oxi$deflateNative(Deflater self, byte[] dst, int dstOff, int len) {
-        // `self` is the receiver the target called the method on. It is passed
-        // through to the hook because the input bytes live inside it.
+                    target = "Ljava/util/zip/Deflater;deflate([B)I"))
+    private int oxi$deflateNative(Deflater self, byte[] dst) {
         final int n;
         try {
-            n = PacketCompressHook.deflateFromDeflater(self, dst, dstOff, len);
+            n = PacketCompressHook.deflateFromDeflater(self, dst, 0, dst.length);
         } catch (Throwable t) {
             // A COMPRESSION HOOK MAY NOT KILL A CONNECTION. Anything thrown here
-            // would surface inside a Netty flush as a closed channel, which a
-            // player experiences as being kicked for no reason. Declining means
-            // the JDK compresses and the packet is correct.
+            // surfaces inside a Netty flush as a closed channel, which a player
+            // experiences as being kicked for no reason. Declining means the JDK
+            // compresses and the packet is correct.
             PacketCompressHook.declinedWithThrowable(t);
-            return self.deflate(dst, dstOff, len);
+            return self.deflate(dst);
         }
         if (n < 0) {
             // No opinion: the JDK produces the bytes, exactly as it would have.
-            return self.deflate(dst, dstOff, len);
+            return self.deflate(dst);
         }
         return n;
     }

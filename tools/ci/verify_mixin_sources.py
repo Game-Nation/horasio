@@ -416,6 +416,69 @@ def check_every_import_has_a_stub() -> list[str]:
     return problems
 
 
+def check_deflate_descriptor() -> list[str]:
+    """The redirect must name the overload that 1.16.5's bytecode contains.
+
+    `Deflater` has two `deflate` overloads that matter here:
+
+        deflate(byte[] b)              -> I      used by 1.16.5
+        deflate(byte[] b, int off, int len) -> I used by 1.17+
+
+    `NettyCompressionEncoder.encode` on 1.16.5 compresses into a reusable buffer
+    with the ONE-argument call:
+
+        deflater.setInput(bytes, 0, n);
+        deflater.deflate(this.buffer);
+        while (!deflater.finished()) { out.writeBytes(this.buffer); deflater.deflate(this.buffer); }
+
+    A redirect declared against `deflate([BII)I` therefore scans `encode`, finds
+    no matching invocation, and never runs. The server has a client connected,
+    packets are compressing, and the hook's counter says `entered=0` -- which
+    reads exactly like "the server had nobody on it", the conclusion that cost
+    this project several dispatches.
+
+    This check makes that mismatch a local failure instead of a twenty-minute
+    one: the descriptor in the mixin must be the one-argument form, and the
+    comment in the file must say which one it is, so a future edit that "fixes"
+    it back to the three-argument form has to argue with this.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    mixin = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/PacketDeflateMixin.java"
+    if not mixin.exists():
+        return ["PacketDeflateMixin.java is missing"]
+    t = mixin.read_text()
+    # COMMENTS OUT FIRST. The first version of this check searched the whole
+    # file, and the file's own explanation quotes the WRONG descriptor while
+    # arguing against it -- so the check passed on a file whose redirect was
+    # wrong, and failed to fail when the target was deliberately broken. A check
+    # that can be satisfied by a comment is a check that tests the comment.
+    import re as _re
+    code = _re.sub(r"/\*.*?\*/", "", t, flags=_re.S)
+    code = _re.sub(r"//[^\n]*", "", code)
+    problems = []
+    if "Ljava/util/zip/Deflater;deflate([B)I" not in code:
+        if "deflate([BII)I" in code:
+            problems.append(
+                "the redirect targets deflate([BII)I, the 1.17+ overload; "
+                "1.16.5's NettyCompressionEncoder calls deflate([B)I, so this "
+                "redirect matches nothing and entered=0 is guaranteed")
+        else:
+            problems.append("no Deflater.deflate descriptor found in the redirect")
+    # The handler's signature has to match the one-argument target: 2 parameters
+    # (receiver + array) plus `this` for the mixin instance.
+    if "private int oxi$deflateNative(Deflater self, byte[] dst)" not in code:
+        problems.append(
+            "the redirect handler is not (Deflater self, byte[] dst); a handler "
+            "whose arity does not match the target will not be applied")
+    # And the fallback call inside it must be the same overload, or a decline
+    # produces the 1.17 call on a 1.16.5 server.
+    if "self.deflate(dst, 0, dst.length)" in code:
+        problems.append(
+            "the decline path calls the three-argument deflate; the fallback must "
+            "be the same overload the target used (self.deflate(dst))")
+    return problems
+
+
 def check_compress_counters() -> list[str]:
     """The counters that make `native=0` a statement instead of an absence.
 
@@ -1120,6 +1183,10 @@ def main() -> int:
         ok(method_depth is None,
            "every top-level method starts at class depth" if method_depth is None
            else method_depth)
+
+        desc = check_deflate_descriptor()
+        ok(not desc, "the deflate redirect targets the 1.16.5 overload"
+           if not desc else "; ".join(desc))
 
         braces = check_java_braces_balance()
         ok(braces is None, "OxiHybridCore.java is brace-balanced" if braces is None else braces)
