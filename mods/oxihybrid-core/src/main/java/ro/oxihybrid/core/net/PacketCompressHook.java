@@ -533,10 +533,16 @@ public final class PacketCompressHook {
         final long out = BYTES_OUT.get();
         final StringBuilder sb = new StringBuilder(128);
         final long entered = ENTERED.get();
-        // `applied=` FIRST. A zero here means the mixin never ran, and every
-        // number after it is a statement about nothing. A non-zero one means the
-        // transform happened and a zero after it is a real measurement.
-        sb.append("applied=").append(APPLIED.get());
+        // `runs=` FIRST, AND IT IS NOT THE SAME CLAIM AS "THE MIXIN LOADED".
+        // -----------------------------------------------------------------
+        // It counts calls to the redirect body. A zero says the redirect never
+        // executed; a non-zero says a real packet reached a real Deflater
+        // through code this mod compiled. That is a stronger statement than a
+        // config flag and a weaker one than "Mixin transformed the class" --
+        // which is exactly what it should say, after a `@Inject` on the
+        // constructor was tried as proof and, by failing to find its target,
+        // discarded the whole mixin along with the hook it was meant to prove.
+        sb.append("runs=").append(APPLIED.get());
         sb.append(" native=").append(n);
         sb.append(" refusals=").append(FALLBACKS.get());
         // THE NUMBER THAT TURNS `native=0` INTO A STATEMENT.

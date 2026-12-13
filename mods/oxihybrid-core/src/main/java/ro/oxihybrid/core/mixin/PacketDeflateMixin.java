@@ -7,8 +7,6 @@ import net.minecraft.network.NettyCompressionEncoder;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 import ro.oxihybrid.core.net.PacketCompressHook;
@@ -91,31 +89,6 @@ public abstract class PacketDeflateMixin {
     private Deflater field_179300_b;
 
     /**
-     * PROOF THAT THIS CLASS WAS APPLIED AT ALL, PRINTED ONCE PER ENCODER.
-     *
-     * <p>Every counter in this project has been read as "the hook did not fire"
-     * when the truth was "the mixin was never applied" -- a config that failed
-     * to load, a required flag that made silence legal, a target that moved. The
-     * distinction matters because the fixes are completely different, and it has
-     * cost this project dispatch after dispatch.
-     *
-     * <p>So: one line, from the constructor, with a string that only exists in
-     * the class file if this mixin was merged into it. If a server with a client
-     * connected prints no `OxiHybrid mixin: applied`, then the config is not
-     * being read and no counter in this file can mean anything.
-     *
-     * <p>A constructor injection is used rather than a static initialiser
-     * because a `static {}` block would also run if the class were merely
-     * loaded -- on the CLASSPATH -- without Mixin having transformed it. This
-     * runs per instance of the encoder, which only exists because Mixin put it
-     * there.
-     */
-    @Inject(method = "<init>", at = @At("TAIL"))
-    private void oxi$proveApplied(CallbackInfo ci) {
-        ro.oxihybrid.core.net.PacketCompressHook.markApplied();
-    }
-
-    /**
      * Redirect the JDK's deflate to the kernel, with the JDK as the fallback.
      *
      * <p>The signature is the target's: {@code Deflater.deflate(byte[], int,
@@ -193,6 +166,22 @@ public abstract class PacketDeflateMixin {
                     value = "INVOKE",
                     target = "Ljava/util/zip/Deflater;deflate([B)I"))
     private int oxi$deflateNative(Deflater self, byte[] dst) {
+        // PROOF THAT THIS REDIRECT IS IN THE BYTECODE, TAKEN AT THE ONLY MOMENT
+        // THAT PROVES IT: when it runs.
+        //
+        // A `@Inject` on the constructor was tried first and was the wrong
+        // instrument. An injection that cannot find its target is an injection
+        // FAILURE, and a failure in any handler makes Mixin discard the whole
+        // mixin -- so the proof of application destroyed the thing it was meant
+        // to prove: with `@Inject(method = "<init>")` present, the file reported
+        // `applied=0 entered=0` on a server with a client connected and packets
+        // compressing. The other mixin on this same class carries no such
+        // injection and reports "the redirect IS applied" in every run.
+        //
+        // So the counter lives here, where a non-zero value is not evidence
+        // about Mixin -- it is evidence that a real packet reached a real
+        // Deflater through code this file compiled.
+        ro.oxihybrid.core.net.PacketCompressHook.markApplied();
         final int n;
         try {
             n = PacketCompressHook.deflateFromDeflater(self, dst, 0, dst.length);
