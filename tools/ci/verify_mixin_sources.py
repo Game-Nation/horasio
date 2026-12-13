@@ -272,6 +272,33 @@ package net.minecraft.util.math.shapes;
 public interface ISelectionContext {
 }
 """,
+    # THE CLASS THE COMPRESSION MIXIN TARGETS.
+    # ----------------------------------------
+    # Missing until 2026-12-13, and its absence is why a soak ended rc=7: the
+    # mixin imported net.minecraft.network.NettyCompressionEncoder, no stub
+    # existed, and build_mod.sh failed with "20 errors" that the published log
+    # showed only the tail of. The mod jar was not built, so the arm ran the
+    # PREVIOUS jar and reported numbers for code that had not changed.
+    #
+    # The members are copied from the probe on a real server (run 49098257955),
+    # not from memory: 3 methods, 4 fields, field_179300_b is the Deflater.
+    "net/minecraft/network/NettyCompressionEncoder.java": """
+package net.minecraft.network;
+
+import java.util.zip.Deflater;
+
+/** Compile-only stub. Members from MethodProbe on a real server. */
+public class NettyCompressionEncoder {
+    private Deflater field_179300_b;
+    private byte[] field_179302_a;
+    private int field_179301_c;
+
+    void func_179299_a(int threshold) {
+        throw new UnsupportedOperationException("stub");
+    }
+}
+""",
+
     "net/minecraft/util/math/AxisAlignedBB.java": """
 package net.minecraft.util.math;
 
@@ -958,6 +985,19 @@ def main() -> int:
         # File questions first, so the BLOCKED branch below cannot swallow them.
         kh = check_kernel_hook_is_honest()
         ok(kh is None, "the first kernel hook is honest about whether it ran" if kh is None else kh)
+
+        # EVERY IMPORT A MIXIN MAKES MUST HAVE A STUB, LOCALLY TOO.
+        # ------------------------------------------------
+        # This check already existed and ran only in the build workflow, so the
+        # one place it should have been consulted first -- before a soak was
+        # dispatched -- was the one place it was not. A missing stub for
+        # NettyCompressionEncoder made build_mod.sh fail, the mod arm ran the
+        # PREVIOUS jar, and the published numbers were for code that had not
+        # changed. Running it locally costs milliseconds.
+        stub_problems = check_every_import_has_a_stub()
+        ok(not stub_problems,
+           "every mixin import has a compile stub" if not stub_problems
+           else "; ".join(stub_problems[:3]))
 
         braces = check_java_braces_balance()
         ok(braces is None, "OxiHybridCore.java is brace-balanced" if braces is None else braces)
