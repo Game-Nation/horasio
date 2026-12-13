@@ -386,21 +386,6 @@ class Client:
                 print(f"[login] frame id=0x{pid:02x} body={body[:16].hex()} "
                       f"({len(body)}B, compression={self.compression})",
                       flush=True)
-            # FORGE TURNS COMPRESSION ON BEFORE THE MOD-LIST EXCHANGE.
-            # ------------------------------------------------------------------
-            # On vanilla the sequence is Login Success, then Set Compression, and
-            # this client handled that. Forge 36 wraps the whole login in
-            # `fml:loginwrapper` and sends its FIRST wrapper frame after
-            # compression is already on -- which is why the reader took the
-            # `data_length` byte for a packet id and reported ten frames that
-            # were one packet (run 49130558310: index 0..9, the wrapper name
-            # growing a byte at a time).
-            #
-            # The threshold is in server.properties (256) and this client is
-            # told it, so the moment a wrapper frame arrives the framing is
-            # known. Setting it here, rather than waiting for a Set Compression
-            # packet Forge never sends in this phase, is what makes the next
-            # read land on the right byte.
             if pid == 0x04 and self.fml:
                 # Login Plugin Message. TWO channels arrive here and they are
                 # different phases: `fml:loginwrapper` wraps the vanilla login
