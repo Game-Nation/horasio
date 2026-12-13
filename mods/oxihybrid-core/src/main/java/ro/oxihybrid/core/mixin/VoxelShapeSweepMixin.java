@@ -2,7 +2,10 @@ package ro.oxihybrid.core.mixin;
 
 import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.util.math.shapes.VoxelShapeSpliterator;
+import net.minecraft.util.math.AxisAlignedBB;
+
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -55,6 +58,34 @@ import ro.oxihybrid.core.hook.SweepKernelHook;
  */
 @Mixin(VoxelShapeSpliterator.class)
 public abstract class VoxelShapeSweepMixin {
+
+    /**
+     * THE ENTITY'S BOX, AND THE PROBE IS WHAT NAMED IT.
+     *
+     * <p>This file argued for weeks that the field could not be wired because
+     * "the field that holds it is one of eight obfuscated fields in the real
+     * 1.16.5 class" and a guess would be a reflection read on the hottest path
+     * in the game. That was the right caution and the wrong conclusion: the
+     * probe on a real CatServer (run 49098257955) printed the whole field list,
+     * and exactly one of the nine is an AxisAlignedBB:
+     *
+     * <pre>
+     * VoxelShapeSpliterator: 9 fields
+     *   field_234868_a_:Entity            field_234869_b_:AxisAlignedBB
+     *   field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator
+     *   field_234872_e_:Mutable           field_234873_f_:VoxelShape
+     *   field_234874_g_:ICollisionReader  field_234875_h_:boolean
+     *   field_241458_i_:BiPredicate
+     * AABB candidates: field_234869_b_:AxisAlignedBB
+     * </pre>
+     *
+     * <p>{@code @Shadow} on a field that does not exist is an error Mixin
+     * reports when it applies the mixin, so this cannot be silent the way a
+     * {@code require = 0} redirect can: either the field is there and the
+     * kernel gets real geometry, or the boot names the field.
+     */
+    @Shadow
+    private AxisAlignedBB field_234869_b_;
 
     /**
      * Count one sweep, at the head of the method, without changing its result.
@@ -138,6 +169,28 @@ public abstract class VoxelShapeSweepMixin {
         // NOT: that the kernel ran. SweepKernelHook.stats() says "NEVER FIRED"
         // and that sentence is the difference between this project and the one
         // that logged native=true for a week.
+        //
+        // THE BOX IS SHADOWED NOW, SO THE HOOK IS FED REAL GEOMETRY.
+        // --------------------------------------------------------
+        // `field_234869_b_` is the only AxisAlignedBB in this class, per the
+        // probe's own field list. One sweep is one box, so the batch is one --
+        // `SweepKernelHook.run` refuses anything under MIN_BATCH and counts the
+        // skip, which is why a one-box call is not a hidden cost: it is a
+        // counted no-op until enough sweeps arrive to batch.
+        //
+        // Everything is inside a try/catch for the same reason as the counter:
+        // this runs at the head of every collision in the world, and a throw
+        // here surfaces as a player falling through a floor. A failure to read
+        // the box means the sweep kernel does not run and vanilla does the
+        // collision -- which is the correct answer, arrived at quietly.
+        try {
+            final AxisAlignedBB box = this.field_234869_b_;
+            if (box != null) {
+                ro.oxihybrid.core.hook.SweepKernelHook.observe(box);
+            }
+        } catch (Throwable t) {
+            ro.oxihybrid.core.hook.SweepKernelHook.noteReadFailure(t);
+        }
     }
 
     /** Incremented on every sweep, read by the 1-in-256 sampler above. */

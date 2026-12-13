@@ -256,7 +256,27 @@ public final class PacketCompressHook {
      * a decline is one reflection read and a few nanoseconds; the cost of a
      * wrong byte is a kicked player.
      */
-    public static int deflateFromDeflater(Deflater self, byte[] dst, int dstOff, int len) {
+
+    /**
+     * The same, plus whether the mixin's shadowed field matched the receiver.
+     *
+     * @param shadowMatches false when `@Shadow field_179300_b` is NOT the
+     *     Deflater the call site used -- a correctly-typed shadow on the wrong
+     *     object, which Mixin cannot detect and which would make every input
+     *     recovery read the wrong compressor's counters. Counted, and the
+     *     packet is declined rather than guessed at.
+     */
+    public static int deflateFromDeflater(Deflater self, byte[] dst, int dstOff, int len,
+                                          boolean shadowMatches) {
+        // FIRST ACT, BEFORE ANY GATE: the entry is what this counter measures.
+        // A counter after a gate measures the gate -- the lesson from `ENTERED`
+        // originally sitting below the null check and reporting zero on a server
+        // where every packet was arriving.
+        ENTERED.incrementAndGet();
+        if (!shadowMatches) {
+            SHADOW_MISMATCH.incrementAndGet();
+            return -1;                       // no opinion: the JDK compresses
+        }
         // FIRST LINE: we were called. Everything below may decline, but "the
         // redirect fired" is the one fact the summary cannot reconstruct from
         // the others -- and it is the fact that was misread five times.
@@ -290,6 +310,9 @@ public final class PacketCompressHook {
             return n;
         }
         return n;
+    }
+    public static int deflateFromDeflater(Deflater self, byte[] dst, int dstOff, int len) {
+        return deflateFromDeflater(self, dst, dstOff, len, true);
     }
 
     /** A throwable inside the redirect: record it and let the JDK compress. */
@@ -486,6 +509,10 @@ public final class PacketCompressHook {
     public static boolean proven() {
         return PACKETS.get() > 0 && MISMATCHES.get() == 0 && !disabled;
     }
+
+    /** The shadowed field did not point at the Deflater the call site used. */
+    private static final java.util.concurrent.atomic.AtomicLong SHADOW_MISMATCH =
+            new java.util.concurrent.atomic.AtomicLong();
 
     /** HOW MANY TIMES THE MIXIN PROVED IT WAS APPLIED. */
     private static final java.util.concurrent.atomic.AtomicLong APPLIED =

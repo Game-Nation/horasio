@@ -529,6 +529,44 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_shadowed_fields_are_used() -> list[str]:
+    """A @Shadow that nothing reads is a claim the mixin never cashes.
+
+    `VoxelShapeSweepMixin` argued for weeks that the sweep kernel could not be
+    wired because "the field that holds the AABB is one of eight obfuscated
+    fields" -- while the probe had already printed all nine, with exactly one
+    AxisAlignedBB among them. The field was known and the hook stayed uninvoked,
+    so `SweepKernelHook.stats()` said `NEVER FIRED` on every run.
+
+    This check is narrow on purpose: for each `@Shadow` field in a mixin, the
+    field name must appear at least once OUTSIDE its own declaration. A shadow
+    declared and never read compiles, applies, and does nothing -- the same shape
+    as a `require = 0` redirect, and the same shape as the `@Inject` on the
+    constructor that silently discarded a whole mixin earlier today.
+
+    It cannot tell whether the field is read CORRECTLY. That is what the boot is
+    for, and what `offered=` in the counters now reports.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    base = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin"
+    if not base.exists():
+        return ["the mixin package is missing"]
+    problems = []
+    for f in sorted(base.glob("*.java")):
+        t = f.read_text()
+        code = _strip_java_noise(t)
+        for m in __import__("re").finditer(
+                r"@Shadow[\s\S]{0,400}?\b(?:private|protected|public)\s+[\w.<>\[\]]+\s+(\w+)\s*;",
+                code):
+            name = m.group(1)
+            uses = code.count(name) - 1        # minus the declaration itself
+            if uses <= 0:
+                problems.append(
+                    f"{f.name}: @Shadow field '{name}' is declared and never read "
+                    f"-- a shadow nothing uses is a claim the mixin never cashes")
+    return problems
+
+
 def check_no_unmeasured_claims() -> list[str]:
     """A diagnostic may not assert something its own numbers do not support.
 
@@ -1363,6 +1401,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        shadows = check_shadowed_fields_are_used()
+        ok(not shadows,
+           "every @Shadow field is read, not just declared"
+           if not shadows else "; ".join(shadows[:3]))
 
         claims = check_no_unmeasured_claims()
         ok(claims is None,

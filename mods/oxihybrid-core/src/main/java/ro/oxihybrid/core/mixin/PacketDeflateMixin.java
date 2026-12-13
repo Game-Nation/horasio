@@ -182,9 +182,24 @@ public abstract class PacketDeflateMixin {
         // about Mixin -- it is evidence that a real packet reached a real
         // Deflater through code this file compiled.
         ro.oxihybrid.core.net.PacketCompressHook.markApplied();
+        // THE SHADOW IS READ HERE, AND THAT IS NOT DECORATION.
+        // ------------------------------------------------
+        // `self` is the receiver of the `Deflater.deflate` call, and on this
+        // class that receiver IS `field_179300_b` -- the call site reads
+        // `this.field_179300_b.deflate(...)`. Asserting the two are the same
+        // object is cheap, runs once per compression rather than per byte, and
+        // turns "the shadow was declared" into "the shadow was verified".
+        //
+        // A declared-but-unread shadow is a claim the mixin never cashes: the
+        // field can be wrong, misspelled, or on the wrong slot and nothing
+        // anywhere says so. Mixin reports a MISSING shadow at apply time, but it
+        // cannot know that a correctly-typed shadow is pointing at the wrong
+        // object. This comparison can.
+        final boolean sameDeflater = (this.field_179300_b == self);
         final int n;
         try {
-            n = PacketCompressHook.deflateFromDeflater(self, dst, 0, dst.length);
+            n = PacketCompressHook.deflateFromDeflater(self, dst, 0, dst.length,
+                    sameDeflater);
         } catch (Throwable t) {
             // A COMPRESSION HOOK MAY NOT KILL A CONNECTION. Anything thrown here
             // surfaces inside a Netty flush as a closed channel, which a player

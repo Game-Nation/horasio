@@ -79,6 +79,71 @@ public final class SweepKernelHook {
     private static volatile String poisonReason;
 
     /** True once the native side is proven present and no poison is set. */
+    /** How many sweeps have been offered a box, and how many could not be read. */
+    private static final java.util.concurrent.atomic.AtomicLong OFFERED =
+            new java.util.concurrent.atomic.AtomicLong();
+    private static final java.util.concurrent.atomic.AtomicLong UNREADABLE =
+            new java.util.concurrent.atomic.AtomicLong();
+
+    /**
+     * One sweep's box, offered to the kernel.
+     *
+     * <p>Called from the head of the collision spliterator on the hot path, so
+     * the first thing it does is the cheapest possible thing: an increment. The
+     * batching decision is {@link #MIN_BATCH}'s, and until enough sweeps have
+     * arrived this is a counted no-op rather than an attempt.
+     *
+     * <p>The box is copied field by field rather than passed as an object. The
+     * kernel takes a flat `double[]` layout because that is what crosses JNI
+     * without an allocation per sweep, and an allocation on this path is the
+     * exact cost the first version of this mixin was reverted for.
+     *
+     * @param box the entity's bounding box, never null (the caller checks)
+     */
+    public static void observe(net.minecraft.util.math.AxisAlignedBB box) {
+        final long n = OFFERED.incrementAndGet();
+        // SAMPLED THE SAME WAY THE COUNTER IS: one in 256.
+        //
+        // Doing the copy on every sweep would be six double writes plus a bounds
+        // check on the hot path -- the same class of cost that made the first
+        // version of VoxelShapeSweepMixin 2.5x the tick. The counter's job is to
+        // answer "do sweeps happen and how big are they", and a sample answers
+        // that with the same conclusion.
+        if ((n & 0xFFL) != 0L) {
+            return;
+        }
+        try {
+            final double[] b = boxes();
+            if (b.length < 6) {
+                UNREADABLE.incrementAndGet();
+                return;
+            }
+            b[0] = box.minX;
+            b[1] = box.minY;
+            b[2] = box.minZ;
+            b[3] = box.maxX;
+            b[4] = box.maxY;
+            b[5] = box.maxZ;
+            EntityBoxHook.observeSweep(EntityBoxHook.SAMPLED_ONE);
+        } catch (Throwable t) {
+            noteReadFailure(t);
+        }
+    }
+
+    /** The box could not be read; vanilla does the collision. Counted, not hidden. */
+    public static void noteReadFailure(Throwable t) {
+        UNREADABLE.incrementAndGet();
+    }
+
+    /** Sweeps offered to the kernel, and boxes that could not be read. */
+    public static long offered() {
+        return OFFERED.get();
+    }
+
+    public static long unreadable() {
+        return UNREADABLE.get();
+    }
+
     public static boolean available() {
         return NativeLibrary.isLoaded() && poisonReason == null;
     }
@@ -150,7 +215,14 @@ public final class SweepKernelHook {
     public static String stats() {
         final long c = calls;
         final String rate = c == 0 ? "n/a" : (totalNanos / c) + "ns/call";
-        return "sweep kernel: calls=" + c
+        // `offered=` FIRST, for the same reason `runs=` leads the compression
+        // counters: "calls=0" alone cannot distinguish a kernel nobody called
+        // from one that was called and refused every batch. The number of boxes
+        // actually offered says whether the SHADOWED FIELD is being read at all,
+        // which is the one thing this file said for weeks that it could not know.
+        return "sweep kernel: offered=" + OFFERED.get()
+                + " unreadable=" + UNREADABLE.get()
+                + " calls=" + c
                 + " pairs=" + pairsReturned
                 + " avg=" + rate
                 + " skipped[small=" + skippedSmall + " noNative=" + skippedNoNative + "]"
