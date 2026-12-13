@@ -167,6 +167,12 @@ jobs:
           # the reading a human actually wants.
           mkdir -p .live
           cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
+          # THE FILES THAT SAY WHY A BOT DID NOT CONNECT.
+          # soak.sh writes them on the failure path, and this step published
+          # only *.txt -- so three runs in a row said "the bot did not connect"
+          # and threw away the client log and the server log that answer it.
+          cp -f bench/live/SOAK-mod-bot.log  .live/ 2>/dev/null
+          cp -f bench/live/SOAK-mod-boot.log .live/ 2>/dev/null
           {
             echo "# bratul mod, START=$RUN_STARTED_AT, PUBLISH=$(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
             echo "# log complet, netrunchiat"
