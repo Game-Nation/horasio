@@ -7,16 +7,54 @@ bridge compiled
 
 == 3. compile the mod's provider side against the bridge
 note: compiled against the @Mod stub is not available here; retrying with a generated stub
-mod compiled
-
-
-== 4. run it: bridge -> provider -> JNI -> kernel
-bridge active: true
-offer -> 0, -1 (-1 means 'Java decides this player')
-[OxiHybrid/native] afk_idle: kernel apelat: decizie AFK pe tot lotul, o singura intrare JNI pe tick
-[OxiHybrid/native] afk_idle: 0
-player 0 code: 1 (SET_AFK=1)
-PASS: the decision came from Rust
-
-harness exit=0
-exit=0
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:180: error: illegal start of expression
+    private static void emit(String line) {
+    ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:312: error: class, interface, or enum expected
+    private static String mixinConfigState() {
+                   ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:314: error: class, interface, or enum expected
+            final Class<?> services = Class.forName("org.spongepowered.asm.service.MixinService");
+                  ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:315: error: class, interface, or enum expected
+            final Object service = services.getMethod("getService").invoke(null);
+                  ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:316: error: class, interface, or enum expected
+            if (service == null) {
+            ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:318: error: class, interface, or enum expected
+            }
+            ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:338: error: class, interface, or enum expected
+            final Class<?> iface =
+                  ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:340: error: class, interface, or enum expected
+            final java.lang.reflect.Method m = iface.getMethod("getMixinConfigs");
+                  ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:341: error: class, interface, or enum expected
+            final Object v = m.invoke(service);
+                  ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:342: error: class, interface, or enum expected
+            final String list = String.valueOf(v);
+                  ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:343: error: class, interface, or enum expected
+            return list.contains("oxihybrid-core.mixins.json")
+            ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:346: error: class, interface, or enum expected
+        } catch (Throwable t) {
+        ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:351: error: class, interface, or enum expected
+        }
+        ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:357: error: class, interface, or enum expected
+        } catch (Throwable t) {
+        ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:359: error: class, interface, or enum expected
+        }
+        ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:398: error: class, interface, or enum expected
+    }
+    ^
+16 errors
+FAILED: the mod does not compile
+exit=1
