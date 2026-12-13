@@ -637,6 +637,15 @@ def check_soak_publishes_full_log():
     if not wf.exists():
         return "soak-smoke.yml is missing"
     t = wf.read_text()
+    if "git checkout -q -B soak-results-push FETCH_HEAD" in t and "cp -a .live/." not in t:
+        return ("the publish step checks out soak-results (which overwrites "
+                ".live/) without stashing this run's files first -- the "
+                "checkout replaces the freshly written log with the last "
+                "published one, and the commit then publishes stale data")
+    if "# bratul mod, START=" not in t:
+        return ("the published header has no START= timestamp, so a stale file "
+                "cannot be told apart from a fresh one (the old header printed "
+                "the publish time, which made stale logs look current)")
     if "cat /tmp/mod-full.txt" not in t:
         return ("the mod arm is published without `cat` -- if it is a tail, the "
                 "shutdown block (cull verdict, self-test, AABB probe) is not in "

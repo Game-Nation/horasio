@@ -130,6 +130,11 @@ jobs:
       - name: bratul mod
         continue-on-error: true
         run: |
+          # The run's own start time, so a published file can always be matched
+          # to the run that produced it. The old header printed the PUBLISH time,
+          # which made a stale log look current -- see the stash note in the
+          # publish step for the run that proved it.
+          RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
           set +e
           SOAK_MIN_MODS=9 SOAK_ARM=mod SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
             bash tools/ci/soak.sh > /tmp/mod-full.txt 2>&1
@@ -163,7 +168,7 @@ jobs:
           mkdir -p .live
           cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
           {
-            echo "# bratul mod, $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
+            echo "# bratul mod, START=$RUN_STARTED_AT, PUBLISH=$(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
             echo "# log complet, netrunchiat"
             cat /tmp/mod-full.txt 2>/dev/null
           } > .live/soak-mod-arm.txt
@@ -388,6 +393,27 @@ jobs:
           # published set, so the force-push is a fast-forward in content even if
           # it is a rewrite in history. The branch accumulates; it never loses a
           # file it had.
+          # SAVE THE FILES THE ARMS JUST WROTE. `git checkout -B` OVERWRITES THEM.
+          # ------------------------------------------------------------------
+          # This is the bug that took four runs to see. `git checkout -B
+          # soak-results-push FETCH_HEAD` replaces the working tree with the
+          # branch's contents, and `.live/` is tracked on that branch -- so the
+          # checkout OVERWROTE .live/soak-mod-arm.txt (written minutes ago by
+          # this run) with the copy from the last published soak. The `git add`
+          # that followed then found nothing changed and committed the OLD file,
+          # and the header line, which is written with `date -u` at publish time,
+          # made the stale log look current: it said the publish time, not the
+          # run time.
+          #
+          # Evidence: run 49093335056, mod arm 09:34-09:52, published file header
+          # "# bratul mod, 2026-12-12T21:40:54Z".
+          #
+          # The arms' output is stashed outside the working tree first, and put
+          # back after the checkout. What this run produced is what gets
+          # published, which is the entire point of publishing.
+          STASH=$(mktemp -d)
+          cp -a .live/. "$STASH/" 2>/dev/null || true
+          echo "salvat inainte de checkout: $(ls "$STASH" | wc -l) fisiere .live"
           if git fetch -q origin soak-results 2>/dev/null; then
             git checkout -q -B soak-results-push FETCH_HEAD
             echo "baza: soak-results existent ($(git rev-parse --short FETCH_HEAD))"
@@ -395,6 +421,10 @@ jobs:
             git checkout -q -B soak-results-push
             echo "baza: niciun soak-results inca, branch nou"
           fi
+          # Put this run's files back over whatever the checkout restored.
+          cp -a "$STASH/." .live/ 2>/dev/null || true
+          echo "restaurat: $(stat -c %y .live/soak-mod-arm.txt 2>/dev/null | cut -d. -f1)"
+          rm -rf "$STASH"
           # THE COMMIT MUST SUCCEED, AND THE FILE THAT CARRIES THE VERDICT MUST
           # EXIST BEFORE IT IS ADDED.
           # --------------------------------------------------------------
