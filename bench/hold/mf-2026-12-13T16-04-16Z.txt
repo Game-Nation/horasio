@@ -1,0 +1,42 @@
+cati jucatori tine fiecare server, cu clienti mineflayer
+data: 2026-12-13T15:55:24Z
+boți: ramp 30,60,100, ținuți 120s fiecare
+
+=== arclight-pack ===============================================
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 66s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 1 occurrence(s) -- the tick overran its 50 ms budget
+      [m[33m[15:56:41] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2129ms or 42 ticks behind
+    tick lag real: varf 2129 ms, mediana 2129 ms, 1 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 1.5 nuclee (38% din 4 nuclee) | RSS 1484 MB | 131 eșantioane în 6.6 min
+  shard VERDICT arclight-pack-s0: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s2: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s1: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s3: HELD all 25 for 120s
+  ceruți 100, intrați 100, încă conectați 100  (4 procese)
+  bot: version=1.16.5 fml=applied
+  == procentul, nu numarul de boti:
+    tinut: 100 jucatori din 25 ceruti
+    CPU/jucator: 0.0150 nuclee (37.5% din 4 nuclee, la 100 jucatori)
+    pe un server de 4 nuclee, la acest cost: 267 jucatori
+    RSS/jucator: 14.8 MB (1.45 GB pentru 100 jucatori)
+    erori la boti: 1 feluri (vezi mai sus)
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     175 total      4351.407 ms 
+
+=== oxihybrid ===============================================
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  mod: oxihybrid-core.jar (din lineup-modjar/oxihybrid-core.jar)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
