@@ -173,6 +173,17 @@ jobs:
           # and threw away the client log and the server log that answer it.
           cp -f bench/live/SOAK-mod-bot.log  .live/ 2>/dev/null
           cp -f bench/live/SOAK-mod-boot.log .live/ 2>/dev/null
+          # AND THE WHOLE ARM LOG, EVEN WHEN IT IS SHORT.
+          # The `bot.log` copy is written by soak.sh on its failure path, which
+          # is why three runs published a header and an empty file list: the
+          # copy happened in a directory the workflow did not read. Belt and
+          # braces: if the arm log exists in /tmp, it goes in .live/ whole, and
+          # a missing file is NAMED rather than silently absent.
+          for f in /tmp/mod-full.txt; do
+            [ -f "$f" ] && cp -f "$f" .live/soak-mod-full.txt
+          done
+          ls -la .live/ > .live/file-list.txt 2>&1
+          echo "--- .live contents ---"; cat .live/file-list.txt
           {
             echo "# bratul mod, START=$RUN_STARTED_AT, PUBLISH=$(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
             echo "# log complet, netrunchiat"
