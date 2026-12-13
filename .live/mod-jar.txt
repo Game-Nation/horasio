@@ -4,12 +4,24 @@ runtime Forge provides the real annotation and a duplicate class in a mod
 jar is how class-loading conflicts start
 sources include the mixin: 5 file(s)
 compiling 27 sources (decision layer)
-mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:180: error: illegal start of expression
-    private static void emit(String line) {
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:169: error: illegal start of expression
+    private void registerShutdownVerdicts() {
     ^
-mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:312: error: class, interface, or enum expected
-    private static String mixinConfigState() {
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:264: error: class, interface, or enum expected
+    private static void emit(String line) {
                    ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:267: error: class, interface, or enum expected
+            System.out.flush();
+            ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:268: error: class, interface, or enum expected
+        } catch (Throwable ignored) {
+        ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:279: error: class, interface, or enum expected
+        } catch (Throwable t) {
+        ^
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:281: error: class, interface, or enum expected
+        }
+        ^
 mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:314: error: class, interface, or enum expected
             final Class<?> services = Class.forName("org.spongepowered.asm.service.MixinService");
                   ^
@@ -52,6 +64,6 @@ mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:359: erro
 mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java:398: error: class, interface, or enum expected
     }
     ^
-16 errors
+20 errors
 FAILED: javac
 exit=1
