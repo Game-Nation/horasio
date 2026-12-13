@@ -296,6 +296,40 @@ class Client:
             return False
 
     def _read_packet(self):
+        """One packet, honouring the compression framing when it is on.
+
+        THE BUG THAT MADE ONE PACKET LOOK LIKE TEN
+        ------------------------------------------
+        `network-compression-threshold=256` is set in server.properties, and
+        Forge turns compression on BEFORE the mod-list exchange rather than
+        after Login Success. From that moment every frame is
+
+            [packet length] [data_length] [payload]
+
+        where `data_length` is 0 for a packet sent uncompressed (the usual case
+        below the threshold) and the inflated size otherwise. This reader took
+        the packet length, then read the packet id from the FIRST payload byte
+        -- which is `data_length`. That byte is 0 for an uncompressed packet, so
+        every id came back as 0x00, and the payload was shifted left by one
+        byte.
+
+        The trace made it unmistakable (run 49130558310):
+
+            00 10 'fml:loginwrapper'   <- body starts one byte late
+            01 10 'fml:loginwrapper'
+            02 10 'fml:loginwrapper'
+            ...
+            09 10 'fml:logi'           <- 0x0a read as a length
+
+        One packet, 1319 bytes, re-read ten times as the length prefix advanced
+        through the wrapper name one byte at a time. It was never ten frames.
+
+        So: when `self.compression` is set, the first varint inside the frame is
+        a `data_length` and it is discarded here. A non-zero one means the bytes
+        are zlib-deflated and have to be inflated, which is `_read_packet_auto`'s
+        job -- this method is the login-phase reader and sees only uncompressed
+        ones.
+        """
         length = read_varint(self.sock)
         data = b""
         while len(data) < length:
@@ -303,6 +337,14 @@ class Client:
             if not chunk:
                 raise EOFError("closed mid-packet")
             data += chunk
+        if self.compression:
+            # data_length: 0 = the packet inside is uncompressed.
+            dlen, off2 = read_varint_bytes(data, 0)
+            if dlen != 0:
+                raise ValueError(
+                    f"login-phase frame is compressed (data_length={dlen}); "
+                    f"the uncompressed reader cannot take it")
+            data = data[off2:]
         # packet id is the first varint inside
         pid, off, shift = 0, 0, 0
         for i, byte in enumerate(data):
@@ -315,6 +357,21 @@ class Client:
 
     def _login(self) -> None:
         deadline = time.time() + 30
+        # FORGE TURNS COMPRESSION ON BEFORE THE MOD-LIST EXCHANGE, SO THE FRAMING
+        # HAS TO BE RIGHT BEFORE THE FIRST READ, NOT AFTER IT.
+        # ---------------------------------------------------------------
+        # The threshold is known (server.properties says 256) and `--fml` says
+        # this server is Forge. Waiting for a Set Compression packet that Forge
+        # does not send in this phase means the FIRST frame -- the wrapper that
+        # carries the mod list -- is read with `data_length` taken for a packet
+        # id. The trace showed exactly that: id=0x00, body starting `04 00 10
+        # 'fml:loginwrapper'`, which is id 0x04 with the 0x00 read one byte early.
+        if self.fml and not self.compression:
+            self.compression = True
+            if self.threshold <= 0:
+                self.threshold = 256
+            print(f"[login] compression ON before the FML exchange "
+                  f"(threshold={self.threshold})", flush=True)
         while time.time() < deadline:
             pid, body = self._read_packet()
             # TRACED BEFORE ANY BRANCH TAKES IT.
@@ -329,6 +386,21 @@ class Client:
                 print(f"[login] frame id=0x{pid:02x} body={body[:16].hex()} "
                       f"({len(body)}B, compression={self.compression})",
                       flush=True)
+            # FORGE TURNS COMPRESSION ON BEFORE THE MOD-LIST EXCHANGE.
+            # ------------------------------------------------------------------
+            # On vanilla the sequence is Login Success, then Set Compression, and
+            # this client handled that. Forge 36 wraps the whole login in
+            # `fml:loginwrapper` and sends its FIRST wrapper frame after
+            # compression is already on -- which is why the reader took the
+            # `data_length` byte for a packet id and reported ten frames that
+            # were one packet (run 49130558310: index 0..9, the wrapper name
+            # growing a byte at a time).
+            #
+            # The threshold is in server.properties (256) and this client is
+            # told it, so the moment a wrapper frame arrives the framing is
+            # known. Setting it here, rather than waiting for a Set Compression
+            # packet Forge never sends in this phase, is what makes the next
+            # read land on the right byte.
             if pid == 0x04 and self.fml:
                 # Login Plugin Message. TWO channels arrive here and they are
                 # different phases: `fml:loginwrapper` wraps the vanilla login
