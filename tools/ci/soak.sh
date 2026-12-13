@@ -386,11 +386,37 @@ if [ "$JOINED" = "1" ]; then
 else
   say "   ESEC: botul nu s-a conectat. Fara conexiune, clasa"
   say "   NettyCompressionEncoder nu se incarca, iar entered=0 nu dovedeste nimic."
+  # WHAT THE BOT'S OWN REPORT SAYS ABOUT THE NEGOTIATION.
+  # ---------------------------------------------------
+  # `connected 0/1 in 28.9s` with --fml means the FML handshake started and
+  # never finished, which is a different problem from a refused connection and
+  # has a different fix. The report distinguishes them:
+  #   fml_mods_known       -- 0 means the server never sent S2CModList, so the
+  #                           \0FML2\0 marker was not accepted
+  #   fml_registries_acked -- advances only when the server answers our ack
+  if [ -f "$D/bot-report.json" ]; then
+    say "   bot report: $(python3 -c "
+import json,sys
+try:
+    r=json.load(open(sys.argv[1]))
+except Exception as e:
+    print('unreadable: %s' % e); raise SystemExit
+print('joined=%s still_connected=%s fml_mods=%s fml_reg_acked=%s err=%s' % (
+    r.get('joined'), r.get('still_connected'), r.get('fml_mods_known'),
+    r.get('fml_registries_acked'), (r.get('errors') or ['-'])[0]))
+" "$D/bot-report.json" 2>/dev/null)"
+  else
+    say "   bot report: not written (the bot never got far enough)"
+  fi
   say "   Ultimele linii din bot.log:"
   tail -6 "$BOT_LOG" 2>/dev/null | sed 's/^/     /' | tee -a "$OUT"
   # PUBLISHED, because the arm's own log said "the bot did not connect" and the
   # file with the reason was in a temp directory that dies with the runner.
   cp -f "$BOT_LOG" "$ROOT/bench/live/SOAK-$ARM-bot.log" 2>/dev/null || true
+  # AND THE SERVER'S OWN WORDS. A refused login is logged by the server, not by
+  # the client: `Disconnect` reason, an FML version mismatch, a "You are not
+  # whitelisted". The arm log carries only what soak.sh itself said.
+  cp -f "$D/boot.log" "$ROOT/bench/live/SOAK-$ARM-boot.log" 2>/dev/null || true
   say "   Bratul se opreste aici: o rulare fara jucator nu poate raporta compresie."
   kill -TERM "$SRV" 2>/dev/null
   exit 6
