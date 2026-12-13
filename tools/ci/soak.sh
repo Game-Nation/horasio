@@ -418,17 +418,33 @@ print('joined=%s still_connected=%s fml_mods=%s fml_reg_acked=%s err=%s' % (
   # needed a bot.log published none. The workflow's sync directory is `.live/`,
   # and it is the one guaranteed to be tracked.
   for dst in "$ROOT/bench/live" "$ROOT/.live"; do
-    [ -d "$dst" ] && cp -f "$BOT_LOG" "$dst/SOAK-$ARM-bot.log" 2>/dev/null || true
+    mkdir -p "$dst" 2>/dev/null
+    cp -f "$BOT_LOG" "$dst/SOAK-$ARM-bot.log" 2>/dev/null || true
   done
   # AND THE SERVER'S OWN WORDS. A refused login is logged by the server, not by
   # the client: `Disconnect` reason, an FML version mismatch, a "You are not
   # whitelisted". The arm log carries only what soak.sh itself said.
   for dst in "$ROOT/bench/live" "$ROOT/.live"; do
-    [ -d "$dst" ] && cp -f "$D/boot.log" "$dst/SOAK-$ARM-boot.log" 2>/dev/null || true
+    mkdir -p "$dst" 2>/dev/null
+    cp -f "$D/boot.log" "$dst/SOAK-$ARM-boot.log" 2>/dev/null || true
   done
   say "   Bratul se opreste aici: o rulare fara jucator nu poate raporta compresie."
   kill -TERM "$SRV" 2>/dev/null
   exit 6
+fi
+
+# SOAK_BOT_ONLY: answer "can a client log in", then stop.
+# The full arm samples for fifteen minutes and the connection question is
+# settled in the first ten seconds of that. When the answer is the only thing
+# being asked -- as it was for five dispatches -- waiting for the samples costs
+# forty runner-minutes per attempt and tells you nothing new.
+if [ "${SOAK_BOT_ONLY:-0}" = "1" ]; then
+  say ""
+  say "== SOAK_BOT_ONLY: connection established, stopping before the samples =="
+  say "   un soak complet urmeaza sa raspunda la altceva."
+  kill -TERM "$SRV" 2>/dev/null
+  wait "$SRV" 2>/dev/null
+  exit 0
 fi
 
 END=$(( $(date +%s) + SECS ))

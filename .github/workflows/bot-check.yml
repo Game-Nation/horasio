@@ -1,0 +1,128 @@
+name: bot-check
+
+# WHY THIS EXISTS, AND WHY IT IS NOT A SOAK
+# -----------------------------------------
+# Five dispatches were spent on a question that needed four minutes to answer:
+# "can our client log in to this server at all?" The soak takes forty minutes
+# and answers it as a side effect, and when the answer was "no" the log said
+# `connected 0/1 in 26.6s` and nothing about why.
+#
+# This workflow boots the same server with the same modpack, waits for Done,
+# and runs the client. Nothing else. It publishes the client log, the server
+# log, and the client's JSON report -- the three files that name a refused
+# login. If this is green, the soak's counters mean something; if it is red,
+# the reason is in the run, not in an inference.
+#
+# It also builds the mod and prints the jar's manifest and mixin config from
+# INSIDE the jar, which is the other half of the same question: a client that
+# logs in proves the connection, and the manifest proves Mixin can find the
+# config it is supposed to apply.
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "how long to hold the connection"
+        required: false
+        default: "45"
+
+permissions:
+  contents: write
+
+jobs:
+  bot-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: native kernels
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+          fi
+          ( cd native && cargo build --release --workspace 2>&1 | tail -3 )
+
+      - name: build the mod, and READ THE JAR BACK
+        run: |
+          set -euo pipefail
+          if ! bash tools/ci/build_mod.sh > /tmp/build-mod.log 2>&1; then
+            echo "::error::build_mod.sh failed"
+            grep -nE "error:|FAILED|ESEC" /tmp/build-mod.log | head -30
+            mkdir -p .live; cp -f /tmp/build-mod.log .live/build-mod-failed.log
+            git add -f .live/build-mod-failed.log 2>/dev/null || true
+            git -c user.name=oxi-ci -c user.email=ci@local commit -q -m "build_mod failure $GITHUB_SHA" 2>/dev/null || true
+            git push -f origin HEAD:refs/heads/soak-results 2>/dev/null || true
+            exit 7
+          fi
+          JAR=$(find mods/oxihybrid-core/build/libs -name '*.jar' ! -name '*sources*' | head -1)
+          echo "jar: $JAR"
+          mkdir -p .live
+          {
+            echo "# what the jar says about itself, read from the archive"
+            echo "== MANIFEST =="
+            unzip -p "$JAR" META-INF/MANIFEST.MF
+            echo "== mixins.json (root) =="
+            unzip -p "$JAR" oxihybrid-core.mixins.json
+            echo "== refmap present? =="
+            unzip -l "$JAR" | grep -E "refmap|mixins\.json" || echo "NONE"
+            echo "== mixin classes =="
+            unzip -l "$JAR" | grep "core/mixin/" || echo "NONE"
+            echo "== mods.toml =="
+            unzip -p "$JAR" META-INF/mods.toml 2>/dev/null || echo "NONE"
+          } > .live/jar-contents.txt 2>&1
+          cat .live/jar-contents.txt
+          mkdir -p bench/lineup/modpack/mods
+          cp -f "$JAR" bench/lineup/modpack/mods/
+          echo "jar placed: $(ls -1 bench/lineup/modpack/mods/*.jar|wc -l) mod(s)"
+
+      - name: boot the server WITH the mod, then connect a client
+        run: |
+          set +e
+          SOAK_MIN_MODS=9 SOAK_ARM=mod SOAK_SECONDS=${{ inputs.seconds || 45 }} \
+            SOAK_SAMPLE=15 HEAP=3G SOAK_BOT_ONLY=1 \
+            bash tools/ci/soak.sh > /tmp/bot-check.txt 2>&1
+          RC=$?
+          echo "rc=$RC"
+          tail -60 /tmp/bot-check.txt
+          mkdir -p .live
+          {
+            echo "# bot-check, rc=$RC"
+            cat /tmp/bot-check.txt
+          } > .live/bot-check.txt
+          cp -f bench/live/SOAK-mod-bot.log .live/ 2>/dev/null
+          cp -f bench/live/SOAK-mod-boot.log .live/ 2>/dev/null
+          # THE FILES THAT ANSWER "WHY", IN THE RUN ITSELF, AS ARTIFACTS.
+          # The soak-run's published tree is the only durable place, and it has
+          # a merge order; artifacts are attached to THIS run and cannot be
+          # shadowed by an older commit.
+          ls -la .live/
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bot-check
+          path: |
+            .live/bot-check.txt
+            .live/jar-contents.txt
+            .live/SOAK-mod-bot.log
+            .live/SOAK-mod-boot.log
+          if-no-files-found: warn
+
+      - name: publish
+        if: always()
+        run: |
+          set +e
+          git add -f .live/ 2>/dev/null
+          git -c user.name=oxi-ci -c user.email=ci@local commit -q -m "bot-check $GITHUB_SHA" 2>/dev/null
+          for a in $(seq 1 10); do
+            git push -f origin HEAD:refs/heads/soak-results 2>/dev/null && break
+            sleep 2
+          done
