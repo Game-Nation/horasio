@@ -1,33 +1,30 @@
 == what was actually in mods/
 total 13512
--rw-r--r-- 1 runner runner 13834377 Dec 13 20:53 oxihybrid-core-0.1.0.jar
+-rw-r--r-- 1 runner runner 13835298 Dec 13 21:33 oxihybrid-core-0.1.0.jar
 
 == our line (the whole point)
-[m[0m[20:53:47] [modloading-worker-3/INFO] [OxiHybrid/Core/]: OxiHybrid backend: nativ activ (ABI 1)
+[m[0m[21:33:40] [modloading-worker-2/INFO] [OxiHybrid/Core/]: OxiHybrid backend: nativ activ (ABI 1)
 
 == how many mods Forge constructed
 none
 
 == any line naming us, from any logger
-[m[0m[20:53:47] [modloading-worker-3/INFO] [OxiHybrid/Core/]: OxiHybrid backend: nativ activ (ABI 1)
-[m[0m[20:53:47] [modloading-worker-3/INFO] [OxiHybrid/Core/]: OxiHybrid hook: mixin config: unknown (NoSuchMethodException: org.spongepowered.asm.service.IMixinService.getMixinConfigs()) | collision counter=VoxelShapeSweepMixin | deflater-level-1=on (a JDK-only win, no Rust) | packet-source: NetworkManager.setInput (captured at the call site, no module flags); reflection fallback: packet input readable via Deflater.inputArray || NetworkManager: nicio metoda cu deflate/compress/flush (clasa net.minecraft.network.NetworkManager, 40 metode) || NetworkManager: niciun camp Deflater || NettyCompressionEncoder: 4 methods [func_179299_a(int):void redirect$zzc000$oxi$deflateNative(Deflater,byte[]):int encode(ChannelHandlerContext,ByteBuf,ByteBuf):void encode(ChannelHandlerContext,Object,ByteBuf):void], 5 fields [field_179302_a:byte[] field_179300_b:Deflater field_179301_c:int DISABLE_PACKET_DEBUG:boolean LOGGER:Logger], holds a Deflater field: true
+[m[0m[21:33:40] [modloading-worker-2/INFO] [OxiHybrid/Core/]: OxiHybrid backend: nativ activ (ABI 1)
+[m[0m[21:33:40] [modloading-worker-2/INFO] [OxiHybrid/Core/]: OxiHybrid hook: mixin config: unknown (NoSuchMethodException: org.spongepowered.asm.service.IMixinService.getMixinConfigs()) | collision counter=VoxelShapeSweepMixin | deflater-level-1=on (a JDK-only win, no Rust) | packet-source: NetworkManager.setInput (captured at the call site, no module flags); reflection fallback: packet input readable via Deflater.inputArray || NetworkManager: nicio metoda cu deflate/compress/flush (clasa net.minecraft.network.NetworkManager, 40 metode) || NetworkManager: niciun camp Deflater || NettyCompressionEncoder: 4 methods [redirect$zzc000$oxi$deflateNative(Deflater,byte[]):int func_179299_a(int):void encode(ChannelHandlerContext,ByteBuf,ByteBuf):void encode(ChannelHandlerContext,Object,ByteBuf):void], 5 fields [field_179302_a:byte[] field_179300_b:Deflater field_179301_c:int DISABLE_PACKET_DEBUG:boolean LOGGER:Logger], holds a Deflater field: true
 [m[OxiHybrid/native] afk_idle: kernel apelat: decizie AFK pe tot lotul, o singura intrare JNI pe tick
 [OxiHybrid/native] afk_idle: 1
-[0m[20:53:47] [modloading-worker-3/INFO] [OxiHybrid/Core/]: OxiHybrid kernel: kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie; net_stage: 4 octeti incadrati corect si parsati la intoarcere
-[m[0m[20:53:47] [modloading-worker-3/INFO] [OxiHybrid/Core/]: OxiHybrid granita: JNI crossing 26.73 ns, Java op 16.06 ns, native 0.06 ns/elem vs Java 79.03 ns/elem -- native wins from batch >= 1
-[m[0m[20:53:51] [main/INFO] [minecraft/SimpleReloadableResourceManager]: Reloading ResourceManager: Default, forge-1.16.5-36.2.39-universal.jar, oxihybrid-core-0.1.0.jar, server.jar
-[m[0m[20:54:52] [Netty Epoll Server IO #7/INFO] [STDOUT/]: [ro.oxihybrid.core.net.PacketCompressHook:markApplied:511]: OxiHybrid mixin: APPLIED -- NettyCompressionEncoder was transformed and its constructor ran with our injection in it. The compression counters below are now evidence.
-[m[OxiHybrid/native] packet_zlib: kernel apelat: compresie pachete in Rust, zero obiecte alocate
-[OxiHybrid/native] packet_zlib: 34
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=255543087 native=0 refusals=255543415 entered=255542493 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=255586729 native=0 refusals=255586836 entered=255586704 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflater is the vanilla one and no level change happens
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~2560 (sampled 1 in 256), 10 counted, native=true || sweep kernel: calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
+[0m[21:33:40] [modloading-worker-2/INFO] [OxiHybrid/Core/]: OxiHybrid kernel: kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie; net_stage: 4 octeti incadrati corect si parsati la intoarcere
+[m[0m[21:33:40] [modloading-worker-2/INFO] [OxiHybrid/Core/]: OxiHybrid granita: JNI crossing 197.19 ns, Java op 14.46 ns, native 0.05 ns/elem vs Java 14.71 ns/elem -- native wins from batch >= 14
+[m[0m[21:33:43] [main/INFO] [minecraft/SimpleReloadableResourceManager]: Reloading ResourceManager: Default, forge-1.16.5-36.2.39-universal.jar, oxihybrid-core-0.1.0.jar, server.jar
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflater is the vanilla one and no level change happens
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~0 (sampled 1 in 256), 0 counted, native=true || sweep kernel: offered=0 unreadable=0 calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
 [m[OxiHybrid/native] entity_cull: first batch decided on the native path
 [OxiHybrid/native] entity_cull: 5
-[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB
+[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB
 
 == what the bot did
 -- move
@@ -88,37 +85,37 @@ none
 }
 
 == did it reach Done
-[m[0m[20:54:05] [Server thread/INFO] [minecraft/DedicatedServer]: Done (8.861s)! For help, type "help"
+[m[0m[21:33:55] [Server thread/INFO] [minecraft/DedicatedServer]: Done (7.217s)! For help, type "help"
 
 == tail
-[0m[20:54:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBot00 lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.lang.IndexOutOfBoundsException: Index 5 out of bounds for length 3
-[m[0m[20:54:52] [Server thread/INFO] [minecraft/DedicatedServer]: OxiBot00 left the game
-[m[0m[20:54:55] [User Authenticator #8/INFO] [minecraft/ServerLoginNetHandler]: UUID of player OxiBot00 is c7987880-db98-3e41-8963-2fa80ba0d44c
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=255543087 native=0 refusals=255543415 entered=255542493 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=255586729 native=0 refusals=255586836 entered=255586704 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflater is the vanilla one and no level change happens
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~2560 (sampled 1 in 256), 10 counted, native=true || sweep kernel: calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
+[m[0m[21:34:41] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBot00 lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.lang.IndexOutOfBoundsException: Index 5 out of bounds for length 3
+[m[0m[21:34:41] [Server thread/INFO] [minecraft/DedicatedServer]: OxiBot00 left the game
+[m[0m[21:34:44] [User Authenticator #8/INFO] [minecraft/ServerLoginNetHandler]: UUID of player OxiBot00 is c7987880-db98-3e41-8963-2fa80ba0d44c
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflater is the vanilla one and no level change happens
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~0 (sampled 1 in 256), 0 counted, native=true || sweep kernel: offered=0 unreadable=0 calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
 [m[OxiHybrid/native] entity_cull: first batch decided on the native path
 [OxiHybrid/native] entity_cull: 5
-[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB
-[m[0m[20:54:58] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
-[m[0m[20:54:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
-[m[0m[20:54:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
-[m[0m[20:54:58] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world/DIM-1]'/minecraft:the_nether
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world/DIM1]'/minecraft:the_end
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[m[0m[20:54:59] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world/DIM-1]'/minecraft:the_nether
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world/DIM1]'/minecraft:the_end
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[m[0m[21:34:47] [Server thread/INFO] [minecraft/ChunkManager]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
 [m
 == what the bot could not parse (it counts, it does not die)
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~2560 (sampled 1 in 256), 10 counted, native=true || sweep kernel: calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
-[m[0m[20:54:58] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~0 (sampled 1 in 256), 0 counted, native=true || sweep kernel: offered=0 unreadable=0 calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
+[m[0m[21:34:47] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
 
 == the first exception, from its head
   Extra com/mojang/datafixers/types/Type$FieldNotFoundException.class
