@@ -22,10 +22,28 @@ Diferența nu vine din limbaj, vine din faptul că JNI costă ~50–70 ns pe ape
 un lot amortizează costul ăla la nesfârșit și permite vectorizare.
 
 Consecința practică e o regulă de triaj: un candidat intră în Rust **numai** dacă
-(a) are un lot de cel puțin câteva zeci de elemente, (b) elementele stau în tablouri
-primitive pe care Java le deține deja, (c) rezultatul e un tablou sau un număr mic,
-nu obiecte de-ale Javei. Orice candidat care nu trece toate trei e refuzat, cu
-motivul scris.
+(a) are un lot, (b) elementele stau în tablouri primitive pe care Java le deține
+deja, (c) rezultatul e un tablou sau un număr mic, nu obiecte de-ale Javei.
+
+**CORECȚIE (2026-12-13), cu cifre de pe serverul real.** Regula spunea „lot de cel
+puțin câteva zeci de elemente", pe baza pragului 0.87× măsurat pe un lot mic.
+Măsurătoarea de pe serverul cu pack-ul complet dă altceva:
+
+```
+traversare JNI  28.62 ns      operație Java  21.46 ns
+native           0.04 ns/elem Java           16.11 ns/elem
+28.62 + 0.04n < 21.46 + 16.11n  =>  n > 0.45
+```
+
+Adică native câștigă de la **primul element**, dacă operația costă ~16 ns. Pragul
+nu e o constantă: e `(cost_JNI − cost_apel_Java) / (cost_Java_pe_elem −
+cost_native_pe_elem)`, și devine mare doar când operația per element e ieftină.
+Un kernel care face 2 ns/elem are nevoie de ~50 de elemente; unul care face 16 ns
+are nevoie de unul.
+
+Lesson: „loturi de zeci" era derivat dintr-un singur punct de măsurătoare, iar
+punctul acela era un apel scalar de control, nu un lot real. Regula a fost
+prea strictă și a costat candidati refuzați degeaba.
 
 ---
 
