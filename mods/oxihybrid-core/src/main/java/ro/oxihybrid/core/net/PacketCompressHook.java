@@ -3,6 +3,7 @@ package ro.oxihybrid.core.net;
 import ro.oxihybrid.core.NativeLibrary;
 
 import java.nio.ByteBuffer;
+import java.util.zip.Deflater;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
