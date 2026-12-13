@@ -681,6 +681,10 @@ def check_soak_stops_gracefully():
     if 0 <= kill9 < term:
         return ("soak.sh sends SIGKILL before SIGTERM, which is the same as "
                 "never sending SIGTERM: shutdown hooks do not run")
+    if 'OxiHybrid backend:' not in t:
+        return ("soak.sh does not check whether the mod loaded at all before "
+                "reporting kernel verdicts -- 'kernel never fired' and 'the jar "
+                "was in mods/ and nobody loaded it' are different failures")
     if 'OxiHybrid (hook|probe|granita)' not in t:
         return ("soak.sh does not pull the OxiHybrid verdict lines into the "
                 "published output by name -- a tail of 60 lines will not "

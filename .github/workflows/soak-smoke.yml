@@ -395,12 +395,44 @@ jobs:
             git checkout -q -B soak-results-push
             echo "baza: niciun soak-results inca, branch nou"
           fi
-          git add -f .live/soak-smoke.txt .live/soak-mod-arm.txt .live/soak-vanilla-arm.txt \
-                     .live/soak-gcgone-arm.txt .live/soak-verdict.txt .live/soak-gc-compare.txt \
-                     .live/soak-verdicts.txt \
-                     .live/SOAK-mod.tsv .live/SOAK-vanilla.tsv .live/SOAK-gcgone.tsv 2>/dev/null || true
-          git -c user.name=oxi-ci -c user.email=ci@local commit \
-            -q -m "soak results $NS (mod+vanilla+gcgone, one run)" 2>/dev/null || echo "nimic de comis"
+          # THE COMMIT MUST SUCCEED, AND THE FILE THAT CARRIES THE VERDICT MUST
+          # EXIST BEFORE IT IS ADDED.
+          # --------------------------------------------------------------
+          # `git add ... 2>/dev/null || true` followed by `git commit ... ||
+          # echo "nimic de comis"` is two ways to publish nothing while finishing
+          # green. It happened: a run finished at 23:59 and soak-results still
+          # held the 20:11 file, because the add silently skipped a file that
+          # was not there and the commit then had nothing to say.
+          #
+          # Both are now fatal, and the file existence is checked by name, so a
+          # missing verdict file names itself instead of being skipped.
+          if [ ! -s .live/soak-mod-arm.txt ]; then
+            echo "::error::.live/soak-mod-arm.txt is missing or empty -- the mod arm produced no log"
+            exit 1
+          fi
+          if [ ! -f .live/soak-verdicts.txt ]; then
+            echo "::warning::.live/soak-verdicts.txt was not produced by the mod arm; writing a stub so its absence is visible in the artifact"
+            echo "(the mod arm step did not write soak-verdicts.txt -- see the workflow, this is a bug)" > .live/soak-verdicts.txt
+          fi
+          for f in .live/soak-smoke.txt .live/soak-mod-arm.txt .live/soak-verdicts.txt \
+                   .live/SOAK-mod.tsv; do
+            if [ -f "$f" ]; then
+              git add -f "$f"
+            else
+              echo "  (absent, not adding: $f)"
+            fi
+          done
+          for f in .live/soak-vanilla-arm.txt .live/soak-gcgone-arm.txt .live/soak-verdict.txt \
+                   .live/soak-gc-compare.txt .live/SOAK-vanilla.tsv .live/SOAK-gcgone.tsv; do
+            [ -f "$f" ] && git add -f "$f"
+          done
+          if ! git -c user.name=oxi-ci -c user.email=ci@local commit \
+               -q -m "soak results $NS (mod+vanilla+gcgone, one run)"; then
+            echo "::error::nothing was committed -- the results would not be published"
+            git status --short | head -20
+            exit 1
+          fi
+          echo "commit: $(git rev-parse --short HEAD), $(git show --stat --oneline HEAD | head -8)"
           pushed=0
           for attempt in 1 2 3 4 5; do
             if OUT=$(git push -f origin "HEAD:refs/heads/soak-results" 2>&1); then

@@ -426,6 +426,21 @@ if [ -n "${SRV:-}" ]; then
   # published file no matter where they appear.
   say ""
   say "-- verdictul modului (liniile care spun daca ceva a rulat) --"
+  # DID THE MOD LOAD AT ALL?
+  # ------------------------
+  # "OxiHybrid backend:" is printed at BOOT by the mod's initializer. If it is
+  # not in boot.log, the mod did not load -- and then every other verdict is
+  # about a jar that was present in mods/ and never ran. That is a different
+  # failure from "the kernel never fired", and conflating them is how a jar
+  # that is being loaded by nobody looks like an optimisation that does nothing.
+  if grep -aq "OxiHybrid backend:" "$D/boot.log" 2>/dev/null; then
+    say "   MOD INCARCAT (linia de backend e in log)"
+  else
+    say "   ATENTIE: linia 'OxiHybrid backend:' NU e in log -- modul nu s-a incarcat."
+    say "   Toate verdicturile de mai jos sunt despre un jar care nu a rulat."
+    grep -aiE "mixin|oxihybrid|failed to load|Exception" "$D/boot.log" 2>/dev/null \
+      | head -15 | sed 's/^/     /' | tee -a "$OUT" || true
+  fi
   grep -aE "OxiHybrid (hook|probe|granita)" "$D/boot.log" 2>/dev/null \
     | sed 's/^/   /' | tee -a "$OUT" || say "   (nicio linie OxiHybrid in log)"
 fi
