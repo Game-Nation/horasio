@@ -412,11 +412,20 @@ print('joined=%s still_connected=%s fml_mods=%s fml_reg_acked=%s err=%s' % (
   tail -6 "$BOT_LOG" 2>/dev/null | sed 's/^/     /' | tee -a "$OUT"
   # PUBLISHED, because the arm's own log said "the bot did not connect" and the
   # file with the reason was in a temp directory that dies with the runner.
-  cp -f "$BOT_LOG" "$ROOT/bench/live/SOAK-$ARM-bot.log" 2>/dev/null || true
+  # TWO PLACES, BECAUSE ONE OF THEM DID NOT EXIST.
+  # `bench/live/` is only writable when the tree was checked out with it, and
+  # the first version copied there and nowhere else -- so the run that most
+  # needed a bot.log published none. The workflow's sync directory is `.live/`,
+  # and it is the one guaranteed to be tracked.
+  for dst in "$ROOT/bench/live" "$ROOT/.live"; do
+    [ -d "$dst" ] && cp -f "$BOT_LOG" "$dst/SOAK-$ARM-bot.log" 2>/dev/null || true
+  done
   # AND THE SERVER'S OWN WORDS. A refused login is logged by the server, not by
   # the client: `Disconnect` reason, an FML version mismatch, a "You are not
   # whitelisted". The arm log carries only what soak.sh itself said.
-  cp -f "$D/boot.log" "$ROOT/bench/live/SOAK-$ARM-boot.log" 2>/dev/null || true
+  for dst in "$ROOT/bench/live" "$ROOT/.live"; do
+    [ -d "$dst" ] && cp -f "$D/boot.log" "$dst/SOAK-$ARM-boot.log" 2>/dev/null || true
+  done
   say "   Bratul se opreste aici: o rulare fara jucator nu poate raporta compresie."
   kill -TERM "$SRV" 2>/dev/null
   exit 6
