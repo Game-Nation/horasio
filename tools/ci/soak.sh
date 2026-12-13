@@ -345,16 +345,46 @@ say "   49 chunk-uri forceload. Incep esantioanele."
 # else.
 BOT_LOG="$D/bot.log"
 ( python3 "$ROOT/tools/ci/loadbot.py" --host 127.0.0.1 --port "$PORT" \
-      --count 1 --seconds "$SECS" --play hold --warmup 5 \
+      --count 1 --seconds "$SECS" --play hold --fml --warmup 5 \
       --report "$D/bot-report.json" > "$BOT_LOG" 2>&1 || true ) &
 BOT_PID=$!
-say "   un client tine conexiunea deschisa (loadbot, hold) -- fara el clasa"
+say "   un client tine conexiunea deschisa (loadbot, hold+fml) -- fara el clasa"
 say "   NettyCompressionEncoder nu se incarca si entered=0 nu dovedeste nimic."
-sleep 8
-if grep -qiE "joined|connected|login" "$BOT_LOG" 2>/dev/null; then
-  say "   bot: $(grep -oiE 'joined[^,]*|connected[^,]*' "$BOT_LOG"|head -1)"
+# A BOT THAT DID NOT CONNECT IS A FAILED ARM, NOT A WARNING.
+# ---------------------------------------------------------
+# The first version printed `bot: connected 0/1 in 0.4s` and carried on. The
+# soak completed, all arms said SUCCESS, and the compression counters said
+# `entered=0 seen=0` -- which reads exactly like a hook that did not apply and
+# is actually a server nobody was on. Reporting a number you cannot distinguish
+# from a failure is how five dispatches were spent on the wrong question.
+#
+# CatServer is Forge: without `--fml` the server refuses the login in 0.4
+# seconds. That is now part of the command line AND the reason this waits for
+# a real join rather than for the process to start.
+JOINED=0
+for _ in $(seq 1 30); do
+  if grep -qE "joined=(1|[1-9][0-9]*)|still_connected[^0]|logged in" "$BOT_LOG" 2>/dev/null; then
+    JOINED=1
+    break
+  fi
+  # loadbot reports `connected N/M` on stdout once the login completes.
+  if grep -qE "connected [1-9][0-9]*/" "$BOT_LOG" 2>/dev/null; then
+    JOINED=1
+    break
+  fi
+  kill -0 "$BOT_PID" 2>/dev/null || break
+  sleep 1
+done
+if [ "$JOINED" = "1" ]; then
+  say "   bot: $(grep -oiE 'connected [0-9]+/[0-9]+[^,]*|joined=[0-9]+' "$BOT_LOG"|head -1) -- conexiune stabilita"
 else
-  say "   bot: niciun semn de login in 8s -- vezi bot.log"
+  say "   ESEC: botul nu s-a conectat. Fara conexiune, clasa"
+  say "   NettyCompressionEncoder nu se incarca, iar entered=0 nu dovedeste nimic."
+  say "   Ultimele linii din bot.log:"
+  tail -6 "$BOT_LOG" 2>/dev/null | sed 's/^/     /' | tee -a "$OUT"
+  say "   Bratul se opreste aici: o rulare fara jucator nu poate raporta compresie."
+  kill -TERM "$SRV" 2>/dev/null
+  exit 6
 fi
 
 END=$(( $(date +%s) + SECS ))
