@@ -1,0 +1,45 @@
+cati jucatori tine fiecare server, cu clienti mineflayer
+data: 2026-12-13T15:26:09Z
+boți: ramp 30,60,100, ținuți 120s fiecare
+
+=== arclight-pack ===============================================
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 56s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 1 occurrence(s) -- the tick overran its 50 ms budget
+      [m[33m[15:27:13] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2676ms or 53 ticks behind
+    tick lag real: varf 2676 ms, mediana 2676 ms, 1 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 1.0 nuclee (24% din 4 nuclee) | RSS 1503 MB | 127 eșantioane în 6.4 min
+  shard VERDICT arclight-pack-s3: BROKE at 15 -- held 14 of 25
+  shard VERDICT arclight-pack-s2: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s1: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s0: HELD all 25 for 120s
+  ceruți 100, intrați 90, încă conectați 89  (4 procese)
+  bot: version=1.16.5 fml=applied
+  bot: kicked: {"extra":[{"text":"Invalid move player packet received"}],"text":""}
+  == procentul, nu numarul de boti:
+    tinut: 89 jucatori din 25 ceruti; s-a rupt la 15
+    CPU/jucator: 0.0112 nuclee (25.0% din 4 nuclee, la 89 jucatori)
+    pe un server de 4 nuclee, la acest cost: 356 jucatori
+    RSS/jucator: 16.9 MB (1.47 GB pentru 89 jucatori)
+    erori la boti: 2 feluri (vezi mai sus)
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     156 total      2270.852 ms 
+
+=== oxihybrid ===============================================
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  mod: oxihybrid-core.jar (din lineup-modjar/oxihybrid-core.jar)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 56s
+  boți: 30 în 4 procese
