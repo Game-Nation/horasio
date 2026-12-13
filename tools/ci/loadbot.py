@@ -758,63 +758,73 @@ class Client:
     def _handle_fml_loginwrapper(self, body: bytes) -> bool:
         """The Login Plugin Message on `fml:loginwrapper`. Returns True if handled.
 
-        WHAT CATSERVER ACTUALLY SENDS, AND WHY THIS WAS INVISIBLE
-        --------------------------------------------------------
-        The trace on run 49127992768 printed, before anything else:
+        THE REAL WIRE FORMAT, READ OFF A RUN INSTEAD OF GUESSED
+        -------------------------------------------------------
+        Run 49129582491 printed the wrapper arriving twice, and the bytes settle
+        a format that three earlier versions of this method got wrong:
 
-            [login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1319B)
-            [login] frame id=0x00 body=317b227472616e736c617465223a226d (50B)
+            body=11 10 "fml:loginwrapper" 0d "fml:handshake" ...
+                  ^  ^  ^                 ^  ^
+                  |  |  |                 |  the inner channel name (13 bytes)
+                  |  |  |                 0x0d = 13
+                  |  |  the wrapper channel name (16 bytes)
+                  |  0x10 = 16 = its length
+                  0x11 = 17 = the length of everything after it
 
-        `0010` is a 16-byte channel name: `fml:loginwrapper`. The next frame is
-        id 0x00, a Disconnect, whose body starts `1{"translate":"m` -- a
-        translated kick message. So the server did not time out: it asked its
-        question on a channel this client did not know, decided the client was
-        broken, and said so. The bot's summary line was `connected 0/1 in
-        28.8s`, which is the same sentence a timeout produces and a completely
-        different event.
+        So the frame is a `writeByteArray`: a length prefix, then that many
+        bytes. Inside: the wrapper channel name, then an ordinary FML handshake
+        message -- its own channel name (`fml:handshake`), a message id, a body.
 
-        THE FORMAT, from Forge 1.16.5's FMLHandshakeHandler.onLoginWrapper and
-        NetworkInitialization:
-            channel name (string)
-            login-wrapper packet id (varint) -- 0x01 for FMLHS
-            payload: message id (varint) then its body
-        Message ids on this channel are the same enum as the post-join
-        handshake: 1 = MOD_LIST, 2 = MOD_LIST_REPLY, 3 = REGISTRY, 99 = ACK.
+        The first version read the 0x11 as the channel-name length and decoded
+        the name as `'\x10fml:loginwrapper'` -- a channel no server is listening
+        on -- and then sat on the server's question until the client's own
+        30-second deadline. The trace made that visible in one line:
+        `channel='\x10fml:loginwrapper' n=17`.
 
-        Modern Forge wraps the ENTIRE login (query, mod list, config, and even
-        Login Success) inside this channel, so a client that only answers
-        `fml:handshake` never gets past the first question -- which is exactly
-        the 28 seconds.
+        This method now takes the prefix length into account, and answers with
+        the SAME prefix it was given, so whatever the server wrapped comes back
+        wrapped the same way.
         """
-        print(f"[fml] loginwrapper called, body={body[:24].hex()} ({len(body)}B)",
-              flush=True)
         try:
             i = 0
-            n, i = read_varint_bytes(body, i)
-            chan = body[i:i + n].decode("utf-8", "replace")
-            i += n
-            print(f"[fml]   channel={chan!r} n={n}", flush=True)
-            if chan != self.FML_LOGINWRAPPER:
-                return False           # not ours; the caller tries the other
-            wrapper_id, i = read_varint_bytes(body, i)
-            # THE MESSAGE ID IS NOT THE FIRST FIELD OF THE PAYLOAD.
-            # The observed frame (run 49127992768) was
-            #   0x04 | "fml:loginwrapper" | 01 | 00 | 00 | <payload>
-            # which is wrapper packet id, login index, then the inner
-            # handshake message. Reading the payload straight after the wrapper
-            # id took the INDEX for the message id -- a message 0, which is
-            # neither MOD_LIST nor REGISTRY, so it fell through to the ack path
-            # and the server's real MOD_LIST was answered with an ack.
-            # Both fields are read here; the payload starts after them.
-            login_index, i = read_varint_bytes(body, i)
+            # Optional byte-array length prefix, only when the bytes after it
+            # are exactly that many and start with a plausible channel name.
+            # Both shapes have been seen in the wild (`writeByteArray`, and a
+            # bare string on the post-join channel), so the parse is chosen by
+            # the result rather than assumed.
+            for skip in (1, 0):
+                j = 0
+                try:
+                    if skip:
+                        nbytes, j = read_varint_bytes(body, j)
+                        if nbytes != len(body) - j:
+                            continue
+                    n, j = read_varint_bytes(body, j)
+                    if not (0 < n <= 64):
+                        continue
+                    chan = body[j:j + n].decode("utf-8", "replace")
+                    if chan != self.FML_LOGINWRAPPER:
+                        continue
+                except Exception:          # noqa: BLE001
+                    continue
+                i = j + n
+                prefix = body[:j]          # everything before the name, echoed back
+                break
+            else:
+                return False               # not a wrapper frame; let the caller try
+
+            index, i = read_varint_bytes(body, i)
+
+            # THE INNER MESSAGE IS A FULL HANDSHAKE MESSAGE: its own channel
+            # name, then a message id, then the body.
+            inner_len, i2 = read_varint_bytes(body, i)
+            inner = body[i2:i2 + inner_len].decode("utf-8", "replace")
+            if inner == self.FML_CHANNEL:
+                i = i2 + inner_len
+            # else: some servers put the message id straight here; leave i be.
+
             msg, i = read_varint_bytes(body, i)
             payload = body[i:]
-
-            # Every wrapper message needs an answer, and the answer must carry
-            # the SAME wrapper id and the SAME index the server used. Forge
-            # tracks them as a transaction; an unmatched reply is discarded and
-            # the connection waits until the server's own deadline.
-            idx = login_index
 
             if msg == 1:                   # MOD_LIST (server -> client)
                 j = 0
@@ -842,7 +852,7 @@ class Client:
                 print(f"[fml] MOD_LIST {len(self.fml_mods)} mods, "
                       f"{len(self.fml_channels)} channels, "
                       f"{len(self.fml_registries)} registries", flush=True)
-                # MOD_LIST_REPLY, echoing the server's own versions: a server
+                # Echo the server's own mod and channel versions: a server
                 # compares against a predicate it published, so its own answer
                 # is the only one guaranteed to satisfy it.
                 out = bytearray()
@@ -853,30 +863,46 @@ class Client:
                 for k, v in self.fml_channels.items():
                     out += pack_string(k) + pack_string(v)
                 out += varint(0)
-                self._send_wrapper(wrapper_id, idx, 2, bytes(out))
+                self._send_wrapper(prefix, index, 2, bytes(out))
                 return True
 
             if msg == 3:                   # REGISTRY: acknowledge and go on
-                print(f"[fml] REGISTRY request acked", flush=True)
-                self._send_wrapper(wrapper_id, idx, 99, b"")
+                print(f"[fml] REGISTRY acked ({len(payload)}B)", flush=True)
+                self._send_wrapper(prefix, index, 99, b"")
                 return True
 
             if msg == 99:                  # ACK from the server: nothing to do
                 return True
 
-            print(f"[fml] wrapper msg={msg} len={len(payload)} -- acked", flush=True)
-            self._send_wrapper(wrapper_id, idx, 99, b"")
+            print(f"[fml] msg={msg} len={len(payload)} -- acked", flush=True)
+            self._send_wrapper(prefix, index, 99, b"")
             return True
         except Exception as e:             # noqa: BLE001
-            print(f"[fml] loginwrapper parse failed: {type(e).__name__}: {e}",
-                  flush=True)
-            return True                    # do not fall through to the other handler
+            # A wrapper frame this client cannot parse is a frame the server is
+            # waiting on, so the failure is printed with the bytes that caused
+            # it -- and the connection is not left to time out in silence.
+            print(f"[fml] loginwrapper parse failed: {type(e).__name__}: {e} "
+                  f"body={body[:32].hex()}", flush=True)
+            return True
 
-    def _send_wrapper(self, wrapper_id: int, index: int, msg: int,
+    def _send_wrapper(self, prefix: bytes, index: int, msg: int,
                       payload: bytes) -> None:
-        """Send one Login Plugin Message on `fml:loginwrapper`."""
-        self._send(0x04, pack_string(self.FML_LOGINWRAPPER) + varint(wrapper_id)
-                   + varint(index) + varint(msg) + payload)
+        """Answer on `fml:loginwrapper`, re-using the prefix the server sent.
+
+        The reply must have the same shape as the question: a server that sent a
+        length-prefixed byte array reads a length-prefixed byte array back.
+        """
+        inner = bytearray()
+        inner += pack_string(self.FML_LOGINWRAPPER)
+        inner += varint(index)
+        inner += pack_string(self.FML_CHANNEL)
+        inner += varint(msg)
+        inner += payload
+        body = bytearray()
+        if prefix:                          # same kind of prefix, same meaning
+            body += varint(len(inner))
+        body += inner
+        self._send(0x04, bytes(body))
 
     def _handle_fml_login(self, body: bytes) -> None:
         i = 0
