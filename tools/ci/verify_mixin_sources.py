@@ -638,6 +638,45 @@ def check_cull_kernel_parity():
     return None
 
 
+def check_shutdown_hook_is_registered():
+    """A shutdown hook nobody registers prints nothing, and reports no error.
+
+    `registerShutdownVerdicts()` was written during a refactor and then never
+    called: the hook that produces every verdict in the file -- compression
+    counters, cull self-test, cull call counts, the AABB probe -- was registered
+    by nobody. A run would have ended cleanly with zero OxiHybrid lines, and
+    nothing anywhere would say why.
+
+    This is the same defect the file already documents for EntityBoxHook
+    ("existed for a week with no caller"). Counting call sites is the only check
+    that catches it, because a method definition and a method definition with a
+    caller look identical in a diff.
+
+    Also required: the verdicts must be written with `emit` (System.out), not
+    the logger, because at shutdown the server's logger is closed and both
+    LOG.info and the LOG.warning that reports its failure go nowhere. That
+    failure was observed: a run ended "oprit curat" and the published log had
+    exactly two OxiHybrid lines, neither of them a verdict.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    core = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java"
+    if not core.exists():
+        return "OxiHybridCore.java is missing"
+    t = core.read_text()
+    if "registerShutdownVerdicts()" not in t:
+        return "the shutdown verdict method does not exist"
+    if t.count("registerShutdownVerdicts()") < 2:
+        return ("registerShutdownVerdicts() is defined but never called -- the "
+                "hook that prints every verdict is registered by nobody")
+    if "private static void emit(" not in t:
+        return ("there is no emit(): verdicts written with LOG.* at shutdown go "
+                "nowhere, because the server closes its logger first")
+    hook = t[t.find("registerShutdownVerdicts() {"):]
+    if "emit(" not in hook:
+        return "the shutdown hook does not use emit()"
+    return None
+
+
 def check_soak_publishes_full_log():
     """A log copied and then truncated is a log that never existed.
 
@@ -884,6 +923,10 @@ def main() -> int:
         # File questions first, so the BLOCKED branch below cannot swallow them.
         kh = check_kernel_hook_is_honest()
         ok(kh is None, "the first kernel hook is honest about whether it ran" if kh is None else kh)
+
+        hook = check_shutdown_hook_is_registered()
+        ok(hook is None, "the shutdown hook is registered and its verdicts survive"
+           if hook is None else hook)
 
         fulllog = check_soak_publishes_full_log()
         ok(fulllog is None, "the soak publishes the full log, verdicts by name"

@@ -119,6 +119,23 @@ public final class OxiHybridCore {
             LOG.warning("OxiHybrid granita: nemasurata: " + t);
         }
 
+        // REGISTER THE SHUTDOWN VERDICTS, AND SAY WHETHER IT WORKED.
+        // ------------------------------------------------------
+        // `registerShutdownVerdicts` was written as a separate method during a
+        // refactor and then never called -- so the hook that produces every
+        // verdict in this file was registered by nobody, and a run would have
+        // ended with zero OxiHybrid lines and no error anywhere. The comment
+        // below was already in the file for a different hook with exactly the
+        // same defect ("EntityBoxHook.summary() existed for a week with no
+        // caller"). A method with no caller is the most common bug in this
+        // project, so the call is now explicit and its failure is loud.
+        try {
+            registerShutdownVerdicts();
+        } catch (Throwable t) {
+            LOG.severe("OxiHybrid: could not register the shutdown verdicts, "
+                    + "so no verdict will be printed: " + t);
+        }
+
         // THE COUNTER THAT PROVES THE MIXIN APPLIED, READ ONCE AT SHUTDOWN.
         //
         // EntityBoxHook.summary() existed for a week with no caller, which is
@@ -149,24 +166,71 @@ public final class OxiHybridCore {
         // UNPROVEN is printed when it is false. A run that ends before the
         // shutdown hook fires prints none of this, and absence is also a
         // truthful answer: the receipt then says the module wrote no verdict.
+    /**
+     * Print a verdict at shutdown, in a way that cannot be swallowed.
+     *
+     * <p>At shutdown the server's logger is already closed, so LOG.* writes
+     * vanish -- and so does the LOG.warning that reports the write failing.
+     * System.out is still connected and is what the server's own redirect sends
+     * to the log file.
+     *
+     * <p>Never throws. A diagnostic that can take down the shutdown of a server
+     * is worse than no diagnostic.
+     */
+    private static void emit(String line) {
+        try {
+            System.out.println(line);
+            System.out.flush();
+        } catch (Throwable ignored) {
+            // Nothing left to do, and nothing to report it to.
+        }
+    }
+
+    /** The compression counters, or the reason they could not be read. */
+    private static String describeCompress() {
+        try {
+            return (ro.oxihybrid.core.net.PacketCompressHook.proven()
+                    ? "PROVEN" : "UNPROVEN")
+                    + " -- " + ro.oxihybrid.core.net.PacketCompressHook.stats();
+        } catch (Throwable t) {
+            return "counters threw: " + t;
+        }
+    }
+
+    private void registerShutdownVerdicts() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            // WHY THESE LINES GO TO System.out AND NOT THROUGH THE LOGGER.
+            // ---------------------------------------------------------
+            // Every verdict below was written with LOG.info and wrapped in a
+            // catch that wrote LOG.warning. A run ended cleanly ("oprit curat"),
+            // the shutdown hook ran, and the published log contained exactly TWO
+            // OxiHybrid lines -- none of the verdicts. The reason is that at
+            // shutdown the logger has already been torn down by the server, so
+            // LOG.info and the LOG.warning that reports its failure BOTH go
+            // nowhere. A diagnostic whose failure path is also a diagnostic is
+            // not a diagnostic.
+            //
+            // System.out is the one stream that is still connected when the
+            // shutdown hook runs, and it is also the stream the server's own
+            // redirect sends to the log file. Same file, no logger, cannot be
+            // swallowed.
+            emit("OxiHybrid hook: packet compress: " + describeCompress());
             try {
-                LOG.info("OxiHybrid hook: packet compress: "
-                        + (ro.oxihybrid.core.net.PacketCompressHook.proven()
+                emit("OxiHybrid hook: packet compress: " + (ro.oxihybrid.core.net.PacketCompressHook.proven()
                             ? "PROVEN" : "UNPROVEN")
                         + " -- " + ro.oxihybrid.core.net.PacketCompressHook.stats());
             } catch (Throwable t) {
-                LOG.warning("OxiHybrid hook: compress counters unavailable: " + t);
+                emit("OxiHybrid hook: compress counters unavailable: " + t);
             }
             try {
-                LOG.info("OxiHybrid hook: " + ro.oxihybrid.core.hook.CompressLevelHook.summary());
+                emit("OxiHybrid hook: " + ro.oxihybrid.core.hook.CompressLevelHook.summary());
             } catch (Throwable t) {
-                LOG.warning("OxiHybrid hook: compress level unavailable: " + t);
+                emit("OxiHybrid hook: compress level unavailable: " + t);
             }
             try {
-                LOG.info("OxiHybrid hook: " + EntityBoxHook.summary());
+                emit("OxiHybrid hook: " + EntityBoxHook.summary());
             } catch (Throwable t) {
-                LOG.warning("OxiHybrid hook: sweep counter unavailable: " + t);
+                emit("OxiHybrid hook: sweep counter unavailable: " + t);
             }
             // THE CULL KERNEL, CHECKED BEFORE IT IS TRUSTED.
             // -------------------------------------------
@@ -182,30 +246,30 @@ public final class OxiHybridCore {
             try {
                 final String cullSelf = ro.oxihybrid.entity.NativeCull.selfTest();
                 if (cullSelf == null) {
-                    LOG.info("OxiHybrid hook: cull kernel self-test OK (5 of 9 visible,"
-                            + " hand-counted)");
+                    emit("OxiHybrid hook: cull kernel self-test OK (5 of 9 visible," + " hand-counted)");
                 } else {
-                    LOG.severe("OxiHybrid hook: CULL KERNEL WRONG -- " + cullSelf);
+                    emit("OxiHybrid hook: CULL KERNEL WRONG -- " + cullSelf);
                     ro.oxihybrid.entity.NativeCull.poison("self-test: " + cullSelf);
                 }
             } catch (Throwable t) {
-                LOG.warning("OxiHybrid hook: cull self-test unavailable: " + t);
+                emit("OxiHybrid hook: cull self-test unavailable: " + t);
             }
             try {
-                LOG.info("OxiHybrid hook: " + ro.oxihybrid.entity.CullHook.stats());
+                emit("OxiHybrid hook: " + ro.oxihybrid.entity.CullHook.stats());
             } catch (Throwable t) {
-                LOG.warning("OxiHybrid hook: cull counters unavailable: " + t);
+                emit("OxiHybrid hook: cull counters unavailable: " + t);
             }
             // WHICH FIELD IS THE BOX. Read from the class, not from memory.
             // SweepKernelHook has been written and uninvoked for a week because
             // the AABB it needs is one of eight obfuscated fields, and guessing
             // one has already cost this project twice. This line answers it.
             try {
-                LOG.info("OxiHybrid probe: " + ro.oxihybrid.core.net.MethodProbe.describeSpliterator());
+                emit("OxiHybrid probe: " + ro.oxihybrid.core.net.MethodProbe.describeSpliterator());
             } catch (Throwable t) {
-                LOG.warning("OxiHybrid probe: spliterator unavailable: " + t);
+                emit("OxiHybrid probe: spliterator unavailable: " + t);
             }
         }, "oxihybrid-hook-summary"));
+        }
     }
 
     /**
