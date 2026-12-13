@@ -166,6 +166,8 @@ public final class OxiHybridCore {
         // UNPROVEN is printed when it is false. A run that ends before the
         // shutdown hook fires prints none of this, and absence is also a
         // truthful answer: the receipt then says the module wrote no verdict.
+    }
+
     private void registerShutdownVerdicts() {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             // WHY THESE LINES GO TO System.out AND NOT THROUGH THE LOGGER.
@@ -238,7 +240,6 @@ public final class OxiHybridCore {
                 emit("OxiHybrid probe: spliterator unavailable: " + t);
             }
         }, "oxihybrid-hook-summary"));
-        }
     }
 
     /**

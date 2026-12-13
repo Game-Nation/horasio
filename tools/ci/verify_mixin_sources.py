@@ -700,6 +700,85 @@ def check_java_braces_balance():
     return None
 
 
+def check_methods_start_at_class_depth():
+    """A brace-balanced file can still have a method declared inside a method.
+
+    This is the failure that survived the brace check. `registerShutdownVerdicts`
+    was pasted in the middle of another method's body: the braces summed to zero,
+    the file parsed as ONE outer class with a nested method, and javac said
+    `illegal start of expression` at a line nobody was looking at -- 169 -- while
+    the published tail showed error 359. Seventeen errors followed from the first.
+
+    So: for every top-level method signature, the brace depth BEFORE it must be
+    exactly 1 (inside the class, not inside a method). Depth is counted with
+    comments and strings removed, the same way as the balance check, because
+    this file's comments contain both.
+
+    A method at depth > 1 is not a syntax error in every case -- an anonymous
+    class could hold one -- so the check reports the depth rather than refusing
+    outright, and names the file and line.
+    """
+    import re as _re
+    root = pathlib.Path(__file__).resolve().parents[2]
+    core = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java"
+    if not core.exists():
+        return "OxiHybridCore.java is missing"
+    src = core.read_text()
+    # Blank out comments and string bodies while KEEPING the newlines, so line
+    # numbers still mean what a compiler would say.
+    out = []
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == "/" and i + 1 < n and src[i + 1] == "*":
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("".join(ch if ch == "\n" else " " for ch in src[i:j]))
+            i = j
+        elif c == "/" and i + 1 < n and src[i + 1] == "/":
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * len(src[i:j]))
+            i = j
+        elif c == '"':
+            j = i + 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == '"':
+                    j += 1
+                    break
+                j += 1
+            out.append('"')
+            out.append("".join(ch if ch == "\n" else " " for ch in src[i + 1:j - 1]))
+            out.append('"')
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    clean = "".join(out)
+
+    depth = 0
+    problems = []
+    # A top-level member signature: starts at column 4 and ends in "{".
+    for num, line in enumerate(clean.splitlines(), 1):
+        stripped = line.strip()
+        if stripped.endswith("{") and line.startswith("    ") and not line.startswith("     "):
+            before = depth
+            is_sig = _re.match(
+                r"(private|public|protected|static|final|synchronized|void|class)\b",
+                stripped)
+            if is_sig and before != 1:
+                problems.append(
+                    f"{num}: '{stripped[:-1].strip()[:48]}' starts at brace depth "
+                    f"{before}, not 1 -- it is declared inside another method")
+        depth += line.count("{") - line.count("}")
+    if problems:
+        return "; ".join(problems[:3])
+    return None
+
+
 def check_shutdown_hook_is_registered():
     """A shutdown hook nobody registers prints nothing, and reports no error.
 
@@ -998,6 +1077,11 @@ def main() -> int:
         ok(not stub_problems,
            "every mixin import has a compile stub" if not stub_problems
            else "; ".join(stub_problems[:3]))
+
+        method_depth = check_methods_start_at_class_depth()
+        ok(method_depth is None,
+           "every top-level method starts at class depth" if method_depth is None
+           else method_depth)
 
         braces = check_java_braces_balance()
         ok(braces is None, "OxiHybridCore.java is brace-balanced" if braces is None else braces)
