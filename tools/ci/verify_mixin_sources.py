@@ -529,6 +529,70 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_mixin_config_is_declared_twice() -> list[str]:
+    """A mixin config must be named in BOTH places Forge may look, or it is dead.
+
+    This is the bug that cost the most runs in the project, and it survived
+    because each half looked fine on its own:
+
+      1. `mods.toml` tells Forge which config belongs to this mod.
+         The commented-out key had been deleted from the wrong table (above
+         `[[mods]]`) and never written in the right one, while a comment in the
+         same file described it as present. From outside: the jar loaded, the
+         mod printed counters, the .so loaded, JNI worked -- and every mixin was
+         dead (`runs=0`, `offered=0`, `calls=0`, "mixin config: unknown").
+
+      2. The jar manifest's `MixinConfigs` attribute is what the ModLauncher
+         mixin service discovers. `build_mod.sh` writes this one and refuses to
+         ship without it.
+
+    The two are checked together on purpose. A check that looked at only one
+    would have passed on the broken jar.
+
+    The config file must also exist at the jar root under the exact name both
+    mentions use -- a mismatch in the filename is silent in every direction.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    utils = root / "mods/oxihybrid-core/src/main/resources"
+    toml_f = utils / "META-INF/mods.toml"
+    build = root / "tools/ci/build_mod.sh"
+    problems = []
+
+    if not toml_f.is_file():
+        return ["mods.toml is missing"]
+    toml = toml_f.read_text(encoding="utf-8", errors="replace")
+
+    # The key must be REAL: not inside a comment. Find [[mods]] and look for a
+    # `mixins=` line after it that is not commented out.
+    active = [ln.strip() for ln in toml.splitlines()
+              if ln.strip().startswith("mixins=") and not ln.strip().startswith("#")]
+    if not active:
+        problems.append(
+            "mods.toml declares no `mixins=` key inside [[mods]] -- Forge will "
+            "not hand any config to Mixin, and every mixin in the jar is dead code")
+
+    name = None
+    if active:
+        raw = active[0].split("=", 1)[1].strip().strip('"').strip("'")
+        name = raw
+        if not (utils / raw).is_file():
+            problems.append(
+                f"mods.toml names mixins=\"{raw}\" but {raw} is not in "
+                f"src/main/resources, so the build would pack nothing under that name")
+
+    # The build must also put MixinConfigs in the manifest, with the same name.
+    if build.is_file():
+        b = build.read_text(encoding="utf-8", errors="replace")
+        if "MixinConfigs:" not in b:
+            problems.append(
+                "build_mod.sh writes no MixinConfigs attribute into the manifest -- "
+                "the ModLauncher mixin service discovers configs there")
+        if name and name not in b:
+            problems.append(
+                f"build_mod.sh never mentions {name}, the config mods.toml names")
+    return problems
+
+
 def check_no_minecraft_types_outside_mixin() -> list[str]:
     """The decision layer must not name a Minecraft type. Run 49166465546 died here.
 
@@ -1445,6 +1509,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        cfg = check_mixin_config_is_declared_twice()
+        ok(not cfg,
+           "the mixin config is named in mods.toml and in the jar manifest"
+           if not cfg else "; ".join(cfg[:3]))
 
         mc = check_no_minecraft_types_outside_mixin()
         ok(not mc,

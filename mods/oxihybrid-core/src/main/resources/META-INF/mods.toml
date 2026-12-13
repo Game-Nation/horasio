@@ -5,6 +5,24 @@ license="Apache-2.0"
 [[mods]]
 modId="oxihybridcore"
 version="0.1.0"
+# THE KEY ITSELF, WHICH THE COMMENT ABOVE DESCRIBED BUT NOBODY HAD WRITTEN.
+# ----------------------------------------------------------------------
+# For three runs the comment in this file said "the mixin config list is a
+# property of a mod, so it belongs inside that mod's own table" -- and the line
+# it described was not there. The key had been deleted from the WRONG place
+# (above [[mods]]) and never written in the right one.
+#
+# What that looked like from outside, run after run:
+#   * the jar loaded, the mod printed its counters, the .so loaded, JNI worked;
+#   * MixinConfigs sat in the manifest and `mixin compiled` in the build;
+#   * and every mixin was dead: `runs=0 entered=0`, `offered=0`, `calls=0`,
+#     `THE MIXIN DID NOT APPLY`, `mixin config: unknown`.
+# A Forge mod without this key does not tell Mixin what to load. The config file
+# can be in the jar, listed in the manifest, and still never be handed to Mixin.
+#
+# Relative to the jar root, matching the file build_mod.sh packs: the same
+# filename `MixinConfigs` names in the manifest.
+mixins="oxihybrid-core.mixins.json"
 # THE MIXIN CONFIG, WHERE FORGE READS IT.
 # --------------------------------------
 # This key used to sit above [[mods]], with a comment claiming that top level was
