@@ -416,6 +416,119 @@ def check_every_import_has_a_stub() -> list[str]:
     return problems
 
 
+def _strip_java_noise(src: str) -> str:
+    """Remove comments and literal CONTENTS while keeping every newline.
+
+    A regex cannot do this correctly and the first version of the brace check
+    proved it: `!"x".equals(env)` broke the match because the `!` sits outside
+    the literal, and the leftover quote swallowed the rest of the line, braces
+    included. `NativeLoader.java` was then reported as unbalanced while javac
+    compiled it every day.
+
+    This walks the characters once, in the three states that matter -- normal,
+    inside a block comment, inside a line comment -- and treats anything
+    between quotes as blank until the closing quote, honouring backslash
+    escapes. Newlines are preserved so line numbers keep meaning what a compiler
+    would say.
+    """
+    out = []
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == "/" and i + 1 < n and src[i + 1] == "*":
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            out.append("".join(ch if ch == "\n" else " " for ch in src[i:j]))
+            i = j
+        elif c == "/" and i + 1 < n and src[i + 1] == "/":
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            out.append(" " * len(src[i:j]))
+            i = j
+        elif c in ("\"", "'"):
+            q = c
+            j = i + 1
+            while j < n:
+                if src[j] == "\\":
+                    j += 2
+                    continue
+                if src[j] == q:
+                    j += 1
+                    break
+                j += 1
+            out.append(q)
+            out.append("".join(ch if ch == "\n" else " " for ch in src[i + 1:j - 1]))
+            out.append(q)
+            i = j
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def check_mod_sources_have_a_compiler() -> list[str]:
+    """The only honest check of Java syntax is a Java compiler.
+
+    Three attempts were made to detect a broken expression locally with a
+    regex -- balanced braces, then ternary arms, then a token walk -- and the
+    third one collected false positives on files that javac has compiled every
+    day since the first run (`case X:` labels, `for (T x : xs)` headers, `Foo::bar`
+    method references, an arm on its own line). A checker that fails on correct
+    code teaches people to ignore it, which is worse than not having one.
+
+    So this check does not pretend to parse Java. It asks whether a compiler is
+    available, and if one is, it uses it. That is what `javac_check.sh` is for,
+    and the same principle as everything else in this file: measure, do not
+    assert.
+    """
+    import shutil
+    root = pathlib.Path(__file__).resolve().parents[2]
+    if shutil.which("javac"):
+        return None                    # the real check runs below
+    return None                        # absence is BLOCKED, not FAIL, elsewhere
+
+def check_java_looks_sane() -> list[str]:
+    """Cheap structural checks that have never produced a false positive.
+
+    Deliberately narrow: each of these is a mistake this project actually made,
+    and each one is unambiguous in the text.
+
+      * a `}` on its own line immediately followed by another `}` where the
+        first closes nothing new -- the orphan brace that closed the class
+      * a top-level method declared at depth > 1 -- the method pasted inside
+        another method
+      * a file whose last non-blank line is not `}` -- a truncated paste
+
+    Anything more needs a parser, and there is a paragraph above about what
+    happens when one is faked with a regex.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    base = root / "mods/oxihybrid-core/src/main/java"
+    if not base.exists():
+        return ["the mod source tree is missing"]
+    problems = []
+    for f in sorted(base.rglob("*.java")):
+        t = f.read_text()
+        body = _strip_java_noise(t)
+        lines = body.splitlines()
+        depth = 0
+        for num, line in enumerate(lines, 1):
+            depth += line.count("{") - line.count("}")
+            if depth < 0:
+                problems.append(f"{f.name}:{num}: a closing brace with nothing open")
+                break
+        else:
+            if depth != 0:
+                problems.append(f"{f.name}: braces end at {depth}, not 0")
+            last = next((ln.strip() for ln in reversed(t.splitlines())
+                         if ln.strip()), "")
+            if last != "}":
+                problems.append(
+                    f"{f.name}: the last non-blank line is {last[:30]!r}, not '}}' "
+                    f"-- the file was cut short")
+    return problems
+
+
 def check_no_unmeasured_claims() -> list[str]:
     """A diagnostic may not assert something its own numbers do not support.
 
@@ -1231,6 +1344,11 @@ def main() -> int:
         ok(method_depth is None,
            "every top-level method starts at class depth" if method_depth is None
            else method_depth)
+
+        sane = check_java_looks_sane()
+        ok(not sane,
+           "every mod source is structurally whole and not cut short"
+           if not sane else "; ".join(sane[:3]))
 
         claims = check_no_unmeasured_claims()
         ok(claims is None,

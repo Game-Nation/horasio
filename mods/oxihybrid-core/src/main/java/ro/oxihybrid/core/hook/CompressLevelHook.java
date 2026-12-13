@@ -114,7 +114,6 @@ public final class CompressLevelHook {
                    ? " -- THE MIXIN DID NOT APPLY: neither branch of the redirect "
                      + "ran (level=" + one + " passthrough=" + pass + "), so the "
                      + "Deflater is the vanilla one and no level change happens"
-                   : "")
                    : "");
     }
 
