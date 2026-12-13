@@ -464,6 +464,18 @@ def check_deflate_descriptor() -> list[str]:
                 "redirect matches nothing and entered=0 is guaranteed")
         else:
             problems.append("no Deflater.deflate descriptor found in the redirect")
+    # A BARE METHOD NAME IS NOT A TARGET WHEN THE CLASS HAS TWO OVERLOADS.
+    # The probe printed both `encode(ChannelHandlerContext, Object, ByteBuf)` and
+    # `encode(ChannelHandlerContext, ByteBuf, ByteBuf)`. `method = "encode"`
+    # names neither, and Mixin resolves it against every method that has the
+    # name -- so the redirect can scan the bridge overload, find no
+    # `Deflater.deflate` in it, and do nothing while the config reports loaded.
+    if 'method = "encode"' in code:
+        problems.append(
+            'the redirect targets method = "encode" with no descriptor, but the '
+            'class has two encode overloads; name '
+            'encode(Lio/netty/channel/ChannelHandlerContext;Lio/netty/buffer/'
+            'ByteBuf;Lio/netty/buffer/ByteBuf;)V')
     # The handler's signature has to match the one-argument target: 2 parameters
     # (receiver + array) plus `this` for the mixin instance.
     if "private int oxi$deflateNative(Deflater self, byte[] dst)" not in code:
