@@ -317,6 +317,18 @@ class Client:
         deadline = time.time() + 30
         while time.time() < deadline:
             pid, body = self._read_packet()
+            # TRACED BEFORE ANY BRANCH TAKES IT.
+            # The first version sat below the `pid == 0x04 and self.fml` branch,
+            # which `continue`s -- so the two ids that actually needed naming
+            # (the handshake ones) were the only ones never printed. A trace
+            # that a branch can skip is a trace that reports the quiet case.
+            if pid not in getattr(self, "_seen_login_ids", ()):
+                ids = set(getattr(self, "_seen_login_ids", ()))
+                ids.add(pid)
+                self._seen_login_ids = ids
+                print(f"[login] frame id=0x{pid:02x} body={body[:16].hex()} "
+                      f"({len(body)}B, compression={self.compression})",
+                      flush=True)
             if pid == 0x04 and self.fml:
                 # Login Plugin Message on fml:handshake. This is the negotiation
                 # that decides whether we are allowed in at all.
@@ -365,6 +377,21 @@ class Client:
                 msg = body[1:] if body else b""
                 self.error = f"kicked during login: {msg[:120]!r}"
                 return
+            # AN UNKNOWN ID DURING LOGIN IS THE ONLY CLUE A STALLED HANDSHAKE GIVES.
+            # ---------------------------------------------------------------
+            # CatServer accepts the connection, our bot waits, and 26.6 seconds
+            # later the deadline fires. Nothing is kicked, so `errors` is empty
+            # and the log says `connected 0/1 in 26.6s` -- which is the same
+            # sentence a refused login produces and a different problem.
+            #
+            # The reason can only be in the frames. If Forge enables compression
+            # BEFORE S2CModList, our uncompressed reader takes the compressed
+            # length varint for a packet id, gets a number it does not know, and
+            # waits for a packet that will never be framed that way again. That
+            # produces a timeout with no error, every time.
+            #
+            # So: name the id and the first bytes, once per id, on the client's
+            # own output. One run then answers the question instead of five.
             if pid == 0x03:
                 # Set Compression: varint threshold. From now on EVERY packet is
                 # framed with an uncompressed-length varint in front, and is
