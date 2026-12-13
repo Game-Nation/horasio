@@ -104,8 +104,21 @@ public abstract class PacketDeflateMixin {
      * is written and tested in {@link ro.oxihybrid.core.net.DeflaterInput}; when
      * it cannot recover the bytes it says so and the JDK compresses.
      */
+    // THE TARGET WAS `func_179299_a`, AND IT WAS THE WRONG METHOD.
+    // -----------------------------------------------------------
+    // `func_179299_a(int):void` is setThreshold. It allocates the Deflater and
+    // never compresses anything: it is called once when the connection is set
+    // up, and the Deflater.deflate invocation this redirect looks for is not in
+    // its bytecode. So the redirect matched nothing, or matched a method that
+    // runs once per connection, and `entered=0` was the honest count of a
+    // handler that could not fire.
+    //
+    // Compression happens in `encode(ChannelHandlerContext, ByteBuf, ByteBuf)`.
+    // This project's own NetworkCompressMixin records that from the mappings
+    // (line 101: "func_179299_a (setThreshold, which builds it) and encode") --
+    // the answer was in the file next door the whole time.
     @Redirect(
-            method = "func_179299_a",
+            method = "encode",
             at = @At(
                     value = "INVOKE",
                     target = "Ljava/util/zip/Deflater;deflate([BII)I"))

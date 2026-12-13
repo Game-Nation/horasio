@@ -700,6 +700,39 @@ def check_java_braces_balance():
     return None
 
 
+def check_soak_connects_a_client():
+    """`entered=0` from a server nobody joined is not a measurement.
+
+    Every soak until 2026-12-13 printed `packet compress: UNPROVEN ...
+    entered=0 seen=0`, and that was read for five dispatches as "the redirect
+    did not apply". The redirect may or may not have applied -- the run could
+    not tell, because `NettyCompressionEncoder` is loaded when a connection is
+    set up and no connection was ever made. The class never loaded, so the mixin
+    had nothing to apply to, and the counter honestly reported zero.
+
+    The failure mode this guards is not a missing bot; it is a soak that can say
+    `entered=0` and be believed. If soak.sh does not launch a client, the packet
+    hook's counters are not evidence and every report built on them is wrong in
+    the confident direction.
+
+    Requires: soak.sh invokes loadbot.py, and does it with --play hold so the
+    client does not move -- movement changes tick cost and would make the mod
+    arm incomparable to the vanilla arm it is measured against.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    soak = root / "tools/ci/soak.sh"
+    if not soak.exists():
+        return "soak.sh is missing"
+    t = soak.read_text()
+    if "loadbot.py" not in t:
+        return ("soak.sh never starts a client, so NettyCompressionEncoder is "
+                "never loaded and the packet hook's entered=0 proves nothing")
+    if "--play hold" not in t:
+        return ("soak.sh starts a client without --play hold: a moving client "
+                "changes tick cost and the mod arm stops being comparable")
+    return None
+
+
 def check_methods_start_at_class_depth():
     """A brace-balanced file can still have a method declared inside a method.
 
@@ -1077,6 +1110,11 @@ def main() -> int:
         ok(not stub_problems,
            "every mixin import has a compile stub" if not stub_problems
            else "; ".join(stub_problems[:3]))
+
+        soak_bot = check_soak_connects_a_client()
+        ok(soak_bot is None,
+           "the soak connects a client, so the packet counters mean something"
+           if soak_bot is None else soak_bot)
 
         method_depth = check_methods_start_at_class_depth()
         ok(method_depth is None,

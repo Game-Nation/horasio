@@ -324,6 +324,39 @@ say "   boot: $BOOT"
 python3 "$ROOT/tools/ci/rcon.py" 127.0.0.1 "$RCON" soak "forceload add -48 -48 48 48" >/dev/null 2>&1
 say "   49 chunk-uri forceload. Incep esantioanele."
 
+# A SERVER WITH NOBODY ON IT NEVER LOADS THE CLASS THE COMPRESSION MIXIN TARGETS.
+# -----------------------------------------------------------------------------
+# Every soak until 2026-12-13 reported `entered=0 seen=0` for the packet hook,
+# and the number was read as "the redirect did not apply". It was not that: the
+# hook was never given a chance. `NettyCompressionEncoder` is loaded the first
+# time a connection is set up, and these runs had no connection -- the server
+# booted, nobody joined, and the class that holds the Deflater was never loaded,
+# so the mixin had nothing to apply to.
+#
+# `loadbot.py` is a hand-written 1.16.5 client that does the handshake, logs in,
+# handles the compression handshake and stays connected. It already existed and
+# was used by mod-jar.yml; it had never been used here. One bot for the length
+# of the soak: keep-alives and chunk traffic are enough to put real packets
+# through the encoder on every sample.
+#
+# `--play hold` on purpose. `full`/`move` send movement packets, which change
+# what a tick costs and would contaminate a tick-time comparison against a
+# vanilla arm that has no bot. `hold` keeps the connection alive and nothing
+# else.
+BOT_LOG="$D/bot.log"
+( python3 "$ROOT/tools/ci/loadbot.py" --host 127.0.0.1 --port "$PORT" \
+      --count 1 --seconds "$SECS" --play hold --warmup 5 \
+      --report "$D/bot-report.json" > "$BOT_LOG" 2>&1 || true ) &
+BOT_PID=$!
+say "   un client tine conexiunea deschisa (loadbot, hold) -- fara el clasa"
+say "   NettyCompressionEncoder nu se incarca si entered=0 nu dovedeste nimic."
+sleep 8
+if grep -qiE "joined|connected|login" "$BOT_LOG" 2>/dev/null; then
+  say "   bot: $(grep -oiE 'joined[^,]*|connected[^,]*' "$BOT_LOG"|head -1)"
+else
+  say "   bot: niciun semn de login in 8s -- vezi bot.log"
+fi
+
 END=$(( $(date +%s) + SECS ))
 N=0
 FAILED=0
