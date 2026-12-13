@@ -786,45 +786,59 @@ class Client:
         wrapped the same way.
         """
         try:
+            # THE FRAME, READ OFF SIX CONSECUTIVE REAL ONES (run 49130113091):
+            #
+            #   00 10 "fml:loginwrapper" 0d "fml:handshake" ...   1319 B
+            #   01 10 "fml:loginwrapper" 0d "fml:handshake" ...   1072 B
+            #   02 10 "fml:loginwrapper" 0d "fml:handshake" ...  34813 B
+            #   03 10 "fml:loginwrapper" 0d "fml:handshake" ...   2167 B
+            #   04 10 "fml:loginwrapper" 0d "fml:handshake" ...    371 B
+            #
+            # The first byte is 0,1,2,3,4 in order: that is a MESSAGE INDEX, not
+            # a length. Then 0x10 = 16 = the length of the channel name, which
+            # then follows uncompressed. Then 0x0d = 13 = the length of the
+            # INNER channel name, `fml:handshake`, then that name, then the
+            # handshake message body.
+            #
+            # Three earlier attempts at this method each assumed a different
+            # shape -- a bare string, a length-prefixed byte array, a wrapper id
+            # before a login index -- and each one was disproved by a run. This
+            # one is the shape the bytes have, and the trace printed enough of
+            # them that the next change, if there is one, starts from evidence.
             i = 0
-            # Optional byte-array length prefix, only when the bytes after it
-            # are exactly that many and start with a plausible channel name.
-            # Both shapes have been seen in the wild (`writeByteArray`, and a
-            # bare string on the post-join channel), so the parse is chosen by
-            # the result rather than assumed.
-            for skip in (1, 0):
-                j = 0
-                try:
-                    if skip:
-                        nbytes, j = read_varint_bytes(body, j)
-                        if nbytes != len(body) - j:
-                            continue
-                    n, j = read_varint_bytes(body, j)
-                    if not (0 < n <= 64):
-                        continue
-                    chan = body[j:j + n].decode("utf-8", "replace")
-                    if chan != self.FML_LOGINWRAPPER:
-                        continue
-                except Exception:          # noqa: BLE001
-                    continue
-                i = j + n
-                prefix = body[:j]          # everything before the name, echoed back
-                break
-            else:
-                return False               # not a wrapper frame; let the caller try
-
             index, i = read_varint_bytes(body, i)
+            n, i = read_varint_bytes(body, i)
+            if not (0 < n <= 64):
+                return False
+            chan = body[i:i + n].decode("utf-8", "replace")
+            if chan != self.FML_LOGINWRAPPER:
+                return False               # not ours; the caller tries the other
+            i += n
+            prefix = varint(index)         # echoed back: the server matches on it
 
-            # THE INNER MESSAGE IS A FULL HANDSHAKE MESSAGE: its own channel
-            # name, then a message id, then the body.
-            inner_len, i2 = read_varint_bytes(body, i)
-            inner = body[i2:i2 + inner_len].decode("utf-8", "replace")
-            if inner == self.FML_CHANNEL:
-                i = i2 + inner_len
-            # else: some servers put the message id straight here; leave i be.
+            # Inner message: its own channel name, then the handshake message id
+            # and body. Some servers omit the inner name; the two cases are
+            # told apart by whether the next length is a plausible name length
+            # AND the name that follows is one we know.
+            inner_name = ""
+            save = i
+            try:
+                ln, j = read_varint_bytes(body, i)
+                if 0 < ln <= 64:
+                    cand = body[j:j + ln].decode("utf-8", "replace")
+                    if cand.startswith("fml:") or cand in ("minecraft:register",):
+                        inner_name = cand
+                        i = j + ln
+            except Exception:              # noqa: BLE001
+                i = save
+            if not inner_name:
+                i = save
 
             msg, i = read_varint_bytes(body, i)
             payload = body[i:]
+
+            print(f"[fml] index={index} inner={inner_name!r} msg={msg} "
+                  f"payload={len(payload)}B", flush=True)
 
             if msg == 1:                   # MOD_LIST (server -> client)
                 j = 0
