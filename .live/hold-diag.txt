@@ -1,4 +1,4 @@
-== date: 2026-12-14T14:18:46Z
+== date: 2026-12-14T15:50:29Z
 == rustc/cargo:
 rustc 1.100.1 (20ddd0171 2026-11-25)
 cargo 1.100.1 (3acc79c0c 2026-11-05)
@@ -14,16 +14,16 @@ warning: `oxihybrid-worldgen-noise` (manifest) generated 1 warning
       Adding md5 v0.7.0 (available: v0.8.1)
    Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
      Running `/home/runner/.rustup/toolchains/stable-x86_64-unknown-linux-gnu/bin/rustc --crate-name oxihybrid_net_stage --edition=2021 kernels/net_stage/src/lib.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --crate-type cdylib --crate-type rlib --emit=dep-info,link -C opt-level=3 -C codegen-units=1 --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values())' -C metadata=e2a5837ebe3a9fd7 --out-dir /home/runner/work/horasio/horasio/native/target/release/build/oxihybrid-net-stage/69de9e3ae7703d29/out --force-warn=unused_crate_dependencies`
-    Finished `release` profile [optimized] target(s) in 2.33s
+    Finished `release` profile [optimized] target(s) in 1.45s
 == java:
 openjdk version "11.0.33.1" 2026-11-17
 OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
 OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
 == files:
 total 12
-drwxr-xr-x  3 runner runner 4096 Dec 14 14:18 .
-drwxr-xr-x 23 runner runner 4096 Dec 14 14:18 ..
-drwxr-xr-x  2 runner runner 4096 Dec 14 14:18 diag
+drwxr-xr-x  3 runner runner 4096 Dec 14 15:50 .
+drwxr-xr-x 23 runner runner 4096 Dec 14 15:50 ..
+drwxr-xr-x  2 runner runner 4096 Dec 14 15:50 diag
 ls: cannot access 'build/mod/mixin-stubs': No such file or directory
 ls: cannot access 'build/mixin-annotations.jar': No such file or directory
 == stubs (the build writes build/mixin-stubs, NOT build/mod/mixin-stubs):
