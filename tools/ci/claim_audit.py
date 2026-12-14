@@ -58,7 +58,10 @@ CLAIM = re.compile(
 
 CITATION = re.compile(
     r"""(?:`\d{6,}`                        # a run id, quoted
-        | (?:bench|\.live|docs|native|server|srv|tools)/[\w./*-]+   # a file
+        | (?:bench|\.live|docs|native|server|srv|tools)/[\w./*-]+   # a file in this repo
+        | `[\w.-]+/[\w.-]+`               # an external repo, owner/name in backticks
+        | api\.github\.com                 # named as the source of the numbers
+        | COVERAGE\.md|README\.md         # a named file of the project being described
         | NEVERIFICAT
     )""",
     re.VERBOSE,

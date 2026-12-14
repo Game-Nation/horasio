@@ -14,9 +14,70 @@
 `none` la licență = **nu ai voie să iei cod**, doar să citiți ideea.
 Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 
-**181 proiecte găsite și verificate.**
+**220 proiecte găsite și verificate.**
 
 ---
+
+## Traducătoare Java→Rust și portare de moduri
+
+*Owner's question on 2026-12-15: who already solved "run Java code on a Rust server". Four translators for Fabric mods, six general Java→Rust, plus the jars-as-native-libraries route. Read the license column before reading the code: the most complete one has NO license.*
+
+| Proiect | ★ | Ultim push | Licență | Ce iei |
+|---|---|---|---|---|
+| `IntegralPilot/rustc_codegen_jvm` | 717 | 2026-10-23 | MIT | Compiles Rust to JVM bytecode. The opposite direction, and proof the Rust/JVM boundary is porous. |
+| `jonhoo/flurry` | 585 | 2026-11-21 | Apache-2.0 | Java's ConcurrentHashMap ported to Rust. Not Minecraft; proof that a Java data structure ports faithfully. |
+| `merenotnoonereal/Horizon-Translator` | 36 | 2026-11-24 | none | The most complete translator found. 523 KB RustTranslator.java; measured conversion map over three real mods. LICENSE IS MISSING: read the method, take no code. |
+| `SharkL0ve/j2rust` | 5 | 2026-11-12 | GPL-3.0 | Java to Rust translator AND obfuscator, written in Java. |
+| `kevinbonomi2-bit/horizon-porter` | 4 | 2026-11-26 | MIT | MIT, written in Rust. Fabric + NeoForge + Forge jars to Horizon. The cleanest license of the four. |
+| `Lancelotbronner/java-java2rust` | 3 | 2026-12-05 | none | — |
+| `26140070-cpu/jar-to-dynamic-library` | 3 | 2026-11-04 | none | Different approach to the same problem: compile mod JARs into native libraries and inject them. NO LICENSE. |
+| `hopper-rust/hopper` | 2 | 2026-12-13 | NOASSERTION | Rule-based port helper for Fabric/NeoForge to Horizon and Sunrise. Not an official project. |
+| `henriksson-lab/java2rust` | 2 | 2026-12-12 | none | — |
+| `KubePixel/horizon-mod-porter` | 1 | 2026-12-12 | LGPL-3.0 | LGPL-3.0. Converts jars to Horizon native mods: content, hook stubs, porting report. Logic ported by an agent, per its own README. |
+| `AdmerPRO/Java2Rust` | 0 | 2026-12-01 | GPL-3.0 | Java to Rust translator, written in Rust. |
+| `yuruyigit/java2rust` | 0 | 2021-12-01 | none | A naive Java to Rust compiler |
+| `ykwyuta/Java2RustTranslator` | 0 | 2026-09-24 | Apache-2.0 | — |
+
+## HorizonX și ecosistemul care rulează Java pe un server Rust
+
+*The one project that answers the question this repo has been asking since day one: Java plugins on a Rust server. Bukkit/Paper only, MC 26.3, not Forge 1.16.5 -- but it exists and its Java layer declares 97.6% Bukkit coverage.*
+
+| Proiect | ★ | Ultim push | Licență | Ce iei |
+|---|---|---|---|---|
+| `SaphirePay/HorizonX` | 6 | 2026-11-26 | MIT | THE ONE: 3439 .rs files, a 6.2 MB Java layer that runs Bukkit/Spigot/Paper jars unchanged, 97.6% declared Bukkit method coverage. Bukkit/Paper on MC 26.3, NOT Forge 1.16.5. |
+
+## Moduri portate pe Horizon (comunitatea)
+
+*Not converters -- people who already ported specific mods. Mekanism, Create and CC: Tweaked have Rust ports today. If Horizon ever becomes an option, this is the starting line, not zero.*
+
+| Proiect | ★ | Ultim push | Licență | Ce iei |
+|---|---|---|---|---|
+| `OlaHulleberg/create-sunrise` | 10 | 2026-12-14 | MIT | Create 6.0.11 as a pure-Rust native mod for Horizon. |
+| `LeSinclair/horizon-ios` | 4 | 2026-12-14 | MIT | Unofficial iPhone/iPad port of Horizon (Minecraft: Java Edition 26.3 in Rust): IPA, AltStore source, credits |
+| `JKearnsl/voice-chat` | 2 | 2026-12-05 | MIT | Unofficial Simple Voice Chat client for Horizon – Minecraft proximity voice chat with positional audio, groups |
+| `SU4G3/classic-zoom` | 2 | 2026-10-29 | GPL-3.0 | Hold V to zoom 3x, scroll for more: a WI Zoom-style zoom mod for Horizon, the Rust rewrite of Minecraft Java 2 |
+| `AdLf0208/cc_tweaked` | 1 | 2026-12-14 | NOASSERTION | A Horizon port of CC: Tweaked — Just another ComputerCraft fork |
+| `leenknegt-eu/Sunrise-Mods` | 1 | 2026-12-14 | GPL-3.0 | Top 25 Create addons ported to Sunrise. |
+| `glowberry-mc/glowberry` | 1 | 2026-12-14 | MIT | A Rust MC server built for low RAM and 'ready for ported mods'. |
+| `AdLf0208/mekanism` | 0 | 2026-12-14 | MIT | Part of a 15+ repo porting campaign by one author. Mekanism, in Rust, on Horizon. |
+| `AdLf0208/oritech` | 0 | 2026-12-14 | CC0-1.0 | A Horizon port of Oritech — Minecraft fabric/neoforge 1.21 tech mod |
+| `AdLf0208/integrated_dynamics` | 0 | 2026-12-14 | MIT | A Horizon port of Integrated Dynamics — A Minecraft mod to take full and automated control of your appliances |
+| `AdLf0208/industrial_foregoing` | 0 | 2026-12-14 | MIT | A Horizon port of Industrial Foregoing — IF: you need to automate all the things |
+| `AdLf0208/flux_networks` | 0 | 2026-12-14 | MIT | A Horizon port of Flux Networks — Wireless Energy - Minecraft Forge Mod |
+| `AdLf0208/rftools_base` | 0 | 2026-12-14 | MIT | A Horizon port of RFTools Base — Base mod for all RFTools and tech mods |
+| `AdLf0208/powah_rearchitected` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Powah! (Rearchitected) — Discussion on the AE2 Discord server: |
+| `AdLf0208/actually_additions` | 0 | 2026-12-14 | MIT | A Horizon port of Actually Additions — A Minecraft Mod about lots of useful gadgets and things! |
+| `AdLf0208/occultism` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Occultism — A magic mod inspired by the world of Jonathan Stroud's Bartimaeus. With the help |
+| `AdLf0208/natures_aura` | 0 | 2026-12-14 | MIT | A Horizon port of Nature's Aura — A Minecraft mod about using Aura for unique mechanics |
+| `AdLf0208/security_craft` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Security Craft — Source code for the Minecraft mod "SecurityCraft" |
+| `AdLf0208/silent_gear` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Silent Gear — Modular tool/armor mod (formerly part of Silent's Gems) |
+| `AdLf0208/tool_belt` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Tool Belt — A simple mod that adds a belt for carrying tools |
+| `AdLf0208/framedblocks` | 0 | 2026-12-14 | LGPL-3.0 | A Horizon port of FramedBlocks — Fancy building blocks |
+| `AdLf0208/pocket_storage` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Pocket Storage — see the README |
+| `Sparticle62ops/horizon-vmp-fabric` | 0 | 2026-11-22 | MIT | Horizon (Rust) port of VMP-fabric (MIT, ishland) - slice 1 |
+| `Sparticle62ops/horizon-better-ping-display-fabric` | 0 | 2026-11-21 | MIT | 1:1 Horizon (Rust) port of better-ping-display-fabric |
+| `Vaelmir/smarttools-rust` | 0 | 2026-12-10 | none | SmartTools: Fabric mod for Horizon (Rust port) |
+| `Linkend5/horizon-mining-placing-animations` | 0 | 2026-12-14 | NOASSERTION | Animaciones al picar y colocar bloques + manos y brazos vivos. Mod para Horizon (Minecraft 26.3, Rust). En des |
 
 ## Servere Minecraft în Rust
 
@@ -25,7 +86,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | Proiect | ★ | Ultim push | Licență | Ce iei |
 |---|---|---|---|---|
 | `Pumpkin-MC/Pumpkin` | 13 278 | 2026-12-14 | GPL-3.0 | Boot 0.005 s, ~100 MB idle. Plugin API in 9 languages (WASM). Explicitly no Java API. |
-| `horizon-rust/horizon` | 12 212 | 2026-12-14 | NOASSERTION | 281 differential harnesses. docs/benchmark.md is the measuring method we copied. |
+| `horizon-rust/horizon` | 12 213 | 2026-12-14 | NOASSERTION | 281 differential harnesses. docs/benchmark.md is the measuring method we copied. |
 | `valence-rs/valence` | 3 292 | 2026-06-15 | MIT | ECS server framework (Bevy). Read it for design; it is not a playable server. |
 | `feather-rs/feather` | 2 696 | 2024-04-12 | Apache-2.0 | Archived in all but name: no push since 2024-04-12. |
 | `ferrumc-rs/ferrumc` | 2 481 | 2026-11-04 | MIT | 1.21.8, tokio, own protocol. The cleanest modern codebase to read. |
@@ -62,7 +123,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | Proiect | ★ | Ultim push | Licență | Ce iei |
 |---|---|---|---|---|
 | `PistonDevelopers/hematite` | 1 921 | 2026-10-11 | MIT | A Minecraft clone in Rust on the Piston game engine. The first serious attempt; the server half is hematite_server. |
-| `starling-client/starling` | 1 725 | 2026-12-14 | NOASSERTION | Android client porting Horizon's architecture. |
+| `starling-client/starling` | 1 726 | 2026-12-14 | NOASSERTION | Android client porting Horizon's architecture. |
 | `iceiix/stevenarella` | 1 543 | 2026-11-21 | Apache-2.0 | The most mature Rust client. Multi-protocol. |
 | `Lea-fish/Leafish` | 918 | 2024-08-02 | Apache-2.0 | A minecraft-like multi version client implemented in Rust. |
 | `azalea-rs/azalea` | 846 | 2026-12-14 | MIT | Bots and clients. Already used by this repo's soak test. |
@@ -191,7 +252,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | `RowanCole/ease-mc` | 36 | 2026-09-25 | none | A lightweight Minecraft launcher optimized for Chinese networks and beginners. Built-in full performance optim |
 | `jephersonRD/RustCraft` | 32 | 2026-11-10 | none | Lanzador offline para Horizon, la reescritura de Minecraft Java Edition en Rust. Interfaz egui, cuentas offlin |
 | `smallauncher/smallauncher` | 29 | 2025-04-24 | Unlicense | minimal cli minecraft(java) launcher |
-| `projects-gg/MinecraftLauncher` | 10 | 2026-12-10 | GPL-3.0 | Open-source Minecraft launcher from projects.gg for Windows, macOS and Linux, with instances, mod loaders, Mod |
+| `projects-gg/MinecraftLauncher` | 10 | 2026-12-14 | GPL-3.0 | Open-source Minecraft launcher from projects.gg for Windows, macOS and Linux, with instances, mod loaders, Mod |
 | `coddyxdev/Nimbus-Launcher` | 10 | 2026-10-12 | MIT | Open source Minecraft launcher for Windows: Microsoft account sign-in, mod management, instances and signed au |
 
 ## Redstone și calcul în lume
@@ -264,7 +325,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | `PointOfPressure/sunset-client` | 37 | 2026-12-13 | NOASSERTION | Sunset: Horizon's first cheat client. A Meteor-style utility mod for Horizon (Minecraft 26.3 in Rust) |
 | `SocketByte/EldenCraft` | 24 | 2026-10-21 | MIT | ⛏️ EldenCraft is the most advanced Minecraft + Elden Ring mod available, including full progression systems, t |
 | `yoima-jp/YakuCraft` | 11 | 2026-12-01 | MIT | Windows 向けの Minecraft Mod 翻訳アプリ |
-| `OlaHulleberg/create-sunrise` | 10 | 2026-12-14 | MIT | Create 6.0.11 ported to Horizon (Minecraft 26.3 in Rust) as a pure-Rust native mod |
+| `OlaHulleberg/create-sunrise` | 10 | 2026-12-14 | MIT | Create 6.0.11 as a pure-Rust native mod for Horizon. |
 | `RedstoneWizard08/Wormhole` | 10 | 2024-11-13 | MIT | A centralized multi-game mod and modpack manager and launcher, supporting Steam, Epic Games, and the Private D |
 | `GUNNA-at/horizon-mod-translator` | 10 | 2026-11-14 | MIT | Universal NeoForge mod translator for Horizon, the Rust rewrite of Minecraft: drop in a mod or a whole modpack |
 | `stijn-boer/Pumpkin-Loader` | 1 | 2026-08-02 | GPL-3.0 | A mod loader for Pumpkin. Proves the demand, not the JAR path. |

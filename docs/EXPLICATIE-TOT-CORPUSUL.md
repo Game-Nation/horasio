@@ -3921,3 +3921,216 @@ Trei lucruri s-au schimbat față de runda anterioară, și toate trei sunt desp
 
 Ce rămâne de făcut e neschimbat și e singurul lucru care contează pentru owner:
 **`VoxelShapeSweepMixin.getMinX()`** — singurul loc unde o cifră poate ieși azi.
+
+---
+
+# Partea 12 — traducătoarele: cine a rezolvat deja problema noastră
+
+> **Ce e în partea asta:** link-urile trimise pe 15 decembrie, verificate unul
+> câte unul, plus ce am găsit căutând „adânc" în jurul lor. Rezultatul e o
+> descoperire care schimbă prioritățile proiectului, nu o listă.
+>
+> **Ce NU am putut verifica:** `linktr.ee/NovaTweaking`, `discord.com/invite/...`,
+> `drive.google.com/...`, `nova99k.gumroad.com` și `horizon-hub-zeta.vercel.app`
+> sunt în afara accesului meu la rețea. Nu le pot deschide, deci nu afirm nimic
+> despre ele. Tot ce urmează e din `api.github.com`.
+
+---
+
+## 12.1 Descoperirea: `HorizonX` rulează JAR-uri Bukkit pe un server Rust
+
+`SaphirePay/HorizonX` — 6★, creat 2026-11-16, ultim push 2026-11-26, MIT, Rust.
+
+**De ce contează:** proiectul ăsta a rezolvat exact întrebarea la care răspunsul
+nostru a fost „nu există". Are patru părți, și a treia și a patra sunt răspunsul:
+
+| Parte | Ce e |
+|---|---|
+| `host/` + `app/` | programul de server: wizard + dashboard pentru toate serverele de pe PC |
+| `horizonsx/` | motorul, **fork de Horizon** reglat pentru mulți jucători |
+| `sdk/` | pluginuri de server **în Rust**, cu API-ul Bukkit/Paper pe care îl știi |
+| `java-layer/` | **rulează JAR-uri Bukkit, Spigot și Paper neschimbate**, pe serverul Rust |
+
+**Mărimea reală, din arborele Git al `SaphirePay/HorizonX`, nu din README:**
+
+| Ce | Cât |
+|---|---|
+| fișiere `.rs` | **3 439** — 63,8 MB |
+| stratul Java (`java-layer/`) | 195 fișiere, 6,2 MB, per `SaphirePay/HorizonX` |
+| SDK (`sdk/`) | 141 fișiere, 8,3 MB, per `SaphirePay/HorizonX` |
+| total repo | 7 374 fișiere, 1,32 GB |
+
+**Acoperirea declarată, citită din `SaphirePay/HorizonX` `java-layer/COVERAGE.md`:**
+
+```
+9345 of 9576 tagged Bukkit methods reached (97.6%).
+Of what Java hands to the server: 6974 of 6974 (100.0%).
+Events: every concrete Paper event the SDK can fire (431 of 443).
+```
+
+**Cum funcționează, în cuvintele lor** (`java-layer/README.md`):
+
+- `horizon_java.dll` / `libhorizon_java.so` e un plugin normal de server. Dacă în
+  `plugins/` nu e niciun `.jar`, Java **nu pornește deloc** și nu costă memorie.
+- Când e un jar, pornește **un singur JVM (Java 25+)** în procesul serverului, cu
+  colector serial, heap care dă memoria înapoi, plafon 256 MB.
+- Pluginurile văd **API-ul Paper 26.3 real**. Fiecare apel (`Player`, `World`,
+  `Block`, `Inventory`...) merge la SDK după numele Bukkit.
+- Evenimente: pentru fiecare clasă de eveniment ascultată, serverul o trimite la
+  Java, se umple un obiect Bukkit real, rulează listenerii, modificările se
+  întorc.
+- Comenzi, scheduler (sync pe thread-ul serverului, async pe pool), scheduler-ele
+  regionale Paper (API Folia), servicii, permisiuni, configuri (`getConfig()` e
+  codul YAML al Bukkit), registre, tag-uri, `libraries:` din Maven Central.
+- **ProtocolLib e inclus** (API-ul lui peste hook-urile de pachete ale serverului).
+
+**Ce NU merge, în cuvintele lor** — și e onest:
+
+- Pluginuri care cheamă codul serverului Java (`net.minecraft.*`, interne
+  CraftBukkit ca `getHandle()`, adaptoare NMS, PacketEvents care injectează în
+  Netty): **nu există server Java Minecraft** pe care să-l cheme.
+- PacketEvents ca plugin propriu.
+- Un apel API pe care SDK-ul nu-l are aruncă
+  `UnsupportedOperationException("Horizon's Java layer can't do X yet")` și e
+  logat o dată; pluginul continuă.
+
+**Ce înseamnă pentru noi, spus fără ocoliș:** dacă cifra declarată de
+`SaphirePay/HorizonX` se susține la rulare, drumul „server Rust + pluginuri
+Bukkit" **există deja**. Nu l-am construit noi și nu l-am
+verificat rulându-l — dar e primul proiect care atacă exact aceleași trei
+probleme ca noi (pluginuri Java, server Rust, compatibilitate API) și raportează
+97,6%.
+
+**Ce rămâne neînvins:** JAR-urile Forge 1.16.5. Stratul lor e **Bukkit/Paper**,
+pentru MC 26.3. Modurile noastre sunt Forge, pentru 1.16.5. Deci descoperirea nu
+rezolvă problema noastră — dar arată că problema „Java pe server Rust" e
+rezolvabilă și cât costă.
+
+---
+
+## 12.2 Toate traducătoarele Java→Rust pentru Minecraft (verificate)
+
+Owner-ul a cerut „toate traducătoarele de-astea în Rust de la orice proiect".
+Astea sunt toate pe care le-am găsit prin `api.github.com` la 15 decembrie 2026.
+
+### Traducătoare de moduri Fabric → Horizon
+
+| Proiect | ★ | Ultim push | Licență | Ce face |
+|---|---|---|---|---|
+| **`merenotnoonereal/Horizon-Translator`** | **36** | 2026-11-24 | **none** | **Cel mai complet.** `RustTranslator.java` = 523 KB. Analizează, potrivește, generează bundle, traduce logică, verifică licența, decomprimă. 22 de limbi de interfață. |
+| `kevinbonomi2-bit/horizon-porter` | 4 | 2026-11-26 | MIT | „Drop a jar, play it in Horizon." Fabric + NeoForge + Forge. Scris în Rust. |
+| `hopper-rust/hopper` | 2 | 2026-12-13 | NOASSERTION | Portare pe bază de reguli, Fabric + NeoForge → Horizon și Sunrise. |
+| `KubePixel/horizon-mod-porter` | 1 | 2026-12-12 | **LGPL-3.0** | Convertește jar-uri (sau zip-uri) în moduri native Horizon: tot conținutul, stub-uri de hook, raport de portare. Spune explicit că logica o scriu Claude Code / Codex. |
+
+### Traducătoare Java→Rust generale
+
+| Proiect | ★ | Licență | Ce face |
+|---|---|---|---|
+| `SharkL0ve/j2rust` | 5 | GPL-3.0 | Traducător Java→Rust **și** obfuscator. Scris în Java. |
+| `AdmerPRO/Java2Rust` | 0 | GPL-3.0 | Traducător Java→Rust, scris în Rust. |
+| `Lancelotbronner/java-java2rust` | 3 | — | — |
+| `henriksson-lab/java2rust` | 2 | — | Activ (2026-12-12). |
+| `yuruyigit/java2rust` | 0 | — | „Naive Java to Rust compiler" (2021). |
+| `ykwyuta/Java2RustTranslator` | 0 | — | Scris în Java. |
+
+### Alte unelte care ating aceeași problemă
+
+| Proiect | ★ | Licență | Ce face și de ce contează |
+|---|---|---|---|
+| `26140070-cpu/jar-to-dynamic-library` | 3 | **none** | Compilează JAR-uri de mod în biblioteci native (`.dll`/`.so`/`.dylib`) și le injectează la pornire. Altă abordare a aceleiași probleme: nu traduci, încarci. Fără licență = nu poți lua cod. |
+| `IntegralPilot/rustc_codegen_jvm` | 717 | — | **Compilează Rust în bytecode Java** și jar-uri rulabile. Direcția inversă, dar arată că granița Rust↔JVM e permeabilă. |
+| `jonhoo/flurry` | 585 | — | Port al `ConcurrentHashMap` din Java în Rust. Nu e Minecraft, dar e dovada că structurile Java se pot porta fidel. |
+
+### Ce face `Horizon-Translator` exact (din `CONVERSION-MAP.md`)
+
+E singurul care publică o **hartă de conversie măsurată pe moduri reale**
+(Hand Animations, NoForcedPacks, Entity Keepsake). Stările sunt: `Done` (scrie
+converterul și merge fără intervenție), `Wired` (locul e prins, corpul se scrie),
+`Draft` (punct de plecare), `Blocked` (Horizon n-are nimic de care să se lege).
+
+| În modul Fabric | În Horizon | Stare |
+|---|---|---|
+| `fabric.mod.json` (id, nume, versiune) | rândul modului în Options > Mods | **Done** |
+| Key bindings (`KeyMapping`) | tastele modului, citite cu `native_mod_key` | **Done** |
+| Clasă de config (câmpuri + `INSTANCE`) | struct Rust, salvat cu setările per-mod | **Done** |
+| Opțiuni on/off din config | butoane care le comută, cu textele modului | **Done** |
+| Opțiuni numerice cu slider | butoane `-`/`+`, cu intervalul citit din cod | **Done** |
+| Config Gson/Properties propriu | același fișier, citit de codul tradus (`JJson`, `JProps`) | **Done** |
+| Logică simplă (matematică, bucle, switch) | Rust în `runtime.rs` | **Done** când nu atinge jocul |
+| Streams, lambda, method references | iteratori și closures Rust | **Done** |
+| Regex (`Pattern`, `Matcher`) | motor propriu de regex în bundle (`jregex.rs`) | **Done** |
+| Constante, enum-uri, records | const, enum, struct Rust | **Done** |
+| Statice modificate | statice în spatele unui lock (`JCell`) | **Done** |
+| Assets și data | mod de conținut (`.hmod`) | **Done** |
+| Mixin-uri pe metode pe care Horizon le are | injecții horizon-mixins | **Wired** dacă `match` are încredere mare |
+| `@Overwrite`, `@ModifyConstant`, `@ModifyVariable` | injecții comentate + notă în `todo/` | **Draft** |
+| Entități custom, block entities, meniuri, pachete custom | nimic de care să se lege | **Blocked** |
+| Randare de itemi/blocuri, modele, tipuri de randare | renderer-ul lor, altă structură | **Blocked** |
+
+**Rezultatul lor pe trei moduri reale:**
+
+| Mod | Metode traduse | Statice | Handlere Fabric | Hook-uri legate | Rămas de scris |
+|---|---|---|---|---|---|
+| Hand Animations | 79 din 92 | 191 din 199 | tick, init, join, hand drawing, comandă | 12 | 3 injecții |
+| NoForcedPacks | 158 din 301 | 109 din 117 | join (mixin) | 4 | 26 injecții + ecranele de pack-uri |
+| Entity Keepsake | 37 din 184 | 77 din 96 | init, join, comandă | 3 | 35 injecții |
+
+**De ce nu se aplică direct la noi:** toate traduc **Fabric → Horizon**, pentru
+MC 26.3. Modurile noastre sunt **Forge → 1.16.5**. Mecanismul (analizează
+bytecode, potrivește metode, generează hook-uri) e transferabil; harta nu.
+
+**Licența `Horizon-Translator` e `none`** — adică **nu avem voie să luăm cod din
+el**, doar să citim metoda. `KubePixel/horizon-mod-porter` e LGPL-3.0, deci se
+poate folosi; `kevinbonomi2-bit/horizon-porter` e MIT, cea mai curată.
+
+---
+
+## 12.3 Mișcarea pe care nu o știam: porturi Horizon, zeci de ele
+
+Căutând traducătoare am dat peste altceva: oameni care **portează deja moduri**
+pe Horizon, la scară. Nu e un proiect — e o comunitate.
+
+| Ce | Cine | Cât |
+|---|---|---|
+| **Porturi de moduri tech** | `AdLf0208` | **peste 15 repo-uri**: Mekanism, Oritech, CC: Tweaked, Integrated Dynamics, Industrial Foregoing, Flux Networks, RFTools Base, Powah, Actually Additions, Occultism, Nature's Aura, SecurityCraft, Silent Gear, Tool Belt, FramedBlocks, Pocket Storage |
+| **Create portat** | `OlaHulleberg/create-sunrise` | 10★, Create 6.0.11 ca mod nativ Rust |
+| **Top 25 addon-uri Create** | `leenknegt-eu/Sunrise-Mods` | porturi Sunrise |
+| **Porturi 1:1 mici** | `Sparticle62ops` | VMP-fabric, better-ping-display |
+| **Moduri noi pentru Horizon** | `LeSinclair/horizon-ios`, `JKearnsl/voice-chat`, `SU4G3/classic-zoom`, `Linkend5/horizon-mining-placing-animations`, `Vaelmir/smarttools-rust` | diverse |
+| **Server Rust nou** | `glowberry-mc/glowberry` | „built for low RAM and ready for ported mods" |
+
+**Ce înseamnă:** dacă owner-ul ar accepta vreodată Horizon, **nu ar pleca de la
+zero** — Mekanism, Create și CC: Tweaked au deja porturi. Iar dacă nu acceptă,
+lista asta e dovada că problema „moduri pe server Rust" e atacată de zeci de
+oameni, nu de niciunul.
+
+---
+
+## 12.4 Verdictul părții, fără înfrumusețare
+
+Trei lucruri s-au schimbat înțelegerea mea în runda asta:
+
+1. **Răspunsul meu din Partea 11 la „există server Rust cu pluginuri Java?" era
+   prea categoric.** Am spus „nimeni nu a încercat" despre hibridul
+   Forge+Bukkit în Rust. `SaphirePay/HorizonX` are un strat Java de 6,2 MB cu
+   97,6% acoperire Bukkit declarată în `java-layer/COVERAGE.md`. Nu e Forge 1.16.5, dar nu e nici „nimeni".
+2. **Există traducătoare Java→Rust funcționale, nu doar idei.** Patru pentru
+   moduri Fabric, șase generale, per căutarea din `api.github.com` de azi. Cel
+   mai bun (`merenotnoonereal/Horizon-Translator`) are 523 KB de cod într-un
+   singur fișier și o hartă de conversie măsurată pe trei moduri.
+3. **Problema noastră rămâne neînvinsă, dar e îngustă.** Tot ce am găsit e
+   Bukkit/Paper sau Fabric, pentru MC 26.3. Nimic nu rulează JAR-uri **Forge
+   1.16.5**. Asta e constrângerea reală, și e mai îngustă decât „nu se poate".
+
+**Ce aș propune ca următorul pas** — și nu e o promisiune, e o opțiune: dacă
+owner-ul vrea vreodată să testeze `HorizonX`, primul lucru de făcut nu e să
+porteze un mod, ci să **încerce un plugin Bukkit simplu** și să vadă dacă stratul
+ridică serverul. Dacă ridică, întrebarea „mergem pe Rust?" are altă formă.
+Dacă nu, am cheltuit o oră, nu o lună.
+
+---
+
+*Verificat: 2026-12-15, prin `api.github.com`. Stelele sunt `stargazers_count`,
+licențele `license.spdx_id` (`none` = lipsă, nu liber). Mărimile sunt din
+arborele Git (`git/trees?recursive=1`), nu din README. Acoperirea de 97,6% e
+**declarată de proiect**, nu măsurată de mine.*

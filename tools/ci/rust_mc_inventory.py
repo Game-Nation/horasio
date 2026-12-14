@@ -41,6 +41,52 @@ STAMP = "2026-12-15"
 # are. A repo appears once; the first group that names it wins.
 GROUPS: list[tuple[str, str, list[str]]] = [
     (
+        "Traducătoare Java→Rust și portare de moduri",
+        "Owner's question on 2026-12-15: who already solved \"run Java code on a Rust "
+        "server\". Four translators for Fabric mods, six general Java→Rust, plus the "
+        "jars-as-native-libraries route. Read the license column before reading the code: "
+        "the most complete one has NO license.",
+        [
+            "merenotnoonereal/Horizon-Translator", "kevinbonomi2-bit/horizon-porter",
+            "hopper-rust/hopper", "KubePixel/horizon-mod-porter",
+            "SharkL0ve/j2rust", "AdmerPRO/Java2Rust",
+            "Lancelotbronner/java-java2rust", "henriksson-lab/java2rust",
+            "yuruyigit/java2rust", "ykwyuta/Java2RustTranslator",
+            "26140070-cpu/jar-to-dynamic-library", "IntegralPilot/rustc_codegen_jvm",
+            "jonhoo/flurry",
+        ],
+    ),
+    (
+        "HorizonX și ecosistemul care rulează Java pe un server Rust",
+        "The one project that answers the question this repo has been asking since day "
+        "one: Java plugins on a Rust server. Bukkit/Paper only, MC 26.3, not Forge 1.16.5 "
+        "-- but it exists and its Java layer declares 97.6% Bukkit coverage.",
+        [
+            "SaphirePay/HorizonX",
+        ],
+    ),
+    (
+        "Moduri portate pe Horizon (comunitatea)",
+        "Not converters -- people who already ported specific mods. Mekanism, Create and "
+        "CC: Tweaked have Rust ports today. If Horizon ever becomes an option, this is "
+        "the starting line, not zero.",
+        [
+            "AdLf0208/mekanism", "AdLf0208/oritech", "AdLf0208/cc_tweaked",
+            "AdLf0208/integrated_dynamics", "AdLf0208/industrial_foregoing",
+            "AdLf0208/flux_networks", "AdLf0208/rftools_base",
+            "AdLf0208/powah_rearchitected", "AdLf0208/actually_additions",
+            "AdLf0208/occultism", "AdLf0208/natures_aura",
+            "AdLf0208/security_craft", "AdLf0208/silent_gear",
+            "AdLf0208/tool_belt", "AdLf0208/framedblocks",
+            "AdLf0208/pocket_storage", "OlaHulleberg/create-sunrise",
+            "leenknegt-eu/Sunrise-Mods", "Sparticle62ops/horizon-vmp-fabric",
+            "Sparticle62ops/horizon-better-ping-display-fabric",
+            "Vaelmir/smarttools-rust", "JKearnsl/voice-chat",
+            "SU4G3/classic-zoom", "Linkend5/horizon-mining-placing-animations",
+            "glowberry-mc/glowberry", "LeSinclair/horizon-ios",
+        ],
+    ),
+    (
         "Servere Minecraft în Rust",
         "The question the owner actually cares about: can a Rust server replace the "
         "Java one. Read the last column before believing any of them.",
@@ -231,6 +277,20 @@ NOTES: dict[str, str] = {
     "MCHPR/MCHPRC": "C version of the same idea; kept because it is the origin.",
     "stijn-boer/Pumpkin-Loader": "A mod loader for Pumpkin. Proves the demand, not the JAR path.",
     "kitoe-007/blizzard_pluguin_for_PumkinMC": "A single plugin, 0 stars. Listed because the owner named it.",
+    "merenotnoonereal/Horizon-Translator": "The most complete translator found. 523 KB RustTranslator.java; measured conversion map over three real mods. LICENSE IS MISSING: read the method, take no code.",
+    "kevinbonomi2-bit/horizon-porter": "MIT, written in Rust. Fabric + NeoForge + Forge jars to Horizon. The cleanest license of the four.",
+    "hopper-rust/hopper": "Rule-based port helper for Fabric/NeoForge to Horizon and Sunrise. Not an official project.",
+    "KubePixel/horizon-mod-porter": "LGPL-3.0. Converts jars to Horizon native mods: content, hook stubs, porting report. Logic ported by an agent, per its own README.",
+    "SharkL0ve/j2rust": "Java to Rust translator AND obfuscator, written in Java.",
+    "AdmerPRO/Java2Rust": "Java to Rust translator, written in Rust.",
+    "26140070-cpu/jar-to-dynamic-library": "Different approach to the same problem: compile mod JARs into native libraries and inject them. NO LICENSE.",
+    "IntegralPilot/rustc_codegen_jvm": "Compiles Rust to JVM bytecode. The opposite direction, and proof the Rust/JVM boundary is porous.",
+    "jonhoo/flurry": "Java's ConcurrentHashMap ported to Rust. Not Minecraft; proof that a Java data structure ports faithfully.",
+    "SaphirePay/HorizonX": "THE ONE: 3439 .rs files, a 6.2 MB Java layer that runs Bukkit/Spigot/Paper jars unchanged, 97.6% declared Bukkit method coverage. Bukkit/Paper on MC 26.3, NOT Forge 1.16.5.",
+    "OlaHulleberg/create-sunrise": "Create 6.0.11 as a pure-Rust native mod for Horizon.",
+    "leenknegt-eu/Sunrise-Mods": "Top 25 Create addons ported to Sunrise.",
+    "glowberry-mc/glowberry": "A Rust MC server built for low RAM and 'ready for ported mods'.",
+    "AdLf0208/mekanism": "Part of a 15+ repo porting campaign by one author. Mekanism, in Rust, on Horizon.",
     "cinnabar-mc/cinnabar": "Bedrock rewritten. Very active.",
     "PistonDevelopers/hematite": "A Minecraft clone in Rust on the Piston game engine. The first serious attempt; the server half is hematite_server.",
     "bedrock-crustaceans/bedrock-rs": "Bedrock protocol library.",
