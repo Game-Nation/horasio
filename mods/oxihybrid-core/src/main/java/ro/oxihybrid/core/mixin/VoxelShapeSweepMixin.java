@@ -183,12 +183,45 @@ public abstract class VoxelShapeSweepMixin {
         // here surfaces as a player falling through a floor. A failure to read
         // the box means the sweep kernel does not run and vanilla does the
         // collision -- which is the correct answer, arrived at quietly.
+        // THE FIELDS ARE `minX` IN A DEVELOPMENT WORKSPACE AND `field_187130_a`
+        // IN THE OBFUSCATED SERVER JAR, AND THE RUN SAID SO:
+        //
+        //   sweep kernel: offered=0 unreadable=1865 [first:
+        //     java.lang.NoSuchFieldError: minX]
+        //
+        // 1865 sweeps reached this line and every one died on the first field
+        // read. `field_234869_b_` was found (the class loaded, the shadow
+        // applied, the box is a real AxisAlignedBB) -- the box's FIELDS are what
+        // the obfuscated jar renames, and a `@Shadow` fixes the class name while
+        // leaving the members to the refmap, which does not know about them
+        // because this project generates its refmap by hand.
+        //
+        // Three ways out were available:
+        //   1. add the AABB field names to the refmap  -- a guess about which
+        //      of the six obfuscated doubles is minX, and a wrong guess is a
+        //      collision that pushes a player through a floor;
+        //   2. write `field_187130_a` directly  -- the same guess with extra
+        //      steps;
+        //   3. call the ACCESSOR METHODS, which the refmap already maps for
+        //      every class because Mixin resolves them by SRG name.
+        //
+        // The third one does not guess. `getMinX()` is `func_179689_a()` in the
+        // obfuscated jar, and the refmap's target-name resolution handles that
+        // the same way it handles `tryAdvance`. If it turns out NOT to handle it,
+        // the failure is a NoSuchMethodError with the method named, which is the
+        // same kind of evidence that produced this comment.
+        //
+        // Cost: six virtual calls per sweep instead of six field reads. Measured
+        // against a kernel that is not called at all, that is not a cost -- it is
+        // the price of being correct. If the kernel ever shows up in a profile,
+        // this is the first place to look, and the answer will be a refmap entry
+        // with a probe behind it.
         try {
             final AxisAlignedBB box = this.field_234869_b_;
             if (box != null) {
                 ro.oxihybrid.core.hook.SweepKernelHook.observe(
-                        box.minX, box.minY, box.minZ,
-                        box.maxX, box.maxY, box.maxZ);
+                        box.getMinX(), box.getMinY(), box.getMinZ(),
+                        box.getMaxX(), box.getMaxY(), box.getMaxZ());
             }
         } catch (Throwable t) {
             ro.oxihybrid.core.hook.SweepKernelHook.noteReadFailure(t);

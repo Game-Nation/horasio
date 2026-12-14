@@ -529,6 +529,51 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_no_direct_field_access_on_obfuscated_types() -> list[str]:
+    """A Minecraft type's FIELDS are obfuscated; its accessor methods are mapped.
+
+    Run 49231498249, after the shadow finally resolved:
+
+      sweep kernel: offered=0 unreadable=1865 [first: java.lang.NoSuchFieldError: minX]
+
+    `@Shadow private AxisAlignedBB field_234869_b_;` fixed the CLASS name, so
+    the field applied and the box was real. But `box.minX` names a member of
+    `AxisAlignedBB`, and members are obfuscated separately (`field_187130_a` in
+    the server jar). The refmap does not map them because this project generates
+    its refmap by hand, and a hand guess at which of six doubles is `minX` is a
+    collision that pushes a player through a floor.
+
+    The accessor methods (`getMinX()` -> `func_179689_a()`) are resolved by the
+    same refmap machinery as every mixin target, so calling them does not guess.
+
+    This check rejects direct `.minX`-style reads/writes on Minecraft types
+    inside mixins. It cannot know every obfuscated member name, so it looks for
+    the members this project has actually touched -- the list that has already
+    cost two runs.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    base = root / "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin"
+    if not base.exists():
+        return ["the mixin package is missing"]
+
+    # Members of obfuscated classes that this project has read directly and that
+    # are NOT named that way on the server. Accessors are the fix.
+    FORBIDDEN = {
+        ".minX": "getMinX()", ".minY": "getMinY()", ".minZ": "getMinZ()",
+        ".maxX": "getMaxX()", ".maxY": "getMaxY()", ".maxZ": "getMaxZ()",
+    }
+    problems = []
+    for f in sorted(base.glob("*.java")):
+        code = _strip_java_noise(f.read_text())
+        for bad, good in FORBIDDEN.items():
+            if bad + " " in code or bad + ")" in code or bad + "," in code or bad + "\n" in code:
+                problems.append(
+                    f"{f.name}: reads `{bad}` directly. The server jar names that "
+                    f"member something else (NoSuchFieldError on the real server). "
+                    f"Use `{good}` -- the accessor is refmap-mapped, the field is not.")
+    return problems
+
+
 def check_every_jar_build_has_mixin_annotations() -> list[str]:
     """Every workflow that builds the jar must hand it the Mixin annotations.
 
@@ -1794,6 +1839,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        obf = check_no_direct_field_access_on_obfuscated_types()
+        ok(not obf,
+           "no mixin reads an obfuscated member directly (accessors only)"
+           if not obf else "; ".join(obf[:3]))
 
         jar_mixin = check_every_jar_build_has_mixin_annotations()
         ok(not jar_mixin,
