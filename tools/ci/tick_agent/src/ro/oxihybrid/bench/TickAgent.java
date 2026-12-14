@@ -22,14 +22,14 @@ public final class TickAgent {
                     ClassReader reader = new ClassReader(bytes);
                     ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
                     final int[] hits = {0};
-                    reader.accept(new ClassVisitor(Opcodes.ASM7, writer) {
+                    reader.accept(new ClassVisitor(Opcodes.ASM6, writer) {
                         public MethodVisitor visitMethod(int access, String method, String descriptor,
                                                          String signature, String[] exceptions) {
                             MethodVisitor next = super.visitMethod(access, method, descriptor, signature, exceptions);
                             if (!"func_71217_p".equals(method) ||
                                 !"(Ljava/util/function/BooleanSupplier;)V".equals(descriptor)) return next;
                             hits[0]++;
-                            return new MethodVisitor(Opcodes.ASM7, next) {
+                            return new MethodVisitor(Opcodes.ASM6, next) {
                                 public void visitCode() {
                                     super.visitCode();
                                     super.visitMethodInsn(Opcodes.INVOKESTATIC, "ro/oxihybrid/bench/TickRecorder", "start", "()V", false);
