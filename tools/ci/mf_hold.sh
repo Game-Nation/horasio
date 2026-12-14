@@ -725,7 +725,13 @@ PY
     lag=$(grep -ac "Can't keep up" "$dir/stdout.log" 2>/dev/null || echo 0)
     if [ "$lag" -gt 0 ]; then
       echo "    Can't keep up: $lag occurrence(s) -- the tick overran its 50 ms budget"
-      grep -a "Can't keep up" "$dir/stdout.log" | tail -1 | cut -c1-160 | sed 's/^/      /'
+      # THE WORST ONE, NOT THE LAST ONE. The receipt printed tail -1 while the
+      # parser below reported the maximum; in the 2G run tail -1 said 2030 ms
+      # and the maximum was 29692 ms, so the two lines contradicted each other
+      # and the receipt looked broken. Show both, each labelled.
+      grep -a "Can't keep up" "$dir/stdout.log" | tail -1 | cut -c1-160 | sed 's/^/      ultima: /'
+      grep -a "Can't keep up" "$dir/stdout.log" | sed -E 's/.*Running ([0-9]+)ms.*/\1 &/' \
+        | sort -rn | head -1 | cut -c1-170 | sed 's/^/      cea mai rea: /'
     else
       echo "    Can't keep up: 0 -- no tick overrun was reported under this population"
     fi
