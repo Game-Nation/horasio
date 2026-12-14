@@ -1,0 +1,55 @@
+name: claim audit
+# Every number in a document names where it came from.
+#
+# The rule this job enforces is the one this project broke three times: a figure
+# in a document with nothing beside it saying which run, file or measurement
+# produced it. The audit finds them and reports. On main it is advisory -- 380
+# numbers predate the rule and rewriting them in one commit would be a lie about
+# how they were checked -- but a pull request may not ADD one, which is what
+# --strict on the changed lines below tests.
+#
+# Why this is a job and not a paragraph in CONTRIBUTING.md: a rule written down
+# is followed until the next agent; a rule in CI is followed by every agent.
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: claim-audit-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: every number names its source
+        run: |
+          set -o pipefail
+          echo "::group::full report"
+          python3 tools/ci/claim_audit.py | tee /tmp/claims.txt
+          echo "::endgroup::"
+          # The gate: a number added by this pull request must arrive with its
+          # source. Existing ones are listed, not failed -- see the header.
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+            base=$(git rev-parse FETCH_HEAD)
+            added=$(git diff -U0 "$base"...HEAD -- '*.md' | grep '^+' | grep -v '^+++' || true)
+            if [ -z "$added" ]; then
+              echo "no document lines added"
+              exit 0
+            fi
+            printf '%s\n' "$added" > /tmp/added.md
+            uncited=$(python3 tools/ci/claim_audit.py --file /tmp/added.md --quiet | tail -2 | head -1)
+            echo "added lines: $uncited"
+            if ! grep -q ' 0 uncited' <<< "$uncited"; then
+              echo "::error::a number was added with no run id, path or NEVERIFICAT beside it"
+              python3 tools/ci/claim_audit.py --file /tmp/added.md
+              exit 1
+            fi
+          fi
+      - name: the checker itself, on inputs whose answers are known
+        run: python3 tools/ci/claim_audit_test.py

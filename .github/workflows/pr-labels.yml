@@ -1,0 +1,48 @@
+name: pr labels
+# A pull request labels itself from what it changes.
+#
+# Copied from horizon-rust/horizon `.github/workflows/pr-labels.yml`, minus the
+# parts that need their infrastructure: their runner pool (vars.SELF_HOSTED_CI),
+# their Python label script and their areas file. What is kept is the mechanism
+# that matters and that this repo did not have -- the label comes from the paths
+# the pull request touches, computed by a job that runs on the BASE branch, so a
+# fork's code never executes with a write token.
+#
+# Why `pull_request_target` and why that is safe here:
+#   * this file and this script run from the base branch, never from the PR
+#   * `ref:` below pins the checkout to the base branch as well
+#   * the script reads the API's list of changed file names; it never runs, builds
+#     or imports any file of the pull request
+#   * the token it holds writes labels, nothing else
+#
+# Horizon's own header makes the same argument at greater length because they were
+# asked about it; this is the short version, and the reasoning is theirs.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: pr-labels-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  label:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          persist-credentials: false
+          sparse-checkout: |
+            tools/ci/pr_labels.py
+          sparse-checkout-cone-mode: false
+      - name: label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: python3 tools/ci/pr_labels.py

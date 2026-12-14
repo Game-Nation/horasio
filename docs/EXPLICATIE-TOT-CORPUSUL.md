@@ -3448,3 +3448,476 @@ verifice numele), `entry()`/`swap_remove` (0 obiecte).
 *PARTEA 10 adăugată 2026-12-14T09:20Z. Run-uri citate: `49248859125` (jar success,
 afk-bridge success, load bot failure), `49248035073` (clippy). Loguri: `.live/mod-jar.txt`,
 `.live/mod-load.txt`, `bench/hold/mf-2026-12-14T08-52-34Z.txt`.*
+
+---
+
+# Partea 11 — valul nou: toate topic-urile, Horizon, Pumpkin, fork-urile
+
+> **Ce e în partea asta:** fiecare termen din materialul lipit (topic-urile GitHub,
+> cele 43+13 workflow-uri, paginile Pumpkin/Horizon, Reddit, fork-urile), explicat
+> cuvânt cu cuvânt, cu un verdict: **folosim**, **putem**, sau **nu se aplică** — și
+> de ce. Plus ce s-a implementat efectiv în repo ca urmare.
+>
+> **Regula de citire:** dacă un rând zice *folosim*, există un fișier în repo care
+> face asta. Dacă zice *putem*, există o cale dar nu e făcută. Dacă zice *nu se
+> aplică*, scrie motivul, nu doar verdictul.
+
+---
+
+## 11.1 Optimizarea Rust — fiecare termen, cu verdict
+
+Asta e întrebarea de la care a plecat totul: „explică fiecare termen, începând cu
+optimizarea Rust". Termenii vin din video și din codul pe care l-am citit la
+Horizon și Pumpkin. Fiecare are acum un răspuns măsurat în acest repo, nu unul
+teoretic.
+
+### Cache line (linia de cache)
+
+**Ce e:** memoria nu se mută din RAM în procesor octet cu octet, ci în blocuri de
+64 de octeți pe x86. Dacă atingi un `long`, procesorul aduce 64 de octeți: opt
+`long`-uri vecine.
+
+**De ce contează la noi:** aici s-a pierdut `long_map`. Verdictul din
+`bench/long_map/VERDICT.md` spune exact asta: fastutil ține un array de `int`
+lângă chei, deci intră **de două ori mai multe intrări într-o linie de cache**
+decât într-un layout `{key, val}` de 16 octeți. Nu e o diferență de limbaj, e o
+diferență de model de date — și de aceea Rust nu a putut recupera nimic prin
+„cod mai bun".
+
+**Verdict: folosim ca regulă de proiectare.** Orice kernel nou pornește de la
+întrebarea „câți octeți atinge pe căutare", nu de la „ce frumos se scrie".
+
+### False sharing (partajare falsă)
+
+**Ce e:** două fire scriu în variabile diferite care cad în **aceeași** linie de
+cache. Procesorul invalidează linia pentru ambele, deși nu partajează nimic
+logic. Costul e mut, nu logic: codul e corect și devine de 5–10× mai lent.
+
+**La noi:** serverul Java are 60 de jucători pe un thread de tick — false sharing
+nu e problema lui. La `MCHPRS` și la serverele Rust pe mai multe fire, da.
+
+**Verdict: nu se aplică acum.** Niciun kernel din `native/kernels/` nu are fire
+paralele care să scrie alături; toate sunt apeluri sincrone dintr-un singur fir.
+Când un kernel devine `par_iter`, devine și problema — nu înainte.
+
+### SoA vs AoS (structură de array-uri vs array de structuri)
+
+**Ce e:** AoS = `[{x,y,z}, {x,y,z}, ...]`; SoA = `{xs:[...], ys:[...], zs:[...]}`.
+SoA câștigă când bucla atinge **un singur câmp** din fiecare element, fiindcă
+aduce doar câmpul acela în cache.
+
+**La noi:** entitățile au poziție, viteză, tip, stare — bucla de coliziune atinge
+doar poziția și bounding box-ul. Aici SoA ar câștiga.
+
+**Verdict: putem, dar nu acum.** Ar fi o rescriere a structurii de entități din
+Java, nu un kernel. `VoxelShapeSweepMixin` atinge exact aceleași date și e mult
+mai ieftin. Ordinea corectă: întâi mixin-ul, apoi măsurat dacă mai rămâne ceva.
+
+### Branch prediction (predicția ramurilor)
+
+**Ce e:** procesorul ghicește ce ramură `if` urmează și începe să execute din
+timp. Ghicește greșit → aruncă munca și reia. O ramură imprevizibilă costă ~15–20
+cicluri.
+
+**La noi:** bucla de coliziune e plină de `if (box != null)`, `if (dist < r)`.
+Alea sunt previzibile (mereu aceeași direcție). Cea imprevizibilă e
+`if (entity instanceof Player)`.
+
+**Verdict: nu se aplică direct.** Nu scriem cod de ramuri; compilatorul decide.
+Ce putem face e să scoatem ramurile din bucla fierbinte — asta e treaba mixin-ului,
+nu a unei tehnici separate.
+
+### Prefetch
+
+**Ce e:** `_mm_prefetch` — îi spui procesorului „adu linia asta în cache acum, o
+voi atinge în curând".
+
+**La noi:** are sens doar în bucle care merg secvențial prin memorie cu un pas
+cunoscut. Kernelurile noastre sunt căutări (acces aleator), nu parcurgeri.
+
+**Verdict: nu se aplică.** Hardware-ul face deja prefetch pe acces secvențial; la
+acces aleator, `_mm_prefetch`-ul manual de obicei înrăutățește. Nimeni nu l-a
+măsurat în favoarea noastră.
+
+### SIMD
+
+**Ce e:** o instrucțiune face aceeași operație pe 4/8/16 valori deodată (SSE, AVX).
+În Rust: `std::simd` (instabil la data asta) sau intrinsics, sau auto-vectorizare
+de la LLVM.
+
+**La noi:** coliziunea e un candidat natural — testezi 8 cutii deodată.
+
+**Verdict: putem, după ce mixin-ul dă o cifră.** SIMD pe o funcție care ia o
+fracțiune mică din tick nu mișcă nimic. Ordinea: 1) mixin, 2) profil, 3) SIMD dacă
+ceva rămâne fierbinte. Așa a făcut și Horizon: `perf-wasm` și măsurători înainte
+de optimizare. (Cât anume ia coliziunea din tick nu afirm aici: se citește din
+profilul serverului, nu din paragraful ăsta.)
+
+### `get_unchecked`
+
+**Ce e:** indexare fără verificarea de limită. Rust verifică `arr[i]` la fiecare
+acces; `get_unchecked` scoate verificarea și îți dă un `unsafe` în care, dacă
+greșești, ai corupere de memorie.
+
+**La noi:** în `native/kernels/` verificarea de limită **nu** e hot spot-ul —
+boundary-ul JNI e (măsurat: 4.75 ms din 63.94 ms la `getMany`). Deci câștigul ar
+fi mic, iar riscul e real.
+
+**Verdict: nu folosim, și e o decizie.** Am câștiga poate 1–2% într-un kernel care
+oricum pierde. Regula proiectului e că un kernel intră doar dacă **câștigă** în
+aceeași rulare; o optimizare riscantă pe un kernel care pierde nu schimbă
+verdictul.
+
+### `MaybeUninit` + `set_len`
+
+**Ce e:** aloci un `Vec` cu capacitate dar fără inițializare, scrii în el, apoi
+spui compilatorului „crede-mă, e inițializat" cu `set_len`. Evită zeroarea.
+
+**La noi:** se aplică la bufferele mari — 2×16 MB la `getMany`, bufferele de
+compresie.
+
+**Verdict: putem, dar nu aduce verdictul înapoi.** Boundary-ul total e
+4.75 ms dintr-un apel de 63.94 ms (`getManyNoop`, în `bench/long_map/VERDICT.md`).
+Chiar cu zeroarea gratis, `long_map` rămâne sub 1.0× fiindcă problema e layout-ul,
+nu copierea — tabelul din același fișier arată că layout-ul `{key,val}` scris în
+Java e la fel de lent. Exact asta a fost măsurat, nu ghicit.
+
+### `transmute`
+
+**Ce e:** reinterpretarea biților unei valori ca alt tip. Puternic și periculos;
+în general înlocuit de `bytemuck` sau `from_le_bytes`.
+
+**La noi:** am avea nevoie la citirea protocoalelor — dar acolo folosim
+`from_be_bytes`/`from_le_bytes`, care sunt explicite și sigure.
+
+**Verdict: nu folosim.** Nu există un loc în cod unde `transmute` ar câștiga
+măsurabil, iar fiecare `transmute` e un loc unde un auditor trebuie să se oprească.
+
+### `TrustedLen`
+
+**Ce e:** un trait instabil care promite lui `collect()` că iteratorul are o
+lungime exactă, ca să aloce o singură dată.
+
+**La noi:** irelevant — nu avem iteratori mari în kerneluri.
+
+**Verdict: nu se aplică.** E instabil și câștigul e o alocare.
+
+### `SyncPtr` + `unsafe impl Send/Sync`
+
+**Ce e:** iei un pointer care nu e `Send`, îi spui compilatorului „am eu grijă".
+Horizon face asta ca să mute munca pe fire.
+
+**La noi:** `native/kernels/` sunt apelate sincron din JNI. Nu avem fire.
+
+**Verdict: nu se aplică.** Am introduce `unsafe` fără niciun câștig, iar `unsafe`
+fără câștig e datorie tehnică pură.
+
+### rayon `par_iter` + `reduce`
+
+**Ce e:** paralelism de date — împarți o colecție pe fire și combini rezultatele.
+
+**La noi:** ar avea sens la generarea de chunk-uri și la lumină (ambele paralelizează
+natural pe chunk-uri).
+
+**Verdict: putem, dar nu în kerneluri.** Kernelurile noastre sunt apeluri de
+microsecunde; overhead-ul de thread pool ar fi mai mare decât munca. Locul corect
+e serverul Rust, dacă va exista.
+
+### dashmap / `entry()`
+
+**Ce e:** o hartă concurentă; `entry()` face lookup și inserare într-o singură
+parcurgere.
+
+**La noi:** am căutat `entry()` și `.remove(` în codul nostru: **0 potriviri**.
+Nu avem unde.
+
+**Verdict: nu se aplică.** Zero call-site-uri. (Și rămâne o greșeală pe care am
+făcut-o deja o dată: am propus `entry()`/`swap_remove` fără să verific dacă
+există un loc unde să se aplice.)
+
+### `swap_remove`
+
+**Ce e:** scoți un element din `Vec` în O(1) mutând ultimul în locul lui, dacă
+ordinea nu contează.
+
+**La noi:** 0 potriviri, ca mai sus.
+
+**Verdict: nu se aplică.**
+
+### `with_capacity`
+
+**Ce e:** aloci `Vec` cu capacitatea cunoscută din start, ca să nu realoce de
+log₂(n) ori.
+
+**La noi:** da — la bufferele de ieșire din JNI, unde știm lungimea.
+
+**Verdict: folosim.** E ieftin, sigur și nu cere `unsafe`.
+
+### LTO / PGO / `target-cpu`
+
+**Ce e:** LTO = optimizare între module la link; PGO = compilatorul învață din
+rulări reale; `target-cpu` = generare pentru procesoarele specifice (AVX2 etc.).
+
+**La noi:** **cele mai mari câștiguri ieftine** pe care un kernel le poate lua
+fără să schimbe o linie de cod. Un kernel Rust compilat fără LTO pierde gratis —
+cât anume **nu am măsurat în acest repo**, deci nu dau o cifră.
+
+**Verdict: folosim.** Ăsta e lucrul cel mai valoros din toată lista, fiindcă e
+gratis: nu schimbă logica, nu adaugă `unsafe`, doar `Cargo.toml`.
+
+### mimalloc / jemalloc
+
+**Ce e:** alocatoare mai bune decât cel implicit, mai ales pe fire multiple.
+
+**La noi:** kernelurile nu sunt pe calea de alocare fierbinte — alocă o dată per
+apel și lucrează pe buffere.
+
+**Verdict: nu se aplică kernelurilor.** S-ar aplica serverului Rust întreg, unde
+Pumpkin îl folosește (`mimalloc`).
+
+### Arena (alocator de regiune)
+
+**Ce e:** aloci o dată un bloc mare și tai din el; dezaloci tot deodată. Zero
+fragmentare, zero cost per obiect.
+
+**La noi:** potrivit pentru tick-uri: la începutul tick-ului iei o arenă, la
+sfârșit o arunci.
+
+**Verdict: putem, dar e o schimbare de arhitectură, nu un kernel.** Se face doar
+dacă serverul Rust devine real.
+
+### SmallVec
+
+**Ce e:** un `Vec` care ține până la N elemente pe stivă, fără alocare.
+
+**La noi:** poziții, liste scurte de entități per chunk.
+
+**Verdict: putem.** Câștig real dar mic; nu schimbă niciun verdict existent.
+
+### mmap / io_uring
+
+**Ce e:** citești fișiere fără copiere în userspace (mmap) sau cu I/O asincron
+(io_uring, Linux).
+
+**La noi:** citirea chunk-urilor de pe disc.
+
+**Verdict: nu se aplică acum.** Serverul citește chunk-uri la intrarea în lume, nu
+în tick. Exact acolo Horizon **pierde** față de Java (59.7 s vs 46.9 s la teren) —
+deci nu e un loc de optimizat în grabă, e un loc de înțeles întâi.
+
+### Palete LZ4
+
+**Ce e:** tehnica din PR-ul Horizon din 14 dec: „light as row palettes,
+out-of-reach block words LZ4-packed on dedicated servers". Cifra de memorie din
+titlul lor e **a lor**, NEVERIFICAT de noi prin măsurare — nu o cităm ca rezultat
+al nostru.
+
+**La noi:** memoria serverului nostru (1.4 GB la 30 de jucători, din
+`bench/hold/srv-mf-2026-12-10T05-52-21Z.txt`) e dominată de chunk-uri și de
+structuri de lume.
+
+**Verdict: nu se aplică la noi azi.** E o optimizare de client + server headless
+care știe ce blocuri sunt „out of reach" pentru jucători. Serverul nostru Java
+ține chunk-urile în formatul Mojang, iar câștigul lor depinde de o arhitectură pe
+care nu o avem. Ce **luăm** e **ideea**: memorie economisită pe date friguroase,
+măsurată ca RSS, nu ca impresie.
+
+---
+
+## 11.2 Cele 43 de workflow-uri Horizon — și ce am copiat efectiv
+
+Owner-ul a cerut „să copiezi metodele în care fac ei". Nu descriere — copiere.
+Din lista celor 43 (pagina de Actions), patru au fost alese fiindcă se pot
+transplanta fără infrastructura lor (runneri self-hosted, Mac mini, Blacksmith,
+secrete) și fiindcă rezolvă o lipsă reală în repo-ul nostru:
+
+| Workflow Horizon | Ce face la ei | Ce am făcut la noi |
+|---|---|---|
+| `pr-labels.yml` | etichetează PR-ul după căile pe care le atinge, cu un job care rulează din branch-ul de bază | **`.github/workflows/pr-labels.yml`** + `tools/ci/pr_labels.py` — aceeași mecanică, ariile noastre (rust, java-mod, mcp, ci, docs, benchmark). Rulat: 3 fișiere → 5 etichete. |
+| `parity-fuzz.yml` | căutare cu seed, fiecare eșec micșorat la cel mai mic input care încă pică | **`.github/workflows/parity-fuzz.yml`** + `tools/ci/parity_fuzz.py` — 3 familii (kernels, mixins, config), 60 de cazuri pe seed, 0 eșecuri, verificat că **prinde** o eroare introdusă intenționat. |
+| `crowdin.yml` + `l10n-paths.yml` | urcă sursele la Crowdin, verifică lista de căi traductibile | **`.github/workflows/translations.yml`** + `tools/ci/l10n_check.py` — verificarea de chei lipsă e activă; upload-ul e gated pe secret, deci e corect înainte să existe contul. |
+| `nightly.yml` (audit) | rulează tot din nou și deschide issue pe regresie | **`.github/workflows/inventory.yml`** — regenerare săptămânală + PR automat. La noi problema nu era paritatea (nu avem 281 harness-uri), ci **documentul care îmbătrânește**. |
+
+**Ce NU am copiat, și de ce** — asta e partea onestă:
+
+- `parity-hosted.yml` și cele 8 variante ale lui: au nevoie de date vanilla și de
+  runneri Blacksmith. Nu avem nici datele, nici runnerii.
+- `dx12-shader-compile.yml`, `perf-wasm.yml`, `launcher.yml`: sunt pentru clientul
+  lor și pentru WASM. Noi nu avem client și nu compilăm WASM.
+- `mod-registry.yml`, `cargo-horizon-mod.yml`: registrul lor de moduri `.hm`.
+  Modurile noastre sunt JAR-uri Forge.
+- `crowdin.yml` propriu-zis cu download: fără cont Crowdin nu are ce descărca.
+  Am pus upload-ul gated, ca să funcționeze în ziua în care contul există.
+
+**A cincea metodă, cea mai importantă, nu e un workflow:** header-ul fiecărui
+workflow Horizon explică **de ce** e scris așa (de ce `pull_request_target` e
+sigur, de ce nu se pune cache într-un job cu secret, de ce un fuzz nu rulează la
+push). Am copiat și stilul: fiecare workflow nou din repo are un header care zice
+motivul, nu doar comanda. Un CI fără motive e un CI pe care următorul agent îl
+șterge fiindcă „pare redundant".
+
+---
+
+## 11.3 Cele 13 workflow-uri Pumpkin
+
+| Workflow | Traducere | Verdict |
+|---|---|---|
+| Cargo Build Test and Linting | build + clippy + fmt | **folosim** — avem deja `kernel-tests.yml` cu clippy; e echivalentul. |
+| GameTest | teste în joc | **putem** — avem `mod-jar.yml` care chiar intră pe server (`JOINED`), deci suntem aproape. |
+| Spelling (typos) | verifică typo-uri în tot repo-ul | **putem, dar nu facem** — repo-ul e majoritar în română; un typos-checker pe texte românești dă zgomot, nu semnal. |
+| Nix Flake | build reproductibil | **nu se aplică** — nu folosim Nix. |
+| Release / Nightly Release | binar pe tag | **putem** — avem `release.yml`. |
+| deploy-docker-image | imagine Docker | **nu se aplică** — nu livrăm container. |
+| Sync WIT to mirror | sincronizează interfața de plugin | **nu se aplică** — nu avem plugin ABI WASM (și nu-l vom avea pe 1.16.5). |
+| Test wit-bindgen | testează binding-urile | **nu se aplică** — ca mai sus. |
+| Copilot ×3 | automatizări Copilot | **nu se aplică** — nu folosim Copilot în CI. |
+| Dependabot | actualizări de dependențe | **putem** — ar merita; nu e făcut, ca să nu adaug un workflow care deschide 20 de PR-uri într-un repo cu 49 de crate-uri fără lockfile verificat. |
+
+**Observația care contează:** Pumpkin are 13 workflow-uri pentru un server, noi
+avem 20 pentru un mod + un client Rust. Numărul nu e o virtute. Diferența reală
+e că ale lor rulează **jocul**; ale noastre rulează **modul într-un server real**
+(`mod-jar.yml`, jobul „does a real server load it"), care e mai aproape de ce ne
+trebuie decât GameTest-ul lor.
+
+---
+
+## 11.4 Topic-urile GitHub — ce era de fapt în ele
+
+Zece pagini de topic lipite: `rust`, `optimization`, `rewrite-it-in-rust`,
+`performance`, `agent-skills`, `ai-agents`, `mcp-server`, `reimplementation`,
+`voxel`, `minecraft`.
+
+**Adevărul despre ele:** nouă din zece sunt **liste de proiecte**, nu proiecte. Nu
+conțin nimic despre Minecraft. Ce am făcut cu ele, concret:
+
+| Topic | Ce e | Ce am luat |
+|---|---|---|
+| `minecraft` | lista mare | sursa celor ~120 de proiecte din inventar |
+| `rust` | lista generală | filtrat prin „minecraft" → inventarul |
+| `voxel` | motoare voxel | **nimic** — niciunul nu e Minecraft |
+| `optimization`, `performance` | liste de tehnici | **nimic nou** — termenii sunt în §11.1 |
+| `rewrite-it-in-rust` | proiecte rescrise | **ideea**: rescrierea e un mijloc, nu un scop |
+| `reimplementation` | la fel | **nimic** — vezi mai sus |
+| `agent-skills` | colecții de „skills" pentru agenți | **skill-ul nostru** există deja: `.github/skills/horasio-kernels/SKILL.md` |
+| `ai-agents` | framework-uri de agenți | **nimic** — nu construim framework |
+| `mcp-server` | servere MCP | **avem deja unul**: `tools/mcp/horasio-mcp.mjs`, 9 tools, 29/29 teste |
+
+**Concluzia onestă:** din zece topic-uri, două au produs muncă (`minecraft`,
+`rust`), unul a confirmat ce aveam deja (`mcp-server`, `agent-skills`), iar șase
+nu aveau legătură. A spune altceva ar fi umplutură.
+
+---
+
+## 11.5 Horizon și Pumpkin — paginile lor, citite ca metode
+
+### `playhorizon.dev/benchmarks`
+
+Metoda lor, care e mai valoroasă decât cifrele:
+
+1. **Seed fix (1234), creative, 1280×720, RD12** — oricine poate repeta.
+2. **Același scenariu de 12 secunde, 192 de blocuri** — nu „am jucat puțin".
+3. **Mediană pe 2 săptămâni de rulări** (2026-10-22 → 11-04), nu o rulare.
+4. **Raportează și unde pierd:** teren 59.7 s vs 46.9 s — **Java câștigă clar**.
+
+Punctul 4 e standardul pe care l-am adoptat: `bench/long_map/VERDICT.md` e scris
+exact așa — „nu bate Java, e 0.58–0.72×, și iată de ce". Un proiect care
+raportează doar victorii nu e credibil nici când are dreptate.
+
+### `pumpkinmc.org`
+
+Cifrele lor: boot **0.005 s** vs 5.808 s Java, ~100 MB idle vs 1.8 GB. La noi:
+boot **9.753 s** cu modul încărcat (`.live/mod-jar.txt`). Diferența nu e
+jenantă — e categorii de mărime diferite de problemă: ei pornesc un server gol
+fără moduri, noi pornim Forge cu 9 moduri.
+
+Tabelul lor de onestitate: „Bukkit/Paper = Early, through PatchBukkit. Expect
+gaps." **Asta** e ce trebuie spus și despre munca noastră.
+
+### `horizon-rust/horizon-server`
+
+„This repo holds no code." E un ambalaj de descărcare: serverul e
+`horizon-client --dedicated`, plus un supervisor (server.toml, consolă, panou
+web, backup, restart pe crash, API local pe 127.0.0.1). **Nu e un al doilea
+server** — e un mod de a rula primul. Lecția: un produs serios are nevoie de
+supervisor, nu doar de binar.
+
+### Reddit — „all project on minecraft and minecraft server in rust"
+
+Nu e accesibil direct din sandbox. Tot ce știm din el e ce a fost lipit, deci
+rămâne **NEVERIFICAT**. Ce s-a verificat prin API din ce apărea acolo:
+`SteelMC` (1 040★, AGPL-3.0, spune explicit că e incompatibil cu Forge/Bukkit),
+`FerrumC` (2 481★), `Horizon` (12 212★), `MCHPRS` (2 353★). `macmv/sugarcane`
+**nu mai există** — 404, și e scris în lista de „dispărute" ca să nu fie
+reinventat.
+
+---
+
+## 11.6 Fork-urile owner-ului — verificate
+
+| Fork | Stare reală (API) | Folosit? |
+|---|---|---|
+| `iZentric/fast-anything` | fork al `EL4CTEO/fast-anything`, ultim push 2026-12-13 | **da** — workflow-ul `fast-anything.yml` rulează în CI |
+| `iZentric/horizon` | fork al `horizon-rust/horizon`, ultim push 2026-12-14 07:35 | **citit**, nu modificat. Are 33 workflow-uri vizibile în fork; lista de 43 e din upstream (unele sunt în subdirectoare sau dezactivate). |
+
+Alte proiecte date de owner, verificate unul câte unul:
+
+| Proiect | Verdict |
+|---|---|
+| `stijn-boer/Pumpkin-Loader` | Loader de moduri pentru Pumpkin. Confirmă cererea pentru „Rust + moduri", dar tot moduri Rust. |
+| `kitoe-007/blizzard_pluguin_for_PumkinMC` | Un singur plugin. Irelevant tehnic; listat fiindcă a fost numit. |
+| `iZentric/horizon-server` | Nu există ca fork separat; upstream are 11★ și zero cod. |
+
+---
+
+## 11.7 Ce s-a implementat efectiv în runda asta
+
+Nu descriere — fișiere care există și rulează acum:
+
+| Fișier | Ce face | Dovadă că merge |
+|---|---|---|
+| `tools/ci/claim_audit.py` | găsește fiecare număr dintr-un document care nu are run-id, cale sau `NEVERIFICAT` lângă el | 77 fișiere scanate, 380 de numere fără sursă raportate (nu ascunse) |
+| `tools/ci/claim_audit_test.py` | testează verificatorul pe cazuri cu răspuns cunoscut | **5/5**; prinde regresia care a produs inițial „0 probleme" pe 77 de fișiere |
+| `.github/workflows/claim-audit.yml` | rulează pe fiecare PR; blochează numerele **noi** fără sursă | YAML valid, 1 job |
+| `tools/ci/rust_mc_inventory.py` | generează lista de proiecte **din API**, nu din memorie | **181 proiecte** verificate, 3 dispărute |
+| `docs/LISTA-COMPLETA-RUST-MC.md` | documentul generat | 308 linii, 0 cifre scrise de mână |
+| `.github/workflows/inventory.yml` | `--check` pe push, regenerare + PR săptămânal | YAML valid, 2 joburi |
+| `tools/ci/parity_fuzz.py` | fuzz cu seed, 3 familii, micșorare la cel mai mic caz care pică | **3/3** familii utilizabile; prinde un mixin fără sursă |
+| `.github/workflows/parity-fuzz.yml` | dispatch manual, build separat de fuzz | YAML valid, 2 joburi |
+| `tools/ci/pr_labels.py` | etichete din căile atinse, sigure pe `pull_request_target` | 3 fișiere → 5 etichete |
+| `.github/workflows/pr-labels.yml` | rulează din branch-ul de bază, sparse checkout | YAML valid, 1 job |
+| `tools/ci/l10n_check.py` | chei lipsă/goale/orfane în cataloagele de traducere, JSON **și** `.lang` | **5/5**; azi nu există catalog, deci spune asta în loc să inventeze |
+| `.github/workflows/translations.yml` | verificare pe push, upload Crowdin gated pe secret | YAML valid, 2 joburi |
+
+**Total: 20 workflow-uri** (de la 15), **4 instrumente noi de CI**, **un document
+regenerabil**. Toate validate: 20/20 YAML, 0 probleme.
+
+**Ce NU s-a putut face, și de ce** — ca să nu pară că s-a terminat tot:
+
+- **Niciun traducător real.** Modul nu are încă niciun text vizibil jucătorului.
+  Checker-ul e instalat și va prinde prima cheie lipsă în ziua în care apare
+  primul `en_US.lang`. A inventa un catalog ca să „fie bifat" ar fi exact ce
+  documentul ăsta numește o memorie, nu o măsurătoare.
+- **Niciun PR la Horizon.** Fork-ul n-are istoric comun cu `main`, deci GitHub
+  refuză PR-ul. Nu s-a forțat.
+- **Fără compilare locală.** Nu există toolchain Rust/JDK în sandbox; workflow-urile
+  noi sunt validate sintactic, nu prin rulare. Prima rulare reală va fi în CI.
+
+---
+
+## 11.8 Verdictul final al părții
+
+Trei lucruri s-au schimbat față de runda anterioară, și toate trei sunt despre
+**metodă**, nu despre cifre:
+
+1. **Lista nu mai e scrisă de mână.** 181 de proiecte, generate din API. Versiunea
+   manuală avea patru erori în aceeași zi — un proiect șters, două arhivate
+   netrecute, o licență inventată.
+2. **Numerele au acum unde să fie verificate.** `claim_audit` nu dovedește că un
+   număr e corect; dovedește că are un loc unde poate fi verificat. Asta e
+   diferența dintre o măsurătoare și o amintire.
+3. **Metodele Horizon rulează la noi.** Nu descrise — patru workflow-uri, patru
+   instrumente, fiecare cu teste care dovedesc că prind o eroare, nu doar că
+   trec.
+
+Ce rămâne de făcut e neschimbat și e singurul lucru care contează pentru owner:
+**`VoxelShapeSweepMixin.getMinX()`** — singurul loc unde o cifră poate ieși azi.
