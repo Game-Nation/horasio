@@ -123,11 +123,37 @@ if [ -s "$MIXIN_SOURCES" ]; then
   MIXIN_OK=1
   MIXIN_ANNOTATIONS="${MIXIN_ANNOTATIONS:-${MIXIN_SERVER_JAR:-}}"
   if [ -z "${MIXIN_SERVER_JAR:-}" ] || [ ! -f "${MIXIN_SERVER_JAR:-}" ]; then
-    echo "no MIXIN_SERVER_JAR: the mixin cannot be compiled, and this build"
-    echo "will produce a jar WITHOUT it. The reachability check below fails"
-    echo "that jar, on purpose: a mod that reports 'native active' and sees"
-    echo "zero sweeps is the exact failure this script was changed for."
-    MIXIN_OK=0
+    # THIS IS NO LONGER A WARNING. IT IS A REFUSAL.
+    # --------------------------------------------
+    # It used to print two lines and then build a jar WITHOUT the mixins, which
+    # is how eight soak runs measured a jar whose mixin config pointed at three
+    # classes that were not in it. The server said so, precisely:
+    #
+    #   InvalidMixinException: The specified mixin
+    #   'ro.oxihybrid.core.mixin.VoxelShapeSweepMixin' was not found
+    #
+    # and every counter read zero for a week while a green build claimed the
+    # mod was fine. `soak-smoke.yml` never set MIXIN_SERVER_JAR; `mod-jar.yml`
+    # did. Two jars from one commit, and the reports were about different ones.
+    #
+    # A build that cannot compile what it ships is not a build. It is a jar with
+    # a story attached. If the annotations are genuinely unavailable, the caller
+    # must say so out loud with MOD_NO_MIXIN=1 -- and then the jar is labelled as
+    # such rather than silently missing the thing that makes it work.
+    if [ "${MOD_NO_MIXIN:-0}" = "1" ]; then
+      echo "MOD_NO_MIXIN=1: building WITHOUT the mixins, at the caller's explicit request."
+      echo "  This jar cannot apply a mixin. Every counter will read zero, and that is"
+      echo "  the expected result of this flag, not a measurement."
+      MIXIN_OK=0
+    else
+      echo "FAILED: $MIXIN_SOURCES exist and there is no MIXIN_SERVER_JAR."
+      echo "        The mixin would be skipped and the jar would ship the config, the"
+      echo "        refmap and the manifest entry for classes that are not in it -- a"
+      echo "        mod that loads, reports counters, and never applies a mixin."
+      echo "        Fetch the annotations (tools/ci/fetch_mixin_jar.sh) and set"
+      echo "        MIXIN_SERVER_JAR, or pass MOD_NO_MIXIN=1 to build without them."
+      exit 1
+    fi
   fi
   if [ "$MIXIN_OK" = "1" ]; then
     # Refresh the stubs from the checker's own table, so a signature that moves

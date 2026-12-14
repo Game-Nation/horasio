@@ -52,6 +52,9 @@ jobs:
       - name: build the mod, and READ THE JAR BACK
         run: |
           set -euo pipefail
+          mkdir -p build
+          bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar
+          export MIXIN_SERVER_JAR=build/mixin.jar
           if ! bash tools/ci/build_mod.sh > /tmp/build-mod.log 2>&1; then
             echo "::error::build_mod.sh failed"
             grep -nE "error:|FAILED|ESEC" /tmp/build-mod.log | head -30

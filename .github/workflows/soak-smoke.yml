@@ -127,6 +127,42 @@ jobs:
           timeout 180 bash -c 'OUT_TO=srv/jars bash tools/ci/fetch_servers.sh catserver-1d8d6313' 2>&1 | tail -6
           ls -la srv/jars/*.jar 2>/dev/null | head -2
 
+      # THE MIXIN ANNOTATIONS, WHICH THIS WORKFLOW NEVER FETCHED.
+      # ------------------------------------------------------
+      # `build_mod.sh` compiles the mixins against the REAL
+      # `org.spongepowered.asm.mixin` annotations, taken from a Mixin jar or from
+      # the server jar. When `MIXIN_SERVER_JAR` is empty it does not fall back to
+      # stubs -- it prints a warning and produces a jar WITHOUT the mixins:
+      #
+      #   no MIXIN_SERVER_JAR: the mixin cannot be compiled, and this build
+      #   will produce a jar WITHOUT it.
+      #
+      # `mod-jar.yml` sets the variable and fetches the jar. `soak-smoke.yml` did
+      # neither. So every soak arm -- eight runs of them -- ran a jar containing
+      # the mixin CONFIG, the manifest attribute naming it, the refmap, and none
+      # of the classes. That is exactly what the server reported, from the class
+      # file itself:
+      #
+      #   mixin class seen by mod[class=IllegalClassLoadError res=no]
+      #                  target[...] thread[...] url=none
+      #   InvalidMixinException: The specified mixin
+      #     'ro.oxihybrid.core.mixin.VoxelShapeSweepMixin' was not found
+      #
+      # `url=none` was not a classloader problem. The class was not in the jar.
+      #
+      # Every check that passed while this was true was passing on a different
+      # jar than the one that ran: `mod-jar.yml` builds one with the mixins and
+      # publishes its listing, and the soak built a second one without them.
+      - name: Mixin, fara de care build_mod.sh face un jar fara mixin-uri
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar
+          test -s build/mixin.jar || { echo "::error::no Mixin annotations arrived"; exit 1; }
+          unzip -l build/mixin.jar | grep -q "org/spongepowered/asm/mixin/Mixin.class" \
+            || { echo "::error::the jar has no Mixin.class"; exit 1; }
+          echo "mixin.jar: $(stat -c%s build/mixin.jar) bytes"
+
       - name: jarul nostru, in lineup INAINTE de brațul mod
         run: |
           set -euo pipefail
@@ -143,6 +179,7 @@ jobs:
           # produced TWENTY errors. A soak ended rc=7 and the published log
           # showed the tail of a javac run whose first error was forty lines
           # above. The full log goes to a file and the errors are named.
+          export MIXIN_SERVER_JAR=build/mixin.jar
           if ! bash tools/ci/build_mod.sh > /tmp/build-mod.log 2>&1; then
             echo "::error::build_mod.sh failed -- see the log published below"
             echo "=== first 40 lines ==="

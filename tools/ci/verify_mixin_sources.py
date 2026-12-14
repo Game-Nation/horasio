@@ -529,6 +529,59 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_every_jar_build_has_mixin_annotations() -> list[str]:
+    """Every workflow that builds the jar must hand it the Mixin annotations.
+
+    `build_mod.sh` compiles the mixins against the real
+    `org.spongepowered.asm.mixin` annotations. Without them it CANNOT compile
+    them -- and it used to warn and carry on, producing a jar with:
+
+      * `oxihybrid-core.mixins.json`, naming three mixins;
+      * `MixinConfigs:` in the manifest, pointing at that file;
+      * a packed refmap mapping their targets;
+      * and none of the three classes.
+
+    The server was unambiguous about what that produces:
+
+      InvalidMixinException: The specified mixin
+      'ro.oxihybrid.core.mixin.VoxelShapeSweepMixin' was not found
+
+    `mod-jar.yml` fetched the annotations and set MIXIN_SERVER_JAR.
+    `soak-smoke.yml` did neither, so every soak arm -- eight of them -- measured
+    a jar without the thing that makes the mod a mod.
+
+    Two jars from one commit, and the published reports were about different
+    ones. This check exists so that cannot be true again: if a workflow runs
+    `build_mod.sh`, it must also fetch and name the annotations.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    wf_dir = root / ".github/workflows"
+    if not wf_dir.is_dir():
+        return [".github/workflows is missing"]
+    problems = []
+    for f in sorted(wf_dir.glob("*.yml")):
+        text = f.read_text(encoding="utf-8", errors="replace")
+        # `bash tools/ci/build_mod.sh` is an invocation; a mention inside a
+        # Python f-string that says "build_mod.sh will fail on these" is not.
+        invoked = ("bash tools/ci/build_mod.sh" in text
+                   or "tools/ci/build_mod.sh >" in text)
+        if not invoked:
+            continue
+        # A workflow that builds the jar must provide the annotations.
+        has_var = "MIXIN_SERVER_JAR" in text
+        has_fetch = "fetch_mixin_jar.sh" in text
+        if not has_var:
+            problems.append(
+                f"{f.name} runs build_mod.sh but never sets MIXIN_SERVER_JAR, so the "
+                f"jar it produces has no mixin classes -- and the mixin config, "
+                f"refmap and manifest entry that point at them")
+        elif not has_fetch:
+            problems.append(
+                f"{f.name} sets MIXIN_SERVER_JAR but never fetches it "
+                f"(fetch_mixin_jar.sh), so it depends on a file appearing by luck")
+    return problems
+
+
 def check_every_kernel_proves_no_allocation() -> list[str]:
     """"Uses Rust" is not the goal. "Nothing reaches the collector" is.
 
@@ -1741,6 +1794,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        jar_mixin = check_every_jar_build_has_mixin_annotations()
+        ok(not jar_mixin,
+           "every workflow that builds the jar fetches and sets the Mixin annotations"
+           if not jar_mixin else "; ".join(jar_mixin[:3]))
 
         alloc = check_every_kernel_proves_no_allocation()
         ok(not alloc,
