@@ -1,0 +1,64 @@
+cati jucatori tine fiecare server, cu clienti mineflayer
+data: 2026-12-14T11:49:24Z
+boți: ramp 30,60,100, ținuți 120s fiecare
+
+=== arclight-mods-plugins-perf ===============================================
+  descărcare: https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar
+  descărcat: 9954594 bytes
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+    manifest: 14 jars, 7 fetchable, 7 not
+    target:   Minecraft 1.16.5 / Paper-API-compatible (Arclight 1.0.25)
+    
+    not fetchable from GitHub (Hangar / vendor site / owner's own):
+      - LuckPerms-Bukkit-5.5.71.jar: Hangar only: luckperms.net / hangar.papermc.io. No GitHub release asset.
+      - SkinsRestorer.jar: GitHub releases carry the Fabric/NeoForge MOD, not the Bukkit plugin jar. Plugin comes from Hangar.
+      - Chunky-1.2.217.jar: Hangar only (pop4959/Chunky has no GitHub release).
+      - worldedit-bukkit-7.2.5-dist.jar: EngineHub ships through their own site; GitHub releases are not used.
+      - worldguard-bukkit-7.0.5-dist.jar: EngineHub ships through their own site.
+      - claimchunk-0.0.22.jar: ckenx/ClaimChunk has no release asset for this version.
+      - Cuantic-Brand-1.7.7.jar: The owner's own plugin. Not fetchable; local only.
+    
+    14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+    fetched=0 already=7 failed=0 bad_hash=0
+  pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+  profil de performanță: tier fast
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+      wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+      total: 23 keys, tier fast
+  jar: 9954594 bytes
+  heap: 2G..2G 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 134s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 4 occurrence(s) -- the tick overran its 50 ms budget
+      [m[33m[11:56:10] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2030ms or 40 ticks behind
+    tick lag real: varf 29692 ms, mediana 2586 ms, 4 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 2.3 nuclee (58% din 4 nuclee) | RSS 2685 MB | 135 eșantioane în 6.8 min
+  shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 15 -- held 14 of 25
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 25 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 25 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 25 for 120s
+  ceruți 100, intrați 90, încă conectați 89  (4 procese)
+  bot: version=1.16.5 fml=applied
+  bot: kicked: {"extra":[{"text":"Invalid move player packet received"}],"text":""}
+  == procentul, nu numarul de boti:
+    tinut: 89 jucatori din 25 ceruti; s-a rupt la 15
+    CPU/jucator: 0.0258 nuclee (57.5% din 4 nuclee, la 89 jucatori)
+    pe un server de 4 nuclee, la acest cost: 155 jucatori
+    RSS/jucator: 30.2 MB (2.62 GB pentru 89 jucatori)
+    erori la boti: 2 feluri (vezi mai sus)
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     275 total      6616.901 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
