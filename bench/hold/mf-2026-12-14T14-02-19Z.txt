@@ -1,0 +1,109 @@
+cati jucatori tine fiecare server, cu clienti mineflayer
+data: 2026-12-14T13:52:22Z
+boți: ramp 100, ținuți 120s fiecare
+
+=== arclight-mods-plugins-perf ===============================================
+  descărcare: https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar
+  descărcat: 9954594 bytes
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+    manifest: 14 jars, 7 fetchable, 7 not
+    target:   Minecraft 1.16.5 / Paper-API-compatible (Arclight 1.0.25)
+    
+    not fetchable from GitHub (Hangar / vendor site / owner's own):
+      - LuckPerms-Bukkit-5.5.71.jar: Hangar only: luckperms.net / hangar.papermc.io. No GitHub release asset.
+      - SkinsRestorer.jar: GitHub releases carry the Fabric/NeoForge MOD, not the Bukkit plugin jar. Plugin comes from Hangar.
+      - Chunky-1.2.217.jar: Hangar only (pop4959/Chunky has no GitHub release).
+      - worldedit-bukkit-7.2.5-dist.jar: EngineHub ships through their own site; GitHub releases are not used.
+      - worldguard-bukkit-7.0.5-dist.jar: EngineHub ships through their own site.
+      - claimchunk-0.0.22.jar: ckenx/ClaimChunk has no release asset for this version.
+      - Cuantic-Brand-1.7.7.jar: The owner's own plugin. Not fetchable; local only.
+    
+    14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+    fetched=0 already=7 failed=0 bad_hash=0
+  pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+  profil de performanță: tier fast
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+      wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+      total: 23 keys, tier fast
+  jar: 9954594 bytes
+  heap: 1G..2G (+ extra flags)
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 132s
+  boți: 100 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 2 occurrence(s) -- the tick overran its 50 ms budget
+      ultima: [m[33m[13:55:15] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 23932ms or 478 ticks behind
+      cea mai rea: 23932 [m[33m[13:55:15] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 23932ms or 478 ticks behind
+    tick lag real: varf 23932 ms, mediana 23932 ms, 2 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 3.4 nuclee (86% din 4 nuclee) | RSS 2719 MB | 57 eșantioane în 2.8 min
+  shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 25 -- held 0 of 25
+  shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 25 -- held 0 of 25
+  shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 25 -- held 0 of 25
+  shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 25 -- held 0 of 25
+  ceruți 100, intrați 82, încă conectați 0  (4 procese)
+  bot: version=1.16.5 fml=applied
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     194 total      5145.59 ms 
+
+=== oxihybrid-perf ===============================================
+  descărcare: https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar
+  descărcat: 9954594 bytes
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+    manifest: 14 jars, 7 fetchable, 7 not
+    target:   Minecraft 1.16.5 / Paper-API-compatible (Arclight 1.0.25)
+    
+    not fetchable from GitHub (Hangar / vendor site / owner's own):
+      - LuckPerms-Bukkit-5.5.71.jar: Hangar only: luckperms.net / hangar.papermc.io. No GitHub release asset.
+      - SkinsRestorer.jar: GitHub releases carry the Fabric/NeoForge MOD, not the Bukkit plugin jar. Plugin comes from Hangar.
+      - Chunky-1.2.217.jar: Hangar only (pop4959/Chunky has no GitHub release).
+      - worldedit-bukkit-7.2.5-dist.jar: EngineHub ships through their own site; GitHub releases are not used.
+      - worldguard-bukkit-7.0.5-dist.jar: EngineHub ships through their own site.
+      - claimchunk-0.0.22.jar: ckenx/ClaimChunk has no release asset for this version.
+      - Cuantic-Brand-1.7.7.jar: The owner's own plugin. Not fetchable; local only.
+    
+    14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+    fetched=0 already=7 failed=0 bad_hash=0
+  pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+  profil de performanță: tier fast
+      wrote 9 keys to srv/mf/oxihybrid-perf/server.properties
+      wrote 5 keys to srv/mf/oxihybrid-perf/bukkit.yml
+      wrote 9 keys to srv/mf/oxihybrid-perf/spigot.yml
+      total: 23 keys, tier fast
+  mod: oxihybrid-core.jar (din lineup-modjar/oxihybrid-core.jar)
+  jar: 9954594 bytes
+  heap: 1G..2G (+ extra flags)
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 124s
+  boți: 100 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 2 occurrence(s) -- the tick overran its 50 ms budget
+      ultima: [m[33m[14:00:12] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 21595ms or 431 ticks behind
+      cea mai rea: 21595 [m[33m[14:00:12] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 21595ms or 431 ticks behind
+    tick lag real: varf 21595 ms, mediana 21595 ms, 2 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 3.2 nuclee (80% din 4 nuclee) | RSS 2659 MB | 54 eșantioane în 2.7 min
+  shard VERDICT oxihybrid-perf-s3: BROKE at 25 -- held 0 of 25
+  shard VERDICT oxihybrid-perf-s1: BROKE at 25 -- held 0 of 25
+  shard VERDICT oxihybrid-perf-s0: BROKE at 25 -- held 0 of 25
+  shard VERDICT oxihybrid-perf-s2: BROKE at 25 -- held 0 of 25
+  ceruți 100, intrați 0, încă conectați 0  (4 procese)
+  bot: end before spawn: socketClosed
+  rust: OxiHybrid backend: nativ activ (ABI 1)
+  rust: OxiHybrid hook: mixin config: compression=no such class collision counter=APPLIED chunk list reuse=APPLIED || mixin class seen by mod[class=NoClassDefFoundError res=yes] target[class=NoClassDefFoundEr
+  rust: OxiHybrid kernel: kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie; net_stage: 4 octeti incadrati corect si parsati la intoarcere
+  GC: pauses     190 total      4593.635 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
