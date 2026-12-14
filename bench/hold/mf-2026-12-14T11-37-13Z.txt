@@ -1,0 +1,80 @@
+cati jucatori tine fiecare server, cu clienti mineflayer
+data: 2026-12-14T11:21:35Z
+boți: ramp 30,60,100, ținuți 120s fiecare
+
+=== arclight-pack ===============================================
+  descărcare: https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar
+  descărcat: 9954594 bytes
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 58s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 1 occurrence(s) -- the tick overran its 50 ms budget
+      [m[33m[11:22:41] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2095ms or 41 ticks behind
+    tick lag real: varf 2095 ms, mediana 2095 ms, 1 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 1.3 nuclee (34% din 4 nuclee) | RSS 1484 MB | 134 eșantioane în 6.7 min
+  shard VERDICT arclight-pack-s0: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s2: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s1: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s3: HELD all 25 for 120s
+  ceruți 100, intrați 100, încă conectați 100  (4 procese)
+  bot: version=1.16.5 fml=applied
+  bot: kicked: {"extra":[{"text":"Invalid move player packet received"}],"text":""}
+  == procentul, nu numarul de boti:
+    tinut: 100 jucatori din 25 ceruti
+    CPU/jucator: 0.0130 nuclee (32.5% din 4 nuclee, la 100 jucatori)
+    pe un server de 4 nuclee, la acest cost: 308 jucatori
+    RSS/jucator: 14.8 MB (1.45 GB pentru 100 jucatori)
+    erori la boti: 2 feluri (vezi mai sus)
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     168 total      3586.922 ms 
+
+=== oxihybrid ===============================================
+  descărcare: https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar
+  descărcat: 9954594 bytes
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  mod: oxihybrid-core.jar (din lineup-modjar/oxihybrid-core.jar)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 54s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 1 occurrence(s) -- the tick overran its 50 ms budget
+      [m[33m[11:30:19] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2226ms or 44 ticks behind
+    tick lag real: varf 2226 ms, mediana 2226 ms, 1 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 0.4 nuclee (10% din 4 nuclee) | RSS 1504 MB | 140 eșantioane în 7.0 min
+  shard VERDICT oxihybrid-s2: HELD all 25 for 120s
+  shard VERDICT oxihybrid-s3: HELD all 25 for 120s
+  shard VERDICT oxihybrid-s1: HELD all 25 for 120s
+  shard VERDICT oxihybrid-s0: HELD all 25 for 120s
+  ceruți 100, intrați 0, încă conectați 100  (4 procese)
+  bot: end before spawn: socketClosed
+  == procentul, nu numarul de boti:
+    tinut: 100 jucatori din 25 ceruti
+    CPU/jucator: 0.0040 nuclee (10.0% din 4 nuclee, la 100 jucatori)
+    pe un server de 4 nuclee, la acest cost: 1000 jucatori
+    RSS/jucator: 15.0 MB (1.47 GB pentru 100 jucatori)
+    erori la boti: 1 feluri (vezi mai sus)
+  rust: OxiHybrid backend: nativ activ (ABI 1)
+  rust: OxiHybrid hook: mixin config: compression=no such class collision counter=APPLIED chunk list reuse=APPLIED || mixin class seen by mod[class=NoClassDefFoundError res=yes] target[class=NoClassDefFoundEr
+  rust: OxiHybrid kernel: kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie; net_stage: 4 octeti incadrati corect si parsati la intoarcere
+  GC: pauses     57 total      1361.423 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
