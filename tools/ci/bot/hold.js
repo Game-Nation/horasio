@@ -170,7 +170,7 @@ function spawnOne(i) {
       versionReported = true
       const v = (bot.version && (bot.version.minecraftVersion || bot.version)) || '?'
       const fml = autoVersionForge ? 'fml=applied' : 'fml=ABSENT'
-      errors.push('version=' + v + ' ' + fml)
+      console.log('HOLD_INFO version=' + v + ' ' + fml)
     })
     bot.on('error', (e) => {
       // `write EPIPE` IS NOT THE BUG, IT IS THE SOCKET CLOSING.
@@ -346,7 +346,9 @@ function stopMotion () {
     rungs.push({
       target, joined_now: gotIn, alive: here,
       lost: bots.length - here,
-      join_ms: results.slice(0, 3),
+      join_ms: results.filter(r => r.startsWith('joined in '))
+        .map(r => Math.round(parseFloat(r.slice(10)) * 1000)),
+      join_outcomes: results.slice(0, 3),
     })
     console.log('RUNG ' + label + ' target=' + target + ' alive=' + here +
                 ' lost=' + (bots.length - here))

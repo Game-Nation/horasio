@@ -21,6 +21,8 @@ clk=$(getconf CLK_TCK 2>/dev/null || echo 100)
 cores=$(nproc 2>/dev/null || echo 1)
 : > "$OUT"
 t0=$(date +%s%N)
+prev_ticks=""
+prev_t="$t0"
 
 while kill -0 "$PID" 2>/dev/null; do
   stat=$(cat "/proc/$PID/stat" 2>/dev/null) || break
@@ -34,7 +36,12 @@ while kill -0 "$PID" 2>/dev/null; do
   t1=$(date +%s%N)
   el=$(( (t1 - t0) / 1000000 ))
   pct=0
-  [ "$el" -gt 0 ] && pct=$(( ticks * 100000 / clk / el ))
+  interval_ms=$(( (t1 - prev_t) / 1000000 ))
+  if [ -n "$prev_ticks" ] && [ "$interval_ms" -gt 0 ] && [ "$ticks" -ge "$prev_ticks" ]; then
+    pct=$(( (ticks - prev_ticks) * 100000 / clk / interval_ms ))
+  fi
+  prev_ticks="$ticks"
+  prev_t="$t1"
   printf '%s\t%s\t%s\t%s\n' "$el" "$pct" "${rss:-0}" "$cores" >> "$OUT"
   sleep 2
 done

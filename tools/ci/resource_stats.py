@@ -64,7 +64,7 @@ def main(argv):
     minutes = rows[-1][0] / 60000.0
 
     line = (f"  consum: CPU {cpu:.1f} nuclee "
-            f"({cpu / cores * 100:.0f}% din {cores} nuclee) | "
+            f"({cpu / cores * 100:.0f}% din {cores} nuclee; mediană eșantioane proces) | "
             f"RSS {rss:.0f} MB | {len(steady)} eșantioane în {minutes:.1f} min")
     print(line)
     if len(argv) > 2:

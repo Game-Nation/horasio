@@ -720,6 +720,7 @@ PY
   # The shards report independently; concatenating them keeps one HOLD_JSON per
   # shard so the numbers add up without pretending they were one population.
   cp -f "$dir/hold.raw.txt" "$dir/hold.txt"
+  grep -a '^HOLD_JSON' "$dir/hold.txt" | sed 's/^HOLD_JSON //' > "$dir/hold.jsonl" || true
 
   # THE TICK, READ FROM WHAT THE SERVER ALREADY PRINTS.
   #
@@ -737,7 +738,7 @@ PY
     echo "  == tick health (from the server's own log and the login times):"
     lag=$(grep -ac "Can't keep up" "$dir/stdout.log" 2>/dev/null || echo 0)
     if [ "$lag" -gt 0 ]; then
-      echo "    Can't keep up: $lag occurrence(s) -- the tick overran its 50 ms budget"
+      echo "    Can't keep up: $lag occurrence(s) -- cumulative scheduling delay"
       # THE WORST ONE, NOT THE LAST ONE. The receipt printed tail -1 while the
       # parser below reported the maximum; in the 2G run tail -1 said 2030 ms
       # and the maximum was 29692 ms, so the two lines contradicted each other
@@ -746,7 +747,7 @@ PY
       grep -a "Can't keep up" "$dir/stdout.log" | sed -E 's/.*Running ([0-9]+)ms.*/\1 &/' \
         | sort -rn | head -1 | cut -c1-170 | sed 's/^/      cea mai rea: /'
     else
-      echo "    Can't keep up: 0 -- no tick overrun was reported under this population"
+      echo "    Can't keep up: 0 -- absence of warnings does not prove no lag"
     fi
     # THE NUMBER THAT ACTUALLY DECIDES WHETHER PLAYERS FEEL LAG.
     # ---------------------------------------------------------
@@ -778,12 +779,11 @@ except Exception:
 if vals:
     vals.sort()
     med=vals[len(vals)//2]
-    print("    tick lag real: varf %.0f ms, mediana %.0f ms, %d depasiri"
+    print("    intarziere acumulata in avertismente: maxim %.0f ms, mediana %.0f ms, %d avertismente"
           % (worst, med, len(vals)))
-    print("    (50 ms e bugetul; peste el jucatorii simt rubber-banding")
-    print("     chiar daca TPS scrie 20.0)")
+    print("    Aceasta este intarziere acumulata, NU durata unui tick sau o pauza GC.")
 else:
-    print("    tick lag real: nicio depasire cu numar in log -- serverul nu s-a plans")
+    print("    nicio avertizare cu intarziere numerica; nu dovedeste lipsa lagului")
 PY3
     python3 - "$dir/hold.jsonl" <<'PY2'
 import json,sys,statistics
@@ -814,7 +814,6 @@ PY2
   else
     say "  consum: nemăsurat (fără eșantioane /proc)"
   fi
-  grep -a '^HOLD_JSON' "$dir/hold.txt" | sed 's/^HOLD_JSON //' > "$dir/hold.jsonl" || true
   # Per-shard verdicts, then one merged verdict for the row. A row whose
   # shards disagree is not a row: three shards holding and one collapsing is a
   # fact about the server that a single average would erase.
@@ -876,20 +875,8 @@ PY
     head -20 "$dir/hold.txt" 2>/dev/null | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
   fi
 
-  # THE PERCENTAGE, NOT THE BOT COUNT.
-  # Every earlier receipt answered "how many stayed connected", and a cheap
-  # server and an expensive one looked identical at the same count. The two
-  # numbers that make a count a measurement are cost per player (CPU and RSS
-  # divided by players held) and the rung where it broke; both are computed
-  # here from data already in the receipt, so nothing is invented at report
-  # time. See tools/ci/hold_pct.py for what it refuses to do -- it never
-  # prints a rung the server did not reach.
-  if [ -s "$dir/hold.jsonl" ] && [ -s "$dir/resource.tsv" ]; then
-    python3 tools/ci/hold_pct.py "$dir" "$RECEIPT" \
-      || say "  %: nemasurat (hold_pct.py a esuat)"
-  else
-    say "  %: nemasurat (fara hold.jsonl sau resource.tsv)"
-  fi
+  # No per-player cost or extrapolated capacity: population, startup and
+  # server/bot CPU may vary. They require a controlled, measured comparison.
 
   server_health "$dir"
 
