@@ -1,34 +1,63 @@
-# bratul gc-gone (Shenandoah), 2026-12-12T20:22:11Z, rc=0
+# bratul gc-gone (Shenandoah), 2026-12-14T08:26:52Z, rc=0
 == soak: 24h fara restart, cu optimizarile noastre
-   2026-12-12T20:11:56Z  heap 4G  esantion la 60s  port 25670
+   2026-12-14T08:09:52Z  heap 4G  esantion la 60s  port 25670
    flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
    java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
    pack: moduri din modpack, pluginuri din srv-live -- 11 moduri, 14 pluginuri
+   jarul nostru, din lineup: oxihybrid-core-0.1.0.jar 14975558B d1810cef8cf92132
    bratul MOD: 10 mod(uri) ale owner-ului + 1 al nostru
    moduri: 11   pluginuri: 14
    flag-uri acceptate de JVM (verificate inainte de boot)
-   pid 4379, bootez...
-   boot: Done (43.567s)
+   pid 4454, bootez...
+   boot: Done (31.794s)
    49 chunk-uri forceload. Incep esantioanele.
-  ora 0h0m  tick 15.354ms  rss 4943MB  cpu 243%  gc 196 pauze/313.319ms
-  ora 0h1m  tick 1.601ms  rss 4929MB  cpu 204%  gc 239 pauze/317.678ms
-  ora 0h2m  tick 1.762ms  rss 4929MB  cpu 159%  gc 247 pauze/318.389ms
-  ora 0h3m  tick 1.739ms  rss 4929MB  cpu 130%  gc 255 pauze/319.059ms
-  ora 0h4m  tick 1.905ms  rss 4931MB  cpu 111%  gc 263 pauze/319.717ms
-  ora 0h5m  tick 1.607ms  rss 4939MB  cpu 97.9%  gc 268 pauze/320.1ms
-  ora 0h6m  tick 1.396ms  rss 4939MB  cpu 87.0%  gc 275 pauze/320.729ms
-  ora 0h7m  tick 1.553ms  rss 4939MB  cpu 78.4%  gc 283 pauze/321.371ms
+   un client tine conexiunea deschisa (loadbot, hold+fml) -- fara el clasa
+   NettyCompressionEncoder nu se incarca si entered=0 nu dovedeste nimic.
+   bot: connected 0/1 in 0.8s -- conexiune stabilita
+   == mixin, din boot.log ==
+    INFO: OxiHybrid hook: mixin config: compression=APPLIED collision counter=APPLIED chunk list reuse=APPLIED || mixin class seen by mod[class=NoClassDefFoundError res=yes] target[class=NoClassDefFoundError res=yes] thread[class=NoClassDefFoundError res=yes] url=modjar://oxihybridcore/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class | collision counter=VoxelShapeSweepMixin | deflater-level-1=on (a JDK-only win, no Rust) | packet-source: NetworkManager.setInput (captured at the call site, no module flags); reflection fallback: packet input NOT readable on this JDK -- the kernel cannot see a packet, every packet stays in the JDK (this is the safe outcome) || NetworkManager: nicio metoda cu deflate/compress/flush (clasa net.minecraft.network.NetworkManager, 35 metode) || NetworkManager: niciun camp Deflater || NettyCompressionEncoder: 4 methods [redirect$zcb000$oxi$deflateNative(Deflater,byte[]):int func_179299_a(int):void encode(ChannelHandlerContext,ByteBuf,ByteBuf):void encode(ChannelHandlerContext,Object,ByteBuf):void], 4 fields [field_179302_a:byte[] field_179300_b:Deflater field_179301_c:int LOGGER:Logger], holds a Deflater field: true
+   == (nimic mai sus = Mixin nu a spus nimic despre configul nostru) ==
+  ora 0h0m  tick 21.478ms  rss 5038MB  cpu 218%  gc 204 pauze/444.818ms
+  ora 0h1m  tick 1.227ms  rss 5005MB  cpu 157%  gc 227 pauze/447.292ms
+  ora 0h2m  tick 1.307ms  rss 5006MB  cpu 120%  gc 235 pauze/448.021ms
+  ora 0h3m  tick 1.412ms  rss 5006MB  cpu 97.6%  gc 243 pauze/448.837ms
+  ora 0h4m  tick 1.536ms  rss 5006MB  cpu 82.8%  gc 251 pauze/449.68ms
+  ora 0h5m  tick 1.548ms  rss 5007MB  cpu 72.6%  gc 259 pauze/450.513ms
+  ora 0h6m  tick 1.509ms  rss 5007MB  cpu 64.6%  gc 267 pauze/451.444ms
+  ora 0h7m  tick 1.226ms  rss 5007MB  cpu 58.2%  gc 275 pauze/452.745ms
+  ora 0h8m  tick 1.366ms  rss 5007MB  cpu 53.2%  gc 283 pauze/453.588ms
+  ora 0h9m  tick 1.109ms  rss 5007MB  cpu 49.0%  gc 291 pauze/454.481ms
+  ora 0h10m  tick 1.428ms  rss 5008MB  cpu 45.6%  gc 299 pauze/455.298ms
+  ora 0h11m  tick 1.328ms  rss 5008MB  cpu 42.6%  gc 307 pauze/456.265ms
+  ora 0h12m  tick 1.210ms  rss 5008MB  cpu 40.1%  gc 315 pauze/457.371ms
+  ora 0h13m  tick 1.461ms  rss 5008MB  cpu 37.9%  gc 323 pauze/458.009ms
+  ora 0h14m  tick 0.993ms  rss 5008MB  cpu 35.9%  gc 327 pauze/458.427ms
 
 ================ SOAK ================
-  durata: 8 minute, 9 esantioane
-  tick: primul 15.35ms  ultimul 1.55ms  min 1.40  max 15.35
-  degradare: -89.9% fata de primul esantion
-  rss: primul 4943MB  ultimul 4939MB  max 4943MB
-  crestere memorie: -0.1%
-  gc: 321 pauze, 321ms total
-  fractiune din timp: 0.08%
+  durata: 15 minute, 16 esantioane
+  tick: primul 21.48ms  ultimul 0.99ms  min 0.99  max 21.48
+  degradare: -95.4% fata de primul esantion
+  rss: primul 5038MB  ultimul 5008MB  max 5038MB
+  crestere memorie: -0.6%
+  gc: 458 pauze, 458ms total
+  fractiune din timp: 0.05%
 
   esantioane: bench/live/SOAK-LAST.tsv
 
 -- jurnalul (ziua de azi langa ziua de ieri) --
   gc log:     bench/live/SOAK-GC.log
+
+-- oprire gratioasa, ca hook-ul de shutdown sa apuce sa scrie --
+   oprit curat
+
+-- verdictul modului (liniile care spun daca ceva a rulat) --
+   MOD INCARCAT (linia de backend e in log)
+   INFO: OxiHybrid hook: mixin config: compression=APPLIED collision counter=APPLIED chunk list reuse=APPLIED || mixin class seen by mod[class=NoClassDefFoundError res=yes] target[class=NoClassDefFoundError res=yes] thread[class=NoClassDefFoundError res=yes] url=modjar://oxihybridcore/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class | collision counter=VoxelShapeSweepMixin | deflater-level-1=on (a JDK-only win, no Rust) | packet-source: NetworkManager.setInput (captured at the call site, no module flags); reflection fallback: packet input NOT readable on this JDK -- the kernel cannot see a packet, every packet stays in the JDK (this is the safe outcome) || NetworkManager: nicio metoda cu deflate/compress/flush (clasa net.minecraft.network.NetworkManager, 35 metode) || NetworkManager: niciun camp Deflater || NettyCompressionEncoder: 4 methods [redirect$zcb000$oxi$deflateNative(Deflater,byte[]):int func_179299_a(int):void encode(ChannelHandlerContext,ByteBuf,ByteBuf):void encode(ChannelHandlerContext,Object,ByteBuf):void], 4 fields [field_179302_a:byte[] field_179300_b:Deflater field_179301_c:int LOGGER:Logger], holds a Deflater field: true
+   INFO: OxiHybrid granita: JNI crossing 18.97 ns, Java op 167.85 ns, native 0.05 ns/elem vs Java 16.49 ns/elem -- native wins from batch >= 2
+   [08:26:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+   [08:26:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+   [08:26:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflater is the vanilla one and no level change happens
+   [08:26:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: collision sweeps: ~410880 (sampled 1 in 256), 1605 counted, native=true || sweep kernel: offered=0 unreadable=1605 [first: java.lang.NoSuchMethodError: 'double net.minecraft.util.math.AxisAlignedBB.getMinX()'] calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
+   [08:26:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
+   [08:26:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
+   [08:26:51] [oxihybrid-hook-summary/INFO]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB

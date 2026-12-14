@@ -1,12 +1,145 @@
-# soak smoke, 2026-12-14T07:51:02Z
+# soak smoke, 2026-12-14T08:43:24Z
 
-## rc: mod= vanilla=
+## rc: mod=rc=0 vanilla=rc=0
 
 ## bratul mod (ultimele 60 linii)
-fisierul nu exista -- pasul nu a rulat
+   jarul nu e pe disc, il aduc (fetch_servers catserver-1d8d6313)...
+   adus: catserver-1d8d6313.jar (7.7M)
+   pack: moduri din modpack, pluginuri din srv-live -- 11 moduri, 14 pluginuri
+   jarul nostru, din lineup: oxihybrid-core-0.1.0.jar 14975558B d1810cef8cf92132
+   bratul MOD: 10 mod(uri) ale owner-ului + 1 al nostru
+   moduri: 11   pluginuri: 14
+   flag-uri acceptate de JVM (verificate inainte de boot)
+   pid 3265, bootez...
+   boot: Done (20.074s)
+   49 chunk-uri forceload. Incep esantioanele.
+   un client tine conexiunea deschisa (loadbot, hold+fml) -- fara el clasa
+   NettyCompressionEncoder nu se incarca si entered=0 nu dovedeste nimic.
+   bot: connected 0/1 in 0.6s -- conexiune stabilita
+   == mixin, din boot.log ==
+    INFO: OxiHybrid hook: mixin config: compression=APPLIED collision counter=APPLIED chunk list reuse=APPLIED || mixin class seen by mod[class=NoClassDefFoundError res=yes] target[class=NoClassDefFoundError res=yes] thread[class=NoClassDefFoundError res=yes] url=modjar://oxihybridcore/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class | collision counter=VoxelShapeSweepMixin | deflater-level-1=on (a JDK-only win, no Rust) | packet-source: NetworkManager.setInput (captured at the call site, no module flags); reflection fallback: packet input NOT readable on this JDK -- the kernel cannot see a packet, every packet stays in the JDK (this is the safe outcome) || NetworkManager: nicio metoda cu deflate/compress/flush (clasa net.minecraft.network.NetworkManager, 35 metode) || NetworkManager: niciun camp Deflater || NettyCompressionEncoder: 4 methods [redirect$zcb000$oxi$deflateNative(Deflater,byte[]):int func_179299_a(int):void encode(ChannelHandlerContext,ByteBuf,ByteBuf):void encode(ChannelHandlerContext,Object,ByteBuf):void], 4 fields [field_179302_a:byte[] field_179300_b:Deflater field_179301_c:int LOGGER:Logger], holds a Deflater field: true
+   == (nimic mai sus = Mixin nu a spus nimic despre configul nostru) ==
+  ora 0h0m  tick 7.241ms  rss 3023MB  cpu 171%  gc 68 pauze/1185.185ms
+  ora 0h1m  tick 3.243ms  rss 3074MB  cpu 115%  gc 69 pauze/1218.015ms
+  ora 0h2m  tick 1.795ms  rss 3074MB  cpu 87.4%  gc 69 pauze/1218.015ms
+  ora 0h3m  tick 1.711ms  rss 3074MB  cpu 70.4%  gc 69 pauze/1218.015ms
+  ora 0h4m  tick 1.704ms  rss 3075MB  cpu 59.4%  gc 69 pauze/1218.015ms
+  ora 0h5m  tick 1.806ms  rss 3080MB  cpu 51.9%  gc 69 pauze/1218.015ms
+  ora 0h6m  tick 1.694ms  rss 3080MB  cpu 46.0%  gc 69 pauze/1218.015ms
+  ora 0h7m  tick 1.754ms  rss 3080MB  cpu 41.4%  gc 69 pauze/1218.015ms
+  ora 0h8m  tick 1.831ms  rss 3080MB  cpu 37.7%  gc 69 pauze/1218.015ms
+  ora 0h9m  tick 1.645ms  rss 3093MB  cpu 34.8%  gc 70 pauze/1237.606ms
+  ora 0h10m  tick 1.675ms  rss 3093MB  cpu 32.3%  gc 70 pauze/1237.606ms
+  ora 0h11m  tick 1.622ms  rss 3093MB  cpu 30.1%  gc 70 pauze/1237.606ms
+  ora 0h12m  tick 1.567ms  rss 3093MB  cpu 28.3%  gc 70 pauze/1237.606ms
+  ora 0h13m  tick 1.595ms  rss 3093MB  cpu 26.7%  gc 70 pauze/1237.606ms
+  ora 0h14m  tick 1.467ms  rss 3093MB  cpu 25.3%  gc 70 pauze/1237.606ms
+
+================ SOAK ================
+  durata: 15 minute, 16 esantioane
+  tick: primul 7.24ms  ultimul 1.47ms  min 1.47  max 7.24
+  degradare: -79.7% fata de primul esantion
+  rss: primul 3023MB  ultimul 3093MB  max 3093MB
+  crestere memorie: +2.3%
+  gc: 1237 pauze, 1238ms total
+  fractiune din timp: 0.15%
+
+  esantioane: bench/live/SOAK-LAST.tsv
+
+-- jurnalul (ziua de azi langa ziua de ieri) --
+  gc log:     bench/live/SOAK-GC.log
+
+-- oprire gratioasa, ca hook-ul de shutdown sa apuce sa scrie --
+   oprit curat
+
+-- verdictul modului (liniile care spun daca ceva a rulat) --
+   MOD INCARCAT (linia de backend e in log)
+   INFO: OxiHybrid hook: mixin config: compression=APPLIED collision counter=APPLIED chunk list reuse=APPLIED || mixin class seen by mod[class=NoClassDefFoundError res=yes] target[class=NoClassDefFoundError res=yes] thread[class=NoClassDefFoundError res=yes] url=modjar://oxihybridcore/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class | collision counter=VoxelShapeSweepMixin | deflater-level-1=on (a JDK-only win, no Rust) | packet-source: NetworkManager.setInput (captured at the call site, no module flags); reflection fallback: packet input NOT readable on this JDK -- the kernel cannot see a packet, every packet stays in the JDK (this is the safe outcome) || NetworkManager: nicio metoda cu deflate/compress/flush (clasa net.minecraft.network.NetworkManager, 35 metode) || NetworkManager: niciun camp Deflater || NettyCompressionEncoder: 4 methods [redirect$zcb000$oxi$deflateNative(Deflater,byte[]):int func_179299_a(int):void encode(ChannelHandlerContext,ByteBuf,ByteBuf):void encode(ChannelHandlerContext,Object,ByteBuf):void], 4 fields [field_179302_a:byte[] field_179300_b:Deflater field_179301_c:int LOGGER:Logger], holds a Deflater field: true
+   INFO: OxiHybrid granita: JNI crossing 26.61 ns, Java op 19.15 ns, native 0.01 ns/elem vs Java 16.90 ns/elem -- native wins from batch >= 2
+   [08:09:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+   [08:09:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+   [08:09:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflater is the vanilla one and no level change happens
+   [08:09:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: collision sweeps: ~390400 (sampled 1 in 256), 1525 counted, native=true || sweep kernel: offered=0 unreadable=1525 [first: java.lang.NoSuchMethodError: 'double net.minecraft.util.math.AxisAlignedBB.getMinX()'] calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
+   [08:09:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
+   [08:09:51] [oxihybrid-hook-summary/INFO]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
+   [08:09:51] [oxihybrid-hook-summary/INFO]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB
 
 ## bratul vanilla (ultimele 60 linii)
-fisierul nu exista -- pasul nu a rulat
+== soak: 24h fara restart, cu optimizarile noastre
+   2026-12-14T08:26:52Z  heap 4G  esantion la 60s  port 25670
+   flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
+   java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
+   pack: moduri din modpack, pluginuri din srv-live -- 11 moduri, 14 pluginuri
+   bratul VANILLA: scos 0 jar(uri) de-al nostru, 10 moduri straine ramase
+   moduri: 10   pluginuri: 14
+   flag-uri acceptate de JVM (verificate inainte de boot)
+   pid 5550, bootez...
+   boot: Done (20.101s)
+   49 chunk-uri forceload. Incep esantioanele.
+   un client tine conexiunea deschisa (loadbot, hold+fml) -- fara el clasa
+   NettyCompressionEncoder nu se incarca si entered=0 nu dovedeste nimic.
+   bot: connected 0/1 in 0.5s -- conexiune stabilita
+   == mixin, din boot.log ==
+   == (nimic mai sus = Mixin nu a spus nimic despre configul nostru) ==
+  ora 0h0m  tick 7.817ms  rss 3073MB  cpu 204%  gc 68 pauze/1114.906ms
+  ora 0h1m  tick 3.490ms  rss 3056MB  cpu 128%  gc 68 pauze/1114.906ms
+  ora 0h2m  tick 1.935ms  rss 3069MB  cpu 93.8%  gc 69 pauze/1138.604ms
+  ora 0h3m  tick 1.885ms  rss 3069MB  cpu 74.4%  gc 69 pauze/1138.604ms
+  ora 0h4m  tick 1.992ms  rss 3069MB  cpu 61.9%  gc 69 pauze/1138.604ms
+  ora 0h5m  tick 1.961ms  rss 3076MB  cpu 53.7%  gc 69 pauze/1138.604ms
+  ora 0h6m  tick 2.267ms  rss 3112MB  cpu 47.5%  gc 70 pauze/1161.265ms
+  ora 0h7m  tick 1.845ms  rss 3112MB  cpu 42.5%  gc 70 pauze/1161.265ms
+  ora 0h8m  tick 2.446ms  rss 3112MB  cpu 38.7%  gc 70 pauze/1161.265ms
+  ora 0h9m  tick 1.576ms  rss 3112MB  cpu 35.6%  gc 70 pauze/1161.265ms
+  ora 0h10m  tick 1.827ms  rss 3113MB  cpu 33.0%  gc 70 pauze/1161.265ms
+  ora 0h11m  tick 2.141ms  rss 3113MB  cpu 30.7%  gc 70 pauze/1161.265ms
+  ora 0h12m  tick 2.425ms  rss 3113MB  cpu 28.9%  gc 71 pauze/1166.83ms
+  ora 0h13m  tick 2.350ms  rss 3113MB  cpu 27.3%  gc 71 pauze/1166.83ms
+  ora 0h14m  tick 2.229ms  rss 3113MB  cpu 25.9%  gc 71 pauze/1166.83ms
+
+================ SOAK ================
+  durata: 15 minute, 16 esantioane
+  tick: primul 7.82ms  ultimul 2.23ms  min 1.58  max 7.82
+  degradare: -71.5% fata de primul esantion
+  rss: primul 3073MB  ultimul 3113MB  max 3113MB
+  crestere memorie: +1.3%
+  gc: 1166 pauze, 1167ms total
+  fractiune din timp: 0.14%
+
+  esantioane: bench/live/SOAK-LAST.tsv
+
+-- jurnalul (ziua de azi langa ziua de ieri) --
+  gc log:     bench/live/SOAK-GC.log
+
+-- oprire gratioasa, ca hook-ul de shutdown sa apuce sa scrie --
+   oprit curat
+
+-- verdictul modului (liniile care spun daca ceva a rulat) --
+   ATENTIE: linia 'OxiHybrid backend:' NU e in log -- modul nu s-a incarcat.
+   Toate verdicturile de mai jos sunt despre un jar care nu a rulat.
+     Downloading mixin-0.8.4.jar Size: 970.2549 KB
+     [08:27:31] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.4 Source=file:/home/runner/work/horasio/horasio/bench/live/soak-run/libraries/org/spongepowered/mixin/0.8.4/mixin-0.8.4.jar Service=ModLauncher Env=SERVER
+     [08:27:32] [main/INFO]: Successfully loaded Mixin Connector [ca.spottedleaf.starlight.mixin.MixinConnector]
+     [08:27:33] [main/INFO]: Initializing MixinExtras via org.embeddedt.modernfix.forge.shadow.mixinextras.service.MixinExtrasServiceImpl(version=0.3.2).
+     [08:27:34] [main/INFO]: [org.slf4j.helpers.Util:report:128]: SLF4J: Failed to load class "org.slf4j.impl.StaticLoggerBinder".
+     [08:27:34] [main/INFO]: Injecting BlockStateBase cache population hook into getOpacityIfCached from ca.spottedleaf.starlight.mixin.common.blockstate.AbstractBlockStateMixin
+     [08:27:34] [main/INFO]: Injecting BlockStateBase cache population hook into isConditionallyFullOpaque from ca.spottedleaf.starlight.mixin.common.blockstate.AbstractBlockStateMixin
+   (nicio linie OxiHybrid in log)
 
 ## comparatia
-nu a rulat
+== soak compare ==
+  esantioane: mod=15 vanilla=15
+  mediana  mod    1.37 ms  vanilla    2.14 ms   -36.2%
+  p95      mod    7.53 ms  vanilla    4.79 ms   +57.2%
+
+  REGRESIE PE COADA: p95 e cu 57.2% mai mare (prag 10.0%).
+  Mediana e buna dar varfurile nu -- genul de problema care se
+  vede dupa 20 de ore si nu la boot, adica exact ce cauta soak-ul.
+  Cat de subtire e dovada: 1 din 15 esantioane ale modului sunt
+  peste p95-ul vanilla. Cu 15 valori, p95 e practic al doilea
+  maxim, deci cifra de mai sus poate fi un singur varf.
+
+  VERDICT INSTABIL: sub 30 de esantioane, o diferenta de coada
+  nu poate distinge un varf intamplator de un tipar. Verdictul
+  de mai sus e corect ca refuz, dar nu e o dovada de regresie.
+  Pentru asta e nevoie de o rulare de ore, nu de minute.

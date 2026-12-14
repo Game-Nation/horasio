@@ -1,13 +1,13 @@
 == soak compare ==
-  esantioane: mod=8 vanilla=8
-  mediana  mod    1.67 ms  vanilla    1.77 ms   -5.7%
-  p95      mod   10.65 ms  vanilla    8.65 ms   +23.1%
+  esantioane: mod=15 vanilla=15
+  mediana  mod    1.37 ms  vanilla    2.14 ms   -36.2%
+  p95      mod    7.53 ms  vanilla    4.79 ms   +57.2%
 
-  REGRESIE PE COADA: p95 e cu 23.1% mai mare (prag 10.0%).
+  REGRESIE PE COADA: p95 e cu 57.2% mai mare (prag 10.0%).
   Mediana e buna dar varfurile nu -- genul de problema care se
   vede dupa 20 de ore si nu la boot, adica exact ce cauta soak-ul.
-  Cat de subtire e dovada: 1 din 8 esantioane ale modului sunt
-  peste p95-ul vanilla. Cu 8 valori, p95 e practic al doilea
+  Cat de subtire e dovada: 1 din 15 esantioane ale modului sunt
+  peste p95-ul vanilla. Cu 15 valori, p95 e practic al doilea
   maxim, deci cifra de mai sus poate fi un singur varf.
 
   VERDICT INSTABIL: sub 30 de esantioane, o diferenta de coada
