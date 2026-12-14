@@ -73,6 +73,14 @@ expirat. Nu știm încă de ce apare eroarea sau dacă explică și expirările;
 putem folosi acest test ca dovadă a capacității serverului. Profilul la 100
 nu a pornit, fiindcă nu au fost confirmați toți boții.
 
+Într-un [control de diagnostic separat](https://github.com/iZentric/horasio/actions/runs/49332424840),
+am dezactivat temporar compresia pentru a cerceta eroarea, nu ca optimizare de
+livrat. Toți cei 100 de boți au intrat, dar apoi au pierdut conexiunea; profilul
+JFR nu are acoperire completă (minimum 1/100 în eșantioane). Testul are un
+trafic diferit și **nu dovedește** că dezactivarea compresiei este mai rapidă
+sau sigură pentru jucători. Cauza expirărilor rămâne de stabilit. Setarea
+normală de test a fost restaurată.
+
 **Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru

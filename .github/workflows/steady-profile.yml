@@ -34,7 +34,6 @@ jobs:
           JVM_FLAGS_SET: aikar
           MOTION: walk
           BOT_DIAG_FRAMES: '1'
-          HOLD_DIAG_DISABLE_COMPRESSION: '1'
           BOT_PROCS: '4'
           BOT_CONNECT_SPACING_MS: '1500'
           BOT_JOIN_TIMEOUT_MS: '120000'
@@ -56,7 +55,7 @@ jobs:
           {
             echo "Hosted diagnostic run $RUN_ID, source revision $REVISION"
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
-            echo 'Requested: 100 synthetic bots across 4 processes, 1.5s stagger per process, 240s; 2G Aikar; seed 123456; compression disabled for diagnosis; no OxiHybrid mod.'
+            echo 'Requested: 100 synthetic bots across 4 processes, 1.5s stagger per process, 240s; 2G Aikar; seed 123456; no OxiHybrid mod.'
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
