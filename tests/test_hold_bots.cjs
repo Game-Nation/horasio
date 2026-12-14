@@ -12,12 +12,14 @@ try {
     exports.createBot = () => {
       const bot = new EventEmitter(); bot._client={write: () => {}};
       bot.quit = () => { bot.emit('end', 'quit'); };
+      bot.physics = {movementSpeedAttribute:'speed', simulatePlayer: s => ({pos: {x: NaN, y: 1, z: 2}})};
       const scenario = process.env.TEST_SCENARIO;
-      if (scenario === 'success' || scenario === 'disconnect' || scenario === 'invalid') {
+      if (scenario === 'success' || scenario === 'disconnect' || scenario === 'invalid' || scenario === 'invalidphysics') {
         setTimeout(() => bot.emit('spawn'), 5);
         if (scenario === 'disconnect') setTimeout(() => bot.emit('end', 'lost'), 100);
       }
-      if (scenario === 'invalid') setTimeout(() => bot._client.write('position_look', { x: 1, yaw: NaN, pitch: 0 }), 100);
+      if (scenario === 'invalid' || scenario === 'invalidphysics') setTimeout(() => bot._client.write('position_look', { x: 1, yaw: NaN, pitch: 0 }), 100);
+      if (scenario === 'invalidphysics') setTimeout(() => bot.physics.simulatePlayer({pos:{x:1,y:2,z:3}, vel:{x:0,y:0,z:0}, yaw:0, pitch:0, onGround:true, control:{forward:true}, attributes:{speed:{value:0.1,modifiers:[]}}}), 100);
       if (scenario === 'late') setTimeout(() => bot.emit('spawn'), 100);
       return bot;
     };
@@ -38,5 +40,7 @@ try {
   assert.equal(late.json.joined, 0); assert.equal(late.json.still_connected, 0); assert.match(late.output,/VERDICT test: BROKE/);
   const invalid = run('invalid');
   assert.ok(invalid.json.errors.some(e => e.includes('invalid outbound position_look: yaw=NaN')));
+  const invalidPhysics = run('invalidphysics');
+  assert.ok(invalidPhysics.json.errors.some(e => e.includes('invalid physics input:')));
   console.log('hold bots: 3 scenarios passed (connected, disconnected, late spawn)');
 } finally {fs.rmSync(dir, {recursive:true,force:true});}

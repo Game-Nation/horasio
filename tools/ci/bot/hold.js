@@ -131,6 +131,22 @@ function spawnOne(i) {
       // A timed-out or disconnected bot is never counted as a late success.
       if (done || bot.endedEarly) return
       bot.oxiSpawned = true
+      if (process.env.BOT_DIAG_BAD_MOVEMENT === '1' && bot.physics && bot.physics.simulatePlayer) {
+        const simulate = bot.physics.simulatePlayer
+        let reported = false
+        bot.physics.simulatePlayer = function (state, ...rest) {
+          const before = { pos: {...state.pos}, vel: {...state.vel}, yaw: state.yaw,
+            pitch: state.pitch, onGround: state.onGround, control: {...state.control},
+            speedKey: this.movementSpeedAttribute,
+            speedAttribute: state.attributes && state.attributes[this.movementSpeedAttribute] }
+          const result = simulate.call(this, state, ...rest)
+          if (!reported && result && result.pos && ['x', 'y', 'z'].some(k => !Number.isFinite(result.pos[k]))) {
+            reported = true
+            errors.push('invalid physics input: ' + JSON.stringify(before))
+          }
+          return result
+        }
+      }
       joined++
       finish('joined in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's')
     })
