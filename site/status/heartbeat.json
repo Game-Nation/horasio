@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-14T13:19:57Z",
+  "task": {"item": 3, "step": "Profilul cu 100 de boți nu este încă disponibil; implementarea indicatorului de stare.", "recorded_at": "2026-12-14T13:19:57Z"},
+  "last_activity": {"at": "2026-12-14T13:19:57Z", "description": "Verificare stare repo și a rulării GitHub Actions 49285393550.", "source": "https://github.com/iZentric/horasio/actions/runs/49285393550"},
+  "last_measurement": {"at": "2026-12-14T12:32:36Z", "timestamp_kind": "sfârșitul jobului", "mspt_p50": null, "mspt_p95": null, "tps": null, "ram_mb": 2707, "description": "Arclight, 2G heap; RSS raportat în recepție; 100 de boți conectați la final.", "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/bench/hold/mf-2026-12-14T12-32-25Z.txt"},
+  "events": [{"at": "2026-12-14T13:19:57Z", "type": "blocked", "reason": "Profilul standard și baseline-ul cu MSPT real lipsesc.", "source": "https://github.com/iZentric/horasio/actions/runs/49285393550"}],
+  "daily_curve": []
+}

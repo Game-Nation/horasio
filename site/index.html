@@ -185,6 +185,14 @@ footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--fg)}
 @media(max-width:700px){.hero-img{margin:2px 0 18px;border-radius:12px}}
 h2 .n{font-size:.72em}
 </style>
+
+<style>
+.hb-panel{background:#121821;border:1px solid #26313f;border-radius:12px;padding:18px;margin:18px auto;font-size:14px;color:#b9c5d3}
+.hb-panel h2{font-size:19px;margin:0 0 8px;color:#f2f6fa}.hb-panel p{margin:5px 0}.hb-panel a{color:#6db8ff}
+.hb-idle{color:#ff6868;font-weight:800}.hb-unknown{color:#fbbf24;font-weight:800}.hb-recent{color:#4ade80;font-weight:700}
+.hb-table{width:100%;border-collapse:collapse;font-size:13px}.hb-table th,.hb-table td{text-align:left;padding:6px;border-bottom:1px solid #26313f}
+.hb-overflow{overflow-x:auto}.hb-note{font-size:12px;color:#a3afbd}
+</style>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -196,6 +204,21 @@ h2 .n{font-size:.72em}
   <a href="/rust.html">Rust vs moduri</a>
   <a href="/catalog.html">Catalog</a>
 </div></nav>
+<section class="wrap hb-panel" aria-label="Starea curentă" aria-live="polite">
+  <h2>Stare live · <span id="hb-state" class="hb-unknown">Se încarcă</span></h2>
+  <p><b>Ultimul pas declarat:</b> <span id="hb-task">necunoscut</span></p>
+  <p><b>Ultima activitate înregistrată:</b> <span id="hb-activity">necunoscută</span></p>
+  <p><b>Ultima măsurare:</b> <span id="hb-measurement">necunoscută</span> · <a id="hb-measurement-source" hidden rel="noopener">sursă</a></p>
+  <p id="hb-measurement-time"></p>
+  <p><b>Ultimul commit pe branch:</b> <span id="hb-commit">necunoscut</span></p>
+  <p><b>Astăzi (UTC):</b> <span id="hb-shipped"></span> · <span id="hb-reverted"></span> · <span id="hb-blocked"></span></p>
+  <h3>Curba zilnică: serverul nostru vs cel mai bun hibrid comparabil</h3>
+  <p id="hb-curve-empty">Nu există încă măsurători comparabile pentru această curbă.</p>
+  <div class="hb-overflow"><table class="hb-table"><thead><tr><th>Ziua UTC</th><th>MSPT al nostru</th><th>RSS al nostru MB</th><th>Referință</th><th>MSPT referință</th><th>RSS referință MB</th></tr></thead><tbody id="hb-curve"></tbody></table></div>
+  <p class="hb-note" id="hb-snapshot">Se încarcă datele…</p>
+  <noscript>Indicatorul live necesită JavaScript. Datele sunt în <a href="/status/heartbeat.json">heartbeat.json</a>.</noscript>
+</section>
+<script src="/status/heartbeat.js" defer></script>
 <header class="wrap">
   <h1>Toate hibridele 1.16.5,<br>cu și fără Rust, pe aceeași masă.</h1>
   <p class="stamp">rulat pe 2026-12-10 · 8 celule · 8 clasate · pagina se regenerează din CSV</p>
