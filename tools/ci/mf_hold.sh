@@ -471,6 +471,13 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
       ;;
   esac
 
+  # Diagnostic-only control. This changes the network protocol and workload;
+  # it is not comparable as an optimization or a capacity measurement.
+  if [ "${HOLD_DIAG_DISABLE_COMPRESSION:-0}" = "1" ]; then
+    sed -i 's/^network-compression-threshold=.*/network-compression-threshold=-1/' "$dir/server.properties"
+    say "  DIAGNOSTIC: network compression disabled; different workload, not an A/B performance result"
+  fi
+
   size=$(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0)
   # A soft 404 is HTML and is not a zip at all: that is the case this check
   # exists for. Beyond that, the only honest test of "is a server" is whether
