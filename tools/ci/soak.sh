@@ -467,6 +467,22 @@ if [ "${SOAK_BOT_ONLY:-0}" = "1" ]; then
   exit 0
 fi
 
+# WHAT MIXIN SAID ABOUT OUR CONFIG, FROM MIXIN'S OWN MOUTH -- ON EVERY RUN.
+# ------------------------------------------------------------------------
+# The first version of this block sat on the FAILURE path (the branch taken when
+# the server dies), so a run that succeeded printed none of it and the file
+# looked like Mixin had said nothing. A server that boots fine is the normal
+# case, so the normal case is where the question has to be answered.
+#
+# Mixin prints `Mixing <class> from <config>` when it applies a mixin, and an
+# exception when it tries and fails. Silence means the config was never offered
+# to Mixin at all -- which is a different bug from an injection that did not
+# match, and the counters cannot tell them apart.
+say "   == mixin, din boot.log =="
+grep -iE "mixing|mixin.*config|MixinApplyError|MixinException|refmap|MixinService" \
+    "$D/boot.log" 2>/dev/null | head -25 | sed 's/^/    /' | tee -a "$OUT" || true
+say "   == (nimic mai sus = Mixin nu a spus nimic despre configul nostru) =="
+
 END=$(( $(date +%s) + SECS ))
 N=0
 FAILED=0
@@ -476,17 +492,6 @@ while [ "$(date +%s)" -lt "$END" ]; do
   if ! kill -0 "$SRV" 2>/dev/null; then
     say "  MURIT dupa $((N*SAMPLE/60)) minute. Ultimele linii:"
     tail -8 "$D/boot.log" | sed 's/^/    /' | tee -a "$OUT"
-    # WHAT MIXIN SAID ABOUT OUR CONFIG, FROM MIXIN'S OWN MOUTH.
-    # -------------------------------------------------------
-    # Every diagnosis of "the mixin did not apply" so far has been inference
-    # from counters, because the log lines that literally name the answer were
-    # never published: Mixin prints "Mixing X from config" when it applies and an
-    # exception when it cannot. Publish them, unfiltered, before concluding
-    # anything about our own code.
-    say "   == mixin, din boot.log =="
-    grep -iE "mixing|mixin.*config|MixinApplyError|MixinException|refmap|MixinService" \
-        "$D/boot.log" 2>/dev/null | head -20 | sed 's/^/    /' | tee -a "$OUT" || true
-    say "   == (gol mai sus = Mixin nu a spus nimic despre configul nostru) =="
     FAILED=1
     break
   fi
