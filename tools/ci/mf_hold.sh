@@ -87,7 +87,13 @@ server_health() { # dir
   echo "  server: $lost deconectări în log"
 }
 
-for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024}; do
+# THE ROW LIST, AND THE BUG THAT MADE THE NEW ROW DO NOTHING.
+# ---------------------------------------------------------
+# `arclight-mods-plugins` was added to the inner case below and NOT here, so the
+# loop never iterated over it: the directory was created empty, `server.jar`
+# never existed, and the receipt said "fisierul nu e un jar" for the one row the
+# owner asked for. A row has to appear in BOTH lists; this one now does.
+for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf}; do
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
@@ -327,6 +333,9 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # gitignored, exactly like the local mod jars, so a runner has never had
         # them either -- see PLUGINS_DIR below for what this row does about it.
         arclight-mods-plugins) base_jar=arclight; with_mod=no; with_plugins=yes ;;
+        # THE SERVER THE OWNER ASKED FOR: mods, plugins, and the profile.
+        arclight-mods-plugins-perf) base_jar=arclight; with_mod=no; with_plugins=yes ;;
+        oxihybrid-perf) base_jar=arclight; with_mod=yes; with_plugins=yes ;;
       esac
       case "$base_jar" in
         arclight)  curl -fsSL --retry 3 -o "$dir/server.jar" "$ARCLIGHT" || { say "  descărcare eșuată"; continue; } ;;
@@ -393,6 +402,26 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
       # tools/ci/hybrid_mod_fixes.py for the log line this came from.
       python3 tools/ci/hybrid_mod_fixes.py --dir "$dir" --cell "arclight-1025" \
         || say "  AVERTISMENT: hybrid_mod_fixes.py a eșuat; rularea continuă fără fix"
+
+      # THE PERFORMANCE PROFILE, AND WHY IT IS PER-ROW RATHER THAN ALWAYS ON.
+      # -------------------------------------------------------------------
+      # The owner asked for the fastest server that survives a day of survival
+      # and roleplay, not for vanilla. These are the settings that move a tick,
+      # tier `fast`: view distance, simulation distance, entity activation,
+      # item merging, autosave spreading, max-tick-time off. The last one is the
+      # difference between a server that survives a bad autosave and one that
+      # dies to its own watchdog.
+      #
+      # It is applied only to rows whose name ends in -perf, so the plain rows
+      # keep measuring the same server this project has measured all week and
+      # the difference between two rows is the profile and nothing else.
+      case "$name" in
+        *-perf)
+          say "  profil de performanță: tier ${PERF_TIER:-fast}"
+          python3 tools/ci/perf_profile.py --tier "${PERF_TIER:-fast}" --dir "$dir" \
+            | sed 's/^/    /' | tee -a "$RECEIPT"
+          ;;
+      esac
       if [ "$with_mod" = "yes" ]; then
         # SEARCH, DO NOT ASSUME ONE PATH.
         # lineup-modjar/ is in .gitignore, and the build step publishes its
