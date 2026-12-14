@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -59,8 +59,13 @@ jobs:
           echo 'dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  build/candidate/lithium.jar' | sha256sum -c -
           unzip -t build/candidate/lithium.jar >/dev/null
           sha256sum build/candidate/lithium.jar | tee build/candidate/sha256.txt
+      - name: Build and test experimental Rust packet codec
+        if: startsWith(inputs.mode, 'rustnet-')
+        run: |
+          set -o pipefail
+          bash experiments/rustnet/build.sh 2>&1 | tee /tmp/rustnet-build.log
       - name: Run isolated temporary server and record profile
-        if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-')
+        if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-')
         timeout-minutes: 20
         env:
           JAVA_XMX: 2G
@@ -81,7 +86,7 @@ jobs:
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; else count=30; duration=150; fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
-        if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-')
+        if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-')
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -133,7 +138,7 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
       - name: Run repeated experiment on a cloned temporary world
-        if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-')
+        if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-')
         timeout-minutes: 38
         env:
           EXPERIMENT: ${{ inputs.mode }}
@@ -151,9 +156,16 @@ jobs:
           base="$GITHUB_WORKSPACE/build/gc-ab"
           d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
           mkdir -p "$base"
-          candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-lithium.jar"
+          candidate=""
           if [[ "$EXPERIMENT" = lithium-* ]]; then
-            test -s "$GITHUB_WORKSPACE/build/candidate/lithium.jar"
+            candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-lithium.jar"
+            source_jar="$GITHUB_WORKSPACE/build/candidate/lithium.jar"
+          elif [[ "$EXPERIMENT" = rustnet-* ]]; then
+            candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-rustnet.jar"
+            source_jar="$GITHUB_WORKSPACE/build/rustnet/rustnet.jar"
+          fi
+          if [ -n "$candidate" ]; then
+            test -s "$source_jar"
             test ! -e "$candidate"
             trap 'rm -f "$candidate"' EXIT
           fi
@@ -182,11 +194,11 @@ jobs:
             export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
             if [[ "$EXPERIMENT" = lithium-compat-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=1; fi
             if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
-            if [[ "$EXPERIMENT" = lithium-* ]]; then
+            if [ -n "$candidate" ]; then
               rm -f "$candidate"
               if [ "$arm" = B ]; then
-                cp "$GITHUB_WORKSPACE/build/candidate/lithium.jar" "$candidate"
-                cmp "$GITHUB_WORKSPACE/build/candidate/lithium.jar" "$candidate"
+                cp "$source_jar" "$candidate"
+                cmp "$source_jar" "$candidate"
               fi
             fi
             echo "== run $index arm $arm =="
@@ -207,6 +219,13 @@ jobs:
               elif [ -e "$d/mods/experimental-lithium.jar" ] || grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log"; then candidate_ok=0
               fi
             fi
+            if [[ "$EXPERIMENT" = rustnet-* ]]; then
+              if [ "$arm" = B ]; then
+                if ! cmp -s "$candidate" "$d/mods/experimental-rustnet.jar" || ! grep -aq 'RUSTNET native library loaded' "$r/stdout.log" || ! grep -aqE 'RUSTNET frames=[1-9][0-9]* .* disabled=false' "$r/stdout.log"; then candidate_ok=0; fi
+                sha256sum "$d/mods/experimental-rustnet.jar" > "$r/candidate.sha256" 2>/dev/null || true
+              elif [ -e "$d/mods/experimental-rustnet.jar" ] || grep -aq 'RUSTNET native library loaded' "$r/stdout.log"; then candidate_ok=0
+              fi
+            fi
             if [ "$candidate_ok" = 1 ] && grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" 2>/dev/null; then
               if ! python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
           import sys
@@ -222,7 +241,7 @@ jobs:
           done
           echo "valid arms: A=$good_a B=$good_b" > "$base/completeness.txt"
       - name: Publish experimental results even on failure
-        if: always() && (inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-'))
+        if: always() && (inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-'))
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -239,6 +258,9 @@ jobs:
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
+            elif [[ "$EXPERIMENT" = rustnet-* ]]; then
+              echo 'A: existing server; B: experimental whole-frame Rust zlib-rs encoder, Aikar G1 in both. Not a 24h run, real Forge client, complete owner modpack or production release.'
+              echo '== RustNet build and parity tests =='; tail -40 /tmp/rustnet-build.log 2>/dev/null || echo 'INVALID: no RustNet build'
             else
               echo 'A: Aikar G1; B: experimental Shenandoah adaptive with the same heap, pre-touch and explicit GC disabled. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
             fi
@@ -253,7 +275,7 @@ jobs:
               echo "== run $index arm $arm =="
               if [ ! -d "$d" ]; then echo 'INVALID: missing arm'; continue; fi
               grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
-              grep -aE 'TICK_AGENT|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
+              grep -aE 'TICK_AGENT|RUSTNET|packet_zlib|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
               cat "$d/candidate.sha256" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
