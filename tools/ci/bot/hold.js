@@ -6,6 +6,7 @@
 // taught that a bot bug and a server limit look identical from here.
 const mineflayer = require('mineflayer')
 const { installVelocityCompatibility } = require('./velocity_compat')
+const { installFrameDiagnostic } = require('./frame_diagnostic')
 
 // A SHARD PREFIX, BECAUSE THE SERVER REJECTS DUPLICATE NAMES.
 //
@@ -84,6 +85,7 @@ function recordError (value) {
 }
 let rttSamples = []
 let versionReported = false
+let frameDiagnosticReported = false
 
 function spawnOne(i) {
   return new Promise((resolve) => {
@@ -107,6 +109,8 @@ function spawnOne(i) {
     if (bot._client && typeof bot._client.prependListener === 'function') {
       installVelocityCompatibility(bot._client)
     }
+    const frameDiagnostic = process.env.BOT_DIAG_FRAMES === '1'
+      ? installFrameDiagnostic(bot._client) : null
     // Diagnostic only: record the first non-finite movement field as sent.
     // Never repair or suppress packets: that would hide a broken workload.
     if (process.env.BOT_DIAG_BAD_MOVEMENT === '1' && bot._client && bot._client.write) {
@@ -205,6 +209,10 @@ function spawnOne(i) {
     bot.on('kicked', (r) => {
       const why = typeof r === 'string' ? r : JSON.stringify(r)
       recordError('kicked: ' + why.slice(0, 500))
+      if (frameDiagnostic && !frameDiagnosticReported && why.includes('DecoderException')) {
+        frameDiagnosticReported = true
+        console.log('HOLD_FRAME_DIAG ' + JSON.stringify({ bot: nameOf(i), frames: frameDiagnostic() }))
+      }
       if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
       bot.endedEarly = true
       finish('kicked')

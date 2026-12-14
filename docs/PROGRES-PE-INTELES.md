@@ -66,6 +66,13 @@ cauza exactă poate implica serverul sau generatorul de sarcină. Profilul de
 rulări diferite, nu un A/B de performanță. Boții nu sunt clienți Forge reali,
 iar cele 10 moduri din acest test sunt doar o parte din pachetul complet.
 
+Un [test suplimentar](https://github.com/iZentric/horasio/actions/runs/49324798833)
+a surprins mesajul complet pentru una dintre deconectări: serverul a citit un
+pachet de confirmare a teleportării cu 24 de octeți în plus. Alte conexiuni au
+expirat. Nu știm încă de ce apare eroarea sau dacă explică și expirările; nu
+putem folosi acest test ca dovadă a capacității serverului. Profilul la 100
+nu a pornit, fiindcă nu au fost confirmați toți boții.
+
 **Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru
