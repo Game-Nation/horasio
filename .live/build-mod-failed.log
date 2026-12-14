@@ -4,8 +4,36 @@ runtime Forge provides the real annotation and a duplicate class in a mod
 jar is how class-loading conflicts start
 sources include the mixin: 5 file(s)
 compiling 27 sources (decision layer)
-mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/hook/CompressLevelHook.java:117: error: ';' expected
-                   : "")
-                        ^
-1 error
-FAILED: javac
+minecraft stubs only; the annotations come from the real jar
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.java:223: error: cannot find symbol
+                        box.getMinX(), box.getMinY(), box.getMinZ(),
+                           ^
+  symbol:   method getMinX()
+  location: variable box of type AxisAlignedBB
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.java:223: error: cannot find symbol
+                        box.getMinX(), box.getMinY(), box.getMinZ(),
+                                          ^
+  symbol:   method getMinY()
+  location: variable box of type AxisAlignedBB
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.java:223: error: cannot find symbol
+                        box.getMinX(), box.getMinY(), box.getMinZ(),
+                                                         ^
+  symbol:   method getMinZ()
+  location: variable box of type AxisAlignedBB
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.java:224: error: cannot find symbol
+                        box.getMaxX(), box.getMaxY(), box.getMaxZ());
+                           ^
+  symbol:   method getMaxX()
+  location: variable box of type AxisAlignedBB
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.java:224: error: cannot find symbol
+                        box.getMaxX(), box.getMaxY(), box.getMaxZ());
+                                          ^
+  symbol:   method getMaxY()
+  location: variable box of type AxisAlignedBB
+mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.java:224: error: cannot find symbol
+                        box.getMaxX(), box.getMaxY(), box.getMaxZ());
+                                                         ^
+  symbol:   method getMaxZ()
+  location: variable box of type AxisAlignedBB
+6 errors
+FAILED: javac (mixin)
