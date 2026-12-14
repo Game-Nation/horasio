@@ -242,6 +242,10 @@ jobs:
               fi
             fi
             if [[ "$EXPERIMENT" = region-rust-* ]]; then
+              # Require acknowledged saves during the hold in both arms.
+              saves=$(grep -ac 'Saved the game' "$r/stdout.log" || true)
+              if [ "$saves" -lt 3 ]; then candidate_ok=0; fi
+              echo "REGION_SAVE_ACKNOWLEDGED=$saves" > "$r/region-saves.txt"
               if [ "$arm" = B ]; then
                 if ! grep -aq 'REGION_RUST replaced=1' "$r/stdout.log" || ! grep -aqE 'REGION_RUST frames=[1-9][0-9]* ' "$r/stdout.log"; then candidate_ok=0; fi
               elif grep -aq 'REGION_RUST replaced=1' "$r/stdout.log"; then candidate_ok=0; fi
@@ -279,7 +283,7 @@ jobs:
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = region-rust-* ]]; then
-              echo 'A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Artificial autosave every 400 ticks in both arms. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.'
+              echo 'A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Save-heavy synthetic workload: save-all flush at 35, 60, 85 seconds after bot launch in both arms; autosave configured to 400 ticks. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.'
               cat /tmp/region-rust-test.log 2>/dev/null || echo 'INVALID: no parity test'
             elif [[ "$EXPERIMENT" = rustnet-* ]]; then
               echo 'A: existing server; B: experimental whole-frame Rust zlib-rs encoder, Aikar G1 in both. Not a 24h run, real Forge client, complete owner modpack or production release.'
@@ -301,6 +305,7 @@ jobs:
               grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
               grep -aE 'TICK_AGENT|NET_AGENT|RUSTNET|REGION_RUST|packet_zlib|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
               cat "$d/candidate.sha256" 2>/dev/null || true
+              cat "$d/region-saves.txt" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
                 echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true

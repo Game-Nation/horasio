@@ -610,9 +610,21 @@ PY
   else
     say "  jvm: $JVM_FLAGS_SET ($(echo "$FLAGS" | wc -l) flags)"
   fi
-  ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
-      -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-      -jar server.jar nogui > stdout.log 2>&1 ) &
+  # Only this disposable experiment needs a console for repeatable save-all
+  # commands while players are connected. Opening the FIFO read/write first
+  # prevents either side blocking; never applied to ordinary benchmark rows.
+  if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
+    rm -f "$dir/region-console.fifo"
+    mkfifo "$dir/region-console.fifo"
+    exec 8<>"$dir/region-console.fifo"
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+        -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
+        -jar server.jar nogui < region-console.fifo > stdout.log 2>&1 ) &
+  else
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+        -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
+        -jar server.jar nogui > stdout.log 2>&1 ) &
+  fi
   pid=$!
   booted=0
   for _ in $(seq 1 300); do
@@ -762,12 +774,27 @@ PY
     ) >> "$dir/hold.raw.txt" 2>&1 &
     hold_pids="$hold_pids $!"
   done
+  region_save_pid=""
+  if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
+    # Same deliberately save-heavy workload in both arms. Commands are issued
+    # at 35s, 60s and 85s after bot launch, not during boot or shutdown.
+    ( sleep 35; for n in 1 2 3; do
+        printf 'save-all flush\n' >&8 || exit 1
+        [ "$n" = 3 ] || sleep 25
+      done ) &
+    region_save_pid=$!
+  fi
   profile_pid=""
   if [ "${PROFILE_STEADY:-0}" = "1" ]; then
     python3 tools/ci/steady_profile.py "$pid" "$dir" "$PLAYERS" "$procs" &
     profile_pid=$!
   fi
   for hp in $hold_pids; do wait "$hp" 2>/dev/null || true; done
+  if [ -n "$region_save_pid" ]; then
+    wait "$region_save_pid" 2>/dev/null || say "  INVALID: save command scheduling failed"
+    exec 8>&-
+    rm -f "$dir/region-console.fifo"
+  fi
   if [ -n "$profile_pid" ]; then
     wait "$profile_pid" 2>/dev/null || true
     [ ! -f "$dir/steady-profile.txt" ] || cat "$dir/steady-profile.txt" | tee -a "$RECEIPT"
