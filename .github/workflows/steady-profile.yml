@@ -69,9 +69,10 @@ jobs:
           echo "::notice title=profile result::Evidence committed in $f (check for INVALID or incomplete coverage)."
           git config user.name 'Oxi CI'
           git config user.email 'ci@users.noreply.github.com'
-          git add "$f"
+          # Profile output is ignored by default; this one small text receipt is intentional.
+          git add -f "$f"
           git commit -m "profile: hosted diagnostic $RUN_ID [skip ci]" || exit 0
-          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
