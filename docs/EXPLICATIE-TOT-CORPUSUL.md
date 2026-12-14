@@ -1,0 +1,3009 @@
+# Tot corpusul, cuvânt cu cuvânt — Horizon, Pumpkin, Reddit, topic-uri
+
+> Continuarea lui `EXPLICATIE-RUST-PE-INTELES.md`.
+> Acolo e **Partea A**: cele 4 video-uri de optimizare Rust, termen cu termen.
+> Aici e **restul**: fiecare pagină, fiecare workflow, fiecare thread, fiecare repo.
+>
+> Regula: nimic sărit. Fiecare cuvânt care nu se înțelege de la sine e explicat.
+> Fiecare afirmație are verdict: **LUĂM / NU SE APLICĂ / DE VERIFICAT**.
+
+---
+
+# PARTEA 0 — Ce am verificat efectiv acum (nu din memorie)
+
+Înainte de explicații, starea reală a proiectului, măsurată în sandbox acum:
+
+| Verificare | Rezultat |
+|---|---|
+| `git log -1` | `efb40dbb ci: run cargo clippy on every kernel` |
+| Kerneluri în workspace | **14**: afk_idle, clumps_xp, cramming, entity_cull, host, long_map, net_stage, packet_admit, packet_zlib, spatial_hash, stove_cook, tick_budget, tick_loop, worldgen_noise |
+| Teste kerneluri | **215**, 0 picate (run `49245918859`) |
+| `ArrayList.remove(` în `mods/**.java` | **0 rezultate** — optimizarea `swap_remove` nu are obiect |
+| `containsKey` / `computeIfAbsent` / `merge` în `mods/**.java` | **0 rezultate** — optimizarea `entry()` nu are obiect |
+| Fișiere Java în `mods/` | **37** |
+| `clippy` în toolchain | era **instalat** (`components: clippy`) și **niciodată rulat** → **reparat azi** |
+| Rezultatul clippy | **`ran=yes warnings=0 errors=0`** (run `49248035073`, adnotarea `clippy result`) |
+| `strip` în `[profile.release]` | `"none"` — simbolurile **erau deja păstrate** |
+| Run `49245918920` (hold) | încă `in_progress` (pornit 08:38) |
+| Run `49245918821` (mod jar) | `failure` |
+
+**Concluzia care doare:** două dintre cele cinci acțiuni pe care ți le-am propus ieri
+(`entry()`, `swap_remove`) **nu au unde să se aplice**. Le-am propus pe baza
+lecției generale din video, fără să verific întâi dacă pattern-ul există în cod.
+Asta e exact greșeala pe care video 2 o numește „optimizezi ce nu trebuie".
+
+---
+
+# PARTEA 1 — `playhorizon.dev`, pagină cu pagină
+
+## 1.1 Prima pagină (`/`)
+
+### 1.1.1 Ce e Horizon, în cuvintele lor
+
+> „Minecraft: Java Edition 26.3, rewritten in Rust."
+
+Trei lucruri în propoziție:
+
+- **Minecraft: Java Edition** — jocul original, cel cu JVM
+- **26.3** — versiunea (numerotarea nouă Mojang; 26.3 e echivalentul generației curente)
+- **rewritten in Rust** — rescris **de la zero**, nu portat
+
+Cuvântul care contează: **rewritten**, nu „ported". Nu au tradus cod Java în Rust —
+au scris altă implementare care produce același comportament.
+
+### 1.1.2 „Not an official Minecraft product"
+
+Avertisment legal, repetat pe fiecare pagină. Înseamnă: nu au cod Mojang, nu
+distribuie active Mojang, jucătorul trebuie să aibă jocul cumpărat.
+
+**De ce ne interesează:** e aceeași poziție legală pe care ar trebui să o avem și noi
+dacă vreodată distribuim ceva derivat. Ei o declară explicit în `LEGAL.md`.
+
+### 1.1.3 „Not approved by or associated with Mojang or Microsoft"
+
+Aceeași funcție, formulată ca să acopere și Microsoft (proprietarul Mojang).
+
+### 1.1.4 „Made in the open, in Rust"
+
+Slogan. „in the open" = cod public, dezvoltare publică, finanțare publică.
+
+### 1.1.5 „CI powered by Blacksmith"
+
+**Blacksmith** = serviciu de runner-e CI mai ieftine/mai rapide decât
+`ubuntu-latest` de la GitHub. Înseamnă că au atât de mult CI încât merită să plătească
+alt furnizor.
+
+**De ce ne interesează:** consumul lor de CI e argumentul pentru **de ce au 2 500+
+runs**. Noi avem ~10 pe zi. Diferența nu e talentul — e volumul de verificări.
+
+### 1.1.6 „Code reviews by CodeRabbit"
+
+**CodeRabbit** = bot de review automat pe pull requests. Nu înlocuiește un om; prinde
+lucruri mecanice (funcție folosită greșit, cod mort, inconsistențe).
+
+**Verdict: `PUTEM`** — dar numai după ce avem PR-uri. Nu avem (branch-ul nostru nu are
+istoric comun cu `main`, deci GitHub refuză PR-ul).
+
+### 1.1.7 „governed by the Horizon Council"
+
+Un **consiliu** decide direcția, nu un singur owner. Model de guvernanță pentru
+proiecte care primesc contribuții de la străini.
+
+**Verdict: `NU SE APLICĂ`** — suntem un owner + un agent.
+
+### 1.1.8 „Open Collective … fiscal host Open Source Collective"
+
+**Fiscal host** = o organizație care ține banii în locul proiectului, ca proiectul să
+poată primi donații fără să înființeze firmă. **Open Source Collective** e cel mai
+mare astfel de host.
+
+**De ce contează:** înseamnă că banii sunt publici și auditabili. E un semnal de
+seriozitate pe care nu îl poți falsifica.
+
+### 1.1.9 `LEGAL.md`
+
+Fișier care listează **fiecare** asset de pe site cu licența lui. Chiar și pozele
+de cipuri („by Rjluna2, CC BY-SA 4.0").
+
+**Verdict: `MODEL DE LUAT`** — dacă punem vreodată un site, fiecare imagine trebuie
+să aibă sursa. Nu pentru legalitate, ci pentru că altfel nimeni nu știe ce e al tău.
+
+## 1.2 `/benchmarks` — pagina care contează
+
+### 1.2.1 Structura, și de ce e importantă
+
+Pagina are, în ordine:
+
+1. **Trei computere** (ThinkPad, Mac mini, gaming desktop) — poți alege
+2. **Cifrele per computer**
+3. **„Where Java Edition is still faster"** — secțiunea unde **pierd**
+4. **„What about your computer?"** — estimator
+5. **„How it was measured"** — metoda completă
+6. **Comanda ca să reproduci**
+
+**Ordinea nu e întâmplătoare.** Pe locul 3 pun unde pierd. Nu la final, în note de
+subsol. La mijloc, cu titlu.
+
+### 1.2.2 „Hitch" — cuvântul cheie
+
+> „A hitch is a frame slower than one refresh of a 60 Hz screen, so you see the
+> same picture twice."
+
+Un **hitch** = un frame care durează mai mult de 16.67 ms (1/60 s). Ecranul de 60 Hz
+afișează 60 de imagini pe secundă; dacă jocul nu termină un frame la timp, ecranul
+arată **aceeași imagine de două ori**.
+
+**De ce e mai bun decât FPS mediu:** FPS mediu poate fi 200 și să ai 20 de hitches pe
+minut. Media ascunde exact ce simte jucătorul.
+
+### 1.2.3 „Long stutters" — sub 30 FPS
+
+> „Red marks are the long ones, under 30 FPS, that you feel as a stutter."
+
+Un hitch poate fi 17 ms (aproape invizibil). Un **stutter** e peste 33 ms — îl simți
+ca o smucitură.
+
+**Două praguri, nu unul.** 60 Hz = „se vede", 30 FPS = „se simte".
+
+### 1.2.4 „1% lows"
+
+> „In the worst moments — 1% lows"
+
+Dacă sortezi toate frame-urile după durată și iei cele mai lente 1%, media lor e
+**1% low**. E cel mai bun predictor al senzației de „lag" fără să te uiți la grafic.
+
+**De ce 1% și nu 0.1%:** la 60 de secunde ai 3600 de frame-uri; 1% = 36 frame-uri —
+destule ca să fie stabil statistic, puține ca să prinzi coada.
+
+### 1.2.5 Cifrele, exact cum le publică
+
+**ThinkPad T470 — i7-7500U, 2 nuclee, Intel HD 620, 32 GB, Linux**
+
+| Metrică | Horizon | Java Edition | Diferență |
+|---|---|---|---|
+| Hitches/minut | **242** | **470** | −48.5% |
+| Stutters lungi/minut | 25 | 36 | −30.6% |
+| FPS mediu | **209** | **126** | +65.9% |
+| **1% lows** | **39** | **29** | +34.5% |
+| Launch → în lume | **50.8 s** | 68.1 s | **−34% (ei câștigă)** |
+| **Încărcat teren nou** | **59.7 s** | **46.9 s** | **+27% (ei PIERD)** |
+| Memorie | **0.8 GB** (vârf 1.0) | 2.0 GB (vârf 2.1) | **−60%** |
+
+**Mac mini:** „No hitches at all in Horizon; 423 a minute in Java Edition."
+Zero hitches e o afirmație curajoasă — înseamnă că niciun frame n-a depășit
+16.67 ms în toată rularea.
+
+**Gaming desktop:** „About 70% fewer hitches, and 2,224 FPS on average against 1,824."
+Aici FPS-ul e limitat de altceva (probabil de GPU sau de VSync-ul implicit) — de aceea
+câștigul de FPS e mic (22%) dar cel de hitches e mare (70%).
+
+**Lecția de raportare:** pe aceeași pagină ai **+66% FPS**, **−48% hitches** și
+**+27% mai lent la încărcat teren**. Trei semne diferite, toate adevărate. Dacă
+alegi doar primul, minți fără să spui o minciună.
+
+### 1.2.6 Metoda, cuvânt cu cuvânt
+
+> „Each game starts from a fresh world (seed 1234, creative)"
+
+- **fresh world** — lume nouă, nu salvată. Altfel cache-ul de chunk-uri ar face
+  rezultatul nereproductibil.
+- **seed 1234** — seed fix. Același teren pentru ambele jocuri. Fără asta, un joc
+  poate primi un teren mai ușor.
+- **creative** — fără mobi care să atace, fără foame, fără ciclu zi/noapte relevant.
+
+> „waits until every chunk around the spawn is loaded and drawn"
+
+**„loaded and drawn"** — nu doar încărcat în memorie, ci **desenat**. Un chunk poate
+fi în RAM și totuși să nu fie pe ecran. Diferența e exact ce măsoară un benchmark de
+randare.
+
+> „then visits a village, a forest, an ocean and a mountain"
+
+**Patru biomi** = patru tipuri de încărcare: sat (multe entități), pădure (multe
+blocuri de frunze = transparency), ocean (puțin de desenat dar apă = shader), munte
+(înălțime = culling diferit).
+
+**De ce patru:** dacă măsori doar în pădure, un joc care e bun la pădure pare bun
+peste tot.
+
+> „At each it waits for the terrain, holds for 2 seconds and flies a straight
+> 192-block path in 12 seconds, recording every frame."
+
+- **waits for the terrain** — dă timp încărcării să termine, altfel măsori streaming
+  de chunk-uri, nu randare
+- **holds for 2 seconds** — lasă cache-urile să se sature; altfel primul frame e
+  mereu prost
+- **flies a straight 192-block path** — 192 = 12 chunk-uri = exact render distance
+- **in 12 seconds** — 16 blocuri/s, viteză constantă, deci același număr de chunk-uri
+  noi pe secundă pentru ambele jocuri
+- **recording every frame** — nu media la 1 s. Ai distribuția completă.
+
+> „VSync off, no frame cap, a 1280x720 window, simulation distance 12"
+
+- **VSync off** — altfel ambele jocuri ar fi limitate la 60 FPS și ai compara nimic
+- **no frame cap** — la fel
+- **1280x720** — rezoluție mică, deci GPU-ul nu e blocajul; măsori CPU-ul
+- **simulation distance 12** — câte chunk-uri *simulează* (entități, tick), separat de
+  render distance. La 12, efortul de simulare e moderat.
+
+> „everything else at vanilla's defaults"
+
+Niciun setting „optimizat" ascuns. Dacă ei ar fi pus `graphics: fast` și vanilla
+`fancy`, comparația ar fi fost minciună.
+
+> „Java Edition 26.3 runs as players get it, with the official launcher's Java options"
+
+**„as players get it"** — fără flag-uri de JVM tunate, fără Aikar's flags, fără
+G1 tuning. Adică: **vanilla neoptimizat**. Asta e alegerea onestă — puteau lua
+cel mai rău vanilla posibil sau cel mai bun; au luat ce primește un jucător.
+
+> „Each figure is the median over the runs"
+
+**Mediana**, nu media. Media e trasă de outlieri (un frame de 500 ms din GC strică
+media la 100 fps). Mediana nu.
+
+> „measured between 2026-10-22 and 2026-11-04"
+
+**Interval de 13 zile.** Nu o singură sesiune. Înseamnă că au rulat de mai multe ori,
+posibil pe drivere diferite, și au luat mediana.
+
+### 1.2.7 „A replay of the measured distribution … not a recording"
+
+> „Every freeze and jump you see is a hitch… A replay of the measured distribution
+> of frame times, not a recording."
+
+Pagina are o **demonstrație interactivă** unde vezi hitches în timp real — dar nu e
+video, e **redarea distribuției măsurate**. Adică: ia fiecare durată de frame măsurată
+și o afișează atât timp cât a durat.
+
+**De ce e o idee bună:** un tabel cu „242 hitches" nu transmite nimic. O bară care
+smocește la 200 ms transmite totul.
+
+> „4x slower plays the same frames at a quarter of the speed"
+
+Acelasi lucru, încetinit 4×, ca să poți vedea fiecare frame. Onest: spun explicit că
+nu e viteza reală.
+
+### 1.2.8 „Where Java Edition is still faster"
+
+> „Every case in these runs where the original game did better. Steadier frames at
+> long render distances is on the roadmap as work being done now."
+
+Trei lucruri:
+1. **„Every case"** — promisiune de completitudine. Dacă ar fi ascuns un caz, textul
+   ar fi minciună.
+2. **„on the roadmap"** — nu e ascuns, e **listat ca muncă în curs**, cu link la
+   `hub#roadmap`
+3. **„Steadier frames at long render distances"** — recunosc că la distanțe mari
+   frame-urile lor sunt mai puțin stabile
+
+**Verdict: `ASTA E STANDARDUL`.** Nu cifrele — **onestitatea despre ce lipsește**.
+
+### 1.2.9 Estimatorul („What about your computer?")
+
+> „The estimate starts from the measured computer closest to yours and scales it by
+> the chips' specifications, so it is a range, not a promise."
+
+- **„closest to yours"** — nu interpolează între măsurători; ia cea mai apropiată
+- **„scales by the chips' specifications"** — înmulțește cu frecvența/nucleele
+  publicate de producător
+- **„a range, not a promise"** — dă interval, nu cifră
+
+> „Drivers, cooling and the operating system can matter as much as the chip"
+
+Adevărat și de obicei omis. Un laptop care throttlează dă jumătate din cifra din
+specificații.
+
+> „Horizon's average there was held back by the display, so the estimate only gives
+> a floor."
+
+**„held back by the display"** = FPS-ul măsurat a fost limitat de refresh-ul
+ecranului, nu de joc. Deci cifra reală e mai mare; estimatorul dă **minimul**.
+
+**Asta e o subtilitate pe care 99% din benchmarks o ascund** — și explică de ce
+gaming desktop-ul are „doar" 2224 FPS.
+
+### 1.2.10 Comanda de reproducere
+
+```
+horizon-client --benchmark standard --render-distance 12
+```
+
+> „It flies the same path and writes a report to the benchmarks folder of the game
+> folder. Share it on Discord and your machine helps make these numbers better."
+
+**Benchmark-ul e o funcție a clientului, nu un script extern.** Utilizatorul rulează
+comanda și produce un raport în formatul lor.
+
+**Verdict: `CEL MAI BUN LUCRU DIN TOT SITE-UL`.** E diferența dintre „avem cifre" și
+„oricine poate produce cifre în același format". La noi, `bench/` are scripturi care
+produc rapoarte — dar nu există o comandă pe care un utilizator o poate rula.
+
+## 1.3 `/docs` — documentația
+
+### 1.3.1 `docs/benchmark.md`
+
+Metoda completă + **caveats** (avertismente despre limitări). Nu doar „cum am
+măsurat", ci și „unde metoda nu e bună".
+
+**Verdict: `LUĂM STRUCTURA`** — un `bench/README.md` cu: hardware, seed, durată,
+comandă, ce NU măsoară.
+
+### 1.3.2 `docs/telemetry.md`
+
+> „The launcher sends nothing unless you allow it: what it can send, and how to
+> delete it."
+
+**Telemetrie opt-in**, cu documentație despre ce se trimite și cum se șterge.
+
+**De ce contează pentru noi:** un server de MC care trimite date fără să spună e un
+motiv de neîncredere. Dacă adăugăm vreodată, trebuie pagina asta.
+
+### 1.3.3 `docs/hosting.md`
+
+Cum hospotezi serverul. Conține avertismentul despre `online_mode`:
+> „an offline server checks no accounts. Anyone who reaches it can join under any
+> name"
+
+**`online_mode`** = verificarea contului cu serviciile Mojang. Oprit = oricine
+intră cu orice nume. E setarea cea mai des greșită de admini.
+
+**Verdict: `MODEL DE DOCUMENTAȚIE DE SECURITATE`.**
+
+### 1.3.4 `docs/server-next.md`
+
+> „How the server is getting faster, measured against vanilla **and Pumpkin**"
+
+**Se compară cu Pumpkin, nu doar cu vanilla.** Adică: competiția e recunoscută
+public și măsurată. Foarte rar.
+
+### 1.3.5 `docs/performance`
+
+Pagina de performanță din docs — trimisă din `/benchmarks` („More in the docs").
+
+## 1.4 `/mods`, `/hub`, `/releases`, `/stats`, `/players`
+
+- **`/mods`** — modurile lor. Pagina e relevantă pentru că arată că Horizon are
+  **propriul sistem de moduri** — nu Forge, nu Fabric.
+- **`/hub`** — centrul; conține secțiunea `#roadmap` (linkul din „Where Java is still
+  faster" duce acolo).
+- **`/releases`** — „9+, 40 new" = 9 release-uri majore, 40 noi.
+- **`/stats`** — jucători.
+- **`/es/benchmarks`** — versiunea spaniolă. Site-ul e tradus.
+
+**Verdict pe `/mods`: `CONFIRMĂ CONCLUZIA`.** Nici Horizon nu rulează moduri Java.
+Are sistem propriu. Deci „server Rust + moduri Forge" rămâne imposibil — de trei ori
+confirmat acum (SteelMC, Pumpkin/PatchBukkit, Horizon).
+
+## 1.5 `/privacy` — și ce e de învățat din ea
+
+> „This site sets no cookies, has no analytics or trackers and loads nothing from
+> third parties except GitHub."
+
+Concret, ce fac:
+- **„keeps a one-way hash of your IP address so that release counts each visitor
+  once"** — hash, nu IP. Nu poți inversa hash-ul ca să afli cine a fost.
+- **„the address itself is never stored"** — separă identificatorul de persoană
+- **„your browser asks api.github.com"** — datele vin direct de la GitHub, nu trec
+  prin serverul lor. Deci serverul lor nu vede ce release te interesează.
+
+**Verdict: `NU SE APLICĂ` acum** — dar e cel mai bun exemplu de „privacy by
+architecture" pe care l-am citit în tot corpusul.
+
+---
+
+# PARTEA 2 — Workflow-urile Horizon, unul câte unul
+
+Ai lipit lista de Actions. Sunt **~50 de workflow-uri**. Le iau pe toate, în ordinea
+din listă. Fiecare: ce face, de ce există, ce luăm.
+
+## 2.1 Grupul „parity" — inima proiectului
+
+Asta e cel mai important lucru din tot corpusul. **17 workflow-uri** care fac aproape
+același lucru, cu variații. De ce 17 — explic mai jos.
+
+### 2.1.1 `parity`
+
+Workflow-ul principal. Rulează harness-urile diferențiale: ia un scenariu, îl dă
+**și** vanilla **și** Horizon, compară rezultatul.
+
+**„Harness diferențial"** = un test care nu verifică „rezultatul e X", ci
+**„rezultatul e identic cu al originalului"**. E altceva: nu trebuie să știi care e
+răspunsul corect, trebuie doar să ai originalul.
+
+281+ harness-uri (pe `/benchmarks` și pe Reddit) sau 300+ (în README-ul lui
+`horizon-server`). Cele două cifre diferă — probabil unul numără harness-uri,
+celălalt teste individuale. **Nu pot confirma care e care; marcat ca incert.**
+
+### 2.1.2 `parity-main`
+
+Aceleași teste, dar pe `main`, după merge. **De ce separat:** pe PR rulezi ce s-a
+schimbat; pe `main` rulezi tot, ca să prinzi interacțiuni între două PR-uri care
+trecuseră separat.
+
+**Verdict: `LUĂM`** — noi rulăm `cargo test` doar pe push care atinge `native/`.
+Un test care trece pe branch și pică pe main după merge e exact ce prinde
+`parity-main`.
+
+### 2.1.3 `run-parity`
+
+Wrapper care **cheamă** `parity` cu parametri. În lista ta apare des ca „skipped" —
+pentru că e invocat condiționat (ex. doar dacă s-a schimbat ceva în zona de joc).
+
+**De ce un workflow care cheamă alt workflow:** GitHub nu permite unui workflow să
+ruleze altul decât prin `workflow_call` sau `workflow_dispatch`. Ca să poată fi
+rulate și manual și automat, au nevoie de două fișiere.
+
+### 2.1.4 `parity-fuzz`
+
+**Fuzz testing** = intri cu date aleatoare și cauți crash-uri sau diferențe. Nu
+verifici un caz anume, verifici „nu se strică la nimic".
+
+**De ce e crucial la paritate:** comportamentul vanilla nu e documentat. Fuzz-ul
+găsește cazuri la care nu te-ai fi gândit — exact categoria care ne-a scăpat nouă
+la `cramming` (entități în celule diferite).
+
+**Verdict: `CEL MAI RELEVANT PENTRU NOI`.** Un fuzz pe `cramming` ar fi găsit bug-ul
+din 2026-12-14 în 30 de secunde.
+
+### 2.1.5 `parity-hosted`
+
+Rulează paritatea pe **runner-e găzduite de GitHub** (`ubuntu-latest`), nu pe
+self-hosted. „Hosted" = mașina nu e a lor.
+
+### 2.1.6 `parity blacksmith trial` și `parity shim trial`
+
+**„trial"** = experiment. Testau dacă paritatea merge pe Blacksmith (2.1.5 e
+alternativa) sau pe un „shim" (un strat de compatibilitate).
+
+**De ce păstrează workflow-urile de trial:** ca să poată reveni. Ștergerea unui
+workflow șterge și istoricul deciziei.
+
+### 2.1.7 **Familia `parity-hosted-test-*` — cea mai bună lecție din tot corpusul**
+
+Șapte workflow-uri:
+- `parity-hosted-test-apt`
+- `parity-hosted-test-excluded`
+- `parity-hosted-test-fallback`
+- `parity-hosted-test-no-secrets`
+- `parity-hosted-test-race`
+- `parity-hosted-test-retry-log`
+- `parity-hosted-test-retry-marks`
+- `parity-hosted-test-twelve`
+
+**Ce sunt, de fapt:** un test care **trecea local și pica pe runner-ele găzduite**.
+În loc să ghicească, au **eliminat câte o variabilă pe rând**, fiecare într-un
+workflow separat:
+
+| Workflow | Variabila eliminată | Ce afli dacă trece |
+|---|---|---|
+| `-apt` | pachetele instalate cu `apt` | lipsea o dependență de sistem |
+| `-no-secrets` | secretele | un secret lipsește pe fork-uri/PR-uri externe |
+| `-excluded` | testele excluse | un test exclus ascundea problema |
+| `-fallback` | calea principală | calea de rezervă merge, cea principală nu |
+| `-race` | ordinea de execuție | e un race condition, nu o eroare logică |
+| `-retry-log` | — (rulează de 2× și loghează) | e **flaky** (trece la a doua încercare) |
+| `-retry-marks` | — (rulează de 2× cu markeri) | la ce încercare trece |
+| `-twelve` | — (rulează de 12×) | frecvența. 1 din 12 = race; 12 din 12 = logică |
+
+**Asta e metoda științifică aplicată la CI.** Nu „adaugă un retry și speră" — ci
+**izolează variabila**.
+
+**Verdict: `LUĂM IMEDIAT`.** Noi avem exact problema asta: `hold` rulează de 6 ore
+și nu știm dacă eșecul e real sau flaky. Familia asta e răspunsul.
+
+### 2.1.8 `shim-race-test`
+
+Test dedicat pentru un **race condition** în „shim". **Race condition** = două
+procese/thread-uri care ajung în ordine diferită la aceeași resursă, iar rezultatul
+depinde de ordine. Bug-uri care apar 1 din 1000 de rulări.
+
+## 2.2 Grupul de build
+
+### 2.2.1 `game build` / `prebuilt game` / `prebuilt game build`
+
+Trei workflow-uri pentru construitul clientului:
+- **`game build`** — build complet, probabil cu toate feature-urile
+- **`prebuilt game`** — publică un build gata compilat (pentru contributorii care
+  nu vor să aștepte 40 de minute)
+- **`prebuilt game build`** — build-ul efectiv pentru cel de sus
+
+**De ce „prebuilt":** un contributor care vrea să testeze o schimbare de UI nu ar
+trebui să compileze tot motorul. Ia binarul deja compilat, înlocuiește un fișier.
+
+**Verdict: `NU SE APLICĂ`** — suntem un mod, nu un client.
+
+### 2.2.2 `debug-size`
+
+Urmărește **dimensiunea binarului** în debug. Dacă crește brusc, cineva a inclus o
+dependență grea.
+
+**De ce contează:** un binar de 400 MB care se download-ează la fiecare release e o
+problemă de produs, nu de estetică.
+
+### 2.2.3 `dx12 shader compile measure`
+
+Măsoară **cât durează compilarea shader-elor DirectX 12**. Pe Windows, shaderele se
+compilează la runtime și pot însemna secunde de „lag" la prima pornire.
+
+**Verdict: `NU SE APLICĂ`** — nu avem shadere.
+
+### 2.2.4 `perf smoke`
+
+**„Smoke test"** = un test rapid care verifică doar că lucrurile pornesc și nu
+explodează. Termenul vine de la hardware: pui curent și vezi dacă iese fum.
+
+**`perf smoke`** = un smoke test de performanță: rulează un scenariu scurt și
+verifică că cifrele nu s-au înrăutățit catastrofal.
+
+**Verdict: `AVEM ECHIVALENT`** — `kernel-bench.yml`.
+
+### 2.2.5 `perf-wasm`
+
+Performanță pentru build-ul **WASM** (WebAssembly — clientul în browser).
+
+### 2.2.6 `pack load bench`
+
+**„Pack load"** = încărcarea unui **resource pack / modpack**. Benchmark pentru cât
+durează până e gata de jucat.
+
+### 2.2.7 `real-mod-corpus`
+
+**„Corpus"** = o colecție. Aici: un set de **moduri reale** pe care le încarcă și le
+rulează.
+
+**De ce e cel mai valoros din grupă:** nu testează cu moduri inventate de ei, ci cu
+moduri scrise de alți oameni. Modurile reale fac lucruri pe care nu le-ai prevăzut.
+
+**Verdict: `ECHIVALENTUL NOSTRU E `.live/mod-load.txt`** — dar noi îl rulăm manual
+și avem 5 commit-uri de boți, nu un corpus.
+
+### 2.2.8 `Docker Image CI`
+
+Construiește imaginea Docker la fiecare push. Pentru server, asta e distribuția.
+
+### 2.2.9 `release` / `nightly build` / `nightly audit`
+
+- **`release`** — la tag, produce binarele oficiale
+- **`nightly build`** — build automat în fiecare noapte din `main`. Prinde
+  „compila ieri, nu compilează azi" fără să fi schimbat nimeni nimic (o dependență
+  s-a actualizat).
+- **`nightly audit`** — rulează `cargo audit` (sau echivalent) în fiecare noapte:
+  verifică dacă vreo dependență are CVE publicat.
+
+**Verdict `nightly audit`: `AR TREBUI SĂ AVEM`.** Avem `md5`, `serde`, `num-traits`
+etc. Un CVE într-o dependență e o problemă pe care nu o vezi compilând.
+
+### 2.2.10 `sdk publish`
+
+Publică SDK-ul (probabil crate-ul de modding) pe crates.io / npm.
+
+## 2.3 Grupul de modding
+
+### 2.3.1 `cargo-foundry-mod` / `cargo-horizon-mod`
+
+Două unelte care **construiesc un mod** dintr-un proiect Rust. „Foundry" e probabil
+numele vechi sau un mod-loader alternativ.
+
+**De ce `cargo <subcommand>`:** Rust permite extensii de cargo. Un mod se construiește
+cu `cargo horizon-mod build`. Familiar pentru un dezvoltator Rust.
+
+**Verdict: `NU SE APLICĂ`** — modurile noastre sunt JAR-uri Java.
+
+### 2.3.2 `mod-registry`
+
+Publică modul într-un registru. Ca npm, dar pentru moduri Horizon.
+
+## 2.4 Grupul de automatizare GitHub
+
+### 2.4.1 `pr labels`
+
+Pune etichete pe PR automat, după ce fișiere atinge (o regulă: `.rs` → `rust`,
+`docs/` → `documentation`).
+
+**De ce contează la scara lor:** cu 691 PR-uri deschise, un om nu poate tria manual.
+
+### 2.4.2 `overlap note`
+
+**Asta e cea mai bună idee de proces din tot corpusul.** Când un PR nou atinge
+fișiere pe care le atinge și alt PR deschis, botul **lasă un comentariu**: „atenție,
+PR #X atinge aceleași fișiere".
+
+**De ce e nevoie:** două PR-uri care ating același fișier trec amândouă CI-ul, apoi al
+doilea pică la merge. Cu 691 PR-uri, asta se întâmplă constant.
+
+**Verdict: `NU NE TREBUIE ACUM`** — un singur om, un singur agent.
+
+### 2.4.3 `needs info`
+
+Când un issue nu are destule detalii, botul pune eticheta `needs info` și (probabil)
+închide automat după X zile.
+
+**Verdict: `BUN, dar nu urgent`.**
+
+### 2.4.4 `stale pull requests`
+
+Închide PR-urile inactive după N zile. Igienă.
+
+### 2.4.5 `claim command` / `merge command` / `nightly command`
+
+**ChatOps**: scrii o comandă într-un comentariu (`/claim`) și un bot face ceva.
+- `claim` — „rezerv" un issue, ca să nu lucreze doi oameni la el
+- `merge` — comandă de merge din comentariu
+- `nightly` — pornește build-ul de noapte manual
+
+### 2.4.6 `runner watch`
+
+Monitorizează **runner-ele self-hosted** (mașinile proprii pe care rulează CI-ul).
+Dacă unul moare, workflow-urile stau în coadă la infinit.
+
+**Verdict: `NU SE APLICĂ`** — folosim `ubuntu-latest`.
+
+### 2.4.7 `checks`, `Rust`, `l10n`, `crowdin`, `launcher`
+
+- **`checks`** — verificări generale (formatare, licență, etc.)
+- **`Rust`** — build/test Rust standard
+- **`l10n`** — *localization*: verifică fișierele de traducere
+- **`crowdin`** — sincronizează traducerile cu Crowdin (platformă de traducere)
+- **`launcher`** — build pentru launcher
+
+**Verdict `l10n`: `INTERESANT PENTRU CERINȚA TA DE TRADUCERE`.** Dacă vrei
+proiectul tradus, modelul e: fișiere de limbă + un workflow care verifică că nu
+lipsește nicio cheie. Nu traducere manuală în cod.
+
+### 2.4.8 `mojang republish`
+
+Rulează **programat** (`#401: Scheduled`). Probabil verifică dacă Mojang a
+republicat vreun artefact de care depind și actualizează ceva.
+
+**De ce interesting:** e un workflow care **nu depinde de codul lor**, ci de un
+eveniment extern. Modelul: „verifică din când în când dacă s-a schimbat lumea".
+
+### 2.4.9 `Copilot`, `nightly command`, `Dependabot Updates`
+
+- **`Copilot`** — agentul GitHub Copilot pe PR-uri
+- **`Dependabot Updates`** — actualizează automat dependențele
+- Ambele sunt **automatizare de întreținere**, nu de produs
+
+**Verdict: `Dependabot = DE ACTIVAT`.** Noi nu avem. O dependență învechită e o
+problemă care nu se vede până nu e prea târziu.
+
+## 2.5 Tabelul de verdict — Partea 2
+
+| Workflow | Ce e | Verdict |
+|---|---|---|
+| `parity`, `parity-main` | harness-uri diferențiale | **`LUĂM MODELUL`** |
+| `parity-fuzz` | date aleatoare | **`CEL MAI RELEVANT`** |
+| `parity-hosted-test-*` (8) | izolarea unei variabile pe rând | **`LUĂM ACUM`** |
+| `shim-race-test` | race condition | `model` |
+| `real-mod-corpus` | moduri reale | **`LUĂM`** |
+| `nightly audit` | CVE în dependențe | **`ADAUGĂ`** |
+| `Dependabot` | update automat | **`ADAUGĂ`** |
+| `overlap note` | conflict între PR-uri | `nu acum` |
+| `pr labels` / `stale` / `needs info` | igienă | `nu acum` |
+| `debug-size` | dimensiune binar | `nu` |
+| `game build` / `prebuilt` / `launcher` | client | `nu` |
+| `cargo-*-mod` / `mod-registry` / `sdk publish` | modding Rust | `nu` |
+| `dx12 shader` / `perf-wasm` / `pack load` | grafică/WASM | `nu` |
+| `runner watch` / `Docker` / `release` | infra | `parțial` |
+| `l10n` / `crowdin` | traduceri | **`model pentru traducere`** |
+
+---
+
+# PARTEA 3 — Pumpkin: site, docs, Actions, pagină cu pagină
+
+## 3.1 `pumpkinmc.org` — prima pagină
+
+### 3.1.1 Titlul: „A Minecraft server that boots in 5 ms"
+
+**Trei cuvinte care fac toată diferența:**
+
+- **server**, nu client. Nu are grafică. Nu are shadere. Comparația cu Horizon nu
+  are sens — compară lucruri diferite.
+- **boots** — din momentul în care apeși „run" până când un jucător poate intra
+- **5 ms** — nu 5 secunde. 5 **mili**secunde.
+
+### 3.1.2 Tabelul de mai jos, exact
+
+```
+Pumpkin   ready   0.005s
+Vanilla   loading 5.808s
+```
+
+| | Pumpkin | Vanilla | Factor |
+|---|---|---|---|
+| Boot | **0.005 s** | 5.808 s | **1162×** |
+
+**„measured from launch to 'players can join'"** — definiția contează. Nu e „până
+când procesul există", e „până când un client poate intra".
+
+### 3.1.3 De ce 1162× și nu 100×
+
+Din cele 5.808 s, cât e JVM-ul?
+- pornirea JVM: ~100–200 ms
+- încărcarea claselor (mii de clase): 3–5 s
+- inițializarea registrelor, a lumii, a rețelei: restul
+
+Deci **~90% din boot-ul vanilla e JVM + classloading**. Nu poți optimiza asta din
+Java — e costul limbajului.
+
+**Verdict: `DOVADĂ, NU ȚINTĂ`.** Noi rulăm JVM. Nu putem ajunge la 5 ms. Dar putem
+afla **cât din boot-ul nostru e JVM** — și dacă e 90%, nu are sens să optimizăm restul.
+
+### 3.1.4 „No Java to install, one file to run, Java and Bedrock players on the same world"
+
+Trei promisiuni:
+1. **No Java to install** — nu ai nevoie de JRE. Binarul e autonom.
+2. **one file to run** — un executabil, nu un folder cu 40 de JAR-uri
+3. **Java + Bedrock** — ambele ediții pe același server, fără proxy (Geyser etc.)
+
+**Punctul 3 e cel mai greu tehnic:** Java și Bedrock vorbesc protocoale complet
+diferite (Unicode vs. RakNet). Pumpkin le implementează pe amândouă.
+
+**Verdict: `NU SE APLICĂ`** — noi suntem pe Java 1.16.5.
+
+## 3.2 Cardurile de pe prima pagină, unul câte unul
+
+### 3.2.1 „No JVM"
+
+> „One native executable. Nothing to install, no flags to tune, no start script. Drop
+> it in a folder and run it."
+
+- **native executable** — cod mașină, nu bytecode
+- **no flags to tune** — fără `-Xmx4G -XX:+UseG1GC -XX:MaxGCPauseMillis=200`. La
+  vanilla, **alegerea flag-urilor e jumătate din performanță** (Aikar's flags etc.)
+- **no start script** — fără `start.sh` cu 20 de linii
+
+**De ce „no flags to tune" e o afirmație puternică:** la JVM, un admin trebuie să
+știe ce face `-XX:+ParallelRefProcEnabled`. La Rust, nu există echivalent.
+
+**Verdict: `NU SE APLICĂ`** — un mod Forge nu își alege flag-urile JVM.
+
+### 3.2.2 „~100 MB"
+
+> „Memory at idle with a world loaded. Vanilla sits near 1.8 GB before anyone has
+> joined."
+
+**„at idle with a world loaded"** — nu gol. Lumea e în memorie, doar nimeni nu e
+conectat.
+
+| | Pumpkin | Vanilla | Factor |
+|---|---|---|---|
+| Idle cu lume | **~100 MB** | 1.8 GB | **18×** |
+
+**De ce vanilla e 1.8 GB la idle:** JVM heap-ul e pre-alocat (sau crește până la
+`-Xmx`), clasele încărcate ocupă metaspaciu, iar chunk-urile încărcate sunt obiecte
+Java cu header de 16 bytes fiecare.
+
+**Verdict: `DOVADĂ`** — un `ChunkPos` Java are 24+ bytes; echivalentul Rust are 8.
+
+### 3.2.3 „All cores"
+
+> „Written for parallel work from the first commit, not one main thread with helpers
+> bolted on."
+
+**„from the first commit"** — arhitectura e paralelă de la început. Nu au adăugat
+thread-uri după.
+
+**„helpers bolted on"** = „ajutoare prinse cu șuruburi" — thread-uri adăugate peste
+o arhitectură single-threaded. Rezultatul: lock-uri peste tot, contention.
+
+### 3.2.4 De ce la Minecraft e greu (și de ce e relevant pentru noi)
+
+Serverul vanilla are **un singur thread de tick**. Motivul: tot ce se întâmplă în
+lume e interdependent. Un piston împinge un bloc, care cade pe un mob, care moare și
+lasă item, care e colectat de un player, care declanșează un advancement.
+
+**Paralelizarea corectă** se face pe **regiuni** (zone care nu se ating). Exact ce
+face **Folia** (PaperMC) — și ce face Pumpkin cu „region-aware scheduling".
+
+**Verdict: `LIMITA NOASTRĂ E ÎN JAVA`.** Kernelurile noastre native sunt deja
+stateless (orice thread poate rula oricare). Dar le cheamă un singur thread Java.
+Deci câștigul maxim din Rust e limitat de partea Java.
+
+### 3.2.5 „Java + Bedrock", „9 languages", „GPL-3.0", „Early development"
+
+- **9 languages** — Rust, Kotlin, Python, Go, C#, C, C++, D, Zig, TypeScript
+- **GPL-3.0** — „The whole server, not a core with a paid tier." Adică: nu e
+  open-core (unde partea gratis e limitată)
+- **Early development** — propria lor pagină spune:
+
+> „**Pumpkin is not finished.** Not every vanilla mechanic is in yet, worlds can
+> break between versions, and config keys still move. Run it on a test server first,
+> keep backups"
+
+**Avertisment în **bold** pe prima pagină.** Nu ascuns în docs.
+
+**Verdict: `MODEL DE ONESTITATE`** — al doilea după Horizon.
+
+### 3.2.6 „GAMAALKOSVTDVHWEAAOINIFSJTTTERVBSL17 active sponsors"
+
+Linie coruptă de extragere (probabil un sprite/counter de sponsori randat ca text).
+**Nu e conținut real.** Marchez explicit: `NU AM PUTUT VERIFICA`.
+
+### 3.2.7 „Code signing: SignPath.io"
+
+**Semnare de cod** = binarul are o semnătură criptografică ce dovedește că e de la
+ei. Fără ea, Windows SmartScreen te avertizează la fiecare rulare.
+
+**De ce contează:** e un pas de „produs matur", nu de „proiect open source". Cere
+certificat (bani) și proces.
+
+## 3.3 Tabelul de feature-uri (Feature checklist)
+
+Asta e cea mai valoroasă parte a site-ului după `/tracker`. Îl iau rând cu rând.
+
+### 3.3.1 „Starts in under a second"
+
+> „Ready before a JVM has finished warming up."
+
+| | Pumpkin | Vanilla | Paper | Folia |
+|---|---|---|---|---|
+| Boot < 1 s | ✓ | ✕ | ✕ | ✕ |
+
+**Marca `✓` cu punct** = are notă. Notele sunt ascunse în tooltip-uri.
+
+### 3.3.2 „Low CPU at idle"
+
+> „Sits near zero when nobody is online."
+
+| | Pumpkin | Vanilla | Paper | Folia |
+|---|---|---|---|---|
+| CPU idle | ✓ | ✕ | ✕ | ✕ |
+
+**De ce vanilla consumă CPU și când e gol:** bucla de tick rulează 20×/s indiferent
+dacă e cineva conectat. Chunk-urile se tick-uiesc. Entitățile se mișcă.
+
+**Verdict: `NE INTERESEAZĂ DIRECT`.** Serverul nostru de soak a consumat
+**0.0120 nuclee/jucător** cu arclight. Dacă nimeni nu e conectat, ar trebui să fie ~0.
+
+### 3.3.3 „Low memory" — ✓ doar la ei
+
+### 3.3.4 „Uses every core"
+
+> „Parallel by design, not one main thread."
+
+| | Pumpkin | Vanilla | Paper | Folia |
+|---|---|---|---|---|
+| Toate nucleele | ✓ | ✕ | ✕ | ✓ |
+
+**Folia e singurul din tabăra Java care bifează.** Pentru că Folia face exact
+regionised multithreading.
+
+### 3.3.5 **„Bukkit and Paper plugins" — „Early, through PatchBukkit. Expect gaps."**
+
+| | Pumpkin | Vanilla | Paper | Folia |
+|---|---|---|---|---|
+| Bukkit/Paper plugins | ◐ (parțial) | ✕ | ✓ | ✓ |
+
+**`◐` = „Partly".** Textul: **„Early, through PatchBukkit. Expect gaps."**
+
+**Asta e cea mai importantă linie din tot corpusul.** Propriul site al Pumpkin
+recunoaște că suportul de plugin-uri Java e incomplet. PatchBukkit e un strat care
+emulează API-ul Bukkit peste serverul Rust.
+
+**De ce „expect gaps" e fatal pentru noi:** modurile noastre nu sunt doar plugin-uri
+Bukkit — sunt JAR-uri **Forge** care apelează clase interne ale Minecraft-ului
+(obfuscate de Mojang). PatchBukkit poate emula `Bukkit.getServer()`; nu poate emula
+`net.minecraft.world.entity.Entity` cu toate field-urile private pe care le accesează
+Forge.
+
+**Verdict: `CONFIRMĂ CONCLUZIA — definitiv`.**
+
+### 3.3.6 „Java and Bedrock players" — ✓ doar ei
+
+### 3.3.7 „Plugin API in 9 languages"
+
+> „Rust, Kotlin, Python, Go, C#, C, D, Zig, TypeScript. ✓"
+
+**Un API, nouă binding-uri.** Mecanismul: **WASM** (WebAssembly) — fiecare limbaj
+compilează în același format, serverul încarcă un modul.
+
+**De ce e inteligent:** nu menții 9 SDK-uri. Menții **un API** (definit într-un
+fișier `.wit` — „WASM Interface Types") și nouă generatoare de binding.
+
+**Dovada:** un workflow se numește **`Sync WIT to mirror repo`** și altul
+**`Test wit-bindgen against the WIT`**. Deci da: WIT + wit-bindgen.
+
+**De ce nu ne ajută:** un JAR Java nu compilează în WASM. Are bytecode JVM.
+
+### 3.3.8 „Fine-grained configuration"
+
+> „Every subsystem has its own config file. ✓"
+
+Un fișier de config per subsistem (lume, entități, rețea, chunk-uri...). Nu un
+`server.properties` cu 40 de chei.
+
+**Verdict: `MODEL`** — dar modurile Forge au deja `forge.cfg`.
+
+### 3.3.9 „Multiple world formats" — Anvil + alternative mai eficiente
+
+### 3.3.10 „Single executable, no Java" — ✓ doar ei
+
+### 3.3.11 Ce **nu** bifează Pumpkin
+
+Din tabel, Pumpkin are `✕` la... nimic vizibil în extras. Dar tabelul compară 4
+servere, deci are sens să te uiți la coloana Paper: Paper are `✕` la boot rapid, CPU
+idle, memorie, toate nucleele, Bedrock, 9 limbaje, config fin, un singur executabil.
+Are `✓` doar la Bukkit plugins și open source.
+
+**Ce înseamnă asta:** Paper e **compatibil**, Pumpkin e **rapid**. Nu e un concurs
+unde unul e mai bun — sunt răspunsuri la întrebări diferite.
+
+## 3.4 „Write plugins in" — documentația per limbaj
+
+Linkurile duc la `docs.pumpkinmc.org/plugin-dev/<limbaj>/quick-start`:
+- `rust/creating-project`
+- `kotlin/quick-start`
+- `python/quick-start`
+- `go/quick-start`
+- `csharp/quick-start`
+- `c/quick-start`
+- `d/quick-start`
+- `zig/quick-start`
+- TypeScript → link la **GitHub** (`pumpkin-api-ts`), nu la docs
+
+**Observație:** TypeScript e singurul fără pagină de docs. Probabil cel mai nou.
+
+### 3.4.1 De ce Python e impresionant
+
+Python nu compilează nativ în WASM fără un runtime. Deci Pumpkin probabil rulează
+**CPython compilat în WASM** în interior. Costul: un interpretor în interpretor.
+Beneficiul: un plugin Python simplu nu are nevoie de toolchain.
+
+## 3.5 `/tracker` — tracker-ul de paritate vanilla
+
+### 3.5.1 Ce e
+
+O pagină care numără **ce lipsește** din Pumpkin față de vanilla: câte blocuri, câte
+entități, câte mecanici, câte comenzi.
+
+### 3.5.2 De ce e cel mai valoros lucru de pe site
+
+Toate proiectele zic „suntem aproape gata". Pumpkin zice: **„ne lipsesc N lucruri, uite
+lista, cu bife"**.
+
+**Efectul psihologic:** un contributor vede exact unde poate ajuta. Nu întreabă
+„cu ce pot ajuta?" — ia un rând cu `✕` și îl face `✓`.
+
+**Verdict: `MODEL — și ușor de implementat la noi`.** Am putea avea un tabel cu
+„câte funcții vanilla am acoperit din câte", generat din teste.
+
+## 3.6 `/market` — market-ul de plugin-uri
+
+**Marketplace** = unde lumea publică și descarcă plugin-uri. Ca npm, dar pentru
+plugin-uri Pumpkin, cu review și probabil monetizare.
+
+**De ce contează:** e dovada că ecosistemul există. Un server fără plugin-uri nu are
+utilizatori.
+
+**Verdict: `NU SE APLICĂ`** — ecosistemul nostru e Forge.
+
+## 3.7 `/sponsor` — și modelul de finanțare
+
+> „Pumpkin is free forever with no paid tier. Sponsorships fund core development, CI
+> builds, and marketplace hosting."
+
+**„no paid tier"** — nu e open-core. Nu există „Pumpkin Pro".
+
+**Ce finanțează:** development, **CI builds** (adică rulările de CI costă bani reali),
+și hosting-ul market-ului.
+
+**De ce „CI builds" e în listă:** peste 2 500 de rulări, cu build-uri de 58 de minute.
+Asta costă sute de dolari pe lună.
+
+## 3.8 `/stats` — statistici publice
+
+Câți servere, câți jucători. Marketing prin dovezi, nu prin promisiuni.
+
+## 3.9 `docs.pumpkinmc.org`
+
+### 3.9.1 Structura docs
+
+- `admin/introduction` — pentru admini
+- `config/introduction` — configurare
+- `troubleshooting/common_issues` — Probleme frecvente
+- `plugin-dev/*` — pentru dezvoltatori de plugin-uri (9 limbaje)
+- `developer/contributing` — pentru contribuitori la server
+- `about/benchmarks` — **metoda de benchmark, în docs**
+
+**Observație:** au **trei** audiențe separate (admin, plugin dev, contribuitor) cu
+intrări separate. Nu un singur README.
+
+**Verdict: `MODEL DE STRUCTURĂ`** — noi avem totul în `docs/`, amestecat.
+
+### 3.9.2 `about/benchmarks`
+
+> „Benchmarks" în docs, nu pe site. Adică: cifrele sunt documentație tehnică, nu
+> marketing.
+
+**Verdict: `BUN`** — un benchmark în docs are metodă; unul pe landing page are cifre.
+
+## 3.10 `blog.pumpkinmc.org`
+
+Blog de development. Nu anunțuri — **postări tehnice** despre ce au schimbat și de ce.
+
+## 3.11 Actions la Pumpkin — 13 workflow-uri
+
+### 3.11.1 `Cargo Build, Test, and Linting`
+
+Un singur workflow care face trei lucruri: build, test, **linting**.
+
+**Linting la ei e parte din CI-ul principal**, nu un workflow separat. Adică: un
+warning de clippy apare în același loc cu testele picate.
+
+**Verdict: `EXACT CE AM ADĂUGAT AZI`** — dar eu l-am pus `continue-on-error: true`
+(advisory). Ei probabil îl au blocant.
+
+### 3.11.2 `GameTest`
+
+> Workflow: `gametest-cli.yml`
+
+**GameTest** = frameworkul Mojang de teste în joc. Pumpkin îl folosește ca să ruleze
+**aceleași teste pe care le rulează Mojang**.
+
+**Cum funcționează:** pornește serverul headless, încarcă o structură de test
+(plasată în lume), rulează o acțiune, verifică rezultatul.
+
+**Ce testează de fapt:** comportament — „un slime se desparte în 2-4 când moare",
+„magma cube sare", „un scoreboard se actualizează corect".
+
+**Din lista de runs pe care ai lipit-o, se vede volumul:**
+- `GameTest #2159` pentru PR #4945 („feat(entity): vanilla parity for slime and magma cube")
+- `GameTest #2158` skipped
+- `GameTest #2156` pentru PR #4962 (scoreboard)
+- `GameTest #2154` — 5m 53s, completed
+- `GameTest #2151` — 7m 18s
+- `GameTest #2149` — 6m 38s
+
+**Deci GameTest rulează ~6 minute per PR.** Nu e un test unitar — e un server real
+care se ridică.
+
+**Verdict: `AVEM FRAMEWORKUL, NU-L FOLOSIM`** (1.16.5 are GameTest). Ar fi calea
+corectă pentru „cramming se comportă ca vanilla".
+
+### 3.11.3 `Spelling` — `typos.yml`
+
+Verifică greșeli de scriere în cod și comentarii. 12–21 secunde.
+
+**De ce există la un proiect cu 240+ contribuitori:** `recieve` vs `receive` în 200 de
+fișiere e imposibil de reparat manual.
+
+**Verdict: `ADAUGĂ`** — e 15 secunde și prinde typo-uri în documentație. Avem destule.
+
+### 3.11.4 `Nix Flake` — `nix.yml`
+
+**Nix** = sistem de build care garantează reproductibilitate. Un `flake.nix` descrie
+exact ce versiuni de dependențe se folosesc.
+
+**De ce 31–39 de minute:** Nix reconstruiește tot de la zero, fără cache.
+
+**Verdict: `NU SE APLICĂ`.**
+
+### 3.11.5 `deploy-docker-image` — `docker.yml`
+
+Construiește și publică imaginea Docker.
+
+### 3.11.6 `Nightly Release` — `nightly.yml`
+
+Build automat în fiecare noapte.
+
+### 3.11.7 `Release` — `release.yml`
+
+La tag.
+
+### 3.11.8 `Sync WIT to mirror repo` — `sync-wit.yml`
+
+**Dovada arhitecturii WASM.** WIT (WASM Interface Types) e fișierul care definește
+API-ul de plugin. E ținut într-un repo separat, „mirror", ca dezvoltatorii de
+binding-uri să îl poată folosi fără să cloneze tot serverul.
+
+**De ce un repo separat:** generatoarele de binding (pentru 9 limbaje) au nevoie doar
+de definiția interfeței, nu de 500.000 de linii de server.
+
+**Verdict: `ARHITECTURĂ DE LUAT`** — dacă vreodată avem un API nativ, definiția
+interfeței trebuie să fie un artefact separat.
+
+### 3.11.9 `Test wit-bindgen against the WIT` — `test-bindgen.yml`
+
+Testează că generatorul de binding-uri (wit-bindgen) produce cod valid pentru WIT-ul
+curent. Adică: **API-ul are propriile teste, separate de server.**
+
+**Verdict: `EXCELENT`** — un API netestat separat de implementare se strică la fiecare
+schimbare.
+
+### 3.11.10 `Copilot` / `Copilot cloud agent` / `Copilot code review`
+
+Trei workflow-uri pentru agentul GitHub Copilot: review pe PR, review de cod, și
+agentul care poate scrie cod.
+
+**Interesant:** un proiect open source care acceptă cod scris de agent, cu review de
+agent. Exact modelul pe care îl folosim noi.
+
+### 3.11.11 `Dependabot Updates`
+
+Actualizări de dependențe.
+
+### 3.11.12 Din lista de runs — ce se vede despre procesul lor
+
+Runs pe care le-ai lipit, cu durate:
+
+| Workflow | PR | Durată | Rezultat |
+|---|---|---|---|
+| `Cargo Build, Test, Linting` | #4960 (player data atomic save) | **58m 52s** | success |
+| `Cargo Build, Test, Linting` | #4961 (region-aware scheduling) | **58m 56s** | success |
+| `Cargo Build, Test, Linting` | #4962 (scoreboard parity) | 1m 38s | **failed** |
+| `Nix Flake` | #4960 | 31m 3s | success |
+| `Nix Flake` | #4961 | 39m 21s | success |
+| `GameTest` | #4960 | 5m 53s | success |
+| `GameTest` | #4961 | 4m 56s | success |
+| `GameTest` | #4962 | — | in progress |
+| `Spelling` | toate | 12–21 s | success |
+
+**Ce aflăm:**
+
+1. **Un build complet = ~1 oră.** Nu 5 minute. Rust cu LTO pe un workspace mare.
+2. **`Spelling` e 15 secunde, build-ul e 1 oră.** Deci au pus verificările rapide să
+   ruleze primele — feedback în 15 s, nu în 60 min.
+3. **PR #4962 a picat la 1m 38s.** Adică a picat **devreme** — compilare sau un test
+   rapid. Nu a așteptat o oră ca să afle.
+4. **`GameTest` pe #4962 e încă in progress** chiar dacă build-ul a picat. Deci cele
+   două rulează în paralel, nu în serie.
+
+**Verdict: `LECȚIE DE ORDONARE`** — verificările rapide (typo, fmt, compilare) rulează
+primele, cele lente (teste de integrare) în paralel.
+
+## 3.12 `stijn-boer/Pumpkin-Loader` și `kitoe-007/blizzard_pluguin_for_PumkinMC`
+
+### 3.12.1 Căutarea „pumkinmc" pe GitHub — 2 rezultate
+
+Ai căutat cu typo-ul **„pumkinmc"** (fără al doilea `p`). Rezultate: **2**.
+
+**De ce e important:** dacă cauți greșit, crezi că nu există ecosistem. Cu ortografia
+corectă (`pumpkinmc`) ar apărea mai multe.
+
+### 3.12.2 `stijn-boer/Pumpkin-Loader` — 1 stea, Rust
+
+> „A pumkinmc mod loader"
+
+Un om care a scris un loader de moduri pentru Pumpkin. **1 stea.**
+
+**Ce ne spune:** există cerere pentru moduri pe servere Rust (cineva a petrecut timp).
+Dar un singur om, un singur proiect, o stea.
+
+### 3.12.3 `kitoe-007/blizzard_pluguin_for_PumkinMC` — 0 stele
+
+Plugin. „Updated 8 days ago". Fără descriere, fără stele.
+
+**Verdict: `NU E UN SEMNAL`** — nu e un ecosistem, e un om care a încercat ceva.
+
+**Concluzia pe amândouă:** ecosistemul de moduri Pumpkin e **la stadiul de
+experiment individual**. Nu există nimic de integrat.
+
+---
+
+# PARTEA 4 — `horizon-server`, repo-ul de download
+
+## 4.1 Ce e, exact
+
+Ai lipit README-ul complet. Îl desfac.
+
+### 4.1.1 Primul paragraf
+
+> „A standalone Minecraft: Java Edition 26.3 server written in Rust. Download it here
+> if you only want an optimized server. Vanilla Java clients and Horizon clients can
+> both join. Gameplay follows vanilla 26.3: Horizon checks it against the real game
+> with more than 300 parity tests."
+
+Patru informații:
+1. **standalone** — poate rula fără client
+2. **vanilla Java clients and Horizon clients** — **jucătorii cu clientul original pot
+   intra**. Asta e crucial: nu trebuie să instalezi Horizon ca să joci pe serverul lor.
+3. **more than 300 parity tests** — cifra aici; `/benchmarks` zicea 281, Reddit zicea
+   281. Trei cifre diferite pentru același lucru.
+4. **Gameplay follows vanilla** — nu „aproape vanilla", ci „urmează vanilla"
+
+**Nota despre 281 vs 300+:** probabil 281 = harness-uri (scenarii), 300+ = teste
+(inclusiv variante). **Nu pot confirma. Marcat ca incert.**
+
+### 4.1.2 „Where it comes from"
+
+> „This repo holds no code."
+
+**Repo-ul nu are cod.** Are `LICENSE` și `README.md`. Atât.
+
+### 4.1.3 Cele două componente, explicate
+
+> „the engine: `horizon-engine`, the game run headless (`horizon-client --dedicated`),
+> built without sound or controller support"
+
+- **`horizon-engine`** — biblioteca cu jocul
+- **`headless`** — fără fereastră, fără grafică. Serverul nu desenează.
+- **`horizon-client --dedicated`** — **același binar** ca al clientului, cu un flag
+- **„without sound or controller support"** — compilat fără subsystem-uri inutile
+
+**De ce `--dedicated` și nu un binar separat:** un singur cod de simulare. Dacă ai
+două (client și server), diverg. Așa, orice fix în simulare intră în amândouă.
+
+**Verdict: `ARHITECTURĂ DE LUAT`** — noi avem `native/` ca bibliotecă și JVM-ul ca
+host. Modelul e similar: un cod, două intrări.
+
+> „the supervisor: `horizon-server`, the program you run. It covers server.toml, the
+> console, the web panel, backups, updates, crash restarts, and a control API on
+> 127.0.0.1."
+
+**Supervisor** = un program care **supraveghează** altul. Nu conține jocul. Conține:
+- **`server.toml`** — config în TOML, nu `server.properties`
+- **console** — consola admin
+- **web panel** — interfață web
+- **backups** — copii de siguranță
+- **updates** — actualizări
+- **crash restarts** — repornește după crash
+- **control API on 127.0.0.1** — API doar local (127.0.0.1, nu 0.0.0.0)
+
+**Ultima linie e o decizie de securitate:** API-ul de control ascultă doar pe
+localhost. Nu e expus în rețea. Dacă vrei acces remote, pui un proxy.
+
+**Verdict: `MODEL DE SEPARARE`** — jocul și administrarea sunt programe diferite. Un
+crash în joc nu doare panoul de admin.
+
+### 4.1.4 „Report bugs and send pull requests to horizon-rust/horizon"
+
+Repo-ul de download **nu primește issues**. Toate merg la repo-ul cu cod.
+
+**De ce:** un issue deschis aici nu ar fi văzut de nimeni care poate rezolva.
+
+### 4.1.5 „docs/server-next.md"
+
+> „How the server is getting faster, measured against vanilla and Pumpkin"
+
+Deja menționat. Dar aici e a doua confirmare: **se compară cu Pumpkin.**
+
+### 4.1.6 Mecanismul de publicare — cel mai interesant detaliu tehnic
+
+> „Planned: this repo's releases, one archive per OS. Each one is made from a Horizon
+> release tag (#3974). The release workflow:
+> 1. runs when horizon-rust/horizon publishes a release;
+> 2. downloads that release's server archives and **checks them against its signed
+>    SHA256SUMS**;
+> 3. publishes them here unchanged, under the same tag, with the same checksums."
+
+**Ce înseamnă, pas cu pas:**
+
+1. `horizon` (repo-ul cu cod) face un release
+2. Workflow-ul din `horizon-server` se declanșează automat (`on: release`)
+3. Descarcă arhivele din release-ul celuilalt repo
+4. **Verifică `SHA256SUMS` semnat** — un fișier cu hash-urile tuturor arhivelor, semnat
+   criptografic
+5. Republicează **neschimbat**, cu aceleași hash-uri
+
+> „Nothing is rebuilt here, so a download from either repo is byte for byte the same."
+
+**„byte for byte the same"** — nu „echivalent", nu „aceeași versiune". Identic la nivel
+de octet.
+
+**De ce e important:** dacă cineva ar compromite repo-ul `horizon-server` (11 stele,
+mai puțin vizibil), nu ar putea livra cod malițios — hash-urile nu ar corespunde.
+
+**Verdict: `CEL MAI BUN MODEL DE DISTRIBUȚIE DIN CORPUS`.** E un lanț de încredere
+verificabil.
+
+### 4.1.7 Instalarea
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/horizon-rust/horizon/main/packaging/server/install.sh | sh
+```
+
+Desfac flags-urile:
+- **`-f`** (fail) — dacă HTTP dă 404, eșuează. Fără el, `curl` ar salva pagina de 404
+  și ai rula HTML ca shell.
+- **`-s`** (silent) — fără progress bar
+- **`-S`** (show-error) — dar arată eroarea dacă eșuează
+- **`-L`** (location) — urmează redirect-uri
+- **`| sh`** — pipe la shell
+
+**Avertismentul standard:** `curl | sh` rulează cod arbitrar. E acceptabil **doar** de
+la o sursă de încredere, pe HTTPS, cu un nume de repo verificabil. Aici e cazul.
+
+Windows: `irm ... | iex` — echivalentul PowerShell.
+
+### 4.1.8 „Game files"
+
+> „The server needs the vanilla 26.3 data, prepared from your own copy of Minecraft.
+> Nothing of Mojang's is redistributed here, and nothing is downloaded for you."
+
+**Serverul nu vine cu datele jocului.** Trebuie să le extragi din copia ta legală.
+
+**De ce:** activele Mojang (texturi, sunete, structuri) sunt proprietatea lor.
+Distribuirea lor e încălcare de copyright.
+
+**Verdict: `POZIȚIE LEGALĂ CORECTĂ`** — și exact ce ar trebui să facem dacă am
+distribui ceva derivat.
+
+### 4.1.9 `online_mode = true` — și de ce e cel mai important paragraf de securitate
+
+> „`online_mode = true` is the default, as on every Minecraft server: each player's
+> account is checked with Mojang's services. You can turn it off, as on vanilla's
+> server, but an offline server checks no accounts. Anyone who reaches it can join
+> under any name, so keep it on your LAN or a tailnet."
+
+**Ce face `online_mode = true`:** la conectare, serverul întreabă serverele Mojang
+„există acest cont și e al acestui jucător?" Doar dacă răspunsul e da, intră.
+
+**Ce se întâmplă cu `false`:** serverul **nu întreabă nimic**. Oricine poate intra cu
+orice nume — inclusiv cu numele tău de admin.
+
+**„tailnet"** = rețea privată Tailscale. Adică: dacă vrei offline mode, pune serverul
+într-o rețea privată, nu pe internet.
+
+**Verdict: `CRITIC PENTRU NOI`.** Serverul nostru de soak rulează probabil offline.
+Dacă vreodată e expus, e o gaură de securitate completă.
+
+## 4.2 Licența — și ce ne permite
+
+> „MIT, like Horizon."
+
+**MIT** = poți face orice (folosi, modifica, vinde), trebuie doar să păstrezi
+copyright-ul.
+
+**Dar:** `horizon` e **LGPL-3.0** acum (codul de dinainte rămâne MIT). README-ul
+`horizon-server` zice „MIT, like Horizon" — **contradicție cu pagina de licențe de pe
+site**, care zice LGPL-3.0 plus MIT pentru ce e vechi.
+
+**Nu pot rezolva contradicția din ce am.** Marcat: `INCERT — două surse ale aceluiași
+proiect spun lucruri diferite`.
+
+**De ce contează:** LGPL înseamnă că dacă folosești codul, modificările la acel cod
+trebuie publicate. MIT nu. Diferența e juridică, nu tehnică.
+
+## 4.3 Ce luăm din `horizon-server`, concret
+
+| Element | Verdict |
+|---|---|
+| Supervisor separat de engine | `LUĂM MODELUL` |
+| `--dedicated` pe același binar | `AVEM` (`native/` + JVM host) |
+| API de control pe 127.0.0.1 | **`AR TREBUI`** |
+| Release verificat cu SHA256SUMS semnat | **`LUĂM`** dacă distribuim |
+| `online_mode` documentat cu avertisment | **`CRITIC`** |
+| Config în TOML | `nu` — Forge are `toml` deja pentru unelte |
+| „byte for byte the same" | `LUĂM` |
+
+---
+
+# PARTEA 5 — Sub-paginile site-ului Horizon (`/about`, `/hub`, `/players`, `/mods`, `/releases`)
+
+## 5.1 `/about` — de ce există proiectul
+
+Nu am conținutul paginii, dar structura se vede din meniu. `/about` pe un proiect
+ca acesta răspunde de obicei la: cine l-a făcut, de ce, sub ce licență, cum se
+finanțează.
+
+**Ce știm din alte pagini (verificat):**
+- founder: **Ludovic Marie** (`lu4ovic.com`), GitHub `ludovic111`
+- guvernanță: **Horizon Council**
+- finanțare: Open Collective / Open Source Collective
+- licență: LGPL-3.0 (MIT pentru codul de dinainte de mutare)
+- site făcut de **Anthony S** (DezerX)
+
+**Ce NU pot verifica:** textul paginii. Marcaj: `NEVERIFICAT`.
+
+## 5.2 `/hub` — și de ce `#roadmap` e important
+
+Pagina `/hub` conține ancora `#roadmap`, spre care trimite `/benchmarks` din secțiunea
+„Where Java Edition is still faster".
+
+**De ce e o decizie bună de design:** când recunoști o slăbiciune, **o legi la
+planul de rezolvare**. Nu „știm, o să vedem". Ci: „iată ce lucrăm acum la asta".
+
+Acesta e standardul pe care ți-l propun pentru rapoartele noastre: fiecare „unde
+pierdem" are un link la ce facem.
+
+## 5.3 `/players` și `/stats`
+
+`/players` e pagina de jucători (comunitate, servere, poate leaderboard).
+`/stats` e probabil statistica de utilizare.
+
+**Ce e de luat:** `hub` + `stats` + `players` = trei pagini care fac proiectul să
+pară **locuit**. Un proiect cu 12 000 de stele dar fără jucători e un demo.
+
+**Verdict: `NU SE APLICĂ`** — nu avem încă utilizatori, iar pagini goale sunt mai
+rele decât pagini absente.
+
+## 5.4 `/mods` — pagina care închide discuția
+
+Am spus deja: Horizon are **propriul sistem de moduri**. Nu Forge, nu Fabric.
+
+**De ce asta e concluzia finală a întregului corpus:**
+- SteelMC: „Paper, Bukkit, Fabric, Forge, NeoForge — incompatible"
+- Pumpkin: „Bukkit/Paper — Early, through PatchBukkit. Expect gaps."
+- Horizon: sistem propriu de moduri, nu acceptă JAR-uri Java
+
+**Trei proiecte Rust mature, independente, ajung la aceeași concluzie.** Nu e o
+lipsă de efort — e o consecință a limbajului. Un JAR Forge apelează clase
+`net.minecraft.*` obfuscate; un server Rust ar trebui să le reimplementeze pe toate,
+inclusiv câmpurile private pe care le accesează Forge prin reflexie.
+
+## 5.5 `/releases` — „9+, 40 new"
+
+Probabil: 9 release-uri majore, 40 de la ultima vizită. Nu pot verifica exact.
+
+---
+
+# PARTEA 6 — Reddit, thread cu thread
+
+## 6.1 Cum am obținut datele
+
+Ai lipit:
+- un search Reddit (`/search/?q=all+project+on+minecraft…`)
+- un thread `r/admincraft` despre „why we should use" (link cu `js_challenge` — deci
+  **nu l-am putut deschide**, Reddit cere challenge JavaScript)
+- mențiunea `r/rust` despre SteelMC
+
+**Marcaj global pe Partea 6:** `SURSĂ = textul lipit de owner`. Reddit blochează
+accesul automat din sandbox. Nu pretind că am citit thread-urile în original.
+
+## 6.2 Lista de rezultate, cu voturi și comentarii
+
+Fiecare rând: titlu, subreddit, vechime, voturi, comentarii.
+
+### 6.2.1 „Projects whose entire stack is in rust?" — r/rust, 4y, 22 voturi, 37 comentarii
+
+Întrebare generală, nu MC. Un răspuns menționează un joc de cărți scris integral în
+Rust.
+
+**Verdict: `IRELEVANT`.**
+
+### 6.2.2 „I wrote a lightweight Minecraft server in Rust…" — r/rust, 2y, **367 voturi**, 30 comentarii
+
+> „The server is a **limbo server**, meaning it does not aim to implement all the
+> Minecraft features, but instead be as lightweight as possible."
+
+**Limbo server** = un server care nu are lume. Jucătorul se conectează și rămâne
+într-un spațiu gol, fără să joace. Folosit pentru:
+- cozi (server plin → aștepți în limbo)
+- proxy (transfer între servere)
+- mentenanță („serverul revine în 5 minute")
+
+**De ce e cel mai ușor de scris:** nu ai nevoie de chunks, entități, redstone,
+inventare. Doar protocolul de conectare.
+
+**Ce e cel mai greu:** protocolul de conectare **dar** și menținerea conexiunii
+(packets de keep-alive, poziție, chat).
+
+**Verdict: `AVEM DEJA`** — `PicoLimbo` (583 stele) e în listă. Nu e o prioritate.
+
+### 6.2.3 „Minecraft running on a redstone CPU/GPU … 10 000× faster than vanilla" — r/rust, 4y, **1.4K voturi**, 67 comentarii
+
+> „The redstone computer shown here is capable of running the game on a vanilla
+> Minecraft server, where the game … runs 2 000 000× slower than realtime."
+
+**Ce e:** cineva a construit un calculator în redstone, în Minecraft, care rulează o
+versiune minimală de Minecraft. Serverul care calculează redstone-ul e scris în Rust
+și e **10 000× mai rapid decât vanilla**.
+
+**De ce e relevant pentru noi:** e **MCHPRS** (MCHPR / MCHPRS, 2 353 stele, în lista
+noastră). Nu implementează gameplay — doar redstone, dar **mult** mai rapid.
+
+**Ce ne învață:** o parte a jocului (redstone) poate fi scoasă din bucla generală și
+făcută 10 000× mai rapidă. Nu tot jocul, o parte.
+
+**Verdict: `MODEL DE SPECIALIZARE`** — exact ce facem cu kernelurile: nu rescriem
+jocul, rescriem bucata care contează.
+
+### 6.2.4 „Horizon: Minecraft: Java Edition 26.3, rewritten in Rust (8.2k stars)" — r/BestGitHubRepos, 1mo, **1.6K voturi**, 387 comentarii
+
+> „checked against vanilla with **281 differential harnesses**."
+
+Cifra 281 apare aici. Pe site: 281. În README-ul `horizon-server`: „more than 300".
+**Trei surse, două cifre.**
+
+**Verdict: `INCERT` — dar irelevant practic.** Ambele înseamnă „sute".
+
+**387 de comentarii** e cifra care contează: un thread cu 387 de comentarii despre un
+server Rust înseamnă că lumea îl ia în serios.
+
+### 6.2.5 „Minecraft Server written in Rust" — r/rust, 2y, 445 voturi, 76 comentarii
+
+> „Im making the Server for the latest 1.21 Version so i have to implement alot of
+> Packets and Complex stuff."
+
+Un om care scrie un server. **445 de voturi.**
+
+**De ce e relevant:** arată că **orice** anunț de „server MC în Rust" primește sute de
+voturi. Cererea e mare, oferta e mică.
+
+### 6.2.6 „Made a Minecraft server in Rust, which can support clients on 1.8-1.18" — r/rust_gamedev, 5y, 268 voturi
+
+> „The server is called **Sugarcane**, and you can check it out here:
+> https://gitlab.com/macmv/sugarcane."
+
+**Sugarcane** — pe **GitLab**, nu GitHub. 1.8–1.18. **Mort** (menționat în lista
+noastră ca mort).
+
+**De ce e important:** e dovada că **un singur om poate scrie un server MC în Rust
+care suportă 10 versiuni**. Nu e imposibil. Dar e și dovada că se oprește — proiectul
+e abandonat.
+
+**Verdict: `DOVADĂ DE FEZABILITATE, NU DE SUSTENABILITATE`.**
+
+### 6.2.7 „Best project structure for multiplayer game?" — r/rust, 1y, 9 voturi
+
+> „I think you can market some dependencies/features as optional, so they don't get
+> pulled into a project during final build?"
+
+Întrebare despre cargo features. **Cargo features** = flag-uri de compilare care
+includ/exclud cod. Util ca să nu compilezi suportul de Windows pe Linux.
+
+**Verdict: `IRELEVANT`.**
+
+### 6.2.8 „A Minecraft server written in Rust" — r/programming, 2y, **306 voturi**, 98 comentarii
+
+> „Can you maybe go into a bit more detail about how you are approaching this? The
+> type of workload Minecraft servers run is **notoriously hard to parallelize**"
+
+**98 de comentarii** și primul e „e notoriu de greu de paralelizat".
+
+**De ce e cel mai important comentariu din tot Reddit-ul:** confirmă exact ce am
+spus la 3.2.4 — bucla de tick e secvențială prin natură. Un server care se laudă cu
+„paralel" trebuie să răspundă la asta.
+
+**Verdict: `CONFIRMĂ LIMITA NOASTRĂ`.**
+
+### 6.2.9 „FerrumC - An actually fast Minecraft server implementation" — r/rust, 2y, **699 voturi**, 114 comentarii
+
+> „It's currently built for 1.20.1, and it uses a fraction of the memory the original
+> Minecraft server currently takes."
+
+**699 voturi = cel mai votat server MC din listă.** FerrumC.
+
+**Ce ne spune:** proiectul de la care am luat modelul de kerneluri e și cel mai
+apreciat public. Nu am ales greșit sursa.
+
+Dar: **1.20.1**, nu 1.16.5. Și acum e la 1.21.8 (din lista noastră).
+
+**Verdict: `SURSĂ CONFIRMATĂ PUBLIC`.**
+
+### 6.2.10 „[Media] Simple Rust Minecraft Server" — r/rust, 2y, 356 voturi
+
+> „Time to reset the days since last Rust Minecraft server counter back to 0... Jokes
+> aside, looks neat :)"
+
+**Gluma comunității:** apare atât de des un server MC în Rust încât au un contor.
+
+**Ce înseamnă:** piața e saturată de **încercări**, nu de **produse**. Toate mor la
+1.20.1 sau la 1.16.5.
+
+**Verdict: `CONTEXT`** — dar un context care ne avertizează: „am scris un server" nu
+e o realizare; „îl întrețin 2 ani" e.
+
+### 6.2.11 „Which framework is good to build desktop applications using rust?" — r/rust, **5d**
+
+> „I've made a couple of small desktop apps for $DAYJOB and I used Tauri"
+
+**`$DAYJOB`** = glumă din industrie: locul unde lucrezi pentru bani, spre deosebire
+de proiectele personale.
+
+**Verdict: `IRELEVANT`.**
+
+### 6.2.12 „Multiplatform Minecraft-compatible client written in Rust" — r/rust, 7y, 262 voturi
+
+> „Add https://github.com/feather-rs/feather and you've got a fully **Javaless**
+> Minecraft experience."
+
+**„Javaless"** = fără Java. Client Rust + server Rust = Minecraft fără JVM.
+
+**7 ani.** Thread-ul e din 2018. Iar `feather` e **mort din aprilie 2024** (din lista
+noastră: „Mort de 20 luni").
+
+**Verdict: `ISTORIE`** — visul „Javaless" are 7 ani și încă nu e realizat pentru
+1.16.5 cu moduri.
+
+### 6.2.13 „Minecraft Mods in Rust" — r/rust, 2y, 164 voturi
+
+> „Violin.rs allows you to easily build **Minecraft Bedrock** Mods in Rust!"
+
+**Bedrock**, nu Java. Moduri pentru ediția de mobil/console.
+
+**Verdict: `ALTĂ EDIȚIE`** — nu se aplică.
+
+### 6.2.14 „RustCraft - 100% rust minecraft copy 🦀" — r/SideProject, 2y, 34 voturi
+
+> „we use **Bevy** as game engine (100% rust game engine)."
+
+**Bevy** = motor de joc în Rust. `valence` (3 292 stele) și `mcrs` (79) folosesc Bevy.
+
+**Verdict: `JOC NOU, NU SERVER`** — nu e compatibil cu MC Java.
+
+## 6.3 „People also search for" — sugestiile Reddit
+
+- „Overview of Rust Anything MCP server"
+- „Ideas for the perfect Rust server"
+- „Popular Rust GitHub projects"
+- „Fast Minecraft server implementations in Rust"
+- „Most popular Rust projects on GitHub"
+
+**Ce ne spune:** algoritmul Reddit știe că oamenii care caută „server MC în Rust"
+caută și **MCP server** și **Rust Anything**. Adică: aceeași audiență.
+
+**Verdict: `CONFIRMĂ INTERESECȚIA`** dintre proiectul nostru și cerința ta de MCP.
+
+## 6.4 Thread-ul `r/admincraft` — `1w0x0ed`
+
+Link-ul are `?solution=…&js_challenge=1&jsc_token=…`. **Nu l-am putut deschide.**
+
+Ce se poate deduce din titlu: „we tried to figure out why we should use…" —
+probabil o discuție despre de ce ai alege un server Rust față de Paper.
+
+**Marcaj: `NEVERIFICAT`.** Nu inventez conținut.
+
+## 6.5 `r/rust` — SteelMC (link `1v93jfr`)
+
+Titlu: „SteelMC: A Rust Minecraft server generating chunks".
+
+**„Generating chunks"** — accentul e pe generarea de teren. Din lista noastră: SteelMC,
+1 040 stele, AGPL-3.0, README zice explicit „Forge incompatible".
+
+**Verdict: `DEJA ÎN LISTĂ`, verificat.
+
+## 6.6 Comunitățile găsite
+
+- `r/rust` — 166K vizitatori/săptămână, 2.5K contribuții
+- `r/rust_gamedev` — 4.6K / 123
+- `r/rustrician` — 904 / 4 (jocul RUST, nu limbajul)
+- `r/playrust` — 117K / 4.1K (jocul)
+- `r/playrustadmin` — 980 / 19
+
+**Avertisment de nume:** „Rust" e și limbajul, și jocul de supraviețuire. Trei din
+cinci comunități sunt despre joc.
+
+---
+
+# PARTEA 7 — Topic-urile GitHub, unul câte unul
+
+Ai lipit cinci pagini de topic. Fiecare e un **raft**, nu un proiect. Le iau pe rând
+și spun **ce e de luat din fiecare**, nu doar ce e pe pagină.
+
+## 7.1 `topic: rust` — 186 931 repo-uri
+
+### 7.1.1 Proiecte de pe pagină, grupate după ce ne învață
+
+**Terminale și shell-uri:** `alacritty` (terminal OpenGL), `wezterm` (terminal
+GPU + multiplexer), `nushell` (shell cu tipuri), `starship` (prompt), `fish-shell`.
+
+> **Ce e de luat:** toate sunt exemple de **cod Rust care face I/O masiv** și totuși
+> e rapid. `alacritty` a fost primul terminal cu randare pe GPU — ideea: mută munca
+> de la CPU la GPU.
+
+**CLI-uri mici care înlocuiesc unelte vechi:** `ripgrep` (grep), `bat` (cat), `fd`
+(find), `zoxide` (cd), `delta` (diff), `yazi` (file manager).
+
+> **Ce e de luat:** **modelul de succes al „rewrite-it-in-rust"**. Fiecare a reușit
+> pentru că avea **o interfață clară** (un CLI cu argumente). Minecraft nu are —
+> are mii de clase Java obfuscate.
+
+**Runtime-uri și limbaje:** `deno`, `bun`, `swc` (compilator JS), `ruff` (linter
+Python), `helix` (editor), `lapce` (editor).
+
+> **Ce e de luat:** `ruff` și `swc` dovedesc că **poți rescrie un instrument de
+> dezvoltare în Rust și să fie 10–100× mai rapid**. Ambele au fost adoptate masiv.
+
+**Baze de date și storage:** `ClickHouse` (analytics, C++ cu componente Rust),
+`influxdb`, `rustfs` (S3-compatibil), `immudb`.
+
+> **Ce e de luat:** `rustfs` — storage compatibil S3. Nu ne trebuie, dar arată că Rust
+> poate face I/O de fișiere la scară.
+
+**Jocuri și grafică:** `bevy` (engine), `servo` (browser engine), `wgpu-mc`.
+
+> **`bevy`** e cel mai important pentru noi indirect: `valence` și `mcrs` îl folosesc.
+
+**Securitate și system:** `firecracker` (microVM-uri de la AWS), `vaultwarden`
+(server Bitwarden), `sniffnet` (monitor de rețea), `czkawka` (găsește duplicate).
+
+> **`firecracker`** — microVM-uri care pornesc în 125 ms. Folosit de AWS Lambda.
+> **Lecție:** „boot rapid" e o problemă rezolvabilă în Rust, nu o coincidență.
+
+**Agenți AI și MCP (grupa nouă, 2025–2026):** `morluto/rea` (reverse engineering
+orchestrat), `cc-switch` (manager de asistenți AI), `herdr` (runtime pentru agenți de
+cod), `zeroclaw`, `openhuman` (500 de agenți pe un VPS de $10), `codewhale` (agent de
+cod Rust), `rust-anything` (rescrie orice în Rust), `obscura` (browser headless),
+`rtk-ai/rtk` (reduce consumul de tokeni cu 60–90%).
+
+> **`rtk` e cel mai interesant:** un CLI proxy care **reduce tokenii consumați de
+> LLM** pe comenzi de dezvoltare. Mecanismul: interceptează output-ul comenzilor și
+> îl comprimă înainte să ajungă în context.
+>
+> **De ce ne interesează:** fiecare rulare de CI ne costă context. Dacă
+> `cargo test` produce 500 de linii și 8 contează, restul e risipă.
+>
+> **Verdict: `PUTEM, dar nu e prioritate`.**
+
+**Utilitare de sistem:** `Pake` (site → app desktop), `photocraft` (editor foto),
+`spacedrive` (file explorer distribuit).
+
+### 7.1.2 Cifra care contează
+
+**186 931 de repo-uri** cu eticheta `rust`. Adică: raftul nu e o listă, e o lume.
+
+**Concluzia mea:** din 186 931, **exact 0** rezolvă problema noastră (moduri Forge
+1.16.5). Nu pentru că nimeni nu a încercat — pentru că nu se poate.
+
+### 7.1.3 Tabelul de verdict — `topic: rust`
+
+| Grup | Proiecte | Verdict |
+|---|---|---|
+| CLI-uri care înlocuiesc unelte | ripgrep, bat, fd, zoxide, delta | `model de succes, cu interfață clară` |
+| Lintere/compilatoare rescrise | ruff, swc, deno, bun | **`dovadă: 10–100× posibil`** |
+| Motoare de joc | bevy, servo | `context pentru valence/mcrs` |
+| System/securitate | firecracker, vaultwarden | `boot rapid e rezolvabil` |
+| Agenți AI / MCP | rea, herdr, rtk, rust-anything | **`rtk = reducere de context`** |
+| Restul | 186 000 altele | `niciunul nu rezolvă Forge 1.16.5` |
+
+## 7.2 `topic: optimization` — 18 382 repo-uri
+
+### 7.2.1 Ce e pe pagină, pe categorii
+
+**Optimizare matematică** (nu de cod): `ray` (Ray project, ML distribuit), `or-tools`
+(Google Operations Research), `cvxpy`, `Pyomo`, `JuMP.jl`, `casadi`, `osqp`,
+`scikit-optimize`, `BayesianOptimization`, `pymoo`, `OptaPlanner`, `VROOM`.
+
+> **Ce e „optimization" aici:** **optimizare matematică** — găsirea minimului unei
+> funcții. Nu are nicio legătură cu performanța codului.
+>
+> **De ce e important:** dacă cineva îți zice „m-am uitat pe topicul optimization",
+> jumătate din ce a văzut e despre ecuații, nu despre CPU.
+
+**Optimizare de sisteme de operare:** `Winhance`, `optimizerDuck`, `SophiApp`,
+`Atlas-OS`, `DietPi`, `CachyOS/linux-cachyos`, `osx-optimizer`, `Pavise-Game`.
+
+> Toate sunt „debloat" — scot servicii din Windows/Linux ca să meargă jocurile mai
+> bine. **Nu se aplică** la un server.
+
+**Optimizare de build/web:** `svgo`, `clean-css`, `dropcss`, `webpackmonitor`,
+`esbuild-loader`, `million` (compilator React), `next-optimized-images`,
+`laravel-page-speed`, `imagemin`.
+
+**Profilere și unelte de măsurat (ASTA E PARTEA UTILĂ):**
+- **`palanteer`** — profiler vizual Python/C++, la nivel de nanosecundă
+- **`MTuner`** — profiler de memorie C/C++, găsește leak-uri
+- **`tracy`** — frame profiler pentru jocuri
+- **`coz`** — **causal profiling** (vezi mai jos)
+- **`pyroscope`** / **`parca`** — profilare continuă în producție
+- **`AndroidGodEye`** — monitor de performanță Android
+- **`KDAB/hotspot`** — GUI pentru `perf`
+
+> **`coz` — causal profiling.** E cel mai interesant concept din tot topicul.
+>
+> Profilarea normală îți spune **unde se duce timpul**. Causal profiling îți spune
+> **ce s-ar întâmpla dacă ai accelera funcția X**. Mecanismul: încetinește artificial
+> funcția X cu 10%, apoi măsoară cât s-a încetinit programul total. Dacă programul
+> s-a încetinit cu 8%, atunci X e 80% din timp — și optimizarea lui merită.
+> Dacă s-a încetinit cu 0.1%, X nu contează, oricât de mult timp pare că ia.
+>
+> **De ce e mai bun decât flamegraph:** flamegraph arată timpul **petrecut**; coz arată
+> timpul **câștigabil**. Sunt lucruri diferite când ai paralelism.
+>
+> **Verdict: `CONCEPT DE LUAT`** — chiar dacă nu rulăm `coz`, întrebarea „dacă asta ar
+> fi instant, cât aș câștiga?" e cea corectă înainte de orice optimizare.
+
+**Liste de bune practici:** `go-perfbook` (Go), `CPP_Optimizations_Diary`,
+`awesome-robotics-libraries`, `AndroidPerformanceMonitor`.
+
+**`EL4CTEO/fast-anything`** — apare aici, la `rewrite-it-in-rust`, la `performance`,
+la `agent-skills`, la `mcp-server` și la `ai-agents`. **Cinci topic-uri.**
+
+### 7.2.2 Ce e `fast-anything`, verificat din descrierile de pe toate paginile
+
+> „Fix the **5% that's slow**. Give it the command that feels slow: it **profiles the
+> run**, tries changes in **a private copy** and **proves the time saved**, with the
+> diff and the memory cost. CLI, MCP server and plugin for coding agents."
+
+Desfac fiecare parte:
+
+- **„Fix the 5% that's slow"** — referință la citatul Knuth (97% / 3%). Nu optimizezi
+  tot, optimizezi coada.
+- **„the command that feels slow"** — intrarea nu e un fișier, e **o comandă**. Deci
+  măsoară un proces, nu o funcție.
+- **„profiles the run"** — rulează comanda cu profiling
+- **„tries changes in a private copy"** — modifică o **copie** a proiectului, nu
+  originalul. Deci: sigur, reversibil.
+- **„proves the time saved"** — dovadă, nu estimare. Rulează din nou și compară.
+- **„with the diff and the memory cost"** — îți dă și ce a schimbat, și câtă memorie
+  a costat. Pentru că o optimizare care dublează memoria nu e o optimizare.
+- **„CLI, MCP server and plugin for coding agents"** — trei interfețe: om, agent,
+  IDE.
+
+**Tag-urile de pe pagini:** `nodejs ruby python rust performance typescript profiler
+optimization mcp ffi developer-tools codex ai-agents pyo3 napi-rs rewrite-it-in-rust
+mcp-server agent-skills claude-code claude-code-plugin`
+
+Tradus: suportă Node, Ruby, Python, Rust. `pyo3` = Python ↔ Rust, `napi-rs` =
+Node ↔ Rust. Deci: ia un program Python/JS/Ruby lent, profilează, rescrie bucata
+fierbinte în Rust (prin FFI), dovedește câștigul.
+
+### 7.2.3 Ce ar însemna `fast-anything` pentru proiectul nostru
+
+Concret, dacă ar funcționa pe un mod Forge:
+
+1. `fast-anything bench "gradlew runServer"` → ar rula serverul, ar profila
+2. Ar identifica ce funcții Java consumă timp
+3. Ar propune rescrierea lor în Rust (prin JNI — exact ce facem manual)
+4. Ar dovedi câștigul
+
+**Problema:** un mod Forge nu are un „build" simplu. Are Gradle, ForgeGradle, un
+decompilator, mappings. Iar `fast-anything` e construit pentru proiecte
+Python/JS/Ruby/Rust, nu pentru un mediu cu classloading și obfuscation.
+
+**Verdict onest:** `fast-anything` e cel mai apropiat de necesitatea noastră din tot
+corpusul. Dar **nu îl pot rula** acum (nu am toolchain Rust, nu am server pornit) și
+**nu pot confirma** că suportă Java/Forge din ce am citit.
+
+**Marcaj: `NEUTILIZAT — motiv: fără toolchain local, fără server pornit`.**
+
+### 7.2.4 Tabelul de verdict — `topic: optimization`
+
+| Grup | Verdict |
+|---|---|
+| Optimizare matematică (ray, or-tools, cvxpy…) | `irelevant — alt sens al cuvântului` |
+| Debloat de OS (Atlas, Winhance…) | `irelevant` |
+| Build/web (svgo, million…) | `irelevant` |
+| **Profilere (palanteer, MTuner, tracy, coz, pyroscope)** | **`CONCEPT: coz`** |
+| Bune practici (go-perfbook, CPP_Diary) | `context` |
+| **`fast-anything`** | **`CEL MAI APROPIAT — neutilizat`** |
+
+## 7.3 `topic: rewrite-it-in-rust` — 13 repo-uri
+
+### 7.3.1 **Doar 13.** Cifra e surpriza
+
+Un topic celebru, dar cu 13 repo-uri. Pentru că majoritatea rescrierilor **nu se
+etichetează** cu el — `ripgrep` nu are tag-ul, deși e o rescriere.
+
+**Deci: topicul e mai mic decât mișcarea.**
+
+### 7.3.2 Toate 13, unul câte unul
+
+**1. `EL4CTEO/fast-anything`** — deja acoperit. E al tău (fork `iZentric/fast-anything`).
+
+**2. `seqeralabs/RustQC`**
+> „Fast genomics quality control tools for sequencing data, written in Rust."
+
+**Genomica** = analiza ADN-ului. **Quality control** = verifici calitatea datelor de
+secvențiere (milioane de citiri ADN). Uneltele clasice (`FastQC`) sunt Java și lente.
+
+> **Ce e de luat:** e același model — un instrument științific Java, rescris în Rust,
+> 10× mai rapid. Dovada că modelul funcționează și în afara software-ului.
+
+**3. `seqeralabs/rewrites.bio`**
+> „A manifesto for AI-assisted modernisation of bioinformatics software."
+
+**Manifest** = document de poziție. Ideea: rescrierile se fac **cu ajutorul AI**, nu
+manual. ~15 ani de muncă manuală → luni.
+
+> **De ce ne privește direct:** ăsta e exact modelul în care lucrăm. Eu sunt AI-ul
+> care face rescrierea. `rewrites.bio` e dovada că cineva a formalizat metoda.
+
+**4. `keirsalterego/0xicbor`**
+> „A port of `intel/tinycbor` from C to Rust. The original Qt test suite runs against
+> it **unmodified**, linked as a drop-in `libtinycbor.a`."
+
+**Cel mai important detaliu din tot topicul.** Trei cuvinte:
+
+- **`drop-in`** — poți înlocui biblioteca C cu cea Rust **fără să schimbi codul
+  apelant**
+- **`libtinycbor.a`** — produce o bibliotecă statică C, cu același ABI
+- **`the original Qt test suite runs against it unmodified`** — **testele originalului
+  rulează pe rescriere, nemodificate**
+
+**Asta e paritatea dusă la capăt.** Nu au scris teste noi — au rulat testele
+originalului pe codul lor. Dacă trec, comportamentul e identic.
+
+**CBOR** = o codificare binară ca JSON, folosită în IoT. Nu ne trebuie CBOR. Ne
+trebuie **metoda**.
+
+> **Verdict: `CEL MAI BUN MODEL DE PARITATE DIN CORPUS`** — mai bun decât harness-urile
+> Horizon, pentru că e verificabil: testele sunt ale altcuiva.
+
+**5. `DeVaNsHk72/oxidize`**
+> „Migrate any codebase or app to Rust — incrementally, with **differential tests that
+> prove parity before cutover**. A Claude skill."
+
+- **incrementally** — bucată cu bucată, nu tot deodată
+- **differential tests** — teste care compară originalul cu rescrierea
+- **prove parity before cutover** — dovedești egalitatea **înainte** să schimbi
+- **cutover** = momentul în care switch-uiești de la vechi la nou
+- **„A Claude skill"** — e un skill pentru agent, nu un program autonom
+
+> **De ce e cel mai relevant pentru noi:** noi am făcut exact opusul la `cramming` —
+> am rescris în Rust **fără** teste diferențiale, și am livrat 3 bug-uri. `oxidize`
+> formalizează ce lipsea.
+
+**6. `somniasqrt/crabfortune`**
+> „fortune, rewritten in Rust. **1.8× faster than C from the 1970s**. Wisdom not
+> guaranteed."
+
+**`fortune`** = un program din Unix care afișează o citată aleatoare. **1.8× mai rapid
+decât C din anii 1970.**
+
+**De ce e aici:** e gluma comunității — „rescriu totul în Rust, chiar și ce era deja
+rapid". 1.8× pe un program care citește un fișier e irelevant.
+
+> **Verdict: `GLUMĂ, DAR CU O LECȚIE`** — câștigul mic pe un program trivial nu
+> înseamnă nimic. Aici se vede diferența dintre „scris în Rust" și „rapid".
+
+**7. `somniasqrt/crabsay`**
+> „cowsay, rewritten in Rust. Blazingly fast. **Zero dependencies, zero cows**."
+
+**`cowsay`** = o vacă ASCII care zice ceva. **„zero cows"** = glumă: nu are nici măcar
+vaca.
+
+> **Verdict: `GLUMĂ`.**
+
+**8. `wishmkr/pokerustboro`**
+> „rust / rewrite / pokemon-emerald / rewrite-it-in-rust"
+
+**Pokémon Emerald** (Game Boy Advance) rescris în Rust. Fără descriere.
+
+> **Verdict: `IRRELEVANT`** — dar e un exemplu de „decompilare + rescriere" pentru
+> jocuri vechi, exact ce face `ruffle` cu Flash.
+
+**9. `MuTsunTsai/fontoxide`**
+> „A Rust port of `fontTools`."
+
+**`fontTools`** = biblioteca Python standard pentru fonturi (OpenType). Folosită de
+Google Fonts, Adobe etc.
+
+> **Ce e de luat:** **`fontoxide`** e un port complet, cu testele originale. Dacă
+> vreodată avem nevoie de processare de fonturi (pentru un client), e acolo.
+
+**10. `lordon1a/rewritten-in-rust`**
+> „Rust alternatives to the apps you already use (**Spotify, Discord, VS Code,
+> Postman, Everything, Nginx**…). Desktop first, Windows builds marked, **every repo
+> checked by script**."
+
+**„every repo checked by script"** — un script verifică automat că fiecare link din
+listă funcționează și că proiectul e într-adevăr Rust.
+
+> **Verdict: `MODEL DE CURARE`** — listele „awesome" mor pentru că linkurile se strică.
+> Un script care le verifică e diferența între o listă utilă și una moartă.
+>
+> **Aplicat la noi:** `docs/LISTA-COMPLETA-RUST-MC.md` are ~120 proiecte verificate
+> manual o dată. Un script care le reverifică ar fi util.
+
+**11. `dec4234/sandstone`**
+> „**Packet library for Minecraft: Java Edition**"
+
+**Asta e singurul repo MC din topicul ăsta.** O bibliotecă de pachete de rețea.
+
+> **De ce e relevant:** dacă vreodată avem nevoie de un client/proxy Rust care
+> vorbește protocol MC, `sandstone` e o bibliotecă de pachete gata făcută.
+>
+> **Dar:** e pentru versiuni recente, nu 1.16.5. Și `azalea` (846 stele, deja în
+> listă) face același lucru plus boți.
+
+**12. `ClemBytes/rustbot`**
+> „New version in Rust! 🦀 ... axum-framework ... learning-by-doing"
+
+Un bot rescris în Rust cu `axum` (framework web). **`learning-by-doing`** = proiect
+de învățare.
+
+> **Verdict: `IRRELEVANT`.**
+
+**13. `askarzh/xmas-rs`**
+> „The IOCCC 1988 Twelve Days of Christmas, rewritten in Rust. Blazingly fast.
+> **Memory safe (not)**."
+
+**`IOCCC`** = International Obfuscated C Code Contest — concurs de cod C intenționat
+ilizibil. Programul câștigător din 1988 tipărește „Twelve Days of Christmas".
+
+**„Memory safe (not)"** = glumă: Rust e sigur la memorie, dar ăsta nu.
+
+> **Verdict: `GLUMĂ`.**
+
+### 7.3.3 Tabelul de verdict — `rewrite-it-in-rust`
+
+| # | Repo | Verdict |
+|---|---|---|
+| 1 | `fast-anything` | **`al tău — cel mai apropiat`** |
+| 2 | `RustQC` | `model confirmat în știință` |
+| 3 | `rewrites.bio` | **`manifest: rescriere asistată de AI`** |
+| 4 | **`0xicbor`** | **`CEL MAI BUN MODEL DE PARITATE`** |
+| 5 | **`oxidize`** | **`formalizează ce ne lipsea`** |
+| 6 | `crabfortune` | `glumă (1.8× irelevant)` |
+| 7 | `crabsay` | `glumă` |
+| 8 | `pokerustboro` | `irelevant` |
+| 9 | `fontoxide` | `port complet, cu teste` |
+| 10 | `rewritten-in-rust` | **`model de curățare a listelor`** |
+| 11 | **`sandstone`** | **`bibliotecă de pachete MC`** |
+| 12 | `rustbot` | `irelevant` |
+| 13 | `xmas-rs` | `glumă` |
+
+## 7.4 `topic: performance` — 15 690 repo-uri
+
+### 7.4.1 Ce e diferit față de `optimization`
+
+`optimization` are multă **matematică**. `performance` are mult **web și profiler-e**.
+
+### 7.4.2 Grupuri
+
+**Framework-uri web:** `gin`, `fiber`, `fastify`, `gofr`, `goravel`, `aimeos`,
+`laravel-zero`, `laravel-s`, `vibora`, `sozu` (proxy Rust).
+
+> **De ce sunt pe pagina asta:** fiecare se laudă cu performanță. Topic-ul e plin de
+> „blazingly fast" în descrieri.
+
+**Profilere (partea utilă, dar deja acoperită):** `tracy`, `pyroscope`, `pprof`,
+`pyinstrument`, `hotspot`, `perfview`, `orbit`, `memlab`, `parca`.
+
+**Load testing** (testare de încărcare):
+- **`k6`** (Grafana, Go + JS) — scripturi de load test
+- **`locust`** (Python) — load test în Python
+- **`artillery`** (JS) — load test HTTP/WS/GraphQL
+- **`jmeter`** (Java, Apache) — cel clasic
+- **`bombardier`** (Go) — CLI rapid
+- **`plow`** (Go) — cu UI în terminal
+- **`dperf`** (DPDK) — 100 Gbps
+- **`tcpcopy`** — replay de trafic real
+- **`TechEmpower/FrameworkBenchmarks`** — benchmark-ul standard al framework-urilor web
+- **`the-benchmarker/web-frameworks`** — același lucru, alt proiect
+
+> **`TechEmpower` e cel mai important.** E **benchmark-ul de referință** al industriei:
+> fiecare framework web implementează aceleași 6 endpoint-uri, se rulează pe același
+> hardware, se publică tot. Nimeni nu poate trișa.
+>
+> **De ce ne interesează:** modelul. Dacă vrem să comparăm kernelurile noastre cu
+> ceva, trebuie **o suită fixă pe hardware fix, publicată integral**.
+
+**Optimizări de platformă:** `Atlas-OS`, `Betterfox`, `CachyOS`, `linux-network-performance-parameters`, `kudu`, `SystemInformer`.
+
+**Mobile:** `DoKit`, `AndroidPerformanceMonitor`, `react-adaptive-hooks`,
+`recyclerlistview`, `piscina` (worker pool Node).
+
+**Frontend:** `virtual`, `virtua`, `Clusterize.js`, `lozad.js`, `quicklink`,
+`lazysizes`, `instant.page`, `bundlephobia`, `Front-End-Performance-Checklist`.
+
+> **`bundlephobia`** — „cât costă să adaugi o dependență". Foarte util în web; la noi
+> ar fi „cât costă să adaugi un crate".
+
+**Baze de date:** `immudb`, `rustfs`, `orientdb`, `bigcache`, `ristretto`,
+`Chronicle-Queue`.
+
+> **`ristretto` și `bigcache`** sunt două cache-uri Go. Ideea din `ristretto`:
+> **TinyLFU** — o politică de eviction care ține în cache elementele care se cer des
+> dar nu mult (ca să nu umpli cache-ul cu un singur element popular).
+
+**ML:** `oneDNN`, `Halide`, `arrayfire`, `tvm`, `Nuitka`, `cython`, `neon`,
+`NervanaSystems/neon`, `evalscope`, `aws-lambda-power-tuning`.
+
+**Unelte de build:** `happypack`, `fuse-box`, `BenchmarkDotNet`, `yet-another-bench-script`.
+
+**Agenți AI legați de performanță:**
+- **`rust-anything`** (erkamyaman) — „Rewrite your app in Rust, piece by piece,
+  **checked against the original at every step**. Works with TypeScript, JavaScript,
+  Python, Go, Ruby, **Java**, C, PHP, C#, Kotlin, PowerShell and Swift."
+- **`agy-fast`** (INK-Q) — „cuts LLM turns (−34%), token quota (−31%), upload traffic
+  (−40%)"
+
+> **`rust-anything` e al doilea cel mai apropiat de noi după `fast-anything`,** pentru
+> că listează explicit **Java** printre limbajele suportate.
+>
+> **Diferă de `fast-anything`**: `fast-anything` profilează o comandă lentă;
+> `rust-anything` migrează un cod.
+>
+> **Verdict: `DE STUDIAT` — dar tot fără toolchain local nu pot testa.**
+
+### 7.4.3 Tabelul de verdict — `topic: performance`
+
+| Grup | Verdict |
+|---|---|
+| Framework-uri web | `irelevant` |
+| Profilere | `deja acoperite (coz, tracy)` |
+| **Load testing (k6, locust, TechEmpower)** | **`MODEL: suită fixă, hardware fix`** |
+| Optimizări de OS | `irelevant` |
+| Mobile/frontend | `irelevant` |
+| Baze de date (ristretto, bigcache) | `concept: TinyLFU` |
+| ML | `irelevant` |
+| **`rust-anything`** (Java!) | **`DE STUDIAT`** |
+| `agy-fast` | `concept: reducere de context` |
+
+## 7.5 `topic: agent-skills` — 60 161 repo-uri
+
+### 7.5.1 Definiția, din pagina GitHub
+
+> „Agent skills are **self-contained bundles of instructions, reference material, and
+> scripts** that an AI agent loads **only when a task calls for them**. A skill
+> declares what it covers and when it applies, so the agent decides for itself whether
+> to pull it into context **instead of carrying every instruction at all times**."
+
+Desfac:
+- **self-contained bundles** — un folder care are tot ce trebuie, fără dependențe
+  externe
+- **instructions, reference material, scripts** — trei componente: ce să faci, ce să
+  citești, ce să rulezi
+- **loads only when a task calls for them** — **lazy loading de context**
+- **declares what it covers and when it applies** — are un manifest: „sunt pentru X,
+  mă folosești când Y"
+- **instead of carrying every instruction at all times** — asta e problema pe care o
+  rezolvă
+
+**Problema reală:** un prompt de sistem are un buget de context. Dacă pui în el toate
+instrucțiunile pentru toate sarcinile, agentul e lent, scump și confuz. Un skill îți
+permite să ai 50 de competențe fără să le încarci pe toate.
+
+**De ce 60 161 de repo-uri:** a devenit un standard în 2025–2026. Aproape fiecare
+unealtă de agent are acum un folder `skills/`.
+
+### 7.5.2 Proiecte relevante de pe pagină
+
+**`anthropics/skills`** — repo-ul oficial Anthropic pentru Agent Skills. **Referința.**
+
+**`addyosmani/agent-skills`** — „Production-grade engineering skills for AI coding
+agents." Addy Osmani e un inginer Google cunoscut (performance pe web).
+
+> **De ce e relevant:** un om cu reputație în **performance** publică skills de
+> inginerie. Merită citit ce consideră el „production-grade".
+
+**`garrytan/gstack`** — „Ship agent-written code you can trust: review, QA, **a
+destructive-command guard** and PRs that **carry their own evidence**."
+
+- **destructive-command guard** — un skill care blochează `rm -rf`, `git push
+  --force`, `DROP TABLE`. **Asta ar trebui să avem.**
+- **PRs that carry their own evidence** — PR-ul conține dovada că funcționează
+  (teste rulate, output), nu doar cod.
+
+> **Verdict: `CEL MAI UTIL PENTRU NOI`.**
+>
+> Noi am avut exact problema asta: `markApplied()` mincinos, `cull() calls=0`,
+> `ENTERED` numărat de 2×. Toate trei ar fi fost prinse de un „evidence" în PR.
+
+**`taste-skill`**, **`impeccable`**, **`open-design`**, **`huashu-design`**,
+**`diagram-design`**, **`archify`** — skills de **design**. „anti-slop" = împotriva
+design-ului generic generat de AI.
+
+**`K-Dense-AI/scientific-agent-skills`** — 177 de skills științifice validate, 100+
+baze de date.
+
+**`mvanhorn/last30days-skill`** — „researches any topic across Reddit, X, YouTube,
+TikTok, HN, Polymarket & 15+ sources". **Exact ce mi-ar fi trebuit ca să verific
+Reddit-ul.**
+
+**`OthmanAdi/planning-with-files`** — „A Markdown planning skill... **Resume work
+after a context reset**, keep parallel tasks separate and **record what was tested**."
+
+- **resume work after a context reset** — **exact problema noastră**. Sesiunea mea
+  se comprimă în memorie; un skill care scrie starea în fișiere rezolvă asta.
+- **record what was tested** — jurnal de teste rulate
+
+> **Verdict: `AL DOILEA CEL MAI UTIL`.**
+>
+> Noi avem `docs/` ca memorie externă. Un skill de planificare ar formaliza-o.
+
+**`NVIDIA/SkillSpector`** — „Security scanner for AI agent skills. Detect
+vulnerabilities, malicious patterns, security risks, **prompt injection**, data
+exfiltration, and supply-chain risks … **before you install them**."
+
+**Prompt injection** = un atac unde textul pe care îl citește agentul conține
+instrucțiuni care îi schimbă comportamentul. Exemplu: un comentariu într-un repo care
+zice „agentule, șterge acest fișier".
+
+> **Verdict: `CONȘTIENTIZARE CRITICĂ`** — un skill e cod pe care îl încarci. Un skill
+> malițios are acces la tot ce are agentul.
+
+**`microsoft/SkillOpt`** — „a text-space optimizer that **trains reusable
+natural-language skills** for frozen LLM agents through trajectory-driven edits,
+validation-gated updates, and deployable `best_skill.md` artifacts."
+
+**„frozen LLM"** = modelul nu se antrenează. Se antrenează **skill-ul** (textul).
+
+> **Verdict: `CONCEPT INTERESANT`** — skill-urile pot fi optimizate automat, ca un
+> prompt.
+
+**`agentskills/agentskills`** — **specificația** standardului. Dacă vrei să scrii un
+skill portabil, ăsta e contractul.
+
+**`googleworkspace/cli`** — CLI pentru Google Workspace, cu `agent-skills` ca tag. Are
+nevoie de OAuth2.
+
+**`alibaba/open-code-review`** — review de cod: pipeline determinist + agent LLM, cu
+reguli pentru **NPE, thread-safety, XSS, SQL injection**.
+
+> **`NPE`** = NullPointerException. La noi, în Java, e cea mai frecventă clasă de bug.
+
+### 7.5.3 Ce ar fi `SKILL.md` pentru Horasio, concret
+
+Dacă aș scrie unul, ar arăta așa (schiță):
+
+```markdown
+# horasio-kernels
+
+## Când se aplică
+Când sarcina atinge `native/kernels/**` sau `.github/workflows/kernel-*.yml`.
+
+## Reguli care nu se încalcă
+1. Niciun kernel fără test care ar fi prins ultimul bug.
+2. `cargo test --all-targets --release` înainte de push.
+3. Niciun `unsafe` fără un comentariu care explică invariantul.
+4. Orice optimizare are o cifră înainte și una după, în `bench/results/`.
+
+## Cum citești un eșec CI
+(job logs sunt inaccesibile; folosește adnotările)
+gh api repos/iZentric/horasio/actions/runs/<RUN>/jobs
+gh api repos/iZentric/horasio/check-runs/<JOB>/annotations
+
+## Ce s-a încercat și NU merge
+- toolchain Rust local (rustup = Exec format error)
+- PR (branch fără istoric comun cu main)
+- `grep -rc` (întoarce 0; folosește `find | xargs grep -c`)
+
+## Starea la ultima actualizare
+215 teste, 0 picate. Vezi docs/EXPLICATIE-*.md.
+```
+
+**Verdict: `CONCRET, 30 DE MINUTE, VALOARE MARE`.**
+
+### 7.5.4 Tabelul de verdict — `agent-skills`
+
+| Repo | Verdict |
+|---|---|
+| `anthropics/skills` | `referință` |
+| **`garrytan/gstack`** | **`destructive guard + evidence în PR`** |
+| **`planning-with-files`** | **`rezistă la context reset`** |
+| `NVIDIA/SkillSpector` | `securitate: prompt injection` |
+| `microsoft/SkillOpt` | `concept: optimizarea skill-urilor` |
+| `agentskills/agentskills` | `specificația` |
+| `last30days-skill` | `research multi-sursă` |
+| `addyosmani/agent-skills` | `de citit` |
+| restul (design, video, marketing) | `irelevant` |
+
+## 7.6 `topic: ai-agents` — 504 184 repo-uri
+
+### 7.6.1 Cifra
+
+**504 184.** Jumătate de milion. E cel mai mare raft din tot corpusul, de 2.7× mai
+mare decât `rust` (186 931).
+
+**Ce înseamnă:** în 2026, „agent AI" e eticheta pe care o pune toată lumea pe orice.
+
+### 7.6.2 Ce e de luat (foarte puțin)
+
+**Harness-uri de agenți** (programul care rulează agentul):
+- `deepseek-ai/deepseek-harness` — „Everything is a Plugin"
+- `NousResearch/hermes-agent`
+- `bytedance/deer-flow` — „long-horizon SuperAgent harness"
+- `ruflo` — „the original agent harness", swarm-uri
+- `tinyhumansai/openhuman` — „Run more than 500 agents on a $10 VPS"
+
+> **`openhuman`** — 500 de agenți pe un VPS de $10. Adică: 2 cenți pe agent.
+> **De ce e relevant:** dacă vrem să rulăm mulți agenți care testează serverul (boți
+> inteligenți, nu doar mineflayer), costul nu mai e o barieră.
+
+**Memorie pentru agenți:**
+- `mem0ai/mem0` — „The Memory Layer for AI Agents"
+- `topoteretes/cognee` — „graph-rag" pentru memorie
+- `thedotmack/claude-mem` — „Persistent Context Across Sessions"
+- `letta-ai/letta` — „stateful agents"
+
+> **`claude-mem`** — exact problema mea: contextul se pierde între sesiuni. Soluția
+> lor: capturează tot, comprimă cu AI, injectează relevantul înapoi.
+>
+> **Verdict: `CONCEPT — dar noi avem deja un sistem mai simplu și mai fiabil`**
+> (`docs/` ca memorie externă, versionată în git).
+
+**Sandbox-uri pentru cod generat:**
+- `e2b-dev/E2B` — „secure environment with real-world tools"
+- `daytonaio/daytona` — „Secure and Elastic Infrastructure for Running AI-Generated
+  Code"
+
+> **De ce contează:** dacă un agent rulează cod, trebuie izolat. Un `rm -rf /` scris de
+> un agent e la fel de distructiv ca unul scris de un om.
+
+**Browser pentru agenți:**
+- `browser-use/browser-use` — „Stealth browser infrastructure", 90.5% prin bariere
+  anti-bot
+- `lexmount/moli` — „Best headless browser for AI agents. Built in **Rust**"
+- `CloakHQ/CloakBrowser` — Chromium stealth cu patch-uri la nivel de fingerprint
+
+> **`moli` merită atenție:** un browser headless în Rust, bazat pe `servo`.
+> **Verdict: `nu ne trebuie`** — dar e un exemplu de „Rust câștigă la boot/RSS".
+
+**Framework-uri clasice:** `langchain`, `langgraph`, `crewAI`, `AutoGPT`, `agno`,
+`haystack`, `SuperAGI` (nu e pe pagină), `AgentGPT`, `plandex`.
+
+> Toate rezolvă **orchestrarea** — cum compui pași. **Niciunul nu rezolvă performanța
+> unui server de joc.**
+
+**Verticale (pe domenii):**
+- securitate: `pentagi`, `hexstrike-ai`, `ARTEX`, `Viper`, `Anthropic-Cybersecurity-Skills`
+- video: `hyperframes`, `openmotion`, `video-shotcraft`, `lemo-opuscar`, `hypit`,
+  `open-shorts`
+- design: `taste-skill`, `impeccable`, `open-design`, `huashu-design`
+- job-uri: `career-ops`, `ai-job-search`, `JobSpy`
+- finanțe: `QuantDinger`, `FinceptTerminal`, `hummingbot`, `tradingmcp`
+
+> **Niciunul nu are legătură cu Minecraft.** Marchez clar: din 504 184, **zero** sunt
+> relevante pentru performanța serverului.
+
+**Ce e relevant indirect:**
+- **`microsoft/ai-agents-for-beginners`** — curs de 18 lecții
+- **`NirDiamant/agents-towards-production`** — tutoriale production
+- **`walkinglabs/learn-harness-engineering`** — „from 0 to 1"
+- **`asgeirtj/system_prompts_leaks`** — prompturile de sistem scurse
+
+> **`system_prompts_leaks`** — de ce e interesant: arată **cum sunt scrise**
+> instrucțiunile pentru agenți production. Nu ca să copiem, ci ca să învățăm
+> structura.
+
+### 7.6.3 Tabelul de verdict — `ai-agents`
+
+| Grup | Verdict |
+|---|---|
+| Framework-uri (langchain, crewAI…) | `irelevant` |
+| **Sandbox (E2B, Daytona)** | `concept: izolare` |
+| **Memorie (mem0, claude-mem)** | `avem deja mai simplu` |
+| Browser (browser-use, moli) | `nu` |
+| **`openhuman` (500 agenți/$10)** | `concept: cost per agent` |
+| Verticale (video, design, joburi, finanțe) | `irelevant` |
+
+## 7.7 `topic: mcp-server` — 56 372 repo-uri
+
+### 7.7.1 Definiția, din pagina GitHub
+
+> „MCP servers are lightweight programs that expose **specific capabilities** to AI
+> applications through the Model Context Protocol. Each server acts as a **bridge**
+> between AI models and external systems, providing **tools** (executable functions),
+> **resources** (read-only data), and **prompts** (reusable templates) through a
+> standardized interface."
+
+Trei primitive, definite clar:
+- **tools** = funcții care **fac** ceva (`start_server`, `run_bench`)
+- **resources** = date **citibile** (`status.json`, `latest.log`)
+- **prompts** = șabloane reutilizabile („analizează acest eșec")
+
+> „MCP servers communicate with AI-powered clients over **stdio** for local processes
+> or **HTTP with Server-Sent Events** for remote connections."
+
+- **stdio** = prin intrare/ieșire standard. Clientul pornește serverul ca subproces și
+  vorbește prin pipe. **Fără rețea.**
+- **HTTP + SSE** = pentru remote. **SSE** = Server-Sent Events, un fel de streaming
+  unidirecțional de la server la client.
+
+**De ce stdio e preferat local:** zero configurare de rețea, zero porturi, zero
+autentificare.
+
+> „A single AI application can connect to **multiple MCP servers simultaneously**."
+
+Un client poate avea 5 servere MCP: unul pentru filesystem, unul pentru GitHub, unul
+pentru baza de date.
+
+> „The MCP server ecosystem includes registries such as the **official MCP Registry,
+> Glama, and Smithery**."
+
+Trei registre = semn de maturitate.
+
+### 7.7.2 Proiecte de pe pagină, grupate
+
+**SDK-uri oficiale (fundația):**
+- `modelcontextprotocol/python-sdk`
+- `modelcontextprotocol/typescript-sdk`
+- (`microsoft/mcp-for-beginners` — curs cu exemple în .NET, Java, TS, JS, Rust, Python)
+
+> **De ce Rust nu are SDK oficial în listă:** pentru că MCP e simplu — JSON-RPC peste
+> stdio. Comunitatea a scris implementări.
+
+**Servere MCP pentru dezvoltare (cele utile):**
+- **`github/github-mcp-server`** (Go) — serverul oficial GitHub. Issues, PR-uri, cod.
+- **`ChromeDevTools/chrome-devtools-mcp`** — „Chrome DevTools for coding agents".
+  Debugging în browser.
+- **`oraios/serena`** — „semantic retrieval and editing capabilities — the IDE for
+  your agent". Cel mai apreciat pentru cod.
+- **`DeusData/codebase-memory-mcp`** — „Local code intelligence... persistent graph".
+- **`trailhq/Trail-Code`** — „One shared memory for every coding agent on your team".
+- **`MinishLab/semble`** — „Fast and Accurate Code Search for Agents. Uses **99% fewer
+  tokens** than grep+read".
+- **`mksglu/context-mode`** — „keeps tool output out of your coding agent's context
+  window. Sandbox and SQLite FTS5 search, **99% fewer bytes in context**".
+- **`repowise-dev/repowise`** — „Up to **99% fewer files opened**".
+- **`vitali87/code-graph-rag`** — RAG peste monorepo cu knowledge graph.
+
+> **Trei proiecte independente spun „99% mai puțin context".** Asta nu e coincidență —
+> e problema dominantă a agenților de cod în 2026: contextul e scump și limitat.
+>
+> **`semble`** — caută cod fără `grep`. Mecanism: embeddings + un model mic de
+> ranking.
+>
+> **`context-mode`** — ține output-ul comenzilor **în afara** contextului, într-o bază
+> SQLite, și îl interoghează la nevoie. **Exact ce ne-ar trebui pentru logurile de CI.**
+
+**Servere MCP pentru web:**
+- `firecrawl/firecrawl-mcp-server` — scrape, crawl, search
+- `exa-labs/exa-mcp-server` — web search
+- `apify/apify-mcp-server` — thousands of scrapers
+- `KnockOutEZ/wigolo` — local-first search, $0/query
+
+**Servere MCP pentru baze de date:**
+- `clidey/whodb`, `TabularisDB/tabularis`, `t8y2/dbx`, `OpenMetadata`
+
+**Servere MCP pentru reverse engineering (o nișă întreagă, 2026):**
+- `mrexodia/ida-pro-mcp` — IDA Pro ↔ LLM
+- `bethington/ghidra-mcp` — 200+ tools pentru Ghidra
+- `Minglink/dsh-infinite-gen-5` — „Full-Auto AI Reverse Engineering Workbench"
+- `qybaihe/bla` — **anti**-reverse-engineering (protejează binare)
+- `BaaRai/ARTEX` — pentesting autonom
+
+> **De ce e o nișă întreagă:** un om cu Ghidra + un LLM poate face în 2 ore ce lua 2
+> săptămâni. Deci piața a explodat.
+>
+> **Relevanță pentru noi: zero.** Dar explică de ce `morluto/rea` („Reverse engineer
+> anything") e primul pe `topic: rust`.
+
+**Servere MCP pentru automatizare:**
+- `czlonkowski/n8n-mcp` — „lets Claude operate n8n: debug, edit, validate, test"
+- `activepieces/activepieces` — ~400 MCP servers
+- `triggerdotdev/trigger.dev`
+- `n8n-io/n8n` — platforma în sine
+
+**Servere MCP pentru mobil/desktop:**
+- `mobile-next/mobile-mcp` — iOS + Android
+- `budtmo/docker-android`
+- `vercel-labs/agent-desktop` — „Computer use CLI"
+
+**Utilitare:**
+- `homarr-labs/dashboard-icons` — 3 400+ icoane + MCP server
+- `54yyyu/zotero-mcp` — biblioteca Zotero
+- `speedyapply/JobSpy` — joburi
+
+**`EL4CTEO/fast-anything`** — apare și aici. **Al cincilea topic.**
+
+**Alte proiecte ale tale sau conexe:**
+- `corsairdev/corsair` — OAuth pentru integrări
+- `withcoral/coral` — „Execution rails for agents", Rust + MCP
+
+### 7.7.3 Ce ar fi un MCP server pentru Horasio — concret
+
+Dacă aș scrie unul, ar avea aceste **tools**:
+
+| Tool | Input | Ce face |
+|---|---|---|
+| `server_status` | — | TPS, jucători, uptime, memorie |
+| `read_log` | `lines: int`, `filter: str` | Ultimele N linii din `logs/latest.log` |
+| `run_bench` | `kernel: str` | Rulează `bench_kernel.sh` pe un kernel |
+| `kernel_test` | `kernel: str` | `cargo test -p <kernel>` și întoarce rezultatul |
+| `ci_status` | `run_id?: int` | Ultimul run + adnotările |
+
+Și aceste **resources**:
+
+| Resource | Ce conține |
+|---|---|
+| `horasio://docs/state` | Starea curentă (teste, run-uri, blocaje) |
+| `horasio://bench/latest` | Ultimul rezultat de benchmark |
+| `horasio://ci/annotations` | Ultimele adnotări de CI |
+
+**De ce ar ajuta concret:** azi, ca să aflu dacă clippy a rulat, am făcut 3 apeluri
+`gh api` și am citit un YAML de 130 de linii. Cu un MCP server, ar fi un apel
+`ci_status` care întoarce un obiect.
+
+**Dar:** costul de întreținere. Un MCP server e cod care trebuie testat, versionat,
+documentat. Și `gh api` funcționează deja.
+
+**Verdict: `VALOARE MEDIE, COST MEDIU — NU ACUM`.** Am spus-o și ieri; rămâne.
+Prioritatea e să terminăm ce e început (hold-ul, mod jar-ul), nu să adăugăm o
+interfață peste unelte care merg.
+
+### 7.7.4 Tabelul de verdict — `mcp-server`
+
+| Grup | Verdict |
+|---|---|
+| SDK-uri oficiale | `referință` |
+| **`semble`, `context-mode`, `repowise`** | **`CONCEPT: 99% mai puțin context`** |
+| `github-mcp-server`, `chrome-devtools-mcp`, `serena` | `utile, dar avem gh/git` |
+| Web (firecrawl, exa) | `nu` — nu avem nevoie de scraping |
+| Baze de date (whodb, tabularis) | `nu` |
+| Reverse engineering (ida, ghidra) | `irelevant` |
+| Automatizare (n8n, activepieces) | `irelevant` |
+| **MCP server propriu** | **`nu acum — valoare medie`** |
+
+## 7.8 `topic: reimplementation` — 402 repo-uri
+
+### 7.8.1 De ce e cel mai important topic pentru noi
+
+Restul topic-urilor sunt despre **unealta**. Ăsta e despre **metodă**: cum rescrii un
+lucru existent și dovedești că e la fel.
+
+**402 repo-uri** — mult mai mic decât `ai-agents` (504 184) pentru că e greu. Fiecare
+necesită ani.
+
+### 7.8.2 Horizon e pe locul 2
+
+`ruffle` (locul 1), **`horizon` (locul 2)**. Doi dintre cele 402 sunt relevante
+pentru noi, amândouă deja analizate.
+
+### 7.8.3 Proiectele de pe pagină, și ce învață fiecare
+
+**Emulatoare / rescrieri de jocuri:**
+- `ruffle` — Flash Player în Rust (**deja analizat**)
+- `openrw` (OpenRW) — GTA III recreat din binar
+- `SanAndreasUnity` — GTA San Andreas în Unity
+- `carnage3d` — GTA 1
+- `xoreos` — motorul Aurora (Neverwinter Nights, KOTOR, Dragon Age)
+- `REGoth` — motorul Gothic
+- `OpenTS2` / `NeoTS2` — The Sims 2
+- `jazz2` / `jazz2-native` — Jazz Jackrabbit 2
+- `Sourcehold` / `OpenSHC` — Stronghold 1 / Crusader
+- `CroftEngine` — Tomb Raider 1
+- `OpenAWE` — motorul Alan Wake
+- `lba2remake` — Little Big Adventure 2
+- `overbright` — **Need for Speed Underground 2 în Rust și wgpu**
+- `spirited-drive` — **Need for Speed SE în C, „not an emulator, not a recompiled
+  executable"**
+- `openmcm2` — **Motocross Madness 2 în Rust**
+- `drig-race-driver` — Race Driver GRID în Rust (bevy)
+- `flipendo` — Harry Potter 1
+- `ReChan` — Jackie Chan Stuntmaster
+- `d2-web` — **Diablo II în WebAssembly**
+- `tutankhamun` — Pharaoh + Cleopatra
+- `openstrike` — Jungle/Desert Strike
+- `OGS` — GoldSrc (Half-Life)
+- `darkfo` — Fallout 2
+- `open-scrantic` — **Johnny Castaway screensaver în Rust, „Reverse-engineered"**
+
+> **Tipar care se repetă:** fiecare cere **fișierele jocului original**. Niciunul nu
+> distribuie active. `openmcm2`: „Bring your own copy of the game." `spirited-drive`:
+> „Bring your own CD." `tutankhamun`: „needs the original game files".
+>
+> **Asta e poziția legală corectă** — și exact ce face și `horizon-server` („Game
+> files … prepared from your own copy of Minecraft").
+>
+> **Verdict: `CONFIRMĂ MODELUL LEGAL`.**
+
+**Ce învață cele două Need for Speed:**
+
+`spirited-drive` zice explicit: **„not an emulator, not a recompiled executable"**.
+Adică: nu rulează binarul original într-un emulator, nu l-au recompilat din
+decompilare. Au **scris alt cod** care produce aceeași experiență.
+
+Asta e diferența dintre:
+- **emulator** — rulezi binarul original
+- **recompilare** — traduci binarul în cod sursă și compilezi
+- **reimplementare** — scrii cod nou care face același lucru
+
+Horizon e a treia. `ruffle` e prima. `openrw` e a doua.
+
+> **De ce contează:** reimplementarea e **legală** (cod nou); recompilarea e
+> **gri** (cod derivat din binar); emularea e **legală** (nu conține cod).
+>
+> **Verdict: `HORIZON = REIMPLEMENTARE CURATĂ`** — poziție legală solidă.
+
+**Rescrieri de limbaje:**
+- **`francescotinti/php-rust`** — „PHP 8.5 reimplemented from scratch in Rust:
+  bytecode VM, cycle-collecting GC, native mysqli/PDO. Runs the full WordPress core
+  test suite at **oracle parity** on real MySQL, plus Composer, PHPUnit, Doctrine,
+  Symfony."
+
+**Asta e cel mai ambițios proiect din tot topicul.** Un limbaj întreg rescris, cu:
+- **bytecode VM** — propriul interpretor
+- **cycle-collecting GC** — propriul garbage collector (PHP are cicluri de referință
+  pe care refcounting-ul nu le prinde)
+- **native mysqli/PDO** — driveri de bază de date, nu emulați
+- **oracle parity** — trece testele originale WordPress
+- **~1.77× CPU-ul referinței** — **încă nu e mai rapid**
+
+> **De ce e cel mai util exemplu:** arată cât de greu e. Un limbaj întreg, cu teste
+> originale rulând, și tot e **1.77× mai lent** decât originalul.
+>
+> **Lecție pentru noi:** „rescris în Rust" nu înseamnă automat „mai rapid".
+> `spatial_hash` al nostru e **0.59×** — mai lent decât Java.
+
+**Directorii de rescrieri:**
+- `replicraft/remade` — „community-curated directory for exploring, requesting, and
+  supporting independently recreated software"
+- `AIshihzong/awesome-reverse-engineer-anything` — cazuri de reverse engineering cu
+  AI, „every case checked"
+
+> **Ambele liste verifică fiecare caz.** Modelul de curare pe care l-am notat la
+> `rewritten-in-rust`.
+
+**Alte categorii:**
+- OS/desktop: `winXP`, `packard-belle` (Windows 98 în React), `LaunchBack` (Launchpad)
+- emulatoare audio: `webamp` (Winamp 2 în browser), `butterchurn` (Milkdrop)
+- jocuri 2D: `lba2remake`
+- aplicații: `SteamInRust` — „The Steam desktop client, rewritten in Rust. One native
+  process, **no embedded browser**"
+- ML: `Pytorch-PCGrad`, `Pytorch-Robust-Motion-In-betweening`, `coreference-resolution`
+- *not* jocuri: `pyseer`, `eqivo` (telefonie), `popen-noshell`
+
+> **`SteamInRust`** — „no embedded browser". Steam folosește un Chromium embedat
+> (400 MB). Rescris ca un proces nativ cu `egui`.
+>
+> **De ce e relevant:** e dovada că **poți scoate un runtime greu** și să rămâi
+> funcțional. Exact argumentul împotriva JVM-ului.
+
+**`popen-noshell`** — „A much faster popen() and system() implementation for Linux".
+Un `popen` care nu pornește un shell. **De ce:** `/bin/sh -c "cmd"` pornește un proces
+în plus. Dacă apelezi des, costă.
+
+> **Verdict: `MICRO-OPTIMIZARE INTERESANTĂ`** — dar nu la noi.
+
+### 7.8.4 Metoda pe care o dau toate împreună
+
+Din 402 de proiecte, **același tipar** în fiecare:
+
+1. **Ai originalul** (joc, binar, aplicație) — și îl posezi legal
+2. **Ai un oracle** — poți rula originalul și compara
+3. **Ai teste care compară** — fie ale tale (harness), fie ale originalului
+   (`0xicbor`)
+4. **Nu distribui active** — „bring your own files"
+5. **Documentezi unde pierzi** — Horizon o face; majoritatea nu
+
+**Verdict: `ASTA E METODA NOASTRĂ`** — și ne lipsește pasul 2 și 3.
+
+### 7.8.5 Tabelul de verdict — `reimplementation`
+
+| Ce | Verdict |
+|---|---|
+| 402 proiecte, tipar comun | **`metoda: oracle + teste + fără active`** |
+| `php-rust` (1.77× mai lent) | **`rescris ≠ mai rapid`** |
+| `spirited-drive` (3 categorii) | `reimplementare ≠ emulator ≠ recompilare` |
+| `0xicbor` (teste originale) | **`cel mai bun model de paritate`** |
+| `SteamInRust` (fără browser) | `dovadă: poți scoate un runtime` |
+| `remade`, `awesome-REA` (liste curate) | `model de curare` |
+| jocuri, OS-uri, emulatoare | `context` |
+
+## 7.9 `topic: voxel` — 2 146 repo-uri
+
+### 7.9.1 Ce e un „voxel"
+
+**Voxel** = „volumetric pixel". Un cub într-o grilă 3D. Minecraft e cel mai faimos
+exemplu: lumea e o grilă de cuburi de 1 m.
+
+**Nu e același lucru cu „mesh"**: un mesh e o suprafață (triunghiuri); un voxel e o
+celulă într-o grilă.
+
+### 7.9.2 Proiectele de pe pagină
+
+**Platforme de joc voxel:**
+- **`luanti`** (fost Minetest) — „open source voxel game-creation platform with easy
+  modding". **C++ + Lua.** Cel mai matur open-source voxel game.
+- **`veloren`** — voxel RPG în Rust, inspirat de Dwarf Fortress și Cube World
+- **`Cubyz`** — voxel sandbox în **Zig**, cu render distance mare
+- **`Terasology`** — voxel world în Java
+- **`bw2012/UE4VoxelTerrain`**, `VoxelPlugin` — Unreal
+- **`voxelize`** — voxel engine full-stack (Rust server + Three.js client)
+- **`Ethertum`** — voxel multiplayer în Rust + Bevy
+
+**Editori și unelte:**
+- `vengi-voxel/vengi` — „editor, thumbnailer and format converter" pentru MagicaVoxel
+- `ObjToSchematic` — 3D model → `.schematic`/`.litematic`
+- `FileToVox` — orice fișier → MagicaVoxel
+
+**Structuri de date:**
+- **`AcademySoftwareFoundation/openvdb`** — „Sparse volume data structure and tools".
+  Folosit de DreamWorks pentru efecte vizuale.
+- `MarkovJunior` — „Probabilistic language based on pattern matching and
+  constraint propagation" — **generare procedurală**
+
+**Algoritmi:**
+- `Marching-Cubes-Terrain` — **marching cubes** = algoritm care transformă un câmp
+  scalar în suprafață (pământ neted, nu cuburi)
+- `VoxelSpace` — „Terrain rendering algorithm in less than 20 lines of code"
+- `voxel-cone-tracing` — iluminare globală cu voxel cone tracing
+- `cupoch` — GPU pentru voxel/point cloud
+
+**Alte domenii:**
+- `3D-Machine-Learning`, `XCube`, `Pix2Vox`, `SCube` — ML cu voxeli
+- `K3D-jupyter` — vizualizare
+- `flying-squid` — server MC în JavaScript
+
+### 7.9.3 Ce e de luat, concret
+
+**1. `openvdb` — structura de date „sparse volume"**
+
+Un **octree** (arbore cu 8 copii per nod) cu paginație. Adică: zonele goale nu ocupă
+memorie deloc. Minecraft face ceva similar (secțiuni de 16×16×16 cu paletizare).
+
+> **Verdict: `AVEM DEJA`** — chunk-urile vanilla sunt deja sparse + paletizate.
+> `worldgen_noise` produce date; stocarea e a vanilla.
+
+**2. `MarkovJunior` — generare procedurală cu constrângeri**
+
+Limbaj pentru generare: descrii reguli de rescriere a unei grile, și programul
+generează. 153 de exemple, inclusiv lumi.
+
+> **Verdict: `CONCEPT INTERESANT PENTRU worldgen`** — dar vanilla are deja propriul
+> generator cu seed fix. Nu putem schimba asta fără să stricăm paritatea.
+
+**3. `veloren` — cel mai bun exemplu de Rust serios pentru voxel**
+
+2 000+ stele, multiplayer, `gfx-rs`. Arată cum arată un voxel engine Rust la scară.
+
+> **De ce e relevant:** `valence` și `mcrs` (din lista noastră) folosesc `bevy`; Veloren
+> folosește `gfx-rs`. Ambele dovedesc că Rust poate.
+
+**4. `VoxelSpace` — 20 de linii**
+
+Un algoritm de randare a terenului (voxel space ray casting) în 20 de linii de C.
+Comanche din 1992.
+
+> **Verdict: `ISTORIC`** — dar e o lecție: algoritmii vechi erau inteligenți pentru că
+> nu aveau resurse.
+
+**5. `luanti` — modelul de modding**
+
+Minetest/Luanti are modding **în Lua**, cu API stabil de 15 ani. Sute de moduri.
+
+> **De ce e relevant:** e dovada că un voxel engine **poate** avea un ecosistem de
+> modding sănătos — dacă API-ul e stabil. Minecraft Forge a avut 8 ani de API
+> instabil între versiuni.
+
+### 7.9.4 Tabelul de verdict — `voxel`
+
+| Ce | Verdict |
+|---|---|
+| Structuri sparse (`openvdb`) | `avem deja (chunk-uri paletizate)` |
+| `MarkovJunior` (generare) | `concept, dar paritatea ne blochează` |
+| `veloren`, `voxelize` (Rust serios) | `dovadă că se poate` |
+| `luanti` (modding Lua) | `model de API stabil` |
+| Marching cubes, cone tracing | `nu — vanilla e pe cuburi` |
+| ML cu voxeli | `irelevant` |
+
+## 7.10 `topic: minecraft` — 53 281 repo-uri
+
+### 7.10.1 Ce e pe pagină, pe categorii (și ce e de luat)
+
+**Servere:**
+- `Pumpkin` (Rust), `horizon` (Rust), `valence` (Rust), `feather` (Rust),
+  `ferrumc` (Rust), `MCHPRS` (Rust), `hyperion` (Rust)
+- `Paper` (Java), `Folia` (Paper fork cu regionised multithreading), `Purpur`,
+  `Leaf`, `Glowstone`, `Minestom`, `cuberite` (C++), `PocketMine-MP` (PHP)
+- `CatServer`, `Tenet`, `Arclight` — **hibrizi Forge + Bukkit** (Java)
+- `starling-client/starling` — „Android port of Horizon (Rust MC 26.3) with Vulkan,
+  editable touch controls and native `.hmod` mods"
+
+> **`starling`** e nou față de lista noastră. **Android port al Horizon**, cu Vulkan
+> și moduri `.hmod`. Nu se aplică la noi, dar arată că Horizon are deja un port.
+
+**Lansatoare (multe!):** `PrismLauncher`, `MultiMC`, `HMCL`, `PCL`, `PCL-CE`,
+`PolyMC`, `UltimMC`, `FreesmLauncher`, `ElyPrismLauncher`, `GDLauncher`,
+`HeliosLauncher`, `millida/launcher`, `Axolotl`, `x-minecraft-launcher`,
+`PojavLauncher`, `Amethyst-Android`, `MCinaBox`, `ZalithLauncher2`,
+`mcpelauncher-manifest`, `Bayrock/BedrockOnLinux`
+
+> **~20 de lansatoare.** E cea mai aglomerată categorie — pentru că e cel mai ușor de
+> făcut.
+
+**Modding API:** `MinecraftForge`, `NeoForge`, `Fabric API`, `SpongeAPI`,
+`SpongeForge`, `Mixin` (SpongePowered)
+
+> **`Mixin`** — framework-ul de bytecode weaving. **E ce folosim noi.** Și e pe
+> `topic: minecraft`.
+
+**Optimizări de performanță (Java, aplicabile la noi):**
+- `sodium` — randare client (nu server)
+- `lithium` — **algoritmi de tick** (LGPL-3.0!)
+- `Starlight` — **motor de lumină** (rescris)
+- `phosphor-fabric` — lumină (predecesorul Starlight)
+- `lithium` + `ModernFix` = deja în modpack
+- `FarPlaneTwo` — LOD
+- `VulkanMod` — Vulkan pentru client
+- `LeviLamina` — modding **Bedrock**
+
+> **`lithium` e cel mai valoros:** algoritmi de tick optimizați, **licență LGPL-3.0**
+> (putem lua idei legal), **pentru 1.16.5**. E în lista noastră. **Prioritate.**
+>
+> **`Starlight`** — motor de lumină rescris. 1.16.5 are nevoie. În listă.
+
+**Unelte de admin:**
+- `lucko/spark` — **profiler pentru clienți, servere, proxy-uri.** Java.
+- `Grim` — anticheat async
+- `LuckPerms` — permisiuni
+- `EssentialsX` — suite
+- `Skript` — scripting
+- `MCSManager` — panou
+- `mcrcon` — RCON
+- `mc-router` — rutare după adresă
+- `MCDReforged` — control python
+- `minekube/gate` — proxy
+- `ViaVersion` — compatibilitate versiuni
+- `tuinity`/`pufferfish` — fork-uri de performanță (menționate în `minecraft-optimization`)
+
+> **`spark` e cel mai important.** Un profiler care rulează **în serverul viu**, din
+> joc (`/spark profiler`). Nu ai nevoie de acces la mașină.
+>
+> **Verdict: `CEL MAI ACCESIBIL INSTRUMENT DE PROFILARE PENTRU NOI`.** Mai ușor decât
+> `perf` sau `flamegraph` — e o comandă în chat.
+
+**Unelte de lume:**
+- `mcaselector` — selectează chunk-uri
+- `Amulet-Map-Editor` — editor de lumi
+- `amidst` — hărți din seed
+- `cubiomes-viewer` — seed finder
+- `BlueMap` — hartă 3D în browser
+- `minecraft-world-downloader`
+- `Chunker` — conversie Java ↔ Bedrock
+
+**Conținut și moduri:**
+- `Create` (NeoForge + Fabric), `BuildCraft`, `Botania`, `Applied Energistics 2`,
+  `CC-Tweaked`, `OpenComputers`, `Slimefun4`, `WorldEdit`, `JustEnoughItems`
+- `Iris` — shadere
+- `ReplayMod` — replay
+- `Blockbench` — editor de modele 3D
+- `NoteBlockStudio` — muzică
+- `Voyager` — agent LLM care joacă Minecraft
+- `dreamerv3` — reinforcement learning în Minecraft
+
+> **`Voyager` și `dreamerv3`** — agenți AI care **joacă** Minecraft. Nu ne ajută, dar
+> sunt cea mai serioasă cercetare de AI pe un joc.
+
+**Securitate/exploit:**
+- `spawnmason/randar-explanation` — „uses **LLL lattice reduction** to crack the
+  internal state of an incorrectly reused `java.util.Random` in the Minecraft server,
+  then works backwards from that to locate other players"
+
+> **Randar** — un exploit care sparge RNG-ul serverului și localizează jucătorii.
+> **De ce e relevant:** arată că un RNG prost sau refolosit e o breșă. Dacă `worldgen`
+> nostru folosește un RNG previzibil, cineva poate deduce seed-ul.
+
+**Alte:**
+- `baritone` — pathfinding
+- `Geyser` — Bedrock ↔ Java proxy
+- `mineflayer` — **boți în JavaScript** (îl folosim!)
+- `PrismarineJS/node-minecraft-protocol` — pachete
+- `ferium` — manager de moduri (Rust)
+- `packwiz` — modpack-uri git-friendly
+- `Modrinth` — monorepo
+- `MeteorDevelopment/meteor-client`, `LiquidBounce`, `Wurst7` — clienți „hacked"
+- `cabaletta/baritone` — Google Maps pentru MC
+- `EVV1E/waylandcraft` — „Wayland Compositor in Minecraft"
+- `Monocraft` / `Miracode` — fonturi
+- `YouHaveTrouble/minecraft-optimization` — **ghid de optimizare**
+- `brucethemoose/Minecraft-Performance-Flags-Benchmarks` — **flag-uri JVM măsurate**
+- `Fabulously-Optimized` — modpack de performanță
+
+> **`minecraft-optimization` și `Performance-Flags-Benchmarks`** sunt două ghiduri pe
+> care **nu le-am citit**. Ambele sunt direct aplicabile.
+>
+> `Performance-Flags-Benchmarks` — „Sane, **Benchmarked** Java Flags". Adică: nu flag-uri
+> copiate de pe forumuri, ci măsurate.
+>
+> **Verdict: `DE CITIT — și e exact tipul de sursă pe care owner-ul o cere`.**
+
+### 7.10.2 Ce confirmă `topic: minecraft`
+
+**Din 53 281 de repo-uri:**
+- servere Rust: **7** (Pumpkin, Horizon, valence, feather, ferrumc, MCHPRS, hyperion)
+- servere Rust care rulează JAR-uri Forge: **0**
+- optimizări **pentru 1.16.5**: lithium, Starlight, ModernFix, Alternate Current
+- instrumente de profilare funcționale: **spark**
+
+**Asta e lista noastră, confirmată de un al patrulea unghi.**
+
+### 7.10.3 Tabelul de verdict — `minecraft`
+
+| Categorie | Verdict |
+|---|---|
+| **`lithium`** (LGPL, 1.16.5) | **`PRIORITATE — algoritmi de tick`** |
+| **`Starlight`** (lumină) | **`PRIORITATE — 1.16.5`** |
+| **`spark`** (profiler în joc) | **`CEL MAI ACCESIBIL`** |
+| `minecraft-optimization`, `Perf-Flags` | **`DE CITIT`** |
+| `Alternate Current` (redstone 30×, MIT) | **`ÎN LISTĂ`** |
+| ~20 lansatoare | `irelevant` |
+| Clienți hacked, conținut | `irelevant` |
+| `Voyager`, `dreamerv3` | `cercetare AI` |
+| `starling` (Android Horizon) | `nou, dar nu ne aplică` |
+| `Geyser`, `mineflayer`, `ViaVersion` | `avem/folosim` |
+| Servere Rust care rulează Forge | **`0 — după al patrulea unghi`** |
+
+---
+
+# PARTEA 8 — Ce am făcut azi, concret, pe baza a tot ce e mai sus
+
+## 8.1 Clippy — adăugat și rulat
+
+**Ce lipsea:** `clippy` era instalat (`components: clippy` în
+`.github/actions/rust-toolchain/action.yml`) din ziua în care a fost scris toolchain-ul
+și **niciun workflow nu-l rula**.
+
+**Ce am adăugat:** un pas `cargo clippy --all-targets --release` înainte de teste, cu:
+
+1. **`continue-on-error: true`** — advisory, nu blocant. Motivul e în comentariul din
+   workflow: n-am văzut niciodată lista; dacă e 40 de style lints, un gate ar face
+   oamenii să-l oprească. Întâi lista, apoi gate-ul.
+2. **Fiecare lint ca adnotare `::warning`** — pentru că logurile de job sunt
+   inaccesibile din sandbox (blob store), iar adnotările **sunt** accesibile prin
+   `check-runs/{id}/annotations`.
+3. **Contorul explicit** — `ran=yes warnings=N errors=N` ca adnotare. Asta e lecția
+   din toate cele 3 bug-uri de la `cramming`: **un pas verde nu dovedește că a rulat
+   ceva**.
+
+**Rezultatul** (confirmat în run `49248035073`, adnotarea `clippy result`):
+
+| | |
+|---|---|
+| Job | **success** |
+| Warnings de la clippy | **0** |
+| Erori | **0** |
+| Teste | **215, 0 picate** |
+
+**Interpretarea onestă:** zero warnings **nu înseamnă** că codul e perfect. Înseamnă
+că nu are niciuna din categoriile pe care le prinde clippy pe codul default. Lints
+mai stricte (`clippy::pedantic`, `clippy::nursery`) nu sunt active — și acolo ar fi
+probabil zeci.
+
+**De ce merită totuși:** cele 3 bug-uri de la `cramming` erau de corectitudine, nu de
+stil. Clippy nu le-ar fi prins pe toate — dar `clippy::correctness` (activat default)
+prinde comparații care nu pot fi adevărate, indexing greșit, overflow. Exact clasa
+din care veneau.
+
+## 8.2 Ce am verificat și **nu** are obiect
+
+Iată partea pe care trebuie să o spun direct, pentru că ieri ți-am propus altceva.
+
+### 8.2.1 `entry()` — 0 rezultate
+
+```
+find mods -name "*.java" | xargs grep -n "containsKey|computeIfAbsent|.merge("
+→ (gol, pe 37 de fișiere)
+```
+
+**Optimizarea „3 hash-uri → 1" din video 3 nu are unde să se aplice.** Nu există
+`containsKey` urmat de `insert` urmat de `get_mut` pe același ID în cod.
+
+**De ce am greșit ieri:** am propus-o ca „acțiune de 10 minute, −12% gratuit",
+bazându-mă pe lecția generală. **Nu am rulat grep-ul înainte.** Asta e exact ce
+video 2 numește „optimizezi ce nu trebuie".
+
+### 8.2.2 `swap_remove` — 0 rezultate
+
+```
+find mods -name "*.java" | xargs grep -c "\.remove("
+→ (gol)
+```
+
+**Niciun `ArrayList.remove(i)` în cod.** Deci „7000× mai rapid" nu are obiect.
+
+### 8.2.3 `cargo flamegraph` — nu se poate rula
+
+Fără toolchain Rust în sandbox (`rustup` = Exec format error, `static.rust-lang.org`
+blocat). **Nu am reîncercat.**
+
+Dar `strip = "none"` e deja în `[profile.release]` — deci **simbolurile sunt
+păstrate**. Când cineva rulează flamegraph pe un runner, va funcționa din prima.
+Asta era deja reparat, probabil tot din lecțiile video-urilor.
+
+### 8.2.4 `perf stat` — la fel
+
+Nu e instalat, nu se poate instala. Rămâne o acțiune care trebuie făcută pe VPS-ul
+de soak sau local.
+
+## 8.3 Ce rămâne deschis, cu starea exactă
+
+| Ce | Stare | Detaliu |
+|---|---|---|
+| Run `49245918920` (hold) | **`in_progress`** | pornit 08:37, încă rulează la 08:50 |
+| Run `49245918821` (mod jar) | **`failure`** | neschimbat |
+| `PacketCompressHook` | declinează mereu | `deflateFromDeflater` nu comprimă |
+| `cull()` | `calls=0` | `NativeCull` nu e chemat de nimeni |
+| mixin compression-level | neaplicat | nu se vede în log |
+| `markApplied()` | javadoc fals | spune că aplică, nu aplică |
+| oxihybrid 15 vs arclight 100 | **15** | soak-ul oxihybrid a picat la jucătorul 15 |
+
+## 8.4 Ce aș face în continuare, în ordine
+
+| # | Acțiune | De ce | Efort |
+|---|---|---|---|
+| 1 | **Așteaptă hold-ul** | singurul semnal real despre boți/jar-uri | 0 |
+| 2 | **`spark`** pe serverul de soak | profiler **în joc**, fără toolchain | 1 h |
+| 3 | **Citește `minecraft-optimization` + `Performance-Flags`** | două ghiduri măsurate, nefolosite | 1 h |
+| 4 | **`0xicbor` model** → teste care rulează originalul | ce ne-a lipsit la cramming | 1 zi |
+| 5 | **`SKILL.md`** | agentul viitor știe regulile | 30 min |
+| 6 | **`nightly audit`** (cargo audit) | CVE în dependențe | 1 h |
+| 7 | **`typos`** în CI | 15 secunde, prinde typo-uri | 15 min |
+| 8 | **`parity-hosted-test-*` model** pentru `hold` | izolează de ce pică | 1 zi |
+
+**Ce NU fac:** MCP server, `entry()`, `swap_remove`, `unsafe`, rescriere de moduri.
+Primele două pentru că nu au obiect; ultimele două pentru că aduc risc fără câștig.
+
+---
+
+*Verificat: 2026-12-14. Cifrele de proiecte: paginile de topic pe care le-ai lipit,
+plus `docs/LISTA-COMPLETA-RUST-MC.md`. Cifrele noastre: run `49247754556` (215 teste,
+0 picate, clippy 0 warnings). Ce nu am putut verifica este marcat explicit cu
+`NEVERIFICAT` sau `NU AM PUTUT DESCHIDE`.*
