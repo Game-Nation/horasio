@@ -478,6 +478,14 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     say "  DIAGNOSTIC: network compression disabled; different workload, not an A/B performance result"
   fi
 
+  # Optional byte-verified copy of a STOPPED throwaway benchmark fixture.
+  # Never use a live world: this overwrites worlds/plugin/config directories.
+  if [ -n "${HOLD_BENCH_FIXTURE:-}" ]; then
+    python3 tools/ci/bench_fixture.py restore "$HOLD_BENCH_FIXTURE" "$dir" \
+      || { say "  INVALID: benchmark fixture could not be verified"; continue; }
+    say "  benchmark fixture: restored and verified"
+  fi
+
   size=$(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0)
   # A soft 404 is HTML and is not a zip at all: that is the case this check
   # exists for. Beyond that, the only honest test of "is a server" is whether

@@ -7,6 +7,7 @@
 const mineflayer = require('mineflayer')
 const { installVelocityCompatibility } = require('./velocity_compat')
 const { installFrameDiagnostic } = require('./frame_diagnostic')
+const { motionRandom } = require('./seeded_random')
 
 // A SHARD PREFIX, BECAUSE THE SERVER REJECTS DUPLICATE NAMES.
 //
@@ -17,6 +18,7 @@ const { installFrameDiagnostic } = require('./frame_diagnostic')
 // and most of what did connect was refused for a name that was already taken.
 // Both were client bugs wearing a server's clothes.
 const SHARD = process.env.BOT_SHARD || ''
+const random = motionRandom(process.env.BOT_MOTION_SEED, SHARD)
 const nameOf = (i) => 'OxiBot' + (SHARD ? SHARD : '') + String(i).padStart(2, '0')
 
 // FORGE HANDSHAKE, BECAUSE A MODDED SERVER REFUSES A VANILLA CLIENT.
@@ -243,8 +245,8 @@ let motionTimer = null
 
 function legTarget (bot) {
   const p = bot.entity.position
-  const a = Math.random() * Math.PI * 2
-  const d = 3 + Math.random() * 5
+  const a = random() * Math.PI * 2
+  const d = 3 + random() * 5
   return bot.entity.position.offset(Math.cos(a) * d, 0, Math.sin(a) * d)
 }
 
@@ -262,10 +264,10 @@ function startMotion (bots, mode) {
           const t = legTarget(b)
           b.lookAt(t.offset(0, 1.6, 0), true)
           b.setControlState('forward', true)
-          b.setControlState('jump', Math.random() < 0.2)
+          b.setControlState('jump', random() < 0.2)
           setTimeout(() => {
             try { b.setControlState('forward', false); b.setControlState('jump', false) } catch (e) {}
-          }, 220 + Math.random() * 300)
+          }, 220 + random() * 300)
         }
       } catch (e) { /* a dead bot is counted elsewhere, not here */ }
     }

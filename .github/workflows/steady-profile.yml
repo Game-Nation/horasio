@@ -4,12 +4,18 @@ on:
   push:
     paths: [.github/workflows/steady-profile.yml]
   workflow_dispatch:
+    inputs:
+      mode:
+        description: Profile or exploratory GC A/B on a copied test world
+        type: choice
+        options: [profile, gc-ab]
+        default: profile
 permissions:
   contents: write
 jobs:
   profile:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,6 +39,7 @@ jobs:
       - name: Fetch server mod subset
         run: python3 tools/ci/fetch_server_mods.py
       - name: Run isolated temporary server and record profile
+        if: inputs.mode != 'gc-ab'
         timeout-minutes: 20
         env:
           JAVA_XMX: 2G
@@ -49,7 +56,7 @@ jobs:
           export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
           bash tools/ci/mf_hold.sh 30 150 arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
-        if: always()
+        if: always() && inputs.mode != 'gc-ab'
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -90,11 +97,92 @@ jobs:
           git add -f "$f"
           git commit -m "profile: hosted diagnostic $RUN_ID [skip ci]" || exit 0
           git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: Run repeated GC experiment on a cloned temporary world
+        if: inputs.mode == 'gc-ab'
+        timeout-minutes: 38
+        env:
+          JAVA_XMX: 2G
+          JVM_FLAGS_SET: aikar
+          MOTION: walk
+          BOT_MOTION_SEED: '20261204'
+          BOT_PROCS: '4'
+          BOT_CONNECT_SPACING_MS: '1500'
+          BOT_JOIN_TIMEOUT_MS: '120000'
+          HOLD_WORLD_SEED: '123456'
+          PROFILE_STEADY: '0'
+        run: |
+          set -euo pipefail
+          base="$GITHUB_WORKSPACE/build/gc-ab"
+          d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
+          mkdir -p "$base"
+          agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
+          export JAVA_EXTRA="$agent"
+          echo '== generate isolated fixture, not a measured arm =='
+          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
+          grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log" || { tail -100 "$base/warmup.log"; exit 1; }
+          python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
+          sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
+          export HOLD_BENCH_FIXTURE="$base/fixture"
+          for item in 1:A 2:B 3:B 4:A; do
+            index=${item%%:*}; arm=${item##*:}
+            export JAVA_EXTRA="$agent"
+            if [ "$arm" = B ]; then export JAVA_EXTRA="$agent -XX:MaxGCPauseMillis=50"; fi
+            echo "== run $index arm $arm =="
+            bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
+            mkdir -p "$base/run-$index-$arm"
+            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv; do
+              if [ -f "$d/$file" ]; then cp "$d/$file" "$base/run-$index-$arm/$file"; fi
+            done
+            cp srv/mf/RAPORT.txt "$base/run-$index-$arm/receipt.txt"
+          done
+      - name: Publish experimental results even on failure
+        if: always() && inputs.mode == 'gc-ab'
+        env:
+          RUN_ID: ${{ github.run_id }}
+          REVISION: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          base=build/gc-ab
+          mkdir -p bench/profile
+          f="bench/profile/gc-ab-${RUN_ID}.txt"
+          {
+            echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."
+            echo 'A: Aikar G1 200ms target; B: same flags except G1 50ms target. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
+            echo '30 synthetic moving bots, 10 mod jars, 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.'
+            date -u; uname -a; java -version 2>&1
+            echo '== preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
+            echo '== fixture SHA256 =='; cat "$base/fixture.sha256" 2>/dev/null || echo 'INVALID: no fixture'
+            for item in 1:A 2:B 3:B 4:A; do
+              index=${item%%:*}; arm=${item##*:}; d="$base/run-$index-$arm"
+              echo "== run $index arm $arm =="
+              if [ ! -d "$d" ]; then echo 'INVALID: missing arm'; continue; fi
+              grep -a -m1 'MaxGCPauseMillis=' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
+              grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || true
+              if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
+                python3 tools/ci/tick_agent/analyze.py "$d/ticks.csv" "$d/hold.raw.txt" 30 4 || true
+              else echo 'INVALID: tick instrumentation incomplete'; fi
+              echo 'whole-run GC summary (includes warmup/join, not only the sampled interval):'
+              python3 tools/ci/gc_parse.py "$d/gc.log" --json 2>/dev/null || echo 'unavailable'
+              grep -aE '^  (benchmark fixture:|consum:|ceruți|shard VERDICT|GC:)' "$d/receipt.txt" 2>/dev/null || true
+            done
+            echo '== hash of mod/plugin jars in final run =='
+            find srv/mf/arclight-mods-plugins-perf/mods srv/mf/arclight-mods-plugins-perf/plugins -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
+          } > "$f"
+          cat "$f"
+          git config user.name 'Oxi CI'
+          git config user.email 'ci@users.noreply.github.com'
+          git add -f "$f"
+          git commit -m "profile: exploratory GC A/B $RUN_ID [skip ci]" || exit 0
+          git push origin "HEAD:$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: steady-profile
           path: |
+            build/gc-ab/run-*/*.csv
+            build/gc-ab/run-*/hold.raw.txt
+            build/gc-ab/run-*/gc.log
+            build/gc-ab/fixture.sha256
             srv/mf/arclight-mods-plugins-perf/ticks.csv
             srv/mf/arclight-mods-plugins-perf/hold.raw.txt
             srv/mf/arclight-mods-plugins-perf/steady.jfr
