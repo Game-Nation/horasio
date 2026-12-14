@@ -43,7 +43,7 @@ def main(argv):
     rows = []
     for line in open(argv[1], encoding="utf-8", errors="replace"):
         parts = line.rstrip("\n").split("\t")
-        if len(parts) != 4:
+        if len(parts) not in (4, 5):
             continue
         try:
             rows.append((int(parts[0]), int(parts[1]), int(parts[2]), int(parts[3] or 1)))

@@ -1,0 +1,6 @@
+const assert = require('node:assert/strict')
+const { startResourceMonitor } = require('../tools/ci/bot/resource_monitor')
+const stop = startResourceMonitor('shard', () => ({ phase: 'join', alive: 2 }))
+assert.equal(typeof stop, 'function')
+stop()
+console.log('resource monitor: starts and stops cleanly')

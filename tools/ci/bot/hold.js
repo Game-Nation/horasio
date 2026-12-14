@@ -8,6 +8,7 @@ const mineflayer = require('mineflayer')
 const { installVelocityCompatibility } = require('./velocity_compat')
 const { installFrameDiagnostic } = require('./frame_diagnostic')
 const { motionRandom } = require('./seeded_random')
+const { startResourceMonitor } = require('./resource_monitor')
 
 // A SHARD PREFIX, BECAUSE THE SERVER REJECTS DUPLICATE NAMES.
 //
@@ -88,6 +89,10 @@ function recordError (value) {
 let rttSamples = []
 let versionReported = false
 let frameDiagnosticReported = false
+const stopResourceMonitor = process.env.BOT_DIAG_RESOURCES === '1'
+  ? startResourceMonitor(label, () => ({ phase: holding ? 'hold' : 'join', requested: N,
+    joined, alive: bots.filter(b => b.oxiSpawned && !b.endedEarly).length }))
+  : () => {}
 
 function spawnOne(i) {
   return new Promise((resolve) => {
@@ -412,6 +417,7 @@ function stopMotion () {
   } else {
     console.log('HOLD_ERR (none recorded -- the bots never reached the server)')
   }
+  stopResourceMonitor()
   for (const b of bots) { try { b.quit() } catch (e) {} }
   process.exit(0)
 })()

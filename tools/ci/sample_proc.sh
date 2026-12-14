@@ -3,7 +3,7 @@
 #
 #   sample_proc.sh PID OUT.tsv
 #
-# Format: elapsed_ms <TAB> cpu_percent_of_one_core <TAB> rss_kb <TAB> cores
+# Format: elapsed_ms <TAB> cpu_percent_of_one_core <TAB> rss_kb <TAB> cores <TAB> epoch_ms
 #
 # WHY /proc AND NOT ps OR jcmd: ps is a second process that samples at its own
 # interval and rounds; jcmd needs the same JVM to cooperate and returns after
@@ -42,6 +42,6 @@ while kill -0 "$PID" 2>/dev/null; do
   fi
   prev_ticks="$ticks"
   prev_t="$t1"
-  printf '%s\t%s\t%s\t%s\n' "$el" "$pct" "${rss:-0}" "$cores" >> "$OUT"
+  printf '%s\t%s\t%s\t%s\t%s\n' "$el" "$pct" "${rss:-0}" "$cores" "$((t1 / 1000000))" >> "$OUT"
   sleep 2
 done

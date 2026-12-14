@@ -99,6 +99,24 @@ un câștig, compatibilitatea cu un client Forge real ori funcționarea 24 de or
 Rata de 18,898 este calculată din numărul de apeluri și timpul intervalului,
 nu este o citire TPS independentă a serverului.
 
+### Încercare de reducere a pauzelor GC
+
+Am comparat experimental G1 cu ținta de pauză 200 ms și 50 ms, pe același
+runner, folosind copii verificate ale unei lumi temporare și 30 de boți. Una
+dintre cele două rulări de control nu a pornit; prin urmare comparația este
+**neconcludentă** și nu am schimbat setarea serverului. În cele trei rulări care
+au pornit, p95 al metodei de tick a fost 49,98 ms pentru controlul disponibil
+și 53,38 / 55,07 ms pentru candidat. Aceste valori singure nu stabilesc un câștig.
+[Detalii și limite](https://github.com/iZentric/horasio/actions/runs/49342022871).
+
+În [comparația suplimentară](https://github.com/iZentric/horasio/actions/runs/49346636563),
+Shenandoah a avut pauze GC totale mai scurte pe durata întregii rulări, dar
+timpul metodei de tick a fost mai mare în ambele repetiții: p95 **44,73 / 49,75 ms**,
+față de **28,68 / 23,02 ms** cu G1. Acestea sunt teste scurte cu 30 de boți,
+nu dovezi pentru o zi întreagă. Nu am schimbat setările serverului activ și nu
+recomand Shenandoah pe baza acestui rezultat. Niciuna dintre încercări nu
+demonstrează o îmbunătățire Rust ori o zi de funcționare fără lag.
+
 **Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru
