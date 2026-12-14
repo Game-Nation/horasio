@@ -1,0 +1,340 @@
+Exploratory A/B 49360352447 revision a4c60b062f179239de355af03e7186080654661a on one hosted runner, ABBA order.
+A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.
+Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.
+== candidate download SHA256 (recorded, not independently verified against upstream digest) ==
+dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  build/candidate/lithium.jar
+30 synthetic moving bots, 10 mod jars, 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.
+Mon Dec 14 18:56:16 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+== preflight ==
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+TICK_AGENT closed samples=12 dropped=0
+tick agent test: 12 instrumented method calls passed
+== fixture SHA256 ==
+b4c4ed23dff05375fd5a31a80098f027d9e43c90dd79290c4cedfe7333734bde  /home/runner/work/horasio/horasio/build/gc-ab/fixture/fixture-manifest.json
+valid arms: A=2 B=0
+== run 1 arm A ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+^[[m^[[0m[18:32:30] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:45]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+^[[m^[[0m[18:35:56] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2668 dropped=0
+SAMPLED FULL POPULATION 30 bots, 2375 completed ticks, 118.46s between status snapshots; tick-method duration ms p50=23.446, p95=38.680, p99=51.677, max=85.071; tick-method calls/s=20.048; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 196, "total_ms": 3960.341, "max_ms": 202.041, "p50_ms": 8.979, "p95_ms": 72.02, "by_phase": {"Pause Young (Concurrent Start": 34, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Remark 67M->67M(2048M": 1, "Pause Cleanup 71M->71M(2048M": 1, "Pause Young (Normal": 82, "Pause Remark 142M->142M(2048M": 1, "Pause Cleanup 167M->167M(2048M": 1, "Pause Remark 189M->189M(2048M": 1, "Pause Cleanup 249M->249M(2048M": 1, "Pause Remark 538M->538M(2048M": 1, "Pause Cleanup 631M->631M(2048M": 1, "Pause Remark 843M->843M(2048M": 1, "Pause Cleanup 1059M->1059M(2048M": 1, "Pause Remark 731M->731M(2048M": 1, "Pause Cleanup 923M->923M(2048M": 1, "Pause Remark 708M->708M(2048M": 1, "Pause Cleanup 908M->908M(2048M": 1, "Pause Remark 761M->761M(2048M": 1, "Pause Cleanup 1005M->1005M(2048M": 1, "Pause Remark 816M->816M(2048M": 1, "Pause Cleanup 1056M->1056M(2048M": 1, "Pause Remark 694M->694M(2048M": 1, "Pause Cleanup 807M->807M(2048M": 1, "Pause Remark 844M->844M(2048M": 1, "Pause Cleanup 661M->661M(2048M": 1, "Pause Remark 1242M->1242M(2048M": 1, "Pause Cleanup 1091M->1091M(2048M": 1, "Pause Remark 1153M->1153M(2048M": 1, "Pause Cleanup 850M->850M(2048M": 1, "Pause Remark 1036M->1036M(2048M": 1, "Pause Cleanup 1186M->1186M(2048M": 1, "Pause Remark 1489M->1489M(2048M": 1, "Pause Cleanup 1264M->1264M(2048M": 1, "Pause Young (Prepare Mixed": 6, "Pause Young (Mixed": 6, "Pause Remark 805M->805M(2048M": 1, "Pause Cleanup 1461M->1461M(2048M": 1, "Pause Remark 1103M->1103M(2048M": 1, "Pause Cleanup 950M->950M(2048M": 1, "Pause Remark 1374M->1374M(2048M": 1, "Pause Cleanup 1442M->1442M(2048M": 1, "Pause Remark 1325M->1325M(2048M": 1, "Pause Cleanup 1374M->1374M(2048M": 1, "Pause Remark 1274M->1274M(2048M": 1, "Pause Cleanup 1311M->1311M(2048M": 1, "Pause Remark 1416M->1416M(2048M": 1, "Pause Cleanup 1271M->1271M(2048M": 1, "Pause Remark 1204M->1204M(2048M": 1, "Pause Cleanup 1003M->1003M(2048M": 1, "Pause Remark 1211M->1211M(2048M": 1, "Pause Cleanup 1055M->1055M(2048M": 1, "Pause Remark 1212M->1212M(2048M": 1, "Pause Cleanup 1213M->1213M(2048M": 1, "Pause Remark 1366M->1366M(2048M": 1, "Pause Cleanup 1166M->1166M(2048M": 1, "Pause Remark 1361M->1361M(2048M": 1, "Pause Cleanup 1333M->1333M(2048M": 1, "Pause Remark 1447M->1447M(2048M": 1, "Pause Cleanup 1288M->1288M(2048M": 1, "Pause Remark 900M->900M(2048M": 1, "Pause Cleanup 1513M->1513M(2048M": 1, "Pause Remark 1261M->1261M(2048M": 1, "Pause Cleanup 966M->966M(2048M": 1, "Pause Remark 983M->983M(2048M": 1, "Pause Cleanup 824M->824M(2048M": 1, "Pause Remark 1208M->1208M(2048M": 1, "Pause Cleanup 1110M->1110M(2048M": 1, "Pause Remark 881M->881M(2048M": 1, "Pause Cleanup 935M->935M(2048M": 1}, "lines": 2489}
+benchmark fixture: restored and verified
+consum: CPU 1.9 nuclee (47% din 4 nuclee; mediană eșantioane proces) | RSS 2652 MB | 47 eșantioane în 2.3 min
+shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+ceruți 30, intrați 30, încă conectați 30  (4 procese)
+GC: pauses     196 total      3960.341 ms 
+== run 2 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+^[[m^[[0m[18:36:28] [main/INFO] [Lithium/]: Loaded configuration file for Lithium: 80 options available, 0 override(s) found
+^[[m^[[0m[18:36:37] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:45]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+^[[m^[[0m[18:37:53] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=14 dropped=0
+dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-lithium.jar
+INVALID: no interval with all shards reporting full population
+INVALID: insufficient sampled interval or final shard counts
+== failure excerpt ==
+14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+fetched=0 already=7 failed=0 bad_hash=0
+pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+profil de performanță: tier fast
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+total: 23 keys, tier fast
+benchmark fixture: restored and verified
+jar: 9954594 bytes
+heap: 2G..2G (+ extra flags)
+nuclee: server 0-1, boți 2-3 (afinitate declarată; verificați suprapunerea)
+jvm: aikar (20 flags)
+BOOT: Done în 106s
+boți: 30 în 4 procese
+== tick health (from the server's own log and the login times):
+Can't keep up: 0 -- absence of warnings does not prove no lag
+nicio avertizare cu intarziere numerica; nu dovedeste lipsa lagului
+login: nemăsurat (niciun join_ms în hold.jsonl)
+consum: CPU 1.7 nuclee (43% din 4 nuclee; mediană eșantioane proces) | RSS 2543 MB | 4 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+bot: end: socketClosed
+rust: nemăsurat (modul nu a scris niciun verdict)
+GC: pauses     91 total      2504.729 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+^[[m^[[1;31m[18:36:43] [Worker-Main-1/ERROR] [minecraft/TagCollectionReader]: Couldn't load block tag farmersdelight:mushroom_colony_growable_on as it is missing following references: supplementaries:planter_rich (from supplementaries-1.16.5-0.18.4b.jar)
+^[[m^[[1;31m[18:37:46] [Server thread/FATAL] [forge/ForgeMod]: Preparing crash report with UUID 23254735-4c09-4549-8d6f-9db30b86e7bd
+^[[m^[[1;31m[18:37:46] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception
+net.minecraft.crash.ReportedException: Ticking entity
+Caused by: java.lang.NullPointerException
+^[[m^[[1;31m[18:37:46] [Server thread/ERROR] [minecraft/MinecraftServer]: 	Cause of unexpected exception was
+java.lang.NullPointerException: null
+^[[m^[[1;31m[18:37:46] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/./crash-reports/crash-2026-12-14_18.37.46-server.txt
+^[[m^[[1;31m[18:37:46] [Server thread/ERROR] [Essentials/]: There's a good chance you're reloading your server right now. If that's the case, why do you hate yourself? Expect no support from the EssentialsX team when using /reload.
+^[[m^[[33m[18:37:46] [Craft Scheduler Thread - 2/WARN] [SkinsRestorer/]: Plugin SkinsRestorer v15.12.7 generated an exception while executing task 13
+java.lang.NoClassDefFoundError: net/skinsrestorer/shared/connections/responses/profile/EclipseProfileResponse
+Caused by: java.lang.ClassNotFoundException: net.skinsrestorer.shared.connections.responses.profile.EclipseProfileResponse
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 91, "total_ms": 2504.729, "max_ms": 193.2, "p50_ms": 24.302, "p95_ms": 93.764, "by_phase": {"Pause Young (Concurrent Start": 17, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Remark 68M->68M(2048M": 1, "Pause Cleanup 68M->68M(2048M": 1, "Pause Young (Normal": 38, "Pause Remark 217M->217M(2048M": 1, "Pause Cleanup 223M->223M(2048M": 1, "Pause Remark 189M->189M(2048M": 1, "Pause Cleanup 189M->189M(2048M": 1, "Pause Remark 570M->570M(2048M": 1, "Pause Cleanup 741M->741M(2048M": 1, "Pause Remark 498M->498M(2048M": 1, "Pause Cleanup 546M->546M(2048M": 1, "Pause Remark 641M->641M(2048M": 1, "Pause Cleanup 841M->841M(2048M": 1, "Pause Remark 938M->938M(2048M": 1, "Pause Cleanup 398M->398M(2048M": 1, "Pause Remark 816M->816M(2048M": 1, "Pause Cleanup 369M->369M(2048M": 1, "Pause Remark 643M->643M(2048M": 1, "Pause Cleanup 743M->743M(2048M": 1, "Pause Remark 1176M->1176M(2048M": 1, "Pause Cleanup 932M->932M(2048M": 1, "Pause Remark 769M->769M(2048M": 1, "Pause Cleanup 1014M->1014M(2048M": 1, "Pause Remark 1006M->1006M(2048M": 1, "Pause Cleanup 744M->744M(2048M": 1, "Pause Remark 990M->990M(2048M": 1, "Pause Cleanup 823M->823M(2048M": 1, "Pause Remark 1000M->1000M(2048M": 1, "Pause Cleanup 866M->866M(2048M": 1, "Pause Young (Prepare Mixed": 1, "Pause Young (Mixed": 1, "Pause Remark 1039M->1039M(2048M": 1, "Pause Cleanup 984M->984M(2048M": 1}, "lines": 1157}
+benchmark fixture: restored and verified
+consum: CPU 1.7 nuclee (43% din 4 nuclee; mediană eșantioane proces) | RSS 2543 MB | 4 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+GC: pauses     91 total      2504.729 ms 
+== run 3 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+^[[m^[[0m[18:40:28] [main/INFO] [Lithium/]: Loaded configuration file for Lithium: 80 options available, 0 override(s) found
+^[[m^[[0m[18:40:38] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:45]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+^[[m^[[0m[18:41:53] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=21 dropped=0
+dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-lithium.jar
+INVALID: no interval with all shards reporting full population
+INVALID: insufficient sampled interval or final shard counts
+== failure excerpt ==
+14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+fetched=0 already=7 failed=0 bad_hash=0
+pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+profil de performanță: tier fast
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+total: 23 keys, tier fast
+benchmark fixture: restored and verified
+jar: 9954594 bytes
+heap: 2G..2G (+ extra flags)
+nuclee: server 0-1, boți 2-3 (afinitate declarată; verificați suprapunerea)
+jvm: aikar (20 flags)
+BOOT: Done în 106s
+boți: 30 în 4 procese
+== tick health (from the server's own log and the login times):
+Can't keep up: 0 -- absence of warnings does not prove no lag
+nicio avertizare cu intarziere numerica; nu dovedeste lipsa lagului
+login: nemăsurat (niciun join_ms în hold.jsonl)
+consum: CPU 1.6 nuclee (41% din 4 nuclee; mediană eșantioane proces) | RSS 2586 MB | 4 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+bot: end: socketClosed
+rust: nemăsurat (modul nu a scris niciun verdict)
+GC: pauses     94 total      2502.977 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+2026-12-14 18:40:25,117 main WARN JNDI lookup class is not available because this JRE does not support JNDI. JNDI string lookups will not be available, continuing configuration. Ignoring java.lang.ClassCastException: class org.apache.logging.log4j.core.lookup.JndiLookup
+^[[m^[[33m[18:40:41] [Forge Version Check/WARN] [forge/VersionChecker]: Failed to process update information
+java.lang.NullPointerException: null
+^[[m^[[1;31m[18:40:43] [Worker-Main-1/ERROR] [minecraft/TagCollectionReader]: Couldn't load block tag farmersdelight:mushroom_colony_growable_on as it is missing following references: supplementaries:planter_rich (from supplementaries-1.16.5-0.18.4b.jar)
+^[[m^[[1;31m[18:41:46] [Server thread/FATAL] [forge/ForgeMod]: Preparing crash report with UUID bcfe603e-30c8-4a1a-8ac8-124baacade4d
+^[[m^[[1;31m[18:41:46] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception
+net.minecraft.crash.ReportedException: Ticking entity
+Caused by: java.lang.NullPointerException
+^[[m^[[1;31m[18:41:46] [Server thread/ERROR] [minecraft/MinecraftServer]: 	Cause of unexpected exception was
+java.lang.NullPointerException: null
+^[[m^[[1;31m[18:41:46] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/./crash-reports/crash-2026-12-14_18.41.46-server.txt
+^[[m^[[1;31m[18:41:46] [Server thread/ERROR] [Essentials/]: There's a good chance you're reloading your server right now. If that's the case, why do you hate yourself? Expect no support from the EssentialsX team when using /reload.
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 94, "total_ms": 2502.977, "max_ms": 172.909, "p50_ms": 18.701, "p95_ms": 118.476, "by_phase": {"Pause Young (Concurrent Start": 18, "Pause Remark 24M->24M(2048M": 1, "Pause Cleanup 24M->24M(2048M": 1, "Pause Remark 42M->42M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Young (Normal": 38, "Pause Remark 134M->134M(2048M": 1, "Pause Cleanup 166M->166M(2048M": 1, "Pause Remark 173M->173M(2048M": 1, "Pause Cleanup 221M->221M(2048M": 1, "Pause Remark 240M->240M(2048M": 1, "Pause Cleanup 266M->266M(2048M": 1, "Pause Remark 359M->359M(2048M": 1, "Pause Cleanup 423M->423M(2048M": 1, "Pause Remark 733M->733M(2048M": 1, "Pause Cleanup 448M->448M(2048M": 1, "Pause Remark 756M->756M(2048M": 1, "Pause Cleanup 964M->964M(2048M": 1, "Pause Remark 737M->737M(2048M": 1, "Pause Cleanup 969M->969M(2048M": 1, "Pause Remark 775M->775M(2048M": 1, "Pause Cleanup 963M->963M(2048M": 1, "Pause Remark 877M->877M(2048M": 1, "Pause Cleanup 1017M->1017M(2048M": 1, "Pause Remark 504M->504M(2048M": 1, "Pause Cleanup 657M->657M(2048M": 1, "Pause Remark 1172M->1172M(2048M": 1, "Pause Cleanup 1064M->1064M(2048M": 1, "Pause Remark 1335M->1335M(2048M": 1, "Pause Cleanup 718M->718M(2048M": 1, "Pause Remark 1358M->1358M(2048M": 1, "Pause Cleanup 1318M->1318M(2048M": 1, "Pause Remark 1017M->1017M(2048M": 1, "Pause Cleanup 754M->754M(2048M": 1, "Pause Remark 1243M->1243M(2048M": 1, "Pause Cleanup 1006M->1006M(2048M": 1, "Pause Young (Prepare Mixed": 1, "Pause Young (Mixed": 1, "Pause Remark 1051M->1051M(2048M": 1, "Pause Cleanup 907M->907M(2048M": 1}, "lines": 1194}
+benchmark fixture: restored and verified
+consum: CPU 1.6 nuclee (41% din 4 nuclee; mediană eșantioane proces) | RSS 2586 MB | 4 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+GC: pauses     94 total      2502.977 ms 
+== run 4 arm A ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+^[[m^[[0m[18:44:37] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:45]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+^[[m^[[0m[18:48:05] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2689 dropped=0
+SAMPLED FULL POPULATION 30 bots, 2382 completed ticks, 117.56s between status snapshots; tick-method duration ms p50=24.276, p95=39.368, p99=50.735, max=99.422; tick-method calls/s=20.261; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 194, "total_ms": 4060.121, "max_ms": 190.431, "p50_ms": 9.718, "p95_ms": 62.931, "by_phase": {"Pause Young (Concurrent Start": 32, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 20M->20M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Remark 71M->71M(2048M": 1, "Pause Cleanup 75M->75M(2048M": 1, "Pause Young (Normal": 86, "Pause Remark 145M->145M(2048M": 1, "Pause Cleanup 152M->152M(2048M": 1, "Pause Remark 219M->219M(2048M": 1, "Pause Cleanup 247M->247M(2048M": 1, "Pause Remark 964M->964M(2048M": 1, "Pause Cleanup 389M->389M(2048M": 1, "Pause Remark 866M->866M(2048M": 1, "Pause Cleanup 1082M->1082M(2048M": 1, "Pause Remark 859M->859M(2048M": 1, "Pause Cleanup 1051M->1051M(2048M": 1, "Pause Remark 741M->741M(2048M": 1, "Pause Cleanup 977M->977M(2048M": 1, "Pause Remark 759M->759M(2048M": 1, "Pause Cleanup 955M->955M(2048M": 1, "Pause Remark 987M->987M(2048M": 1, "Pause Cleanup 928M->928M(2048M": 1, "Pause Remark 1260M->1260M(2048M": 1, "Pause Cleanup 1323M->1323M(2048M": 1, "Pause Remark 1274M->1274M(2048M": 1, "Pause Cleanup 1176M->1176M(2048M": 1, "Pause Remark 1233M->1233M(2048M": 1, "Pause Cleanup 999M->999M(2048M": 1, "Pause Remark 1155M->1155M(2048M": 1, "Pause Cleanup 1018M->1018M(2048M": 1, "Pause Remark 919M->919M(2048M": 1, "Pause Cleanup 929M->929M(2048M": 1, "Pause Young (Prepare Mixed": 6, "Pause Young (Mixed": 6, "Pause Remark 833M->833M(2048M": 1, "Pause Cleanup 810M->810M(2048M": 1, "Pause Remark 1498M->1490M(2048M": 1, "Pause Cleanup 824M->824M(2048M": 1, "Pause Remark 1323M->1323M(2048M": 1, "Pause Cleanup 1299M->1299M(2048M": 1, "Pause Remark 1113M->1113M(2048M": 1, "Pause Cleanup 1043M->1043M(2048M": 1, "Pause Remark 1229M->1229M(2048M": 1, "Pause Cleanup 1146M->1146M(2048M": 1, "Pause Remark 755M->755M(2048M": 1, "Pause Cleanup 759M->759M(2048M": 1, "Pause Remark 1362M->1362M(2048M": 1, "Pause Cleanup 1224M->1224M(2048M": 1, "Pause Remark 749M->749M(2048M": 1, "Pause Cleanup 1489M->1489M(2048M": 1, "Pause Remark 1171M->1171M(2048M": 1, "Pause Cleanup 1298M->1298M(2048M": 1, "Pause Remark 1265M->1265M(2048M": 1, "Pause Cleanup 1083M->1083M(2048M": 1, "Pause Remark 1275M->1275M(2048M": 1, "Pause Cleanup 918M->918M(2048M": 1, "Pause Remark 1197M->1197M(2048M": 1, "Pause Cleanup 1006M->1006M(2048M": 1, "Pause Remark 1145M->1145M(2048M": 1, "Pause Cleanup 894M->894M(2048M": 1, "Pause Remark 1264M->1264M(2048M": 1, "Pause Cleanup 1185M->1185M(2048M": 1, "Pause Remark 1138M->1138M(2048M": 1, "Pause Cleanup 874M->874M(2048M": 1, "Pause Remark 885M->885M(2048M": 1, "Pause Cleanup 953M->953M(2048M": 1}, "lines": 2466}
+benchmark fixture: restored and verified
+consum: CPU 1.9 nuclee (47% din 4 nuclee; mediană eșantioane proces) | RSS 2653 MB | 47 eșantioane în 2.3 min
+shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+ceruți 30, intrați 30, încă conectați 30  (4 procese)
+GC: pauses     194 total      4060.121 ms 
+== run 5 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+^[[m^[[0m[18:48:38] [main/INFO] [Lithium/]: Loaded configuration file for Lithium: 80 options available, 0 override(s) found
+^[[m^[[0m[18:48:47] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:45]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+^[[m^[[0m[18:50:07] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=16 dropped=0
+dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-lithium.jar
+INVALID: no interval with all shards reporting full population
+INVALID: insufficient sampled interval or final shard counts
+== failure excerpt ==
+14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+fetched=0 already=7 failed=0 bad_hash=0
+pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+profil de performanță: tier fast
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+total: 23 keys, tier fast
+benchmark fixture: restored and verified
+jar: 9954594 bytes
+heap: 2G..2G (+ extra flags)
+nuclee: server 0-1, boți 2-3 (afinitate declarată; verificați suprapunerea)
+jvm: aikar (20 flags)
+BOOT: Done în 112s
+boți: 30 în 4 procese
+== tick health (from the server's own log and the login times):
+Can't keep up: 0 -- absence of warnings does not prove no lag
+nicio avertizare cu intarziere numerica; nu dovedeste lipsa lagului
+login: nemăsurat (niciun join_ms în hold.jsonl)
+consum: CPU 1.6 nuclee (40% din 4 nuclee; mediană eșantioane proces) | RSS 2558 MB | 3 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+bot: end: socketClosed
+rust: nemăsurat (modul nu a scris niciun verdict)
+GC: pauses     101 total      2719.116 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+^[[m^[[1;31m[18:48:52] [Worker-Main-1/ERROR] [minecraft/TagCollectionReader]: Couldn't load block tag farmersdelight:mushroom_colony_growable_on as it is missing following references: supplementaries:planter_rich (from supplementaries-1.16.5-0.18.4b.jar)
+^[[m^[[1;31m[18:50:00] [Server thread/FATAL] [forge/ForgeMod]: Preparing crash report with UUID 29ac1423-8fb0-4ef0-bdd9-66d706c6d7b9
+^[[m^[[1;31m[18:50:00] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception
+net.minecraft.crash.ReportedException: Ticking entity
+Caused by: java.lang.NullPointerException
+^[[m^[[1;31m[18:50:00] [Server thread/ERROR] [minecraft/MinecraftServer]: 	Cause of unexpected exception was
+java.lang.NullPointerException: null
+^[[m^[[1;31m[18:50:00] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/./crash-reports/crash-2026-12-14_18.50.00-server.txt
+^[[m^[[1;31m[18:50:00] [Server thread/ERROR] [Essentials/]: There's a good chance you're reloading your server right now. If that's the case, why do you hate yourself? Expect no support from the EssentialsX team when using /reload.
+^[[m^[[33m[18:50:00] [Craft Scheduler Thread - 0/WARN] [SkinsRestorer/]: Plugin SkinsRestorer v15.12.7 generated an exception while executing task 13
+java.lang.NoClassDefFoundError: net/skinsrestorer/shared/connections/responses/profile/EclipseProfileResponse
+Caused by: java.lang.ClassNotFoundException: net.skinsrestorer.shared.connections.responses.profile.EclipseProfileResponse
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 101, "total_ms": 2719.116, "max_ms": 146.661, "p50_ms": 19.089, "p95_ms": 108.867, "by_phase": {"Pause Young (Concurrent Start": 20, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Young (Normal": 37, "Pause Remark 169M->169M(2048M": 1, "Pause Cleanup 185M->185M(2048M": 1, "Pause Remark 208M->208M(2048M": 1, "Pause Cleanup 276M->276M(2048M": 1, "Pause Remark 254M->246M(2048M": 1, "Pause Cleanup 270M->270M(2048M": 1, "Pause Remark 336M->336M(2048M": 1, "Pause Cleanup 380M->380M(2048M": 1, "Pause Remark 609M->609M(2048M": 1, "Pause Cleanup 829M->829M(2048M": 1, "Pause Remark 552M->552M(2048M": 1, "Pause Cleanup 631M->631M(2048M": 1, "Pause Remark 810M->810M(2048M": 1, "Pause Cleanup 1094M->1094M(2048M": 1, "Pause Remark 855M->855M(2048M": 1, "Pause Cleanup 1067M->1067M(2048M": 1, "Pause Remark 800M->800M(2048M": 1, "Pause Cleanup 980M->980M(2048M": 1, "Pause Remark 742M->742M(2048M": 1, "Pause Cleanup 942M->942M(2048M": 1, "Pause Remark 788M->788M(2048M": 1, "Pause Cleanup 960M->960M(2048M": 1, "Pause Remark 962M->962M(2048M": 1, "Pause Cleanup 744M->744M(2048M": 1, "Pause Remark 1082M->1082M(2048M": 1, "Pause Cleanup 1143M->1143M(2048M": 1, "Pause Remark 1443M->1443M(2048M": 1, "Pause Cleanup 1366M->1366M(2048M": 1, "Pause Remark 1238M->1238M(2048M": 1, "Pause Cleanup 1153M->1153M(2048M": 1, "Pause Remark 1122M->1122M(2048M": 1, "Pause Cleanup 1049M->1049M(2048M": 1, "Pause Young (Prepare Mixed": 2, "Pause Young (Mixed": 2, "Pause Remark 1115M->1115M(2048M": 1, "Pause Cleanup 1007M->1007M(2048M": 1, "Pause Remark 1008M->1008M(2048M": 1, "Pause Cleanup 965M->965M(2048M": 1}, "lines": 1281}
+benchmark fixture: restored and verified
+consum: CPU 1.6 nuclee (40% din 4 nuclee; mediană eșantioane proces) | RSS 2558 MB | 3 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+GC: pauses     101 total      2719.116 ms 
+== run 6 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+^[[m^[[0m[18:52:44] [main/INFO] [Lithium/]: Loaded configuration file for Lithium: 80 options available, 0 override(s) found
+^[[m^[[0m[18:52:53] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:45]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+^[[m^[[0m[18:54:11] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=17 dropped=0
+dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-lithium.jar
+INVALID: no interval with all shards reporting full population
+INVALID: insufficient sampled interval or final shard counts
+== failure excerpt ==
+14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+fetched=0 already=7 failed=0 bad_hash=0
+pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+profil de performanță: tier fast
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+total: 23 keys, tier fast
+benchmark fixture: restored and verified
+jar: 9954594 bytes
+heap: 2G..2G (+ extra flags)
+nuclee: server 0-1, boți 2-3 (afinitate declarată; verificați suprapunerea)
+jvm: aikar (20 flags)
+BOOT: Done în 110s
+boți: 30 în 4 procese
+== tick health (from the server's own log and the login times):
+Can't keep up: 0 -- absence of warnings does not prove no lag
+nicio avertizare cu intarziere numerica; nu dovedeste lipsa lagului
+login: nemăsurat (niciun join_ms în hold.jsonl)
+consum: CPU 1.6 nuclee (40% din 4 nuclee; mediană eșantioane proces) | RSS 2558 MB | 3 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+bot: end: socketClosed
+rust: nemăsurat (modul nu a scris niciun verdict)
+GC: pauses     92 total      2723.342 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+^[[m^[[1;31m[18:52:58] [Worker-Main-1/ERROR] [minecraft/TagCollectionReader]: Couldn't load block tag farmersdelight:mushroom_colony_growable_on as it is missing following references: supplementaries:planter_rich (from supplementaries-1.16.5-0.18.4b.jar)
+^[[m^[[1;31m[18:54:04] [Server thread/FATAL] [forge/ForgeMod]: Preparing crash report with UUID 037e64a0-cdd8-43b3-8919-0f5b44cdfaf7
+^[[m^[[1;31m[18:54:04] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception
+net.minecraft.crash.ReportedException: Ticking entity
+Caused by: java.lang.NullPointerException
+^[[m^[[1;31m[18:54:04] [Server thread/ERROR] [minecraft/MinecraftServer]: 	Cause of unexpected exception was
+java.lang.NullPointerException: null
+^[[m^[[1;31m[18:54:04] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/./crash-reports/crash-2026-12-14_18.54.04-server.txt
+^[[m^[[1;31m[18:54:04] [Server thread/ERROR] [Essentials/]: There's a good chance you're reloading your server right now. If that's the case, why do you hate yourself? Expect no support from the EssentialsX team when using /reload.
+^[[m^[[33m[18:54:04] [Craft Scheduler Thread - 0/WARN] [SkinsRestorer/]: Plugin SkinsRestorer v15.12.7 generated an exception while executing task 13
+java.lang.NoClassDefFoundError: net/skinsrestorer/shared/connections/responses/profile/MojangProfileResponse
+Caused by: java.lang.ClassNotFoundException: net.skinsrestorer.shared.connections.responses.profile.MojangProfileResponse
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 92, "total_ms": 2723.342, "max_ms": 176.565, "p50_ms": 22.462, "p95_ms": 93.998, "by_phase": {"Pause Young (Concurrent Start": 18, "Pause Remark 12M->12M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Remark 82M->82M(2048M": 1, "Pause Cleanup 90M->90M(2048M": 1, "Pause Young (Normal": 34, "Pause Remark 141M->141M(2048M": 1, "Pause Cleanup 141M->141M(2048M": 1, "Pause Remark 245M->245M(2048M": 1, "Pause Cleanup 281M->281M(2048M": 1, "Pause Remark 788M->788M(2048M": 1, "Pause Cleanup 898M->898M(2048M": 1, "Pause Remark 567M->567M(2048M": 1, "Pause Cleanup 695M->695M(2048M": 1, "Pause Remark 697M->697M(2048M": 1, "Pause Cleanup 941M->941M(2048M": 1, "Pause Remark 806M->806M(2048M": 1, "Pause Cleanup 1066M->1066M(2048M": 1, "Pause Remark 907M->907M(2048M": 1, "Pause Cleanup 1119M->1119M(2048M": 1, "Pause Remark 781M->781M(2048M": 1, "Pause Cleanup 997M->997M(2048M": 1, "Pause Remark 779M->779M(2048M": 1, "Pause Cleanup 796M->796M(2048M": 1, "Pause Remark 1229M->1229M(2048M": 1, "Pause Cleanup 932M->932M(2048M": 1, "Pause Remark 1166M->1166M(2048M": 1, "Pause Cleanup 1193M->1193M(2048M": 1, "Pause Remark 1338M->1338M(2048M": 1, "Pause Cleanup 1070M->1070M(2048M": 1, "Pause Remark 1184M->1184M(2048M": 1, "Pause Cleanup 1039M->1039M(2048M": 1, "Pause Young (Prepare Mixed": 2, "Pause Young (Mixed": 2, "Pause Remark 1272M->1272M(2048M": 1, "Pause Cleanup 897M->897M(2048M": 1, "Pause Remark 1195M->1195M(2048M": 1, "Pause Cleanup 927M->927M(2048M": 1}, "lines": 1168}
+benchmark fixture: restored and verified
+consum: CPU 1.6 nuclee (40% din 4 nuclee; mediană eșantioane proces) | RSS 2558 MB | 3 eșantioane în 0.1 min
+shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 7 -- held 0 of 7
+shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 8 -- held 0 of 8
+shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 8 -- held 0 of 8
+ceruți 30, intrați 0, încă conectați 0  (4 procese)
+GC: pauses     92 total      2723.342 ms 
+== hash of mod/plugin jars in final run ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  srv/mf/arclight-mods-plugins-perf/mods/experimental-lithium.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+d0e39d8bb2032e53a23ef9c9fc19bc2b8d0c08a130e28a77a9754089b4a1ccc3  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar
