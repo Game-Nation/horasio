@@ -409,13 +409,14 @@ public final class OxiHybridCore {
                 // the decision layer compiles without stubs, so a `Foo.class`
                 // literal here would put this file in the mixin layer and break
                 // the build (check 27 exists because that happened).
-                final ClassLoader targetLoader;
+                ClassLoader tl = null;
                 try {
-                    targetLoader = Class.forName("net.minecraft.util.math.shapes.VoxelShapeSpliterator")
+                    tl = Class.forName("net.minecraft.util.math.shapes.VoxelShapeSpliterator")
                             .getClassLoader();
-                } catch (Throwable t) {
-                    targetLoader = null;
+                } catch (Throwable ignored) {
+                    // Not loadable from here; `target[class=...]` below reports it.
                 }
+                final ClassLoader targetLoader = tl;
                 final ClassLoader[] loaders = {
                     OxiHybridCore.class.getClassLoader(),
                     targetLoader,

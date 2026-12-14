@@ -529,6 +529,50 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_final_locals_assigned_once() -> list[str]:
+    """A `final` local assigned in both a try and its catch does not compile.
+
+    This exact shape shipped a build failure that `verify_mixin_sources.py` did
+    not catch, because javac was BLOCKED locally:
+
+        OxiHybridCore.java:417: error: variable targetLoader might already have
+        been assigned
+
+    The rule is narrow and mechanical: a `final` local may be assigned once on
+    each path, never twice on the same path. This catches the specific pattern
+    that appears when someone writes the safe-looking
+
+        final X v;
+        try { v = ...; } catch (Throwable t) { v = null; }
+
+    which is a compile error in Java for exactly this reason. It does NOT try to
+    be a compiler -- javac remains the authority -- but this one failure has cost
+    a full CI run and it is cheap to name.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    base = root / "mods/oxihybrid-core/src/main/java"
+    if not base.exists():
+        return ["the mod source tree is missing"]
+    problems = []
+    for f in sorted(base.rglob("*.java")):
+        code = _strip_java_noise(f.read_text())
+        for m in __import__("re").finditer(r"final\s+[\w<>\[\].]+\s+(\w+)\s*;", code):
+            name = m.group(1)
+            # Look at the 400 characters after the declaration: a try whose body
+            # assigns it and a catch that assigns it again is the failing shape.
+            window = code[m.end():m.end() + 400]
+            if ("try" in window
+                    and __import__("re").search(r"\b" + name + r"\s*=", window)
+                    and "catch" in window
+                    and __import__("re").search(
+                        r"catch[^{]*\{[^}]*\b" + name + r"\s*=", window, __import__("re").S)):
+                problems.append(
+                    f"{f.name}: `final {name}` is assigned in both the try and the "
+                    f"catch of the same block -- javac rejects this ("
+                    f"'might already have been assigned')")
+    return problems
+
+
 def check_build_starts_from_an_empty_work_dir() -> list[str]:
     """Two builds of the same sources must produce the same jar. They did not.
 
@@ -1632,6 +1676,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        fin = check_final_locals_assigned_once()
+        ok(not fin,
+           "no final local is assigned in both a try and its catch"
+           if not fin else "; ".join(fin[:3]))
 
         clean = check_build_starts_from_an_empty_work_dir()
         ok(not clean,
