@@ -33,8 +33,8 @@ jobs:
           JAVA_XMX: 2G
           JVM_FLAGS_SET: aikar
           MOTION: walk
-          BOT_PROCS: '4'
-          BOT_CONNECT_SPACING_MS: '500'
+          BOT_PROCS: '10'
+          BOT_CONNECT_SPACING_MS: '6000'
           BOT_JOIN_TIMEOUT_MS: '120000'
           PROFILE_STEADY: '1'
           HOLD_WORLD_SEED: '123456'
@@ -54,7 +54,7 @@ jobs:
           {
             echo "Hosted diagnostic run $RUN_ID, source revision $REVISION"
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
-            echo 'Requested: 100 synthetic bots, 240s; 2G Aikar; seed 123456; no OxiHybrid mod.'
+            echo 'Requested: 100 synthetic bots across 10 processes, 6s stagger per process, 240s; 2G Aikar; seed 123456; no OxiHybrid mod.'
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
