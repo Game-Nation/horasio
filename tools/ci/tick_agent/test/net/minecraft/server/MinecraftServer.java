@@ -1,0 +1,12 @@
+package net.minecraft.server;
+import java.util.function.BooleanSupplier;
+public final class MinecraftServer {
+    public void func_71217_p(BooleanSupplier b) {
+        long until = System.nanoTime() + 2_000_000L;
+        while (b.getAsBoolean() && System.nanoTime() < until) Thread.yield();
+    }
+    public static void main(String[] args) {
+        MinecraftServer s = new MinecraftServer();
+        for (int i = 0; i < 12; i++) s.func_71217_p(() -> true);
+    }
+}
