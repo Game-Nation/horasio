@@ -1,9 +1,33 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T13:19:57Z",
-  "task": {"item": 3, "step": "Încă nu avem testul care arată unde se încetinește serverul cu 100 de boți.", "recorded_at": "2026-12-14T13:19:57Z"},
-  "last_activity": {"at": "2026-12-14T13:19:57Z", "description": "Am verificat rezultatul unui test de server.", "source": "https://github.com/iZentric/horasio/actions/runs/49285393550"},
-  "last_measurement": {"at": "2026-12-14T12:32:36Z", "timestamp_kind": "sfârșitul testului", "mspt_p50": null, "mspt_p95": null, "tps": null, "ram_mb": 2707, "description": "Serverul Arclight, cu 100 de jucători virtuali conectați la final. Memoria arătată este a procesului serverului.", "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/bench/hold/mf-2026-12-14T12-32-25Z.txt"},
-  "events": [{"at": "2026-12-14T13:19:57Z", "type": "blocked", "reason": "Nu avem încă testul de comparație și măsurătoarea vitezei serverului.", "source": "https://github.com/iZentric/horasio/actions/runs/49285393550"}],
+  "updated_at": "2026-12-14T13:45:22Z",
+  "task": {
+    "item": 3,
+    "step": "Reparăm felul în care sunt numărați boții; apoi putem verifica unde încetinește serverul.",
+    "recorded_at": "2026-12-14T13:45:22Z"
+  },
+  "last_activity": {
+    "at": "2026-12-14T13:45:22Z",
+    "description": "Am testat local corecția care numără doar boții intrați și conectați.",
+    "source": "https://github.com/iZentric/horasio/actions/runs/49299019653"
+  },
+  "last_measurement": {
+    "at": "2026-12-14T13:43:25Z",
+    "timestamp_kind": "sfârșitul testului",
+    "mspt_p50": null,
+    "mspt_p95": null,
+    "tps": null,
+    "ram_mb": 2682,
+    "description": "Arclight, 100 de boți solicitați. Raportul spune 73 intrați și 100 conectați; numărul nu este de încredere.",
+    "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/bench/hold/mf-2026-12-14T13-43-12Z.txt"
+  },
+  "events": [
+    {
+      "at": "2026-12-14T13:45:22Z",
+      "type": "blocked",
+      "reason": "Testul numără greșit boții; viteza nu a fost măsurată corect.",
+      "source": "https://github.com/iZentric/horasio/actions/runs/49299019653"
+    }
+  ],
   "daily_curve": []
 }

@@ -1,0 +1,79 @@
+# OxiHybrid: ce am făcut și ce mai lipsește
+
+## Ce vrei să obții
+
+Un server Minecraft 1.16.5 care rulează împreună moduri Forge și pluginuri,
+ține cât mai mulți jucători și consumă cât mai puține resurse. Oamenii trebuie
+să poată intra cu un client Forge obișnuit și modurile originale. Ținta este să
+batem celelalte hibride și, în teste comparabile, să ne apropiem de Paper și
+Fabric sau să le depășim. **Nu am demonstrat încă acest rezultat.**
+
+## Ce există deja
+
+- Am construit un mod server OxiHybrid care poate încărca biblioteci Rust; nu
+  este încă un server complet rescris în Rust.
+- Există cod și teste pentru mai multe funcții Rust, plus comparații izolate cu
+  Java. Faptul că un test izolat câștigă nu înseamnă că serverul câștigă.
+- Am pregătit teste cu mineflayer, boți care vorbesc protocolul jocului, pe
+  hibride precum Arclight și CatServer. **Boții nu sunt un client Forge real** și
+  nu înlocuiesc verificarea cu modurile originale și un om care joacă.
+- Proiectul are o listă CUANTIC, jar-uri pentru 14 pluginuri și scripturi de
+  pregătire, măsurare, raportare și profilare. A pune un jar într-un director nu
+  dovedește singur că pluginul sau modul funcționează complet.
+- Am corectat un profil de setări care scria comentarii în loc de setări și am
+  evitat setări pentru versiuni mai noi decât serverul. Efectul de performanță
+  separat al fiecărei setări nu este demonstrat.
+- Am făcut [site-ul de stare](https://oxihybrid-status.vercel.app/) și o
+  casetă pe înțelesul tuturor. Site-ul citește la 10 minute datele publicate,
+  dar scrierea jurnalului nu este încă automată și nu vede toate activitățile.
+
+## Cea mai nouă verificare, nu un record
+
+[GitHub Actions 49299019653](https://github.com/iZentric/horasio/actions/runs/49299019653),
+[raportul complet](../bench/hold/mf-2026-12-14T13-43-12Z.txt): Arclight,
+10 jar-uri de mod, 14 jar-uri de plugin, heap maxim 2G, 100 de boți solicitați
+pentru 120 secunde. Raportul spune că patru grupuri au rămas conectate și că
+100 erau conectați la final, dar spune și că doar **73 au intrat**: există o
+contradicție în măsurare, deci numărul nu este o dovadă validă de capacitate.
+
+Serverul a raportat o întârziere acumulată de **16,53 secunde**; nu este
+aceeași măsură cu durata unui singur tick sau cu o pauză GC. Au fost raportate
+198 de pauze GC, total 4,62 secunde, și aproximativ 2682 MB RSS pentru proces.
+Acest test nu arată nici că am redus lagul, nici că cele 14 pluginuri au
+funcționat complet. În acest rând nu a fost testat modul nostru Rust. Viteza
+jocului MSPT p50/p95/p99 și TPS nu au fost măsurate corespunzător.
+
+Un test mai vechi cu heap 1G a raportat 55,8 secunde de pauze GC cumulate, iar
+un altul cu 2G a raportat 6,6 secunde. E un indiciu că memoria merită testată,
+nu o dovadă de câștig pe server: rulările nu sunt un A/B repetat cu condiții
+perfect identice și au existat în continuare întârzieri mari.
+
+## Ce am reparat acum
+
+În codul local al boților, un bot care nu ajunsese în joc sau care se deconecta
+în timpul testului putea fi numărat ca fiind conectat. Am schimbat numărătoarea
+să ceară intrarea efectivă și să țină cont de deconectări; trei teste simulate
+acoperă intrarea, deconectarea și intrarea întârziată după expirare. **Nu este
+încă verificată pe un server real și nu este un câștig de performanță.**
+
+Tot în modificările locale: compresia nedovedită este scoasă din configurarea
+modului; comparatorul de colectoare GC și filtrul pentru testul de 24h au fost
+pregătite, dar încă nu au fost validate printr-un test complet pe server.
+
+## Ce mai trebuie până la performanță reală
+
+1. Un test de referință repetabil: același host, aceeași lume și încărcare,
+   100+ boți confirmați, toate modurile și pluginurile funcționale, MSPT, TPS,
+   CPU, RAM și GC. Ultima rulare **nu îndeplinește** toate condițiile.
+2. Un profil sub acea încărcare, care arată unde se pierde timpul. Profilul
+   existent din `docs/HOTSPOTS.md` este mai vechi și cu altă încărcare.
+3. O singură optimizare aleasă pe baza profilului; paritate, opțiune de oprire,
+   Java ca rezervă și comparație repetată înainte/după pe aceeași mașină.
+4. Un client Forge 1.16.5 real cu jar-urile originale intră și joacă 10 minute;
+   se verifică modurile, pluginurile și salvările. Testul nu este demonstrat.
+5. Test continuu de 24h doar după pregătirea unui mediu izolat și a unei
+   măsurări corecte. Nu a fost încă realizat.
+
+**Concluzie:** am construit instrumente și am găsit probleme reale, dar nu am
+livrat încă o optimizare cu câștig demonstrat pe server. Nu promitem „fără lag”
+sau „mai bun decât Fabric” înainte ca testele să dovedească asta.
