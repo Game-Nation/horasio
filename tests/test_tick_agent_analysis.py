@@ -20,7 +20,7 @@ class TickAnalysis(unittest.TestCase):
             (p/'log').write_text(''.join(lines))
             result = a.analyze(p/'ticks', p/'log', 4, 2)
             self.assertIn('tick-method duration ms p50=1.000', result)
-            self.assertIn('TPS=20.000', result)
+            self.assertIn('tick-method calls/s=20.000', result)
             (p/'log').write_text(''.join(lines[:9]))
             self.assertIn('INVALID', a.analyze(p/'ticks', p/'log', 4, 2))
             lines[4] = status('a', 20000, 1)

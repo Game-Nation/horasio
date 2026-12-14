@@ -569,7 +569,15 @@ PY
   # shellcheck disable=SC1091
   source tools/ci/jvm_flags.sh
   FLAGS=$(jvm_flags "$JVM_FLAGS_SET" "$JAVA_XMX") || { say "  bad JVM_FLAGS_SET"; continue; }
-  say "  jvm: $JVM_FLAGS_SET ($(echo "$FLAGS" | wc -l) flags)"
+  # Explicitly opt-in benchmark arm only; never use this as a default.
+  if [ "${HOLD_BENCH_GC:-}" = "shenandoah" ]; then
+    FLAGS="-XX:+UnlockExperimentalVMOptions -XX:+UseShenandoahGC -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+ParallelRefProcEnabled -Xms$JAVA_XMX -Xmx$JAVA_XMX"
+    say "  jvm: DIAGNOSTIC Shenandoah (not shipped)"
+  elif [ -n "${HOLD_BENCH_GC:-}" ]; then
+    say "  INVALID: unknown diagnostic GC"; continue
+  else
+    say "  jvm: $JVM_FLAGS_SET ($(echo "$FLAGS" | wc -l) flags)"
+  fi
   ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
       -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
       -jar server.jar nogui > stdout.log 2>&1 ) &

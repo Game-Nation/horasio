@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Profile or exploratory GC A/B on a copied test world
+        description: Profile or exploratory Shenandoah A/B on a copied test world
         type: choice
         options: [profile, gc-ab]
         default: profile
@@ -123,10 +123,16 @@ jobs:
           python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
           sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
           export HOLD_BENCH_FIXTURE="$base/fixture"
-          for item in 1:A 2:B 3:B 4:A; do
-            index=${item%%:*}; arm=${item##*:}
+          good_a=0; good_b=0
+          for index in 1 2 3 4 5 6; do
+            case "$index" in 1|4) arm=A;; 2|3) arm=B;; *)
+              if [ "$good_a" -lt 2 ]; then arm=A
+              elif [ "$good_b" -lt 2 ]; then arm=B
+              else break; fi;;
+            esac
             export JAVA_EXTRA="$agent"
-            if [ "$arm" = B ]; then export JAVA_EXTRA="$agent -XX:MaxGCPauseMillis=50"; fi
+            export HOLD_BENCH_GC=''
+            if [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
             echo "== run $index arm $arm =="
             bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
             mkdir -p "$base/run-$index-$arm"
@@ -134,7 +140,21 @@ jobs:
               if [ -f "$d/$file" ]; then cp "$d/$file" "$base/run-$index-$arm/$file"; fi
             done
             cp srv/mf/RAPORT.txt "$base/run-$index-$arm/receipt.txt"
+            r="$base/run-$index-$arm"
+            if grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" 2>/dev/null; then
+              if ! python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
+          import sys
+          from tools.ci.tick_agent.analyze import analyze
+          print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=90))
+          PY
+              then echo 'INVALID: analysis failed' >> "$r/analysis.txt"; fi
+              if grep -q '^SAMPLED FULL' "$r/analysis.txt" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
+                if [ "$arm" = A ]; then good_a=$((good_a+1)); else good_b=$((good_b+1)); fi
+                echo 'VALID sampled population, agent and final shard counts' >> "$r/analysis.txt"
+              else echo 'INVALID: insufficient sampled interval or final shard counts' >> "$r/analysis.txt"; fi
+            else echo 'INVALID: agent incomplete' > "$r/analysis.txt"; fi
           done
+          echo "valid arms: A=$good_a B=$good_b" > "$base/completeness.txt"
       - name: Publish experimental results even on failure
         if: always() && inputs.mode == 'gc-ab'
         env:
@@ -147,20 +167,24 @@ jobs:
           f="bench/profile/gc-ab-${RUN_ID}.txt"
           {
             echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."
-            echo 'A: Aikar G1 200ms target; B: same flags except G1 50ms target. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
+            echo 'A: Aikar G1; B: experimental Shenandoah adaptive with the same heap, pre-touch and explicit GC disabled. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
             echo '30 synthetic moving bots, 10 mod jars, 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.'
             date -u; uname -a; java -version 2>&1
             echo '== preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== fixture SHA256 =='; cat "$base/fixture.sha256" 2>/dev/null || echo 'INVALID: no fixture'
-            for item in 1:A 2:B 3:B 4:A; do
-              index=${item%%:*}; arm=${item##*:}; d="$base/run-$index-$arm"
+            cat "$base/completeness.txt" 2>/dev/null || echo 'INVALID: experiment did not finish'
+            for d in "$base"/run-[1-6]-[AB]; do
+              [ -d "$d" ] || continue
+              arm=${d##*-}; index=${d##*/run-}; index=${index%%-*}
               echo "== run $index arm $arm =="
               if [ ! -d "$d" ]; then echo 'INVALID: missing arm'; continue; fi
-              grep -a -m1 'MaxGCPauseMillis=' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
+              grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
               grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || true
-              if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
-                python3 tools/ci/tick_agent/analyze.py "$d/ticks.csv" "$d/hold.raw.txt" 30 4 || true
-              else echo 'INVALID: tick instrumentation incomplete'; fi
+              cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
+              if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
+                echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true
+                grep -aiE 'Caused by:|Exception|Error|FAILED|crash|fatal' "$d/stdout.log" 2>/dev/null | tail -12 | cut -c1-350 || true
+              fi
               echo 'whole-run GC summary (includes warmup/join, not only the sampled interval):'
               python3 tools/ci/gc_parse.py "$d/gc.log" --json 2>/dev/null || echo 'unavailable'
               grep -aE '^  (benchmark fixture:|consum:|ceruți|shard VERDICT|GC:)' "$d/receipt.txt" 2>/dev/null || true
