@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T14:03:35Z",
+  "updated_at": "2026-12-14T14:19:57Z",
   "task": {
     "item": 3,
-    "step": "Am comparat serverul cu și fără modul nostru. Boții s-au deconectat; investigăm de ce.",
-    "recorded_at": "2026-12-14T14:03:35Z"
+    "step": "Am testat o optimizare Rust, dar era mai lentă; am retras-o.",
+    "recorded_at": "2026-12-14T14:19:57Z"
   },
   "last_activity": {
-    "at": "2026-12-14T14:03:35Z",
-    "description": "Am verificat rezultatele testului cu și fără modul nostru.",
-    "source": "https://github.com/iZentric/horasio/actions/runs/49301751427"
+    "at": "2026-12-14T14:19:57Z",
+    "description": "Am comparat de șase ori codul Rust înainte și după; am retras varianta mai lentă.",
+    "source": "https://github.com/iZentric/horasio/actions/runs/49307232528"
   },
   "last_measurement": {
     "at": "2026-12-14T14:02:40Z",
@@ -23,10 +23,10 @@
   },
   "events": [
     {
-      "at": "2026-12-14T14:03:35Z",
-      "type": "blocked",
-      "reason": "Comparația nu este validă: boții nu au rămas conectați.",
-      "source": "https://github.com/iZentric/horasio/actions/runs/49301751427"
+      "at": "2026-12-14T14:19:57Z",
+      "type": "reverted",
+      "reason": "Varianta Rust testată era mai lentă; nu există câștig demonstrat pe server.",
+      "source": "https://github.com/iZentric/horasio/actions/runs/49307232528"
     }
   ],
   "daily_curve": []

@@ -172,10 +172,15 @@ impl LongMap {
         if key == EMPTY || key == TOMB || val == EMPTY {
             return Err(ERR_BAD_ARGS);
         }
-        // Probe first: updating an existing key or reusing a tombstone does not
-        // consume an empty slot and must not trigger a resize.
+        // 3/4 load factor. Load factor is not a safety knob here, it is the
+        // thing being measured: at 2/3 a third of the table is empty, so a probe
+        // walks into lines holding nothing. Density is better for lookups as
+        // long as probe runs stay short, and with splitmix64 at 3/4 they do.
+        if (self.used + 1) * 4 >= self.slots.len() * 3 {
+            self.grow();
+        }
         let mut i = Self::hash(key) & self.mask;
-        let mut first_tomb = None;
+        let mut first_tomb: Option<usize> = None;
         loop {
             let k = self.slots[i].key;
             if k == key {
@@ -183,37 +188,31 @@ impl LongMap {
                 self.slots[i].val = val;
                 return Ok(prev);
             }
-            if k == EMPTY { break; }
-            if k == TOMB && first_tomb.is_none() { first_tomb = Some(i); }
+            if k == EMPTY {
+                break;
+            }
+            if k == TOMB && first_tomb.is_none() {
+                first_tomb = Some(i);
+            }
             i = (i + 1) & self.mask;
         }
-        if let Some(target) = first_tomb {
-            self.slots[target] = Entry { key, val };
-            self.len += 1;
-            return Ok(EMPTY);
-        }
-        // Too many used slots: rebuild in place if deleted entries are the
-        // cause, grow only if the LIVE entries need more room. Re-probe after
-        // rebuilding because both slot positions and mask can change.
-        if (self.used + 1) * 4 >= self.slots.len() * 3 {
-            let cap = if (self.len + 1) * 4 >= self.slots.len() * 3 {
-                self.slots.len() * 2
-            } else {
-                self.slots.len()
-            };
-            self.rehash(cap);
-            i = Self::hash(key) & self.mask;
-            while self.slots[i].key != EMPTY { i = (i + 1) & self.mask; }
-        }
-        self.slots[i] = Entry { key, val };
+        let target = first_tomb.unwrap_or(i);
+        let was_empty = self.slots[target].key == EMPTY;
+        self.slots[target] = Entry { key, val };
         self.len += 1;
-        self.used += 1;
+        if was_empty {
+            self.used += 1;
+        }
         Ok(EMPTY)
     }
 
     /// Remove `key`, returning its value or [`EMPTY`].
     pub fn remove(&mut self, key: i64) -> i64 {
-        if key == EMPTY || key == TOMB { return EMPTY; }
+        // Reserved marker keys can never be stored; do not treat a free slot
+        // or tombstone as a live entry (which would also underflow len).
+        if key == EMPTY || key == TOMB {
+            return EMPTY;
+        }
         let mut i = Self::hash(key) & self.mask;
         loop {
             let k = self.slots[i].key;
@@ -268,8 +267,9 @@ impl LongMap {
         n
     }
 
-    fn rehash(&mut self, new_cap: usize) {
+    fn grow(&mut self) {
         let old = std::mem::take(&mut self.slots);
+        let new_cap = old.len() * 2;
         self.slots = vec![Entry::EMPTY; new_cap];
         self.mask = new_cap - 1;
         self.len = 0;

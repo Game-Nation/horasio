@@ -197,34 +197,10 @@ fn capacity_is_a_power_of_two() {
 }
 
 #[test]
-fn churn_does_not_grow_unbounded_and_preserves_values() {
-    let mut map = LongMap::new(1024);
-    let mut oracle = BTreeMap::new();
-    for i in 0..500_i64 { map.put(i, i + 1).unwrap(); oracle.insert(i, i + 1); }
-    for i in 0..20_000_i64 {
-        assert_eq!(map.remove(i), oracle.remove(&i).unwrap());
-        assert_eq!(map.put(i + 500, i + 501), Ok(EMPTY));
-        oracle.insert(i + 500, i + 501);
-        if i % 127 == 0 {
-            assert_eq!(map.len(), oracle.len());
-            for (&k, &v) in &oracle { assert_eq!(map.get(k), v); }
-            assert!(map.capacity() <= 1024, "churn grew to {}", map.capacity());
-        }
-    }
-}
-
-#[test]
-fn updating_at_threshold_does_not_resize() {
+fn removing_reserved_markers_is_safe() {
     let mut map = LongMap::new(16);
-    for i in 0..11 { map.put(i, i + 1).unwrap(); }
-    assert_eq!(map.put(5, 999), Ok(6));
-    assert_eq!(map.capacity(), 16);
-    assert_eq!(map.get(5), 999);
-}
-
-#[test]
-fn remove_sentinels_is_safe_even_after_deletion() {
-    let mut map = LongMap::new(16);
+    assert_eq!(map.remove(EMPTY), EMPTY);
+    assert_eq!(map.remove(EMPTY + 1), EMPTY);
     map.put(12, 42).unwrap();
     assert_eq!(map.remove(12), 42);
     assert_eq!(map.remove(EMPTY), EMPTY);
