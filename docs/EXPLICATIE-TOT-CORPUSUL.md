@@ -3068,6 +3068,14 @@ Hook-ul intră (`entered` = `seen` = `runs`) și **refuză de fiecare dată**, f
 prindă niciun `Deflater` (`hits` toate 0). Deci compresia rămâne integral pe Java, și
 plătim **overhead-ul hook-ului de 2.9 miliarde de ori** pentru zero câștig.
 
+> **De ce nu știm ÎNCĂ motivul exact — și e un bug de instrumentare, al șaselea.**
+> Codul **are** `firstRefusal`, și `stats()` îl tipărește la finalul liniei
+> (` -- fired and declined every time: <motiv>`). Reciptul se oprește la `fires=`,
+> pentru că `mf_hold.sh` taie fiecare verdict la **200 de caractere**, iar motivul e
+> după 200 de caractere de contoare. **Tăierea a eliminat diagnosticul.**
+> Reparat: liniile care conțin `declined` / `NEVER FIRED` / `MIXIN DID NOT APPLY` /
+> `NoSuchMethodError` păstrează 400 de caractere. Următorul run spune motivul exact.
+
 > **Asta explică o parte din cele 7.8×.** Nu e „Rust e lent" — e un hook care rulează
 > de miliarde de ori și nu face nimic.
 

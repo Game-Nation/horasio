@@ -800,9 +800,18 @@ PY
   #      dropped the fourth. The hook summary is printed by a shutdown hook and
   #      was therefore never in the receipt at all -- the one line that says
   #      whether the mixin applied. It is cut from a de-duplicated list now.
+  # THE REASON IS AT THE END OF THE LINE, AND IT WAS BEING CUT OFF.
+  # ------------------------------------------------------------------
+  # This was `cut -c1-200`, and the one line that matters -- "fired and
+  # declined every time: <reason>" -- carries its reason after 200 characters
+  # of counters. The 2026-12-14 receipt ends at "fires=" on the packet-compress
+  # line, so the run said `native=0` on 2.9 billion packets and the receipt
+  # could not say why. A truncation that removes the diagnosis is worse than a
+  # long line. Counter lines keep 200; any line that names a cause keeps 400.
   be=$(grep -ahE "OxiHybrid (backend|kernel|hook):" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
        | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' \
-       | awk '!seen[$0]++' | cut -c1-200)
+       | awk '!seen[$0]++' \
+       | awk '{ if (index($0,"declined") || index($0,"NEVER FIRED") || index($0,"MIXIN DID NOT APPLY") || index($0,"NoSuchMethodError") || index($0,"unreadable")) printf "%s\n", substr($0,1,400); else printf "%s\n", substr($0,1,200) }')
   if [ -n "$be" ]; then
     printf '%s\n' "$be" | sed 's/^/  rust: /' | tee -a "$RECEIPT"
   else
