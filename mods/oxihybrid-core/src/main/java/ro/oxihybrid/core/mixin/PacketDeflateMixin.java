@@ -67,6 +67,65 @@ import ro.oxihybrid.core.net.PacketCompressHook;
  * so a rename of {@code deflate} in a future version fails loudly at class
  * load instead of quietly doing nothing.
  */
+/**
+ * NOT IN THE CONFIG. Off since 2026-12-15, and this file is the reason register.
+ *
+ * <h2>Why it was turned off, with the two readings that decide it</h2>
+ *
+ * <p>This file compressed packets correctly and disconnected players, and the
+ * two facts are the same fact. Measured, not argued:
+ *
+ * <ol>
+ *   <li>Every hold run from 2026-12-13 17:01 to 2026-12-14 08:52 -- sixteen in
+ *       a row, no exception -- reported {@code BROKE at 15}. The twenty runs
+ *       before 16:38 that day reported {@code HELD all 25}. The only code that
+ *       changed between them in the packet path is this file.</li>
+ *   <li>The kick is {@code IndexOutOfBoundsException: Index 5 out of bounds for
+ *       length 3}, raised while decoding Client Settings -- the first packet a
+ *       client sends after login -- and the server's own FML layer logs the
+ *       mirror of it: "login-phase frame is compressed (data_length=4); the
+ *       uncompressed reader cannot take it"
+ *       ({@code .live/mod-load.txt}, still present on 2026-12-15).</li>
+ * </ol>
+ *
+ * <h2>The mechanism</h2>
+ *
+ * <p>Vanilla 1.16.5 compresses a packet by writing the length varint first and
+ * then calling {@code deflater.deflate(buffer)} in a loop until
+ * {@code finished()} is true. The frame the client reads is assembled from the
+ * caller's own writes plus whatever the Deflater produced after each call.
+ *
+ * <p>This redirect returns a byte count from the Rust kernel and never calls
+ * {@code Deflater.deflate} at all. So:
+ *
+ * <ul>
+ *   <li>the kernel's stream is copied into {@code dst}, and the caller writes
+ *       bytes it believes are its own compressed body;</li>
+ *   <li>the Java {@code Deflater} is still not finished, still holds the input,
+ *       and produces nothing -- so {@code finished()} stays false and the loop's
+ *       own bookkeeping ({@code getTotalOut}, the varint length) is computed
+ *       from a counter that never moved;</li>
+ *   <li>the result is a frame whose length prefix and body come from two
+ *       different compressors. It decodes to nothing, and the client's first
+ *       packet after that is rejected.</li>
+ * </ul>
+ *
+ * <p>A correct native compression hook has to own the <b>whole</b> frame: the
+ * varint prefix, the body, and the {@code finished()} contract. Replacing only
+ * {@code deflate} cannot, because the contract lives in the caller.
+ *
+ * <h2>What would make this file safe to turn back on</h2>
+ *
+ * <p>A unit test that compresses a real packet, reads it back through a vanilla
+ * {@code CompressionDecoder}, and compares the decoded bytes -- run against the
+ * exact {@code encode} the server uses, not a hand-written copy of it. There is
+ * no such test in this repository today, and the sixteen failing hold runs are
+ * the reason the absence matters.
+ *
+ * <p>Until then the JDK compresses. That is not a performance regression from a
+ * measured baseline: every run that reported {@code HELD all 25} was a run with
+ * this mixin not firing on the packet path.
+ */
 @Mixin(NettyCompressionEncoder.class)
 public abstract class PacketDeflateMixin {
 

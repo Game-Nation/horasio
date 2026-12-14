@@ -7,7 +7,7 @@
   "mixins": [
     "VoxelShapeSweepMixin",
     "ChunkListReuseMixin",
-    "PacketDeflateMixin"
+    "NetworkCompressMixin"
   ],
   "client": [],
   "server": [],
