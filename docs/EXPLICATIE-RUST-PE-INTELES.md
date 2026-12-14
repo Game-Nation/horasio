@@ -812,7 +812,7 @@ Cele două coincid doar la ≥1 bloc — **și orice pereche crammed e sub 1 blo
 
 ### Rezultatul
 
-**215 teste, 0 picate** (run `49245918859` sucess).
+**215 teste, 0 picate** (run `49245918859` — succes).
 Am adăugat `kernel-tests.yml` — `cargo test` pe fiecare kernel, la fiecare
 push care atinge `native/`. Fără el, cele trei bug-uri ajungeau în
 producție.
@@ -928,7 +928,7 @@ expune funcțiile **unui model AI**. Un „MCP server" e un program care spune:
 **Ce e pe pagină:** servere MCP pentru tot felul de servicii — GitHub, Slack,
 baze de date, sisteme de fișiere.
 
-**Ce e de luat:** **IDEea, nu codul.** Un `MCP server` pentru Horasio ar
+**Ce e de luat:** **ideea, nu codul.** Un `MCP server` pentru Horasio ar
 însemna: agentul poate porni serverul, poate citi TPS-ul, poate rula un
 bench, poate opri — fără să atingă shell-ul.
 
