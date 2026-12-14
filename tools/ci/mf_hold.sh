@@ -266,7 +266,15 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
       say "  launcher: $(basename "$launch") ($(stat -c%s "$launch") B)"
       cp "$launch" "$dir/server.jar"
       ;;
-    oxihybrid|catserver-mods|forge-mods|arclight-pack)
+    # A ROW HAS TO BE IN THREE LISTS, AND TWO OF THEM WERE NOT ENOUGH.
+    # -------------------------------------------------------------------
+    # The outer `case` picks the branch that downloads a jar, copies the mods
+    # and applies the profile. A row missing from THIS list falls to the default
+    # branch, downloads nothing, and gets reported as "fisierul nu e un jar" --
+    # which is what happened to arclight-mods-plugins-perf twice, while the
+    # inner case already knew about it. Three lists: the for-loop, this branch,
+    # and the inner `case`. Keep all three or the row silently does nothing.
+    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust)
       # WHY THE NAME CARRIES "-mods"
       # ----------------------------
       # Until this line existed, every run booted the server jar with an empty

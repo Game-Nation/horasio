@@ -210,6 +210,22 @@ jobs:
           ( cd tools/ci/bot && node -e "const f=require('minecraft-protocol-forge'); if(typeof f.autoVersionForge!=='function'){console.error('no autoVersionForge');process.exit(1)}; console.log('forge handshake resolves from tools/ci/bot')" )
           echo "holder: $(wc -l < tools/ci/bot/hold.js) lines, concurrent join present"
 
+      # EVERY ROW MUST BE REACHABLE, OR IT MEASURES NOTHING
+      # ---------------------------------------------------
+      # A row lives in three places in mf_hold.sh: the loop, the outer branch
+      # that downloads a jar, and the inner case that picks the base jar. A row
+      # missing from the outer branch downloads nothing and the receipt says
+      # "fișierul nu e un jar" -- a message that cost two dispatch rounds on
+      # arclight-mods-plugins-perf, and which, once checked, turned out to be
+      # true of six rows: arclight-mods-plugins(-perf), arclight-rust,
+      # catserver-rust, forge-rust, oxihybrid-perf. All six are fixed; this
+      # step makes the seventh impossible.
+      - name: every hold row reaches a jar
+        run: |
+          set -euo pipefail
+          python3 tools/ci/check_hold_rows.py --selftest
+          python3 tools/ci/check_hold_rows.py
+
       # BUILD THE MOD, AND THE RUST INSIDE IT
       # -------------------------------------
       # The jar the servers are about to load does not exist until this step.
