@@ -476,6 +476,17 @@ while [ "$(date +%s)" -lt "$END" ]; do
   if ! kill -0 "$SRV" 2>/dev/null; then
     say "  MURIT dupa $((N*SAMPLE/60)) minute. Ultimele linii:"
     tail -8 "$D/boot.log" | sed 's/^/    /' | tee -a "$OUT"
+    # WHAT MIXIN SAID ABOUT OUR CONFIG, FROM MIXIN'S OWN MOUTH.
+    # -------------------------------------------------------
+    # Every diagnosis of "the mixin did not apply" so far has been inference
+    # from counters, because the log lines that literally name the answer were
+    # never published: Mixin prints "Mixing X from config" when it applies and an
+    # exception when it cannot. Publish them, unfiltered, before concluding
+    # anything about our own code.
+    say "   == mixin, din boot.log =="
+    grep -iE "mixing|mixin.*config|MixinApplyError|MixinException|refmap|MixinService" \
+        "$D/boot.log" 2>/dev/null | head -20 | sed 's/^/    /' | tee -a "$OUT" || true
+    say "   == (gol mai sus = Mixin nu a spus nimic despre configul nostru) =="
     FAILED=1
     break
   fi
