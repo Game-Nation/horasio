@@ -1,32 +1,32 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T14:35:00Z",
+  "updated_at": "2026-12-14T15:31:36Z",
   "task": {
-    "item": 2,
-    "step": "Ținta este stabilitate pe 24 de ore, nu timpul de pornire. Am corectat verificarea testului; rularea reală e blocată până avem colectare corectă și izolare.",
-    "recorded_at": "2026-12-14T14:35:00Z"
+    "item": 3,
+    "step": "Am reparat formatul vitezei la boți. La 30 au rămas conectați; la 100 au apărut expirări. Investigăm încărcarea și lagul.",
+    "recorded_at": "2026-12-14T15:31:36Z"
   },
   "last_activity": {
-    "at": "2026-12-14T14:35:00Z",
-    "description": "Am testat pe date simulate că ziua incompletă, golurile și tick-urile lente nu sunt acceptate ca test reușit.",
-    "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/docs/PROGRES-PE-INTELES.md"
+    "at": "2026-12-14T15:31:36Z",
+    "description": "Am verificat două teste pe server temporar; nu este un câștig de performanță demonstrat.",
+    "source": "https://github.com/iZentric/horasio/actions/runs/49320928511"
   },
   "last_measurement": {
-    "at": "2026-12-14T14:02:40Z",
+    "at": "2026-12-14T15:30:08Z",
     "timestamp_kind": "sfârșitul testului",
     "mspt_p50": null,
     "mspt_p95": null,
     "tps": null,
-    "ram_mb": 2659,
-    "description": "Varianta cu modul nostru. Niciun bot nu era conectat la final; nu putem compara viteza cu celălalt test.",
-    "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/bench/hold/mf-2026-12-14T14-02-19Z.txt"
+    "ram_mb": 2710,
+    "description": "100 boți solicitați, 92 intrați, 0 la final. RSS median include perioada de după deconectare.",
+    "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/bench/profile/hosted-49320928511.txt"
   },
   "events": [
     {
-      "at": "2026-12-14T14:35:00Z",
+      "at": "2026-12-14T15:31:36Z",
       "type": "blocked",
-      "reason": "Testul real de 24h încă nu a rulat: telemetria și izolarea nu sunt verificate.",
-      "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/docs/PROGRES-PE-INTELES.md"
+      "reason": "Nu avem profil valid cu 100 de boți sau test de 24h; nu există câștig demonstrat.",
+      "source": "https://github.com/iZentric/horasio/actions/runs/49320928511"
     }
   ],
   "daily_curve": []

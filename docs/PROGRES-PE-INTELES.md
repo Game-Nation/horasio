@@ -46,6 +46,28 @@ Datele din capturi arată populația la momentele de măsurare, nu dovedesc sing
 că fiecare jucător a rămas conectat permanent. Mai trebuie profil sub sarcină,
 optimizare demonstrată cu aceleași condiții și un client Forge real.
 
+## Progres la testarea sub încărcare
+
+O problemă a boților a fost identificată: o versiune a datelor de protocol
+transmite viteza într-un format pe care versiunea Mineflayer folosită nu îl
+citea corect. Boții trimiteau coordonate invalide și erau scoși din joc. Am
+adăugat un adaptor care păstrează valorile primite, fără să modifice serverul.
+
+În [testul cu 30 de boți](https://github.com/iZentric/horasio/actions/runs/49319603693),
+toți au intrat și fiecare proces a raportat că i-a ținut 150 de secunde. Un
+profil de 60 de secunde a avut 30/30 confirmați în eșantioanele de stare.
+Serverul a raportat totuși o întârziere acumulată de 19,767 secunde în jurnal;
+acest număr nu este durata unui tick. Nu există MSPT/TPS de încredere aici.
+
+În [testul următor cu 100 solicitați](https://github.com/iZentric/horasio/actions/runs/49320928511),
+92 au intrat și niciunul nu a rămas la final. Au existat expirări de conexiune;
+cauza exactă poate implica serverul sau generatorul de sarcină. Profilul de
+100 nu a fost pornit, deoarece populația completă nu a fost confirmată. Sunt
+rulări diferite, nu un A/B de performanță. Boții nu sunt clienți Forge reali,
+iar cele 10 moduri din acest test sunt doar o parte din pachetul complet.
+
+**Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
+
 ## Comparație nouă: fără modul nostru / cu modul nostru
 
 [GitHub Actions 49301751427](https://github.com/iZentric/horasio/actions/runs/49301751427),
