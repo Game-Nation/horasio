@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -78,12 +78,12 @@ jobs:
           BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared') && '6000' || '1500' }}
           BOT_JOIN_TIMEOUT_MS: '120000'
-          PROFILE_STEADY: '1'
+          PROFILE_STEADY: ${{ inputs.mode == 'region-scan' && '0' || '1' }}
           HOLD_WORLD_SEED: '123456'
         run: |
           set -o pipefail
           export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
-          if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; else count=30; duration=150; fi
+          if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; elif [[ "${{ inputs.mode }}" = region-scan ]]; then count=8; duration=40; export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.scanRegion=true"; else count=30; duration=150; fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-')
@@ -93,7 +93,7 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           set -uo pipefail
-          if [[ "$MODE" == load-* ]]; then target=100; duration=240; else target=30; duration=150; fi
+          if [[ "$MODE" == load-* ]]; then target=100; duration=240; elif [ "$MODE" = region-scan ]; then target=8; duration=40; else target=30; duration=150; fi
           if [[ "$MODE" = load-staggered || "$MODE" = load-shared ]]; then spacing=6000; else spacing=1500; fi
           d=srv/mf/arclight-mods-plugins-perf
           mkdir -p bench/profile
@@ -115,6 +115,7 @@ jobs:
             if [[ "$MODE" == load-* ]]; then
               echo '== per-interval load timeline =='; python3 tools/ci/load_timeline.py "$d/hold.raw.txt" "$d/resource.tsv" 4 || true
             fi
+            if [ "$MODE" = region-scan ]; then echo '== RegionFileVersion bytecode scan =='; grep -a 'REGION_SCAN' "$d/stdout.log" || true; fi
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
             grep -aE '^(HOLD_JSON|HOLD_ERR|VERDICT|HOLD_STATUS)' "$d/hold.raw.txt" 2>/dev/null | tail -100 || true
