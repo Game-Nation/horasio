@@ -91,9 +91,16 @@ public final class TickAgent {
     // which wrapper corresponds to zlib. Does not modify any game code.
     private static void scanRegion(byte[] bytes) {
         try {
+            System.out.println("REGION_SCAN class encountered");
             new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM6) {
                 public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
                     return new MethodVisitor(Opcodes.ASM6) {
+                        public void visitInvokeDynamicInsn(String invokedName, String invokedDesc, jdk.internal.org.objectweb.asm.Handle bootstrap, Object... args) {
+                            for (Object arg : args) {
+                                if (arg instanceof jdk.internal.org.objectweb.asm.Handle && ((jdk.internal.org.objectweb.asm.Handle) arg).getOwner().startsWith("java/util/zip/"))
+                                    System.out.println("REGION_SCAN method=" + name + desc + " access=" + access + " indy=" + arg);
+                            }
+                        }
                         public void visitTypeInsn(int opcode, String type) {
                             if (opcode == Opcodes.NEW && type.startsWith("java/util/zip/"))
                                 System.out.println("REGION_SCAN method=" + name + desc + " access=" + access + " NEW=" + type);
