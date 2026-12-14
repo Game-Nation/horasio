@@ -12,7 +12,15 @@ import java.lang.annotation.*;
 public @interface Mod { String value(); }
 STUB
 javac --release 8 -d "$out/stub-classes" "$out/stub/net/minecraftforge/fml/common/Mod.java"
-curl -fsSL --retry 3 -o "$out/netty.jar" https://repo.maven.apache.org/maven2/io/netty/netty-all/4.1.25.Final/netty-all-4.1.25.Final.jar
+netty_path=io/netty/netty-all/4.1.25.Final/netty-all-4.1.25.Final.jar
+for base in https://libraries.minecraft.net https://maven.minecraftforge.net https://repo.maven.apache.org/maven2; do
+  if curl -fsSL --retry 2 --max-time 60 -o "$out/netty.jar.part" "$base/$netty_path"; then
+    mv "$out/netty.jar.part" "$out/netty.jar"
+    break
+  fi
+done
+test -s "$out/netty.jar"
+unzip -t "$out/netty.jar" >/dev/null
 bash tools/ci/fetch_mixin_jar.sh '' "$out/mixin.jar"
 cargo test --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib
 cargo build --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --release
