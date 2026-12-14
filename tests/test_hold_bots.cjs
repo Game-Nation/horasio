@@ -14,12 +14,13 @@ try {
       bot.quit = () => { bot.emit('end', 'quit'); };
       bot.physics = {movementSpeedAttribute:'speed', simulatePlayer: s => ({pos: {x: NaN, y: 1, z: 2}})};
       const scenario = process.env.TEST_SCENARIO;
-      if (scenario === 'success' || scenario === 'disconnect' || scenario === 'invalid' || scenario === 'invalidphysics') {
+      if (scenario === 'success' || scenario === 'disconnect' || scenario === 'invalid' || scenario === 'invalidphysics' || scenario === 'kick') {
         setTimeout(() => bot.emit('spawn'), 5);
         if (scenario === 'disconnect') setTimeout(() => bot.emit('end', 'lost'), 100);
       }
       if (scenario === 'invalid' || scenario === 'invalidphysics') setTimeout(() => bot._client.write('position_look', { x: 1, yaw: NaN, pitch: 0 }), 100);
       if (scenario === 'invalidphysics') setTimeout(() => bot.physics.simulatePlayer({pos:{x:1,y:2,z:3}, vel:{x:0,y:0,z:0}, yaw:0, pitch:0, onGround:true, control:{forward:true}, attributes:{speed:{value:0.1,modifiers:[]}}}), 100);
+      if (scenario === 'kick') setTimeout(() => { bot.emit('kicked', 'problem-' + 'x'.repeat(300)); bot.emit('end', 'lost'); }, 100);
       if (scenario === 'late') setTimeout(() => bot.emit('spawn'), 100);
       return bot;
     };
@@ -42,5 +43,8 @@ try {
   assert.ok(invalid.json.errors.some(e => e.includes('invalid outbound position_look: yaw=NaN')));
   const invalidPhysics = run('invalidphysics');
   assert.ok(invalidPhysics.json.errors.some(e => e.includes('invalid physics input:')));
+  const kicked = run('kick');
+  assert.ok(kicked.json.errors.some(e => e.length > 120 && e.includes('problem-')));
+  assert.ok(Object.values(kicked.json.error_counts).some(n => n === 2));
   console.log('hold bots: 3 scenarios passed (connected, disconnected, late spawn)');
 } finally {fs.rmSync(dir, {recursive:true,force:true});}

@@ -76,6 +76,12 @@ const joinTimeoutMs = Math.max(1, Number(process.env.BOT_JOIN_TIMEOUT_MS) || 450
 let holding = false
 let joined = 0
 let errors = []
+const errorCounts = new Map()
+function recordError (value) {
+  const message = String(value).slice(0, 512)
+  errorCounts.set(message, (errorCounts.get(message) || 0) + 1)
+  if (!errors.includes(message) && errors.length < 8) errors.push(message)
+}
 let rttSamples = []
 let versionReported = false
 
@@ -111,7 +117,7 @@ function spawnOne(i) {
           const bad = ['x', 'y', 'z', 'yaw', 'pitch'].filter(k => k in data && !Number.isFinite(data[k]))
           if (bad.length) {
             reported = true
-            errors.push('invalid outbound ' + packet + ': ' + bad.map(k => k + '=' + String(data[k])).join(','))
+            recordError('invalid outbound ' + packet + ': ' + bad.map(k => k + '=' + String(data[k])).join(','))
           }
         }
         return write.call(this, packet, data, ...rest)
@@ -123,10 +129,10 @@ function spawnOne(i) {
       try {
         autoVersionForge(bot._client, {})
       } catch (e) {
-        errors.push('forge handshake: ' + (e && e.message ? e.message : e))
+        recordError('forge handshake: ' + (e && e.message ? e.message : e))
       }
     } else if (!autoVersionForge && i === 0) {
-      errors.push('minecraft-protocol-forge missing: a modded server will ' +
+      recordError('minecraft-protocol-forge missing: a modded server will ' +
                   'refuse these bots and it will look like a capacity limit')
     }
     bots.push(bot)
@@ -146,7 +152,7 @@ function spawnOne(i) {
           const result = simulate.call(this, state, ...rest)
           if (!reported && result && result.pos && ['x', 'y', 'z'].some(k => !Number.isFinite(result.pos[k]))) {
             reported = true
-            errors.push('invalid physics input: ' + JSON.stringify(before))
+            recordError('invalid physics input: ' + JSON.stringify(before))
           }
           return result
         }
@@ -194,11 +200,11 @@ function spawnOne(i) {
       }
     })
     bot.on('end', (reason) => {
-      if (reason && reason !== 'quit') errors.push('end: ' + String(reason).slice(0, 120))
+      if (reason && reason !== 'quit') recordError('end: ' + String(reason).slice(0, 120))
     })
     bot.on('kicked', (r) => {
       const why = typeof r === 'string' ? r : JSON.stringify(r)
-      errors.push('kicked: ' + why.slice(0, 120))
+      recordError('kicked: ' + why.slice(0, 500))
       if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
       bot.endedEarly = true
       finish('kicked')
@@ -373,6 +379,7 @@ function stopMotion () {
       ? rttSamples.sort((a, b) => a - b)[Math.floor(rttSamples.length / 2)]
       : null,
     errors: errors.slice(0, 8),
+    error_counts: Object.fromEntries(errorCounts),
   }
   console.log('HOLD_JSON ' + JSON.stringify(out))
 
