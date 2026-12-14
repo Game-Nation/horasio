@@ -125,6 +125,13 @@ evenimente în timpul intrării. Au intrat 63, iar la final au rămas 3. Aceste
 observații nu identifică singure cauza deconectărilor și nu stabilesc limita
 serverului sau performanța pentru 100 de jucători.
 
+Într-un [test cu conectare mai lentă](https://github.com/iZentric/horasio/actions/runs/49355178359),
+au intrat 91 de boți în total, dar numai 19 au rămas la final. În apropierea
+momentului deconectărilor, procesele boților foloseau aproximativ cele două
+nuclee rezervate lor; aceasta este o indicație că și generatorul de sarcină poate
+fi limitat, nu o dovadă că serverul sau protocolul nu au probleme. Nu a fost
+obținut un profil valid cu 100 de boți.
+
 **Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru

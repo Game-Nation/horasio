@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory Shenandoah A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, gc-ab]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab]
         default: profile
 permissions:
   contents: write
@@ -46,9 +46,11 @@ jobs:
           JVM_FLAGS_SET: aikar
           MOTION: walk
           BOT_DIAG_FRAMES: '1'
-          BOT_DIAG_RESOURCES: ${{ (inputs.mode == 'load-diagnostic' || inputs.mode == 'load-staggered') && '1' || '0' }}
+          BOT_DIAG_RESOURCES: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           BOT_PROCS: '4'
-          BOT_CONNECT_SPACING_MS: ${{ inputs.mode == 'load-staggered' && '6000' || '1500' }}
+          SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
+          BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
+          BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared') && '6000' || '1500' }}
           BOT_JOIN_TIMEOUT_MS: '120000'
           PROFILE_STEADY: '1'
           HOLD_WORLD_SEED: '123456'
@@ -66,7 +68,7 @@ jobs:
         run: |
           set -uo pipefail
           if [[ "$MODE" == load-* ]]; then target=100; duration=240; else target=30; duration=150; fi
-          if [ "$MODE" = load-staggered ]; then spacing=6000; else spacing=1500; fi
+          if [[ "$MODE" = load-staggered || "$MODE" = load-shared ]]; then spacing=6000; else spacing=1500; fi
           d=srv/mf/arclight-mods-plugins-perf
           mkdir -p bench/profile
           f="bench/profile/hosted-${RUN_ID}.txt"
@@ -75,6 +77,7 @@ jobs:
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
             echo "Requested: $target synthetic bots across 4 processes, ${spacing}ms stagger per process, ${duration}s; 2G Aikar; seed 123456; no OxiHybrid mod."
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
+            if [ "$MODE" = load-shared ]; then echo 'Server and bot CPUs overlap (0-3); not a controlled A/B with separate-core runs.'; fi
             echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== individual tick diagnostic =='
             grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || echo 'INVALID: no agent application marker'
