@@ -14,12 +14,17 @@ public final class TickAgent {
     public static void premain(String args, Instrumentation instrumentation) {
         if (args == null || args.isEmpty()) throw new IllegalArgumentException("tick output path required");
         TickRecorder.init(args);
+        final String regionLib = System.getProperty("oxibench.regionRustLibrary");
+        if (regionLib != null) {
+            try { RegionRust.init(regionLib); }
+            catch (Throwable failure) { throw new IllegalStateException("REGION_RUST load failed", failure); }
+        }
         instrumentation.addTransformer(new ClassFileTransformer() {
             public byte[] transform(ClassLoader loader, String name, Class<?> redef,
                                     ProtectionDomain domain, byte[] bytes) {
                 if ("net/minecraft/world/chunk/storage/RegionFileVersion".equals(name)) {
                     if (Boolean.getBoolean("oxibench.scanRegion")) scanRegion(bytes);
-                    return null;
+                    return regionLib == null ? null : transformRegion(bytes);
                 }
                 if ("net/minecraft/network/NettyCompressionEncoder".equals(name)) return transformEncoder(bytes);
                 if (!"net/minecraft/server/MinecraftServer".equals(name)) return null;
@@ -85,6 +90,35 @@ public final class TickAgent {
             System.err.println("NET_AGENT transform failed: " + failure);
             return null;
         }
+    }
+
+    private static byte[] transformRegion(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, 0);
+        final int[] hits = {0};
+        reader.accept(new ClassVisitor(Opcodes.ASM6, writer) {
+            public MethodVisitor visitMethod(int access, String method, String desc, String sig, String[] ex) {
+                MethodVisitor next = super.visitMethod(access, method, desc, sig, ex);
+                if (!"<clinit>".equals(method)) return next;
+                return new MethodVisitor(Opcodes.ASM6, next) {
+                    public void visitInvokeDynamicInsn(String name, String descriptor, jdk.internal.org.objectweb.asm.Handle bootstrap, Object... args) {
+                        for (int i = 0; i < args.length; i++) {
+                            if (!(args[i] instanceof jdk.internal.org.objectweb.asm.Handle)) continue;
+                            jdk.internal.org.objectweb.asm.Handle h = (jdk.internal.org.objectweb.asm.Handle) args[i];
+                            if (h.getTag() == Opcodes.H_NEWINVOKESPECIAL && "java/util/zip/DeflaterOutputStream".equals(h.getOwner()) && "(Ljava/io/OutputStream;)V".equals(h.getDesc())) {
+                                args[i] = new jdk.internal.org.objectweb.asm.Handle(Opcodes.H_INVOKESTATIC,
+                                    "ro/oxihybrid/bench/RegionRust", "wrap", "(Ljava/io/OutputStream;)Ljava/io/OutputStream;", false);
+                                hits[0]++;
+                            }
+                        }
+                        super.visitInvokeDynamicInsn(name, descriptor, bootstrap, args);
+                    }
+                };
+            }
+        }, 0);
+        if (hits[0] != 1) throw new IllegalStateException("REGION_RUST unexpected constructor handles=" + hits[0]);
+        System.out.println("REGION_RUST replaced=" + hits[0]);
+        return writer.toByteArray();
     }
 
     // One-time diagnostic of the actual transformed 1.16.5 class: do not guess

@@ -4,7 +4,7 @@ root=$(cd "$(dirname "$0")" && pwd)
 out=${1:?absolute output directory required}
 mkdir -p "$out/classes" "$out/test"
 exports=(--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED)
-javac "${exports[@]}" -d "$out/classes" "$root"/src/ro/oxihybrid/bench/*.java
+javac "${exports[@]}" -d "$out/classes" "$root"/src/ro/oxihybrid/bench/*.java "$root"/../../../experiments/rustnet/src/ro/oxihybrid/rustnet/NativeCodec.java
 printf 'Premain-Class: ro.oxihybrid.bench.TickAgent\n\n' > "$out/manifest"
 jar cfm "$out/tick-agent.jar" "$out/manifest" -C "$out/classes" .
 javac -d "$out/test" $(find "$root/test" -name '*.java')
