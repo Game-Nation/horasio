@@ -18,6 +18,10 @@ class TestTimeline(unittest.TestCase):
             self.assertIn('5 2/2 8 6 1.00 20.0 1.5 1024',out)
             self.assertIn('15 2/2 8 6 1.00 20.0 1.8 2048',out)
             self.assertIn('2/2',out)
+            events.append('BOT_RESOURCE '+json.dumps(dict(label='a', at=40000, alive=3, joined=4, cpu_cores=.5, event_loop_delay_max_ms=20)))
+            (p/'bot').write_text('\n'.join(events))
+            out=m.timeline(p/'bot', p/'server', shards=2)
+            self.assertIn('25 0/2 ? ? ? ?',out)
     def test_missing(self):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d); (p/'bot').write_text(''); (p/'server').write_text('')

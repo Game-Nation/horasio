@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory Shenandoah A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, gc-ab]
+        options: [profile, load-diagnostic, load-staggered, gc-ab]
         default: profile
 permissions:
   contents: write
@@ -46,16 +46,16 @@ jobs:
           JVM_FLAGS_SET: aikar
           MOTION: walk
           BOT_DIAG_FRAMES: '1'
-          BOT_DIAG_RESOURCES: ${{ inputs.mode == 'load-diagnostic' && '1' || '0' }}
+          BOT_DIAG_RESOURCES: ${{ (inputs.mode == 'load-diagnostic' || inputs.mode == 'load-staggered') && '1' || '0' }}
           BOT_PROCS: '4'
-          BOT_CONNECT_SPACING_MS: '1500'
+          BOT_CONNECT_SPACING_MS: ${{ inputs.mode == 'load-staggered' && '6000' || '1500' }}
           BOT_JOIN_TIMEOUT_MS: '120000'
           PROFILE_STEADY: '1'
           HOLD_WORLD_SEED: '123456'
         run: |
           set -o pipefail
           export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
-          if [ "${{ inputs.mode }}" = load-diagnostic ]; then count=100; duration=240; else count=30; duration=150; fi
+          if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; else count=30; duration=150; fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab'
@@ -65,14 +65,15 @@ jobs:
           MODE: ${{ inputs.mode }}
         run: |
           set -uo pipefail
-          if [ "$MODE" = load-diagnostic ]; then target=100; duration=240; else target=30; duration=150; fi
+          if [[ "$MODE" == load-* ]]; then target=100; duration=240; else target=30; duration=150; fi
+          if [ "$MODE" = load-staggered ]; then spacing=6000; else spacing=1500; fi
           d=srv/mf/arclight-mods-plugins-perf
           mkdir -p bench/profile
           f="bench/profile/hosted-${RUN_ID}.txt"
           {
             echo "Hosted diagnostic run $RUN_ID, source revision $REVISION"
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
-            echo "Requested: $target synthetic bots across 4 processes, 1.5s stagger per process, ${duration}s; 2G Aikar; seed 123456; no OxiHybrid mod."
+            echo "Requested: $target synthetic bots across 4 processes, ${spacing}ms stagger per process, ${duration}s; 2G Aikar; seed 123456; no OxiHybrid mod."
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
             echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== individual tick diagnostic =='
@@ -82,7 +83,7 @@ jobs:
             else
               echo 'INVALID: missing match or clean shutdown marker, failed or dropped samples'
             fi
-            if [ "$MODE" = load-diagnostic ]; then
+            if [[ "$MODE" == load-* ]]; then
               echo '== per-interval load timeline =='; python3 tools/ci/load_timeline.py "$d/hold.raw.txt" "$d/resource.tsv" 4 || true
             fi
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'

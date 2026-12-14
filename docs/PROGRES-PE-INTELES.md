@@ -117,6 +117,14 @@ nu dovezi pentru o zi întreagă. Nu am schimbat setările serverului activ și 
 recomand Shenandoah pe baza acestui rezultat. Niciuna dintre încercări nu
 demonstrează o îmbunătățire Rust ori o zi de funcționare fără lag.
 
+La [diagnosticul de 100 de boți](https://github.com/iZentric/horasio/actions/runs/49353209372),
+serverul temporar a folosit circa 1,9 din cele două nuclee rezervate în mai multe
+intervale de conectare, iar procesele boților au folosit împreună circa 1,3–1,7
+din cele două nuclee rezervate lor. Unii boți au avut întârzieri ale buclei de
+evenimente în timpul intrării. Au intrat 63, iar la final au rămas 3. Aceste
+observații nu identifică singure cauza deconectărilor și nu stabilesc limita
+serverului sau performanța pentru 100 de jucători.
+
 **Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru
