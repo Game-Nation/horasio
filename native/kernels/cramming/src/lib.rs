@@ -287,18 +287,60 @@ pub fn cell_of(v: f64, cell: f64) -> i64 {
     (v / cell).floor() as i64
 }
 
-/// Pack two cell coordinates into one sortable key.
+/// Pack two cell coordinates into ONE `i64` that is ordered exactly like
+/// `(cx, cz)`.
 ///
-/// Each axis is offset so that negative coordinates sort before positive ones,
-/// then masked to 32 bits. The offset is `i32::MAX`, which covers world
-/// coordinates from -30 million to +30 million blocks at any sane cell size --
-/// well past the 1.16.5 world border of 30 million blocks.
+/// # This key was not ordered, and everything downstream assumed it was
+///
+/// The first version took `(cx + 2^31) & 0xFFFF_FFFF`, shifted it up 32 bits,
+/// OR'd the same for `z`, and called it sortable. It compiles; it is not
+/// monotone. `cx = 0` gives `0x7FFF_FFFF << 32`, a large POSITIVE `i64`.
+/// `cx = 1` gives `0x8000_0000 << 32`, which sets the SIGN bit, so the key is
+/// large NEGATIVE. Sorting those puts cell 1 -- and every cell east of it --
+/// BEFORE cell -1.
+///
+/// Two things depended on the order and neither could report itself:
+///
+///   * `cramming_tick` sorts entity ids by this key and then walks a contiguous
+///     window of the sorted list. With the order wrong, the window contains the
+///     wrong entities: pairs are missed and unrelated pairs are compared.
+///   * the window edges were built with the same broken arithmetic, so the two
+///     halves of the bug agreed with each other and the code looked
+///     self-consistent. That is why the first fix attempt (changing only the
+///     loop) still failed: it inherited the broken key.
+///
+/// # The fix
+///
+/// Build the key in `u64`, where the offset arithmetic IS monotone, then flip
+/// the sign bit. Flipping the top bit of an unsigned value is precisely what
+/// converts unsigned order into signed order, so the `i64` keys sort in the same
+/// order `(cx, cz)` does.
+///
+/// The offset is `2^31`, and no masking is needed: every coordinate reachable in
+/// a world (the 1.16.5 border is 30 million blocks) is far inside that range,
+/// and a value outside it cannot occur. `& 0xFFFF_FFFF` after the add keeps the
+/// shift from touching bits it should not, and is a no-op for real coordinates.
 #[inline]
 fn pack_cell(cx: i64, cz: i64) -> i64 {
-    const HALF: i64 = 0x7FFF_FFFF;
-    let x = (cx + HALF) & 0xFFFF_FFFF;
-    let z = (cz + HALF) & 0xFFFF_FFFF;
-    (x << 32) | z
+    const HALF: u64 = 0x8000_0000;
+    const SIGN: u64 = 1 << 63;
+    let x = (cx as u64).wrapping_add(HALF) & 0xFFFF_FFFF;
+    let z = (cz as u64).wrapping_add(HALF) & 0xFFFF_FFFF;
+    (((x << 32) | z) ^ SIGN) as i64
+}
+
+/// The smallest key whose cell-x is `cx`, used as a window edge.
+///
+/// Built with the same arithmetic as `pack_cell` and with the z half zeroed, so
+/// `x_bits(cx) <= pack_cell(cx, z) < x_bits(cx + 1)` holds for every `z`. That
+/// inequality is what makes `partition_point` over the sorted keys find a cell
+/// boundary; without it the window is not a window.
+#[inline]
+fn x_bits(cx: i64) -> i64 {
+    const HALF: u64 = 0x8000_0000;
+    const SIGN: u64 = 1 << 63;
+    let x = (cx as u64).wrapping_add(HALF) & 0xFFFF_FFFF;
+    ((x << 32) ^ SIGN) as i64
 }
 
 /// The core: every cramming push for one tick, computed in one pass.
@@ -428,8 +470,20 @@ pub fn cramming_tick(
 
         // One cell wide in each direction covers vanilla's 2-block query, since
         // `PUSH_RADIUS` is that same radius. The window is x in [cx-1, cx+1].
-        let hi = pack_cell(a_cx + 2, i64::MIN);
-        let lo = pack_cell(a_cx - 1, i64::MIN);
+        //
+        // THE THRESHOLDS ARE BUILT FROM THE X BITS ALONE, AND `pack_cell` IS NOT
+        // USED TO DO IT. `pack_cell(cx, i64::MIN)` looks like "the smallest key
+        // with this x", and it is not: `pack_cell` does `(cz + HALF) & 0xFFFF_FFFF`
+        // on a signed `i64`, so a `cz` of `i64::MIN` gives `-1 & 0xFFFF_FFFF` =
+        // `0xFFFF_FFFF` -- every z. The comparison then depends on the x bits
+        // alone, which happened to land on the right answer for x but bound the
+        // window at the very END of the z range, so `end` came out as `n` and
+        // `start` as `n` too whenever the x arithmetic wrapped.
+        //
+        // `x_bits(cx)` is `(cx + HALF) & 0xFFFF_FFFF` shifted up, with zero in
+        // the z half, so `lo` and `hi` differ only where they should.
+        let lo = x_bits(a_cx - 1);
+        let hi = x_bits(a_cx + 2); // exclusive: the last x allowed is cx+1
         let start = scratch.order[..n].partition_point(|&e| scratch.keys[e as usize] < lo);
         let end = scratch.order[..n].partition_point(|&e| scratch.keys[e as usize] < hi);
 
@@ -687,6 +741,54 @@ mod tests {
     }
 
     #[test]
+    fn the_cell_key_orders_exactly_like_the_cell_coordinates() {
+        // THE TEST THAT WOULD HAVE CAUGHT EVERYTHING, AND THE REASON IT HAS TO
+        // EXIST SEPARATELY FROM THE TICK TESTS.
+        //
+        // `cramming_tick` sorts by `pack_cell` and then trusts that order to be
+        // the cell order. A key that compiles, compares, and sorts, but orders
+        // differently from (cx, cz), produces a window that contains the wrong
+        // entities -- and every tick test still passes as long as its entities
+        // happen to sit in one cell or in cells that sort the same either way.
+        //
+        // The old key failed exactly here: `cx = 0` was positive and `cx = 1`
+        // was negative, so all of the east sorted before all of the west.
+        let mut keys: Vec<((i64, i64), i64)> = Vec::new();
+        for cx in -4i64..=4 {
+            for cz in -4i64..=4 {
+                keys.push(((cx, cz), pack_cell(cx, cz)));
+            }
+        }
+        let expected: Vec<(i64, i64)> = keys.iter().map(|(c, _)| *c).collect();
+        keys.sort_by_key(|(_, k)| *k);
+        let sorted: Vec<(i64, i64)> = keys.iter().map(|(c, _)| *c).collect();
+        assert_eq!(
+            sorted, expected,
+            "sorting by pack_cell must reproduce (cx, cz) order -- it did not, \
+             which means every window in cramming_tick is looking at the wrong entities"
+        );
+    }
+
+    #[test]
+    fn the_window_edges_bracket_their_cell() {
+        // `x_bits(cx)` has to be <= every key in cell `cx` and < every key in
+        // cell `cx + 1`, or `partition_point` finds a boundary that is not one.
+        for cx in -4i64..=4 {
+            let lo = x_bits(cx);
+            let hi = x_bits(cx + 1);
+            assert!(lo < hi, "x_bits is not increasing at cx={}: {} then {}", cx, lo, hi);
+            for cz in -4i64..=4 {
+                let k = pack_cell(cx, cz);
+                assert!(
+                    lo <= k && k < hi,
+                    "key for ({}, {}) = {} is outside [{}, {})",
+                    cx, cz, k, lo, hi
+                );
+            }
+        }
+    }
+
+    #[test]
     fn a_nan_is_refused_rather_than_propagated() {
         let mut boxes = Vec::new();
         boxes.extend_from_slice(&box_of(0.0, 0.0));
@@ -703,15 +805,59 @@ mod tests {
 
     #[test]
     fn a_wrong_slice_length_is_refused_and_writes_nothing() {
-        let boxes = box_of(0.0, 0.0).to_vec();
-        let pos_x = [0.0];
-        let pos_z = [0.0];
-        let mut out = [7.0f64; 3];
+        // THIS TEST WAS NOT TESTING A WRONG LENGTH.
+        //
+        // It passed ONE box (6 floats -> n=1) with `pos_x` and `pos_z` of length
+        // 1 and an `out` of 3. Every one of those is consistent, so the call is
+        // VALID: it returned 0 (no entities pushed) and the assert wanted
+        // ERR_LAYOUT (-1). It could never have passed -- it simply never ran
+        // until `kernel-tests.yml` existed.
+        //
+        // The four length checks have to be broken one at a time, because each
+        // is a different way a JNI caller can get the buffers wrong, and a
+        // single test that breaks all of them at once only proves that at least
+        // one check works.
+        let good = box_of(0.0, 0.0).to_vec(); // 6 floats -> n = 1
+        let px = [0.0];
+        let pz = [0.0];
         let mut s = CrammingScratch::new();
+
+        // 1. boxes not a whole number of boxes: 7 floats.
+        let mut boxes = good.clone();
+        boxes.push(0.0);
+        let mut out = [7.0f64; 3];
         assert_eq!(
-            cramming_tick(&boxes, &pos_x, &pos_z, &mut out, &mut s),
-            code::ERR_LAYOUT
+            cramming_tick(&boxes, &px, &pz, &mut out, &mut s),
+            code::ERR_LAYOUT,
+            "a ragged box array must be refused"
         );
         assert_eq!(out, [7.0; 3], "a refused call must not touch the output");
+
+        // 2. pos_x one short.
+        let mut out = [7.0f64; 3];
+        assert_eq!(
+            cramming_tick(&good, &[], &pz, &mut out, &mut s),
+            code::ERR_LAYOUT,
+            "pos_x shorter than n must be refused"
+        );
+        assert_eq!(out, [7.0; 3]);
+
+        // 3. pos_z one long.
+        let mut out = [7.0f64; 3];
+        assert_eq!(
+            cramming_tick(&good, &px, &[0.0, 0.0], &mut out, &mut s),
+            code::ERR_LAYOUT,
+            "pos_z longer than n must be refused"
+        );
+        assert_eq!(out, [7.0; 3]);
+
+        // 4. out too small for n entities (needs 3, given 2).
+        let mut out = [7.0f64; 2];
+        assert_eq!(
+            cramming_tick(&good, &px, &pz, &mut out, &mut s),
+            code::ERR_LAYOUT,
+            "an output buffer too small for n*3 must be refused"
+        );
+        assert_eq!(out, [7.0; 2], "a refused call must not touch the output");
     }
 }
