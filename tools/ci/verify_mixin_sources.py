@@ -529,6 +529,47 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_build_starts_from_an_empty_work_dir() -> list[str]:
+    """Two builds of the same sources must produce the same jar. They did not.
+
+    `build_mod.sh` did `mkdir -p "$WORK/classes"` and never removed it. The
+    workflow builds twice in one checkout (the jar step, then soak.sh's rebuild),
+    so the second build compiled into a directory that already held the first
+    build's classes, and derived its include list from everything in there.
+
+    Same sources, same checkout, minutes apart:
+        mod-jar.txt (first build):  13834377 bytes
+        soak-mod-arm.txt (the one that ran): 13831414 bytes
+
+    and the build's own `unzip -l` check passed BOTH times, because both jars
+    listed every mixin class. The jar that was inspected and the jar that ran
+    were different files.
+
+    A build directory is output; output is derived. This check requires that the
+    work directory is cleared before use, so a build cannot inherit a previous
+    one's leftovers.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    b = root / "tools/ci/build_mod.sh"
+    if not b.is_file():
+        return ["build_mod.sh is missing"]
+    text = b.read_text(encoding="utf-8", errors="replace")
+    problems = []
+    if 'rm -rf "$WORK"' not in text:
+        problems.append(
+            "build_mod.sh does not clear $WORK before compiling, so a second build "
+            "in the same checkout inherits the first build's class files and the "
+            "jar it produces is not a function of the sources alone")
+    # The clear must come BEFORE the classes directory is created.
+    clear = text.find('rm -rf "$WORK"')
+    mk = text.find('mkdir -p "$WORK/classes"')
+    if clear > 0 and mk > 0 and clear > mk:
+        problems.append(
+            "build_mod.sh clears $WORK after creating $WORK/classes, which removes "
+            "the directory it just made and then fails to compile into it")
+    return problems
+
+
 def check_our_jar_enters_the_lineup_before_the_mod_arm() -> list[str]:
     """The mod arm must run against OUR jar, not one rebuilt from an older tree.
 
@@ -1591,6 +1632,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        clean = check_build_starts_from_an_empty_work_dir()
+        ok(not clean,
+           "the build starts from an empty work directory (same sources => same jar)"
+           if not clean else "; ".join(clean[:3]))
 
         order = check_our_jar_enters_the_lineup_before_the_mod_arm()
         ok(not order,

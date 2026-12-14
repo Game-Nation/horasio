@@ -20,6 +20,29 @@ JAVAC_BIN="${JAVAC_BIN:-bash $(dirname "${BASH_SOURCE[0]}")/javac_shim.sh}"
 OUT="${OUT:-mods/oxihybrid-core/build/libs}"
 FML_JAR="${FML_JAR:-}"
 WORK=build/mod
+# THE WORK DIRECTORY IS CLEARED, EVERY TIME, BECAUSE TARGETS ARE REGENERATED
+# AND SOURCES ARE NOT.
+# ------------------------------------------------------------------------
+# This said `mkdir -p` and nothing else, and `$WORK/classes` was never removed
+# between runs. Then the workflow builds the jar twice in one checkout: once in
+# the "our jar" step, and again inside soak.sh when the lineup did not have it.
+#
+# The second build found the first build's class files already sitting in
+# `$WORK/classes`, compiled only what changed, derived its include list from the
+# whole directory, and produced a jar that was 2963 bytes LARGER than the first
+# one -- from the same sources, in the same checkout, minutes apart.
+#
+# The consequences are the worst kind, because nothing fails:
+#   * `unzip -l` listed every mixin class, so the build's own checks passed;
+#   * the jar that ran was not the jar that was inspected;
+#   * and the arm published a sha256 for a file that a later build had replaced.
+#
+# A build directory is output. Output is derived. Anything left in it belongs to
+# a previous question, so it is removed before the current one is asked.
+# `$OUT` is deliberately NOT cleared here: it is the artifact directory, it is
+# rewritten wholesale by the zip step below, and `find` in the workflow looks
+# there for the finished jar.
+rm -rf "$WORK"
 mkdir -p "$WORK/classes" "$OUT" build
 
 # The @Mod annotation is a marker with no members and no behaviour. Forge itself
