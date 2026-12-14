@@ -78,14 +78,28 @@ jobs:
             [ "$n" -ge 30 ] && break
           done < <(grep -E "^(native/)?[a-zA-Z0-9_./-]+\.rs:[0-9]+:[0-9]+: warning:" /tmp/clippy.log || true)
 
-          echo "-- clippy totals"
-          grep -cE "warning:" /tmp/clippy.log || echo 0
+          # THE COUNT GOES OUT AS AN ANNOTATION, NOT JUST A LOG LINE.
+          # A step that ends green proves nothing on its own: an empty grep and
+          # a clippy that never ran look identical. One annotation with the
+          # number, and the next reader knows whether "no lints" means "clean"
+          # or "did not execute".
+          n_warn=$(grep -cE "warning:" /tmp/clippy.log || true)
+          n_err=$(grep -cE "^error" /tmp/clippy.log || true)
+          if grep -q "Finished" /tmp/clippy.log; then
+            ran="yes"
+          else
+            ran="NO (clippy did not finish -- see the tail above)"
+          fi
+          echo "::warning title=clippy result::ran=${ran} warnings=${n_warn} errors=${n_err}"
+          echo "-- clippy: ran=${ran} warnings=${n_warn} errors=${n_err}"
 
           {
             echo "## clippy (advisory)"
             echo ""
             echo '```'
-            grep -cE "warning:" /tmp/clippy.log | sed 's/^/warnings: /' || echo "warnings: 0"
+            echo "ran: ${ran}"
+            echo "warnings: ${n_warn}"
+            echo "errors: ${n_err}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
