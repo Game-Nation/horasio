@@ -1,0 +1,39 @@
+// Regression test using a fake Mineflayer transport; no server or network needed.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const cp = require('node:child_process');
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hold-test-'));
+try {
+  const mod = path.join(dir, 'mineflayer'); fs.mkdirSync(mod);
+  fs.writeFileSync(path.join(mod, 'index.js'), `
+    const EventEmitter = require('node:events');
+    exports.createBot = () => {
+      const bot = new EventEmitter(); bot._client={};
+      bot.quit = () => { bot.emit('end', 'quit'); };
+      const scenario = process.env.TEST_SCENARIO;
+      if (scenario === 'success' || scenario === 'disconnect') {
+        setTimeout(() => bot.emit('spawn'), 5);
+        if (scenario === 'disconnect') setTimeout(() => bot.emit('end', 'lost'), 100);
+      }
+      if (scenario === 'late') setTimeout(() => bot.emit('spawn'), 100);
+      return bot;
+    };
+  `);
+  function run(scenario) {
+    const output = cp.execFileSync(process.execPath, ['tools/ci/bot/hold.js','localhost','25565','2','1','test','2'], {
+      cwd: path.join(__dirname, '..'), encoding:'utf8', timeout:5000,
+      env:{...process.env, NODE_PATH:dir, MOTION:'idle', BOT_JOIN_TIMEOUT_MS:'30', TEST_SCENARIO:scenario}
+    });
+    return {json:JSON.parse(output.split('\n').find(line=>line.startsWith('HOLD_JSON ')).slice(10)), output};
+  }
+  const ok = run('success');
+  assert.equal(ok.json.joined, 2); assert.equal(ok.json.still_connected, 2); assert.match(ok.output,/VERDICT test: HELD/);
+  const disconnected = run('disconnect');
+  assert.equal(disconnected.json.joined, 2); assert.equal(disconnected.json.still_connected, 0);
+  assert.equal(disconnected.json.dropped_during_hold, 2); assert.match(disconnected.output,/VERDICT test: BROKE/);
+  const late = run('late');
+  assert.equal(late.json.joined, 0); assert.equal(late.json.still_connected, 0); assert.match(late.output,/VERDICT test: BROKE/);
+  console.log('hold bots: 3 scenarios passed (connected, disconnected, late spawn)');
+} finally {fs.rmSync(dir, {recursive:true,force:true});}

@@ -70,6 +70,7 @@ const RAMP = (rampArg || '').split(',').map(x => parseInt(x, 10)).filter(n => n 
 const LADDER = RAMP.length ? RAMP : [N]
 
 const bots = []
+const joinTimeoutMs = Math.max(1, Number(process.env.BOT_JOIN_TIMEOUT_MS) || 45000)
 let holding = false
 let joined = 0
 let errors = []
@@ -78,9 +79,11 @@ let rttSamples = []
 function spawnOne(i) {
   return new Promise((resolve) => {
     let done = false
+    let timeout = null
     const finish = (why) => {
       if (done) return
       done = true
+      if (timeout) clearTimeout(timeout)
       resolve(why)
     }
     const bot = mineflayer.createBot({
@@ -107,6 +110,9 @@ function spawnOne(i) {
     bots.push(bot)
     const t0 = Date.now()
     bot.once('spawn', () => {
+      // A timed-out or disconnected bot is never counted as a late success.
+      if (done || bot.endedEarly) return
+      bot.oxiSpawned = true
       joined++
       finish('joined in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's')
     })
@@ -145,7 +151,9 @@ function spawnOne(i) {
           ? 'socket closed by the server while logging in (' + msg + ')' +
             ' -- a Forge server refusing a vanilla handshake looks exactly like this'
           : 'error: ' + msg
+        bot.endedEarly = true
         finish(why)
+        try { bot.quit() } catch (ignored) {}
       }
     })
     bot.on('end', (reason) => {
@@ -154,15 +162,20 @@ function spawnOne(i) {
     bot.on('kicked', (r) => {
       const why = typeof r === 'string' ? r : JSON.stringify(r)
       errors.push('kicked: ' + why.slice(0, 120))
+      if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
+      bot.endedEarly = true
       finish('kicked')
     })
     bot.on('end', () => {
-      if (!done) { finish('ended before spawn'); return }
-      // an end after a successful spawn, while we are still
-      // holding, is a real disconnect and is counted as one
-      if (!holding) bot.endedEarly = true
+      if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
+      bot.endedEarly = true
+      if (!done) finish('ended before spawn')
     })
-    setTimeout(() => finish('no spawn in 45s'), 45000)
+    timeout = setTimeout(() => {
+      bot.endedEarly = true
+      finish('no spawn in ' + joinTimeoutMs + 'ms')
+      try { bot.quit() } catch (ignored) {}
+    }, joinTimeoutMs)
   })
 }
 
@@ -281,7 +294,7 @@ function stopMotion () {
     holding = false
     stopMotion()
 
-    const here = bots.filter(b => !b.endedEarly).length
+    const here = bots.filter(b => b.oxiSpawned && !b.endedEarly).length
     rungs.push({
       target, joined_now: gotIn, alive: here,
       lost: bots.length - here,
@@ -296,8 +309,8 @@ function stopMotion () {
     }
   }
 
-  const alive = bots.filter(b => !b.endedEarly).length
-  const droppedDuringHold = bots.length - alive
+  const alive = bots.filter(b => b.oxiSpawned && !b.endedEarly).length
+  const droppedDuringHold = bots.filter(b => b.disconnectedDuringHold).length
   const peak = rungs.length ? rungs[rungs.length - 1].alive : 0
   const broke = rungs.find(r => r.alive < r.target)
   const out = {
