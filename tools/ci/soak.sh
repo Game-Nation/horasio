@@ -171,6 +171,19 @@ say "   pack: moduri din $(basename "${MODS_FROM:-NIMIC}"), pluginuri din $(base
 # "with our code". Building the jar here is the only way the arm means what its
 # name says, and a failure to build is a finding, not a reason to continue.
 if [ "$ARM" = "mod" ]; then
+  # LOUD, EVERY TIME, WHETHER WE REBUILT OR NOT.
+  # -------------------------------------------
+  # The old branch only spoke when the jar was MISSING ("il construiesc"), and
+  # that sentence read like housekeeping. It was not: the rebuild produced a
+  # different artifact from the one the workflow had hashed, and every published
+  # verdict named a jar nobody could tie back to a commit.
+  #
+  # So both branches now print the jar's identity: its name, its size, and its
+  # sha256. If a run's log says "construit" it says which bytes the arm tested.
+  found_lineup=$(ls -1 "$D"/mods/oxihybrid*.jar 2>/dev/null | head -1)
+  if [ -n "$found_lineup" ]; then
+    say "   jarul nostru, din lineup: $(basename "$found_lineup") $(stat -c%s "$found_lineup")B $(sha256sum "$found_lineup" | cut -c1-16)"
+  fi
   if ! ls -1 "$D"/mods/oxihybrid*.jar >/dev/null 2>&1; then
     say "   jarul nostru nu e in lineup, il construiesc..."
     BUILD_LOG="$ROOT/bench/live/build-mod.log"
@@ -179,7 +192,9 @@ if [ "$ARM" = "mod" ]; then
       NEWJAR="$(find "$ROOT/mods/oxihybrid-core/build/libs" -name '*.jar' \
                 ! -name '*sources*' ! -name '*javadoc*' 2>/dev/null | head -1)"
       if [ -n "$NEWJAR" ]; then
-        cp -f "$NEWJAR" "$D/mods/"; say "   construit: $(basename "$NEWJAR")"
+        cp -f "$NEWJAR" "$D/mods/"
+        say "   construit LOCAL, nu din lineup: $(basename "$NEWJAR") $(stat -c%s "$NEWJAR")B $(sha256sum "$NEWJAR" | cut -c1-16)"
+        say "   ATENTIE: jarul asta nu e cel pe care workflow-ul l-a hash-uit."
       else
         say "ESEC: build_mod.sh a reusit dar nu a produs niciun jar."
         exit 7

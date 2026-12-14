@@ -127,6 +127,64 @@ jobs:
           timeout 180 bash -c 'OUT_TO=srv/jars bash tools/ci/fetch_servers.sh catserver-1d8d6313' 2>&1 | tail -6
           ls -la srv/jars/*.jar 2>/dev/null | head -2
 
+      - name: jarul nostru, in lineup INAINTE de brațul mod
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+          fi
+          ( cd native && cargo build --release --workspace 2>&1 | tail -3 )
+          # THE BUILD'S EXIT CODE MUST BE THE STEP'S EXIT CODE.
+          # -----------------------------------------------
+          # `bash tools/ci/build_mod.sh 2>&1 | tail -5` under `set -euo pipefail`
+          # does propagate the failure -- but `tail -5` is all anyone ever sees,
+          # and the five lines it keeps are the last five of a compilation that
+          # produced TWENTY errors. A soak ended rc=7 and the published log
+          # showed the tail of a javac run whose first error was forty lines
+          # above. The full log goes to a file and the errors are named.
+          if ! bash tools/ci/build_mod.sh > /tmp/build-mod.log 2>&1; then
+            echo "::error::build_mod.sh failed -- see the log published below"
+            echo "=== first 40 lines ==="
+            head -40 /tmp/build-mod.log
+            echo "=== error and FAILED lines ==="
+            grep -nE "error:|FAILED|ESEC" /tmp/build-mod.log | head -30
+            mkdir -p .live
+            cp -f /tmp/build-mod.log .live/build-mod-failed.log
+            cp -f mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java .live/OxiHybridCore.failed.java 2>/dev/null || true
+            git add -f .live/build-mod-failed.log .live/OxiHybridCore.failed.java 2>/dev/null || true
+            git -c user.name=oxi-ci -c user.email=ci@local commit -q -m "build_mod failure $GITHUB_SHA" 2>/dev/null || true
+            for a in $(seq 1 10); do
+              git push -f origin HEAD:refs/heads/soak-results 2>/dev/null && break
+              sleep 2
+            done
+            exit 7
+          fi
+          echo "build_mod.sh OK ($(wc -l < /tmp/build-mod.log) lines of log)"
+          JAR=$(find mods/oxihybrid-core/build/libs -name '*.jar' \
+                ! -name '*sources*' ! -name '*javadoc*' | head -1)
+          test -n "$JAR" || { echo "ESEC: niciun jar construit"; exit 7; }
+          # PUT IT IN THE MODPACK DIRECTORY, NOT IN srv-live.
+          # ---------------------------------------------
+          # soak.sh prefers srv-live/mods when it has any jar, because that is
+          # the owner's real pack. Creating srv-live/mods with ONE jar (ours)
+          # therefore shadowed the ten fetched mods in modpack/mods, and the
+          # gc-gone arm exited 8: "0 mod(uri) ale owner-ului". Writing where the
+          # mods actually are keeps the two arms identical, which is the whole
+          # point of an A/B.
+          mkdir -p bench/lineup/modpack/mods
+          cp -f "$JAR" bench/lineup/modpack/mods/
+          echo "pus in lineup: $(basename "$JAR") -> bench/lineup/modpack/mods"
+          echo "moduri acum in modpack: $(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null|wc -l)"
+
+      # THE GC ARM: the same server, the same mods, a collector that does not
+      # stop the world. The requirement was "make GC look like it does not
+      # exist"; this is the run that can either support that sentence or kill
+      # it. It is an arm, not a default, because a collector changed without an
+      # A/B is a belief with a flag attached.
+      #
+      # Comparable to the mod arm above: same jar set, same seed, same
+      # forceload, same sample period. The only difference is SOAK_GC.
       - name: bratul mod
         continue-on-error: true
         run: |
@@ -207,64 +265,6 @@ jobs:
       # This step rebuilds the same jar (cargo + build_mod.sh, cached by actions
       # so it is a repeat) and puts it in the lineup. The vanilla arm then
       # removes it and can say what it actually measured.
-      - name: jarul de scos, pentru bratul vanilla
-        run: |
-          set -euo pipefail
-          if ! command -v cargo >/dev/null; then
-            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
-            . "$HOME/.cargo/env"
-          fi
-          ( cd native && cargo build --release --workspace 2>&1 | tail -3 )
-          # THE BUILD'S EXIT CODE MUST BE THE STEP'S EXIT CODE.
-          # -----------------------------------------------
-          # `bash tools/ci/build_mod.sh 2>&1 | tail -5` under `set -euo pipefail`
-          # does propagate the failure -- but `tail -5` is all anyone ever sees,
-          # and the five lines it keeps are the last five of a compilation that
-          # produced TWENTY errors. A soak ended rc=7 and the published log
-          # showed the tail of a javac run whose first error was forty lines
-          # above. The full log goes to a file and the errors are named.
-          if ! bash tools/ci/build_mod.sh > /tmp/build-mod.log 2>&1; then
-            echo "::error::build_mod.sh failed -- see the log published below"
-            echo "=== first 40 lines ==="
-            head -40 /tmp/build-mod.log
-            echo "=== error and FAILED lines ==="
-            grep -nE "error:|FAILED|ESEC" /tmp/build-mod.log | head -30
-            mkdir -p .live
-            cp -f /tmp/build-mod.log .live/build-mod-failed.log
-            cp -f mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java .live/OxiHybridCore.failed.java 2>/dev/null || true
-            git add -f .live/build-mod-failed.log .live/OxiHybridCore.failed.java 2>/dev/null || true
-            git -c user.name=oxi-ci -c user.email=ci@local commit -q -m "build_mod failure $GITHUB_SHA" 2>/dev/null || true
-            for a in $(seq 1 10); do
-              git push -f origin HEAD:refs/heads/soak-results 2>/dev/null && break
-              sleep 2
-            done
-            exit 7
-          fi
-          echo "build_mod.sh OK ($(wc -l < /tmp/build-mod.log) lines of log)"
-          JAR=$(find mods/oxihybrid-core/build/libs -name '*.jar' \
-                ! -name '*sources*' ! -name '*javadoc*' | head -1)
-          test -n "$JAR" || { echo "ESEC: niciun jar construit"; exit 7; }
-          # PUT IT IN THE MODPACK DIRECTORY, NOT IN srv-live.
-          # ---------------------------------------------
-          # soak.sh prefers srv-live/mods when it has any jar, because that is
-          # the owner's real pack. Creating srv-live/mods with ONE jar (ours)
-          # therefore shadowed the ten fetched mods in modpack/mods, and the
-          # gc-gone arm exited 8: "0 mod(uri) ale owner-ului". Writing where the
-          # mods actually are keeps the two arms identical, which is the whole
-          # point of an A/B.
-          mkdir -p bench/lineup/modpack/mods
-          cp -f "$JAR" bench/lineup/modpack/mods/
-          echo "pus in lineup: $(basename "$JAR") -> bench/lineup/modpack/mods"
-          echo "moduri acum in modpack: $(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null|wc -l)"
-
-      # THE GC ARM: the same server, the same mods, a collector that does not
-      # stop the world. The requirement was "make GC look like it does not
-      # exist"; this is the run that can either support that sentence or kill
-      # it. It is an arm, not a default, because a collector changed without an
-      # A/B is a belief with a flag attached.
-      #
-      # Comparable to the mod arm above: same jar set, same seed, same
-      # forceload, same sample period. The only difference is SOAK_GC.
       - name: bratul gc-gone (Shenandoah)
         continue-on-error: true
         run: |

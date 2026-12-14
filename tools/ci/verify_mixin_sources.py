@@ -529,6 +529,45 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_our_jar_enters_the_lineup_before_the_mod_arm() -> list[str]:
+    """The mod arm must run against OUR jar, not one rebuilt from an older tree.
+
+    Every "the mixin did not apply" run for a week had this underneath it:
+
+      * the workflow copied the freshly built jar into bench/lineup/modpack/mods
+        in a step that came AFTER the mod arm;
+      * soak.sh recreates its run directory from that lineup on every invocation;
+      * so at mod-arm time our jar was not in the lineup, soak.sh printed
+        "jarul nostru nu e in lineup, il construiesc" and built one;
+      * and the arm then measured a jar whose provenance was a rebuild, not the
+        commit under test. The published log could not be compared to the code
+        that was supposed to produce it.
+
+    None of that is visible in the log. The words "il construiesc" read like
+    housekeeping between two identical jars. They are not identical: one is the
+    artifact the workflow built and hashed, the other is whatever the tree
+    builds at arm time.
+
+    The order is the fix, so the order is what this checks.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    wf = root / ".github/workflows/soak-smoke.yml"
+    if not wf.is_file():
+        return ["soak-smoke.yml is missing"]
+    text = wf.read_text(encoding="utf-8", errors="replace")
+    put = text.find('cp -f "$JAR" bench/lineup/modpack/mods/')
+    arm = text.find("- name: bratul mod")
+    if put < 0:
+        return ["no step copies the built jar into bench/lineup/modpack/mods"]
+    if arm < 0:
+        return ["no step named 'bratul mod'"]
+    if put > arm:
+        return [
+            "the built jar is copied into the lineup AFTER the mod arm starts, so "
+            "soak.sh rebuilds its own jar and the arm tests an unhashed artifact"]
+    return []
+
+
 def check_mixin_status_is_physical() -> list[str]:
     """Whether a mixin applied must be read from the class, not from a list.
 
@@ -1552,6 +1591,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        order = check_our_jar_enters_the_lineup_before_the_mod_arm()
+        ok(not order,
+           "our jar is in the lineup before the mod arm runs"
+           if not order else "; ".join(order))
 
         phys = check_mixin_status_is_physical()
         ok(not phys,
