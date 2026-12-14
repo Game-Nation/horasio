@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Profile or exploratory Shenandoah A/B on a copied test world
+        description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab]
         default: profile
 permissions:
   contents: write
@@ -38,8 +38,17 @@ jobs:
           npm install --no-audit --no-fund 'https://github.com/PrismarineJS/node-minecraft-protocol-forge/tarball/3d86a35acbb50c5a56e8e0ca5db5496230ad4362'
       - name: Fetch server mod subset
         run: python3 tools/ci/fetch_server_mods.py
+      - name: Download experimental Lithium Forge candidate
+        if: inputs.mode == 'lithium-ab'
+        run: |
+          set -euo pipefail
+          mkdir -p build/candidate
+          curl --fail --location --retry 3 --output build/candidate/lithium.jar 'https://github.com/AeiouEnigma/lithium-forge/releases/download/mc1.16.5-0.6.6-forge/lithium-forge-mc1.16.5-0.6.6%2Brev.1.jar'
+          test "$(stat -c%s build/candidate/lithium.jar)" = 354451
+          unzip -t build/candidate/lithium.jar >/dev/null
+          sha256sum build/candidate/lithium.jar | tee build/candidate/sha256.txt
       - name: Run isolated temporary server and record profile
-        if: inputs.mode != 'gc-ab'
+        if: inputs.mode != 'gc-ab' && inputs.mode != 'lithium-ab'
         timeout-minutes: 20
         env:
           JAVA_XMX: 2G
@@ -60,7 +69,7 @@ jobs:
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; else count=30; duration=150; fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
-        if: always() && inputs.mode != 'gc-ab'
+        if: always() && inputs.mode != 'gc-ab' && inputs.mode != 'lithium-ab'
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -108,10 +117,11 @@ jobs:
           git add -f "$f"
           git commit -m "profile: hosted diagnostic $RUN_ID [skip ci]" || exit 0
           git push origin "HEAD:$GITHUB_REF_NAME"
-      - name: Run repeated GC experiment on a cloned temporary world
-        if: inputs.mode == 'gc-ab'
+      - name: Run repeated experiment on a cloned temporary world
+        if: inputs.mode == 'gc-ab' || inputs.mode == 'lithium-ab'
         timeout-minutes: 38
         env:
+          EXPERIMENT: ${{ inputs.mode }}
           JAVA_XMX: 2G
           JVM_FLAGS_SET: aikar
           MOTION: walk
@@ -126,6 +136,12 @@ jobs:
           base="$GITHUB_WORKSPACE/build/gc-ab"
           d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
           mkdir -p "$base"
+          candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-lithium.jar"
+          if [ "$EXPERIMENT" = lithium-ab ]; then
+            test -s "$GITHUB_WORKSPACE/build/candidate/lithium.jar"
+            test ! -e "$candidate"
+            trap 'rm -f "$candidate"' EXIT
+          fi
           agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
           export JAVA_EXTRA="$agent"
           echo '== generate isolated fixture, not a measured arm =='
@@ -143,7 +159,14 @@ jobs:
             esac
             export JAVA_EXTRA="$agent"
             export HOLD_BENCH_GC=''
-            if [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
+            if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
+            if [ "$EXPERIMENT" = lithium-ab ]; then
+              rm -f "$candidate"
+              if [ "$arm" = B ]; then
+                cp "$GITHUB_WORKSPACE/build/candidate/lithium.jar" "$candidate"
+                cmp "$GITHUB_WORKSPACE/build/candidate/lithium.jar" "$candidate"
+              fi
+            fi
             echo "== run $index arm $arm =="
             bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
             mkdir -p "$base/run-$index-$arm"
@@ -152,7 +175,15 @@ jobs:
             done
             cp srv/mf/RAPORT.txt "$base/run-$index-$arm/receipt.txt"
             r="$base/run-$index-$arm"
-            if grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" 2>/dev/null; then
+            candidate_ok=1
+            if [ "$EXPERIMENT" = lithium-ab ]; then
+              if [ "$arm" = B ]; then
+                if ! grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log" || ! cmp -s "$candidate" "$d/mods/experimental-lithium.jar"; then candidate_ok=0; fi
+                sha256sum "$d/mods/experimental-lithium.jar" > "$r/candidate.sha256" 2>/dev/null || true
+              elif [ -e "$d/mods/experimental-lithium.jar" ] || grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log"; then candidate_ok=0
+              fi
+            fi
+            if [ "$candidate_ok" = 1 ] && grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" 2>/dev/null; then
               if ! python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
           import sys
           from tools.ci.tick_agent.analyze import analyze
@@ -167,18 +198,25 @@ jobs:
           done
           echo "valid arms: A=$good_a B=$good_b" > "$base/completeness.txt"
       - name: Publish experimental results even on failure
-        if: always() && inputs.mode == 'gc-ab'
+        if: always() && (inputs.mode == 'gc-ab' || inputs.mode == 'lithium-ab')
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
+          EXPERIMENT: ${{ inputs.mode }}
         run: |
           set -uo pipefail
           base=build/gc-ab
           mkdir -p bench/profile
-          f="bench/profile/gc-ab-${RUN_ID}.txt"
+          f="bench/profile/${EXPERIMENT}-${RUN_ID}.txt"
           {
             echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."
-            echo 'A: Aikar G1; B: experimental Shenandoah adaptive with the same heap, pre-touch and explicit GC disabled. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
+            if [ "$EXPERIMENT" = lithium-ab ]; then
+              echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
+              echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
+              echo '== candidate download SHA256 (recorded, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
+            else
+              echo 'A: Aikar G1; B: experimental Shenandoah adaptive with the same heap, pre-touch and explicit GC disabled. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
+            fi
             echo '30 synthetic moving bots, 10 mod jars, 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.'
             date -u; uname -a; java -version 2>&1
             echo '== preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
@@ -190,7 +228,8 @@ jobs:
               echo "== run $index arm $arm =="
               if [ ! -d "$d" ]; then echo 'INVALID: missing arm'; continue; fi
               grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
-              grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || true
+              grep -aE 'TICK_AGENT|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
+              cat "$d/candidate.sha256" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
                 echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true
@@ -207,7 +246,7 @@ jobs:
           git config user.name 'Oxi CI'
           git config user.email 'ci@users.noreply.github.com'
           git add -f "$f"
-          git commit -m "profile: exploratory GC A/B $RUN_ID [skip ci]" || exit 0
+          git commit -m "profile: exploratory $EXPERIMENT $RUN_ID [skip ci]" || exit 0
           git push origin "HEAD:$GITHUB_REF_NAME"
       - uses: actions/upload-artifact@v4
         if: always()
