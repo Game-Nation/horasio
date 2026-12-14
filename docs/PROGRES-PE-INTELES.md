@@ -175,6 +175,22 @@ pentru producție fără backup, verificări de compatibilitate și test de dura
 Nu este o optimizare Rust și nu dovedește compatibilitatea cu clientul Forge
 real, pachetul complet sau 100 de jucători.
 
+### Integrare Rust reală pentru pachete
+
+Am construit un mod experimental care înlocuiește compresia întregului cadru
+de rețea cu `zlib-rs` apelat prin JNI, nu doar un microbenchmark Rust. În
+[comparația A/B/B/A](https://github.com/iZentric/horasio/actions/runs/49389076631),
+Rust a comprimat 43.550 / 41.462 de cadre în cele două rulări, cu toți cei
+30 de boți conectați la final. Timpul mediu eșantionat al metodei de codare a
+fost 11,160 / 14,093 µs fără Rust și 2,531 / 2,169 µs cu Rust; această
+măsurare include pachete mici, conectarea și timpul de așteptare, nu doar CPU.
+
+**Acest lucru nu demonstrează un câștig în joc**: p95 al metodei de tick a
+fost 29,586 / 31,257 ms fără Rust și 31,795 / 32,050 ms cu Rust. Sunt doar
+două repetiții scurte, pe un runner comun, iar traficul de rețea nu a fost
+comparat; Rust folosește alt nivel de compresie. Codul rămâne experimental și
+nu este instalat pe serverul activ. [Detalii și limite](../experiments/rustnet/README.md).
+
 **Avem un rezultat promițător într-un test scurt, dar nu avem încă o
 optimizare validată pentru producție sau un test de 24 de ore reușit.**
 

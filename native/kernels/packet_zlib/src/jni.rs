@@ -24,11 +24,11 @@
 //! `ByteBuffer`'s position is a function that has to be trusted by every
 //! caller, and trusting it is unnecessary when returning the length is enough.
 //!
-//! # Refusal is negative, and the buffer is untouched on refusal
+//! # Refusal is negative
 //!
-//! Same rule as every other kernel. A refusal must leave the caller's buffer
-//! exactly as it was, because the caller's fallback is the JDK's `Deflater` and
-//! it will write to that buffer itself.
+//! Input is not modified. A failed compression may have written a partial
+//! stream to the output, so callers must discard it before falling back. Do not
+//! expose output to the network until a non-negative result is returned.
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
