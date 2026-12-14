@@ -1,4 +1,5 @@
 name: steady-load server profile
+# Recheck after adapting decoded 1.16.5 velocity packets; synthetic clients only.
 on:
   push:
     paths: [.github/workflows/steady-profile.yml]
