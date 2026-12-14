@@ -14,6 +14,11 @@ on:
         description: Numeric run ID to recover (only used in recover mode)
         required: false
         type: string
+      recover_kind:
+        description: lithium-ab or lithium-debug
+        required: false
+        default: lithium-ab
+        type: string
 permissions:
   contents: write
   actions: read
@@ -298,14 +303,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RECOVER_RUN: ${{ inputs.recover_run }}
+          RECOVER_KIND: ${{ inputs.recover_kind }}
         run: |
           set -euo pipefail
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
-          gh run view "$RECOVER_RUN" --log > /tmp/recover.log
-          python3 tools/ci/recover_profile_receipt.py "$RECOVER_RUN" /tmp/recover.log
+          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug ]]
+          if [ "$RECOVER_KIND" = lithium-debug ]; then
+            gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
+            find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;
+            test -s "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
+          else
+            gh run view "$RECOVER_RUN" --log > /tmp/recover.log
+            python3 tools/ci/recover_profile_receipt.py "$RECOVER_RUN" /tmp/recover.log
+          fi
           git config user.name 'Oxi CI'
           git config user.email 'ci@users.noreply.github.com'
-          git add -f "bench/profile/lithium-ab-${RECOVER_RUN}.txt"
+          git add -f "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
           git commit -m "profile: recovered lithium experiment $RECOVER_RUN [skip ci]"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
