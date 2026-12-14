@@ -302,8 +302,30 @@ public class NettyCompressionEncoder {
     "net/minecraft/util/math/AxisAlignedBB.java": """
 package net.minecraft.util.math;
 
+/**
+ * Compile-only stub. BOTH the fields and the accessors exist here, and that is
+ * deliberate: on a development workspace `box.minX` compiles, and on the
+ * obfuscated server jar it does not -- `field_187130_a` replaced the name while
+ * `getMinX()` -> `func_179689_a()` is what the refmap resolves.
+ *
+ * The stub carrying both is what let `box.minX` compile, ship, and fail on the
+ * real server with `NoSuchFieldError: minX` after 1865 sweeps. A stub that only
+ * offers the accessors makes the WRONG form fail at compile time, which is
+ * sooner and cheaper.
+ *
+ * The fields are kept anyway because other code in this project (probes,
+ * parities) reads them in development; the check in this file is what stops a
+ * mixin from depending on them.
+ */
 public class AxisAlignedBB {
     public double minX, minY, minZ, maxX, maxY, maxZ;
+
+    public double getMinX() { return this.minX; }
+    public double getMinY() { return this.minY; }
+    public double getMinZ() { return this.minZ; }
+    public double getMaxX() { return this.maxX; }
+    public double getMaxY() { return this.maxY; }
+    public double getMaxZ() { return this.maxZ; }
 }
 """,
     "net/minecraft/entity/Entity.java": """
