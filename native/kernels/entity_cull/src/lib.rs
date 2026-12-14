@@ -308,7 +308,16 @@ mod tests {
         }
         let mut out = vec![7u8; 100];
         let n = cull_boxes(&boxes, &identity_planes(), &mut out).unwrap();
-        assert_eq!(n, 100);
+        // `n` IS THE NUMBER OF VISIBLE BOXES, NOT THE NUMBER DECIDED.
+        //
+        // The doc comment on `cull_boxes` says so and explains why: the caller
+        // computes `entitiesCulled = count - visible`, so a function that
+        // returned `count` made that expression always zero and every receipt
+        // read "9 visible, 0 culled". Returning `count` here again -- as this
+        // assertion did -- is the exact regression the return value was
+        // changed to prevent.
+        let visible: usize = expect.iter().filter(|&&e| e == 1).count();
+        assert_eq!(n, visible, "return value must be the visible count");
         assert_eq!(out, expect);
     }
 
