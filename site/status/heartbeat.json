@@ -1,32 +1,32 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T13:45:22Z",
+  "updated_at": "2026-12-14T14:03:35Z",
   "task": {
     "item": 3,
-    "step": "Reparăm felul în care sunt numărați boții; apoi putem verifica unde încetinește serverul.",
-    "recorded_at": "2026-12-14T13:45:22Z"
+    "step": "Am comparat serverul cu și fără modul nostru. Boții s-au deconectat; investigăm de ce.",
+    "recorded_at": "2026-12-14T14:03:35Z"
   },
   "last_activity": {
-    "at": "2026-12-14T13:45:22Z",
-    "description": "Am testat local corecția care numără doar boții intrați și conectați.",
-    "source": "https://github.com/iZentric/horasio/actions/runs/49299019653"
+    "at": "2026-12-14T14:03:35Z",
+    "description": "Am verificat rezultatele testului cu și fără modul nostru.",
+    "source": "https://github.com/iZentric/horasio/actions/runs/49301751427"
   },
   "last_measurement": {
-    "at": "2026-12-14T13:43:25Z",
+    "at": "2026-12-14T14:02:40Z",
     "timestamp_kind": "sfârșitul testului",
     "mspt_p50": null,
     "mspt_p95": null,
     "tps": null,
-    "ram_mb": 2682,
-    "description": "Arclight, 100 de boți solicitați. Raportul spune 73 intrați și 100 conectați; numărul nu este de încredere.",
-    "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/bench/hold/mf-2026-12-14T13-43-12Z.txt"
+    "ram_mb": 2659,
+    "description": "Varianta cu modul nostru. Niciun bot nu era conectat la final; nu putem compara viteza cu celălalt test.",
+    "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/bench/hold/mf-2026-12-14T14-02-19Z.txt"
   },
   "events": [
     {
-      "at": "2026-12-14T13:45:22Z",
+      "at": "2026-12-14T14:03:35Z",
       "type": "blocked",
-      "reason": "Testul numără greșit boții; viteza nu a fost măsurată corect.",
-      "source": "https://github.com/iZentric/horasio/actions/runs/49299019653"
+      "reason": "Comparația nu este validă: boții nu au rămas conectați.",
+      "source": "https://github.com/iZentric/horasio/actions/runs/49301751427"
     }
   ],
   "daily_curve": []

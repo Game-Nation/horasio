@@ -27,7 +27,31 @@ Fabric sau să le depășim. **Nu am demonstrat încă acest rezultat.**
   casetă pe înțelesul tuturor. Site-ul citește la 10 minute datele publicate,
   dar scrierea jurnalului nu este încă automată și nu vede toate activitățile.
 
-## Cea mai nouă verificare, nu un record
+## Comparație nouă: fără modul nostru / cu modul nostru
+
+[GitHub Actions 49301751427](https://github.com/iZentric/horasio/actions/runs/49301751427),
+[raport](../bench/hold/mf-2026-12-14T14-02-19Z.txt): același runner,
+Arclight, aceleași 10 jar-uri de mod, 14 jar-uri de plugin, setări fast,
+heap maxim 2G, 100 de boți solicitați timp de 120 secunde. Am rulat întâi fără
+modul nostru și apoi cu modul OxiHybrid, care poate încărca Rust.
+
+| | Fără modul nostru | Cu modul nostru |
+|---|---:|---:|
+| Boți intrați | 82 | 0 |
+| Boți conectați la final | 0 | 0 |
+| Cea mai mare întârziere acumulată din jurnal | 23,9 s | 21,6 s |
+| Memoria procesului raportată | 2719 MB | 2659 MB |
+
+Rezultatul este **neconcludent pentru performanță**: nu a fost aceeași
+încărcare efectivă cu boți conectați, nu avem MSPT real și nu a fost repetat;
+lumea și mișcările boților nu sunt fixate prin seed. Niciuna dintre variante
+nu a ținut populația cerută. Nu putem atribui diferențele Rust-ului și nici
+pretinde că nu există lag. Modul cu Rust adaugă și cod Java, deci nu este o
+comparație izolată exclusiv a codului Rust. Biblioteca nativă s-a încărcat și
+un autotest sintetic a rulat, dar asta nu dovedește că un kernel Rust a
+optimizat jocul sub sarcină. Cauza deconectărilor nu este stabilită.
+
+## Verificarea anterioară, nu un record
 
 [GitHub Actions 49299019653](https://github.com/iZentric/horasio/actions/runs/49299019653),
 [raportul complet](../bench/hold/mf-2026-12-14T13-43-12Z.txt): Arclight,
@@ -53,8 +77,7 @@ perfect identice și au existat în continuare întârzieri mari.
 În codul local al boților, un bot care nu ajunsese în joc sau care se deconecta
 în timpul testului putea fi numărat ca fiind conectat. Am schimbat numărătoarea
 să ceară intrarea efectivă și să țină cont de deconectări; trei teste simulate
-acoperă intrarea, deconectarea și intrarea întârziată după expirare. **Nu este
-încă verificată pe un server real și nu este un câștig de performanță.**
+acoperă intrarea, deconectarea și intrarea întârziată după expirare. A fost folosită în comparația nouă, dar deconectările necesită investigație; nu este un câștig de performanță.
 
 Tot în modificările locale: compresia nedovedită este scoasă din configurarea
 modului; comparatorul de colectoare GC și filtrul pentru testul de 24h au fost
