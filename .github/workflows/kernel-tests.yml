@@ -1,0 +1,71 @@
+# kernel tests, on every push to native/
+#
+# WHY THIS FILE EXISTS
+# --------------------
+# `build.yml` runs `cargo test --manifest-path native/Cargo.toml --all-targets`,
+# but it is triggered only on pushes to `main` and on pull requests. Work on a
+# working branch therefore compiles nothing and tests nothing, and
+# `bench_kernel.sh` -- which DOES run on branch pushes -- only does
+# `cargo build --release` plus the spatial-hash and long-map tests. `cramming`
+# was in neither set.
+#
+# That gap is not hypothetical. On 2026-12-14 a pairing bug in `cramming` was
+# found by hand: two mobs overlapping in a cell that sorted before another cell
+# were never compared, so they did not push apart. It shipped through several
+# runs because no workflow anywhere ran `cargo test -p oxihybrid-cramming`. The
+# 5 tests that existed all had their entities in ONE cell, where the bug cannot
+# appear.
+#
+# So: every kernel's tests, on every push that touches native/, with no `paths:`
+# subtlety beyond the directories that can change the outcome. A test that only
+# runs on main is a test that runs after the merge.
+name: kernel tests
+
+on:
+  push:
+    paths:
+      - native/**
+      - .github/workflows/kernel-tests.yml
+      - .github/actions/rust-toolchain/**
+  pull_request:
+    paths:
+      - native/**
+      - .github/workflows/kernel-tests.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: cargo test (every kernel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/rust-toolchain
+
+      - name: cargo test --all-targets
+        run: |
+          set -o pipefail
+          # --all-targets includes the unit tests inside src/ and the files in
+          # tests/. Without it a kernel with only inline tests reports success
+          # having run nothing.
+          cargo test --manifest-path native/Cargo.toml --all-targets --release 2>&1 \
+            | tee /tmp/cargo-test.log
+
+      - name: the count, so a run that tested nothing is visible
+        if: always()
+        run: |
+          {
+            echo "## kernel tests"
+            echo ""
+            echo '```'
+            grep -E "^test result:|^running [0-9]+ test" /tmp/cargo-test.log || echo "(no test output -- the build failed before any test ran)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
