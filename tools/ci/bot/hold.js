@@ -61,6 +61,7 @@ try {
 const [host, port, count, seconds, label, rampArg] = process.argv.slice(2)
 const N = parseInt(count, 10)
 const HOLD = parseInt(seconds, 10) * 1000
+const CONNECT_SPACING = Math.max(0, Number(process.env.BOT_CONNECT_SPACING_MS) || 0)
 // A ramp is the only way this script can answer "how many does it hold".
 // One population produces one point, and a point that every server passes
 // separates nothing: Paper, Forge and CatServer all held 30/30, and all three
@@ -253,7 +254,10 @@ function stopMotion () {
     // name is a kick, which would have looked like a server limit all over again.
     const base = bots.length
     const results = await Promise.all(
-      Array.from({ length: need }, (_, k) => spawnOne(base + k))
+      Array.from({ length: need }, async (_, k) => {
+        if (CONNECT_SPACING) await new Promise(r => setTimeout(r, k * CONNECT_SPACING))
+        return spawnOne(base + k)
+      })
     )
     const gotIn = results.filter(r => r.startsWith('joined')).length
     joinedTotal += gotIn
@@ -282,6 +286,12 @@ function stopMotion () {
     // behaviour, because the old behaviour is a valid control: the difference
     // between the two runs is the cost of people actually playing.
     holding = true
+    const reportStatus = () => console.log('HOLD_STATUS ' + JSON.stringify({
+      label, at: Date.now(), target,
+      alive: bots.filter(b => b.oxiSpawned && !b.endedEarly).length
+    }))
+    reportStatus()
+    const statusTimer = setInterval(reportStatus, 5000)
     const end = Date.now() + HOLD
     if (MOTION !== 'idle') {
       startMotion(bots, MOTION)
@@ -291,6 +301,8 @@ function stopMotion () {
       await new Promise(r => setTimeout(r, 500))
       for (const b of bots) if (b.player && b.player.ping) rttSamples.push(b.player.ping)
     }
+    reportStatus()
+    clearInterval(statusTimer)
     holding = false
     stopMotion()
 

@@ -67,6 +67,9 @@ sync-chunk-writes=false
 enable-command-block=false
 motd=oxihybrid hold
 PROPS
+  if [ -n "${HOLD_WORLD_SEED:-}" ]; then
+    printf 'level-seed=%s\n' "$HOLD_WORLD_SEED" >> "$1/server.properties"
+  fi
 }
 
 # The tick time the server itself reports. Paper/Spigot/Arclight/CatServer print
@@ -501,7 +504,8 @@ PY
   JAVA_XMX="${JAVA_XMX:-1024M}"
   JAVA_XMS="${JAVA_XMS:-$JAVA_XMX}"
   JAVA_EXTRA="${JAVA_EXTRA:-}"
-  say "  heap: $JAVA_XMS..$JAVA_XMX ${JAVA_EXTRA:+(+ extra flags)}"
+  # All jvm_flags sets use a fixed heap; JAVA_XMS is not passed to Java.
+  say "  heap: $JAVA_XMX..$JAVA_XMX ${JAVA_EXTRA:+(+ extra flags)}"
 
   # THE SERVER AND THE BOTS MUST NOT SHARE A CORE SET.
   # ------------------------------------------------
@@ -703,7 +707,16 @@ PY
     ) >> "$dir/hold.raw.txt" 2>&1 &
     hold_pids="$hold_pids $!"
   done
+  profile_pid=""
+  if [ "${PROFILE_STEADY:-0}" = "1" ]; then
+    python3 tools/ci/steady_profile.py "$pid" "$dir" "$PLAYERS" "$procs" &
+    profile_pid=$!
+  fi
   for hp in $hold_pids; do wait "$hp" 2>/dev/null || true; done
+  if [ -n "$profile_pid" ]; then
+    wait "$profile_pid" 2>/dev/null || true
+    [ ! -f "$dir/steady-profile.txt" ] || cat "$dir/steady-profile.txt" | tee -a "$RECEIPT"
+  fi
   # The shards report independently; concatenating them keeps one HOLD_JSON per
   # shard so the numbers add up without pretending they were one population.
   cp -f "$dir/hold.raw.txt" "$dir/hold.txt"
