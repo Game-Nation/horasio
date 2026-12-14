@@ -97,6 +97,22 @@ function spawnOne(i) {
       version: false,
       hideErrors: true,
     })
+    // Diagnostic only: record the first non-finite movement field as sent.
+    // Never repair or suppress packets: that would hide a broken workload.
+    if (process.env.BOT_DIAG_BAD_MOVEMENT === '1' && bot._client && bot._client.write) {
+      const write = bot._client.write
+      let reported = false
+      bot._client.write = function (packet, data, ...rest) {
+        if (!reported && ['position', 'position_look', 'look'].includes(packet) && data) {
+          const bad = ['x', 'y', 'z', 'yaw', 'pitch'].filter(k => k in data && !Number.isFinite(data[k]))
+          if (bad.length) {
+            reported = true
+            errors.push('invalid outbound ' + packet + ': ' + bad.map(k => k + '=' + String(data[k])).join(','))
+          }
+        }
+        return write.call(this, packet, data, ...rest)
+      }
+    }
     // Attached before the login packets go out: the handshake happens during
     // login, so a hook installed on 'spawn' is already too late.
     if (autoVersionForge && bot._client) {

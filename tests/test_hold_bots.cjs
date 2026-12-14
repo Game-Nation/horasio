@@ -10,13 +10,14 @@ try {
   fs.writeFileSync(path.join(mod, 'index.js'), `
     const EventEmitter = require('node:events');
     exports.createBot = () => {
-      const bot = new EventEmitter(); bot._client={};
+      const bot = new EventEmitter(); bot._client={write: () => {}};
       bot.quit = () => { bot.emit('end', 'quit'); };
       const scenario = process.env.TEST_SCENARIO;
-      if (scenario === 'success' || scenario === 'disconnect') {
+      if (scenario === 'success' || scenario === 'disconnect' || scenario === 'invalid') {
         setTimeout(() => bot.emit('spawn'), 5);
         if (scenario === 'disconnect') setTimeout(() => bot.emit('end', 'lost'), 100);
       }
+      if (scenario === 'invalid') setTimeout(() => bot._client.write('position_look', { x: 1, yaw: NaN, pitch: 0 }), 100);
       if (scenario === 'late') setTimeout(() => bot.emit('spawn'), 100);
       return bot;
     };
@@ -24,7 +25,7 @@ try {
   function run(scenario) {
     const output = cp.execFileSync(process.execPath, ['tools/ci/bot/hold.js','localhost','25565','2','1','test','2'], {
       cwd: path.join(__dirname, '..'), encoding:'utf8', timeout:5000,
-      env:{...process.env, NODE_PATH:dir, MOTION:'idle', BOT_JOIN_TIMEOUT_MS:'30', TEST_SCENARIO:scenario}
+      env:{...process.env, NODE_PATH:dir, MOTION:'idle', BOT_JOIN_TIMEOUT_MS:'30', TEST_SCENARIO:scenario, BOT_DIAG_BAD_MOVEMENT:'1'}
     });
     return {json:JSON.parse(output.split('\n').find(line=>line.startsWith('HOLD_JSON ')).slice(10)), output};
   }
@@ -35,5 +36,7 @@ try {
   assert.equal(disconnected.json.dropped_during_hold, 2); assert.match(disconnected.output,/VERDICT test: BROKE/);
   const late = run('late');
   assert.equal(late.json.joined, 0); assert.equal(late.json.still_connected, 0); assert.match(late.output,/VERDICT test: BROKE/);
+  const invalid = run('invalid');
+  assert.ok(invalid.json.errors.some(e => e.includes('invalid outbound position_look: yaw=NaN')));
   console.log('hold bots: 3 scenarios passed (connected, disconnected, late spawn)');
 } finally {fs.rmSync(dir, {recursive:true,force:true});}
