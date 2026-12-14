@@ -81,6 +81,24 @@ trafic diferit și **nu dovedește** că dezactivarea compresiei este mai rapid�
 sau sigură pentru jucători. Cauza expirărilor rămâne de stabilit. Setarea
 normală de test a fost restaurată.
 
+### Prima măsurare a duratelor individuale sub sarcină
+
+Am construit un instrument de diagnostic, folosit numai pe serverul temporar,
+care măsoară durata metodei de tick a serverului. În [rularea cu 30 de boți
+în mișcare](https://github.com/iZentric/horasio/actions/runs/49338595880),
+toți cei 30 au fost confirmați în rapoartele periodice și au rămas conectați.
+Într-un interval de 148,06 secunde au fost măsurate 2.798 de apeluri complete:
+
+- durata metodei: mediană **10,178 ms**, p95 **37,948 ms**, p99 **70,892 ms**;
+- cel mai lung apel: **989,537 ms**; rata medie: **18,898 apeluri pe secundă**.
+
+Sunt timpii metodei instrumentate, nu neapărat întregul timp al buclei de
+server; verificările populației sunt instantanee periodice. Instrumentarea poate
+influența rezultatul. Rularea este un punct de plecare, nu un A/B și nu dovedește
+un câștig, compatibilitatea cu un client Forge real ori funcționarea 24 de ore.
+Rata de 18,898 este calculată din numărul de apeluri și timpul intervalului,
+nu este o citire TPS independentă a serverului.
+
 **Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru
