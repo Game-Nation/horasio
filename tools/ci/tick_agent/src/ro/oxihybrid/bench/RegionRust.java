@@ -73,7 +73,8 @@ public final class RegionRust {
                 try { fallbackStream.write(bytes); } finally { fallbackStream.close(); }
                 return;
             }
-            frames.incrementAndGet();
+            long count = frames.incrementAndGet();
+            if (count == 1 || count % 1000 == 0) System.out.println("REGION_RUST completed=" + count);
             byte[] buffer = new byte[8192];
             dst.position(0); dst.limit(size);
             try {

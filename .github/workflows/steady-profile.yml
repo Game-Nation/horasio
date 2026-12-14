@@ -201,6 +201,8 @@ jobs:
               export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.regionRustLibrary=$GITHUB_WORKSPACE/build/rustnet/classes/natives/liboxihybrid_packet_zlib.so"
             fi
             export HOLD_BENCH_GC=''
+            export HOLD_DIAG_REGION_AUTOSAVE=0
+            if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
             export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
             if [[ "$EXPERIMENT" = lithium-compat-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=1; fi
             if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
@@ -277,7 +279,7 @@ jobs:
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = region-rust-* ]]; then
-              echo 'A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.'
+              echo 'A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Artificial autosave every 400 ticks in both arms. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.'
               cat /tmp/region-rust-test.log 2>/dev/null || echo 'INVALID: no parity test'
             elif [[ "$EXPERIMENT" = rustnet-* ]]; then
               echo 'A: existing server; B: experimental whole-frame Rust zlib-rs encoder, Aikar G1 in both. Not a 24h run, real Forge client, complete owner modpack or production release.'

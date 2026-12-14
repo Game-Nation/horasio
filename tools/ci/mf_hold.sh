@@ -486,6 +486,22 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     say "  benchmark fixture: restored and verified"
   fi
 
+  # Artificially frequent autosaves for the isolated region-codec benchmark,
+  # applied equally to A and B after profile setup. Never touches a live world.
+  if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ]; then
+      say "  INVALID: region autosave experiment requires isolated fixture"; continue
+    fi
+    python3 - "$dir/bukkit.yml" <<'PY_REGION'
+import sys, yaml
+p = sys.argv[1]
+with open(p) as f: doc = yaml.safe_load(f) or {}
+doc.setdefault('ticks-per', {})['autosave'] = 400
+with open(p, 'w') as f: yaml.safe_dump(doc, f, sort_keys=False)
+PY_REGION
+    say "  DIAGNOSTIC: autosave every 400 ticks, both arms; not representative of default"
+  fi
+
   # Isolated Lithium experiment only. Never apply to a live server: this tests
   # whether an Arclight/Lithium class-map conflict is affected by one toggle.
   if [ "${HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF:-0}" = 1 ]; then
