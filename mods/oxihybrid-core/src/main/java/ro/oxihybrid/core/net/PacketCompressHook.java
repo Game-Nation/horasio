@@ -115,8 +115,33 @@ public final class PacketCompressHook {
 
     /** Bufferul de decompresie, refolosit. Creste, nu se taie. */
     private static final ThreadLocal<byte[]> INFLATE_OUT = new ThreadLocal<byte[]>();
-    /** -1 unknown, 0 absent, 1 present. Asked once, on the first packet. */
+    /**
+     * -1 unknown, 0 absent, 1 present, 2 UNPROVEN.
+     *
+     * <p><b>Why 2 exists.</b> {@link #ready()} proves the library by compressing a
+     * 1 KiB buffer and checking that the kernel returns something. That proof says
+     * the JNI symbol is bound. It says <b>nothing</b> about the other half of this
+     * hook: whether {@link DeflaterInput#recoverWithLength} can read the input out
+     * of the JDK's {@link Deflater}, which is a reflection lookup that has never
+     * been shown to succeed on this JVM.
+     *
+     * <p>The failure that produced this state: a run with 2 945 064 530 entries
+     * and 2 945 064 530 refusals. Every one of those calls did the cheap checks,
+     * succeeded at {@code ready()}, and then went into the recovery path -- the
+     * expensive half -- to find out, per packet, that it could not proceed. Two
+     * and a half billion times. The decision is a property of the JVM, so it can
+     * be made once.
+     */
+    private static final int NATIVE_UNPROVEN = 2;
+
+    /** -1 unknown, 0 absent, 1 present, 2 present but unrecoverable input. */
     private static volatile int nativeState = -1;
+
+    /** The first recovery failure, so the summary names it instead of counting it. */
+    private static volatile String recoveryFailure = null;
+
+    /** Flushes that arrived after recovery was ruled out. Not a new decision. */
+    private static final AtomicLong UNPROVEN_REFUSALS = new AtomicLong();
 
     /**
      * Is the native library usable here?
@@ -129,6 +154,13 @@ public final class PacketCompressHook {
      */
     private static boolean ready() {
         int state = nativeState;
+        // UNPROVEN still means the library IS loaded -- the proof below already
+        // passed once. The recovery flag decides the other half, and it is tested
+        // before the reflection, not here: returning false here would report the
+        // native library as absent, which is a different and false statement.
+        if (state == NATIVE_UNPROVEN) {
+            return true;
+        }
         if (state == -1) {
             try {
                 // A REAL CALL, not a flag check. 1 KiB of compressible data: if
@@ -297,9 +329,38 @@ public final class PacketCompressHook {
         if (!ready()) {
             return decline("the native library is not ready (ready()==false)");
         }
-        final DeflaterInput.Recovered recovered = DeflaterInput.recoverWithLength(self);
+        // THE EXPENSIVE HALF, ASKED ONCE INSTEAD OF 2.9 BILLION TIMES.
+        // ------------------------------------------------------------
+        // Reflection on a field per network flush is not free, and doing it to
+        // learn the same fact every time is pure loss. The first failure is
+        // recorded in `nativeState` and every later call returns before the
+        // lookup. `native=0` and `refusals=N` stay true; what changes is that the
+        // N calls stop paying for a reflection they cannot use.
+        if (nativeState == NATIVE_UNPROVEN) {
+            // A ONE-SHOT OUTCOME, NOT A ONE-SHOT DECISION.
+            // `decline()` counts a FALLBACK and records a first reason. After the
+            // decision is made there is nothing new to record, so the later calls
+            // go to UNPROVEN_REFUSALS: same information in the summary (the total
+            // is still visible), without pretending each one re-decided anything.
+            // The counter check in tools/ci/verify_mixin_sources.py refuses a bare
+            // FALLBACKS increment, and it is right to: two paths to one counter is
+            // how `entered` ended up double-counted.
+            UNPROVEN_REFUSALS.incrementAndGet();
+            return -1;                       // no opinion: the JDK compresses
+        }
+        final DeflaterInput.Recovered recovered;
+        try {
+            recovered = DeflaterInput.recoverWithLength(self);
+        } catch (Throwable t) {
+            recoveryFailure = "threw " + t;
+            nativeState = NATIVE_UNPROVEN;
+            lastDecline = "input recovery threw " + t + " -- not retried this run";
+            return decline("input recovery threw " + t + " -- not retried this run");
+        }
         if (recovered == null) {
-            return decline("the deflater's input bytes are not recoverable on this JDK");
+            recoveryFailure = "recoverWithLength returned null (field not a byte[], or getTotalIn out of range)";
+            nativeState = NATIVE_UNPROVEN;
+            return decline("input recovery unavailable on this JDK: " + recoveryFailure + " -- not retried this run");
         }
         if (recovered.length < NATIVE_MIN) {
             // Small packets are where Rust LOSES (0.59x measured). Saying so is
@@ -620,6 +681,10 @@ public final class PacketCompressHook {
             sb.append(String.format(" ratio=%.2f", (double) out / (double) in));
             sb.append(" in=").append(in).append('B');
             sb.append(" out=").append(out).append('B');
+        }
+        if (nativeState == NATIVE_UNPROVEN) {
+            sb.append(" RECOVERY-UNPROVEN reason=").append(recoveryFailure)
+              .append(" unprovenRefusals=").append(UNPROVEN_REFUSALS.get());
         }
         if (disabled) {
             sb.append(" DISABLED");

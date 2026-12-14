@@ -3138,6 +3138,70 @@ Asta schimbă prioritatea. Ordinea corectă nu mai e „mai multe kerneluri", ci
 > la 30 de jucători, e limpede că **ceva arde un nucleu întreg pe altceva decât
 > jocul** — candidatul numărul unu e exact bucla de compress de 2.9 miliarde.
 
+## 9.1.2 Prima reparație de fond: gate-ul de recuperare, mutat o singură dată
+
+Am citit hook-ul de compresie linie cu linie. Ce am găsit nu e o teorie.
+
+**Ordinea din `deflateFromDeflater`:**
+
+```java
+if (!ready()) return decline(...);                            // ieftin, cache-uit
+final DeflaterInput.Recovered r = DeflaterInput.recoverWithLength(self);  // REFLEXIE
+if (r == null) return decline("not recoverable on this JDK");
+```
+
+**`recoverWithLength` face o citire de câmp prin reflecție, pe fiecare flush Netty.**
+Și dacă întoarce `null`, o face din nou la următorul flush. Și la următorul.
+
+Deci `refusals=2945064530` nu înseamnă 2.9 miliarde de pachete refuzate — înseamnă
+**2.9 miliarde de încercări de reflecție** pentru un răspuns care e o proprietate a
+JVM-ului, nu a pachetului. **Aceeași valoare, de 2.9 miliarde de ori.**
+
+### Reparația
+
+Am adăugat o a treia stare, `NATIVE_UNPROVEN = 2`:
+
+| Stare | Sens |
+|---|---|
+| `-1` | încă nedecis |
+| `0` | biblioteca lipsește |
+| `1` | biblioteca merge, recuperarea merge |
+| **`2`** | **biblioteca merge, dar recuperarea nu — decis o dată** |
+
+Prima eșecare scrie `recoveryFailure` cu **motivul textual** și trece starea pe `2`.
+Toate apelurile următoare ies **înainte de reflecție**, cu `-1` („fără părere, JDK
+compresează").
+
+Trei detalii care contează:
+
+1. **`ready()` întoarce `true` pentru starea `2`.** Bibliotecă fiind încărcată, a o
+   raporta ca absentă ar fi o minciună diferită. Starea 2 e testată separat, înainte
+   de reflecție.
+2. **Refuzurile ulterioare merg în `UNPROVEN_REFUSALS`, nu în `FALLBACKS`.**
+   `decline()` înregistrează primul motiv; a-l chema de 2.9 miliarde de ori ar
+   repeta același lucru.
+3. **Verificatorul din CI a prins prima versiune.** Am scris `FALLBACKS.incrementAndGet()`
+   direct, iar `verify_mixin_sources.py` are un check care refuză exact asta
+   („two paths to one counter is how `entered` ended up double-counted"). **A picat,
+   am reparat, a trecut 36/0.** Ăsta e genul de gardă care chiar prinde ceva.
+
+### Ce spune acum reciptul, când hook-ul nu poate lucra
+
+```
+RECOVERY-UNPROVEN reason=<motivul exact> unprovenRefusals=<N>
+```
+
+**Adică: de ce nu poate recupera inputul, și de câte ori a refuzat după ce a aflat.**
+Înainte, ambele erau ascunse în spatele unui `cut -c1-200`.
+
+> **Ce NU rezolvă asta:** compresia rămâne pe Java, deci viteza nu se schimbă.
+> Rezolvă **costul**: 2.9 miliarde de reflecții devin una. Și rezolvă **diagnosticul**:
+> motivul e acum în recipt, nu tăiat.
+>
+> **Ce ar trebui făcut în continuare:** dacă `reason` spune „field not a byte[]", atunci
+> recuperarea prin reflecție e o fundătură pe acest JDK și hook-ul trebuie **scos cu
+> totul**, nu reparat. Dacă spune altceva, e reparabil.
+
 ## 9.2 Am construit MCP serverul (și l-am testat)
 
 **Nu l-am pus pe lista „nu acum" cum spusesem ieri. L-am scris**, pentru că cerința a
