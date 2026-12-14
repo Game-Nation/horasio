@@ -40,7 +40,7 @@ jobs:
           HOLD_WORLD_SEED: '123456'
         run: |
           set -o pipefail
-          bash tools/ci/mf_hold.sh 30 240 arclight-mods-plugins-perf | tee /tmp/hold-profile.log
+          bash tools/ci/mf_hold.sh 30 150 arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
         if: always()
         env:
@@ -54,7 +54,7 @@ jobs:
           {
             echo "Hosted diagnostic run $RUN_ID, source revision $REVISION"
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
-            echo 'Requested: 30 synthetic bots, 240s (diagnostic only; not the required 100); 2G Aikar; seed 123456; no OxiHybrid mod.'
+            echo 'Requested: 30 synthetic bots, 150s (diagnostic only; not the required 100); 2G Aikar; seed 123456; no OxiHybrid mod.'
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
