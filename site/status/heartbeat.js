@@ -35,21 +35,24 @@
   let data = null, commit = null, fetchError = false;
   function display() {
     const now = Date.now();
-    if (!data) { $('state').textContent = 'STARE NECUNOSCUTĂ'; $('state').className = 'hb-unknown'; return; }
+    if (!data) { $('state').textContent = 'Nu știm încă ce se întâmplă'; $('state').className = 'hb-status hb-unknown'; return; }
     const task = data.task || {}, activity = data.last_activity || {}, measure = data.last_measurement || {};
     const state = idleState(activity.at, measure.at, now);
-    $('state').textContent = state === 'idle' ? 'IDLE >30 min' : state === 'recent' ? 'Activitate înregistrată recent' : 'ACTIVITATE NECUNOSCUTĂ';
-    $('state').className = state === 'idle' ? 'hb-idle' : state === 'recent' ? 'hb-recent' : 'hb-unknown';
-    $('task').textContent = (Number.isInteger(task.item) && task.item >= 1 && task.item <= 5 ? task.item + '/5: ' : '') + (task.step || 'necunoscut');
+    $('state').textContent = state === 'idle' ? 'IDLE >30 min · Nicio activitate notată' : state === 'recent' ? 'Activitate notată recent' : 'Nu avem activitate notată';
+    $('state').className = 'hb-status ' + (state === 'idle' ? 'hb-idle' : state === 'recent' ? 'hb-recent' : 'hb-unknown');
+    $('task').textContent = (Number.isInteger(task.item) && task.item >= 1 && task.item <= 5 ? 'Pasul ' + task.item + ' din 5: ' : '') + (task.step || 'necunoscut');
     $('activity').textContent = elapsed(activity.at, now) + ' · ' + (activity.description || 'neînregistrată');
-    $('measurement').textContent = 'MSPT p50 ' + fmt(measure.mspt_p50) + ' ms · p95 ' + fmt(measure.mspt_p95) + ' ms · TPS ' + fmt(measure.tps) + ' · RAM RSS ' + fmt(measure.ram_mb) + ' MB';
+    const ms = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? fmt(v) + ' ms' : 'nu a fost măsurată';
+    $('speed').textContent = 'Mediana: ' + ms(measure.mspt_p50) + ' · p95: ' + ms(measure.mspt_p95);
+    $('tps').textContent = typeof measure.tps === 'number' ? fmt(measure.tps) + ' TPS' : 'Nu a fost măsurat';
+    $('ram').textContent = typeof measure.ram_mb === 'number' ? fmt(measure.ram_mb) + ' MB · procesul serverului' : 'Nu a fost măsurată';
     $('measurement-time').textContent = measure.at ? (measure.timestamp_kind || 'măsurare') + ': ' + measure.at + ' · acum ' + elapsed(measure.at, now) + ' · ' + (measure.description || '') : 'Nicio măsurare înregistrată';
     const link = $('measurement-source');
     if (typeof measure.source === 'string' && /^https:\/\/github\.com\//.test(measure.source)) { link.href = measure.source; link.hidden = false; } else link.hidden = true;
-    $('commit').textContent = commit && commit.date ? elapsed(commit.date, now) + ' · ' + commit.sha.slice(0, 8) : 'necunoscut (GitHub indisponibil)';
+    $('commit').textContent = commit && commit.date ? elapsed(commit.date, now) + ' · ' + commit.sha.slice(0, 8) : 'Nu putem verifica acum pe GitHub';
     const grouped = eventsToday(data.events, now);
-    for (const [key, label] of [['shipped','livrate'], ['reverted','retrase'], ['blocked','blocate']]) {
-      $(key).textContent = label + ': ' + grouped[key].length + (grouped[key].length ? ' — ' + grouped[key].map(e => e.reason).join('; ') : ' — niciun eveniment înregistrat');
+    for (const key of ['shipped', 'reverted', 'blocked']) {
+      $(key).textContent = grouped[key].length + (grouped[key].length ? ' — ' + grouped[key].map(e => e.reason).join('; ') : ' — nimic notat');
     }
     const rows = $('curve'); rows.replaceChildren();
     const curve = Array.isArray(data.daily_curve) ? data.daily_curve : [];
@@ -61,7 +64,8 @@
       rows.appendChild(tr);
     }
     $('curve-empty').hidden = curve.length > 0;
-    $('snapshot').textContent = 'Ultima actualizare a fișierului: ' + (data.updated_at || 'necunoscută') + (fetchError ? ' · GitHub indisponibil; se afișează ultima copie disponibilă' : '') + '. Nu toate uneltele sunt observabile automat; inactivitatea se bazează pe evenimente înregistrate.';
+    $('curve-table').hidden = curve.length === 0;
+    $('snapshot').textContent = 'Ultima actualizare a datelor: ' + (data.updated_at || 'nu știm') + (fetchError ? ' · Nu putem verifica GitHub acum; arătăm ultima copie disponibilă' : '') + '. Nu vedem automat fiecare activitate. Avertismentul se bazează doar pe ce a fost notat; fișierul se actualizează manual.';
   }
   async function refresh() {
     try {
