@@ -17,6 +17,7 @@ public final class TickAgent {
         instrumentation.addTransformer(new ClassFileTransformer() {
             public byte[] transform(ClassLoader loader, String name, Class<?> redef,
                                     ProtectionDomain domain, byte[] bytes) {
+                if ("net/minecraft/network/NettyCompressionEncoder".equals(name)) return transformEncoder(bytes);
                 if (!"net/minecraft/server/MinecraftServer".equals(name)) return null;
                 try {
                     ClassReader reader = new ClassReader(bytes);
@@ -51,4 +52,35 @@ public final class TickAgent {
             }
         });
     }
+    private static byte[] transformEncoder(byte[] bytes) {
+        try {
+            ClassReader reader = new ClassReader(bytes);
+            ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+            final int[] hits = {0};
+            reader.accept(new ClassVisitor(Opcodes.ASM6, writer) {
+                public MethodVisitor visitMethod(int access, String name, String desc, String signature, String[] exceptions) {
+                    MethodVisitor next = super.visitMethod(access, name, desc, signature, exceptions);
+                    if (!"encode".equals(name) || !"(Lio/netty/channel/ChannelHandlerContext;Lio/netty/buffer/ByteBuf;Lio/netty/buffer/ByteBuf;)V".equals(desc)) return next;
+                    hits[0]++;
+                    return new MethodVisitor(Opcodes.ASM6, next) {
+                        public void visitCode() {
+                            super.visitCode();
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "ro/oxihybrid/bench/NetworkRecorder", "start", "()V", false);
+                        }
+                        public void visitInsn(int opcode) {
+                            if (opcode == Opcodes.RETURN)
+                                super.visitMethodInsn(Opcodes.INVOKESTATIC, "ro/oxihybrid/bench/NetworkRecorder", "end", "()V", false);
+                            super.visitInsn(opcode);
+                        }
+                    };
+                }
+            }, 0);
+            System.out.println("NET_AGENT matched=" + hits[0]);
+            return hits[0] == 1 ? writer.toByteArray() : null;
+        } catch (Throwable failure) {
+            System.err.println("NET_AGENT transform failed: " + failure);
+            return null;
+        }
+    }
+
 }

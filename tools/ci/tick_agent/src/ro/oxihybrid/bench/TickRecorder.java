@@ -50,6 +50,7 @@ public final class TickRecorder {
         flush();
         output.close();
         System.out.println("TICK_AGENT closed samples=" + consumed + " dropped=" + dropped);
+        NetworkRecorder.report();
     }
     private static synchronized void flush() throws Exception {
         long end = written, pos = consumed;

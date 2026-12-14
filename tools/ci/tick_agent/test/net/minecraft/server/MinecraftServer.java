@@ -8,5 +8,7 @@ public final class MinecraftServer {
     public static void main(String[] args) {
         MinecraftServer s = new MinecraftServer();
         for (int i = 0; i < 12; i++) s.func_71217_p(() -> true);
+        net.minecraft.network.NettyCompressionEncoder encoder = new net.minecraft.network.NettyCompressionEncoder();
+        for (int i = 0; i < 128; i++) encoder.encode(null, null, null);
     }
 }

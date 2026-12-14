@@ -7,9 +7,11 @@ exports=(--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED)
 javac "${exports[@]}" -d "$out/classes" "$root"/src/ro/oxihybrid/bench/*.java
 printf 'Premain-Class: ro.oxihybrid.bench.TickAgent\n\n' > "$out/manifest"
 jar cfm "$out/tick-agent.jar" "$out/manifest" -C "$out/classes" .
-javac -d "$out/test" "$root/test/net/minecraft/server/MinecraftServer.java"
+javac -d "$out/test" $(find "$root/test" -name '*.java')
 rm -f "$out/test-ticks.csv"
-java "${exports[@]}" -javaagent:"$out/tick-agent.jar"="$out/test-ticks.csv" -cp "$out/test" net.minecraft.server.MinecraftServer
+java "${exports[@]}" -javaagent:"$out/tick-agent.jar"="$out/test-ticks.csv" -cp "$out/test" net.minecraft.server.MinecraftServer | tee "$out/test-log"
+grep -q '^NET_AGENT matched=1' "$out/test-log"
+grep -q '^NET_AGENT sampled=2 ' "$out/test-log"
 python3 - "$out/test-ticks.csv" <<'PY'
 import csv, sys
 with open(sys.argv[1]) as f:
