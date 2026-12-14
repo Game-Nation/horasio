@@ -76,6 +76,7 @@ let holding = false
 let joined = 0
 let errors = []
 let rttSamples = []
+let versionReported = false
 
 function spawnOne(i) {
   return new Promise((resolve) => {
@@ -128,7 +129,6 @@ function spawnOne(i) {
     // detected version and the FML handshake outcome into that token, once, on
     // the first bot -- not per bot, because a hundred identical lines is how a
     // receipt stops being read.
-    let versionReported = false
     bot.on('login', () => {
       if (versionReported) return
       versionReported = true
@@ -158,7 +158,7 @@ function spawnOne(i) {
       }
     })
     bot.on('end', (reason) => {
-      if (!done && !bot.spawned) errors.push('end before spawn: ' + (reason || 'no reason given'))
+      if (reason && reason !== 'quit') errors.push('end: ' + String(reason).slice(0, 120))
     })
     bot.on('kicked', (r) => {
       const why = typeof r === 'string' ? r : JSON.stringify(r)
