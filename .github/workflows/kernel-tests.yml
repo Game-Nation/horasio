@@ -50,6 +50,45 @@ jobs:
 
       - uses: ./.github/actions/rust-toolchain
 
+      # CLIPPY: installed since the toolchain action was written, and never
+      # run by any workflow. That is a gap with a known cost -- the three
+      # cramming bugs found on 2026-12-14 were the kind clippy exists to
+      # catch (a comparison that can never be true, an index built from the
+      # wrong type, a `max` on a reciprocal). clippy would not have found all
+      # three, but it would have found the first.
+      #
+      # NOT `-D warnings` yet, and that is deliberate. We have never seen the
+      # list, and a job that blocks every push on 40 unrelated style lints is
+      # a job people switch off. So: run it, publish every lint as an
+      # annotation, let the reader decide. Once the list is empty, add
+      # `-D warnings` and it becomes a gate.
+      - name: cargo clippy (advisory, publishes every lint)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cargo clippy --manifest-path native/Cargo.toml --all-targets --release \
+            --message-format=short 2>&1 | tee /tmp/clippy.log | tail -60 || true
+
+          n=0
+          # `path:line:col: warning: message` -> annotation with the location in
+          # the title, because a warning with no file name is not actionable.
+          while IFS= read -r line; do
+            n=$((n+1))
+            echo "::warning title=clippy::${line}"
+            [ "$n" -ge 30 ] && break
+          done < <(grep -E "^(native/)?[a-zA-Z0-9_./-]+\.rs:[0-9]+:[0-9]+: warning:" /tmp/clippy.log || true)
+
+          echo "-- clippy totals"
+          grep -cE "warning:" /tmp/clippy.log || echo 0
+
+          {
+            echo "## clippy (advisory)"
+            echo ""
+            echo '```'
+            grep -cE "warning:" /tmp/clippy.log | sed 's/^/warnings: /' || echo "warnings: 0"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: cargo test --all-targets
         run: |
           set -o pipefail
