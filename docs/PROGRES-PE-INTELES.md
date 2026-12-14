@@ -27,6 +27,25 @@ Fabric sau să le depășim. **Nu am demonstrat încă acest rezultat.**
   casetă pe înțelesul tuturor. Site-ul citește la 10 minute datele publicate,
   dar scrierea jurnalului nu este încă automată și nu vede toate activitățile.
 
+## Ținta corectă: joc stabil, timp de o zi
+
+Timpul de pornire nu este măsura succesului. Trebuie urmărite întârzierile
+jocului, pe parcursul a **24 de ore neîntrerupte**, în condiții comparabile,
+cu activitate și populația cerută. Nu putem promite lipsa absolută de lag:
+serverul, rețeaua și calculatoarele jucătorilor pot introduce întârzieri diferite.
+
+Am corectat analizorul testului de anduranță: nu mai acceptă 23 de ore drept o
+zi, date rare drept măsurare a fiecărui tick, goluri în date, restarturi,
+scăderea populației observate sau tick-uri peste bugetul strict de 50 ms.
+De asemenea, afișează p50/p95/p99, maxim, tick-uri peste buget, rata tick-urilor
+și RAM. Testele sunt **simulate**. Verificarea aceasta nu este o optimizare.
+
+**Nu am făcut încă testul de 24h.** Colectorul real și verificarea izolării pe
+VPS nu sunt gata; rularea rămâne blocată înainte de pornirea oricărui server.
+Datele din capturi arată populația la momentele de măsurare, nu dovedesc singure
+că fiecare jucător a rămas conectat permanent. Mai trebuie profil sub sarcină,
+optimizare demonstrată cu aceleași condiții și un client Forge real.
+
 ## Comparație nouă: fără modul nostru / cu modul nostru
 
 [GitHub Actions 49301751427](https://github.com/iZentric/horasio/actions/runs/49301751427),

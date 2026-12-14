@@ -1,22 +1,7 @@
 name: soak 24h
-# A full day of survival and roleplay, and a verdict that refuses to be generous.
-#
-# The hold answers "how many players fit". The owner's question is different:
-# "does it stay playable for a whole day, with mods and plugins". Those fail
-# differently and the difference is the point:
-#
-#   a leak       +1 MB/min is invisible at minute 2 and fatal at hour 15
-#   tick drift   20 TPS at the start, 14 by hour 6, and nobody noticed
-#   entity rot   dropped items and hoppers that never stop ticking
-#   the watchdog vanilla KILLS a server after one 60 s stall -- hour 11, day gone
-#
-# So this runs the server for `hours` with bots walking, samples every 5 s, and
-# prints HELD A DAY or DID NOT HOLD with the reason. tools/ci/soak_24h.py has
-# three self-tests whose answers are known, including one that a six-hour run
-# must be called VOID rather than a day.
-#
-# Scheduled, because a 24-hour run has to start when nobody is watching. Also
-# dispatchable for a shorter smoke (hours=1) before spending a day.
+# Disabled at the readiness check: hosted jobs cannot run a full day, and the
+# current collector does not measure per-tick timings, player counts or JVM RSS.
+# A future self-hosted implementation must pass isolation and telemetry gates.
 on:
   schedule:
     - cron: '17 22 * * 5'   # Friday 22:17 UTC: a day of server, ready Saturday
@@ -29,7 +14,7 @@ on:
       players:
         description: Bots to keep connected
         type: string
-        default: '30'
+        default: '100'
       jars:
         description: Which row of the hold to soak
         type: choice
@@ -46,7 +31,7 @@ jobs:
     # The job may run six hours of GitHub's limit at a time, so a real 24 h soak
     # needs either a self-hosted runner or four chained runs. This workflow is
     # honest about that: it sets the timeout to what the hosted runner allows and
-    # the script calls VOID on anything shorter than 23 h, so a 6-hour run can
+    # the script calls VOID on anything shorter than 24 h, so a 6-hour run can
     # never be quoted as a day.
     timeout-minutes: 355
     steps:
@@ -59,6 +44,10 @@ jobs:
           java-version: '17'
       - name: the analyser's own answers
         run: python3 tools/ci/soak_24h.py --selftest
+      # Fail before preparing or starting a server: the current live collector
+      # lacks valid tick, player and server-process telemetry. No false soak.
+      - name: check live soak telemetry readiness
+        run: python3 tools/ci/soak_24h.py --serve-cmd "not-started" --hours 24
       - name: the profile this run is testing
         env:
           TIER: fast
@@ -96,7 +85,7 @@ jobs:
           set -o pipefail
           # A hosted runner allows ~6 h. Say so here rather than discovering it
           # as a cancelled job at hour 6 that looks like a crash.
-          echo "::notice::requested ${HOURS} h; a hosted runner allows about 6. Under 23 h is VOID by design."
+          echo "::notice::requested ${HOURS} h; a hosted runner allows about 6. Under 24 h is VOID by design."
           test -n "$DIR" || { echo "::error::no server directory from the build step"; exit 1; }
           # The server's own start command, unchanged from the hold's, so the
           # soak measures the same server under the same flags.
@@ -105,7 +94,7 @@ jobs:
           python3 tools/ci/soak_24h.py \
             --serve-cmd "$START" \
             --hours "$HOURS" \
-            --out srv/soak/samples.jsonl 2>&1 | tee srv/soak/verdict.txt || true
+            --out srv/soak/samples.jsonl 2>&1 | tee srv/soak/verdict.txt
           tail -40 srv/soak/verdict.txt
       - name: the verdict, in the run summary
         if: always()

@@ -1,51 +1,19 @@
 #!/usr/bin/env python3
-"""A full day of survival and roleplay, and the five numbers that decide if it held.
+"""Analyse soak samples; live collection is blocked until its telemetry is valid.
 
-WHY A DAY IS NOT 24x A TWO-MINUTE TEST
---------------------------------------
-The hold measures capacity: how many players fit before one is refused. That is
-a different question from the owner's, which is "does it stay playable for a
-whole day". The failures a day exposes and two minutes never do:
-
-  * memory growth: a leak of 1 MB/min is invisible at minute 2 and fatal at 900
-  * tick drift: a server that starts at 20 TPS and is at 14 by hour 6
-  * entity accumulation: dropped items, hoppers, farms, mobs that never despawn
-  * chunk churn: a player walking in a straight line for 8 hours loads a world
-  * GC pressure: pauses that are fine at first and become a sawtooth
-  * the watchdog: one bad autosave at hour 11 kills a vanilla server outright
-
-So this measures the shape of the day, not the peak.
-
-THE FIVE NUMBERS
-----------------
-  1. tick_ms p50 / p99 / max, sampled every 5 s from the server's own log lines
-     and from /proc. p99 is what players feel; max is what they remember.
-  2. RSS slope, MB/hour, by linear fit over the whole run. A leak shows as a
-     slope, not as a size.
-  3. players held, as a fraction of what was asked for, per hour.
-  4. entity count and chunk count, from the server's own /tps or the log.
-  5. GC pauses and total pause time, from the JVM's own GC log.
-
-WHAT IT REFUSES TO DO
----------------------
-It will not report "stable" from a run that was stopped. A day test that ends at
-hour 6 for any reason other than its own clock is VOID, and says so -- because
-the failure mode this file exists for is a six-hour run quoted as a day.
-
-    python3 tools/ci/soak_24h.py --serve-cmd ./start.sh --hours 24 --players 30
-    python3 tools/ci/soak_24h.py --analyse soak.jsonl      # after the fact
-    python3 tools/ci/soak_24h.py --selftest
+Offline samples must contain contiguous real per-tick durations, process RSS
+and observed player counts, with warm-up excluded. Less than 24 hours fails.
+The synthetic self-test tests the analyser, not a running Minecraft server.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import statistics
-import subprocess
 import sys
-import time
 
 SAMPLE_EVERY = 5.0          # seconds
 TICK_RE = re.compile(r"Can't keep up!.*?Running (\d+)ms or (\d+) ticks behind")
@@ -77,131 +45,146 @@ def slope_per_hour(points: list[tuple[float, float]]) -> float | None:
     return (num / den) * 3600.0
 
 
-def analyse(samples: list[dict]) -> dict:
+def analyse(samples: list[dict], target_players: int = 100) -> dict:
+    """Analyse contiguous windows of actual individual tick durations.
+
+    Each sample describes (window_start, t], all tick durations in that
+    interval, contiguous tick sequence numbers, server instance, process RSS,
+    and observed player count. This is a contract for a future collector, not
+    proof that the collector exists. A legacy single tick_ms per 5 seconds is
+    rejected: it cannot show the other ticks or their spikes.
+    """
     if not samples:
         return {"verdict": "NO DATA"}
-    ticks = [s["tick_ms"] for s in samples if s.get("tick_ms") is not None]
-    rss = [(s["t"], s["rss_mb"]) for s in samples if s.get("rss_mb") is not None]
-    held = [s["players"] for s in samples if s.get("players") is not None]
-    hours = (samples[-1]["t"] - samples[0]["t"]) / 3600.0
-
-    out: dict = {"hours": round(hours, 2), "samples": len(samples)}
-    if ticks:
-        ticks_sorted = sorted(ticks)
-        out["tick_ms"] = {
-            "p50": round(statistics.median(ticks_sorted), 1),
-            "p99": round(ticks_sorted[max(0, int(len(ticks_sorted) * 0.99) - 1)], 1),
-            "max": round(max(ticks_sorted), 1),
-            "over_budget_pct": round(100.0 * sum(1 for t in ticks if t > 50) / len(ticks), 2),
-        }
-    if rss:
-        out["rss_mb"] = {
-            "first": round(rss[0][1], 1),
-            "last": round(rss[-1][1], 1),
-            "peak": round(max(r for _, r in rss), 1),
-            "slope_per_hour": (round(slope_per_hour(rss), 1)
-                               if slope_per_hour(rss) is not None else None),
-        }
-    if held:
-        out["players"] = {"min": min(held), "max": max(held), "median": statistics.median(held)}
-
-    # THE VERDICT IS THE POINT, AND IT IS DELIBERATELY HARSH.
     reasons = []
-    if hours < 23.0:
-        reasons.append(f"VOID: {hours:.1f} h of a 24 h run -- a stopped day is not a day")
-    if "tick_ms" in out and out["tick_ms"]["p99"] > 50:
-        reasons.append(f"p99 tick {out['tick_ms']['p99']} ms over the 50 ms budget")
-    if "tick_ms" in out and out["tick_ms"]["max"] > 1000:
-        reasons.append(f"max tick {out['tick_ms']['max']} ms -- players felt that")
-    if out.get("rss_mb", {}).get("slope_per_hour") is not None and out["rss_mb"]["slope_per_hour"] > 50:
-        reasons.append(f"RSS grows {out['rss_mb']['slope_per_hour']} MB/h: that is a leak, not a warm-up")
-    out["verdict"] = "HELD A DAY" if not reasons else "DID NOT HOLD"
+    ticks = []
+    rss = []
+    held = []
+    prev_end = None
+    prev_seq = None
+    lowest_window_tps = None
+    instance = None
+    first_start = None
+
+    def finite_number(v):
+        return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+    for n, s in enumerate(samples):
+        if not isinstance(s, dict):
+            reasons.append(f"VOID: invalid sample {n}")
+            continue
+        start, end = s.get("window_start"), s.get("t")
+        seq, values = s.get("tick_seq_start"), s.get("tick_durations_ms")
+        sid, mem, players = s.get("server_instance"), s.get("rss_mb"), s.get("players")
+        if not (finite_number(start) and finite_number(end) and 0 < end - start <= 60):
+            reasons.append(f"VOID: invalid telemetry window {n}")
+            continue
+        if first_start is None:
+            first_start = start
+        if prev_end is not None and abs(start - prev_end) > 0.001:
+            reasons.append(f"VOID: gap or overlap before window {n}")
+        prev_end = end
+        if not isinstance(sid, str) or not sid:
+            reasons.append(f"VOID: missing server instance in window {n}")
+        elif instance is None:
+            instance = sid
+        elif sid != instance:
+            reasons.append(f"VOID: server instance changed in window {n}")
+        if not isinstance(values, list) or not values:
+            reasons.append(f"VOID: no individual tick durations in window {n}")
+        elif (not isinstance(seq, int) or isinstance(seq, bool) or seq < 0 or
+              any(not finite_number(v) or v < 0 for v in values)):
+            reasons.append(f"VOID: invalid tick data in window {n}")
+        else:
+            if prev_seq is not None and seq != prev_seq:
+                reasons.append(f"VOID: missing or repeated ticks before window {n}")
+            prev_seq = seq + len(values)
+            window_tps = len(values) / (end - start)
+            lowest_window_tps = window_tps if lowest_window_tps is None else min(lowest_window_tps, window_tps)
+            ticks.extend(values)
+        if not finite_number(mem) or mem <= 0:
+            reasons.append(f"VOID: invalid process RSS in window {n}")
+        else:
+            rss.append((end, mem))
+        if not isinstance(players, int) or isinstance(players, bool) or players < 0:
+            reasons.append(f"VOID: invalid observed player count in window {n}")
+        else:
+            held.append(players)
+    hours = ((prev_end - first_start) / 3600.0
+             if prev_end is not None and first_start is not None else 0.0)
+    if hours < 24.0:
+        reasons.append(f"VOID: {hours:.4f} h, less than 24 uninterrupted hours")
+    if target_players <= 0:
+        reasons.append("VOID: target players must be positive")
+    elif held and min(held) < target_players:
+        reasons.append(f"observed players fell below {target_players}")
+    out: dict = {"hours": round(hours, 4), "samples": len(samples),
+                 "tick_count": len(ticks),
+                 "scope": "Server tick timings and observed player snapshots only; not proof of zero network/client lag."}
+    if ticks:
+        ordered = sorted(ticks)
+        def percentile(p):
+            return ordered[max(0, math.ceil(p * len(ordered)) - 1)]
+        out["tick_ms"] = {"p50": round(percentile(.50), 3),
+                          "p95": round(percentile(.95), 3),
+                          "p99": round(percentile(.99), 3),
+                          "max": round(ordered[-1], 3),
+                          "over_budget_count": sum(1 for v in ticks if v > 50)}
+        out["average_tps"] = round(len(ticks) / (hours * 3600), 3) if hours else None
+        out["minimum_window_tps"] = round(lowest_window_tps, 3)
+        if lowest_window_tps < 19:
+            reasons.append("observed tick rate below 19 TPS in a window")
+        if out["tick_ms"]["over_budget_count"]:
+            reasons.append("one or more recorded ticks exceeded the 50 ms budget")
+    if rss:
+        slope = slope_per_hour(rss)
+        out["rss_mb"] = {"first": round(rss[0][1], 1), "last": round(rss[-1][1], 1),
+                         "peak": round(max(v for _, v in rss), 1),
+                         "slope_per_hour": round(slope, 1) if slope is not None else None}
+    if held:
+        out["players_observed"] = {"min": min(held), "max": max(held)}
+    out["verdict"] = "DID NOT MEET REQUIREMENTS" if reasons else "RECORDED TICK TARGET MET"
     out["reasons"] = reasons
     return out
 
 
 def selftest() -> int:
-    """Three synthetic days whose answers are known before the code runs."""
-    cases = []
-    # A clean day: 24 h, flat memory, fast ticks.
-    cases.append(("a clean 24 h day is HELD A DAY",
-                  [{"t": h * 3600.0, "tick_ms": 12.0, "rss_mb": 1000.0 + h * 2, "players": 30}
-                   for h in range(0, 25)],
-                  "HELD A DAY"))
-    # A leak: 200 MB/hour, ticks fine.
-    cases.append(("a 200 MB/h leak is caught",
-                  [{"t": h * 3600.0, "tick_ms": 12.0, "rss_mb": 1000.0 + h * 200, "players": 30}
-                   for h in range(0, 25)],
-                  "DID NOT HOLD"))
-    # Stopped at hour 6.
-    cases.append(("a run stopped at 6 h is VOID, not a day",
-                  [{"t": h * 3600.0, "tick_ms": 12.0, "rss_mb": 1000.0, "players": 30}
-                   for h in range(0, 7)],
-                  "DID NOT HOLD"))
-
+    # Synthetic only. One minute per window, 20 individual ticks per second.
+    values = [12.0] * 1200
+    day = [{"window_start": n * 60, "t": (n + 1) * 60,
+            "tick_seq_start": n * 1200, "tick_durations_ms": values,
+            "server_instance": "synthetic", "rss_mb": 1000, "players": 100}
+           for n in range(1440)]
+    cases = [("full synthetic day", day, "RECORDED TICK TARGET MET"),
+             ("23h59 is not 24h", day[:-1], "DID NOT MEET REQUIREMENTS"),
+             ("a gap invalidates the day", day[:10] + day[11:], "DID NOT MEET REQUIREMENTS"),
+             ("old sparse samples cannot pass", [{"t": 86400, "tick_ms": 12}], "DID NOT MEET REQUIREMENTS"),
+             ("empty data", [], "NO DATA")]
     bad = 0
-    for name, samples, want in cases:
-        got = analyse(samples)["verdict"]
+    for name, data, want in cases:
+        got = analyse(data)["verdict"]
         ok = got == want
         print(f"  {'ok  ' if ok else 'FAIL'} {name} (want {want}, got {got})")
-        bad += 0 if ok else 1
+        bad += not ok
     print(f"\n{len(cases) - bad} passed, {bad} failed")
     return 1 if bad else 0
 
 
 def run(cmd: str, hours: float, out_path: str) -> int:
-    print(f"starting: {cmd}")
-    proc = subprocess.Popen(cmd, shell=True, stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True, bufsize=1)
-    t0 = time.time()
-    samples: list[dict] = []
-    deadline = t0 + hours * 3600
-    last_tick = 0.0
-    try:
-        while time.time() < deadline:
-            time.sleep(SAMPLE_EVERY)
-            # Read whatever the server printed since the last look, without blocking.
-            while proc.poll() is None:
-                line = proc.stdout.readline() if proc.stdout else ""
-                if not line:
-                    break
-                m = TICK_RE.search(line)
-                if m:
-                    last_tick = float(m.group(1))
-            s = {
-                "t": round(time.time() - t0, 1),
-                "tick_ms": last_tick,
-                "rss_mb": rss_mb(proc.pid),
-                "players": None,
-            }
-            samples.append(s)
-            if len(samples) % 120 == 0:
-                h = s["t"] / 3600.0
-                print(f"  {h:5.2f} h  tick={s['tick_ms']:.0f} ms  "
-                      f"rss={s['rss_mb'] or 0:.0f} MB")
-            with open(out_path, "a", encoding="utf-8") as fh:
-                fh.write(json.dumps(s) + "\n")
-            if proc.poll() is not None:
-                print("server exited before the day was over")
-                break
-    finally:
-        if proc.poll() is None:
-            proc.terminate()
-        try:
-            proc.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-
-    result = analyse(samples)
-    print(json.dumps(result, indent=2))
-    return 0 if result["verdict"] == "HELD A DAY" else 1
+    # The previous runner measured a shell's RSS, treated "Can't keep up"
+    # cumulative lag as tick duration, supplied players=None, and read stdout
+    # with blocking readline. It did not start bots. Starting a 24-hour job
+    # with those defects could make a green but meaningless claim.
+    print("BLOCKED: live soak cannot measure real tick durations, bot population "
+          "or server RSS reliably. No server started; no day verdict.", file=sys.stderr)
+    return 2
 
 
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--serve-cmd", default="")
     ap.add_argument("--hours", type=float, default=24.0)
-    ap.add_argument("--players", type=int, default=30)
+    ap.add_argument("--players", type=int, default=100)
     ap.add_argument("--out", default="soak.jsonl")
     ap.add_argument("--analyse", default="")
     ap.add_argument("--selftest", action="store_true")
@@ -211,8 +194,9 @@ def main() -> int:
         return selftest()
     if args.analyse:
         samples = [json.loads(l) for l in open(args.analyse, encoding="utf-8") if l.strip()]
-        print(json.dumps(analyse(samples), indent=2))
-        return 0
+        result = analyse(samples, args.players)
+        print(json.dumps(result, indent=2, allow_nan=False))
+        return 0 if result["verdict"] == "RECORDED TICK TARGET MET" else 1
     if not args.serve_cmd:
         print("--serve-cmd is required unless --analyse or --selftest")
         return 2

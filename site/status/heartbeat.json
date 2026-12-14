@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "updated_at": "2026-12-14T14:19:57Z",
+  "updated_at": "2026-12-14T14:35:00Z",
   "task": {
-    "item": 3,
-    "step": "Am testat o optimizare Rust, dar era mai lentă; am retras-o.",
-    "recorded_at": "2026-12-14T14:19:57Z"
+    "item": 2,
+    "step": "Ținta este stabilitate pe 24 de ore, nu timpul de pornire. Am corectat verificarea testului; rularea reală e blocată până avem colectare corectă și izolare.",
+    "recorded_at": "2026-12-14T14:35:00Z"
   },
   "last_activity": {
-    "at": "2026-12-14T14:19:57Z",
-    "description": "Am comparat de șase ori codul Rust înainte și după; am retras varianta mai lentă.",
-    "source": "https://github.com/iZentric/horasio/actions/runs/49307232528"
+    "at": "2026-12-14T14:35:00Z",
+    "description": "Am testat pe date simulate că ziua incompletă, golurile și tick-urile lente nu sunt acceptate ca test reușit.",
+    "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/docs/PROGRES-PE-INTELES.md"
   },
   "last_measurement": {
     "at": "2026-12-14T14:02:40Z",
@@ -23,10 +23,10 @@
   },
   "events": [
     {
-      "at": "2026-12-14T14:19:57Z",
-      "type": "reverted",
-      "reason": "Varianta Rust testată era mai lentă; nu există câștig demonstrat pe server.",
-      "source": "https://github.com/iZentric/horasio/actions/runs/49307232528"
+      "at": "2026-12-14T14:35:00Z",
+      "type": "blocked",
+      "reason": "Testul real de 24h încă nu a rulat: telemetria și izolarea nu sunt verificate.",
+      "source": "https://github.com/iZentric/horasio/blob/arena%2F2d96bd1f-horasio/docs/PROGRES-PE-INTELES.md"
     }
   ],
   "daily_curve": []
