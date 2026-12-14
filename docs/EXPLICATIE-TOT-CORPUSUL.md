@@ -3331,3 +3331,120 @@ starea la zi. E servit și ca resursă MCP (`horasio://skill/kernels`).
 *Adăugat: 2026-12-14T08:56Z. Hold: run `49245918920` success; recipt
 `bench/hold/mf-2026-12-14T08-52-34Z.txt`. MCP: `tools/mcp/horasio-mcp.mjs`, teste
 `29 passed / 0 failed`.*
+
+---
+
+# PARTEA 10 — Mod jar: build-ul trece, intrarea jucătorului nu
+
+## 10.1 Unde e acum, exact
+
+Run `49248859125` are **trei job-uri**, și verdictul e diferit pentru fiecare:
+
+| Job | Verdict | Ce înseamnă |
+|---|---|---|
+| `jar` (build it) | **`success`** | compilare 27 surse, 5 mixin-uri, 13 natives |
+| `afk-bridge` (EssentialsX → Rust) | **`success`** | puntea AJunge la kernel |
+| `does a real server load it` | **`failure`** | **botul**, nu modul |
+
+> Deci afirmația „mod jar = failure" din Partea 8 e **depășită**: build-ul trece. Ce
+> pică e job-ul care încearcă să intre pe server cu un client scris de mână.
+
+## 10.2 Ce spune logul, la virgulă
+
+Serverul **pornește cu modul**:
+
+```
+Done (9.753s)! For help, type "help"
+OxiHybrid hook: mixin config: compression=APPLIED collision counter=APPLIED chunk list reuse=APPLIED
+```
+
+Modul se încarcă, mixin-urile se aplică, `done` în 9.75 s. **Partea de server e în
+regulă.**
+
+Apoi, pentru fiecare mod de bot:
+
+```
+-- move
+   joined=1 alive=0 framing=compressed rtt=0
+   error: kicked after join: ... DecoderException:
+          java.lang.IndexOutOfBoundsException: Index 5 out of bounds for length 3
+   threshold=256 frames_sent=3
+     pid=0x0  len=17  head=1000f20509313237  thr=None
+     pid=0x0  len=11  head=0a00084f7869426f  thr=None
+     pid=0x5  len=14  head=0d000505726f5f52  thr=256
+```
+
+**Citește ultimul rând.** `len=14`, prefix `0d` = 13 octeți, `00` = data_length 0
+(necomprimat, sub prag), `05` = packet id **Client Settings**, `05` = lungime string,
+`726f5f52` = `ro_R`… adică **locale-ul `ro_RO`**.
+
+`Index 5 out of bounds for length 3` = serverul a încercat să citească un string de
+**5** caractere unde mai avea **3** octeți. Adică **a citit frame-ul cu 2 octeți
+decalaj**. Nu e un pachet greșit — e **framing-ul greșit**, la granița exactă a
+pachetului Client Settings.
+
+Iar modul `fml` confirmă aceeași clasă de eroare, în **direcția cealaltă**:
+
+```
+error: ValueError: login-phase frame is compressed (data_length=4);
+       the uncompressed reader cannot take it
+```
+
+**Cititorul botului nu a comutat pe framing comprimat după `Set Compression`.** Adică
+exact ce spune header-ul din `hold.yml`:
+
+> „loadbot.py is a hand-written 1.16.5 client … **five separate bugs** were found in it
+> in one afternoon — a keep-alive answered on the wrong packet id, a keep-alive reply
+> sliced to three bytes, two threads reading one socket, an unlocked write, a missing
+> teleport confirm. Each one was fixed; each one was followed by another."
+
+## 10.3 De ce e o lecție, nu o surpriză
+
+**`hold` a renunțat la `loadbot.py` și a trecut pe `mineflayer`.** Reciptul de azi o
+spune explicit:
+
+> „Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci bug-uri
+> de protocol, fiecare arătând ca un server stricat."
+
+**`mod-jar` folosește încă `loadbot.py`.** Deci un job măsoară cu clientul abandonat,
+iar celălalt cu clientul în care s-a investit. **Aceeași eroare de decizie, în două
+locuri, la două zile distanță.**
+
+> **Nu e un bug de protocol de rezolvat încă o dată.** E o **inconsecvență de
+> unelte**. A șasea reparație a `loadbot.py` ar fi a șasea ocazie de a descoperi că
+> scrisul unui client e o fundătură.
+
+**Ce trebuie făcut, concret:** job-ul `does a real server load it` să folosească
+**același client ca `hold`** — `mineflayer@4.20.1` + `node-minecraft-protocol-forge`
+la commit-ul fixat. Atunci:
+- bug-urile de framing dispar (nu sunt ale noastre);
+- cele două job-uri măsoară cu aceeași unealtă, deci **comparabile**;
+- `full` care „nu rămâne conectat" devine o afirmație despre **server**, nu despre bot.
+
+> **Până atunci, verdictul onest e:** „serverul pornește cu modul, în 9.75 s, cu toate
+> cele 3 mixin-uri aplicate; intrarea unui jucător **nu e dovedită** — și nu pentru că
+> ar fi ceva greșit în mod, ci pentru că instrumentul care încearcă să intre are
+> bug-uri cunoscute, documentate, și deja înlocuite în celălalt job."
+
+## 10.4 Ce am reparat azi, cumulat
+
+| # | Ce | Stare | Dovadă |
+|---|---|---|---|
+| 1 | `clippy` niciodată rulat | **reparat** | `ran=yes warnings=0 errors=0` |
+| 2 | Contorul clippy (curat ≠ n-a rulat) | **reparat** | adnotarea `clippy result` |
+| 3 | MCP server (cerut explicit) | **construit** | `29 passed, 0 failed` |
+| 4 | `SKILL.md` pentur `native/` | **scris** | `.github/skills/horasio-kernels/` |
+| 5 | Motivul refuzului tăiat din recipt | **reparat** | `cut -c1-200` → 400 pe liniile cu cauză |
+| 6 | Reflecție × 2.9 miliarde pe flush | **reparat** | `NATIVE_UNPROVEN`, decis o dată |
+| 7 | Build-ul jar-ului | **trecea deja** | 27 surse, 13 natives, `PASS` |
+| 8 | Botul din `mod-jar` | **diagnosticat, necomutat** | `Index 5 out of bounds` = framing |
+
+**Ce nu am atins, deliberat:** `cull()` (nimeni nu-l cheamă — un apelant ar fi o
+ghicire despre unde ar trebui să fie), `AxisAlignedBB` (are nevoie de un boot ca să
+verifice numele), `entry()`/`swap_remove` (0 obiecte).
+
+---
+
+*PARTEA 10 adăugată 2026-12-14T09:20Z. Run-uri citate: `49248859125` (jar success,
+afk-bridge success, load bot failure), `49248035073` (clippy). Loguri: `.live/mod-jar.txt`,
+`.live/mod-load.txt`, `bench/hold/mf-2026-12-14T08-52-34Z.txt`.*
