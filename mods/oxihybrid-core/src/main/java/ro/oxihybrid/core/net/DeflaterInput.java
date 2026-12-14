@@ -69,29 +69,110 @@ public final class DeflaterInput {
         if (f == null) {
             return null;
         }
+        final Object v;
         try {
-            final Object v = f.get(self);
-            if (!(v instanceof byte[])) {
+            v = f.get(self);
+        } catch (Throwable t) {
+            return null;
+        }
+        if (!(v instanceof byte[])) {
+            return null;
+        }
+        final byte[] arr = (byte[]) v;
+
+        // THE OFFSET AND THE REMAINING LENGTH, FROM THE JDK'S OWN FIELDS.
+        // ---------------------------------------------------------------
+        // This used to return `(arr, 0, self.getTotalIn())` and that is why the
+        // kernel compressed nothing on a JDK 17 server: 1 328 379 953 entries,
+        // `native=0`, and the decline reason in every receipt was
+        //
+        //   "recoverWithLength returned null (field not a byte[], or getTotalIn
+        //    out of range)"
+        //
+        // The read is from openjdk/jdk17u,
+        // src/java.base/share/classes/java/util/zip/Deflater.java, not from
+        // memory:
+        //
+        //   private byte[] inputArray;
+        //   private int inputPos, inputLim;      // line 103
+        //
+        //   public void setInput(byte[] input, int off, int len) {
+        //       this.inputArray = input;
+        //       this.inputPos = off;             // line 238-240
+        //       this.inputLim = off + len;
+        //   }
+        //
+        // and `deflate` ADVANCES the position after every call (line 623):
+        //
+        //   this.inputPos = inputPos + read;
+        //   bytesRead   += read;
+        //
+        // So after Netty's first `deflater.deflate(buffer)`:
+        //   * `inputPos` has moved past the bytes already compressed,
+        //   * `getTotalIn()` (`bytesRead`) counts what was CONSUMED, not what is
+        //     still pending,
+        //   * `inputLim` is where this packet's input ends.
+        //
+        // The bytes still to compress are `inputArray[inputPos .. inputLim)`.
+        // Reading `[0 .. getTotalIn())` in the while-loop iterations reads the
+        // beginning of the packet again -- a valid zlib stream of the wrong
+        // bytes, which is the exact failure this class's header is written to
+        // prevent, arriving through the door marked "correct".
+        final int pos;
+        final int lim;
+        try {
+            final Field fPos = intField("inputPos");
+            final Field fLim = intField("inputLim");
+            if (fPos == null || fLim == null) {
+                // A JDK that has the array but not the position fields is one we
+                // do not know how to read. Decline rather than guess.
                 return null;
             }
-            final byte[] arr = (byte[]) v;
-            final int fed = self.getTotalIn();
-            if (fed <= 0 || fed > arr.length) {
-                return null;
+            pos = fPos.getInt(self);
+            lim = fLim.getInt(self);
+        } catch (Throwable t) {
+            return null;
+        }
+        if (pos < 0 || lim > arr.length || pos > lim) {
+            return null;
+        }
+        if (lim - pos <= 0) {
+            // Nothing pending: the packet is already fully consumed. The kernel
+            // has no input to compress and the JDK has already produced bytes.
+            return null;
+        }
+        return new Recovered(arr, pos, lim - pos);
+    }
+
+    /** `inputPos` / `inputLim`, resolved once each, from whatever JDK is running. */
+    private static volatile Field fInputPos;
+    private static volatile Field fInputLim;
+    private static volatile boolean intResolved;
+
+    private static Field intField(String name) {
+        if (!intResolved) {
+            synchronized (DeflaterInput.class) {
+                if (!intResolved) {
+                    fInputPos = findInt("inputPos");
+                    fInputLim = findInt("inputLim");
+                    intResolved = true;
+                }
             }
-            // Java's Deflater keeps the array and the count, not an offset: the
-            // whole array is "the input" and getTotalIn() says how much of it has
-            // been consumed so far. When the encoder hands it a fresh buffer the
-            // bytes start at 0. When it reuses one, they still start at 0 -- what
-            // changes is that only the first `fed` bytes belong to this packet.
-            // That is why the length is `fed` and never `arr.length`.
-            return new Recovered(arr, 0, fed);
+        }
+        return "inputPos".equals(name) ? fInputPos : fInputLim;
+    }
+
+    private static Field findInt(String name) {
+        try {
+            final Field f = Deflater.class.getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
         } catch (Throwable t) {
             return null;
         }
     }
 
-    /** A window into the Deflater's own input array. No copy is made. */
+        /** A window into the Deflater's own input array. No copy is made. */
     public static final class Recovered {
         public final byte[] bytes;
         public final int offset;
