@@ -18,7 +18,7 @@ cargo test --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib
 cargo build --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --release
 cp native/target/release/liboxihybrid_packet_zlib.so "$out/classes/natives/"
 nm -D "$out/classes/natives/liboxihybrid_packet_zlib.so" | grep 'Java_ro_oxihybrid_rustnet_NativeCodec_deflate'
-javac --release 8 -proc:none -cp "$out/stub-classes:$out/netty.jar:$out/mixin.jar" -d "$out/classes" experiments/rustnet/src/ro/oxihybrid/rustnet/*.java
+javac --release 8 -proc:none -cp "$out/stub-classes:$out/netty.jar:$out/mixin.jar" -d "$out/classes" $(find experiments/rustnet/src -name '*.java')
 javac --release 8 -proc:none -cp "$out/classes:$out/netty.jar" -d "$out/test" experiments/rustnet/test/ro/oxihybrid/rustnet/*.java
 java -Drustnet.test.library="$out/classes/natives/liboxihybrid_packet_zlib.so" -cp "$out/classes:$out/test:$out/netty.jar" ro.oxihybrid.rustnet.FrameEncoderTest
 cp -r experiments/rustnet/resources/. "$out/classes/"

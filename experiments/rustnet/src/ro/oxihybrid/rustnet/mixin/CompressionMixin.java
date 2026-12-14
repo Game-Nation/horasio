@@ -1,4 +1,6 @@
-package ro.oxihybrid.rustnet;
+package ro.oxihybrid.rustnet.mixin;
+
+import ro.oxihybrid.rustnet.FrameEncoder;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.ChannelHandlerContext;
