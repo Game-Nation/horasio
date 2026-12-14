@@ -225,6 +225,11 @@ jobs:
           set -euo pipefail
           python3 tools/ci/check_hold_rows.py --selftest
           python3 tools/ci/check_hold_rows.py
+          # The profile must write VALUES, not comments, and only to files the
+          # server reads. Its first version wrote 31 YAML comments and 7 keys
+          # into config/paper-*.yml, a layout that does not exist before Paper
+          # 1.19, so a run labelled "tier fast" measured an untouched server.
+          python3 tools/ci/perf_profile.py --selftest
 
       # BUILD THE MOD, AND THE RUST INSIDE IT
       # -------------------------------------

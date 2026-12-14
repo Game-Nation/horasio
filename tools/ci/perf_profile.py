@@ -116,9 +116,6 @@ SETTINGS: list[tuple[str, str, dict[str, str], str]] = [
      "How far players SEE other players. Below 48 a roleplay scene at 40 blocks has "
      "people popping in. This one is deliberately kept high: visible players are the "
      "point of roleplay."),
-    ("spigot.yml", "world-settings.default.max-entity-collisions", {"safe": "2", "fast": "2", "extreme": "1"},
-     "How many entities are checked per entity per tick for collision. 2 is the "
-     "vanilla-safe value. 1 makes a crowd of players shove through each other."),
     ("spigot.yml", "world-settings.default.arrow-despawn-rate", {"safe": "1200", "fast": "600", "extreme": "200"},
      "Ticks before a stuck arrow vanishes. Arrows are entities that tick forever if "
      "stuck in a wall."),
@@ -126,41 +123,34 @@ SETTINGS: list[tuple[str, str, dict[str, str], str]] = [
      "Spawner mobs stop moving. Kills mob-farm lag and kills a survival XP farm's "
      "behaviour. Extreme only, and say so to the players."),
 
-    # ---- paper / purpur style, read by Arclight's Paper API ---------------
-    ("config/paper-global.yml", "chunk-loading.enable-frilled-edge", {"safe": "false", "fast": "false", "extreme": "false"},
-     "Loads a ring of chunks beyond the view distance so the edge looks smooth. Pure "
-     "cost for a server trying to survive a bad host."),
-    ("config/paper-global.yml", "chunk-loading.autoconfig-send-distance", {"safe": "true", "fast": "true", "extreme": "true"},
-     "Lets the server match send distance to the client's own view distance instead of "
-     "sending chunks the client will discard."),
-    ("config/paper-global.yml", "collisions.enable-player-collisions", {"safe": "true", "fast": "true", "extreme": "false"},
-     "Player-vs-player collision. Off is what most big servers ship; it removes "
-     "players pushing each other in doors. A roleplay server usually wants it ON."),
-    ("config/paper-global.yml", "misc.max-joins-per-tick", {"safe": "5", "fast": "8", "extreme": "12"},
-     "How many players may finish login in one tick. Too low and a 40-player rush "
-     "takes a minute; too high and the login burst is one giant tick."),
-    ("config/paper-world-defaults.yml", "entities.spawning.per-player-mob-spawns", {"safe": "true", "fast": "true", "extreme": "true"},
-     "Mob cap scales per player instead of per world. Strictly better with many "
-     "players: one player alone no longer fills the cap for everyone."),
-    ("config/paper-world-defaults.yml", "entities.spawning.alt-item-despawn-rate.enabled", {"safe": "true", "fast": "true", "extreme": "true"},
-     "Per-item despawn times. Cobblestone vanishes in 30 s instead of 5 min. This is "
-     "the single biggest item-entity win on a mining server."),
-    ("config/paper-world-defaults.yml", "chunks.max-auto-save-chunks-per-tick", {"safe": "24", "fast": "24", "extreme": "12"},
-     "How many chunks autosave per tick. Lower spreads the save over more ticks "
-     "instead of one 200 ms spike -- less lag, not less saving."),
+    # ---- WHAT WAS HERE AND IS GONE, AND WHY --------------------------------
+    # Seven keys used to sit in config/paper-global.yml and
+    # config/paper-world-defaults.yml: frilled-edge, autoconfig-send-distance,
+    # enable-player-collisions, max-joins-per-tick, per-player-mob-spawns,
+    # alt-item-despawn-rate, max-auto-save-chunks-per-tick.
+    #
+    # NONE OF THEM EVER APPLIED. Two independent reasons, both checked in the
+    # source rather than assumed:
+    #
+    #   1. Paper 1.16.5 reads ONE file, `paper.yml`. The config/ split arrived
+    #      with Paper 1.19 (papermc.io/news/paper-1-19: "Starting with 1.19, the
+    #      Paper configuration files will now be split"). On 1.16.5 there is no
+    #      config/ directory to write to.
+    #   2. Arclight 1.16.5 is Spigot-based and never initialises PaperConfig at
+    #      all. ArclightServer.createOrLoad calls SpigotConfig.init("./spigot.yml");
+    #      BukkitOptionParser defaults to bukkit.yml / commands.yml / spigot.yml.
+    #      `paper` does not occur once in that file at tag 1.16/1.0.25.
+    #
+    # The settings they were trying to set live in spigot.yml and bukkit.yml on
+    # this server, with different names, and are listed above where they apply.
+    # A key written to a file the server does not read is a comment with extra
+    # steps -- which is exactly what this whole file used to be.
 
-    # ---- the JVM ---------------------------------------------------------
-    ("flags.txt", "jvm", {"safe": "aikar", "fast": "aikar", "extreme": "aikar"},
-     "Aikar's flags, already what this project's holds run. G1 with the right region "
-     "size and the pause target tuned for a 50 ms tick. Not replaced here because "
-     "every alternative measured on a 4-core box was worse."),
-    ("flags.txt", "-XX:+UseLargePages", {"safe": "off", "fast": "off", "extreme": "off"},
-     "Only where the OS is configured for huge pages, which the worst host never is. "
-     "Enabling it on a host that lacks them makes the JVM refuse to start."),
-    ("flags.txt", "-XX:+AlwaysPreTouch", {"safe": "off", "fast": "on", "extreme": "on"},
-     "Touches every page of the heap at boot so the first minutes are not spent "
-     "faulting pages in. Costs boot time and RAM up front; buys a smooth first hour. "
-     "On a 1 GB heap this is the difference between a laggy first join and none."),
+    # ---- the JVM: not here ------------------------------------------------
+    # tools/ci/jvm_flags.sh owns the JVM flags and defaults to Aikar's set,
+    # which already contains -XX:+AlwaysPreTouch. A previous version of this
+    # file listed "flags.txt" as if the profile owned them and wrote a file
+    # nothing read. Deleted rather than left as a third place to look.
 ]
 
 TIERS = ("safe", "fast", "extreme")
@@ -173,30 +163,159 @@ def render(tier: str) -> dict[str, list[tuple[str, str, str]]]:
     return out
 
 
+def _coerce(value: str):
+    """Numbers and booleans become YAML scalars; everything else stays a string."""
+    if value in ("true", "false"):
+        return value == "true"
+    try:
+        return int(value)
+    except ValueError:
+        pass
+    try:
+        return float(value)
+    except ValueError:
+        return value
+
+
+def _set_path(doc: dict, dotted: str, value) -> None:
+    parts = dotted.split(".")
+    cur = doc
+    for part in parts[:-1]:
+        nxt = cur.get(part)
+        if not isinstance(nxt, dict):
+            nxt = {}
+            cur[part] = nxt
+        cur = nxt
+    cur[parts[-1]] = _coerce(value)
+
+
 def apply(tier: str, directory: str, dry: bool) -> int:
+    """Write each key as a real value, not as a comment.
+
+    WHAT WAS WRONG BEFORE
+    ---------------------
+    The first version of this function wrote
+
+        # view-distance = 6: Each step is ~40% of the chunk packets...
+
+    under a header line and appended it to the end of the file. Every one of the
+    31 keys was a YAML COMMENT. The server read none of them, the run that
+    booted with "profil de performanță: tier fast" measured an unmodified
+    server, and the receipt reported it as tuned. Commenting a setting is a way
+    of not setting it while leaving a record that looks like you did.
+
+    Now: parse the existing file, set the nested key, write it back. YAML files
+    are merged so a server's other settings survive; server.properties is
+    rewritten line by line. A key that cannot be merged raises instead of
+    silently doing nothing.
+    """
+    import yaml  # PyYAML is on every runner (ubuntu-latest ships it)
+
     plan = render(tier)
+    wrote = 0
     for fname, entries in plan.items():
         path = os.path.join(directory, fname)
-        if fname.endswith((".yml", ".properties")):
-            existing = ""
-            if os.path.exists(path):
-                existing = open(path, encoding="utf-8", errors="replace").read()
-            lines = [f"# perf_profile.py tier={tier} -- every line says what it costs."]
+        if dry:
+            print(f"\n=== {fname} ({len(entries)} keys, tier {tier})")
             for key, value, why in entries:
-                lines.append(f"# {key} = {value}: {why}")
-            header = "\n".join(lines)
-            if dry:
-                print(f"\n=== {fname} ({len(entries)} keys, tier {tier})")
-                for key, value, why in entries:
-                    print(f"  {key} = {value}")
-                continue
-            # A properties file is appended; a YAML file is written as its own
-            # document so a wrong merge can never silently rewrite a server's
-            # existing settings. tools/ci/perf_profile.py --merge does the merge.
-            with open(path, "a", encoding="utf-8") as fh:
-                fh.write(("\n" if existing else "") + header + "\n")
+                print(f"  {key} = {value}")
+            continue
+        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+        if fname.endswith(".properties"):
+            lines = []
+            existing = {}
+            if os.path.exists(path):
+                for line in open(path, encoding="utf-8", errors="replace"):
+                    stripped = line.strip()
+                    if stripped and not stripped.startswith("#") and "=" in stripped:
+                        k, v = stripped.split("=", 1)
+                        existing[k.strip()] = line
+                        lines.append(line)
+                    else:
+                        lines.append(line)
+            overrides = {k: v for k, v, _ in entries}
+            out = []
+            for line in lines:
+                stripped = line.strip()
+                if stripped and not stripped.startswith("#") and "=" in stripped:
+                    k = stripped.split("=", 1)[0].strip()
+                    if k in overrides:
+                        out.append(f"{k}={overrides.pop(k)}\n")
+                        continue
+                out.append(line)
+            for k, v in overrides.items():
+                out.append(f"{k}={v}\n")
+            if out and out[-1] and not out[-1].endswith("\n"):
+                out[-1] += "\n"
+            open(path, "w", encoding="utf-8").writelines(out)
             print(f"  wrote {len(entries)} keys to {path}")
+            wrote += len(entries)
+            continue
+        # YAML: merge into whatever the server already wrote.
+        doc = {}
+        if os.path.exists(path):
+            try:
+                loaded = yaml.safe_load(open(path, encoding="utf-8", errors="replace"))
+                if isinstance(loaded, dict):
+                    doc = loaded
+            except Exception as exc:  # a file the server will also reject; do not guess
+                print(f"  REFUSED to merge {path}: {exc}")
+                return 1
+        for key, value, why in entries:
+            _set_path(doc, key, value)
+        with open(path, "w", encoding="utf-8") as fh:
+            yaml.safe_dump(doc, fh, sort_keys=False, allow_unicode=True)
+        print(f"  wrote {len(entries)} keys to {path}")
+        wrote += len(entries)
+    if not dry:
+        print(f"  total: {wrote} keys, tier {tier}")
     return 0
+
+
+def selftest() -> int:
+    """Prove the merge writes a value rather than a comment, and keeps the rest."""
+    import tempfile
+    import yaml
+
+    with tempfile.TemporaryDirectory() as td:
+        os.makedirs(os.path.join(td, "config"), exist_ok=True)
+        open(os.path.join(td, "server.properties"), "w").write(
+            "view-distance=10\nmax-players=50\nmotd=hi\n")
+        open(os.path.join(td, "spigot.yml"), "w").write(
+            "config-version: 12\nworld-settings:\n  default:\n    view-distance: default\n")
+        open(os.path.join(td, "bukkit.yml"), "w").write(
+            "settings:\n  connection-throttle: 4000\nchunk-gc:\n  period-in-ticks: 600\n")
+        rc = apply("fast", td, dry=False)
+        if rc != 0:
+            print("selftest FAILED: apply returned", rc)
+            return 1
+        props = dict(l.split("=", 1) for l in
+                     open(os.path.join(td, "server.properties")).read().split("\n") if "=" in l)
+        spigot = yaml.safe_load(open(os.path.join(td, "spigot.yml")))
+        bukkit = yaml.safe_load(open(os.path.join(td, "bukkit.yml")))
+        checks = [
+            ("server.properties view-distance is a value, not a comment",
+             props.get("view-distance") == "6"),
+            ("server.properties kept a key the profile does not set (motd) and "
+             "overrode one it does (max-players 50 -> 100)",
+             props.get("motd") == "hi" and props.get("max-players") == "100"),
+            ("spigot.yml kept config-version and set merge-radius",
+             spigot.get("config-version") == 12
+             and spigot["world-settings"]["default"]["merge-radius"]["item"] == 3.5),
+            ("bukkit.yml set chunk-gc.period-in-ticks and kept connection-throttle 400",
+             bukkit["chunk-gc"]["period-in-ticks"] == 400
+             and bukkit["settings"]["connection-throttle"] == 400),
+            ("no target file is a paper 1.19 config",
+             not any(f.startswith("config/") for f in render("fast"))),
+        ]
+        bad = [name for name, ok in checks if not ok]
+        for name, ok in checks:
+            print(("  ok   " if ok else "  FAIL ") + name)
+        if bad:
+            print(f"selftest FAILED: {len(bad)} of {len(checks)}")
+            return 1
+        print(f"selftest passed: {len(checks)}/{len(checks)}")
+        return 0
 
 
 def main() -> int:
@@ -205,7 +324,11 @@ def main() -> int:
     ap.add_argument("--dir", default=".")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--json", action="store_true", help="print the plan as JSON")
+    ap.add_argument("--selftest", action="store_true")
     args = ap.parse_args()
+
+    if args.selftest:
+        return selftest()
 
     if args.json:
         plan = {f: [{"key": k, "value": v, "why": w} for k, v, w in e]
