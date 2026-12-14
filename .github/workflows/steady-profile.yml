@@ -19,6 +19,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Build and verify diagnostic tick agent
+        run: |
+          set -euo pipefail
+          bash tools/ci/tick_agent/build.sh "$GITHUB_WORKSPACE/build/tick-agent"
+          python3 -m unittest discover -s tests -p 'test_tick_agent_analysis.py' -v
       - name: Install pinned bot and Forge protocol support
         run: |
           set -euo pipefail
@@ -41,7 +46,8 @@ jobs:
           HOLD_WORLD_SEED: '123456'
         run: |
           set -o pipefail
-          bash tools/ci/mf_hold.sh 100 240 arclight-mods-plugins-perf | tee /tmp/hold-profile.log
+          export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
+          bash tools/ci/mf_hold.sh 30 150 arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
         if: always()
         env:
@@ -55,8 +61,15 @@ jobs:
           {
             echo "Hosted diagnostic run $RUN_ID, source revision $REVISION"
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
-            echo 'Requested: 100 synthetic bots across 4 processes, 1.5s stagger per process, 240s; 2G Aikar; seed 123456; no OxiHybrid mod.'
+            echo 'Requested: 30 synthetic bots across 4 processes, 1.5s stagger per process, 150s; 2G Aikar; seed 123456; no OxiHybrid mod.'
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
+            echo '== individual tick diagnostic =='
+            grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || echo 'INVALID: no agent application marker'
+            if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
+              python3 tools/ci/tick_agent/analyze.py "$d/ticks.csv" "$d/hold.raw.txt" 30 4 || true
+            else
+              echo 'INVALID: agent did not match exactly once, failed or dropped samples'
+            fi
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
             grep -aE '^(HOLD_JSON|HOLD_ERR|VERDICT|HOLD_STATUS)' "$d/hold.raw.txt" 2>/dev/null | tail -100 || true
@@ -81,6 +94,8 @@ jobs:
         with:
           name: steady-profile
           path: |
+            srv/mf/arclight-mods-plugins-perf/ticks.csv
+            srv/mf/arclight-mods-plugins-perf/hold.raw.txt
             srv/mf/arclight-mods-plugins-perf/steady.jfr
             srv/mf/arclight-mods-plugins-perf/steady-profile.txt
           if-no-files-found: warn
