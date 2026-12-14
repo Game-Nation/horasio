@@ -196,6 +196,18 @@ public abstract class PacketDeflateMixin {
         // cannot know that a correctly-typed shadow is pointing at the wrong
         // object. This comparison can.
         final boolean sameDeflater = (this.field_179300_b == self);
+        // THE PACKET COUNTER THAT WAS DECLARED AND NEVER CALLED.
+        // `sawPacket(len)` shipped with a comment saying "Called by the mixin
+        // for every packet it sees, before any gate", and a grep for it found
+        // exactly one hit: its own declaration. So `seen=0` in every receipt was
+        // not "no packets" -- it was a counter no code path reached. It is
+        // called here, before the size gate and before any decision, which is
+        // what its comment always claimed.
+        try {
+            PacketCompressHook.sawPacket(dst.length);
+        } catch (Throwable ignored) {
+            // Counting may never be the reason a packet fails.
+        }
         final int n;
         try {
             n = PacketCompressHook.deflateFromDeflater(self, dst, 0, dst.length,

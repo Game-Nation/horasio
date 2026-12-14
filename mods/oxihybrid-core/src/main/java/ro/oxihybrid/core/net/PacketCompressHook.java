@@ -272,15 +272,18 @@ public final class PacketCompressHook {
         // A counter after a gate measures the gate -- the lesson from `ENTERED`
         // originally sitting below the null check and reporting zero on a server
         // where every packet was arriving.
+        // ONE INCREMENT, AND IT IS THE ONLY ONE IN THIS METHOD.
+        // Two calls used to sit here, twelve lines apart, both with a comment
+        // saying "first". A soak receipt printed `entered=5178362830
+        // refusals=2589182389` and the doubling was read as a kernel problem
+        // when it was this: every packet counted twice. `entered` must equal
+        // `native + refusals` (plus shadow mismatches); the check below in
+        // stats() now enforces that instead of trusting the number.
         ENTERED.incrementAndGet();
         if (!shadowMatches) {
             SHADOW_MISMATCH.incrementAndGet();
             return -1;                       // no opinion: the JDK compresses
         }
-        // FIRST LINE: we were called. Everything below may decline, but "the
-        // redirect fired" is the one fact the summary cannot reconstruct from
-        // the others -- and it is the fact that was misread five times.
-        ENTERED.incrementAndGet();
         if (self == null || dst == null) {
             return decline("a null deflater or destination");
         }
@@ -577,6 +580,23 @@ public final class PacketCompressHook {
         // entered=0  -> the redirect never fired. Nothing was tested.
         // entered>0  -> it fired and either worked or declined; `why` says which.
         sb.append(" entered=").append(entered);
+        // THE ARITHMETIC THAT PROVES THE COUNTERS ARE COUNTERS.
+        // ------------------------------------------------
+        // A soak receipt said `entered=5178362830 refusals=2589182389` -- entered
+        // exactly double the refusals, which is what happens when one increment
+        // is written twice in one method. Nobody noticed for a session because
+        // every number was checked against what it SHOULD mean, never against
+        // another number emitted by the same code. This makes the counters
+        // check each other: every entry either produces bytes (PACKETS) or is
+        // refused (FALLBACKS) or is a shadow mismatch, so the sum has to be
+        // exact. A drift here is a bug in the instrumentation, not the kernel,
+        // and the line says so in the words the reader needs.
+        final long accounted = n + FALLBACKS.get() + SHADOW_MISMATCH.get();
+        if (entered != accounted) {
+            sb.append(" [COUNTER DRIFT: entered=").append(entered)
+              .append(" != native+refusals+shadowMismatch=").append(accounted)
+              .append(" -- this is a bug in the counters, not in the kernel]");
+        }
         sb.append(" seen=").append(SEEN.get());
         sb.append(" small=").append(SMALL.get());
         sb.append(" hits[setInput=").append(HIT_SET_INPUT.get())

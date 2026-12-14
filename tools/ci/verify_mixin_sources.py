@@ -758,6 +758,78 @@ def check_final_locals_assigned_once() -> list[str]:
     return problems
 
 
+def check_counters_increment_once_per_method() -> list[str]:
+    """One counter must not be incremented twice in the same method body.
+
+    This is not style. `ENTERED` had two `incrementAndGet()` calls in
+    `deflateFromDeflater`, twelve lines apart, each with a comment saying
+    "FIRST LINE: we were called". The soak receipt then printed
+
+        runs=2589182019 native=0 refusals=2589182389 entered=5178362830
+
+    and `entered` was exactly `2 * refusals` for a whole session. The doubling
+    was read as "the kernel declined everything", which was the wrong bug, and
+    the real one -- every packet counted twice -- sat in the instrumentation.
+    A number that no other number can contradict is not evidence.
+
+    The rule: within one method body, a given `COUNTER.incrementAndGet()`
+    appears at most once. Two different methods may each increment the same
+    counter (a packet can enter by two paths); one method may not.
+
+    It also checks the sum invariant that makes the counters check each other:
+    if `stats()` prints `entered=`, it must also print the drift guard.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    base = root / "mods/oxihybrid-core/src/main/java"
+    if not base.exists():
+        return ["the mod source tree is missing"]
+    problems = []
+    inc = __import__("re").compile(r"\b([A-Z][A-Z0-9_]*)\.incrementAndGet\(\)")
+    for f in sorted(base.rglob("*.java")):
+        raw = f.read_text()
+        code = _strip_java_noise(raw)
+        # Walk the file once, keeping a stack of the '{' offsets currently open.
+        # For any point in the file the stack reads
+        #     [class body, method body, if body, ...]
+        # so the enclosing METHOD is always stack[1] and nested blocks do not
+        # hide an increment from its method -- which is what a depth-only heuristic
+        # got wrong: it grouped every increment in the file under one key and the
+        # first version of this check reported a two-increment method as a
+        # three-increment one.
+        stack: list[int] = []
+        owner_at: dict[int, int] = {}
+        for i, ch in enumerate(code):
+            if ch == "{":
+                stack.append(i)
+            elif ch == "}":
+                if stack:
+                    stack.pop()
+            else:
+                if len(stack) >= 2:
+                    owner_at[i] = stack[1]
+        seen: dict[tuple[str, int], int] = {}
+        for m in inc.finditer(code):
+            name = m.group(1)
+            owner = owner_at.get(m.start())
+            if owner is None:
+                continue
+            seen[(name, owner)] = seen.get((name, owner), 0) + 1
+        for (name, owner), n in sorted(seen.items()):
+            if n > 1:
+                line = code.count("\n", 0, owner) + 1
+                problems.append(
+                    f"{f.name}:{line}: `{name}.incrementAndGet()` appears {n} times "
+                    f"in one method body -- a counter incremented twice reports "
+                    f"double, and every other number that reads it becomes "
+                    f"unusable as evidence")
+        if "sb.append(\" entered=\")" in code and "COUNTER DRIFT" not in code:
+            problems.append(
+                f"{f.name}: stats() prints `entered=` without the drift guard -- "
+                f"the counters never check each other, which is how a double "
+                f"increment survived a whole session")
+    return problems
+
+
 def check_build_starts_from_an_empty_work_dir() -> list[str]:
     """Two builds of the same sources must produce the same jar. They did not.
 
@@ -1881,6 +1953,11 @@ def main() -> int:
         ok(not fin,
            "no final local is assigned in both a try and its catch"
            if not fin else "; ".join(fin[:3]))
+
+        twice = check_counters_increment_once_per_method()
+        ok(not twice,
+           "every counter is incremented once per method, and entered= is guarded"
+           if not twice else "; ".join(twice[:3]))
 
         clean = check_build_starts_from_an_empty_work_dir()
         ok(not clean,
