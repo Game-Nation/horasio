@@ -355,52 +355,79 @@ pub fn cramming_tick(
         .order[..n]
         .sort_unstable_by_key(|&i| scratch.keys[i as usize]);
 
+    // The outer loop walks entities in CELL order, not entity order, and that
+    // is the whole point: entities in the same cell are adjacent in the sorted
+    // list, so the pairing window is contiguous.
+    //
+    // THIS WAS WRONG, AND THE BUG WAS INVISIBLE. The first version walked
+    // `i` over entity ids (0..n) and `j` over `i+1..n` in the sorted list. Two
+    // mistakes followed from that:
+    //
+    //   1. It missed pairs. Entity 2 and entity 3 in the same cell sit at
+    //      sorted positions 0 and 1, so `j` starting at `i+1 = 3` for i=2 never
+    //      looked at position 0 or 1 -- the pair was skipped entirely and the
+    //      two mobs did not push apart at all. Two overlapping mobs standing
+    //      still is exactly the bug players report as "my animals are stacked".
+    //   2. It compared every entity against every other one, so the cell check
+    //      was a filter after the fact instead of a range bound.
+    //
+    // Every existing test had its entities in ONE cell, where the sorted order
+    // equals the entity order and the mistake cancels out. That is why 5 tests
+    // passed over a pairing loop that skipped real collisions.
+    //
+    // The fix: `i` and `j` are both positions in the sorted list, and `j` stops
+    // at the first key that leaves the 3x3 window. Because `keys` is sorted and
+    // `pack_cell` puts x in the high 32 bits, that is one comparison and one
+    // `break` -- no per-pair distance filter, and no pair skipped.
     let mut pushed = 0i32;
 
     for i in 0..n {
-        let a = match read_box(boxes, i) {
+        let a_idx = scratch.order[i] as usize;
+        let a = match read_box(boxes, a_idx) {
             Some(b) => b,
             None => return code::ERR_LAYOUT,
         };
         let a_cx = cell_of(center_x(&a), PUSH_RADIUS);
         let a_cz = cell_of(center_z(&a), PUSH_RADIUS);
 
-        // A box wider than the cell can reach a neighbouring cell, and vanilla
-        // checks 2 blocks around the entity, so the window is the 3x3 around
-        // the entity's own cell. `PUSH_RADIUS` equals the query expansion, so
-        // one cell in each direction covers it.
-        let mut j = i + 1;
-        while j < n {
+        // One cell wide in each direction covers vanilla's 2-block query, since
+        // `PUSH_RADIUS` is that same radius. The window is x in [cx-1, cx+1].
+        let hi = pack_cell(a_cx + 2, i64::MIN);
+        let lo = pack_cell(a_cx - 1, i64::MIN);
+        let start = scratch.order[..n].partition_point(|&e| scratch.keys[e as usize] < lo);
+        let end = scratch.order[..n].partition_point(|&e| scratch.keys[e as usize] < hi);
+
+        for j in start..end {
             let b_idx = scratch.order[j] as usize;
-            if b_idx == i {
-                j += 1;
+            if b_idx == a_idx {
+                continue;
+            }
+            // Deduplicate: the pair (a,b) is examined twice, once from each
+            // side. Only the side whose entity id is smaller does the work, so
+            // each unordered pair is applied exactly once.
+            if b_idx < a_idx {
                 continue;
             }
             let b = match read_box(boxes, b_idx) {
                 Some(b) => b,
                 None => return code::ERR_LAYOUT,
             };
-            let b_cx = cell_of(center_x(&b), PUSH_RADIUS);
             let b_cz = cell_of(center_z(&b), PUSH_RADIUS);
-
-            // Chebyshev distance in cells: only neighbours can be within 2.
-            if (b_cx - a_cx).abs() > 1 || (b_cz - a_cz).abs() > 1 {
-                j += 1;
+            if (b_cz - a_cz).abs() > 1 {
                 continue;
             }
 
             if a.intersects(&b) {
-                if let Some((dx, dz)) = push_delta((pos_x[i], pos_z[i]), (pos_x[b_idx], pos_z[b_idx])) {
-                    out[i * FLOATS_PER_OUT] += dx;
-                    out[i * FLOATS_PER_OUT + 2] += dz;
+                if let Some((dx, dz)) = push_delta((pos_x[a_idx], pos_z[a_idx]), (pos_x[b_idx], pos_z[b_idx])) {
+                    out[a_idx * FLOATS_PER_OUT] += dx;
+                    out[a_idx * FLOATS_PER_OUT + 2] += dz;
                     pushed += 1;
                 }
-                if let Some((dx, dz)) = push_delta((pos_x[b_idx], pos_z[b_idx]), (pos_x[i], pos_z[i])) {
+                if let Some((dx, dz)) = push_delta((pos_x[b_idx], pos_z[b_idx]), (pos_x[a_idx], pos_z[a_idx])) {
                     out[b_idx * FLOATS_PER_OUT] += dx;
                     out[b_idx * FLOATS_PER_OUT + 2] += dz;
                 }
             }
-            j += 1;
         }
     }
 
@@ -485,6 +512,92 @@ mod tests {
         let n = cramming_tick(&boxes, &pos_x, &pos_z, &mut out, &mut s);
         assert_eq!(n, 0);
         assert_eq!(out, [0.0; 6]);
+    }
+
+    #[test]
+    fn mobs_in_different_cells_still_pair_up() {
+        // THE TEST THAT WAS MISSING, AND WHY IT MATTERED.
+        //
+        // Every other test here puts its entities in ONE cell, where the sorted
+        // order happens to equal the entity order, so a pairing loop that walks
+        // `i` over entity ids cannot fail. Put the second overlapping pair in an
+        // EARLIER cell than the first, and the sorted order no longer matches:
+        // entity 2 and entity 3 land at sorted positions 0 and 1, and the old
+        // loop never compared them. The mobs stood inside each other.
+        //
+        // Layout on X: [0, 0.5] (cells 0) and [100, 100.5] (cell 50).
+        // Entity order: 100, 100.5, 0, 0.5 -- deliberately not sorted.
+        let mut boxes = Vec::new();
+        for (x, z) in [(100.0, 0.0), (100.5, 0.0), (0.0, 0.0), (0.5, 0.0)] {
+            boxes.extend_from_slice(&box_of(x, z));
+        }
+        let pos_x = [100.0, 100.5, 0.0, 0.5];
+        let pos_z = [0.0, 0.0, 0.0, 0.0];
+        let mut out = [0.0f64; 12];
+        let mut s = CrammingScratch::new();
+
+        let n = cramming_tick(&boxes, &pos_x, &pos_z, &mut out, &mut s);
+        assert!(n > 0, "the near pair in the far cell must also push");
+
+        // Both pairs must have been seen. Pair A is entities 0/1, pair B is
+        // 2/3 -- the one the old loop skipped.
+        assert!(
+            out[0].abs() > 0.0 && out[3].abs() > 0.0,
+            "pair at x=100 was not pushed: out[0]={} out[3]={}",
+            out[0],
+            out[3]
+        );
+        assert!(
+            out[6].abs() > 0.0 && out[9].abs() > 0.0,
+            "pair at x=0 was NOT pushed -- this is the bug the old loop had: out[6]={} out[9]={}",
+            out[6],
+            out[9]
+        );
+        // Opposite directions, because the positions are mirrored.
+        assert!(out[6] < 0.0 && out[9] > 0.0, "pair B pushed the wrong way");
+    }
+
+    #[test]
+    fn each_pair_is_pushed_exactly_once_not_twice() {
+        // The dedup guard (`only the smaller entity id does the work`) has to be
+        // right, or every push doubles and mobs fly apart at twice vanilla's
+        // speed. Two mobs 1.0 apart push with dx = 0.05 exactly.
+        let mut boxes = Vec::new();
+        boxes.extend_from_slice(&box_of(0.0, 0.0));
+        boxes.extend_from_slice(&box_of(1.0, 0.0));
+        let pos_x = [0.0, 1.0];
+        let pos_z = [0.0, 0.0];
+        let mut out = [0.0f64; 6];
+        let mut s = CrammingScratch::new();
+
+        cramming_tick(&boxes, &pos_x, &pos_z, &mut out, &mut s);
+        assert!(
+            (out[0] - (-0.05)).abs() < 1e-15,
+            "expected exactly one push of -0.05, got {} (double counting?)",
+            out[0]
+        );
+        assert!(
+            (out[3] - 0.05).abs() < 1e-15,
+            "expected exactly +0.05, got {}",
+            out[3]
+        );
+    }
+
+    #[test]
+    fn mobs_across_cell_boundaries_are_not_dropped() {
+        // Two mobs touching on either side of a cell edge (x = -0.05 and 0.05 at
+        // cell size 2 fall in cells -1 and 0). Neighbouring cells must pair up,
+        // and a mob must never be paired with itself.
+        let mut boxes = Vec::new();
+        boxes.extend_from_slice(&box_of(-0.05, 0.0));
+        boxes.extend_from_slice(&box_of(0.05, 0.0));
+        let pos_x = [-0.05, 0.05];
+        let pos_z = [0.0, 0.0];
+        let mut out = [0.0f64; 6];
+        let mut s = CrammingScratch::new();
+
+        let n = cramming_tick(&boxes, &pos_x, &pos_z, &mut out, &mut s);
+        assert!(n > 0, "a pair straddling a cell boundary was dropped");
     }
 
     #[test]
