@@ -338,7 +338,19 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         oxihybrid-perf) base_jar=arclight; with_mod=yes; with_plugins=yes ;;
       esac
       case "$base_jar" in
-        arclight)  curl -fsSL --retry 3 -o "$dir/server.jar" "$ARCLIGHT" || { say "  descărcare eșuată"; continue; } ;;
+        arclight)
+          # SAY WHICH URL AND HOW BIG, BEFORE THE DOWNLOAD AND AFTER IT.
+          # "fișierul nu e un jar" cost two dispatch rounds on a row whose only
+          # problem was that the download never ran. A receipt that names the URL
+          # and the byte count makes that one line instead of three runs.
+          say "  descărcare: $ARCLIGHT"
+          if ! curl -fsSL --retry 3 -o "$dir/server.jar" "$ARCLIGHT"; then
+            say "  DESCĂRCARE EȘUATĂ (curl exit $?): $ARCLIGHT"
+            say "  server.jar are $(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0) bytes"
+            continue
+          fi
+          say "  descărcat: $(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0) bytes"
+          ;;
         catserver)
           # Built from the release asset, in the same shape the catserver row
           # uses, and cached in catserver/ so a second row in the same run does
