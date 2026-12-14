@@ -529,6 +529,71 @@ def check_java_looks_sane() -> list[str]:
     return problems
 
 
+def check_every_kernel_proves_no_allocation() -> list[str]:
+    """"Uses Rust" is not the goal. "Nothing reaches the collector" is.
+
+    The owner's requirement is explicit: the performance must come from Rust and
+    must not produce garbage. A kernel that allocates per call trades a CPU win
+    for a GC cost, and that trade is invisible -- the server just gets slower as
+    the heap fills, and nobody can point at the kernel.
+
+    So every kernel that runs on a tick path must carry a `no_alloc` test with
+    the same three properties `afk_idle` established:
+      1. a warmed call asserts **zero** allocations;
+      2. a **negative control** proves the counter can see a non-zero number
+         (three tests in this project passed while being unable to fail);
+      3. the counter is **per-thread**, because `cargo test` runs tests in
+         parallel and a global counter charges one test's work to another's
+         window -- that produced "1 passed, 4 failed" in CI.
+
+    Kernels that do not touch a tick path are listed in `NOT_TICK_PATH` with the
+    reason, so "no test" is a decision that was made rather than an omission.
+    """
+    root = pathlib.Path(__file__).resolve().parents[2]
+    kernels = root / "native/kernels"
+    if not kernels.is_dir():
+        return ["native/kernels is missing"]
+
+    # Kernels deliberately without a tick-path no_alloc test, and why.
+    NOT_TICK_PATH = {
+        "host": "the JNI loader itself; allocates once at load, never per tick",
+        "entity_cull": "cull runs on the cull pass, not every tick -- has its own "
+                       "self-test in Java; a no_alloc test is the next step",
+        "worldgen_noise": "chunk generation, not the tick loop; must first prove "
+                          "bit-parity with vanilla, and is off any tick path",
+        "stove_cook": "runs on furnace ticks; no Rust binding is wired to it yet, "
+                      "so a no_alloc test would prove a kernel nothing calls",
+        "clumps_xp": "runs on XP orb merges, not every tick; not wired yet",
+        "tick_loop": "replaces the tick loop; not wired yet",
+        "tick_budget": "admission control; not wired yet",
+    }
+
+    problems = []
+    for d in sorted(kernels.iterdir()):
+        if not d.is_dir() or not (d / "src").is_dir():
+            continue
+        name = d.name
+        if name in NOT_TICK_PATH:
+            continue
+        t = d / "tests" / "no_alloc.rs"
+        if not t.is_file():
+            problems.append(
+                f"{name}: no tests/no_alloc.rs, so 'it does not allocate' is a "
+                f"comment rather than an assertion")
+            continue
+        src = t.read_text(encoding="utf-8", errors="replace")
+        if "thread_local!" not in src:
+            problems.append(
+                f"{name}: no_alloc.rs uses a global counter, so parallel tests "
+                f"charge each other's allocations (this is how 1 passed/4 failed "
+                f"happened before)")
+        if "negative" not in src.lower() and "the_counter_actually_counts" not in src:
+            problems.append(
+                f"{name}: no_alloc.rs has no negative control -- a counter that "
+                f"cannot be shown to count makes 'zero' meaningless")
+    return problems
+
+
 def check_final_locals_assigned_once() -> list[str]:
     """A `final` local assigned in both a try and its catch does not compile.
 
@@ -1676,6 +1741,11 @@ def main() -> int:
         ok(not sane,
            "every mod source is structurally whole and not cut short"
            if not sane else "; ".join(sane[:3]))
+
+        alloc = check_every_kernel_proves_no_allocation()
+        ok(not alloc,
+           "every tick-path kernel proves it does not allocate"
+           if not alloc else "; ".join(alloc[:3]))
 
         fin = check_final_locals_assigned_once()
         ok(not fin,
