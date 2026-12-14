@@ -1,29 +1,9 @@
-# soak smoke, 2026-12-13T18:43:37Z
+# soak smoke, 2026-12-14T07:51:02Z
 
-## rc: mod=rc=7 vanilla=
+## rc: mod= vanilla=
 
 ## bratul mod (ultimele 60 linii)
-== soak: 24h fara restart, cu optimizarile noastre
-   2026-12-13T18:43:32Z  heap 4G  esantion la 60s  port 25670
-   flag-uri: G1, fara AlwaysPreTouch, -Xlog:gc
-   java: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64/bin/java
-   jarul nu e pe disc, il aduc (fetch_servers catserver-1d8d6313)...
-   adus: catserver-1d8d6313.jar (7.7M)
-   pack: moduri din modpack, pluginuri din srv-live -- 10 moduri, 14 pluginuri
-   jarul nostru nu e in lineup, il construiesc...
-ESEC: build_mod.sh a esuat. Bratul 'mod' fara mod nu e bratul mod.
-    the stub is compile-only; the shipped jar does not contain it, because at
-    runtime Forge provides the real annotation and a duplicate class in a mod
-    jar is how class-loading conflicts start
-    sources include the mixin: 5 file(s)
-    compiling 27 sources (decision layer)
-    mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/hook/CompressLevelHook.java:117: error: ';' expected
-                       : "")
-                            ^
-    1 error
-    FAILED: javac
-  (nici bratul vanilla nu poate rula fara jar de scos, deci comparatia
-   nu exista. Ies fara cifre.)
+fisierul nu exista -- pasul nu a rulat
 
 ## bratul vanilla (ultimele 60 linii)
 fisierul nu exista -- pasul nu a rulat
