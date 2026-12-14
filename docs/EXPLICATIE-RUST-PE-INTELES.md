@@ -424,6 +424,68 @@ modurile**. Exact ce spuneam.
 
 ---
 
+# PARTEA 5.5 — Ce a ieșit din lecțiile astea, azi (măsurat, nu teorie)
+
+Aplicând lecția de partiționare la `cramming`, am găsit **trei bug-uri reale**
+în kernel — și ambele erau invizibile pentru că *niciun workflow nu rula
+`cargo test` pe `cramming`*.
+
+## Bug 1 — ferestre greșite (corectitudine)
+
+Bucla de imperechere parcurgea entități în ordinea id-urilor, dar lista era
+sortată pe celule. Două entități din aceeași celulă stau pe poziții sortate
+consecutive; pentru `i=2` bucla pornea de la `j=3` și **nu se uita înapoi**.
+Mobii suprapuși nu se împingeau deloc.
+
+## Bug 2 — `pack_cell` nu era monoton (cel mai grav)
+
+```rust
+// vechi: (cx + 2^31) & 0xFFFFFFFF, shiftat sus 32
+cx = 0  ->  0x7FFF_FFFF << 32  =  +9.22e18
+cx = 1  ->  0x8000_0000 << 32  =  -9.22e18   ← bitul de semn
+```
+
+Deci sortarea punea **tot estul înaintea vestului**. Fereastra de imperechere
+conținea entități greșite. Și marginile ferestrei erau construite cu *aceeași*
+aritmetică stricată, deci cele două jumătăți ale bug-ului se validau reciproc.
+
+**Fix:** cheia se construiește în `u64` (unde offset-ul e monoton), apoi se
+flipează bitul de semn — exact ce transformă ordinea unsigned în ordine signed.
+
+## Bug 3 — `push_delta` nu era vanilla
+
+| separare | vanilla | codul vechi | eroare |
+|---|---|---|---|
+| 1.0 | 0.05 | 0.05 | — |
+| 0.5 | 0.05 | **0.0354** | 29% prea mic |
+| 0.1 | 0.05 | **0.0158** | 68% prea mic |
+
+Vanilla: `d2 = dx²+dz²`, `sqrt`, `max(distanță, 1.0)`, `0.05/distanță`.
+Codul vechi: `max(|dx|,|dz|)`, `sqrt`, **clampa reciproca** `1/d2` la 1.0.
+
+Clamparea unei reciproce nu e clamparea unei distanțe. Cele două coincid doar
+la ≥1 bloc — și **orice pereche crammed e sub 1 bloc**. Mobii înghesuiți
+primeau o treime din push-ul vanilla și drifteau unul în altul.
+
+## Plus: două teste care nu testau ce ziceau
+
+- `a_wrong_slice_length_is_refused`: trimitea o intrare **validă** și aștepta
+  eroare. Nu putea trece niciodată.
+- `a_batch_of_many_is_decided_correctly`: aștepta `n=100` de la o funcție care
+  documentează că întoarce **vizibilele** (33). Aștepta exact regresia pe care
+  valoarea de retur fusese schimbată să o prevină.
+
+## Cifra care contează
+
+**14 teste în cramming, 0 picate. Toate kernelurile, 0 picate.**
+
+Înainte: 6 picate în cramming, 1 în entity_cull, iar cramming **nu rula deloc
+în CI**. Am adăugat `kernel-tests.yml` — `cargo test` pe fiecare kernel, la
+fiecare push care atinge `native/`. Fără el, cele trei bug-uri ar fi ajuns în
+producție.
+
+---
+
 # PARTEA 6 — Ce trebuie făcut, în ordine
 
 | # | Acțiune | De ce | Efort |
