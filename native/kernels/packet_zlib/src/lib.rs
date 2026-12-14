@@ -106,9 +106,16 @@ pub fn deflate(input: &[u8], output: &mut [u8]) -> Option<usize> {
         let mut c = c.borrow_mut();
         // See the module docs: without this the second call never succeeds.
         c.reset();
-        match c.compress(input, output, FlushCompress::Finish) {
-            Ok(Status::StreamEnd) => Some(c.total_out() as usize),
-            _ => None,
+        // Finish is not guaranteed to complete in a single call, even when
+        // the output has enough capacity. Continue while zlib makes progress.
+        loop {
+            let in_before = c.total_in() as usize;
+            let out_before = c.total_out() as usize;
+            let status = c.compress(&input[in_before..], &mut output[out_before..], FlushCompress::Finish);
+            if matches!(status, Ok(Status::StreamEnd)) { return Some(c.total_out() as usize); }
+            if status.is_err() || (c.total_in() as usize == in_before && c.total_out() as usize == out_before) {
+                return None;
+            }
         }
     })
 }
@@ -196,6 +203,22 @@ mod tests {
                 }
             })
             .collect()
+    }
+
+    #[test]
+    fn packet_sizes_complete_and_roundtrip_in_reused_compressor() {
+        for size in [256usize, 257, 1024, 8192, 65536, 524288] {
+            for patterned in [false, true] {
+                let data: Vec<u8> = (0..size).map(|i| {
+                    if patterned { (i % 19) as u8 } else { ((i * 37 + i / 7) % 251) as u8 }
+                }).collect();
+                let mut out = vec![0; output_bound(size) + 128];
+                let n = deflate(&data, &mut out).expect("complete zlib frame");
+                let mut decoded = Vec::new();
+                flate2::read::ZlibDecoder::new(&out[..n]).read_to_end(&mut decoded).unwrap();
+                assert_eq!(decoded, data);
+            }
+        }
     }
 
     /// Level 1 must decode with a stock reader, byte for byte.

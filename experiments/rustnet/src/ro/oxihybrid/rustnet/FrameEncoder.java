@@ -47,7 +47,10 @@ public final class FrameEncoder {
             int capacity = n + (n >>> 12) + (n >>> 14) + (n >>> 25) + 128;
             compressed = scratch.output(capacity);
             written = NativeCodec.deflate(raw, n, compressed);
-            if (written <= 0 || written > compressed.capacity()) return false;
+            if (written <= 0 || written > compressed.capacity()) {
+                System.err.println("RUSTNET native declined code=" + written + " input=" + n + " output_capacity=" + compressed.capacity());
+                return false;
+            }
         } catch (Throwable failure) {
             disabled = true;
             System.err.println("RUSTNET disabled, vanilla fallback: " + failure);
