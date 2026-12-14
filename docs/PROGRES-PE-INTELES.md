@@ -132,6 +132,15 @@ nuclee rezervate lor; aceasta este o indicație că și generatorul de sarcină 
 fi limitat, nu o dovadă că serverul sau protocolul nu au probleme. Nu a fost
 obținut un profil valid cu 100 de boți.
 
+Am încercat și [serverul și boții pe aceleași patru nuclee](https://github.com/iZentric/horasio/actions/runs/49357339521),
+cu conectare lentă: au intrat 92 de boți în total, dar au rămas 5 și nu s-a
+obținut un profil cu toți cei 100 conectați. La 165 de secunde erau 86 conectați,
+apoi au urmat deconectări și erori de timeout/de protocol. Acesta nu este un
+experiment A/B controlat cu testele anterioare și nu identifică o cauză sau o
+limită de capacitate. Raportul original spune greșit „separate” pentru nuclee;
+configurația efectivă a fost 0–3 pentru ambele procese, iar eticheta a fost
+corectată pentru rapoartele viitoare.
+
 **Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru

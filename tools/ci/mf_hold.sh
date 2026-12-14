@@ -548,7 +548,11 @@ PY
   if [ -n "$SERVER_CPUS" ] && command -v taskset >/dev/null 2>&1; then
     pin_server="taskset -c $SERVER_CPUS"
     pin_bots="taskset -c $BOT_CPUS"
-    say "  nuclee: server $SERVER_CPUS, boți $BOT_CPUS (separate)"
+    if [ "$SERVER_CPUS" = "$BOT_CPUS" ]; then
+      say "  nuclee: server $SERVER_CPUS, boți $BOT_CPUS (comune)"
+    else
+      say "  nuclee: server $SERVER_CPUS, boți $BOT_CPUS (afinitate declarată; verificați suprapunerea)"
+    fi
   else
     say "  nuclee: nefixate -- serverul și boții se încetinesc reciproc, iar"
     say "           diferențele dintre rulări pot fi mai mari decât efectul măsurat"
