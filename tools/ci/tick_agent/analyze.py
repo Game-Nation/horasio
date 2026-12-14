@@ -71,7 +71,7 @@ def analyze(ticks_path, log_path, target, shard_count, min_seconds=30):
     pct = lambda p: times[max(0, math.ceil(p * len(times)) - 1)]
     return (f'SAMPLED FULL POPULATION {target} bots, {len(times)} completed ticks, '
             f'{(end-start)/1000:.2f}s between status snapshots; '
-            f'MSPT p50={pct(.5):.3f}, p95={pct(.95):.3f}, p99={pct(.99):.3f}, '
+            f'tick-method duration ms p50={pct(.5):.3f}, p95={pct(.95):.3f}, p99={pct(.99):.3f}, '
             f'max={times[-1]:.3f}; TPS={len(times)/((end-start)/1000):.3f}; '
             'diagnostic instrumentation, not Forge-client compatibility or 24h validation')
 

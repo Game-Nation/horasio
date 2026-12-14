@@ -11,6 +11,7 @@ public final class TickRecorder {
     private static final int SIZE = 1 << 16;
     private static final long[] TIMES = new long[SIZE], DURATIONS = new long[SIZE];
     private static volatile long written, consumed, dropped;
+    private static boolean stopped;
     private static long start;
     private static final long EPOCH_MS = System.currentTimeMillis(), BASE_NS = System.nanoTime();
     private static BufferedWriter output;
@@ -23,7 +24,7 @@ public final class TickRecorder {
         } catch (Exception e) { throw new IllegalStateException("tick recorder cannot open output", e); }
         Thread writer = new Thread(() -> {
             while (true) {
-                try { Thread.sleep(1000); flush(); }
+                try { Thread.sleep(1000); synchronized (TickRecorder.class) { if (stopped) return; flush(); } }
                 catch (InterruptedException e) { return; }
                 catch (Exception e) { System.err.println("TICK_AGENT writer failed: " + e); return; }
             }
@@ -31,7 +32,7 @@ public final class TickRecorder {
         writer.setDaemon(true);
         writer.start();
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try { flush(); output.close(); }
+            try { closeOutput(); }
             catch (Exception e) { System.err.println("TICK_AGENT shutdown failed: " + e); }
         }));
     }
@@ -43,6 +44,12 @@ public final class TickRecorder {
         TIMES[slot] = EPOCH_MS + (start - BASE_NS) / 1_000_000L;
         DURATIONS[slot] = end - start;
         written = n + 1;
+    }
+    private static synchronized void closeOutput() throws Exception {
+        stopped = true;
+        flush();
+        output.close();
+        System.out.println("TICK_AGENT closed samples=" + consumed + " dropped=" + dropped);
     }
     private static synchronized void flush() throws Exception {
         long end = written, pos = consumed;

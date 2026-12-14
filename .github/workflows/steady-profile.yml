@@ -66,10 +66,10 @@ jobs:
             echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== individual tick diagnostic =='
             grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || echo 'INVALID: no agent application marker'
-            if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
+            if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
               python3 tools/ci/tick_agent/analyze.py "$d/ticks.csv" "$d/hold.raw.txt" 30 4 || true
             else
-              echo 'INVALID: agent did not match exactly once, failed or dropped samples'
+              echo 'INVALID: missing match or clean shutdown marker, failed or dropped samples'
             fi
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
