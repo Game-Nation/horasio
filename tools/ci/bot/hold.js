@@ -5,6 +5,7 @@
 // from the counters. Fifteen consecutive failures on plain Forge
 // taught that a bot bug and a server limit look identical from here.
 const mineflayer = require('mineflayer')
+const { installVelocityCompatibility } = require('./velocity_compat')
 
 // A SHARD PREFIX, BECAUSE THE SERVER REJECTS DUPLICATE NAMES.
 //
@@ -97,6 +98,9 @@ function spawnOne(i) {
       version: false,
       hideErrors: true,
     })
+    if (bot._client && typeof bot._client.prependListener === 'function') {
+      installVelocityCompatibility(bot._client)
+    }
     // Diagnostic only: record the first non-finite movement field as sent.
     // Never repair or suppress packets: that would hide a broken workload.
     if (process.env.BOT_DIAG_BAD_MOVEMENT === '1' && bot._client && bot._client.write) {
