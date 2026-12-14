@@ -486,6 +486,18 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     say "  benchmark fixture: restored and verified"
   fi
 
+  # Isolated Lithium experiment only. Never apply to a live server: this tests
+  # whether an Arclight/Lithium class-map conflict is affected by one toggle.
+  if [ "${HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ] || [ ! -f "$dir/mods/experimental-lithium.jar" ]; then
+      say "  INVALID: Lithium diagnostic requires a restored fixture and candidate jar"
+      continue
+    fi
+    mkdir -p "$dir/config"
+    printf '%s\n' 'mixin.collections.entity_filtering=false' > "$dir/config/lithium-mixins.properties"
+    say "  DIAGNOSTIC: Lithium entity filtering disabled; not validated for production"
+  fi
+
   size=$(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0)
   # A soft 404 is HTML and is not a zip at all: that is the case this check
   # exists for. Beyond that, the only honest test of "is a server" is whether

@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -128,8 +128,10 @@ jobs:
           # Profile output is ignored by default; this one small text receipt is intentional.
           git add -f "$f"
           git commit -m "profile: hosted diagnostic $RUN_ID [skip ci]" || exit 0
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
+            git -c rebase.autoStash=true pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
       - name: Run repeated experiment on a cloned temporary world
         if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-')
         timeout-minutes: 38
@@ -165,7 +167,7 @@ jobs:
           export HOLD_BENCH_FIXTURE="$base/fixture"
           good_a=0; good_b=0
           for index in 1 2 3 4 5 6; do
-            if [ "$EXPERIMENT" = lithium-debug ]; then
+            if [[ "$EXPERIMENT" = *-debug ]]; then
               [ "$index" -eq 1 ] || break
               arm=B
             else
@@ -177,6 +179,8 @@ jobs:
             fi
             export JAVA_EXTRA="$agent"
             export HOLD_BENCH_GC=''
+            export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
+            if [[ "$EXPERIMENT" = lithium-compat-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=1; fi
             if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
             if [[ "$EXPERIMENT" = lithium-* ]]; then
               rm -f "$candidate"
@@ -197,6 +201,7 @@ jobs:
             candidate_ok=1
             if [[ "$EXPERIMENT" = lithium-* ]]; then
               if [ "$arm" = B ]; then
+                if [[ "$EXPERIMENT" = lithium-compat-* ]] && ! grep -aq 'Force-disabling mixin.*collections.entity_filtering' "$r/stdout.log"; then candidate_ok=0; fi
                 if ! grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log" || ! cmp -s "$candidate" "$d/mods/experimental-lithium.jar"; then candidate_ok=0; fi
                 sha256sum "$d/mods/experimental-lithium.jar" > "$r/candidate.sha256" 2>/dev/null || true
               elif [ -e "$d/mods/experimental-lithium.jar" ] || grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log"; then candidate_ok=0
@@ -228,10 +233,11 @@ jobs:
           mkdir -p bench/profile
           f="bench/profile/${EXPERIMENT}-${RUN_ID}.txt"
           {
-            if [ "$EXPERIMENT" = lithium-debug ]; then echo "Crash reproduction $RUN_ID revision $REVISION, one B arm, not a comparison."; else echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."; fi
+            if [[ "$EXPERIMENT" = *-debug ]]; then echo "Crash reproduction $RUN_ID revision $REVISION, one B arm, not a comparison."; else echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."; fi
             if [[ "$EXPERIMENT" = lithium-* ]]; then
               echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
+              if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             else
               echo 'A: Aikar G1; B: experimental Shenandoah adaptive with the same heap, pre-touch and explicit GC disabled. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
@@ -270,8 +276,10 @@ jobs:
           git config user.email 'ci@users.noreply.github.com'
           git add -f "$f"
           git commit -m "profile: exploratory $EXPERIMENT $RUN_ID [skip ci]" || exit 0
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
+            git -c rebase.autoStash=true pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -320,5 +328,7 @@ jobs:
           git config user.email 'ci@users.noreply.github.com'
           git add -f "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
           git commit -m "profile: recovered lithium experiment $RECOVER_RUN [skip ci]"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
+            git -c rebase.autoStash=true pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
