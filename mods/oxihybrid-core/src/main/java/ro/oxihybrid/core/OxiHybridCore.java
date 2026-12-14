@@ -382,7 +382,85 @@ public final class OxiHybridCore {
                 if (sb.length() > 0) { sb.append(' '); }
                 sb.append(verdict);
             }
-            return sb.toString();
+            // AND THE QUESTION MIXIN'S ERROR ACTUALLY ASKS.
+            // -----------------------------------------
+            // Mixin says, for all three:
+            //
+            //   InvalidMixinException: The specified mixin
+            //   'ro.oxihybrid.core.mixin.VoxelShapeSweepMixin' was not found
+            //
+            // The classes ARE in the jar (the build lists them). So either the
+            // class is not loadable from the loader Mixin searches, or it is
+            // loadable and Mixin is looking somewhere else. Those are different
+            // bugs with different fixes, and until now nothing in the log could
+            // tell them apart.
+            //
+            // Three separate questions, because one answer cannot cover all:
+            //   1. can THIS class (the mod) load it, by name?
+            //   2. does the RESOURCE exist at the path Mixin reads
+            //      (`getResourceAsStream("<package>/<Name>.class")`)?
+            //   3. what does the resource's URL look like -- jar:file:... tells
+            //      us which jar and which loader actually served it.
+            String mixinProbe;
+            try {
+                final String fqcn = "ro.oxihybrid.core.mixin.VoxelShapeSweepMixin";
+                final String path = "ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class";
+                // The target's loader, obtained WITHOUT naming a Minecraft type:
+                // the decision layer compiles without stubs, so a `Foo.class`
+                // literal here would put this file in the mixin layer and break
+                // the build (check 27 exists because that happened).
+                final ClassLoader targetLoader;
+                try {
+                    targetLoader = Class.forName("net.minecraft.util.math.shapes.VoxelShapeSpliterator")
+                            .getClassLoader();
+                } catch (Throwable t) {
+                    targetLoader = null;
+                }
+                final ClassLoader[] loaders = {
+                    OxiHybridCore.class.getClassLoader(),
+                    targetLoader,
+                    Thread.currentThread().getContextClassLoader(),
+                };
+                final String[] names = {"mod", "target", "thread"};
+                final StringBuilder mp = new StringBuilder();
+                for (int i = 0; i < loaders.length; i++) {
+                    final ClassLoader cl = loaders[i];
+                    String canClass, canRes;
+                    try {
+                        canClass = (cl == null) ? "bootloader"
+                                : (Class.forName(fqcn, false, cl) != null ? "yes" : "?");
+                    } catch (Throwable t) {
+                        canClass = t.getClass().getSimpleName();
+                    }
+                    try {
+                        canRes = (cl != null && cl.getResource(path) != null) ? "yes" : "no";
+                    } catch (Throwable t) {
+                        canRes = t.getClass().getSimpleName();
+                    }
+                    if (mp.length() > 0) { mp.append(' '); }
+                    mp.append(names[i]).append("[class=").append(canClass)
+                      .append(" res=").append(canRes).append(']');
+                }
+                // The URL itself, from the loader Mixin would use. This is the
+                // difference between "the file is in our jar" and "the class is
+                // on the classpath Mixin reads".
+                String url = "none";
+                try {
+                    final java.net.URL u = OxiHybridCore.class.getClassLoader() != null
+                            ? OxiHybridCore.class.getClassLoader().getResource(path) : null;
+                    if (u != null) {
+                        final String full = u.toString();
+                        // Truncated to the interesting part: which archive.
+                        url = full.length() > 90 ? full.substring(0, 90) + "..." : full;
+                    }
+                } catch (Throwable t) {
+                    url = t.getClass().getSimpleName();
+                }
+                mixinProbe = "mixin class seen by " + mp + " url=" + url;
+            } catch (Throwable t) {
+                mixinProbe = "mixin class probe failed: " + t.getClass().getSimpleName();
+            }
+            return sb.toString() + " || " + mixinProbe;
         } catch (Throwable t) {
             // ClassNotFound here means Mixin is not on this classpath at all,
             // which is itself the answer: nothing can have been applied.
