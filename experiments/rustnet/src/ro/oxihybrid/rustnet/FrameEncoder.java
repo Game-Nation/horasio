@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.LongAdder;
 public final class FrameEncoder {
     private static final int MAX_INPUT = 2 * 1024 * 1024;
     private static final int MIN_INPUT = 256;
-    private static final LongAdder FRAMES = new LongAdder(), INPUT = new LongAdder(), OUTPUT = new LongAdder();
+    private static final LongAdder FRAMES = new LongAdder(), INPUT = new LongAdder(), OUTPUT = new LongAdder(), DECLINED = new LongAdder();
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
     private static volatile boolean disabled;
     private FrameEncoder() {}
@@ -44,12 +44,11 @@ public final class FrameEncoder {
                 raw.flip();
             }
             // Conservative space; native refuses if zlib-rs cannot complete.
-            int capacity = n + (n >>> 12) + (n >>> 14) + (n >>> 25) + 128;
+            int capacity = n * 2 + 65536;
             compressed = scratch.output(capacity);
             written = NativeCodec.deflate(raw, n, compressed);
             if (written <= 0 || written > compressed.capacity()) {
-                System.err.println("RUSTNET native declined code=" + written + " input=" + n + " output_capacity=" + compressed.capacity());
-                return false;
+                DECLINED.increment(); return false;
             }
         } catch (Throwable failure) {
             disabled = true;
@@ -69,6 +68,6 @@ public final class FrameEncoder {
         return true;
     }
     public static String stats() {
-        return "RUSTNET frames=" + FRAMES.sum() + " input_bytes=" + INPUT.sum() + " output_bytes=" + OUTPUT.sum() + " disabled=" + disabled;
+        return "RUSTNET frames=" + FRAMES.sum() + " input_bytes=" + INPUT.sum() + " output_bytes=" + OUTPUT.sum() + " declined=" + DECLINED.sum() + " disabled=" + disabled;
     }
 }
