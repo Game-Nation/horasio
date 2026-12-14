@@ -1,0 +1,14 @@
+[package]
+name = "oxihybrid-cramming"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Mob-vs-mob cramming in Rust: vanilla's push math, one JNI call per tick. Modelled on Ferrite (MIT)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_cramming"
+
+[dependencies]
+# Zero dependencies, same reason as every other kernel: every crate is an
+# attack surface for a library that loads into the JVM.

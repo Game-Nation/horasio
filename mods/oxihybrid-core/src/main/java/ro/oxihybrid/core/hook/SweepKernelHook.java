@@ -86,6 +86,15 @@ public final class SweepKernelHook {
             new java.util.concurrent.atomic.AtomicLong();
 
     /**
+     * The first read failure, verbatim. Written once, from the server thread.
+     *
+     * <p>Not volatile: it is written once at boot-time load and read at
+     * shutdown, and a torn reference is not possible for a `String` field that
+     * is assigned exactly one value.
+     */
+    private static String FIRST_READ_FAILURE;
+
+    /**
      * One sweep's box, offered to the kernel.
      *
      * <p>Called from the head of the collision spliterator on the hot path, so
@@ -136,9 +145,38 @@ public final class SweepKernelHook {
         }
     }
 
-    /** The box could not be read; vanilla does the collision. Counted, not hidden. */
+    /**
+     * The box could not be read; vanilla does the collision. Counted, AND NAMED.
+     *
+     * <p>The first version of this method incremented a counter and threw the
+     * exception away. Run 49223697328 then reported:
+     *
+     * <pre>
+     * sweep kernel: offered=0 unreadable=1827
+     * </pre>
+     *
+     * <p>1827 failures and not one word about what failed. `offered=0` proved the
+     * exception happened BEFORE the box was read -- so it is the field access
+     * itself, not the six doubles after it -- but that was inference, not
+     * evidence. A counter without a reason is a number, not a diagnosis, and it
+     * cost a full CI run to learn nothing new.
+     *
+     * <p>So the first failure's class and message are kept. Only the first: this
+     * runs at the head of every collision in the world, and logging 1827 times a
+     * tick would turn a performance problem into a different performance
+     * problem. One line at shutdown is enough to name the bug.
+     */
     public static void noteReadFailure(Throwable t) {
         UNREADABLE.incrementAndGet();
+        if (FIRST_READ_FAILURE == null && t != null) {
+            FIRST_READ_FAILURE = t.getClass().getName()
+                    + (t.getMessage() == null ? "" : ": " + t.getMessage());
+        }
+    }
+
+    /** The first failure's class and message, or null if the read always worked. */
+    public static String firstReadFailure() {
+        return FIRST_READ_FAILURE;
     }
 
     /** Sweeps offered to the kernel, and boxes that could not be read. */
@@ -228,6 +266,7 @@ public final class SweepKernelHook {
         // which is the one thing this file said for weeks that it could not know.
         return "sweep kernel: offered=" + OFFERED.get()
                 + " unreadable=" + UNREADABLE.get()
+                + (FIRST_READ_FAILURE == null ? "" : " [first: " + FIRST_READ_FAILURE + "]")
                 + " calls=" + c
                 + " pairs=" + pairsReturned
                 + " avg=" + rate

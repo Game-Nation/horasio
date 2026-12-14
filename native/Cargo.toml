@@ -7,6 +7,13 @@ members = [
     "kernels/afk_idle",
     "kernels/net_stage",
     "kernels/entity_cull",
+    # cramming is NEW and it is the one that matters: Ferrite measured 14ms ->
+    # 0.03ms on tickCramming and 60ms -> 21ms on total entity tick at 1000+
+    # mobs, with zero mismatches across 10.8M oracle checks. That is the largest
+    # proven win available to this project, and it is pure arithmetic on
+    # positions, which is the shape that makes Rust win instead of losing to
+    # JNI crossing cost (see spatial_hash at 0.59x for the losing shape).
+    "kernels/cramming",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",
