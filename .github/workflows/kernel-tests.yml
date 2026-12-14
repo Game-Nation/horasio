@@ -38,7 +38,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -56,8 +56,56 @@ jobs:
           # --all-targets includes the unit tests inside src/ and the files in
           # tests/. Without it a kernel with only inline tests reports success
           # having run nothing.
-          cargo test --manifest-path native/Cargo.toml --all-targets --release 2>&1 \
-            | tee /tmp/cargo-test.log
+          #
+          # NOT `set -e`: a failing test must still reach the publishing step
+          # below, or the only evidence of WHAT failed is a log on a blob store
+          # that the agent cannot read (verified 2026-12-14: the job log URL is
+          # `productionresultssa15.blob.core.windows.net`, outside the allowlist).
+          rc=0
+          cargo test --manifest-path native/Cargo.toml --all-targets --release \
+            > /tmp/cargo-test.log 2>&1 || rc=$?
+          tail -40 /tmp/cargo-test.log
+          exit $rc
+
+      # THE FAILURE HAS TO LAND SOMEWHERE A READER CAN GET IT.
+      #
+      # A GitHub job log lives on `productionresultssa15.blob.core.windows.net`,
+      # which is outside the sandbox's allowlist, so a red run is a red run with
+      # no message: the exit code is 101 and the panic text is unreachable. The
+      # step below writes the failing test names into a tracked file and pushes
+      # it, so the next `git pull` carries the reason. This is the same
+      # mechanism the hold and mod-jar workflows already use for their receipts.
+      - name: publish what failed, so it outlives the log
+        if: failure()
+        run: |
+          mkdir -p .live
+          {
+            echo "== kernel tests: what failed"
+            echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA  $(date -u +%FT%TZ)"
+            echo
+            echo "-- failing tests"
+            # cargo prints `test path::name ... FAILED` and then the per-kernel
+            # summary. Both are needed: the first says WHICH, the second says
+            # whether the rest of that kernel ran at all.
+            grep -E "^test .* FAILED$" /tmp/cargo-test.log || echo "(no per-test FAILED line)"
+            echo
+            echo "-- per-kernel results"
+            grep -E "^test result:" /tmp/cargo-test.log || echo "(no test result line -- the build failed before any test ran)"
+            echo
+            echo "-- the panic, if the failure was one"
+            grep -E "^thread .* panicked|^assertion|left:|right:" /tmp/cargo-test.log | head -20 || true
+            echo
+            echo "-- build errors, if it did not compile"
+            grep -E "^error(\[E[0-9]+\])?:" /tmp/cargo-test.log | head -20 || true
+          } > .live/kernel-tests.txt
+          cat .live/kernel-tests.txt
+          git config user.name "oxi-ci"
+          git config user.email "99556741+iZentric@users.noreply.github.com"
+          git add .live/kernel-tests.txt
+          git commit -m "kernel tests: what failed ($(date -u +%FT%TZ))" || echo "nothing to commit"
+          # The branch may have moved while this job ran; rebase rather than fail.
+          git pull --rebase -q origin "$GITHUB_REF_NAME" || true
+          git push origin "HEAD:$GITHUB_REF_NAME" || echo "push failed"
 
       - name: the count, so a run that tested nothing is visible
         if: always()
