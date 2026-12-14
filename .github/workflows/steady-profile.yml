@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -45,16 +45,17 @@ jobs:
       - name: Fetch server mod subset
         run: python3 tools/ci/fetch_server_mods.py
       - name: Download experimental Lithium Forge candidate
-        if: inputs.mode == 'lithium-ab'
+        if: startsWith(inputs.mode, 'lithium-')
         run: |
           set -euo pipefail
           mkdir -p build/candidate
           curl --fail --location --retry 3 --output build/candidate/lithium.jar 'https://github.com/AeiouEnigma/lithium-forge/releases/download/mc1.16.5-0.6.6-forge/lithium-forge-mc1.16.5-0.6.6%2Brev.1.jar'
           test "$(stat -c%s build/candidate/lithium.jar)" = 354451
+          echo 'dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  build/candidate/lithium.jar' | sha256sum -c -
           unzip -t build/candidate/lithium.jar >/dev/null
           sha256sum build/candidate/lithium.jar | tee build/candidate/sha256.txt
       - name: Run isolated temporary server and record profile
-        if: inputs.mode != 'gc-ab' && inputs.mode != 'lithium-ab'
+        if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-')
         timeout-minutes: 20
         env:
           JAVA_XMX: 2G
@@ -75,7 +76,7 @@ jobs:
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; else count=30; duration=150; fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
-        if: always() && inputs.mode != 'gc-ab' && inputs.mode != 'lithium-ab'
+        if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-')
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -125,7 +126,7 @@ jobs:
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
       - name: Run repeated experiment on a cloned temporary world
-        if: inputs.mode == 'gc-ab' || inputs.mode == 'lithium-ab'
+        if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-')
         timeout-minutes: 38
         env:
           EXPERIMENT: ${{ inputs.mode }}
@@ -144,7 +145,7 @@ jobs:
           d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
           mkdir -p "$base"
           candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-lithium.jar"
-          if [ "$EXPERIMENT" = lithium-ab ]; then
+          if [[ "$EXPERIMENT" = lithium-* ]]; then
             test -s "$GITHUB_WORKSPACE/build/candidate/lithium.jar"
             test ! -e "$candidate"
             trap 'rm -f "$candidate"' EXIT
@@ -159,15 +160,20 @@ jobs:
           export HOLD_BENCH_FIXTURE="$base/fixture"
           good_a=0; good_b=0
           for index in 1 2 3 4 5 6; do
+            if [ "$EXPERIMENT" = lithium-debug ]; then
+              [ "$index" -eq 1 ] || break
+              arm=B
+            else
             case "$index" in 1|4) arm=A;; 2|3) arm=B;; *)
               if [ "$good_a" -lt 2 ]; then arm=A
               elif [ "$good_b" -lt 2 ]; then arm=B
               else break; fi;;
             esac
+            fi
             export JAVA_EXTRA="$agent"
             export HOLD_BENCH_GC=''
             if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
-            if [ "$EXPERIMENT" = lithium-ab ]; then
+            if [[ "$EXPERIMENT" = lithium-* ]]; then
               rm -f "$candidate"
               if [ "$arm" = B ]; then
                 cp "$GITHUB_WORKSPACE/build/candidate/lithium.jar" "$candidate"
@@ -181,9 +187,10 @@ jobs:
               if [ -f "$d/$file" ]; then cp "$d/$file" "$base/run-$index-$arm/$file"; fi
             done
             cp srv/mf/RAPORT.txt "$base/run-$index-$arm/receipt.txt"
+            if [ -d "$d/crash-reports" ]; then cp -r "$d/crash-reports" "$base/run-$index-$arm/"; fi
             r="$base/run-$index-$arm"
             candidate_ok=1
-            if [ "$EXPERIMENT" = lithium-ab ]; then
+            if [[ "$EXPERIMENT" = lithium-* ]]; then
               if [ "$arm" = B ]; then
                 if ! grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log" || ! cmp -s "$candidate" "$d/mods/experimental-lithium.jar"; then candidate_ok=0; fi
                 sha256sum "$d/mods/experimental-lithium.jar" > "$r/candidate.sha256" 2>/dev/null || true
@@ -205,7 +212,7 @@ jobs:
           done
           echo "valid arms: A=$good_a B=$good_b" > "$base/completeness.txt"
       - name: Publish experimental results even on failure
-        if: always() && (inputs.mode == 'gc-ab' || inputs.mode == 'lithium-ab')
+        if: always() && (inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-'))
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -216,15 +223,15 @@ jobs:
           mkdir -p bench/profile
           f="bench/profile/${EXPERIMENT}-${RUN_ID}.txt"
           {
-            echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."
-            if [ "$EXPERIMENT" = lithium-ab ]; then
+            if [ "$EXPERIMENT" = lithium-debug ]; then echo "Crash reproduction $RUN_ID revision $REVISION, one B arm, not a comparison."; else echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."; fi
+            if [[ "$EXPERIMENT" = lithium-* ]]; then
               echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
-              echo '== candidate download SHA256 (recorded, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
+              echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             else
               echo 'A: Aikar G1; B: experimental Shenandoah adaptive with the same heap, pre-touch and explicit GC disabled. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
             fi
-            echo '30 synthetic moving bots, 10 mod jars, 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.'
+            echo '30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.'
             date -u; uname -a; java -version 2>&1
             echo '== preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== fixture SHA256 =='; cat "$base/fixture.sha256" 2>/dev/null || echo 'INVALID: no fixture'
@@ -241,6 +248,10 @@ jobs:
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
                 echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true
                 grep -aiE 'Caused by:|Exception|Error|FAILED|crash|fatal' "$d/stdout.log" 2>/dev/null | tail -12 | cut -c1-350 || true
+              fi
+              if [ -d "$d/crash-reports" ]; then
+                echo '== crash reports =='
+                find "$d/crash-reports" -type f -name '*.txt' -exec cat {} \;
               fi
               echo 'whole-run GC summary (includes warmup/join, not only the sampled interval):'
               python3 tools/ci/gc_parse.py "$d/gc.log" --json 2>/dev/null || echo 'unavailable'
@@ -265,6 +276,7 @@ jobs:
             build/gc-ab/run-*/hold.raw.txt
             build/gc-ab/run-*/gc.log
             build/gc-ab/run-*/stdout.log
+            build/gc-ab/run-*/crash-reports/*.txt
             build/gc-ab/run-*/analysis.txt
             build/gc-ab/run-*/receipt.txt
             bench/profile/*-${{ github.run_id }}.txt
