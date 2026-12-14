@@ -70,42 +70,49 @@ jobs:
       # THE FAILURE HAS TO LAND SOMEWHERE A READER CAN GET IT.
       #
       # A GitHub job log lives on `productionresultssa15.blob.core.windows.net`,
-      # which is outside the sandbox's allowlist, so a red run is a red run with
-      # no message: the exit code is 101 and the panic text is unreachable. The
-      # step below writes the failing test names into a tracked file and pushes
-      # it, so the next `git pull` carries the reason. This is the same
-      # mechanism the hold and mod-jar workflows already use for their receipts.
-      - name: publish what failed, so it outlives the log
+      # which is outside the sandbox allowlist, so a red run was a red run with
+      # no message: exit code 101 and the panic text unreachable.
+      #
+      # An ANNOTATION is not a log line. `::error::` writes into the check run's
+      # annotations, and those come back over the REST API
+      # (`/check-runs/{id}/annotations`) on api.github.com, which is reachable.
+      # Verified: the earlier failure's annotations were readable while its log
+      # was not. So the failing test names go out as annotations, one per test.
+      - name: say what failed, in a place that can be read
         if: failure()
         run: |
-          mkdir -p .live
-          {
-            echo "== kernel tests: what failed"
-            echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA  $(date -u +%FT%TZ)"
-            echo
-            echo "-- failing tests"
-            # cargo prints `test path::name ... FAILED` and then the per-kernel
-            # summary. Both are needed: the first says WHICH, the second says
-            # whether the rest of that kernel ran at all.
-            grep -E "^test .* FAILED$" /tmp/cargo-test.log || echo "(no per-test FAILED line)"
-            echo
-            echo "-- per-kernel results"
-            grep -E "^test result:" /tmp/cargo-test.log || echo "(no test result line -- the build failed before any test ran)"
-            echo
-            echo "-- the panic, if the failure was one"
-            grep -E "^thread .* panicked|^assertion|left:|right:" /tmp/cargo-test.log | head -20 || true
-            echo
-            echo "-- build errors, if it did not compile"
-            grep -E "^error(\[E[0-9]+\])?:" /tmp/cargo-test.log | head -20 || true
-          } > .live/kernel-tests.txt
-          cat .live/kernel-tests.txt
-          git config user.name "oxi-ci"
-          git config user.email "99556741+iZentric@users.noreply.github.com"
-          git add .live/kernel-tests.txt
-          git commit -m "kernel tests: what failed ($(date -u +%FT%TZ))" || echo "nothing to commit"
-          # The branch may have moved while this job ran; rebase rather than fail.
-          git pull --rebase -q origin "$GITHUB_REF_NAME" || true
-          git push origin "HEAD:$GITHUB_REF_NAME" || echo "push failed"
+          echo "-- failing tests"
+          grep -E "^test .* FAILED$" /tmp/cargo-test.log || echo "(no per-test FAILED line)"
+          echo "-- per-kernel results"
+          grep -E "^test result:" /tmp/cargo-test.log || true
+
+          n=0
+          while IFS= read -r line; do
+            n=$((n+1))
+            # `test path::to::name ... FAILED` -> the name is the third word.
+            name=$(echo "$line" | awk '{print $2}')
+            echo "::error title=failing test::${name}"
+            [ "$n" -ge 20 ] && break
+          done < <(grep -E "^test .* FAILED$" /tmp/cargo-test.log || true)
+
+          if [ "$n" -eq 0 ]; then
+            # No per-test line means it did not COMPILE, or a test binary was
+            # killed. Both are different problems from a failing assertion and
+            # have to be named differently.
+            if grep -qE "^error(\[E[0-9]+\])?:" /tmp/cargo-test.log; then
+              while IFS= read -r line; do
+                echo "::error title=build error::${line}"
+              done < <(grep -E "^error(\[E[0-9]+\])?:" /tmp/cargo-test.log | head -10)
+            else
+              echo "::error title=no test ran::the log has no 'test ... FAILED' and no 'error:' line; see the tail printed above"
+            fi
+          fi
+
+          # The panic text, the assertion diff, and the build errors, all of
+          # which are short and all of which say WHY rather than WHICH.
+          while IFS= read -r line; do
+            echo "::error title=panic::${line}"
+          done < <(grep -E "^thread .* panicked|^assertion .*failed|^  left:|^ right:" /tmp/cargo-test.log | head -10)
 
       - name: the count, so a run that tested nothing is visible
         if: always()
