@@ -141,7 +141,42 @@ limită de capacitate. Raportul original spune greșit „separate” pentru nuc
 configurația efectivă a fost 0–3 pentru ambele procese, iar eticheta a fost
 corectată pentru rapoartele viitoare.
 
-**Nu avem încă o optimizare dovedită sau un test de 24 de ore reușit.**
+### Candidat cu îmbunătățire măsurată, încă experimental
+
+Am testat portul neoficial [Lithium Forge 0.6.6](https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge),
+licențiat LGPL-3.0-only. Într-o [comparație A/B/B/A](https://github.com/iZentric/horasio/actions/runs/49370292479)
+pe același runner, cu aceeași copie verificată a lumii, 30 de boți sintetici
+în mișcare, 10 moduri de bază și 14 pluginuri, toate cele patru rulări au
+menținut cei 30 de boți în intervalul eșantionat (~117–119 secunde).
+
+| Măsură: durata metodei de tick | Fără candidat, A1 / A4 | Cu candidat, B2 / B3 |
+|---|---:|---:|
+| p50 | 19,538 / 18,248 ms | 13,903 / 12,991 ms |
+| p95 | 36,124 / 34,564 ms | 27,347 / 26,401 ms |
+| p99 | 49,026 / 46,056 ms | 36,316 / 36,143 ms |
+| maxim | 101,635 / 94,205 ms | 88,941 / 123,233 ms |
+
+Media celor două valori p95 a fost **35,344 ms fără candidat** și **26,874 ms
+cu el**, aproximativ **24% mai mică** în acest test. Aceasta este durata unei
+metode instrumentate, nu timpul întregului tick și nici o promisiune de 24%
+pentru serverele reale. Maximul a fost mai prost într-una dintre rulările B;
+două repetiții pe un singur runner nu stabilesc fiabilitatea pe termen lung.
+
+Important: versiunea de test originală, cu setările implicite, a produs un
+crash la tick-ul unei entități pe Arclight în patru încercări B; cele două
+controale A au funcționat. Un [raport de crash](../bench/profile/lithium-debug-49366758731.txt)
+indică metode modificate atât de Lithium, cât și de Arclight, dar nu dovedește
+singur cauza. În comparația de mai sus am dezactivat doar
+`mixin.collections.entity_filtering`; astfel crash-ul observat nu s-a repetat
+în cele două rulări B, ceea ce **nu demonstrează compatibilitatea generală**.
+Portul este un pre-release, iar autorul avertizează despre posibile probleme de
+stabilitate și lumi. Nu a fost instalat pe serverul activ și nu îl recomandăm
+pentru producție fără backup, verificări de compatibilitate și test de durată.
+Nu este o optimizare Rust și nu dovedește compatibilitatea cu clientul Forge
+real, pachetul complet sau 100 de jucători.
+
+**Avem un rezultat promițător într-un test scurt, dar nu avem încă o
+optimizare validată pentru producție sau un test de 24 de ore reușit.**
 
 ## Comparație nouă: fără modul nostru / cu modul nostru
 
