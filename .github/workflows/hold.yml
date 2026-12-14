@@ -93,9 +93,9 @@ on:
         type: string
         default: "false"
       jars:
-        description: "comma list: arclight-pack,oxihybrid,forge,catserver"
+        description: "comma list: arclight-pack,arclight-mods-plugins,oxihybrid,forge,catserver"
         type: string
-        default: "arclight-pack,oxihybrid"
+        default: "arclight-pack,arclight-mods-plugins"
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.

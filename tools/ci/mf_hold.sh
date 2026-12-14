@@ -314,6 +314,19 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # owner's pack -- is arclight-pack below, which puts the pack in and
         # nothing of ours on top.
         arclight-pack)  base_jar=arclight; with_mod=no  ;;
+        # THE ONE THE OWNER KEPT ASKING FOR: mods AND plugins, same server.
+        # -----------------------------------------------------------------
+        # Every row above is mods-only or plugins-only. The owner's request was
+        # never "mods" or "plugins" -- it was one server with both, and this
+        # project has measured neither together because nothing copied a jar
+        # into plugins/.
+        #
+        # bench/lineup/srv-live/plugins holds fourteen real plugin jars
+        # (EssentialsX x5, LuckPerms, Vault, WorldEdit, WorldGuard, Chunky,
+        # ProtocolLib, SkinsRestorer, claimchunk, the brand plugin). They are
+        # gitignored, exactly like the local mod jars, so a runner has never had
+        # them either -- see PLUGINS_DIR below for what this row does about it.
+        arclight-mods-plugins) base_jar=arclight; with_mod=no; with_plugins=yes ;;
       esac
       case "$base_jar" in
         arclight)  curl -fsSL --retry 3 -o "$dir/server.jar" "$ARCLIGHT" || { say "  descărcare eșuată"; continue; } ;;
@@ -338,6 +351,42 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         for m in "$pack"/*.jar; do [ -f "$m" ] && cp -f "$m" "$dir/mods/" && n=$((n+1)); done
       fi
       say "  moduri pe server: $n (din $pack)"
+
+      # PLUGINS, AND THE PROOF THAT THEY LOADED RATHER THAN LANDED.
+      # ---------------------------------------------------------
+      # Copying a jar into plugins/ proves nothing: a plugin that throws in
+      # onEnable is logged and then ignored, and the server boots clean. The
+      # evidence has to come from the server's own log, so this records how many
+      # jars were placed and then, after boot, how many the server says it
+      # enabled.
+      if [ "${with_plugins:-no}" = "yes" ]; then
+        # FETCH WHAT GITHUB CAN GIVE, THEN USE WHATEVER IS THERE.
+        # Only seven of the fourteen have a release asset; fetch_plugins.py
+        # names the other seven and refuses to invent them.
+        python3 tools/ci/fetch_plugins.py 2>&1 | tail -n 20 | sed 's/^/    /' | tee -a "$RECEIPT" || true
+        src_plugins=""
+        for cand in bench/lineup/srv-live/plugins tools/ci/plugins; do
+          [ -d "$cand" ] && ls "$cand"/*.jar >/dev/null 2>&1 && { src_plugins="$cand"; break; }
+        done
+        mkdir -p "$dir/plugins"
+        pn=0
+        if [ -n "$src_plugins" ]; then
+          for pl in "$src_plugins"/*.jar; do
+            [ -f "$pl" ] && cp -f "$pl" "$dir/plugins/" && pn=$((pn+1))
+          done
+          say "  pluginuri pe server: $pn (din $src_plugins)"
+        else
+          # The honest line. The local jars are gitignored, so this run measures
+          # a server whose plugins/ directory is EMPTY, and the receipt must say
+          # so in the same breath as the number, or the number will be read as
+          # "Arclight with plugins" when it is "Arclight without them".
+          say "  pluginuri pe server: 0 -- NO PLUGIN JAR IS IN THIS CHECKOUT ($PWD)"
+          say "  CAVEAT: this row measures mods only. Fourteen plugin jars are"
+          say "  gitignored in bench/lineup/srv-live/plugins and a runner cannot"
+          say "  fetch them; the number below is NOT a mods-plus-plugins number."
+          echo "PLUGINS-MISSING: row=$name" | tee -a "$RECEIPT"
+        fi
+      fi
       # The owner's mods do not boot on Arclight out of the box: ModernFix and
       # Arclight both rewrite BreakBlockGoal and only one may. The switch that
       # resolves it is ModernFix's own, and it goes in before java starts. See
