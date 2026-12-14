@@ -3007,3 +3007,204 @@ Primele două pentru că nu au obiect; ultimele două pentru că aduc risc făr�
 plus `docs/LISTA-COMPLETA-RUST-MC.md`. Cifrele noastre: run `49247754556` (215 teste,
 0 picate, clippy 0 warnings). Ce nu am putut verifica este marcat explicit cu
 `NEVERIFICAT` sau `NU AM PUTUT DESCHIDE`.*
+
+---
+
+# PARTEA 9 — Rezultatul hold-ului, și ce am construit azi
+
+## 9.1 Hold-ul a terminat: `success`, și ce spune reciptul
+
+Run `49245918920`, terminat `2026-12-14T08:52:55Z` după **15 minute**. Reciptul:
+`bench/hold/mf-2026-12-14T08-52-34Z.txt`. Prima oară când ambele arm-uri se termină.
+
+**Rampa a fost 30, 60, 100, ținuți 120 s fiecare, heap 1024M, flag-uri `aikar`.**
+
+### arclight-pack (baza proiectului, 10 moduri)
+
+| | |
+|---|---|
+| Boot | **Done în 58 s** |
+| Ceruți / intrați / conectați | **100 / 100 / 100** |
+| Verdict per shard | **HELD all 25 for 120s** × 4 |
+| CPU | 1.2 nuclee (30% din 4) |
+| CPU/jucător | **0.0120 nuclee** |
+| RSS/jucător | **15.0 MB** (1.47 GB la 100) |
+| Pe 4 nuclee, la acest cost | **333 jucători** |
+| GC | 188 pauze, **3935 ms** total |
+| „Can't keep up" | **2 ocurențe** (2019 ms / 40 ticks în urmă) |
+
+### oxihybrid (același jar + modul nostru)
+
+| | |
+|---|---|
+| Boot | Done în **52 s** (mai rapid decât arclight) |
+| Ceruți / intrați / conectați | 100 / **0** / 30 |
+| Verdict per shard | **BROKE at 15** — ținut 7–8 din 25, × 4 |
+| CPU | **2.8 nuclee (71%)** la doar 30 de jucători |
+| CPU/jucător | **0.0933 nuclee** — **7.8× mai scump** |
+| RSS/jucător | **48.6 MB** — **3.2× mai scump** |
+| Pe 4 nuclee, la acest cost | **43 jucători** (vs 333) |
+| GC | 42 pauze, 935 ms (la 1/3 din jucători) |
+
+> **7.8× mai scump per jucător. 43 vs 333 jucători pe un server de 4 nuclee.**
+>
+> Ăsta e rezultatul care trebuie spus direct: **modul nostru nu ajută încă; costă.**
+> Nu e o regresie de măsurare — e aceeași mașină, aceleași boți, aceleași 120 s, în
+> același run, cu arclight primul.
+
+### Și de ce — cele patru hook-uri, pe rând
+
+Reciptul spune exact unde se duce timpul. **Nu e o teorie, sunt contoarele modului:**
+
+**1. `packet compress` — `UNPROVEN`, și e cel mai grav.**
+
+```
+runs=2945064530  native=0  refusals=2945064530  entered=2945064530
+seen=2945064530  small=0  hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0]
+```
+
+**2.945 de miliarde de apeluri, 2.945 de miliarde de refuzuri, zero execuții native.**
+Hook-ul intră (`entered` = `seen` = `runs`) și **refuză de fiecare dată**, fără să
+prindă niciun `Deflater` (`hits` toate 0). Deci compresia rămâne integral pe Java, și
+plătim **overhead-ul hook-ului de 2.9 miliarde de ori** pentru zero câștig.
+
+> **Asta explică o parte din cele 7.8×.** Nu e „Rust e lent" — e un hook care rulează
+> de miliarde de ori și nu face nimic.
+
+**2. `packet compression level` — `THE MIXIN DID NOT APPLY`.**
+
+```
+0 Deflater(s) at level 1, 0 left at the requested level
+neither branch of the redirect ran (level=0 passthrough=0)
+```
+
+Explicit: **niciuna din cele două ramuri ale redirect-ului nu a rulat.** Deci mixin-ul
+de nivel de compresie nu s-a aplicat deloc. (Știam deja din memorie; acum e scris în
+recipt, cu contor.)
+
+**3. `collision sweeps` — rulează, dar eșuează la conversie.**
+
+```
+~79872 (sampled 1 in 256), 312 counted, native=true
+sweep kernel: offered=0  unreadable=312
+[first: java.lang.NoSuchMethodError: 'double net.minecraft.util.math.Axi...']
+```
+
+**312 din 312 „unreadable"** — `NoSuchMethodError` pe `AxisAlignedBB`. Kernelul Rust
+primește un tip de care ABI-ul nu e legat. **Offered=0**: nimic nu ajunge la el.
+
+**4. `cull` — `call()=0`.**
+
+```
+cull oracol: checks=0 agreed=0 || calls=0 culled=0 mismatches=0
+NEVER FIRED: nothing called cull().
+```
+
+Self-testul trece (5 din 9 vizibile, numărate de mână), dar **nimeni nu apelează
+`cull()`**. E cod mort în producție.
+
+### 9.1.1 Ce înseamnă, onest, pentru „mută tot în Rust"
+
+**Modul nostru are 4 hook-uri și 0 dintre ele lucrează:**
+
+| Hook | Stare reală | Cost |
+|---|---|---|
+| packet compress | intră, refuză | **overhead pur, 2.9 miliarde apeluri** |
+| compression level | mixin neaplicat | 0 |
+| collision sweep | eroare ABI | 312 apeluri eșuate |
+| cull | nimeni nu cheamă | 0 |
+
+**Deci: nu Rust e lent. Rust nu face nimic, și hook-urile care îl învăluie costă.**
+
+Asta schimbă prioritatea. Ordinea corectă nu mai e „mai multe kerneluri", ci:
+
+1. **scoate hook-ul de compress din calea fierbinte** până când poate executa ceva —
+   un `if (nativeReady)` evaluat o dată, nu 2.9 miliarde de intrări;
+2. **repară ABI-ul de la collision** (`AxisAlignedBB` → getter corect);
+3. **leagă `cull()`** de o cale reală sau șterge-l;
+4. **abia apoi** optimizări noi.
+
+> Al doilea avertisment, la fel de important: **oxihybrid a intrat cu 0 jucători** din
+> 100 ceruți, deși a ținut 30. Adică 30 au intrat pe altă cale (probabil primul
+> shard înainte de rampă), și ceilalți 70 au fost refuzați. Combinat cu CPU 2.8 nuclee
+> la 30 de jucători, e limpede că **ceva arde un nucleu întreg pe altceva decât
+> jocul** — candidatul numărul unu e exact bucla de compress de 2.9 miliarde.
+
+## 9.2 Am construit MCP serverul (și l-am testat)
+
+**Nu l-am pus pe lista „nu acum" cum spusesem ieri. L-am scris**, pentru că cerința a
+fost explicită, iar azi am văzut de trei ori cât de scump e să nu ai un loc unde să
+întrebi „a rulat?".
+
+`tools/mcp/horasio-mcp.mjs` — **386 linii, zero dependențe** (doar Node core),
+read-only, JSON-RPC 2.0 peste stdio.
+
+**Unelte:**
+
+| Tool | Ce face | De ce există |
+|---|---|---|
+| `server_status` | branch, HEAD, kerneluri, ce unelte există | răspunsul la „de ce nu compilează local" |
+| `ci_status` | run-uri + **adnotările** unui run | reproduce ce făceam cu 3 apeluri `gh api` |
+| `kernel_list` | cele 14 kerneluri, numele de crate | adevărul despre „câte sunt" |
+| `rust_tests` | `cargo test` pe un kernel, sau refuză | refuză explicit fără toolchain |
+| `bench_latest` | ultimul recipt + vârsta lui | cifra **cu fișierul care o susține** |
+| `read_log` | tail cu filtru, fără escape din repo | `.live/hold-diag.txt` e mare |
+| `clippy_last` | `ran=yes…` sau „nu sunt adnotări" | „curat" ≠ „n-a rulat" |
+| `find_in_mods` | grep pe `mods`, **cu verdict la zero** | oprește `entry()`/`swap_remove` înainte de a fi propuse |
+| `list_workflows` | toate workflow-urile + concurrency + timeout | „există deja ceva pentru asta?" |
+
+**Resurse:** `horasio://docs/state` (Partea 8 din documentul de față),
+`horasio://skill/kernels` (SKILL.md), `horasio://bench/latest`.
+
+### 9.2.1 Trei bug-uri reale, găsite de testul propriu
+
+Nu le ascund — fiecare e exact clasa de eroare pe care documentul o acuză.
+
+**BUG 1 — `process.exit(0)` la închiderea stdin omora cererile în zbor.**
+Un client care scrie două cadre și închide stdin primea un răspuns și tăcere pentru al
+doilea. Reparat cu un contor `pending` + `closed`: închiderea înseamnă „nu mai vin
+cereri", nu „abandonează-le pe cele începute".
+
+**BUG 2 — `--jq` cu interpolare `\(.id)` se manglează.**
+```
+(.databaseId)	(.conclusion)
+(.databaseId)	(.conclusion)
+```
+Adică `gh` primea alt string decât i-am dat, și jq returna **text care arată ca o
+expresie** — nu o eroare. Eliminat `--jq` complet: **parsez JSON în Node.**
+
+**BUG 3 — adnotările sunt un ARRAY, nu `{annotations: []}`.**
+Citeam `.annotations` → `undefined` → raportat ca „nicio adnotare". **Exact forma
+„curat = n-a rulat"** pe care contorul de clippy a fost inventat să o elimine. Iar al
+doilea `catch { continue }` înghițea eroarea și intra în buclă prin toate cele 20 de
+run-uri ca să întoarcă nimic. Reparat: `annotationsOf()` acceptă ambele forme și
+întoarce **`null`, nu `[]`**, când forma e necunoscută.
+
+> **Lecția:** simpla diferență `[]` vs `null` e diferența dintre „zero" și „nu știu".
+> E a cincea oară când apare în proiectul ăsta.
+
+### 9.2.2 Dovada că merge
+
+```
+29 passed, 0 failed
+clippy_last → { "run_id": 49248035073, "verdict": "ran=yes warnings=0 errors=0",
+                "meaning": "clippy executed; the counts are real" }
+```
+
+Testul verifică: handshake, versiune de protocol, **notificări fără răspuns** (un
+răspuns la o notificare strică clienți reali), scheme obiect, `find_in_mods` care
+raportează zero ca zero, `read_log` care refuză `../../etc/passwd`, și erori în loc de
+excepții pentru metodă/uneltă/resursă necunoscută.
+
+## 9.3 `SKILL.md` — scris
+
+`.github/skills/horasio-kernels/SKILL.md`. Conține: când se aplică, **6 reguli care nu
+se încalcă** (prima: „nu optimiza ce nu ai măsurat"), cum se rulează local, cum se
+citește un eșec CI **fără loguri de job**, tabelul „ce s-a încercat și NU merge", și
+starea la zi. E servit și ca resursă MCP (`horasio://skill/kernels`).
+
+---
+
+*Adăugat: 2026-12-14T08:56Z. Hold: run `49245918920` success; recipt
+`bench/hold/mf-2026-12-14T08-52-34Z.txt`. MCP: `tools/mcp/horasio-mcp.mjs`, teste
+`29 passed / 0 failed`.*
