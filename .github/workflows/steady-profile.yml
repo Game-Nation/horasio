@@ -22,7 +22,7 @@ jobs:
       - name: Build and verify diagnostic tick agent
         run: |
           set -euo pipefail
-          bash tools/ci/tick_agent/build.sh "$GITHUB_WORKSPACE/build/tick-agent"
+          bash tools/ci/tick_agent/build.sh "$GITHUB_WORKSPACE/build/tick-agent" 2>&1 | tee /tmp/tick-agent-build.log
           python3 -m unittest discover -s tests -p 'test_tick_agent_analysis.py' -v
       - name: Install pinned bot and Forge protocol support
         run: |
@@ -63,6 +63,7 @@ jobs:
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
             echo 'Requested: 30 synthetic bots across 4 processes, 1.5s stagger per process, 150s; 2G Aikar; seed 123456; no OxiHybrid mod.'
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
+            echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== individual tick diagnostic =='
             grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || echo 'INVALID: no agent application marker'
             if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
