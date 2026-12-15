@@ -15,7 +15,10 @@ function startActionProbe (bots, label) {
       bot.setControlState('forward', false)
       bot.setControlState('jump', false)
       const allowed = new Set(['dirt', 'grass_block', 'sand', 'gravel'])
-      const block = bot.findBlock({ matching: b => allowed.has(b.name) && bot.canDigBlock(b), maxDistance: 4 })
+      // findBlocks tests palette entries with no position; canDigBlock needs a
+      // real world block with coordinates, so only call it after blockAt.
+      const positions = bot.findBlocks({ matching: b => allowed.has(b.name), maxDistance: 4, count: 32 })
+      const block = positions.map(pos => bot.blockAt(pos)).find(b => b && bot.canDigBlock(b))
       if (!block) { stats.no_target++ } else {
         stats.attempts++
         let timeout
