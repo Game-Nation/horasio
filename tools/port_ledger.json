@@ -25,13 +25,24 @@
       "evidence": "https://github.com/iZentric/horasio/actions/runs/49414541624"
     },
     {
-      "method": "net.minecraft.network.PacketBuffer.writeVarInt(int) [mapped name to verify on supplied 1.16.5 jar]",
-      "java_hook": "not integrated; exact runtime name unverified",
+      "method": "net.minecraft.network.PacketBuffer.func_150787_b(int) [SRG 1.16.5]",
+      "java_hook": "not integrated; SRG method verified only in the sampled local runtime",
       "rust_port": "native/kernels/net_stage/src/codec.rs::encode_varint",
       "rust_probe": "native/kernels/net_stage/examples/varint_probe.rs",
       "oracle": "tools/parity/VarIntOracle.java",
-      "status": "existing experimental writer; oracle and Java mapping NOT TESTED; read path not implemented by this entry",
-      "issue": "https://github.com/iZentric/horasio/issues/19"
+      "status": "269 exact writes matched a locally supplied SRG runtime; probe only, JNI and integration unverified",
+      "issue": "https://github.com/iZentric/horasio/issues/19",
+      "evidence": "docs/VARINT-PARITY.md"
+    },
+    {
+      "method": "net.minecraft.network.PacketBuffer.func_150792_a() [SRG 1.16.5]",
+      "java_hook": "not integrated; standalone experimental decoder",
+      "rust_port": "native/kernels/net_stage/src/codec.rs::decode_varint",
+      "rust_probe": "native/kernels/net_stage/examples/varint_read_probe.rs",
+      "oracle": "tools/parity/VarIntReadOracle.java",
+      "status": "10523 value/error/consumption comparisons matched a locally supplied SRG runtime; not integrated",
+      "issue": "https://github.com/iZentric/horasio/issues/19",
+      "evidence": "docs/VARINT-PARITY.md"
     }
   ]
 }

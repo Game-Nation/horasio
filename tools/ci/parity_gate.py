@@ -20,7 +20,8 @@ mode.add_argument('--all', action='store_true')
 a = ap.parse_args()
 patterns = {
     'words': ('native/kernels/packet_zlib/', 'experiments/rustchunk/', 'tools/parity/PacketWordsOracle.java', 'tools/parity/packet_words.py'),
-    'varint': ('native/kernels/net_stage/', 'tools/parity/VarIntOracle.java', 'tools/parity/varint.py'),
+    'varint': ('native/kernels/net_stage/', 'tools/parity/VarIntOracle.java', 'tools/parity/varint.py',
+               'tools/parity/VarIntReadOracle.java', 'tools/parity/varint_read.py'),
 }
 if a.all:
     selected = set(patterns)
@@ -42,8 +43,8 @@ print('Selected harnesses:', ', '.join(sorted(selected)), flush=True)
 classpath = os.environ.get('ORACLE_RUNTIME_CLASSPATH', '')
 if not classpath:
     raise SystemExit('BLOCKED: ORACLE_RUNTIME_CLASSPATH must name a local, legally supplied mapped 1.16.5 runtime and Netty jars.')
-if 'varint' in selected and not os.environ.get('VARINT_WRITE_METHOD'):
-    raise SystemExit('BLOCKED: VARINT_WRITE_METHOD must be verified for the supplied mappings.')
+if 'varint' in selected and not all(os.environ.get(k) for k in ('VARINT_WRITE_METHOD', 'VARINT_READ_METHOD')):
+    raise SystemExit('BLOCKED: VARINT_WRITE_METHOD and VARINT_READ_METHOD must be verified for the supplied mappings.')
 def run(*cmd):
     print('+', ' '.join(cmd), flush=True)
     subprocess.run(cmd, check=True)
@@ -55,13 +56,14 @@ for name in sorted(selected):
         run('cargo', 'build', '--manifest-path', 'native/Cargo.toml', '-p', 'oxihybrid-packet-zlib', '--example', 'words_probe')
         classes.append('tools/parity/PacketWordsOracle.java')
     if name == 'varint':
-        run('cargo', 'build', '--manifest-path', 'native/Cargo.toml', '-p', 'oxihybrid-net-stage', '--example', 'varint_probe')
-        classes.append('tools/parity/VarIntOracle.java')
+        run('cargo', 'build', '--manifest-path', 'native/Cargo.toml', '-p', 'oxihybrid-net-stage', '--example', 'varint_probe', '--example', 'varint_read_probe')
+        classes.extend(('tools/parity/VarIntOracle.java', 'tools/parity/VarIntReadOracle.java'))
 run('javac', '-d', scratch, *classes)
 cp = scratch + os.pathsep + classpath
 if 'words' in selected:
     run('python3', 'tools/parity/packet_words.py', '--java-classpath', cp, '--rust-probe', str(ROOT / 'native/target/debug/examples/words_probe'))
 if 'varint' in selected:
     run('python3', 'tools/parity/varint.py', '--java-classpath', cp, '--java-method', os.environ['VARINT_WRITE_METHOD'], '--rust-probe', str(ROOT / 'native/target/debug/examples/varint_probe'))
+    run('python3', 'tools/parity/varint_read.py', '--java-classpath', cp, '--java-method', os.environ['VARINT_READ_METHOD'], '--rust-probe', str(ROOT / 'native/target/debug/examples/varint_read_probe'))
 print('100% means 100% of what the executed harnesses compared, not full server parity.')
 print('Oracle class scratch retained at', scratch)

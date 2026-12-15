@@ -83,3 +83,13 @@ client joined. It is not a usable release or proof of performance. The engine
 rewrote `eula=false` to true without explicit acceptance in a direct diagnostic
 run; it was reset after shutdown. Generated launchers now require the user to
 set `eula=true` themselves before Java is invoked. Do not bypass that gate.
+
+## VarInt parity slice
+
+See `docs/VARINT-PARITY.md`. `codec::decode_varint` is an experimental,
+unintegrated Rust reader; its result/error and consumed count matched a local
+CatServer SRG PacketBuffer on 10,523 generated inputs. The existing writer
+matched 269 inputs. Runtime provenance beyond local hashes is not established;
+no JNI, real client or performance claim. Standalone offline net-stage tests
+passed 26/26. The single `tools/pr_ready --final` attempt stopped at missing
+`cargo fmt`; workspace-wide final checks and full gate did not run.

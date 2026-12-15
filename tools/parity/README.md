@@ -11,11 +11,14 @@ folder, build the `oxihybrid-packet-zlib` `words_probe` Cargo example, then run
 `packet_words.py --java-classpath <scratch-and-local-runtime> --rust-probe <path>`.
 Never commit the jar, class files, runtime data, or generated Minecraft sources.
 
-## VarInt write oracle
+## VarInt write and read oracles
 
-**NOT RUN.** `VarIntOracle.java` reflectively invokes the supplied runtime's
-exact mapped `PacketBuffer` VarInt write method. Supply the method name only
-after confirming it with `tools/rea_vanilla.py`; names vary by mappings.
-`varint.py` feeds identical boundary and seeded inputs to the actual Java
-method and `native/kernels/net_stage/examples/varint_probe.rs`. It checks writes
-only, not reads, malformed input, JNI or whole packets.
+`VarIntOracle.java` and `VarIntReadOracle.java` reflectively invoke the supplied
+runtime's mapped `PacketBuffer` methods. Confirm the names using
+`tools/rea_vanilla.py`: mappings vary. `varint.py` compares byte-exact writes;
+`varint_read.py` compares read values, error categories and consumed bytes,
+including malformed and noncanonical inputs. The Rust probes call the real
+`net_stage` functions. See `docs/VARINT-PARITY.md` for the local receipt and
+commands. The oracle is tied to the supplied runtime, whose independent
+upstream provenance is not established here. No JNI, full packet, actual
+network connection, Forge compatibility or performance improvement is proven.

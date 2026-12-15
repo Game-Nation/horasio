@@ -33,6 +33,7 @@ jobs:
         env:
           ORACLE_RUNTIME_CLASSPATH: ${{ vars.ORACLE_RUNTIME_CLASSPATH }}
           VARINT_WRITE_METHOD: ${{ vars.VARINT_WRITE_METHOD }}
+          VARINT_READ_METHOD: ${{ vars.VARINT_READ_METHOD }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail

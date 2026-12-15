@@ -113,3 +113,24 @@
   stopped candidate was reset to false. The generated launcher now gates Java
   on explicit operator-set `eula=true`. Never bypass this gate; user must make
   their own EULA decision. The incomplete diagnostic launcher is blocked.
+
+## Rust VarInt reader, isolated differential check
+
+- Implemented an experimental Rust 1.16.5 VarInt reader with explicit
+  consumed-byte reporting on success, truncated input, and oversized values.
+  It is not wired into JNI, a hybrid server, or the Track B protocol path.
+- Inspected `PacketBuffer.func_150787_b(int)` and `func_150792_a()` through the
+  local bytecode query. Local CatServer SRG runtime Java vs Rust: 269 writes and
+  10,523 reads matched exactly on the generated sample, including read error
+  category and consumed count. The runtime's independent vanilla provenance is
+  unverified. Hashes, seed and reproduction are in `docs/VARINT-PARITY.md`.
+- In an offline copied standalone net-stage crate, `cargo check --examples`
+  passed and `cargo test --all-targets` passed 22 unit + 4 allocation tests;
+  one existing unused-Result warning in `tests/no_alloc.rs`. The Python
+  differential runner's mock fail-closed test passed. No real client or
+  performance benchmark, and no full server parity is claimed.
+- Attempted the required `tools/pr_ready --final` once; it stopped immediately
+  because local Cargo lacks `cargo fmt`, so workspace-wide fmt, clippy, tests
+  and the full gate were not completed. The full workspace dependency registry
+  is not provisioned in this isolated sandbox. The CI gate remains fail-closed;
+  it now includes the read oracle and requires its mapped method variable.

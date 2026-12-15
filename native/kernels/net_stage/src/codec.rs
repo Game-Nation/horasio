@@ -40,13 +40,11 @@
 //! is a per-version constant and belongs to whoever owns the version. This
 //! module promises that whatever id it is handed is laid out correctly.
 //!
-//! # What has not run
+//! # Scope
 //!
-//! `cargo test` still has not run on this file. The logic is pinned instead by
-//! `bench/packetsim.c`, which is a transliteration of exactly this code against
-//! the same vectors, and by `bench/packet_parity.c`, which links the vendorable
-//! C and re-checks the bytes. `scripts/verify-all.sh` reports the gap as
-//! BLOCKED rather than passing it.
+//! Bounded Java/Rust VarInt comparisons and their limitations are recorded in
+//! `docs/VARINT-PARITY.md`. They do not establish packet staging, JNI, Forge
+//! compatibility or server performance.
 
 /// Number of bytes `v` occupies as a VarInt.
 ///
@@ -80,6 +78,36 @@ pub fn encode_varint(out: &mut [u8], at: usize, v: i32) -> usize {
     }
     out[at] = u as u8;
     at + 1
+}
+
+/// Why a VarInt read could not finish. The returned consumed count is the
+/// number of bytes the 1.16.5 reader would have consumed before the error.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DecodeError {
+    /// Input ended before a terminating byte was available.
+    Incomplete,
+    /// A sixth byte was read, regardless of its continuation bit.
+    TooBig,
+}
+
+/// Read one Minecraft 1.16.5 VarInt and report consumed bytes, even on error.
+///
+/// Like the Java reader, this accepts non-canonical encodings and ignores
+/// overflow bits in the fifth byte. It consumes a sixth byte before reporting
+/// `TooBig`; five continuation bytes without a sixth instead are incomplete.
+/// This function is experimental and is not connected to a live server.
+pub fn decode_varint(input: &[u8]) -> (Result<i32, DecodeError>, usize) {
+    let mut value = 0u32;
+    for (index, &byte) in input.iter().enumerate() {
+        if index == 5 {
+            return (Err(DecodeError::TooBig), 6);
+        }
+        value |= ((byte & 0x7f) as u32).wrapping_shl((index * 7) as u32);
+        if byte & 0x80 == 0 {
+            return (Ok(value as i32), index + 1);
+        }
+    }
+    (Err(DecodeError::Incomplete), input.len())
 }
 
 /// Why a packet could not be encoded.
@@ -152,6 +180,22 @@ mod tests {
             assert_eq!(at, want.len(), "length for {v}");
             assert_eq!(&out[..at], *want, "bytes for {v}");
             assert_eq!(varint_len(*v), want.len(), "varint_len for {v}");
+        }
+    }
+
+    #[test]
+    fn decode_varint_boundaries_and_consumption() {
+        let cases: &[(&[u8], Result<i32, DecodeError>, usize)] = &[
+            (&[], Err(DecodeError::Incomplete), 0),
+            (&[0x80], Err(DecodeError::Incomplete), 1),
+            (&[0x80, 0], Ok(0), 2),
+            (&[0x80, 1, 42], Ok(128), 2),
+            (&[0xff, 0xff, 0xff, 0xff, 0x7f], Ok(-1), 5),
+            (&[0x80, 0x80, 0x80, 0x80, 0x80], Err(DecodeError::Incomplete), 5),
+            (&[0x80, 0x80, 0x80, 0x80, 0x80, 0, 42], Err(DecodeError::TooBig), 6),
+        ];
+        for &(bytes, result, consumed) in cases {
+            assert_eq!(decode_varint(bytes), (result, consumed), "{bytes:?}");
         }
     }
 
