@@ -327,3 +327,21 @@ independently written catalog tooling and offline integrity tests; connected
 those tests to branch parity workflow, which is not enabled on default branch.
 Next: verify external-host identities, inspect remaining documents and workflows
 semantically by priority, and advance private hybrid/client testing separately.
+
+### Private candidate metadata checks
+
+In response to the owner's request to build the actual mod/plugin server, added
+`tools/server/audit_candidate_metadata.py`: read-only inspection of bounded
+Forge/Bukkit descriptors and declared mandatory dependency closure, duplicate
+IDs, and candidate manifest flags. It does not load classes or start a game.
+Python 3.11/PyYAML requirements and limitations are in
+`docs/PRIVATE-HYBRID-CANDIDATE.md`. The local incomplete candidate has 14 parsed
+mod and 14 plugin descriptors with zero unresolved declared mandatory edges
+among present JARs; the audit correctly exits 1 because eight inputs remain
+missing/mismatched and the candidate reports Forge 36.2.39, not target 36.2.42.
+The audit trusts candidate manifest fields and does not resolve version ranges,
+aliases, nested JARs, runtime availability, classloading or actual gameplay.
+No EULA accepted, game launched, client joined, live world touched, or private
+report/JAR published. Synthetic tests cover malformed archives, duplicate IDs,
+client-only/optional edges, YAML unsafe tags, wrong versions and incomplete
+inputs. A synthetic-only hosted mode is defined; check its actual run separately.

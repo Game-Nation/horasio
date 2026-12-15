@@ -98,3 +98,13 @@ repositories and other gaps are explicit in `docs/PROJECT-REVIEW.md`. No claim
 is made that every listed project contributed code. This research does not
 replace the first priority above: an isolated, complete hybrid candidate and an
 unchanged real client test.
+
+### Hybrid candidate: metadata-only dependency check
+
+The incomplete scratch candidate's 14 present mod and 14 plugin descriptors
+were statically parsed. No mandatory declared edge was missing among those
+present, but **eight inputs remain missing/mismatched**, and the engine reports
+Forge 36.2.39 rather than target 36.2.42. The new audit exits nonzero for this
+candidate; it cannot prove runtime behavior, version compatibility or a client
+join. See `docs/PRIVATE-HYBRID-CANDIDATE.md`. No game was started or EULA
+accepted for this check.

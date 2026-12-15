@@ -234,3 +234,18 @@ workflow is branch-only and not proof of a hosted run. See
 licenses. Keep the user's request open; do not claim integration from every
 project or copy code without rights. The private hybrid and unchanged-client
 objective remains unachieved.
+
+### Private candidate static metadata audit
+
+The owner clarified the target is to build our own mod/plugin-capable server,
+not merely catalog external projects. Work on issue #8 added a non-executing
+Forge/Bukkit metadata dependency audit: `tools/server/audit_candidate_metadata.py`.
+The existing incomplete scratch candidate parsed 14 mod + 14 plugin descriptors;
+zero absent declared mandatory edges among those present is NOT a full-pack or
+runtime result. Eight inputs remain missing/mismatched, candidate says Forge
+36.2.39 rather than target 36.2.42, and the tool exits 1. It trusts the private
+candidate manifest and does not resolve versions, dynamic JARs or aliases.
+No game/client ran; EULA remains unaccepted. Requirements and reproduction are
+in `docs/PRIVATE-HYBRID-CANDIDATE.md`. Continue by privately provisioning the
+correct complete runtime/mods and testing the real unchanged client under an
+appropriately isolated setup, without publishing private binaries.

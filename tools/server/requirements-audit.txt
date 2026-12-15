@@ -1,0 +1,2 @@
+# Offline metadata audit only; never required by the Minecraft server itself.
+PyYAML==6.0.2

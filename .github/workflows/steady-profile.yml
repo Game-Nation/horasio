@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -43,8 +43,26 @@ jobs:
             esac
           done < "$RUNNER_TEMP/owner-input-audit.txt"
           exit "$status"
+  private-metadata-test:
+    if: inputs.mode == 'private-metadata-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run synthetic private-candidate tests
+        run: |
+          set -euo pipefail
+          python3 -m pip install -r tools/server/requirements-audit.txt
+          python3 -m unittest discover -s tests -p 'test_candidate_metadata.py' -v
+          python3 -m unittest discover -s tests -p 'test_assemble_private_server.py' -v
+          python3 -m unittest discover -s tests -p 'test_fetch_private_mods.py' -v
   profile:
-    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
+    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:

@@ -138,3 +138,43 @@ usage; obtain authorization before any live networking or deployment.
 uses synthetic JARs and mocks. It checks input auditing, no overwrite, runtime
 matching, unsafe path rejection and EULA/startup guards; it does not establish a
 Minecraft server boot or EULA acceptance.
+
+## Offline Forge/Bukkit metadata audit
+
+`tools/server/audit_candidate_metadata.py` reads only the generated private
+candidate's `candidate.json`, `mods/*.jar` Forge `META-INF/mods.toml`, and
+`plugins/*.jar` Bukkit `plugin.yml`. It does not run class files, start a
+server, accept the EULA, read a world or send data to the network. The tool
+requires Python 3.11 and PyYAML (`tools/server/requirements-audit.txt`). For
+example, after installing that requirement into a suitable private environment:
+
+```sh
+python3 tools/server/audit_candidate_metadata.py /private/scratch/candidate
+# Only when needed: includes private names and dependency IDs; do not publish:
+python3 tools/server/audit_candidate_metadata.py /private/scratch/candidate --details
+```
+
+The audit detects unreadable/duplicate/oversized descriptors, duplicate mod or
+plugin names, and declared mandatory server-side Forge or hard Bukkit plugin
+dependencies absent from the parsed top-level JAR names. It excludes explicitly
+client-only and optional Forge dependencies. It treats Minecraft and Forge as
+provided platform names. It checks the candidate manifest's **declared** input
+completeness, copied-runtime flag and reported Forge version against target
+36.2.42. It does not independently authenticate that manifest or rehash its
+contents. It does not resolve version ranges, runtime-injected or nested JARs,
+plugin `provides` aliases, soft dependencies, classloading, licensing, plugin
+function, gameplay, or client compatibility. An absent declaration can be a
+false alarm when loaders provide it dynamically; a zero count is **not** proof
+of a working set. Exit 0 means only these bounded checks found no issue; exit 1
+means an observed incomplete/mismatched candidate or unresolved declaration;
+exit 2 means the scan could not be completed safely. The audit is intentionally
+separate from the launcher and does not override its EULA or isolation guards.
+
+On the existing **incomplete private diagnostic**, the tool parsed 14 present
+mod and 14 plugin descriptors, found no duplicates or unresolved declared
+mandatory dependencies among *those present*, and exited 1 because the
+candidate declares incomplete inputs and its engine reports 36.2.39. Eight
+server inputs remain missing or hash-mismatched. The result is not a full-pack
+check and does not explain or resolve the previous classloading errors. No
+private names, binaries or detailed metadata reports were published. Synthetic
+fixtures cover the audit's limits; no server was started for this check.
