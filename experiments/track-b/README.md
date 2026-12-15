@@ -31,3 +31,10 @@ Never run on a live world or public server.
 The empty example at `experiments/track-b/forge-probe.example.json` is only a
 schema illustration, not a real Forge or CUANTIC configuration. Keep actual
 advertisements and captures outside the repository.
+
+If you already have a private transcript in the replay format, use
+`python3 tools/track-b/make_probe_config.py --transcript /private/capture.json --output /private/probe.json`
+to extract its server mod-list advertisement into a new private file outside
+this repository. The tool refuses to overwrite existing files. Client-side
+requirements remain empty until reviewed; it does not capture traffic or infer
+that the mods work. Do not publish transcripts or extracted configuration.
