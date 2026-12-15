@@ -711,6 +711,8 @@ jobs:
           cd build/track-b/feather
           cargo test --locked -p feather-server --lib forge_probe::tests 2>&1 | tee "$RUNNER_TEMP/track-b-build.log"
           grep -q 'test result: ok. 4 passed;' "$RUNNER_TEMP/track-b-build.log"
+          cargo test --locked -p feather-server --lib forge_probe::forge_wire::tests 2>&1 | tee "$RUNNER_TEMP/track-b-wire-tests.log" | tee -a "$RUNNER_TEMP/track-b-build.log"
+          grep -q 'test result: ok. 4 passed;' "$RUNNER_TEMP/track-b-wire-tests.log"
       - name: Publish build or focused test status
         if: always()
         run: |

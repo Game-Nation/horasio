@@ -37,7 +37,13 @@ if not classpath:
 if 'varint' in selected and not all(os.environ.get(k) for k in ('VARINT_WRITE_METHOD', 'VARINT_READ_METHOD')):
     raise SystemExit('BLOCKED: VARINT_WRITE_METHOD and VARINT_READ_METHOD must be verified for the supplied mappings.')
 def run(*cmd):
-    print('+', ' '.join(cmd), flush=True)
+    # The supplied classpath can contain private directory names; do not echo
+    # them into public CI logs. The subprocess still receives the real value.
+    display = list(cmd)
+    for index, arg in enumerate(cmd[:-1]):
+        if arg in ('--classpath', '--java-classpath'):
+            display[index + 1] = '<local-runtime-classpath>'
+    print('+', ' '.join(display), flush=True)
     subprocess.run(cmd, check=True)
 # Temporary classes are written outside the checkout; no jar/data is committed.
 scratch = tempfile.mkdtemp(prefix='horasio-parity-')
@@ -62,6 +68,7 @@ if 'varint' in selected:
 if 'forge_modlist' in selected:
     # The supplied runtime must additionally contain Forge's matching SRG jar.
     run('python3', 'tools/parity/forge_modlist.py', '--classpath', classpath)
+    run('python3', 'tools/parity/forge_wrapper.py', '--classpath', classpath)
 if 'rustnet' in selected:
     # CI is Linux. Honor Cargo's target directory override if explicitly set.
     target = Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'native/target')).resolve()

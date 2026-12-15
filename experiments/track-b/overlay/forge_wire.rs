@@ -55,10 +55,17 @@ pub fn mod_list(mods: &[String], channels: &BTreeMap<String, String>, registries
     }
     put_int(&mut out, count(registries.len())?);
     for item in registries { put_text(&mut out, &resource(item)?)?; }
+    wrap_handshake(&out)
+}
+
+/// Wrap an already encoded inner packet; the caller owns the discriminator.
+/// Input is borrowed and is not consumed (unlike the Java ByteBuf reader index).
+pub fn wrap_handshake(payload: &[u8]) -> Result<Vec<u8>, &'static str> {
+    if payload.len() > LIMIT { return Err("Forge wrapper too large"); }
     let mut wrapper = Vec::new();
     put_text(&mut wrapper, "fml:handshake")?;
-    put_int(&mut wrapper, out.len() as u32);
-    wrapper.extend_from_slice(&out);
+    put_int(&mut wrapper, payload.len() as u32);
+    wrapper.extend_from_slice(payload);
     if wrapper.len() > LIMIT { return Err("Forge wrapper too large"); }
     Ok(wrapper)
 }
@@ -66,6 +73,15 @@ pub fn mod_list(mods: &[String], channels: &BTreeMap<String, String>, registries
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn wrapper_preserves_payload_and_enforces_frame_limit() {
+        let payload = [1u8, 2, 3];
+        let wrapper = wrap_handshake(&payload).unwrap();
+        assert_eq!(wrapper, b"\x0dfml:handshake\x03\x01\x02\x03");
+        assert_eq!(payload, [1, 2, 3]);
+        assert!(wrap_handshake(&vec![0; LIMIT]).is_err());
+        assert!(wrap_handshake(&vec![0; LIMIT + 1]).is_err());
+    }
     #[test]
     fn resource_location_defaults_and_validation() {
         assert_eq!(resource("foo").unwrap(), "minecraft:foo");

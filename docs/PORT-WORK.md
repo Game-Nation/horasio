@@ -41,7 +41,8 @@ required. Automatic regression issue creation/closure is not implemented.
 
 **100% means 100% of what the executed harnesses compare.** Registered
 harness groups cover PacketBuffer long-array writes, VarInt reads and writes,
-RustNet compression frames/JNI, and the Forge server mod-list encoder body.
+RustNet compression frames/JNI, the Forge server mod-list encoder body, and
+the login wrapper on synthetic payloads.
 Local VarInt and compression samples used a supplied CatServer SRG reference;
 the Forge sample used its Forge 36.2.39 JAR. The long-array harness is not yet
 verified against a real runtime. The complete gate remains blocked until a

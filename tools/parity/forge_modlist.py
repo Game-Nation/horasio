@@ -69,7 +69,7 @@ def main():
             raise SystemExit('unexpected oracle result category')
         print('Forge S2CModList body: %d cases matched (%d byte-exact, %d rejection-category), seed=1165 input_sha256=%s' %
               (expected, success, errors, hashlib.sha256(corpus).hexdigest()))
-        print('Synthetic local SRG/Forge runtime only; wrapper, client reply, gameplay and full protocol not proven.')
+        print('Synthetic local SRG/Forge runtime only; this comparison excludes the wrapper, client reply, gameplay and full protocol.')
 
 
 if __name__ == '__main__':

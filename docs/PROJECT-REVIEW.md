@@ -29,8 +29,8 @@ The project findings below summarize selected README and architecture passages, 
 
 ## Applied locally
 
-- Real-runtime PacketBuffer oracles and Rust probes are staged under `tools/parity/`; neither has run. The writeVarInt mapped method name must be verified against the locally supplied runtime.
-- `tools/port_ledger.py` and `tools/rea_vanilla.py` are deliberately partial. `tools/pr_ready --final` is an explicit end-stage command, not an automatic test.
+- Local CatServer SRG Java/Rust VarInt samples and Forge 36.2.39 compression/mod-list/wrapper samples ran with separately supplied runtimes; the exact cases, hashes and limitations are in `docs/VARINT-PARITY.md`, `experiments/rustnet/README.md`, and `experiments/track-b/README.md`. These do not establish full Forge or server parity.
+- `tools/port_ledger.py` and `tools/rea_vanilla.py` remain deliberately partial. `tools/pr_ready --final` is an explicit end-stage command; its full strict gate has not passed.
 - `tools/check_public_tree.py` blocks common risky file paths but is not a copyright scanner. This repository already has 14 tracked third-party plugin jars from earlier work; no deletion is implied and new jars are blocked by the hook.
-- A fail-closed, test-deferred parity gate is defined for two registered write harnesses; runtime provisioning, required branch protection and regression issue automation are not configured. See `docs/PORT-WORK.md`.
+- A fail-closed parity gate selects multiple affected harness groups. Runtime provisioning, required branch protection and regression issue automation are not configured. See `docs/PORT-WORK.md`.
 - Performance and plugin/mod support are not inferred from third-party claims.

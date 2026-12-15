@@ -27,4 +27,5 @@ python3 tools/parity/varint.py --java-classpath "$scratch:$ORACLE_RUNTIME_CLASSP
 python3 tools/parity/varint_read.py --java-classpath "$scratch:$ORACLE_RUNTIME_CLASSPATH" --java-method "$VARINT_READ_METHOD" --rust-probe "$root/native/target/debug/examples/varint_read_probe"
 RUSTNET_LIB="$root/native/target/debug/liboxihybrid_packet_zlib.so" bash experiments/rustnet/test-oracle.sh
 python3 tools/parity/forge_modlist.py --classpath "$ORACLE_RUNTIME_CLASSPATH"
+python3 tools/parity/forge_wrapper.py --classpath "$ORACLE_RUNTIME_CLASSPATH"
 echo "Scratch oracle classes retained at $scratch; no Forge join or complete parity implied."

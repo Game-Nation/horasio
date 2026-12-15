@@ -195,3 +195,14 @@ Hosted Feather overlay integration / four synthetic probe tests passed:
 https://github.com/iZentric/horasio/actions/runs/49631377762 (`7f021541`).
 No Java oracle, server or client ran in that job. The local watch timed out just
 before workflow completion; the GitHub API confirmed success afterwards.
+
+### Forge login-wrapper oracle
+
+The experimental Feather wrapper was checked against local Forge 36.2.39
+`FMLLoginWrapper.wrapPacket`: 266 byte-identical synthetic frames, different
+Java/Rust input ownership semantics. It remains bounded and experimental; the
+discriminator, target 36.2.42, complete login, real client, registries, mod and
+plugin operation and performance are not proven. Java and Rust test data/hashes
+and bytecode command are in `experiments/track-b/README.md`. The focused local
+gate used mocked changed-path selection and actual Java/Rust subprocesses, not
+full CI. Gate logs no longer print the private runtime classpath.

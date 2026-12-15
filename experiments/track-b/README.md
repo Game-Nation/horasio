@@ -62,8 +62,9 @@ normalizes/validates identifiers and applies the observed limit; duplicate
 canonical channel names are deliberately rejected. Our additional string,
 entry and frame bounds are stricter than Forge and this sample does not prove
 full error parity. Decoding and channel-policy normalization are separate,
-unverified work. The wrapper, discriminator, reply, registry sync, live client,
-mod/plugin execution and any performance gain remain **unverified**.
+unverified work. The wrapper has a separate bounded comparison below; the
+discriminator, reply, registry sync, live client, mod/plugin execution and any
+performance gain remain **unverified**.
 
 Reproduce with separately acquired local JARs (never commit game files):
 
@@ -85,3 +86,29 @@ gate also selects this harness for Track B changes and requires Forge in
 Hosted overlay application and four focused synthetic probe tests passed in
 [49631377762](https://github.com/iZentric/horasio/actions/runs/49631377762)
 at `7f021541`; this job did not execute the Java oracle or start a server.
+
+## Actual Forge login-wrapper comparison
+
+The local Forge 36.2.39 reference was queried with
+`tools/rea_vanilla.py --jar /private/forge-universal.jar net.minecraftforge.fml.network.FMLLoginWrapper wrapPacket`.
+The Java oracle invokes that **actual private method** via reflection on an
+instance allocated without running the networking constructor. It neither
+starts Forge nor connects a client. Synthetic raw payloads use the fixed inner
+channel `fml:handshake`; this comparison does **not** prove the discriminator
+or handshake state. `forge_wire.rs::wrap_handshake` is the same bounded wrapper
+used by the Feather overlay. It borrows input, whereas Java advances the source
+buffer's reader index; the oracle checks Java's index consumption separately,
+not equality of the Rust ownership semantics.
+
+Result: **266 byte-exact wrapper frames**, including offsets and payload lengths
+around VarInt boundaries and through 262,144 bytes. Seed 116512; corpus SHA-256
+`de3f706fb4a5ec11b8730dab1c1010e8bdf57e62e56b8eece4e1760590f7db16`.
+Wrapper output is deliberately capped at 1 MiB, unlike the Java method. This is
+bounded parity for the sampled channel/payloads, not full protocol parity; reply,
+discriminator, Forge 36.2.42, actual client join, mod/plugin operation and
+performance are still unverified. Same local runtime and provenance caveats as
+above. Reproduce with the previously described local classpath:
+
+```sh
+python3 tools/parity/forge_wrapper.py --classpath '/private/server-srg.jar:/private/forge-universal.jar:/private/runtime/*'
+```

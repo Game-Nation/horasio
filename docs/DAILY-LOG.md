@@ -269,3 +269,20 @@ at `7f021541` applied the overlay to pinned Feather and passed all four focused
 synthetic Forge probe tests. This is not the local Java oracle and no server or
 client ran. The local blocking watch timed out near completion; the GitHub API
 subsequently reported workflow and focused step successful.
+
+### Forge login-wrapper Java/Rust comparison
+
+Claimed #12. The experimental Feather encoder now shares its wrapper with a
+standalone Rust probe. The actual local Forge 36.2.39
+`FMLLoginWrapper.wrapPacket` was invoked reflectively without booting a server;
+266 synthetic payloads produced exactly matching bytes, with seed 116512 and
+input SHA-256 `de3f706fb4a5ec11b8730dab1c1010e8bdf57e62e56b8eece4e1760590f7db16`.
+Offsets and lengths up to 262,144 bytes and VarInt boundaries were covered.
+Java input reader index advanced; Rust borrows its slice, so ownership/index
+semantics are not equal. Rust's wrapper enforces a 1 MiB bound and the sample
+used one channel. Discriminator, actual target Forge 36.2.42, complete login,
+registry sync, gameplay and speed are unverified. See `experiments/track-b/README.md`.
+The Forge parity gate ran locally with the changed-path response mocked while
+using real Java/Rust execution; the full normal gate did not run. Gate command
+logging now redacts the private runtime classpath. Hosted overlay result must be
+recorded separately after the code is pushed.
