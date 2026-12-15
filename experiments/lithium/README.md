@@ -35,3 +35,13 @@ Missing files, unexpected marker, incomplete population, or action failure
 invalidate an arm. Semantic parity and iteration-order differences remain open.
 Never use this config or the upstream pre-release on a live world; it is not a
 Rust port or proof of compatibility, production safety, or 24-hour operation.
+
+## Isolated preliminary result
+
+[Debug run 49558272109](https://github.com/iZentric/horasio/actions/runs/49558272109)
+completed its preflight and one candidate arm. The sampled interval reported
+30 synthetic bots, tick-method p95 42.659 ms and p99 58.128 ms, CPU 1.9 cores
+and RSS 2663 MB (whole-run process medians). Candidate and population gates
+passed in that workflow; it is one arm, **not a comparison**, and does not
+prove a performance gain. Artifacts exist but the sandbox could not access the
+artifact CDN; annotations are the accessible receipt.

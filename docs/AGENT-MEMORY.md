@@ -58,6 +58,6 @@
   violated the standing test deferral: its preliminary tests completed and an
   isolated server step started before cancellation. Do not repeat without
   explicit permission, which the owner subsequently granted for isolated tests.
-  The tracker-only experiment remains unrun until a new receipt is recorded.
+  Tracker-only debug 49558272109 ran one candidate arm; no A/B conclusion.
   Historical Lithium candidate ABBA 49447737880 did show a narrower synthetic
   tick-method p95 improvement; do not attribute it to the tracker rule.

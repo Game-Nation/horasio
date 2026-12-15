@@ -65,3 +65,13 @@
   not proof for any one optimization or the full modpack. Prepared an unrun,
   disposable tracker-only variant; it deliberately cannot validate candidate
   arms until runtime mixin application can be proved. No production change.
+
+## Owner-authorized isolated testing
+
+- Owner authorized isolated tests and comparisons. Local tracker-profile unit
+  test passed; hosted debug [49558272109](https://github.com/iZentric/horasio/actions/runs/49558272109)
+  passed preflight and completed one 30-bot candidate arm: p95 42.659 ms and
+  p99 58.128 ms in the instrumented tick method; CPU 1.9 cores, RSS 2663 MB
+  as whole-run medians. One candidate arm alone is not an A/B performance win.
+  The artifact CDN was unreachable here; annotations remain accessible. No
+  live VPS/world, complete owner pack, real Forge client or 24h test.

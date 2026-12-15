@@ -427,10 +427,10 @@ jobs:
           for d in "$base"/run-[1-6]-[AB]; do
             [ -d "$d" ] || continue
             label=${d##*/}
-            for source in "$d/analysis.txt" "$d/receipt.txt"; do
+            for source in "$d/analysis.txt" "$d/receipt.txt" "$d/tracker-marker.txt" "$d/actions.txt"; do
               [ -f "$source" ] || continue
               while IFS= read -r line; do
-                case "$line" in *SAMPLED\ FULL*|*INVALID*|*consum:*|*GC:*)
+                case "$line" in *SAMPLED\ FULL*|*INVALID*|*VALID\ sampled*|*TRACKER_MARKER*|*ACTION_PROBE*|*consum:*|*GC:*)
                   escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
                   echo "::notice title=${label}::${escaped}";; esac
               done < "$source"
