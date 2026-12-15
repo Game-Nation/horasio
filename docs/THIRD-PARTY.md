@@ -23,3 +23,9 @@ or Mojang source code. The protocol reference is incomplete and is not a
 compatibility guarantee. MinecraftForge 1.16.x describes its own source as
 LGPL-2.1 with separate MCP-data restrictions; no Forge or MCP code/data has been
 copied by this change.
+
+The wrapper's length-delimited inner-packet layout was cross-checked against
+PrismarineJS `node-minecraft-protocol-forge`, revision
+`3d86a35acbb50c5a56e8e0ca5db5496230ad4362`, whose `package.json` declares
+BSD-3-Clause. No PrismarineJS source or schema was copied into this project;
+this is a wire-format observation, not a verified implementation.

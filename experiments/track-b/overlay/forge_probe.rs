@@ -91,9 +91,8 @@ fn load_config() -> anyhow::Result<Config> {
     Ok(config)
 }
 fn mod_list(config: &Config) -> anyhow::Result<Vec<u8>> {
-    // Login-wrapper channel followed by a server mod-list packet (FML2).
+    // FML2: build the inner packet, then wrap it with channel and byte length.
     let mut out = Vec::new();
-    put_text(&mut out, "fml:handshake")?;
     put_int(&mut out, 1);
     put_int(&mut out, count(config.mods.len())?);
     for item in &config.mods { put_text(&mut out, item)?; }
@@ -101,12 +100,19 @@ fn mod_list(config: &Config) -> anyhow::Result<Vec<u8>> {
     for (name, marker) in &config.channels { put_text(&mut out, name)?; put_text(&mut out, marker)?; }
     put_int(&mut out, count(config.registries.len())?);
     for item in &config.registries { put_text(&mut out, item)?; }
-    Ok(out)
+    let mut wrapper = Vec::new();
+    put_text(&mut wrapper, "fml:handshake")?;
+    put_int(&mut wrapper, out.len() as u32);
+    wrapper.extend_from_slice(&out);
+    if wrapper.len() > LIMIT { bail!("Forge wrapper too large"); }
+    Ok(wrapper)
 }
 fn check_reply(data: &[u8], config: &Config) -> anyhow::Result<()> {
     if data.len() > LIMIT { bail!("Forge reply too large"); }
     let mut input = data;
     if read_text(&mut input)? != "fml:handshake" { bail!("unexpected Forge reply channel"); }
+    let inner_len = read_int(&mut input)? as usize;
+    if inner_len != input.len() { bail!("invalid Forge wrapper length"); }
     if read_int(&mut input)? != 2 { bail!("unexpected Forge reply kind"); }
     let mods = read_names(&mut input)?;
     let channels = read_pairs(&mut input)?;
