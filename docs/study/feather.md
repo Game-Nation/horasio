@@ -7,4 +7,4 @@ Pinned [4b152224ca8308c331a00e70dea97e98f6cab9bd](https://github.com/feather-rs/
 - **Entity, lighting, tick loop:** not yet semantically inspected; no claims.
 - **Requested component:** no new Feather codec extraction/parity test in this study; existing pinned source/overlay is not proof that the requested new component is integrated.
 
-Hosted upstream release-build, selected tests and benchmark attempt: [study job](https://github.com/iZentric/horasio/actions/runs/49652740308/job/152929698082). See its final status and logs; no idle RSS (no server launched). No test here validates Forge, the original client, the hybrid, or plugin compatibility.
+Hosted upstream release build and selected `feather-protocol` library tests: [study job](https://github.com/iZentric/horasio/actions/runs/49652740308/job/152929698082) **succeeded**; the script fails the job if either command fails. No dedicated benchmark identified. Exact duration and binary size are in the job summary; those details were not retrieved locally. No idle RSS (no server launched). No test here validates Forge, the original client, the hybrid, or plugin compatibility.

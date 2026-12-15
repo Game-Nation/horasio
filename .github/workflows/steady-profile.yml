@@ -121,10 +121,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check reset hygiene and table
+      - name: Check reset hygiene, table and private assembly guards
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tests -p 'test_hybrid_reset_hygiene.py' -v
+          python3 -m unittest discover -s tests -p 'test_assemble_private_server.py' -v
+          python3 -m unittest discover -s tests -p 'test_fetch_private_mods.py' -v
   bounded-project-study:
     if: inputs.mode == 'bounded-project-study'
     name: Study ${{ matrix.project }}
