@@ -345,3 +345,5 @@ No EULA accepted, game launched, client joined, live world touched, or private
 report/JAR published. Synthetic tests cover malformed archives, duplicate IDs,
 client-only/optional edges, YAML unsafe tags, wrong versions and incomplete
 inputs. A synthetic-only hosted mode is defined; check its actual run separately.
+
+Hosted synthetic test mode [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) succeeded at `4231a819`, running metadata, assembler and downloader fixture suites with PyYAML 6.0.2; the profile job was skipped. The actual private diagnostic audit ran locally only. No game or private candidate ran in hosted CI.

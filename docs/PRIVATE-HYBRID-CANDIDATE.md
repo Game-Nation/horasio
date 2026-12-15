@@ -178,3 +178,5 @@ server inputs remain missing or hash-mismatched. The result is not a full-pack
 check and does not explain or resolve the previous classloading errors. No
 private names, binaries or detailed metadata reports were published. Synthetic
 fixtures cover the audit's limits; no server was started for this check.
+
+The synthetic-only GitHub workflow [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) succeeded at `4231a819`: it installs PyYAML 6.0.2 and runs the metadata, assembler and downloader fixture tests. The profile job was skipped. The run did not receive the private candidate, execute the local descriptor audit, start a server, download the modpack or connect a client.

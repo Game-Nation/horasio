@@ -249,3 +249,4 @@ No game/client ran; EULA remains unaccepted. Requirements and reproduction are
 in `docs/PRIVATE-HYBRID-CANDIDATE.md`. Continue by privately provisioning the
 correct complete runtime/mods and testing the real unchanged client under an
 appropriately isolated setup, without publishing private binaries.
+Synthetic hosted tests for this work passed [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) at `4231a819`; profile skipped, private candidate and Java game not run on hosted CI.
