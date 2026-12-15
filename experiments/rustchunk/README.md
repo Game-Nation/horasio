@@ -29,3 +29,31 @@ Both arms have the same action probe and operator-enabled synthetic bots;
 AB uses five-minute holds and gates population, server-reported air updates
 and native activation. This tests tick-method duration, not whole-tick MSPT.
 Do not use on a real world or VPS.
+
+## Result: no demonstrated gameplay gain
+
+The isolated five-minute ABBA run
+[`49475874348`](https://github.com/iZentric/horasio/actions/runs/49475874348)
+used the same stopped fixture, 30 synthetic moving bots and server-air action
+probe in both arms. All four population and action gates passed; B also passed
+runtime packet-byte parity on startup. The sampled **tick-method** timings were:
+
+| arm | p50 ms | p95 ms | p99 ms | Rust arrays (whole run) |
+| --- | ---: | ---: | ---: | ---: |
+| A1 original | 6.460 | 11.408 | 16.012 | 0 |
+| B2 Rust | 6.947 | 12.211 | 18.052 | 151,060 |
+| B3 Rust | 7.220 | 12.526 | 18.021 | 185,340 |
+| A4 original | 6.537 | 12.041 | 17.150 | 0 |
+
+The mean of the two p95s rose from **11.7245 ms to 12.3685 ms** (about
+**5.5% worse**), not a performance improvement. Counters include startup and
+shutdown and do not prove how much work occurred in the sampled window. This
+is one hosted-runner comparison, not whole-tick MSPT, 24 hours, a real Forge
+client or proof all owner mods/plugins work. Server-reported air at each
+bot's target does not prove which bot changed it. Do not deploy the candidate.
+
+The short debug run [`49475841842`](https://github.com/iZentric/horasio/actions/runs/49475841842)
+passed runtime parity and activated native encoding but held only 29 of 30
+bots, so it is invalid for gameplay timing. The earlier debug run
+[`49474545081`](https://github.com/iZentric/horasio/actions/runs/49474545081)
+used a previous revision without the runtime-parity gate and was not an A/B.
