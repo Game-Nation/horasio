@@ -18,11 +18,12 @@ python3 tools/check_public_tree.py
 cargo fmt --manifest-path native/Cargo.toml --all -- --check
 cargo clippy --manifest-path native/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path native/Cargo.toml --all-targets
-cargo build --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --example words_probe
+cargo build --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --lib --example words_probe
 cargo build --manifest-path native/Cargo.toml -p oxihybrid-net-stage --example varint_probe --example varint_read_probe
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/horasio-oracle.XXXXXXXX")
 javac -d "$scratch" tools/parity/PacketWordsOracle.java tools/parity/VarIntOracle.java tools/parity/VarIntReadOracle.java
 python3 tools/parity/packet_words.py --java-classpath "$scratch:$ORACLE_RUNTIME_CLASSPATH" --rust-probe "$root/native/target/debug/examples/words_probe"
 python3 tools/parity/varint.py --java-classpath "$scratch:$ORACLE_RUNTIME_CLASSPATH" --java-method "$VARINT_WRITE_METHOD" --rust-probe "$root/native/target/debug/examples/varint_probe"
 python3 tools/parity/varint_read.py --java-classpath "$scratch:$ORACLE_RUNTIME_CLASSPATH" --java-method "$VARINT_READ_METHOD" --rust-probe "$root/native/target/debug/examples/varint_read_probe"
+RUSTNET_LIB="$root/native/target/debug/liboxihybrid_packet_zlib.so" bash experiments/rustnet/test-oracle.sh
 echo "Scratch oracle classes retained at $scratch; no Forge join or complete parity implied."

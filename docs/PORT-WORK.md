@@ -29,8 +29,9 @@ entry, not assumed. This queue covers initial high-risk slices, not every
 
 `.github/workflows/parity-gate.yml` defines a single named, always-reporting
 job. The owner has authorized isolated tests, but the repository variable
-`PARITY_TESTING_APPROVED` has not been set and the gate remains fail-closed.
-PRs select affected harnesses (unknown changes select both), while
+`PARITY_TESTING_APPROVED` has not been set as a runner opt-in and the gate
+remains fail-closed.
+PRs select affected harnesses (unknown changes select all), while
 scheduled/manual runs select all registered harnesses. A missing local mapped
 runtime or verified method name fails closed. No mechanism to provision that
 runtime to the GitHub-hosted runner has yet been set up, so it is not ready to
@@ -38,6 +39,11 @@ pass. The schedule only operates from the default branch after the workflow is
 merged. No branch protection has been configured; no claim that the check is
 required. Automatic regression issue creation/closure is not implemented.
 
-**100% means 100% of what the executed harnesses compare.** There are currently
-only two registered write-side harnesses, neither has run against Java, and
-read, mod, plugin and gameplay behavior remain outside this gate.
+**100% means 100% of what the executed harnesses compare.** Registered
+harness groups cover PacketBuffer long-array writes, VarInt reads and writes,
+and RustNet compression frames/JNI. The local VarInt and compression samples
+have run against a locally supplied CatServer SRG reference; the long-array
+harness is not yet verified against a real runtime. The RustNet group is added
+to the gate in this change but the complete gate remains blocked until its
+runtime and other prerequisites are provisioned. Mod, plugin and gameplay
+behavior remain outside the gate.

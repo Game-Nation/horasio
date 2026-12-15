@@ -196,3 +196,21 @@ Standard hosted workspace `cargo test --all-targets --release` passed for
 `c3243551`: https://github.com/iZentric/horasio/actions/runs/49621216259 .
 Clippy was advisory, not a strict gate; this run did not include the local Java
 oracle, Forge gameplay or a server performance comparison.
+
+### Autonomous handoff and parity-gate coverage
+
+- Added `docs/CURRENT-STATUS.md` as a short restart map and updated `AGENTS.md`
+  for bounded autonomous work, evidence, claims and preservation of dirty files.
+  This does not remove EULA, licensing, live-world or deployment protections.
+- The affected-harness gate and `tools/pr_ready` now include the RustNet JNI
+  and real-SRG compression oracle. Packet zlib changes select both the words
+  and RustNet groups, unknown code selects all, and rename detection is off so
+  the old path is not lost. Missing prerequisites and oracle failures fail.
+- Four new mocked selection/fail-closed tests, one existing VarInt harness test
+  and two workflow safety tests passed. A RustNet-only gate execution ran the
+  real local Java/JNI oracle (472 cases and refusal regression passed) with a
+  **synthetic changed-path response** and a Cargo shim for the previously
+  documented offline standalone dependency build. It is not a real Git diff,
+  standard workspace build, complete parity gate, Forge join or performance run.
+  The hosted gate remains blocked until a mapped runtime is provisioned and
+  runner opt-in set; it is not configured as a required check.

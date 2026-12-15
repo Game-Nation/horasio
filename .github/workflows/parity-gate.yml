@@ -16,10 +16,12 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Honor owner test deferral
+      - name: Verify fail-closed harness selection
+        run: python3 -m unittest discover -s tests -p 'test_parity_gate_selection.py' -v
+      - name: Check runner parity-test opt-in
         if: ${{ vars.PARITY_TESTING_APPROVED != 'true' }}
         run: |
-          echo '::error::DEFERRED: owner has not authorized final tests. No parity harness ran; this is not a passing gate.'
+          echo '::error::BLOCKED: this runner has not been configured to run the parity gate. No parity harness ran; this is not a passing gate.'
           exit 1
       - uses: dtolnay/rust-toolchain@stable
         if: ${{ vars.PARITY_TESTING_APPROVED == 'true' }}
@@ -47,4 +49,4 @@ jobs:
         run: |
           echo 'This gate is not proof of complete Forge or server parity.' >> "$GITHUB_STEP_SUMMARY"
           echo '100% means 100% of what the executed harnesses compare.' >> "$GITHUB_STEP_SUMMARY"
-          echo 'Absent authorization or a supplied mapped runtime is a blocked gate, not a pass.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Absent runner opt-in or a supplied mapped runtime is a blocked gate, not a pass.' >> "$GITHUB_STEP_SUMMARY"

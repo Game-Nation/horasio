@@ -2,7 +2,7 @@
 """End-stage Java/Rust parity gate; never downloads a game runtime.
 
 For pull requests, pass --base SHA. For a full nightly, pass --all. Unknown
-non-documentation files conservatively select both harnesses. Each comparison
+non-documentation files conservatively select all harnesses. Each comparison
 requires the user's local, mapped runtime; lack of it fails rather than passing.
 """
 import argparse
@@ -11,6 +11,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from parity_selection import PATTERNS, select_harnesses
+
 ROOT = Path(__file__).resolve().parents[2]
 os.chdir(ROOT)
 ap = argparse.ArgumentParser(description=__doc__)
@@ -18,24 +20,13 @@ mode = ap.add_mutually_exclusive_group(required=True)
 mode.add_argument('--base')
 mode.add_argument('--all', action='store_true')
 a = ap.parse_args()
-patterns = {
-    'words': ('native/kernels/packet_zlib/', 'experiments/rustchunk/', 'tools/parity/PacketWordsOracle.java', 'tools/parity/packet_words.py'),
-    'varint': ('native/kernels/net_stage/', 'tools/parity/VarIntOracle.java', 'tools/parity/varint.py',
-               'tools/parity/VarIntReadOracle.java', 'tools/parity/varint_read.py'),
-}
 if a.all:
-    selected = set(patterns)
+    selected = set(PATTERNS)
 else:
-    changed = subprocess.check_output(['git', 'diff', '--name-only', '-z', a.base + '...HEAD']).decode('utf-8', 'surrogateescape').split('\0')
-    selected = set()
-    for path in filter(None, changed):
-        matched = False
-        for name, prefixes in patterns.items():
-            if any(path.startswith(prefix) for prefix in prefixes):
-                selected.add(name)
-                matched = True
-        if not matched and not (path.endswith(('.md', '.markdown')) or path.startswith('docs/')):
-            selected.update(patterns)
+    # Disable rename detection so both a deleted old path and its replacement
+    # are considered. Either may affect a harness.
+    changed = subprocess.check_output(['git', 'diff', '--no-renames', '--name-only', '-z', a.base + '...HEAD']).decode('utf-8', 'surrogateescape').split('\0')
+    selected = select_harnesses(changed)
 if not selected:
     print('NO AFFECTED HARNESSES: no comparison was made; not a parity percentage.')
     raise SystemExit(0)
@@ -58,12 +49,25 @@ for name in sorted(selected):
     if name == 'varint':
         run('cargo', 'build', '--manifest-path', 'native/Cargo.toml', '-p', 'oxihybrid-net-stage', '--example', 'varint_probe', '--example', 'varint_read_probe')
         classes.extend(('tools/parity/VarIntOracle.java', 'tools/parity/VarIntReadOracle.java'))
-run('javac', '-d', scratch, *classes)
+    if name == 'rustnet':
+        run('cargo', 'build', '--manifest-path', 'native/Cargo.toml', '-p', 'oxihybrid-packet-zlib', '--lib')
+if classes:
+    run('javac', '-d', scratch, *classes)
 cp = scratch + os.pathsep + classpath
 if 'words' in selected:
     run('python3', 'tools/parity/packet_words.py', '--java-classpath', cp, '--rust-probe', str(ROOT / 'native/target/debug/examples/words_probe'))
 if 'varint' in selected:
     run('python3', 'tools/parity/varint.py', '--java-classpath', cp, '--java-method', os.environ['VARINT_WRITE_METHOD'], '--rust-probe', str(ROOT / 'native/target/debug/examples/varint_probe'))
     run('python3', 'tools/parity/varint_read.py', '--java-classpath', cp, '--java-method', os.environ['VARINT_READ_METHOD'], '--rust-probe', str(ROOT / 'native/target/debug/examples/varint_read_probe'))
+if 'rustnet' in selected:
+    # CI is Linux. Honor Cargo's target directory override if explicitly set.
+    target = Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'native/target')).resolve()
+    lib = target / 'debug/liboxihybrid_packet_zlib.so'
+    if not lib.is_file():
+        raise SystemExit('BLOCKED: RustNet JNI library not found at ' + str(lib))
+    env = os.environ.copy()
+    env['RUSTNET_LIB'] = str(lib)
+    print('+ bash experiments/rustnet/test-oracle.sh', flush=True)
+    subprocess.run(['bash', 'experiments/rustnet/test-oracle.sh'], check=True, env=env)
 print('100% means 100% of what the executed harnesses compared, not full server parity.')
 print('Oracle class scratch retained at', scratch)

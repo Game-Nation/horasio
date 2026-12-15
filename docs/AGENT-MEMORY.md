@@ -149,3 +149,14 @@ revision remains unknown.
 The standard hosted kernel test workflow passed for `c3243551`:
 https://github.com/iZentric/horasio/actions/runs/49621216259 . Clippy was
 advisory; the run did not execute the local Java oracle or server gameplay.
+
+### Autonomous handoff and gate scope
+
+Start from `docs/CURRENT-STATUS.md`; the owner wants autonomous work and durable
+GitHub records, not repeated requests for routine approval. Preserve explicit
+EULA, license, private data and live-infrastructure protections. RustNet is now
+included in the affected-harness gate and final script; tests validate selection,
+missing input and failure propagation. A local RustNet-only gate execution passed
+using a synthetic changed-path response and standalone-build Cargo shim; it was
+not the full normal gate. Hosted gate still lacks a supplied mapped runtime and
+runner opt-in. See `docs/DAILY-LOG.md` for exact results.

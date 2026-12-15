@@ -1,0 +1,66 @@
+# Project handoff — read first
+
+This is a compact navigation and decision record, **not** a claim of a finished
+server. Update it when the state changes; preserve historical details and run
+links in `docs/DAILY-LOG.md`. Check current Git status, open issues and claims,
+because this file is a snapshot, not a live dashboard.
+
+## Goal and scope
+
+A Minecraft 1.16.5 server supporting the owner's mods and Bukkit plugins, with
+original Forge 36.2.42 clients and client-side modpack unchanged. Favor measured
+throughput and low resource use. Server-side components can be replaced,
+including with Rust, subject to licenses. Work autonomously; use two tracks and
+choose by evidence, not a Rust rewrite promise. Never assert a result that has
+not been measured. Current objective is **not achieved**.
+
+## Current evidence
+
+- **Track A, hybrid:** an incomplete private CatServer 36.2.39 diagnostic
+  reached startup, but eight exact mod inputs were missing locally, LuckPerms
+  failed, mod errors occurred and no client joined. A hosted verify-only audit
+  found the eight inputs matched the manifest without retaining them:
+  [49616164970](https://github.com/iZentric/horasio/actions/runs/49616164970).
+  The complete candidate still needs private assembly and real Forge gameplay.
+- **Track B, Rust Feather:** experimental Forge probe only, intentionally
+  disconnects; registry synchronization, actual mod execution and Bukkit
+  plugin hosting are absent. See `docs/TRACK-B-GAPS.md`.
+- **RustNet:** a measured scratch-buffer reduction and refusal-corruption fix
+  exist but are not deployed. Local 472-case SRG oracle sample passed; hosted
+  standard kernel tests passed [49621216259](https://github.com/iZentric/horasio/actions/runs/49621216259).
+  No demonstrated tick improvement for RustNet; bandwidth, full pack, real
+  client and 24-hour operation unverified. `experiments/rustnet/README.md`.
+- **Lithium experiment:** a partial-pack synthetic multi-rule test showed lower
+  instrumented tick-method p95; tracker-only later did not. Neither is proof of
+  a safe production win. See `experiments/gameplay-action-results.md`.
+
+## Immediate queue
+
+1. Build a complete, private, isolated hybrid candidate from legally obtained
+   inputs. Prove mod and plugin operation and an unchanged real Forge client;
+   the current evidence is insufficient. See `docs/PRIVATE-HYBRID-CANDIDATE.md`
+   and issues #8, #12–#17. The sandbox cannot access the Modrinth CDN directly.
+2. Measure isolated, comparable A/B loads with identical inputs; evaluate CPU,
+   memory, tick latency and bandwidth, then decide what to enable. A 24-hour
+   claim requires a real 24-hour run. Real-world/VPS operation and continuous
+   self-hosting require separate authorization and isolation.
+3. Continue Track B's bounded protocol and registry work without claiming a
+   replay or synthetic probe implements Forge. Keep the ledger and Java/Rust
+   oracle beside every port; protect private data and provenance.
+
+## Working rules and recovery
+
+`AGENTS.md` is the concise operating contract. Search issues/PRs and claim a
+bounded task before work; unclaim when stopping. Record source and license,
+commands, hashes, meaningful failures, tests and next steps in the repo; publish
+only safe code and summaries. Do not commit game jars, packs, worlds, secrets,
+private data or decompiled sources. Tests and short isolated comparisons are
+authorized. Explicit EULA acceptance still belongs to the operator; do not
+bypass the launch guard. Offline mode permits impersonation; do not expose it
+without identity protection and explicit deployment approval.
+
+`tools/port_ledger.py` locates recorded slices; `tools/rea_vanilla.py` inspects a
+separately supplied mapped local JAR. `tools/pr_ready --final` is fail-closed
+and needs toolchain and a local mapped runtime. The hosted parity gate has no
+runtime provisioned and is not a required branch-protection check. See
+`docs/PORT-WORK.md` for actual gate scope and reproduction.
