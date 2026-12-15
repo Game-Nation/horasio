@@ -45,3 +45,29 @@ and RSS 2663 MB (whole-run process medians). Candidate and population gates
 passed in that workflow; it is one arm, **not a comparison**, and does not
 prove a performance gain. Artifacts exist but the sandbox could not access the
 artifact CDN; annotations are the accessible receipt.
+
+## Tracker-only ABBA result — no demonstrated win
+
+[Run 49560202813](https://github.com/iZentric/horasio/actions/runs/49560202813)
+used the same stopped fixture, 30 synthetic moving bots and four five-minute
+holds. The B arms added the tracker-only Lithium profile; A arms did not. Both
+A markers were absent, both B markers matched, all four population and action
+gates passed. The marker shows a transformed constructor call path, not
+handler execution or semantic parity. Server air updates at a target can be
+caused by another bot. Status checks are snapshots. See the compact
+[receipt](../../bench/profile/lithium-tracker-actions-ab-49560202813-summary.txt)
+and [recovery run](https://github.com/iZentric/horasio/actions/runs/49566455125).
+
+| Arm | tick p50 ms | p95 ms | p99 ms | CPU cores | RSS MB |
+|---|---:|---:|---:|---:|---:|
+| A1 | 7.031 | 16.622 | 24.320 | 0.4 | 2693 |
+| B2 | 7.436 | 15.524 | 22.171 | 0.5 | 2662 |
+| B3 | 7.188 | 16.228 | 24.216 | 0.4 | 2657 |
+| A4 | 7.022 | 13.693 | 19.762 | 0.4 | 2673 |
+
+Mean tick-method p95 was 15.158 ms for A and 15.876 ms for B: **B was 4.74%
+higher**, not an improvement in this short experiment. Two samples per arm
+are too few to infer a general regression or gain. CPU/RSS are whole-run process
+medians including startup; GC totals in the receipt also include startup. This
+is not whole-tick MSPT, the complete pack, real Forge-client validation, or 24h.
+The candidate remains experimental and disabled on live worlds.

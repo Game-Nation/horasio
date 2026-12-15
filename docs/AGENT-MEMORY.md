@@ -68,3 +68,8 @@
 - Focused Track B synthetic Forge probe tests passed 4/4 in hosted run
   https://github.com/iZentric/horasio/actions/runs/49561992224 (`1fa49487`).
   No server or client ran there; synthetic examples are not real wire parity.
+- Tracker-only Lithium ABBA 49560202813 (recovery 49566455125): two 300s
+  synthetic samples each side, marker and population/action gates passed;
+  mean tick-method p95 A=15.158, B=15.876 ms (+4.74% B). No demonstrated
+  gain; no real Forge client, full modpack, parity or 24h. Receipt in
+  `bench/profile/lithium-tracker-actions-ab-49560202813-summary.txt`.

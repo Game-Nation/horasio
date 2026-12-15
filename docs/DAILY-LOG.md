@@ -86,3 +86,11 @@
   fixtures cover advertisement, reply policy, malformed lengths/VarInts and
   duplicate channels. This did not start a server or use a real Forge client,
   capture, registry sync, mods, plugins, or establish real wire parity.
+- Tracker-only ABBA https://github.com/iZentric/horasio/actions/runs/49560202813
+  completed four synthetic 30-bot, 300s holds on a cloned fixture. All sampled
+  population/action gates passed and transformed-class markers were present in
+  B only. p95 means A=15.158 ms, B=15.876 ms (+4.74%); no demonstrated gain.
+  CPU medians A 0.4/0.4, B 0.5/0.4 cores; RSS A 2693/2673, B 2662/2657 MB,
+  whole-run including startup. Not whole-tick MSPT, real Forge client, complete
+  modpack or 24h. Compact receipt and recovery workflow 49566455125 document
+  all arms. Do not deploy this candidate to a live world.
