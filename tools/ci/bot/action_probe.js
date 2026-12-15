@@ -9,6 +9,7 @@ function matchesDigAck (packet, position) {
 
 function startActionProbe (bots, label) {
   const stats = { label, attempts: 0, confirmed: 0, failed: 0, no_target: 0, confirmation: 'server-dig-ack-air' }
+  let diagnostics = 0
   let running = true
   let busy = false
   let timer
@@ -34,9 +35,20 @@ function startActionProbe (bots, label) {
         let wake
         const ack = new Promise(resolve => { wake = resolve })
         const onAck = packet => {
+          if (diagnostics < 8) {
+            diagnostics++
+            console.log('ACTION_ACK_DIAG ' + JSON.stringify({ label, expected: block.position, packet }))
+          }
           if (matchesDigAck(packet, block.position)) { sawAck = true; wake(true) }
         }
+        const onChange = packet => {
+          if (diagnostics < 8) {
+            diagnostics++
+            console.log('ACTION_CHANGE_DIAG ' + JSON.stringify({ label, expected: block.position, packet }))
+          }
+        }
         bot._client.on('acknowledge_player_digging', onAck)
+        bot._client.on('block_change', onChange)
         try {
           await Promise.race([
             bot.dig(block, true),
@@ -52,6 +64,7 @@ function startActionProbe (bots, label) {
           clearTimeout(timeout)
           clearTimeout(ackTimeout)
           bot._client.removeListener('acknowledge_player_digging', onAck)
+          bot._client.removeListener('block_change', onChange)
         }
       }
     } catch (error) {
