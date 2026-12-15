@@ -1,0 +1,13 @@
+# Agent memory — current state
+
+- Track A: JVM hybrid with opt-in Rust experiments; no production gameplay win
+  proven. CPU affinity in older 4-shard/2-bot-core runs was not enforced.
+- Track B: pinned Apache-2.0 Feather checkout plus an experimental strict
+  Forge login-plugin transcript replay overlay, `experiments/track-b/`. The
+  overlay is untested and cannot run Forge mods or Bukkit plugins. See gaps.
+- Current owner instruction: port first, **no tests until the end**. Build-only
+  dispatches do not start a server or a client; label results accordingly.
+- Real client pack is not published. Never run on the shared VPS without its
+  explicit isolation/permission plan. No live world access.
+- Full Forge join, mod/plugin functionality, 24h stability and real resource
+  comparison have not been proven.

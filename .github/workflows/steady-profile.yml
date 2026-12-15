@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -22,7 +22,7 @@ permissions:
   actions: read
 jobs:
   profile:
-    if: inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq'
+    if: inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -630,3 +630,39 @@ jobs:
           path: bench/profile/${{ inputs.recover_kind }}-${{ inputs.recover_run }}.txt
           if-no-files-found: warn
           retention-days: 14
+
+  track-b-build:
+    if: inputs.mode == 'track-b-build'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.70.0'
+      - name: Prepare pinned Feather and apply experimental overlay
+        run: bash tools/track-b/prepare_feather.sh
+      - name: Build only, without tests or server start
+        run: |
+          set -o pipefail
+          cd build/track-b/feather
+          cargo build --locked -p feather-server 2>&1 | tee "$RUNNER_TEMP/track-b-build.log"
+      - name: Publish build status only
+        if: always()
+        run: |
+          echo 'Build only: no tests, server start, client join or performance measurement.' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/track-b-build.log" ]; then
+            tail -30 "$RUNNER_TEMP/track-b-build.log" >> "$GITHUB_STEP_SUMMARY"
+            grep -aE '^(error| *Finished| *Compiling)' "$RUNNER_TEMP/track-b-build.log" | tail -10 | while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=Track B build::${escaped}"
+            done || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: track-b-build-log-${{ github.run_id }}
+          path: ${{ runner.temp }}/track-b-build.log
+          if-no-files-found: warn
