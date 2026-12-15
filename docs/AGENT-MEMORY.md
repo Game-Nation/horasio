@@ -297,8 +297,8 @@ Owner paused Rust, Track B and project inventories. Work only on isolated
 1.16.5 full-pack hybrid + 14 plugins and a same-load stock/tuned table. Never
 accept EULA on owner's behalf; verify runner/user/cgroups and keep live world
 untouched. See top of `docs/CURRENT-STATUS.md` and latest `docs/DAILY-LOG.md`.
-GitHub repo public; requested cleanup is staged on this branch, not historical
-or default-branch removal. Old files remain locally but have not been stored
+GitHub repo public; requested cleanup was committed on this branch at
+`405eda02`, not historical or default-branch removal. Old files remain locally but have not been stored
 as private workflow artifacts. `main` and session branch have no common ancestor,
 so normal PR merge is blocked without repository-side reconciliation; never
 force histories. Runner enumeration 403 requires `administration=read` on the
@@ -307,3 +307,9 @@ Networked hosted audit verified eight inputs without retention; no private
 cache. Existing candidate is Forge 36.2.39 not target 36.2.42. Lithium ~23%
 was partial-pack instrumented-method p95 only. No measured full-pack table or
 real-client join exists. `site/hibrid.html` uses honest pending placeholders.
+Hygiene CI [49651524443](https://github.com/iZentric/horasio/actions/runs/49651524443)
+passed (no server); PR creation was explicitly rejected for no common history.
+The [unmeasured status table](https://oxihybrid-status.vercel.app/hibrid.html)
+was deployed from `405eda02` and fetched successfully, but no stock/tuned data
+exists. Local ignored files must not be assumed to be durable or stored as
+workflow artifacts.

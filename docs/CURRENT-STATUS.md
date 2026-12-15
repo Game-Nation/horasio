@@ -40,10 +40,14 @@ hybrid engine reports Forge **36.2.39**, not the requested 36.2.42; no suitable
 an instrumented tick-method result on a partial pack, not a full-pack server
 comparison; do not assume it is a proven gain for this goal.
 
-`site/hibrid.html` contains a deliberately unmeasured stock/tuned table. Do not
-replace placeholders until same-load, isolated runs report CPU, RAM, tick
-p50/p95, GC and run URLs and the original Forge client is tested. The site file
-is not evidence of a completed deployment or comparison.
+[The live status page](https://oxihybrid-status.vercel.app/hibrid.html) contains
+a deliberately unmeasured stock/tuned table. Production deployment from
+`405eda02` was observed READY and the page fetched successfully. Do not replace
+placeholders until same-load, isolated runs report CPU, RAM, tick p50/p95, GC
+and run URLs and the original Forge client is tested; this is not a completed
+comparison. Hygiene CI [49651524443](https://github.com/iZentric/horasio/actions/runs/49651524443)
+passed without starting a server. An attempted pull request was rejected by GitHub
+because the branch and `main` have no history in common.
 
 This is a compact navigation and decision record, **not** a claim of a finished
 server. The pinned GitHub entry point is [STATUS #51](https://github.com/iZentric/horasio/issues/51).

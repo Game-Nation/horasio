@@ -463,3 +463,14 @@ A static unmeasured stock/tuned table has been added at `site/hibrid.html`;
 no valid stock or tuned data has been obtained. Local tests: hybrid hygiene 3,
 workflow safety 2, private assembler 7 and private downloader 7. Tests are
 synthetic and do not validate a server or client.
+
+Cleanup and the pending status table were committed at `405eda02`. Hosted
+[hygiene run 49651524443](https://github.com/iZentric/horasio/actions/runs/49651524443)
+passed its three synthetic Git/ignore/table checks; the profile job was
+skipped and no server ran. A `gh pr create` attempt was rejected: GitHub said
+the branch has no history in common with `main`; nothing was merged. Vercel
+production deployment of `405eda02` reached READY and the public
+[status page](https://oxihybrid-status.vercel.app/hibrid.html) was fetched and
+showed only unmeasured entries. Its deployment proves publication of the
+placeholder, not the requested server or comparison. Vercel's file-tree API
+returned 404, but the public page itself was successfully retrieved.
