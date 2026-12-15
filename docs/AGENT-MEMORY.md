@@ -11,3 +11,6 @@
   explicit isolation/permission plan. No live world access.
 - Full Forge join, mod/plugin functionality, 24h stability and real resource
   comparison have not been proven.
+- Owner decision: target an offline-mode (non-premium) server; premium/Mojang
+  account authentication is not required. This does not provide identity
+  verification; assess impersonation protection separately before deployment.
