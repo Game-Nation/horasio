@@ -1,4 +1,5 @@
-//! Packet and chunk compression, in Rust, allocating nothing.
+//! Packet and chunk compression in Rust. Warm successful calls reuse state;
+//! a refused deflate replaces the compressor and may allocate.
 //!
 //! # Why this kernel exists at all
 //!
@@ -77,10 +78,11 @@ pub fn encode_words_be(words: &[i64], output: &mut [u8]) -> Option<usize> {
 /// stock reader, compare against the input.
 const LEVEL: u32 = 1;
 
-/// The output size [`deflate`] always fits in: zlib's `compressBound`.
+/// zlib's `compressBound` formula, used as a JNI minimum capacity.
 ///
-/// Copied from Horizon unchanged. The formula is zlib's own, and the point of
-/// having it here is that a caller can size a buffer once and never ask again.
+/// This is not a no-refusal guarantee for our multi-step zlib-rs adapter:
+/// intermediate workspace can exceed this size even when the stream fits.
+/// Callers must discard partial output and handle refusal.
 #[must_use]
 pub fn bound(len: usize) -> usize {
     len + (len >> 12) + (len >> 14) + (len >> 25) + 13
@@ -107,15 +109,21 @@ pub fn deflate(input: &[u8], output: &mut [u8]) -> Option<usize> {
         c.reset();
         // Finish is not guaranteed to complete in a single call, even when
         // the output has enough capacity. Continue while zlib makes progress.
-        loop {
+        let result = loop {
             let in_before = c.total_in() as usize;
             let out_before = c.total_out() as usize;
             let status = c.compress(&input[in_before..], &mut output[out_before..], FlushCompress::Finish);
-            if matches!(status, Ok(Status::StreamEnd)) { return Some(c.total_out() as usize); }
+            if matches!(status, Ok(Status::StreamEnd)) { break Some(c.total_out() as usize); }
             if status.is_err() || (c.total_in() as usize == in_before && c.total_out() as usize == out_before) {
-                return None;
+                break None;
             }
+        };
+        if result.is_none() {
+            // Reset after an unfinished Finish was observed leaving zlib-rs
+            // in a state that emitted a corrupt subsequent stream. Discard it.
+            *c = Compress::new(Compression::new(LEVEL), true);
         }
+        result
     })
 }
 
@@ -302,6 +310,26 @@ mod tests {
         let data = sample();
         let mut tiny = [0u8; 8];
         assert_eq!(deflate(&data, &mut tiny), None, "must refuse, not truncate");
+    }
+
+    #[test]
+    fn successful_frame_after_unfinished_deflate_is_valid() {
+        let mut state = 1165u32;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state as u8
+        };
+        let large: Vec<u8> = (0..2 * 1024 * 1024).map(|_| next()).collect();
+        let mut tight = vec![0; bound(large.len())];
+        assert_eq!(deflate(&large, &mut tight), None, "exercise unfinished stream");
+        let data: Vec<u8> = (0..8192).map(|_| next()).collect();
+        let mut out = vec![0; data.len() * 2 + 1024];
+        let n = deflate(&data, &mut out).expect("next frame completes");
+        let mut decoded = Vec::new();
+        flate2::read::ZlibDecoder::new(&out[..n]).read_to_end(&mut decoded).unwrap();
+        assert_eq!(decoded, data);
     }
 
     #[test]

@@ -177,3 +177,17 @@
   uploaded, no server ran and no EULA was accepted. This does not establish
   independently verified provenance, licenses, client join, or performance;
   the local private candidate still lacks those eight files in this sandbox.
+
+### RustNet scratch and refusal investigation
+
+Claimed #18. Fresh-thread output scratch capacity for 256-byte frames fell from
+66,048 to 1,536 bytes (64,512 bytes less per thread for the same maximum frame);
+this is not measured RSS or a tick-speed claim. A tighter failed sizing experiment
+exposed corrupt next-stream output after a native refusal; recreated compressor
+on refusal and added a regression that failed with baseline and passed candidate.
+Local JNI/JDK tests and 472 actual CatServer SRG encoder comparisons passed; local
+Rust standalone tests 18+7+4 passed using simplified offline dependency manifests,
+not the normal workspace build. See `experiments/rustnet/README.md` for hashes,
+limits and reproduction. No Forge client, complete modpack, production deployment
+or 24-hour comparison. Upstream MIT notice was missing; original revision of the
+copied Horizon code is not recorded and remains a provenance gap.

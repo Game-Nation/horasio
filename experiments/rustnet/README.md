@@ -13,6 +13,54 @@ not the JDK's default, so bandwidth differs. Scratch space can reach over 4 MiB
 per network thread for a maximum-size eligible packet. This jar is intentionally
 not installed in the existing server or production package.
 
+## Scratch-size and refusal investigation
+
+The output scratch was reduced from `2*n + 65536` to `2*n + 1024` bytes;
+this saves 64,512 bytes per network thread **for the same maximum eligible
+packet size**. Fresh-thread direct-buffer capacity measurements, baseline →
+candidate: 256 bytes input: 66,048 → 1,536; 8,192: 81,920 → 17,408;
+2,097,152: 4,259,840 → 4,195,328. These are buffer capacities, not peak RSS,
+24-hour memory, or proof of a CPU/tick improvement. Heap input can also retain
+a separate input buffer. Old direct buffers can await GC when resized.
+
+An attempted tighter buffer exposed a corruption bug: after native deflate
+returned incomplete, resetting that compressor could produce an invalid next
+stream. A deterministic JNI test failed with `invalid block type` using the
+baseline library and passed after replacing the compressor on refusal. This
+rare failure path can allocate; successful warmed-up compression is still
+allocation-tested. Native declines remain possible; Java fallback must run with
+untouched Netty buffers. Never deploy this experiment based on these tests alone.
+
+A locally supplied CatServer 1.16.5 SRG
+`net.minecraft.network.NettyCompressionEncoder.encode` was used as a Java
+oracle (not independently proven unmodified vanilla). 472 seeded cases compared
+thresholds, consumed indices, intact fallback buffers and decoded payloads,
+including heap/direct, random/patterned and 2 MiB boundary frames. Input SHA-256
+`0a2293242805c93f7de4e869d92722cb223fa9d9cf012dbace91c8dc8a5567ab`;
+396 native successes and 0 native declines in the final corpus. Different zlib
+levels do **not** produce byte-identical streams; fallback output is compared
+exactly. JNI test additionally forces a native refusal and verifies the next
+frame with JDK Inflater. The local scratch build used flate2 1.1.11 and zlib-rs
+0.6.9 with simplified offline path manifests, not the standard locked workspace
+build. Source archive SHA-256 respectively:
+`9c87c088c42fcf8f110e8a073e0ec0a80d395751ae84dee43ea23194ff380b2d`,
+`3e0ede4c8cb9d8a050d1ab9d22a1cac11c8576beb894b7d0c546585959480c6e`.
+Standalone Rust tests: 18 unit, 7 roundtrip, 4 allocation passed; one preexisting
+unused-result warning. No live server, Forge join, bandwidth, full workload or
+24-hour test was performed for this change.
+
+Reproduce using separately supplied files (never commit game jars):
+
+```sh
+export ORACLE_RUNTIME_CLASSPATH=/path/to/server-srg.jar:/path/to/netty-runtime.jar
+export RUSTNET_LIB=/absolute/path/to/liboxihybrid_packet_zlib.so
+bash experiments/rustnet/test-oracle.sh
+python3 tools/rea_vanilla.py --jar /path/to/server-srg.jar net.minecraft.network.NettyCompressionEncoder encode
+```
+
+The oracle field name `field_179300_b` and method names are SRG-specific. The
+script does not obtain or verify the runtime and does not replace server tests.
+
 ## Measured result
 
 [`49385212683`](../../bench/profile/rustnet-ab-49385212683.txt) tested 30

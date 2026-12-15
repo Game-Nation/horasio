@@ -164,17 +164,12 @@ fn the_fresh_output_shape_allocates() {
     );
 }
 
-/// The refusal paths -- output too small, input not a valid stream -- must be
-/// free too. An error path that allocated a message would be a garbage source
-/// of its own, and refusal is the common case on a busy server.
+/// Invalid inflate still allocates nothing after warmup. A failed deflate now
+/// replaces its state to prevent corrupt subsequent streams, which can allocate.
 #[test]
-fn the_refusal_paths_do_not_allocate() {
+fn inflate_refusal_does_not_allocate() {
     let input = sample();
-    let mut tiny = [0u8; 4];
     let mut out = vec![0u8; input.len() + 64];
-
-    // Establish both refusals outside the measurement.
-    assert!(deflate(&input, &mut tiny).is_none(), "tiny output should refuse");
     let garbage = [0xFFu8; 32];
     // The FIRST call is outside the measurement on purpose: `inflate` uses a
     // thread-local decompressor, and its lazy first touch may allocate. That is
@@ -184,7 +179,6 @@ fn the_refusal_paths_do_not_allocate() {
 
     let allocs = count_allocs(|| {
         for _ in 0..1_000 {
-            std::hint::black_box(deflate(&input, &mut tiny).is_none());
             std::hint::black_box(matches!(inflate(&garbage, &mut out), Inflated::Bad));
         }
     });

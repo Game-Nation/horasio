@@ -1,5 +1,19 @@
 # Third-party components
 
+## Horizon packet compression kernel
+
+Repository history (`5e2fb5fb6ebd4a56d5de7d6dc02785794ecf6de0`)
+records that `native/kernels/packet_zlib/src/lib.rs` originally copied the
+`deflate`, `inflate`, thread-local state and bound from
+[pirut/horizon](https://github.com/pirut/horizon), `crates/horizon-accel/src/zlib.rs`,
+then modified them. The exact upstream revision used for that original copy was
+not recorded. The project's MIT copyright and permission notice is retained in
+`third-party/licenses/pirut-horizon-MIT.txt` (retrieved from the GitHub license
+API; upstream main observed as `9827e4ae692e7b760916ef9934c634fa75e2b99c`).
+This notice does not resolve the missing original-revision provenance. `flate2`
+and `zlib-rs` are separate dependencies with their own license terms and notices;
+review all dependency notices when distributing a binary.
+
 ## Feather (Track B)
 
 [feather-rs/feather](https://github.com/feather-rs/feather/tree/4b152224ca8308c331a00e70dea97e98f6cab9bd),

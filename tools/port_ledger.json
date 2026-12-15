@@ -14,8 +14,12 @@
       "method": "net.minecraft.network.NettyCompressionEncoder.encode",
       "java_hook": "experiments/rustnet/src/ro/oxihybrid/rustnet/mixin/CompressionMixin.java",
       "rust_port": "native/kernels/packet_zlib/src/lib.rs::deflate",
-      "status": "experimental; individual compressed bytes may differ; no proven tick gain",
-      "evidence": "https://github.com/iZentric/horasio/actions/runs/49389076631"
+      "status": "experimental; 472 local SRG reference cases matched decoded data and buffer behavior, no proven tick gain",
+      "evidence": "https://github.com/iZentric/horasio/actions/runs/49389076631",
+      "oracle": "experiments/rustnet/test/ro/oxihybrid/rustnet/VanillaCompressionOracleTest.java",
+      "rust_probe": "experiments/rustnet/test/ro/oxihybrid/rustnet/FrameEncoderTest.java (JNI and forced-refusal regression)",
+      "parity_evidence": "experiments/rustnet/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/18"
     },
     {
       "method": "net.minecraft.world.storage.RegionFileVersion.<clinit>",

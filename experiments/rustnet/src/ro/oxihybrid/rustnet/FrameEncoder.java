@@ -43,8 +43,9 @@ public final class FrameEncoder {
                 source.getBytes(source.readerIndex(), raw);
                 raw.flip();
             }
-            // Conservative space; native refuses if zlib-rs cannot complete.
-            int capacity = n * 2 + 65536;
+            // Reserve workspace for zlib-rs, without 64 KiB per small packet.
+            // Native refusal leaves Netty untouched; vanilla handles the packet.
+            int capacity = n * 2 + 1024;
             compressed = scratch.output(capacity);
             written = NativeCodec.deflate(raw, n, compressed);
             if (written <= 0 || written > compressed.capacity()) {

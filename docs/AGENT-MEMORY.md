@@ -134,3 +134,14 @@ compatibility or a Forge client join. Never commit or publish the pack.
   verified size, SHA-1 and JAR structure for all eight inputs and retained no
   JAR artifacts. Sandbox still lacks CDN access, so its local candidate remains
   incomplete; users can run the private fetcher where access is allowed.
+
+### RustNet refusal and scratch follow-up
+
+See `experiments/rustnet/README.md` and #18. Baseline JNI compressor can output a
+corrupt next stream following incomplete deflate; candidate reconstructs the
+compressor on refusal and has a baseline-red/candidate-green regression. Reduced
+output scratch overhead by 64,512 bytes per thread at equal maximum frame. This is
+experimental, not deployed or a CPU/24h gain; standalone offline manifests differ
+from normal workspace. Need isolated full-modpack/real Forge, bandwidth and CPU
+comparison before any deployment. Horizon MIT notice added; exact copied upstream
+revision remains unknown.

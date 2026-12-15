@@ -47,8 +47,19 @@ public final class FrameEncoderTest {
             } finally { inflater.end(); }
         } finally { in.release(); out.release(); }
     }
+    static void afterNativeRefusal() throws Exception {
+        // An unfinished Finish previously poisoned a later frame, despite reset.
+        int n = 2 * 1024 * 1024;
+        byte[] bytes = new byte[n]; new Random(1165).nextBytes(bytes);
+        ByteBuffer input = ByteBuffer.allocateDirect(n); input.put(bytes).flip();
+        int bound = n + (n >>> 12) + (n >>> 14) + (n >>> 25) + 13;
+        ByteBuffer output = ByteBuffer.allocateDirect(bound);
+        check(NativeCodec.deflate(input, n, output) == -2, "test must force native refusal");
+        roundTrip(8192, true, 12345);
+    }
     public static void main(String[] args) throws Exception {
         NativeCodec.load();
+        afterNativeRefusal();
         ByteBuf small = Unpooled.buffer().writeZero(255), dst = Unpooled.buffer().writeByte(42);
         try {
             check(!FrameEncoder.tryEncode(small, dst, 256), "below threshold must decline");
