@@ -43,16 +43,19 @@ not been measured. Current objective is **not achieved**.
    and issues #8, #12–#17. The sandbox cannot access the Modrinth CDN directly.
 2. Measure isolated, comparable A/B loads with identical inputs; evaluate CPU,
    memory, tick latency and bandwidth, then decide what to enable. A 24-hour
-   claim requires a real 24-hour run. Real-world/VPS operation and continuous
-   self-hosting require separate authorization and isolation.
+   claim requires a real 24-hour run. The owner authorizes autonomous VPS use;
+   runner availability and isolation remain unverified. Protect live workloads
+   and apply `docs/VPS-PLAN.md` before using self-hosted infrastructure.
 3. Continue Track B's bounded protocol and registry work without claiming a
    replay or synthetic probe implements Forge. Keep the ledger and Java/Rust
    oracle beside every port; protect private data and provenance.
 
 ## Working rules and recovery
 
-`AGENTS.md` is the concise operating contract. Search issues/PRs and claim a
-bounded task before work; unclaim when stopping. Record source and license,
+`AGENTS.md` is the concise operating contract. The owner requests daily GitHub
+Release snapshots; activation and safeguards are in `docs/DAILY-RELEASES.md`.
+Search issues/PRs and claim a bounded task before work; unclaim when stopping.
+Record source and license,
 commands, hashes, meaningful failures, tests and next steps in the repo; publish
 only safe code and summaries. Do not commit game jars, packs, worlds, secrets,
 private data or decompiled sources. Tests and short isolated comparisons are

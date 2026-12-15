@@ -217,3 +217,15 @@ oracle, Forge gameplay or a server performance comparison.
 - Created and pinned the public continuity issue
   https://github.com/iZentric/horasio/issues/51; it links to the versioned
   handoff and states the incomplete status rather than claiming a release.
+
+### Daily release automation and infrastructure permissions
+
+The owner requests daily GitHub Releases and durable memory and grants autonomous
+VPS use. Added a fail-closed daily status-release workflow, fixed-format immutable
+commit notes and remote source-archive guard. Existing tracked plugin JARs are
+excluded from newly generated source archives using `export-ignore`; they remain
+in Git history and the current tree. Filename scanning is not a license or
+secret-content audit. Tests mock release/network interactions; real GitHub
+archive and first release require separate verification. Daily schedule is not
+active from this non-default branch. GitHub runner and variables APIs returned
+HTTP 403; no VPS access or isolation established and no live resources touched.

@@ -160,3 +160,14 @@ missing input and failure propagation. A local RustNet-only gate execution passe
 using a synthetic changed-path response and standalone-build Cargo shim; it was
 not the full normal gate. Hosted gate still lacks a supplied mapped runtime and
 runner opt-in. See `docs/DAILY-LOG.md` for exact results.
+
+### Owner request: daily release trail and VPS use
+
+The owner requests a daily GitHub Release status and durable repo memory rather
+than dependence on chat, and authorizes autonomous VPS/GitHub use. See
+`docs/DAILY-RELEASES.md` for activation, tests and privacy limitations, and
+`docs/VPS-PLAN.md` for isolation. Runner/variables APIs returned HTTP 403, so
+runner availability and separation from live workloads are not established.
+A scheduled workflow is not active from a non-default branch. Do not claim
+that the daily automation is running until actually verified on the default
+branch. Never publish private inputs, fabricate activity, or bypass EULA.

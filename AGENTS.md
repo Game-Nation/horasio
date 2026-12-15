@@ -11,6 +11,11 @@
   evidence/limitations and the next step, then unclaim. Never imply work will
   continue after the turn ends. Keep status reproducible, link real runs, and
   do not expose confidential data or binaries while publishing results.
+- The owner requests a daily GitHub Release progress snapshot and persistent
+  handoff, even when there is no new work to claim. Follow
+  `docs/DAILY-RELEASES.md`; the schedule is not active on the default branch
+  until integrated. Never fabricate daily activity, release private material,
+  move existing tags, or call an unpublished snapshot a successful release.
 - Never commit Mojang files, game jars, decompiled sources, worlds, secrets or
   the client pack. Use `tools/check_public_tree.py` and `.githooks/pre-commit`;
   filename checks cannot prove a tree is safe. Isolate all game runs in scratch.

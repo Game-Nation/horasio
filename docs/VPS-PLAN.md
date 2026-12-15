@@ -1,8 +1,12 @@
 # Plan VPS: izolare obligatorie, momentan blocat
 
-**Stare: NEAPROBAT / NEVERIFICAT.** Nu a fost executat niciun test VPS și
-nu se cunoaște dacă runnerul existent este izolat de serverul live. Condițiile
-următoare sunt o propunere, nu o descriere a mașinii existente.
+**Stare: utilizare autorizată de proprietar / izolarea NEVERIFICATĂ.**
+Proprietarul a autorizat utilizarea autonomă a VPS-ului și a resurselor GitHub,
+inclusiv rulări lungi dacă sunt posibile. Nu a fost executat niciun test VPS și
+nu se cunoaște dacă runnerul existent este izolat de serverul live. Această
+permisiune nu demonstrează izolare, nu autorizează implicit modificări ale lumii
+live sau firewall/SSH și nu înlocuiește validarea de mai jos. Interogarea listei
+runnerelor a returnat HTTP 403; disponibilitatea lor rămâne necunoscută.
 
 ## Oprire implicită
 
@@ -17,9 +21,11 @@ Nu scoateți bariera fără aprobarea proprietarului și verificările de mai jo
 
 ## Înainte de orice rulare
 
-1. Proprietarul aprobă explicit testul, intervalul și limitele de resurse; fără
-   acces la lumea live, fișierele sau procesul live. Nu trimiteți în repo adrese,
-   tokenuri, chei, configurații sensibile sau date de jucători.
+1. Stabiliți și înregistrați testul, intervalul și limitele de resurse adecvate;
+   proprietarul a autorizat lucrul autonom pe VPS, dar protecția sarcinii live
+   rămâne obligatorie. Fără acces la lumea, fișierele sau procesul live. Nu
+   trimiteți în repo adrese, tokenuri, chei, configurații sensibile sau date de
+   jucători.
 2. Administratorul creează **utilizator Linux dedicat** și un runner separat,
    etichetat exclusiv pentru teste; fără acces la directoarele/contul live.
    Verificați efectiv permisiunile, identitatea și că niciun job de pe PR-uri
