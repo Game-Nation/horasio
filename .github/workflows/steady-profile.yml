@@ -42,6 +42,12 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_action_probe_analysis.py' -v
           node tools/ci/bot/action_probe_test.js
           node tests/test_protocol_motion.cjs
+          if [[ "${{ inputs.mode }}" = lithium-tracker-actions-* ]]; then
+            exports=(--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED)
+            javac "${exports[@]}" -d "$GITHUB_WORKSPACE/build/tracker-marker" experiments/lithium/src/ro/oxihybrid/bench/TrackerMarker.java experiments/lithium/test/ro/oxihybrid/bench/TrackerMarkerTest.java
+            java "${exports[@]}" -cp "$GITHUB_WORKSPACE/build/tracker-marker" ro.oxihybrid.bench.TrackerMarkerTest
+            python3 -m unittest discover -s tests -p 'test_lithium_tracker_profile.py' -v
+          fi
       - name: Install pinned bot and Forge protocol support
         run: |
           set -euo pipefail
@@ -200,6 +206,10 @@ jobs:
             trap 'rm -f "$candidate"' EXIT
           fi
           agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
+          if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
+            # Same filtered Mixin export in A and B, before the timed hold.
+            agent="$agent -Dmixin.debug.export=true -Dmixin.debug.export.filter=net.minecraft.world.server.ChunkManager*"
+          fi
           export JAVA_EXTRA="$agent"
           echo '== generate isolated fixture, not a measured arm =='
           bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
@@ -263,6 +273,14 @@ jobs:
             r="$base/run-$index-$arm"
             candidate_ok=1
             candidate_attributed=1
+            if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
+              exported="$d/.mixin.out/class/net/minecraft/world/server/ChunkManager\$EntityTracker.class"
+              marker_status=0
+              java --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -cp "$GITHUB_WORKSPACE/build/tracker-marker" ro.oxihybrid.bench.TrackerMarker "$exported" > "$r/tracker-marker.txt" 2>&1 || marker_status=$?
+              if { [ "$arm" = B ] && { [ "$marker_status" != 0 ] || ! grep -qx 'TRACKER_MARKER MATCH' "$r/tracker-marker.txt"; }; } || { [ "$arm" = A ] && { [ "$marker_status" != 1 ] || ! grep -qx 'TRACKER_MARKER ABSENT' "$r/tracker-marker.txt"; }; }; then
+                candidate_attributed=0
+              fi
+            fi
             if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* || "$EXPERIMENT" = rustchunk-* ]]; then
               if ! python3 tools/ci/action_probe_analysis.py "$r/hold.raw.txt" > "$r/actions.txt"; then candidate_ok=0; fi
             fi
@@ -272,9 +290,6 @@ jobs:
                 if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
                   if ! cmp -s experiments/lithium/tracker-only.properties "$d/config/lithium-mixins.properties" || ! grep -aq 'Force-disabling mixin.*collections.entity_filtering' "$r/stdout.log" || grep -aiqE 'No configuration key exists|Invalid value .*configuration key|Mixin apply failed|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
                   cp "$d/config/lithium-mixins.properties" "$r/lithium-config.properties" || candidate_ok=0
-                  # Until runtime application is independently verified, never
-                  # label a candidate arm valid for the tracker comparison.
-                  candidate_attributed=0
                 fi
                 if ! grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log" || ! cmp -s "$candidate" "$d/mods/experimental-lithium.jar"; then candidate_ok=0; fi
                 sha256sum "$d/mods/experimental-lithium.jar" > "$r/candidate.sha256" 2>/dev/null || true
@@ -323,7 +338,7 @@ jobs:
           PY
               then echo 'INVALID: analysis failed' >> "$r/analysis.txt"; fi
               if [ "$candidate_attributed" = 0 ]; then
-                echo 'INVALID: tracker mixin application not verified; sampled timing is not attributable to the candidate' >> "$r/analysis.txt"
+                echo 'INVALID: exported tracker marker missing or unexpected in this arm; no attributed comparison' >> "$r/analysis.txt"
               elif grep -q '^SAMPLED FULL' "$r/analysis.txt" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
                 if [ "$arm" = A ]; then good_a=$((good_a+1)); else good_b=$((good_b+1)); fi
                 echo 'VALID sampled population, agent and final shard counts' >> "$r/analysis.txt"
@@ -348,7 +363,7 @@ jobs:
               echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
-              if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then echo 'B configures only alloc.entity_tracker. Configuration and disabled groups are checked; actual tracker mixin application is NOT proven by these checks. No claims about attribution, parity, safety or performance follow without a separate application marker and comparison.'; fi
+              if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then echo 'B configures only alloc.entity_tracker. Filtered Mixin class export and a bytecode marker are checked in both arms; this shows the exported constructor references a set-replacing handler, not that gameplay is semantically equivalent or production-safe.'; fi
               if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; four first bots are operators in both arms; gate requires a server air block-update or acknowledgement at the target in each shard. Other bots may also change that block. This is not a full mod/plugin functionality test.'; fi
               if [[ "$EXPERIMENT" = lithium-compat-actions-ab || "$EXPERIMENT" = lithium-tracker-actions-ab ]]; then echo 'Five-minute holds, at least 240 seconds sampled with all bots reported present.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
@@ -388,6 +403,7 @@ jobs:
               cat "$d/actions.txt" 2>/dev/null || true
               cat "$d/mcmt-config.toml" 2>/dev/null || true
               cat "$d/lithium-config.properties" 2>/dev/null || true
+              cat "$d/tracker-marker.txt" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
                 echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true
@@ -432,6 +448,8 @@ jobs:
             build/gc-ab/run-*/hold.raw.txt
             build/gc-ab/run-*/resource.tsv
             build/gc-ab/run-*/actions.txt
+            build/gc-ab/run-*/tracker-marker.txt
+            build/gc-ab/run-*/lithium-config.properties
             build/gc-ab/run-*/candidate.sha256
             build/gc-ab/run-*/gc.log
             build/gc-ab/run-*/stdout.log

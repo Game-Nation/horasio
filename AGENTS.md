@@ -1,8 +1,8 @@
 # Agent rules
 
 - Read `docs/AGENT-MEMORY.md`, `docs/DAILY-LOG.md`, `docs/PROJECTS.md` and
-  `docs/TRACK-B-GAPS.md`. Respect the latest owner instruction: no tests until
-  the end; build-only jobs are not join or parity tests.
+  `docs/TRACK-B-GAPS.md`. The owner permits tests and comparisons on temporary
+  isolated environments; build-only jobs are not join or parity tests.
 - Never commit Mojang files, game jars, decompiled sources, worlds, secrets or
   the client pack. Use `tools/check_public_tree.py` and `.githooks/pre-commit`;
   filename checks cannot prove a tree is safe. Isolate all game runs in scratch.

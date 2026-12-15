@@ -5,8 +5,9 @@
 - Track B: pinned Apache-2.0 Feather checkout plus an experimental strict
   Forge login-plugin transcript replay overlay, `experiments/track-b/`. The
   overlay is untested and cannot run Forge mods or Bukkit plugins. See gaps.
-- Current owner instruction: port first, **no tests until the end**. Build-only
-  dispatches do not start a server or a client; label results accordingly.
+- Owner authorized tests and comparisons on temporary isolated environments.
+  Heavy 100-bot/24h tests remain weekly/on-demand; never touch live VPS/world.
+  Build-only dispatches do not start a server or a client; label accordingly.
 - Real client pack is not published. Never run on the shared VPS without its
   explicit isolation/permission plan. No live world access.
 - Full Forge join, mod/plugin functionality, 24h stability and real resource
@@ -56,7 +57,7 @@
 - Accidental workflow https://github.com/iZentric/horasio/actions/runs/49557046419
   violated the standing test deferral: its preliminary tests completed and an
   isolated server step started before cancellation. Do not repeat without
-  explicit permission. New tracker-only Lithium config/AB mode is unrun and
-  candidate arms are intentionally invalid until tracker application is proven.
+  explicit permission, which the owner subsequently granted for isolated tests.
+  The tracker-only experiment remains unrun until a new receipt is recorded.
   Historical Lithium candidate ABBA 49447737880 did show a narrower synthetic
   tick-method p95 improvement; do not attribute it to the tracker rule.

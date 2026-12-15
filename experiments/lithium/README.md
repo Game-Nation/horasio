@@ -24,13 +24,14 @@ is LGPL-3.0-only; this repository does not distribute its jar as part of this
 experiment, and license/combined-work obligations need review before shipping.
 
 The manually dispatched `lithium-tracker-actions-debug` and
-`lithium-tracker-actions-ab` modes are **unrun**. They apply this file only to
-candidate arms on a restored disposable fixture with the pinned candidate jar.
-The configuration and one disabled-rule message are checked, but neither
-proves the tracker mixin actually applied: candidate arms remain INVALID for
-comparison until a separate reliable runtime application marker is added.
-Failures or incomplete population invalidate an arm. Existing world/network
-semantics and iteration-order differences also require parity checks. Never use
-this config or the upstream pre-release on a live world; no compatibility,
-Rust port, measured tracker-specific performance gain, or 24-hour proof exists.
-No tests or experiments may run before the owner authorizes the final gate.
+`lithium-tracker-actions-ab` modes apply this file only to candidate arms on a
+restored disposable fixture with the pinned candidate jar. A filtered Mixin
+export is inspected locally after each arm: the marker checks that a tracker
+constructor calls a same-class reinit handler which allocates an open hash set
+and stores a Set field. Baseline must show absence and candidate presence.
+Exported game class files are never published or committed. This static marker
+shows a transformed call path, not that it executed or preserved gameplay.
+Missing files, unexpected marker, incomplete population, or action failure
+invalidate an arm. Semantic parity and iteration-order differences remain open.
+Never use this config or the upstream pre-release on a live world; it is not a
+Rust port or proof of compatibility, production safety, or 24-hour operation.
