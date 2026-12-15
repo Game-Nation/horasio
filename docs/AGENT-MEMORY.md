@@ -48,3 +48,8 @@
   sync, dynamic mod channels, Java Forge mod execution and plugins are absent.
   No real client, parity harness, or tests have run. Compilation receipt and
   exact revision must be checked before claiming build success.
+- Build-only Forge probe revision `07623c5c` succeeded:
+  https://github.com/iZentric/horasio/actions/runs/49538234587. No server,
+  client, parity comparison, or test ran. `tools/track-b/make_probe_config.py`
+  derives an advertisement from a private existing replay transcript; it has
+  not been run and does not capture traffic or establish compatibility.

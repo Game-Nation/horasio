@@ -49,5 +49,6 @@
   mod execution, and plugins are still missing. Real-client compatibility and
   all tests remain unverified.
 - Build-only run https://github.com/iZentric/horasio/actions/runs/49538234587
-  was dispatched for revision `07623c5c`; outcome must be checked separately.
-  No server, client, world, or tests are run by that job.
+  succeeded for revision `07623c5c`: compilation only, no server, client,
+  world, parity comparison or tests. Added an unrun local tool to derive probe
+  configuration from an existing private transcript without overwriting files.
