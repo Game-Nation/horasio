@@ -73,3 +73,13 @@
   mean tick-method p95 A=15.158, B=15.876 ms (+4.74% B). No demonstrated
   gain; no real Forge client, full modpack, parity or 24h. Receipt in
   `bench/profile/lithium-tracker-actions-ab-49560202813-summary.txt`.
+
+## Private hybrid scratch candidate
+
+See `docs/PRIVATE-HYBRID-CANDIDATE.md`. An incomplete isolated CatServer
+candidate reached `Done` with Forge 36.2.39 but LuckPerms failed, mod-side
+errors occurred, eight exact mod inputs remain absent/mismatched, and no real
+client joined. It is not a usable release or proof of performance. The engine
+rewrote `eula=false` to true without explicit acceptance in a direct diagnostic
+run; it was reset after shutdown. Generated launchers now require the user to
+set `eula=true` themselves before Java is invoked. Do not bypass that gate.

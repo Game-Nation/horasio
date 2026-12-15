@@ -1,0 +1,98 @@
+# Private 1.16.5 hybrid candidate (not a release)
+
+`tools/server/assemble_private.py` audits the local owner-provided pack against
+`bench/lineup/modpack/CUANTIC-FULL.json` and `bench/lineup/plugins.json`. It
+copies only hash-matched JARs into a **new** private scratch directory; it
+never downloads or publishes JARs, copies an existing world, or edits the
+source pack. Seven client-side graphics/visibility files are excluded from the
+server candidate; this classification is a hypothesis, not a client test.
+Matching a hash is an inventory check, not a license, integrity, or functional
+compatibility audit. Do not commit the candidate, runtime, or pack.
+
+## Status of the observed local run
+
+- The audit found 15 exact server mods, 14 exact plugin JARs, seven client-only
+  exclusions, and eight missing or mismatched server mods. The normal assembler
+  refuses incomplete candidates; `--allow-incomplete-diagnostic` produces an
+  explicitly blocked diagnostic directory and exits nonzero.
+- A direct diagnostic bootstrap was run in a Linux user/network namespace,
+  with loopback only, 1 GiB maximum Java heap and two active processors, using
+  a matching local runtime and a temporary world. It reached `Done (33.288s)`;
+  Forge reported 36.2.39, not the client's target 36.2.42. Fourteen plugins
+  logged an enabling attempt; **LuckPerms failed** during initialization and
+  enabling because runtime dependencies could not be downloaded in the
+  network namespace. Missing mod classes produced warnings and Forge logged
+  dedicated-server distribution errors involving `ShrekEntity`. The final
+  server did not establish that any plugin or mod is fully functional. There
+  was no real Forge-client join or performance comparison. The process stopped
+  at the 150-second timeout; it was not a 24-hour test.
+- **EULA incident:** the tested hybrid engine rewrote the initially generated
+  `eula=false` file to `eula=true` during startup, without an explicit operator
+  acceptance. This was unintended and the diagnostic file was reset to false
+  after the server stopped. The generated launcher now refuses to invoke Java
+  unless the operator has first read the Minecraft EULA and explicitly changed
+  the file to `eula=true`. Do not bypass this check, even for diagnostics;
+  third-party engines may change that file themselves. The EULA acceptance
+  cannot be inferred from a request to create or test a server.
+- The first Java 11 used for testing was a minimized runtime without `jdk.zipfs`
+  and failed before discovery. A full Java 11.0.10 runtime allowed the above
+  diagnostic. It was old and obtained from an npm archive for this isolated
+  experiment, not a recommended production Java distribution. Use a trusted,
+  current full Java runtime compatible with the selected engine; evaluate its
+  security and licensing independently. Java 17 was rejected by this engine.
+
+The missing exact files were `player-animation-lib-forge-0.4.0+1.16.5.jar`,
+`emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar`,
+`roadstuff-1.16.5-4.3.0.jar`, and `selene-1.16.5-1.9.0.jar`. Same-name files
+with nonmatching expected SHA-1 were `mapperbase-1.16.5-2.4.0.0.jar`,
+`supplementaries-1.16.5-0.18.4b.jar`, `ferritecore-2.1.1-forge.jar`, and
+`voicechat-forge-1.16.5-2.3.23.jar`. Do not replace these silently with other
+builds; obtain the exact files legitimately and verify licensing. Client input,
+registry, custom packet and plugin compatibility still need real testing.
+
+## Local use
+
+Use Linux with `unshare`, `ip`, and permission for user/network namespaces.
+Create a private, empty parent **outside any live server or world** and keep
+all inputs separate from output. Supply only legally acquired JARs and an
+isolated engine runtime. To audit:
+
+```sh
+python3 tools/server/assemble_private.py audit \
+  --mod-source /private/client-mods --mod-source /private/server-mods \
+  --plugin-source /private/plugins
+```
+
+Once all required entries match, assemble (the final output must not exist):
+
+```sh
+python3 tools/server/assemble_private.py assemble \
+  --mod-source /private/client-mods --mod-source /private/server-mods \
+  --plugin-source /private/plugins --engine /private/engine/server.jar \
+  --runtime-dir /private/engine --output /private/scratch/candidate
+```
+
+The optional runtime directory must contain the identical engine filename and
+SHA-256 plus `libraries/` and `foxlaunch-data/`; its contents are copied, not
+validated against upstream dependencies. Avoid runtime directories containing
+private information, symlinks, or live server data. If omitted, the caller
+must provision required libraries separately; downloads cannot succeed in the
+network-isolated launcher. The script only verifies the engine matches the
+runtime's copy, **not** that either is authentic or safe.
+
+`candidate.json` records inventory and makes no compatibility claim. The
+launcher requires explicit EULA acceptance, then starts in an isolated network
+namespace. There is intentionally no public reachability. Offline mode is
+configured for diagnostics; it permits identity impersonation and is unsafe
+without additional controls. Missing namespace support should fail closed; do
+not expose this diagnostic to the Internet or deploy it on a VPS/live world.
+Before release, separately validate all mods, plugin dependencies, identities,
+versions, licenses, real client gameplay, isolated stability, and resource
+usage; obtain authorization before any live networking or deployment.
+
+## Tests
+
+`python3 -m unittest discover -s tests -p 'test_assemble_private_server.py' -v`
+uses synthetic JARs and mocks. It checks input auditing, no overwrite, runtime
+matching, unsafe path rejection and EULA/startup guards; it does not establish a
+Minecraft server boot or EULA acceptance.

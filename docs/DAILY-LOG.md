@@ -94,3 +94,22 @@
   whole-run including startup. Not whole-tick MSPT, real Forge client, complete
   modpack or 24h. Compact receipt and recovery workflow 49566455125 document
   all arms. Do not deploy this candidate to a live world.
+
+## Private hybrid candidate diagnostic
+
+- Added a private hash-checked assembler and five synthetic tests. Audit: 15
+  exact server mods, 14 plugin JARs, seven client-only exclusions and eight
+  missing/mismatched server mod files. No pack or runtime committed. Engine
+  reports Forge 36.2.39; client targets 36.2.42. See
+  `docs/PRIVATE-HYBRID-CANDIDATE.md` for commands and limitations.
+- With a copied matching runtime and full Java 11, an incomplete scratch
+  candidate reached `Done (33.288s)` in a network namespace, but LuckPerms
+  initialization/enabling failed (dependencies unavailable offline), missing
+  mod classes warned, and dedicated-server distribution errors were logged.
+  Fourteen enable attempts are not proof 14 plugins worked. No client join,
+  parity, resource comparison or live VPS. Shutdown came from a 150s timeout.
+- **EULA incident:** the engine itself changed generated `eula=false` to true
+  during the direct diagnostic launch without explicit user acceptance. The
+  stopped candidate was reset to false. The generated launcher now gates Java
+  on explicit operator-set `eula=true`. Never bypass this gate; user must make
+  their own EULA decision. The incomplete diagnostic launcher is blocked.
