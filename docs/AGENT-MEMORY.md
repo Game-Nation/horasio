@@ -217,3 +217,4 @@ registry resource locations, and required-channel policy keys, fixing a valid
 README); strict bounds, invalid UTF-8 and canonical duplicate rejection differ
 intentionally from Java. Target Forge 36.2.42, discriminator, outer wrapper,
 actual policy, complete login/registry sync and real modpack remain unverified.
+Hosted Feather overlay [49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) succeeded at `1b3b655c`, requiring four probe and five wire tests. It did not run Java oracle or a server. Local focused gate executed all three Forge Java/Rust comparisons with mocked changed-path selection, not the full normal gate.

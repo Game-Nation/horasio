@@ -151,3 +151,5 @@ actual Forge channel policy, 36.2.42, live client handshake, registry sync,
 mod/plugin execution or performance. The probe still deliberately disconnects
 before gameplay. The full normal parity gate remains blocked by runtime and CI
 provisioning; the focused locally selected gate is separately documented.
+
+Hosted integration at `1b3b655c`: [run 49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) succeeded. Its focused step fails unless four overlay probe tests and five shared-wire tests pass after applying the overlay to pinned Feather. It does not execute the Java oracle, start a server or connect a client. The local focused gate used mocked changed-path selection with real Java/Rust subprocesses; it was not a full normal gate run.

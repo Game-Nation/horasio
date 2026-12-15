@@ -87,3 +87,4 @@ Java decoder in parsed values and remaining bytes; strict malformed-input and
 size handling intentionally differs. Details and corpus hash:
 `experiments/track-b/README.md`. This is not a full handshake or real-client
 compatibility result.
+Hosted pinned-Feather integration passed [49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) at `1b3b655c`: four focused probe tests and five wire tests required by its workflow. This was not a real-client/server or hosted Java-oracle test.

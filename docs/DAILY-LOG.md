@@ -302,3 +302,5 @@ stricter malformed UTF-8 and duplicate behavior than Java. Body-only sample;
 actual target 36.2.42, outer reply, discriminator, full Forge policy, registry
 sync, real client and gameplay remain unverified. No server started; no private
 binaries or modpack data published. See `experiments/track-b/README.md`.
+
+Hosted integration [49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) succeeded at `1b3b655c`: the fail-closed focused step requires four probe and five wire tests after pinned Feather overlay application. It did not run the Java oracle or start a server. The local focused gate executed all three real Java/Rust Forge oracles but used mocked changed-path selection; the full gate remains unrun.
