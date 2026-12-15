@@ -142,3 +142,58 @@ pub async fn run(worker: &mut Worker) -> anyhow::Result<()> {
     log::info!("Forge mod-list probe reply accepted; stopping before login because registry sync and mod execution are missing");
     bail!("Forge probe complete; gameplay login deliberately disabled")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_config() -> Config {
+        Config {
+            mods: vec!["mod".into()],
+            channels: BTreeMap::from([("foo".into(), "1".into())]),
+            registries: vec!["reg".into()],
+            required_client_mods: vec!["mod".into()],
+            required_client_channels: BTreeMap::from([("foo".into(), "1".into())]),
+        }
+    }
+
+    #[test]
+    fn mod_list_matches_fixed_synthetic_wire_bytes() {
+        let expected: &[u8] = b"\x0dfml:handshake\x12\x01\x01\x03mod\x01\x03foo\x011\x01\x03reg";
+        assert_eq!(mod_list(&sample_config()).unwrap().as_slice(), expected);
+    }
+
+    #[test]
+    fn accepts_matching_reply_and_rejects_policy_mismatch() {
+        let reply = b"\x0dfml:handshake\x14\x02\x01\x03mod\x01\x03foo\x011\x01\x03reg\x011";
+        assert!(check_reply(reply, &sample_config()).is_ok());
+        let mut config = sample_config();
+        config.required_client_mods.push("missing".into());
+        assert!(check_reply(reply, &config).is_err());
+        let mut config = sample_config();
+        config.required_client_channels.insert("foo".into(), "2".into());
+        assert!(check_reply(reply, &config).is_err());
+    }
+
+    #[test]
+    fn rejects_truncated_trailing_and_bad_varints() {
+        let reply = b"\x0dfml:handshake\x14\x02\x01\x03mod\x01\x03foo\x011\x01\x03reg\x011";
+        assert!(check_reply(&reply[..reply.len() - 1], &sample_config()).is_err());
+        let mut trailing = reply.to_vec();
+        trailing.push(0);
+        assert!(check_reply(&trailing, &sample_config()).is_err());
+        assert!(read_int(&mut &[0x80, 0x80, 0x80, 0x80, 0x10][..]).is_err());
+    }
+
+    #[test]
+    fn rejects_duplicate_reply_channel() {
+        // Two identical channel names; zero mods and registries.
+        let reply = b"\x0dfml:handshake\x10\x02\x00\x02\x03foo\x011\x03foo\x011\x00";
+        let unique = b"\x0dfml:handshake\x10\x02\x00\x02\x03foo\x011\x03bar\x011\x00";
+        let mut config = sample_config();
+        config.required_client_mods.clear();
+        config.required_client_channels.clear();
+        assert!(check_reply(unique, &config).is_ok());
+        assert!(check_reply(reply, &config).is_err());
+    }
+}

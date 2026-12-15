@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, kernel-compile]
+        options: [profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -22,7 +22,7 @@ permissions:
   actions: read
 jobs:
   profile:
-    if: inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'kernel-compile'
+    if: inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -664,7 +664,7 @@ jobs:
           retention-days: 14
 
   track-b-build:
-    if: inputs.mode == 'track-b-build'
+    if: inputs.mode == 'track-b-build' || inputs.mode == 'track-b-test'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     steps:
@@ -677,17 +677,29 @@ jobs:
       - name: Prepare pinned Feather and apply experimental overlay
         run: bash tools/track-b/prepare_feather.sh
       - name: Build only, without tests or server start
+        if: inputs.mode == 'track-b-build'
         run: |
           set -o pipefail
           cd build/track-b/feather
           cargo build --locked -p feather-server 2>&1 | tee "$RUNNER_TEMP/track-b-build.log"
-      - name: Publish build status only
+      - name: Run focused synthetic Forge probe tests
+        if: inputs.mode == 'track-b-test'
+        run: |
+          set -o pipefail
+          cd build/track-b/feather
+          cargo test --locked -p feather-server --lib forge_probe::tests 2>&1 | tee "$RUNNER_TEMP/track-b-build.log"
+          grep -q 'test result: ok. 4 passed;' "$RUNNER_TEMP/track-b-build.log"
+      - name: Publish build or focused test status
         if: always()
         run: |
-          echo 'Build only: no tests, server start, client join or performance measurement.' >> "$GITHUB_STEP_SUMMARY"
+          if [ "${{ inputs.mode }}" = track-b-test ]; then
+            echo 'Focused synthetic parser tests only: no server start, real Forge client, real capture, or performance measurement.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Build only: no tests, server start, client join or performance measurement.' >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ -f "$RUNNER_TEMP/track-b-build.log" ]; then
             tail -30 "$RUNNER_TEMP/track-b-build.log" >> "$GITHUB_STEP_SUMMARY"
-            grep -aE '^(error| *Finished| *Compiling)' "$RUNNER_TEMP/track-b-build.log" | tail -10 | while IFS= read -r line; do
+            grep -aE '^(error| *Finished| *Compiling|test result:|test .*forge_probe)' "$RUNNER_TEMP/track-b-build.log" | tail -10 | while IFS= read -r line; do
               escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
               echo "::notice title=Track B build::${escaped}"
             done || true
