@@ -96,3 +96,18 @@ passed 26/26. The single `tools/pr_ready --final` attempt stopped at missing
 - Hosted kernel tests for `47a4fdaa` succeeded:
   https://github.com/iZentric/horasio/actions/runs/49606129153 (clippy advisory,
   no oracle). This does not replace the incomplete strict `pr_ready` gate.
+
+## Owner scope: server-side mod/plugin changes
+
+- Prioritize a functioning server, throughput and low overall resource use;
+  strengthen stability incrementally. A 24-hour claim requires an actual
+  measured continuous run; shared/self-hosted infrastructure still requires
+  separate authorization and isolation.
+- The owner permits modifying or replacing server-side parts of mods and
+  plugins, including with Rust, if useful. Original Forge 1.16.5 client mods
+  must remain unchanged and be able to connect; preserve their expected
+  registries, IDs and custom packets. Compatibility must be verified with a
+  real client; permission to modify server behavior is not proof it works.
+- Permission from the owner does not waive third-party licenses or allow copying
+  restricted code. Continue license/provenance review and clean-room rules,
+  preserve private packs and original client files, and test in scratch only.

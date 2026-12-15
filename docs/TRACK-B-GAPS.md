@@ -33,3 +33,16 @@ Synthetic-only update: four Forge mod-list probe encoding/parsing tests passed
 in [run 49561992224](https://github.com/iZentric/horasio/actions/runs/49561992224)
 at `1fa49487`. These do not cover a real capture, live client negotiation,
 registries or mod execution; the other Track B gaps above remain open.
+
+## Permitted implementation scope
+
+The owner permits changing or replacing server-side mod and plugin components,
+including Rust implementations, rather than requiring the original server-side
+JAR implementations. The non-negotiable client target remains the unchanged
+Forge 1.16.5 client modpack: its actual handshake, registries, IDs and mod
+packets must work. No real-client interoperability is established yet.
+Third-party license/provenance requirements and clean-room restrictions still
+apply; permission from the server owner does not replace upstream licenses.
+Prioritize functional throughput and low process resource use, and improve
+stability incrementally. Any 24-hour claim requires an actual continuous,
+properly authorized isolated measurement.
