@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -153,8 +153,30 @@ jobs:
         env:
           PROJECT: ${{ matrix.project }}
         run: bash tools/study/run_project.sh "$PROJECT"
+  study-component-test:
+    if: inputs.mode == 'study-component-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test optional FerrumC location decoder
+        run: |
+          set -euo pipefail
+          file=experiments/study/ferrumc_locations.rs
+          rustc --edition=2021 --test --cfg 'feature="ferrumc-location-study"' "$file" -o "$RUNNER_TEMP/loc-debug"
+          "$RUNNER_TEMP/loc-debug" | tee "$RUNNER_TEMP/loc-debug.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/loc-debug.log"
+          rustc --edition=2021 -C opt-level=3 --test --cfg 'feature="ferrumc-location-study"' "$file" -o "$RUNNER_TEMP/loc-release"
+          "$RUNNER_TEMP/loc-release" | tee "$RUNNER_TEMP/loc-release.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/loc-release.log"
+          rustc --edition=2021 --test "$file" -o "$RUNNER_TEMP/loc-disabled"
+          "$RUNNER_TEMP/loc-disabled" | tee "$RUNNER_TEMP/loc-disabled.log"
+          grep -q 'test result: ok. 0 passed;' "$RUNNER_TEMP/loc-disabled.log"
   profile:
-    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
+    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:

@@ -55,3 +55,18 @@ boundary guard and adds our independent `region_length.rs`; upstream code is
 not vendored in this commit. No other upstream license has been verified for
 new copying in this work. Forge, assets, transitive dependencies and generated
 data have separate terms; this is not a whole-product license audit.
+
+## FerrumC region-location table excerpt (research only)
+
+`experiments/study/ferrumc_locations.rs` adapts `get_locations` from
+[`src/lib/adapters/anvil/src/lib.rs`](https://github.com/ferrumc-rs/ferrumc/blob/ce74af7ce087fbb07dc0ce18d5051daa595a4b23/src/lib/adapters/anvil/src/lib.rs)
+at revision `ce74af7ce087fbb07dc0ce18d5051daa595a4b23` (source Git blob
+`cd0a0e43469cc9887656c4adda73135f1d8bc880`). The source file has no specific
+license header; no nearer license files were found on its directory ancestry.
+The pinned root `LICENSE` is MIT, copyright © 2024 Saad Muhammad, Git blob
+`3dbfa02e3a7c9d51289f5d3ede2ab71dbc694919`, SHA-256
+`ccff01bd7e442d466da697860aaad8d58de617a667ffde34b48db3bccf2fd143`.
+The complete notice is retained in both the source file and
+`third-party/licenses/ferrumc-MIT.txt`. Adaptation replaces the struct field
+with an argument, gates the function and adds independent synthetic tests. The
+rest of FerrumC, dependencies and assets are not copied by this change.

@@ -4,8 +4,10 @@
 
 The owner reset the next seven days to **one goal**: an isolated 1.16.5 hybrid
 running the unchanged client modpack and 14 plugins, with a comparable stock vs
-one-change-at-a-time tuned table. Rust, Track B and project inventories are
-paused. Earlier sections below are historical evidence, not the active queue.
+one-change-at-a-time tuned table. Rust/Track B and project inventories remain
+paused as main work; the owner permits a parallel study budget of at most ~20%
+for Feather, FerrumC, Pumpkin and optionally MCHPRS, never blocking the hybrid.
+Earlier sections below are historical evidence, not the active queue.
 Never accept the Minecraft EULA on the owner's behalf. Do not start or use a
 live world; a dedicated VPS user, runner, cgroup limits and isolation must be
 verified before any server launch. No valid full-pack stock/tuned table exists.

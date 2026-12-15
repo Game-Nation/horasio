@@ -313,3 +313,19 @@ The [unmeasured status table](https://oxihybrid-status.vercel.app/hibrid.html)
 was deployed from `405eda02` and fetched successfully, but no stock/tuned data
 exists. Local ignored files must not be assumed to be durable or stored as
 workflow artifacts.
+
+### Bounded study exception / hybrid launch guard
+
+Owner now allows ~20% parallel study of Feather, FerrumC, Pumpkin and MCHPRS if
+time; other projects remain paused and research must not block hybrid work.
+Three pinned hosted jobs run independently in
+[49652740308](https://github.com/iZentric/horasio/actions/runs/49652740308);
+inspect final job status, no assumed pass or idle RSS. `docs/study/` is partial,
+not complete semantic review. MIT-attributed FerrumC location-table excerpt is
+feature gated with synthetic independent-reference tests; no real region/Java
+parity and no server integration. No new Feather/Pumpkin extracted component.
+Hybrid assembler now emits a start guard for mismatched/unknown Forge and
+rechecks engine SHA-256; only newly assembled launchers get it. Its manifest
+is not an authenticity proof, and it does not enforce VPS isolation or accept
+EULA. Exact eight inputs still unavailable locally; search included local pack
+archive and runner enumeration remains 403.

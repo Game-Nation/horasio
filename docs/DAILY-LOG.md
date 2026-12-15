@@ -474,3 +474,34 @@ production deployment of `405eda02` reached READY and the public
 showed only unmeasured entries. Its deployment proves publication of the
 placeholder, not the requested server or comparison. Vercel's file-tree API
 returned 404, but the public page itself was successfully retrieved.
+
+### Hybrid guard and bounded parallel study
+
+Owner requested optional parallel study of Feather, FerrumC and Pumpkin, at
+most ~20% and never blocking the isolated hybrid; other project research stays
+paused. Three hosted matrix jobs were dispatched at `c44c9e63`:
+[Feather](https://github.com/iZentric/horasio/actions/runs/49652740308/job/152929698082),
+[FerrumC](https://github.com/iZentric/horasio/actions/runs/49652740308/job/152929698567),
+[Pumpkin](https://github.com/iZentric/horasio/actions/runs/49652740308/job/152929699048).
+Each uses a pinned SHA, disposable hosted runner and bounded release build,
+selected tests and benchmark attempt (Feather has no benchmark target found).
+They do not intentionally launch a server or accept EULA; idle RSS is therefore
+not measured. Pumpkin's build script may download 26.4 server datapack into
+scratch; no binaries or data are uploaded. Inspect actual final statuses rather
+than assuming these attempts passed. `docs/study/` records partial source
+inspection, scope and licensing. A feature-gated MIT-attributed FerrumC
+location-table function is tested only against an independent synthetic oracle,
+not integrated into the hybrid and not a real Anvil/Java parity test. No new
+Feather or Pumpkin component has been extracted in this work.
+
+For the active hybrid, an isolated local search found none of the eight exact
+missing inputs by hash, including inside the local modpack archive. Runner API
+still returned 403 (`administration=read` required). The private assembler now
+prevents newly generated launchers from starting when the engine reports the
+wrong or unknown Forge version, returns nonzero on a mismatch, and verifies the
+assembled engine SHA-256 before executing Java. Synthetic tests exercise wrong
+36.2.39, unknown and changed engine cases, without starting a game. Manifest
+version is self-reported, the hash protects only the engine, and old launchers
+are not changed: this does not establish runtime authenticity, client join,
+EULA acceptance or isolation. Local 9 assembler and 8 metadata tests passed.
+No cache, target engine or full-pack comparison has been obtained.

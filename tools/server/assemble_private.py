@@ -15,6 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 MOD_MANIFEST = ROOT / 'bench/lineup/modpack/CUANTIC-FULL.json'
 PLUGIN_MANIFEST = ROOT / 'bench/lineup/plugins.json'
+TARGET_FORGE = '36.2.42'
 
 # Explicitly client-side graphics/visibility files, left unchanged in the
 # original client pack. This is a candidate list, not compatibility evidence.
@@ -153,7 +154,8 @@ def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None, luc
     (output / 'mods').mkdir()
     (output / 'plugins').mkdir()
     shutil.copyfile(engine, output / 'server.jar')
-    if digest(output / 'server.jar', 'sha256') != digest(engine, 'sha256'):
+    copied_engine_sha256 = digest(output / 'server.jar', 'sha256')
+    if copied_engine_sha256 != digest(engine, 'sha256'):
         raise ValueError('engine changed during copy; inspect incomplete output')
     for name, source in runtime_dirs:
         # Logs are neither dependencies nor needed for a fresh isolated boot.
@@ -187,7 +189,8 @@ def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None, luc
     (output / 'candidate.json').write_text(json.dumps({
         'complete_inputs': not missing, 'compatibility_verified': False,
         'client_target': 'Minecraft 1.16.5 / Forge 36.2.42',
-        'engine_reported_forge': version, 'engine_sha256': digest(engine, 'sha256'),
+        'engine_reported_forge': version, 'engine_target_matches': version == TARGET_FORGE,
+        'engine_sha256': copied_engine_sha256,
         'runtime_copied': bool(runtime_dirs),
         'luckperms_cache': cache_records,
         'note': 'Private scratch candidate; no real world, no EULA acceptance, no compatibility claim.',
@@ -195,13 +198,22 @@ def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None, luc
     }, indent=2) + '\n', encoding='utf-8')
     # A network namespace confines plugin/mod sockets too, not just Minecraft's
     # TCP bind. It deliberately has no Internet access and is diagnostic only.
-    guard = 'echo "Incomplete candidate: provide missing inputs first." >&2; exit 1\n' if missing else ''
+    guard = ''
+    if missing:
+        guard += 'echo "Incomplete candidate: provide missing inputs first." >&2; exit 1\n'
+    if version != TARGET_FORGE:
+        guard += 'echo "Forge engine version mismatch: target 36.2.42 required." >&2; exit 1\n'
     (output / 'start.sh').write_text(
         '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\n' + guard +
         '# Some hybrid engines rewrite eula.txt themselves. Never launch until the\n'
         '# operator has explicitly accepted the Minecraft EULA in this file.\n'
         'if ! grep -qx "eula=true" eula.txt; then\n'
         '  echo "Read the Minecraft EULA and set eula=true yourself before starting." >&2\n'
+        '  exit 1\n'
+        'fi\n'
+        '# Detect changes to the assembled engine before invoking Java.\n'
+        f'if ! printf "%s  %s\\n" "{copied_engine_sha256}" server.jar | sha256sum -c --status; then\n'
+        '  echo "Engine SHA-256 changed; refusing to start." >&2\n'
         '  exit 1\n'
         'fi\n'
         'echo "Isolated network namespace; no public access."\n'
@@ -237,7 +249,7 @@ def main():
     version, count = assemble(rows, args.engine, args.output, args.allow_incomplete_diagnostic, args.runtime_dir, args.luckperms_plugins_dir)
     print(f'Private candidate created. Engine reports Forge {version}; client target is Forge 36.2.42.')
     print(f'Incomplete inputs: {count}. No EULA accepted; no startup or compatibility verified.')
-    return 1 if count else 0
+    return 1 if count or version != TARGET_FORGE else 0
 
 
 if __name__ == '__main__':

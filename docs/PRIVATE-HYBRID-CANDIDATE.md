@@ -122,8 +122,17 @@ contents still need independent provenance, licensing and functional checks;
 matching the plugin JAR does not authenticate its cached dependencies. Never
 modify the source server or read its world as part of assembly.
 
-`candidate.json` records inventory and makes no compatibility claim. The
-launcher requires explicit EULA acceptance, then starts in an isolated network
+`candidate.json` records inventory and makes no compatibility claim. New
+launchers refuse incomplete inputs and engines whose manifest does not report
+Forge 36.2.42; the CLI returns nonzero on a mismatch. After the owner accepts
+the EULA, the launcher verifies the engine JAR against the SHA-256 recorded at
+assembly before invoking Java. The version is a self-reported manifest field,
+not authentication or proof of Forge/Bukkit compatibility; only the engine JAR
+is rehashed at launch, and a modified launcher or races can defeat these guards.
+Previously assembled candidates do not acquire them; recreate those before any
+future test. No check accepts the EULA on behalf of the owner.
+
+The launcher requires explicit EULA acceptance, then starts in an isolated network
 namespace. There is intentionally no public reachability. Offline mode is
 configured for diagnostics; it permits identity impersonation and is unsafe
 without additional controls. Missing namespace support should fail closed; do
