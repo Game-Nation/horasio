@@ -235,3 +235,13 @@ HTTP 403; no VPS access or isolation established and no live resources touched.
   its parent directories; arbitrary world data there remains blocked. The
   fetched archive then passed the filename/type check (3,478 entries, no JARs).
   This does not establish copyright or secret safety.
+- Published first notes-only prerelease
+  https://github.com/iZentric/horasio/releases/tag/daily-2026-12-04 . GitHub tag
+  points to `77c712a0d236ece35b8a82ef319fc6c2621895b5`, zero attached assets;
+  the remote source archive passed the filename/type guard. GitHub's API
+  reported `published_at=2026-12-15T19:28:34Z`, inconsistent with the session's
+  reporting day 2026-12-04; the release notes flag this discrepancy. The SHA,
+  not the day label, is the reliable snapshot identity. Corrected the release
+  `target_commitish` metadata to match the existing tag; did not move the tag.
+  A workflow API lookup returned 404 because the new workflow has not been
+  registered on the default branch; the daily schedule is NOT active.

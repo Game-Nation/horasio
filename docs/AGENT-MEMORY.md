@@ -171,3 +171,11 @@ runner availability and separation from live workloads are not established.
 A scheduled workflow is not active from a non-default branch. Do not claim
 that the daily automation is running until actually verified on the default
 branch. Never publish private inputs, fabricate activity, or bypass EULA.
+
+First notes-only progress prerelease:
+https://github.com/iZentric/horasio/releases/tag/daily-2026-12-04, tag SHA
+`77c712a0d236ece35b8a82ef319fc6c2621895b5`, zero attached assets. GitHub API
+publication timestamp disagrees with session date; see release notes and daily
+log. Daily workflow is not registered/default-branch scheduled yet. Runner and
+variable APIs returned HTTP 403; no VPS isolation verified. See
+`docs/DAILY-RELEASES.md` for safety and activation limits.

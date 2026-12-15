@@ -54,5 +54,13 @@ REPORT_REPO=iZentric/horasio REPORT_BRANCH=<current-branch> REPORT_DAY=YYYY-MM-D
 The archive scan, test suite and fixed status links are safeguards, not a
 substitute for human/legal review. Never attach or publish restricted files.
 The clock on the local execution host should be checked when interpreting UTC
-release dates. `tests/test_daily_release.py` uses synthetic archives and mocked
-GitHub/network calls; it does not publish anything.
+release dates. The first published snapshot is
+[daily-2026-12-04](https://github.com/iZentric/horasio/releases/tag/daily-2026-12-04),
+with tag commit `77c712a0d236ece35b8a82ef319fc6c2621895b5` and no attached
+assets. The session's reporting date and GitHub's `published_at` disagree:
+GitHub reported `2026-12-15T19:28:34Z`. The release explicitly calls out this
+clock discrepancy; its day label is unverified chronology. The Git tag and
+immutable links identify the snapshot. The archive guard passed for the remotely
+generated source archive; this is not a copyright or secret-content audit.
+`tests/test_daily_release.py` uses synthetic archives and mocked GitHub/network
+calls; it does not publish anything.

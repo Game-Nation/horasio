@@ -93,6 +93,7 @@ if [ "${FAIL_REF:-0}" = 1 ] && [ "$1" = api ]; then exit 1; fi
             self.assertIn('git/refs', calls[0])
             self.assertIn('release create daily-2026-12-04', calls[1])
             self.assertIn('--verify-tag', calls[1])
+            self.assertIn('--target ' + SHA, calls[1])
 
 
 if __name__ == '__main__':

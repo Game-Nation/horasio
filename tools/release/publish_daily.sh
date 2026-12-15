@@ -24,5 +24,5 @@ tag="daily-$REPORT_DAY"
 # existing tag: gh release create alone can silently reuse a pre-existing ref.
 # If release creation fails afterwards, the new tag remains for manual review.
 gh api --method POST "repos/$REPORT_REPO/git/refs" -f "ref=refs/tags/$tag" -f "sha=$sha" > "$scratch/ref.json"
-gh release create "$tag" --repo "$REPORT_REPO" --verify-tag --prerelease \
+gh release create "$tag" --repo "$REPORT_REPO" --verify-tag --target "$sha" --prerelease \
   --title "Daily project snapshot $REPORT_DAY" --notes-file "$scratch/notes.md"
