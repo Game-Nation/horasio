@@ -77,6 +77,16 @@
       "status": "354 synthetic bodies matched local Java decoder; strict bounds/duplicates/UTF-8 intentionally differ; full wrapper and policy unverified",
       "evidence": "experiments/track-b/README.md",
       "issue": "https://github.com/iZentric/horasio/issues/12"
+    },
+    {
+      "method": "net.minecraftforge.eventbus.ASMEventHandler.getUniqueName [EventBus 4.0.0]",
+      "java_hook": "experiments/eventbus-agent/src/ro/oxihybrid/compat/EventBusAgent.java (disabled experimental instrumentation)",
+      "rust_port": "not a Rust port; independent Java agent experiment",
+      "rust_probe": "experiments/eventbus-agent/test-oracle.sh",
+      "oracle": "experiments/eventbus-agent/test/EventBusNameOracle.java and EventBusRegisterOracle.java (requires private supplied EventBus)",
+      "status": "local synthetic blocked-outer name and EventBus registration/dispatch passed with transform; actual mod/server/client and target 36.2.42 unverified; agent can abort JVM",
+      "evidence": "experiments/eventbus-agent/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/8"
     }
   ]
 }

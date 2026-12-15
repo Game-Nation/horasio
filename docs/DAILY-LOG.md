@@ -347,3 +347,28 @@ client-only/optional edges, YAML unsafe tags, wrong versions and incomplete
 inputs. A synthetic-only hosted mode is defined; check its actual run separately.
 
 Hosted synthetic test mode [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) succeeded at `4231a819`, running metadata, assembler and downloader fixture suites with PyYAML 6.0.2; the profile job was skipped. The actual private diagnostic audit ran locally only. No game or private candidate ran in hosted CI.
+
+### Experimental Forge EventBus server-side naming workaround
+
+Examined the existing isolated CatServer 36.2.39 diagnostic log and the local
+EventBus 4.0.0 bytecode without modifying a mod or booting a game. Three Forge
+invalid-dedicated-server warnings arose when wrapper naming called
+`Class.getSimpleName()` on nested handlers whose outer renderer classes were
+client-only. The earlier incomplete server did reach `Done`; this evidence does
+not prove boot failure. Added a **disabled, experimental** early Java agent
+under `experiments/eventbus-agent/`, conditioned on an explicit exact target
+class SHA-256 and exactly two callsites. It changes generated wrapper name
+fragments, not modpack content; it may change names and is not production-ready.
+
+Against separately supplied actual EventBus 4.0.0 with a synthetic listener and
+blocked outer class, baseline naming/wrapper/registration failed, while the
+experiment passed naming, wrapper invocation, registration, posting and
+unregistration. Wrong hash did not transform; a synthetic ordinary name matched.
+This is not a test of the actual mod, RuntimeDistCleaner, game server, client,
+Forge 36.2.42 or plugin/mod compatibility. JDK internal ASM and early
+instrumentation are risky; a first prototype put agent classes on the bootstrap
+path, causing a JVM abort, then helper and transformer JARs were separated for
+the successful local tests. See `experiments/eventbus-agent/README.md` for
+hashes, reproduction and limitations. No private binaries/logs were published,
+no EULA accepted and no world touched. Hosted synthetic test must be recorded
+separately; no full game test was run.

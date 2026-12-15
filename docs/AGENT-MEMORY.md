@@ -250,3 +250,18 @@ in `docs/PRIVATE-HYBRID-CANDIDATE.md`. Continue by privately provisioning the
 correct complete runtime/mods and testing the real unchanged client under an
 appropriately isolated setup, without publishing private binaries.
 Synthetic hosted tests for this work passed [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) at `4231a819`; profile skipped, private candidate and Java game not run on hosted CI.
+
+### EventBus experimental naming agent
+
+Old incomplete CatServer 36.2.39 diagnostic showed three invalid-dist renderer
+outer class warnings in EventBus wrapper naming, despite reaching `Done`.
+`experiments/eventbus-agent/` contains a newly written, **disabled by default**,
+not deployed early Java agent targeting the actual EventBus 4.0.0 naming
+method. Local supplied EventBus + synthetic blocked outer reproduced baseline
+failure and passed with the agent, including wrapper invoke and register/post/
+unregister; wrong target hash refused. Ordinary synthetic name matched. This
+is not actual mod, RuntimeDistCleaner, Forge 36.2.42, gameplay, client or full
+server evidence. Internal JDK ASM/instrumentation can abort startup: an initial
+prototype did abort due to split classloaders, then current two-JAR design passed
+synthetic tests. Read the experiment README before considering any future use;
+never enable it on a live world or imply it solves full compatibility.

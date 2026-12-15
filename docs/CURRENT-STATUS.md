@@ -109,3 +109,13 @@ candidate; it cannot prove runtime behavior, version compatibility or a client
 join. See `docs/PRIVATE-HYBRID-CANDIDATE.md`. No game was started or EULA
 accepted for this check.
 Synthetic-only hosted fixture tests passed [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) at `4231a819`; the hosted run did not receive the actual candidate or start a server.
+
+### Experimental EventBus workaround
+
+A disabled early Java agent experimentally addresses a wrapper-naming path seen
+in the earlier incomplete 36.2.39 diagnostic. Local actual EventBus 4.0.0 plus
+synthetic blocked-outer listeners passed naming, wrapper, registration, post
+and unregister tests; baseline failed for that synthetic case. It is **not**
+deployed or tested with the actual mod, full game, target 36.2.42, or client.
+Instrumentation can abort a JVM and generated names can differ. See
+`experiments/eventbus-agent/README.md` before any future isolated evaluation.
