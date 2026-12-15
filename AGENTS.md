@@ -2,7 +2,9 @@
 
 - RESET: focus only on the isolated 1.16.5 hybrid with the unchanged owner client,
   full mod pack and 14 plugins, and a measured stock-versus-tuned comparison.
-  Rust, Track B, and project inventories are paused until the owner changes scope.
+  Rust/Track B and inventories remain paused as the main track; the owner permits
+  parallel study (~20% max) of Feather, FerrumC, Pumpkin, and MCHPRS if time,
+  never blocking the hybrid goal. Do not study other projects.
   Do not accept the Minecraft EULA for the owner or use a live world. Do not
   assume a VPS runner is isolated. Preserve private inputs outside public Git.
 - Start with the pinned [STATUS #51](https://github.com/iZentric/horasio/issues/51),
