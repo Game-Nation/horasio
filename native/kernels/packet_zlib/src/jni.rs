@@ -230,3 +230,35 @@ mod alias_tests {
         assert!(!disjoint(usize::MAX - 1, 4, 10, 1));
     }
 }
+
+/// Experimental chunk-packet long-array conversion: the input contains native-
+/// endian 64-bit words in a direct buffer; output is network big-endian bytes.
+/// Nothing is written to a Minecraft packet until the Java caller sees success.
+///
+/// # Safety
+/// Both objects must be live direct byte buffers. The caller must not mutate or
+/// alias either region while this function is running.
+#[export_name = "Java_ro_oxihybrid_rustchunk_NativeWords_swap"]
+pub unsafe extern "C" fn rustchunk_swap(
+    env: JniEnv, _clazz: JObject, input: JObject, output: JObject, count: i32,
+) -> i32 {
+    if count < 0 { return ERR_LEN; }
+    let bytes = match (count as usize).checked_mul(8) {
+        Some(v) if v <= i32::MAX as usize => v,
+        _ => return ERR_LEN,
+    };
+    let (src, src_cap) = match direct(env, input) { Some(v) => v, None => return ERR_BAD_BUFFER };
+    let (dst, dst_cap) = match direct(env, output) { Some(v) => v, None => return ERR_BAD_BUFFER };
+    if src_cap < bytes || dst_cap < bytes { return ERR_LEN; }
+    if !disjoint(src as usize, bytes, dst as usize, bytes) { return ERR_BAD_BUFFER; }
+    catch_unwind(AssertUnwindSafe(|| {
+        let source = std::slice::from_raw_parts(src, bytes);
+        let target = std::slice::from_raw_parts_mut(dst, bytes);
+        for (s, d) in source.chunks_exact(8).zip(target.chunks_exact_mut(8)) {
+            let mut word = [0u8; 8];
+            word.copy_from_slice(s);
+            d.copy_from_slice(&u64::from_ne_bytes(word).to_be_bytes());
+        }
+        bytes as i32
+    })).unwrap_or(ERR_PANIC)
+}
