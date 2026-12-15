@@ -13,7 +13,7 @@ on:
         required: false
         type: string
       recover_kind:
-        description: lithium-ab or lithium-debug
+        description: lithium-ab, lithium-debug, rustchunk-summary, g1-2g-summary or g1-3g-summary
         required: false
         default: lithium-ab
         type: string
@@ -594,8 +594,16 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
-          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug ]]
-          if [ "$RECOVER_KIND" = lithium-debug ]; then
+          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary ]]
+          if [[ "$RECOVER_KIND" = *-summary ]]; then
+            case "$RECOVER_KIND" in
+              rustchunk-summary) artifact=steady-profile ;;
+              g1-2g-summary) artifact="g1-matrix-2G-${RECOVER_RUN}" ;;
+              g1-3g-summary) artifact="g1-matrix-3G-${RECOVER_RUN}" ;;
+            esac
+            gh run download "$RECOVER_RUN" --name "$artifact" --dir /tmp/recovered
+            python3 tools/ci/recover_bench_summary.py /tmp/recovered
+          elif [ "$RECOVER_KIND" = lithium-debug ]; then
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;
             test -s "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
