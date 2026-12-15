@@ -214,3 +214,6 @@ oracle, Forge gameplay or a server performance comparison.
   standard workspace build, complete parity gate, Forge join or performance run.
   The hosted gate remains blocked until a mapped runtime is provisioned and
   runner opt-in set; it is not configured as a required check.
+- Created and pinned the public continuity issue
+  https://github.com/iZentric/horasio/issues/51; it links to the versioned
+  handoff and states the incomplete status rather than claiming a release.

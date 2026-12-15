@@ -1,8 +1,9 @@
 # Agent rules
 
-- Start with `docs/CURRENT-STATUS.md`, `docs/AGENT-MEMORY.md`,
-  `docs/DAILY-LOG.md`, `docs/PROJECTS.md`, `docs/TRACK-B-GAPS.md`, Git status,
-  open issues/claims and relevant open PRs. Preserve unrelated dirty files.
+- Start with the pinned [STATUS #51](https://github.com/iZentric/horasio/issues/51),
+  `docs/CURRENT-STATUS.md`, `docs/AGENT-MEMORY.md`, `docs/DAILY-LOG.md`,
+  `docs/PROJECTS.md`, `docs/TRACK-B-GAPS.md`, Git status, open issues/claims
+  and relevant open PRs. Preserve unrelated dirty files.
   The owner permits tests and comparisons on temporary isolated environments;
   build-only jobs are not join or parity tests.
 - Work autonomously: select a bounded, high-impact unclaimed task, record the

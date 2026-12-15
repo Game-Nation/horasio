@@ -1,9 +1,10 @@
 # Project handoff — read first
 
 This is a compact navigation and decision record, **not** a claim of a finished
-server. Update it when the state changes; preserve historical details and run
-links in `docs/DAILY-LOG.md`. Check current Git status, open issues and claims,
-because this file is a snapshot, not a live dashboard.
+server. The pinned GitHub entry point is [STATUS #51](https://github.com/iZentric/horasio/issues/51).
+Update both when the state changes; preserve historical details and run links in
+`docs/DAILY-LOG.md`. Check current Git status, open issues and claims, because
+this file is a snapshot, not a live dashboard.
 
 ## Goal and scope
 
