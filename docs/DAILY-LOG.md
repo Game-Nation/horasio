@@ -134,3 +134,8 @@
   and the full gate were not completed. The full workspace dependency registry
   is not provisioned in this isolated sandbox. The CI gate remains fail-closed;
   it now includes the read oracle and requires its mapped method variable.
+- Hosted push-triggered kernel tests for `47a4fdaa` succeeded:
+  https://github.com/iZentric/horasio/actions/runs/49606129153. Cargo clippy
+  was advisory; this is not the strict `pr_ready` gate or Java/Rust oracle.
+  Kernel-bench https://github.com/iZentric/horasio/actions/runs/49606129301
+  also completed; no Java-vs-Rust process comparison or speedup is claimed.

@@ -93,3 +93,6 @@ matched 269 inputs. Runtime provenance beyond local hashes is not established;
 no JNI, real client or performance claim. Standalone offline net-stage tests
 passed 26/26. The single `tools/pr_ready --final` attempt stopped at missing
 `cargo fmt`; workspace-wide final checks and full gate did not run.
+- Hosted kernel tests for `47a4fdaa` succeeded:
+  https://github.com/iZentric/horasio/actions/runs/49606129153 (clippy advisory,
+  no oracle). This does not replace the incomplete strict `pr_ready` gate.
