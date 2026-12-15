@@ -502,6 +502,22 @@ PY_REGION
     say "  DIAGNOSTIC: autosave every 400 ticks, both arms; not representative of default"
   fi
 
+  if [ "${HOLD_DIAG_ACTION_OPS:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ]; then say "  INVALID: action ops require isolated fixture"; continue; fi
+    python3 - "$dir/ops.json" <<'PY_ACTION_OPS'
+import hashlib, json, sys, uuid
+names = [f'OxiBots{i}00' for i in range(4)]
+rows = []
+for name in names:
+    digest = bytearray(hashlib.md5(('OfflinePlayer:' + name).encode('utf8')).digest())
+    digest[6] = (digest[6] & 15) | 48
+    digest[8] = (digest[8] & 63) | 128
+    rows.append({'uuid': str(uuid.UUID(bytes=bytes(digest))), 'name': name, 'level': 4, 'bypassesPlayerLimit': False})
+with open(sys.argv[1], 'w') as f: json.dump(rows, f)
+PY_ACTION_OPS
+    say "  DIAGNOSTIC: first bot per shard is operator, both arms, disposable world only"
+  fi
+
   if [ "${HOLD_DIAG_MCMT_QUIET_ASYNC:-0}" = 1 ]; then
     if [ -z "${HOLD_BENCH_FIXTURE:-}" ]; then say "  INVALID: MCMT logging setting requires fixture"; continue; fi
     # Both arms retain defaultOperation=block: suppress only a per-access WARN

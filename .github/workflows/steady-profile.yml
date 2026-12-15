@@ -219,8 +219,8 @@ jobs:
               export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.regionRustLibrary=$GITHUB_WORKSPACE/build/rustnet/classes/natives/liboxihybrid_packet_zlib.so"
             fi
             export HOLD_BENCH_GC=''
-            export BOT_ACTION_PROBE=0
-            if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then export BOT_ACTION_PROBE=1; fi
+            export BOT_ACTION_PROBE=0 HOLD_DIAG_ACTION_OPS=0
+            if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then export BOT_ACTION_PROBE=1 HOLD_DIAG_ACTION_OPS=1; fi
             export HOLD_DIAG_REGION_AUTOSAVE=0
             if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
             export HOLD_DIAG_MCMT_QUIET_ASYNC=0
@@ -320,7 +320,7 @@ jobs:
               echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
-              if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; gate requires a successful server stop-dig acknowledgement with air for at least one dig per shard. This is not a full mod/plugin functionality test.'; fi
+              if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; four first bots are operators in both arms; gate requires a server air block-update or acknowledgement at the target in each shard. Other bots may also change that block. This is not a full mod/plugin functionality test.'; fi
               if [ "$EXPERIMENT" = lithium-compat-actions-ab ]; then echo 'Five-minute holds, at least 240 seconds sampled with all bots reported present.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
