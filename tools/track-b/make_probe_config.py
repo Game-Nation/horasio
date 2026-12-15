@@ -68,7 +68,9 @@ def main():
     parser.add_argument('--transcript', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True, help='new private file outside the repository')
     args = parser.parse_args()
-    output = args.output.resolve()
+    # Resolve the parent to reject links into the repository, but never resolve
+    # the final component: O_EXCL/O_NOFOLLOW must see an existing symlink.
+    output = args.output.parent.resolve() / args.output.name
     if output == ROOT or ROOT in output.parents:
         parser.error('output must be outside the repository')
     with args.transcript.open('rb') as source: data = source.read(MAX_FILE + 1)

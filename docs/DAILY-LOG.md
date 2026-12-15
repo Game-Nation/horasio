@@ -75,3 +75,8 @@
   as whole-run medians. One candidate arm alone is not an A/B performance win.
   The artifact CDN was unreachable here; annotations remain accessible. No
   live VPS/world, complete owner pack, real Forge client or 24h test.
+- In parallel, fixed `make_probe_config.py` resolving a final symlink before
+  exclusive creation. Three synthetic extractor tests passed locally, including
+  private mode, no overwrite, dangling symlink, repository/parent-symlink
+  rejection and fixed-wire malformed input. Synthetic parser tests are not a
+  real Forge client or wire-parity result.

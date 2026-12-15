@@ -61,3 +61,6 @@
   Tracker-only debug 49558272109 ran one candidate arm; no A/B conclusion.
   Historical Lithium candidate ABBA 49447737880 did show a narrower synthetic
   tick-method p95 improvement; do not attribute it to the tracker rule.
+- Track B extractor now preserves the final path component for exclusive,
+  no-follow creation; three local synthetic tests passed. This does not prove
+  interoperability with a real Forge client or actual capture.
