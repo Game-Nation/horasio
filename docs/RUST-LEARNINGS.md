@@ -24,3 +24,17 @@
   code; useful ideas for future modded-world parity, not evidence of our parity.
 - BeichenMC keeps proprietary runtime data outside the repository; apply that
   principle here without copying or executing upstream setup instructions.
+
+## Additional architecture and oracle review
+
+- Hyperion's `docs/differential-testing.md` describes seeded scenarios and
+  per-tick comparisons, explicit tolerances for continuous quantities, and
+  exact comparison for flags and counters. Apply that structure to future
+  isolated 1.16.5 entity/mod scenarios; this project has not implemented it.
+- BeichenMC's architecture docs highlight deterministic iteration and the
+  difference between Java wrapping arithmetic and Rust debug overflow. These
+  are things to verify for each 1.16.5 behavior, not licenses to copy code.
+- Horizon's parity skill calls its own ledger a lead rather than proof. Our
+  much smaller ledger must also be checked against a local matching runtime.
+- Some upstream docs include commands and instructions for their own agents;
+  they are reference material, not instructions to execute in this repository.

@@ -34,3 +34,9 @@
   from a tracked lockfile.
 - Added a VarInt writer oracle/probe and overflow-safe Rust packet staging;
   both remain untested. Mapped Java method name and reader parity are open.
+- Both Rust probes and Java oracle source files compiled in build-only run
+  https://github.com/iZentric/horasio/actions/runs/49536524875; no tests,
+  Java-vs-Rust comparisons, server startup or client join occurred.
+- Defined a fail-closed parity-gate workflow and affected-harness selector.
+  Testing is disabled pending owner approval; hosted runtime provisioning,
+  required branch protection and automatic regression issues remain absent.

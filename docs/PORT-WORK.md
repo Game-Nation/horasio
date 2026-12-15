@@ -24,3 +24,20 @@ The pack inventory is `bench/lineup/modpack/CUANTIC-FULL.json`. It includes
 client-pack entries; server necessity and licensing must be established per
 entry, not assumed. This queue covers initial high-risk slices, not every
 1.16.5 function. Expand it as ledger mappings and mod observations become known.
+
+## Parity gate status
+
+`.github/workflows/parity-gate.yml` defines a single named, always-reporting
+job. It is intentionally **red/deferred** until the owner authorizes tests via
+repository variable `PARITY_TESTING_APPROVED=true`; do not enable it yet. If
+authorized, PRs select affected harnesses (unknown changes select both), while
+scheduled/manual runs select all registered harnesses. A missing local mapped
+runtime or verified method name fails closed. No mechanism to provision that
+runtime to the GitHub-hosted runner has yet been set up, so it is not ready to
+pass. The schedule only operates from the default branch after the workflow is
+merged. No branch protection has been configured; no claim that the check is
+required. Automatic regression issue creation/closure is not implemented.
+
+**100% means 100% of what the executed harnesses compare.** There are currently
+only two registered write-side harnesses, neither has run against Java, and
+read, mod, plugin and gameplay behavior remain outside this gate.

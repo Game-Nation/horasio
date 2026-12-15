@@ -35,3 +35,10 @@
   After removing that flag the build-only run 49536131804 succeeded. This
   supports that diagnosis but does not recover the original error message.
   Dependencies are not locked on that path. Neither run executed tests.
+- Latest compile-only run of both Rust probes and Java oracle sources passed:
+  https://github.com/iZentric/horasio/actions/runs/49536524875. It did not run
+  either oracle, Rust tests, a server, or client. The workspace has no tracked
+  Rust lockfile, so the build does not prove locked dependency reproducibility.
+- The future parity gate is intentionally fail-closed while the owner defers
+  testing. It is not configured as required and lacks runtime provisioning and
+  automatic regression issue lifecycle; see `docs/PORT-WORK.md`.

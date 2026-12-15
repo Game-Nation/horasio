@@ -32,5 +32,5 @@ The project findings below summarize selected README and architecture passages, 
 - Real-runtime PacketBuffer oracles and Rust probes are staged under `tools/parity/`; neither has run. The writeVarInt mapped method name must be verified against the locally supplied runtime.
 - `tools/port_ledger.py` and `tools/rea_vanilla.py` are deliberately partial. `tools/pr_ready --final` is an explicit end-stage command, not an automatic test.
 - `tools/check_public_tree.py` blocks common risky file paths but is not a copyright scanner. This repository already has 14 tracked third-party plugin jars from earlier work; no deletion is implied and new jars are blocked by the hook.
-- CI required-check, affected-harness routing, nightly coverage and regression issue automation are not configured. Branch protection has not been changed.
+- A fail-closed, test-deferred parity gate is defined for two registered write harnesses; runtime provisioning, required branch protection and regression issue automation are not configured. See `docs/PORT-WORK.md`.
 - Performance and plugin/mod support are not inferred from third-party claims.
