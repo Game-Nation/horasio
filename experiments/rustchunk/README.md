@@ -3,10 +3,11 @@
 This is an **experimental candidate**, not a replacement Minecraft server and
 not a measured speedup. It intercepts the 1.16.5 SRG
 `PacketBuffer.func_186865_a(long[])` method at its head, and attempts to write a
-whole packet array. A Rust JNI kernel converts native-endian words in reusable
-direct memory to big-endian bytes. Java still copies the `long[]` into that
-memory, writes the VarInt length, and copies the result to Netty. JNI, two
-copies, thread-local direct memory and Mixin overhead may make this slower.
+whole packet array. The second experimental revision reads the Java `long[]`
+through a bounded JNI critical section and converts words directly into a
+reusable off-heap buffer; Java writes the VarInt and copies the bytes to Netty.
+The critical section may impede GC and the JVM is permitted to copy the array.
+JNI, copying, direct memory and Mixin overhead may make this slower.
 The connection between this method and the prior JFR `setLong` samples is a
 hypothesis, not yet measured.
 
@@ -30,9 +31,10 @@ AB uses five-minute holds and gates population, server-reported air updates
 and native activation. This tests tick-method duration, not whole-tick MSPT.
 Do not use on a real world or VPS.
 
-## Result: no demonstrated gameplay gain
+## First revision: no demonstrated gameplay gain
 
-The isolated five-minute ABBA run
+The first revision used an extra Java-to-direct-buffer copy; its results do not
+measure the new critical-section candidate. The isolated five-minute ABBA run
 [`49475874348`](https://github.com/iZentric/horasio/actions/runs/49475874348)
 used the same stopped fixture, 30 synthetic moving bots and server-air action
 probe in both arms. All four population and action gates passed; B also passed
@@ -57,3 +59,12 @@ passed runtime parity and activated native encoding but held only 29 of 30
 bots, so it is invalid for gameplay timing. The earlier debug run
 [`49474545081`](https://github.com/iZentric/horasio/actions/runs/49474545081)
 used a previous revision without the runtime-parity gate and was not an A/B.
+
+## Second revision: pending gameplay comparison
+
+The bounded critical-section candidate is independent code inspired by the
+contiguous packed-word representation in [Feather's chunk storage](https://github.com/feather-rs/feather/blob/4b152224ca83/feather/base/src/chunk/packed_array.rs); no Feather code is copied.
+It removes the Java-side long-array-to-direct-buffer staging copy. The section
+covers at most 8192 words and performs no JVM calls before releasing the pin.
+A unit test uses `-Xcheck:jni` and the existing runtime parity gate is required.
+Activation or passing tests alone is not evidence of a performance improvement.

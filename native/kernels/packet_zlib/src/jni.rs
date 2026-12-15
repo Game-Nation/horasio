@@ -262,3 +262,37 @@ pub unsafe extern "C" fn rustchunk_swap(
         bytes as i32
     })).unwrap_or(ERR_PANIC)
 }
+
+/// Read a Java long array in one short JNI critical section and encode into a
+/// separate direct scratch buffer. The caller must not mutate the array or the
+/// destination concurrently. No JNI calls or allocation occur while pinned.
+///
+/// # Safety
+/// `env` and both handles must be from the active Java native call; `array`
+/// must be a long[] and `output` a writable direct ByteBuffer. The regions must
+/// not alias. The output is scratch, not yet committed to a packet.
+#[export_name = "Java_ro_oxihybrid_rustchunk_NativeWords_encodeArray"]
+pub unsafe extern "C" fn rustchunk_encode_array(
+    env: JniEnv, _clazz: JObject, array: JObject, output: JObject,
+) -> i32 {
+    if env.is_null() || array.is_null() || output.is_null() { return ERR_BAD_BUFFER; }
+    let (dst, cap) = match direct(env, output) { Some(v) => v, None => return ERR_BAD_BUFFER };
+    let count = match jni_common::array_len(env, array) { Some(v) if v <= 8192 => v, _ => return ERR_LEN };
+    let bytes = count * 8;
+    if cap < bytes { return ERR_LEN; }
+    // Pin helper reads the array length before opening the critical section.
+    let pinned = match jni_common::pin_long_array(env, array) {
+        Ok(v) => v,
+        Err(e) => return e.code(),
+    };
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let source = pinned.as_slice();
+        let target = std::slice::from_raw_parts_mut(dst, bytes);
+        for (&word, out) in source.iter().zip(target.chunks_exact_mut(8)) {
+            out.copy_from_slice(&word.to_be_bytes());
+        }
+        bytes as i32
+    })).unwrap_or(ERR_PANIC);
+    drop(pinned);
+    result
+}

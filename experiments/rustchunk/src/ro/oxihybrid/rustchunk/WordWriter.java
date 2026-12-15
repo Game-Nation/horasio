@@ -13,7 +13,6 @@ public final class WordWriter {
     private static final LongAdder calls = new LongAdder(), words = new LongAdder(), declined = new LongAdder();
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
     private static final class Scratch {
-        final ByteBuffer src = ByteBuffer.allocateDirect(MAX * 8).order(ByteOrder.nativeOrder());
         final ByteBuffer dst = ByteBuffer.allocateDirect(MAX * 8);
     }
     private WordWriter() {}
@@ -25,10 +24,8 @@ public final class WordWriter {
         final Scratch s;
         try {
             s = SCRATCH.get();
-            s.src.clear();
-            s.src.asLongBuffer().put(data);
             s.dst.clear();
-            int len = NativeWords.swap(s.src, s.dst, data.length);
+            int len = NativeWords.encodeArray(data, s.dst);
             if (len != data.length * 8) { declined.increment(); return false; }
             s.dst.position(0); s.dst.limit(len);
         } catch (LinkageError | RuntimeException error) {

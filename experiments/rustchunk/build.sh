@@ -21,10 +21,10 @@ bash tools/ci/fetch_mixin_jar.sh '' "$out/mixin.jar"
 cargo test --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib
 cargo build --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --release
 cp native/target/release/liboxihybrid_packet_zlib.so "$out/classes/natives/"
-nm -D "$out/classes/natives/liboxihybrid_packet_zlib.so" | grep 'Java_ro_oxihybrid_rustchunk_NativeWords_swap'
+nm -D "$out/classes/natives/liboxihybrid_packet_zlib.so" | grep 'Java_ro_oxihybrid_rustchunk_NativeWords_encodeArray'
 javac --release 8 -proc:none -cp "$out/stub-classes:$out/netty.jar:$out/mixin.jar" -d "$out/classes" $(find experiments/rustchunk/src -name '*.java')
 javac --release 8 -proc:none -cp "$out/classes:$out/netty.jar" -d "$out/test" experiments/rustchunk/test/ro/oxihybrid/rustchunk/*.java
-java -Drustchunk.test.library="$out/classes/natives/liboxihybrid_packet_zlib.so" -cp "$out/classes:$out/test:$out/netty.jar" ro.oxihybrid.rustchunk.WordWriterTest
+java -Xcheck:jni -Drustchunk.test.library="$out/classes/natives/liboxihybrid_packet_zlib.so" -cp "$out/classes:$out/test:$out/netty.jar" ro.oxihybrid.rustchunk.WordWriterTest
 cp -r experiments/rustchunk/resources/. "$out/classes/"
 printf 'Manifest-Version: 1.0\nMixinConfigs: rustchunk.mixins.json\n\n' > "$out/manifest"
 jar cfm "$out/rustchunk.jar" "$out/manifest" -C "$out/classes" .

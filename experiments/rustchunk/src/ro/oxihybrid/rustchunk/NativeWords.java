@@ -25,4 +25,5 @@ public final class NativeWords {
     }
     static boolean ready() { return ready; }
     public static native int swap(ByteBuffer source, ByteBuffer dest, int count);
+    public static native int encodeArray(long[] source, ByteBuffer dest);
 }

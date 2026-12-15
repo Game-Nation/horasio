@@ -42,6 +42,9 @@ public final class WordWriterTest {
         ByteBuffer b = shared.duplicate(); b.position(1024); b = b.slice();
         check(NativeWords.swap(a, b, 256) == -5, "overlap must be rejected");
         check(NativeWords.swap(ByteBuffer.allocateDirect(8), ByteBuffer.allocateDirect(8), 2) == -6, "capacity must be checked");
+        check(NativeWords.encodeArray(new long[2], ByteBuffer.allocateDirect(8)) == -6, "array output capacity must be checked");
+        check(NativeWords.encodeArray(new long[8193], ByteBuffer.allocateDirect(8193 * 8)) == -6, "array bound must be checked");
+        check(NativeWords.encodeArray(new long[2], ByteBuffer.allocate(16)) == -5, "heap output must be rejected");
         for (int n : new int[]{64, 127, 128, 256, 512, 1024, 8192}) { test(n, false, n); test(n, true, n + 1); }
         AtomicReference<Throwable> failure = new AtomicReference<>();
         CountDownLatch latch = new CountDownLatch(4);
