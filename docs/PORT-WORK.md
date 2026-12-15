@@ -28,9 +28,9 @@ entry, not assumed. This queue covers initial high-risk slices, not every
 ## Parity gate status
 
 `.github/workflows/parity-gate.yml` defines a single named, always-reporting
-job. It is intentionally **red/deferred** until the owner authorizes tests via
-repository variable `PARITY_TESTING_APPROVED=true`; do not enable it yet. If
-authorized, PRs select affected harnesses (unknown changes select both), while
+job. The owner has authorized isolated tests, but the repository variable
+`PARITY_TESTING_APPROVED` has not been set and the gate remains fail-closed.
+PRs select affected harnesses (unknown changes select both), while
 scheduled/manual runs select all registered harnesses. A missing local mapped
 runtime or verified method name fails closed. No mechanism to provision that
 runtime to the GitHub-hosted runner has yet been set up, so it is not ready to

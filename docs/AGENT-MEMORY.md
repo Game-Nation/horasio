@@ -19,7 +19,7 @@
   21 GitHub projects with blob verification; Oxide recursive scan is still
   incomplete. This is a mechanical scan, not a full semantic or license audit.
 - Port ledger and the PacketBuffer runtime oracle/probe are work in progress,
-  not tested under the current owner instruction. Issue #11 tracks them.
+  not yet compared to a mapped Java runtime. Issue #11 tracks them.
 - Track B Feather + experimental login overlay compiled in build-only Actions
   https://github.com/iZentric/horasio/actions/runs/49527595084. No server,
   Forge client, mod/plugin integration, or performance test was run there.
@@ -40,9 +40,10 @@
   https://github.com/iZentric/horasio/actions/runs/49536524875. It did not run
   either oracle, Rust tests, a server, or client. The workspace has no tracked
   Rust lockfile, so the build does not prove locked dependency reproducibility.
-- The future parity gate is intentionally fail-closed while the owner defers
-  testing. It is not configured as required and lacks runtime provisioning and
-  automatic regression issue lifecycle; see `docs/PORT-WORK.md`.
+- The parity gate remains fail-closed: its repository approval variable is not
+  set and its mapped runtime is not provisioned. The owner now permits isolated
+  testing; this does not make the gate ready or configured as required. Automatic
+  regression issue lifecycle is also missing; see `docs/PORT-WORK.md`.
 - Issue #12: `experiments/track-b/overlay/forge_probe.rs` adds an opt-in FML2
   mod-list negotiation stage to pinned Feather using private local config. It
   parses bounded replies but deliberately stops before LoginSuccess; registry

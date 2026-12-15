@@ -1,6 +1,7 @@
 # Track B: Feather gaps (experimental, not production-ready)
 
-All changes below are **NOT TESTED**, per the current instruction to test at the end.
+The integration and compatibility gaps below remain unverified. Synthetic unit
+tests are identified separately and do not demonstrate a real Forge join.
 
 | Priority | Gap | State |
 |---|---|---|
