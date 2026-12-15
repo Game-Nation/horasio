@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -22,7 +22,7 @@ permissions:
   actions: read
 jobs:
   profile:
-    if: inputs.mode != 'recover' && inputs.mode != 'g1-matrix'
+    if: inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -539,6 +539,47 @@ jobs:
             build/g1-matrix/java-version.txt
           if-no-files-found: warn
           retention-days: 14
+  client-prereq:
+    if: inputs.mode == 'client-prereq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Check exact CUANTIC client jar availability (not a join test)
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          manifest = json.loads(Path('bench/lineup/modpack/CUANTIC-FULL.json').read_text())
+          entries = manifest['files']
+          found = {}
+          for directory in (Path('bench/lineup/modpack/client/mods'), Path('bench/lineup/modpack/mods')):
+              if directory.is_dir():
+                  for p in directory.glob('*.jar'):
+                      digest = hashlib.sha1(p.read_bytes()).hexdigest()
+                      found[digest] = p.name
+          missing = [x for x in entries if x.get('sha1') not in found]
+          missing_local = [x for x in missing if x.get('kind') == 'local']
+          lines = [
+              'BLOCKED: this is an input preflight, not a Forge client or a join test.',
+              f"Manifest: {len(entries)} jars; matching SHA-1 on this hosted runner: {len(entries)-len(missing)}; missing: {len(missing)}; missing local-only: {len(missing_local)}.",
+              'No owner modpack is committed. A secure owner-approved non-public transfer and all original jars are required before a headless real-client attempt.',
+              'The current synthetic bot reflects server mod/channel lists: it does not execute the original client mods and is not a real-client proof.',
+          ]
+          if not missing:
+              lines.append('All manifest jars found, but a headless real Forge client join harness is still required; no join has been attempted here.')
+          for line in lines:
+              escaped = line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::notice title=Forge-client preflight::' + escaped, flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('\n'.join(lines) + '\n')
+          raise SystemExit(1)
+          PY
   recover:
     if: inputs.mode == 'recover'
     runs-on: ubuntu-latest
