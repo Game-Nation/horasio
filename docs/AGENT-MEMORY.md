@@ -130,3 +130,7 @@ synthetic tests pass. Hosted `owner-input-audit` verifies downloads temporarily
 without retaining or uploading JARs; record its result before claiming remote
 availability. Hashes do not establish license, independent provenance, runtime
 compatibility or a Forge client join. Never commit or publish the pack.
+- Hosted audit https://github.com/iZentric/horasio/actions/runs/49616164970
+  verified size, SHA-1 and JAR structure for all eight inputs and retained no
+  JAR artifacts. Sandbox still lacks CDN access, so its local candidate remains
+  incomplete; users can run the private fetcher where access is allowed.

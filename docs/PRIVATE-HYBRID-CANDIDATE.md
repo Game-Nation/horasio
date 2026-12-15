@@ -65,6 +65,10 @@ bytes, not independent authenticity, licensing or compatibility. Review
 upstream licensing before use; never commit or publish the fetched files.
 This machine's sandbox cannot access the CDN directly; the script is intended
 for a machine with permitted access. A `--verify-only` mode retains no JARs.
+Hosted audit [49616164970](https://github.com/iZentric/horasio/actions/runs/49616164970)
+verified all eight files' manifest size, SHA-1 and JAR structure in temporary
+storage; no JARs were retained or uploaded. This is not independent provenance,
+a licensing audit, a local assembled pack or proof they work together.
 
 ```sh
 mkdir -p -m 700 build/private-mod-inputs

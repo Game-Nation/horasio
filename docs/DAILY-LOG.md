@@ -170,3 +170,10 @@
   availability/hash in temporary storage only: no server start, no EULA
   acceptance and no artifact upload. Result must be recorded separately after
   execution; neither local access to the CDN nor a real client join is assumed.
+- Hosted verify-only audit https://github.com/iZentric/horasio/actions/runs/49616164970
+  at `15554b3c` passed: all eight exact missing/mismatched filenames matched
+  manifest size and SHA-1 and had JAR/ZIP structure. Seven synthetic tests also
+  passed in that job. Downloads used temporary storage, no JAR artifact was
+  uploaded, no server ran and no EULA was accepted. This does not establish
+  independently verified provenance, licenses, client join, or performance;
+  the local private candidate still lacks those eight files in this sandbox.
