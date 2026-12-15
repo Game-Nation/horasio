@@ -23,6 +23,7 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_forge_wrapper_harness.py' -v
           python3 -m unittest discover -s tests -p 'test_forge_reply_harness.py' -v
           python3 -m unittest discover -s tests -p 'test_project_catalog.py' -v
+          python3 -m unittest discover -s tests -p 'test_project_ledger.py' -v
       - name: Check runner parity-test opt-in
         if: ${{ vars.PARITY_TESTING_APPROVED != 'true' }}
         run: |

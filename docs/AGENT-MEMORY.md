@@ -276,3 +276,15 @@ refused. Not tested on real chunks or a Java oracle; other header, offsets,
 decompression and write issues remain. `experiments/track-b/README.md` details
 scope. Rules/skills now document no upstream interactions and require profile-
 scoped tests; do not mistake this guard for M1 or complete world safety.
+
+### Requested project ledger
+
+`docs/PROJECTS.md` now includes a generated table for the 77 pinned catalog
+identifiers. `tools/research/render_project_ledger.py --check` validates the
+render, and `.github/workflows/project-ledger.yml` tests it independently of
+mapped Java runtime opt-in. Pinned source lists are snapshots, not an automatic
+live crawl. Root license file spot checks for 16 priorities are in
+`docs/PROJECT-LICENSE-SPOTCHECK.json` (hashes + heuristic family, not legal or
+per-file clearance); unreviewed fields explicitly remain unknown. No new code
+was copied from these projects except existing Feather fetch/overlay use. Do
+not claim the entire user integration request, M1, or full review complete.

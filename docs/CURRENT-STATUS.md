@@ -127,3 +127,11 @@ An experimental Feather overlay checks compressed chunk length against assigned
 sectors, tested with synthetic Rust boundaries locally in debug and optimized
 modes. Not M1: real Anvil chunks, full parser safety, plain client join, Forge
 client and plugin/mod compatibility remain unverified. See Track B README.
+
+### Project copy map
+
+The requested 77-identifier pinned source inventory is rendered in
+`docs/PROJECTS.md`; a separate CI checks table coverage. Sixteen priority root
+license files were spot checked and hashed, not approved for whole-project or
+file-level reuse. Most semantic review and requested integrations remain undone;
+this is not M1 and not an implementation of all requested projects.

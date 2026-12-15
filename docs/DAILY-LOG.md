@@ -388,3 +388,19 @@ Header, offsets, decompression, save and mod/plugin execution remain unverified.
 Added root/area rules and project skills, including no upstream interactions and
 no unverified 1.16.5 packet data. Hosted integrated debug/release test outcome
 must be recorded separately.
+
+### Requested project ledger coverage and license spot checks
+
+Added a generated row for each of 77 pinned project identifiers to
+`docs/PROJECTS.md`, with explicit unknowns rather than invented licenses,
+AI policies or imports. Inspected 16 requested pinned root license files and
+recorded their Git blob/SHA-256, inferred family and pinned commit dates in
+`PROJECT-LICENSE-SPOTCHECK.json` (heuristic classification; file/submodule/
+dependency review remains necessary). In particular the pinned Calcite root is
+AGPL, Horizon LGPL, Coral/Cactus custom or unclassified, and Temper's correct
+repo is `temper-mc/temper` with a GPL-family root license. No new code was
+copied from those. These are pinned API timestamps and the environment's clock
+previously conflicted with the session date. The ledger check rejects drift
+between its rendered table and pinned inventory; it does not automatically
+fetch new revisions of either upstream list. Local ledger tests 3 and catalog
+tests 5 passed. Hosted results are recorded separately when available.
