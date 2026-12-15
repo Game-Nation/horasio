@@ -121,3 +121,12 @@ scratch diagnostic copied 24 cached JARs, retains eight unresolved mod inputs,
 `eula=false` and a blocked launcher. No server boot or dependency provenance,
 license, compatibility or performance verification has occurred. Do not
 publish the cache or treat the matching plugin as authentication of dependencies.
+
+## Exact mod acquisition
+
+`tools/server/fetch_private_mods.py` privately fetches the eight unresolved
+manifest inputs with strict size/SHA-1/JAR checks and no overwrite. Seven
+synthetic tests pass. Hosted `owner-input-audit` verifies downloads temporarily
+without retaining or uploading JARs; record its result before claiming remote
+availability. Hashes do not establish license, independent provenance, runtime
+compatibility or a Forge client join. Never commit or publish the pack.

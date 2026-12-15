@@ -157,3 +157,16 @@
   instrumented tick-method p95, not production performance. CPU sample
   medians A=0.9/1.0 cores, B=0.8/0.8; RSS A=2655/2665 MB, B=2664/2661 MB,
   includes startup. Two runs per arm, 30 synthetic bots, partial pack, no 24h.
+
+## Private exact-mod acquisition tool
+
+- Added a private downloader for the eight missing or mismatched manifest
+  entries. It validates the HTTPS CDN, rejects cross-host redirects, enforces the
+  exact size and SHA-1, checks JAR structure and publishes via a no-overwrite
+  link only after verification. No input JARs or client files are committed.
+  This is not an independent authenticity or licensing audit.
+- Seven offline synthetic downloader tests and seven assembler tests passed.
+  Added an explicitly dispatched hosted `owner-input-audit` mode that checks
+  availability/hash in temporary storage only: no server start, no EULA
+  acceptance and no artifact upload. Result must be recorded separately after
+  execution; neither local access to the CDN nor a real client join is assumed.

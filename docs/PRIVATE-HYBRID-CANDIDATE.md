@@ -55,6 +55,29 @@ with nonmatching expected SHA-1 were `mapperbase-1.16.5-2.4.0.0.jar`,
 builds; obtain the exact files legitimately and verify licensing. Client input,
 registry, custom packet and plugin compatibility still need real testing.
 
+## Acquiring missing inputs privately
+
+`tools/server/fetch_private_mods.py` downloads the eight exact missing/mismatched
+entries from the HTTPS Modrinth CDN URLs in the existing manifest. It enforces
+manifest size, SHA-1 and JAR structure, refuses redirects to other hosts and
+never overwrites an existing file. SHA-1 matching identifies the intended pack
+bytes, not independent authenticity, licensing or compatibility. Review
+upstream licensing before use; never commit or publish the fetched files.
+This machine's sandbox cannot access the CDN directly; the script is intended
+for a machine with permitted access. A `--verify-only` mode retains no JARs.
+
+```sh
+mkdir -p -m 700 build/private-mod-inputs
+python3 tools/server/fetch_private_mods.py --output build/private-mod-inputs
+```
+
+Pass the new directory as an additional `--mod-source` to the auditor or
+assembler. Existing same-name mismatches are never silently substituted. The
+output must already exist outside the repository or under ignored `build/`;
+choose a new scratch directory, never a live server directory. A failed file
+is not published and pre-existing files are never replaced. Select individual
+files with repeated `--file` arguments when retrying a partial acquisition.
+
 ## Local use
 
 Use Linux with `unshare`, `ip`, and permission for user/network namespaces.
