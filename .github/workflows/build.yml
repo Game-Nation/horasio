@@ -1,4 +1,8 @@
 name: build
+# Legacy publication steps must not write commits or branches.
+permissions:
+  contents: read
+  actions: read
 
 # The three jobs that need a real toolchain, and the one that needs a server.
 # All four run in parallel; none depends on another.
@@ -93,27 +97,6 @@ jobs:
               echo
               grep -nE "^(error|warning|failures:|test .* FAILED|---- )" /tmp/cargo-test.log | head -60
             } > ".live/cargo-test-$SHORT-summary.txt" || true
-            git config user.name oxi-ci
-            git config user.email ci@local
-            git add -f ".live/cargo-test-$SHORT.log" ".live/cargo-test-$SHORT-summary.txt" .live/cargo-test.log .live/cargo-test-summary.txt 2>/dev/null || true
-            git commit -q -m "cargo test failure $GITHUB_SHA" || true
-            # A bot commits to this branch continuously, so a losing push is the
-            # normal case, not the exception. Retry with a fresh force-push each
-            # time -- force replaces the branch, so the only thing that has to
-            # succeed is one push landing between two bot commits.
-            pushed=0
-            for a in $(seq 1 20); do
-              if git push -f origin "HEAD:refs/heads/soak-results" 2>/dev/null; then
-                echo "publicat pe soak-results (incercarea $a)"
-                pushed=1
-                break
-              fi
-              echo "push respins (incercarea $a)"
-              sleep 2
-            done
-            if [ "$pushed" != "1" ]; then
-              echo "::error::logul cargo test nu a ajuns pe soak-results"
-            fi
             exit 1
           fi
       # --lib, not --all-targets. The test files are generated from the golden
@@ -235,6 +218,15 @@ jobs:
             fi
           done
           [ "$missing" -eq 0 ] || exit 1
+      - name: Upload cargo test failure details
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cargo-test-diagnostics-${{ github.run_id }}
+          path: .live/cargo-test-*.log
+          include-hidden-files: true
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: native-linux-x86_64

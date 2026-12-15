@@ -123,7 +123,7 @@ on:
         options: ["none", "aikar"]
         default: "none"
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   hold:
@@ -284,11 +284,6 @@ jobs:
             # repository. set -e means we never reach the diagnostic step.
             mkdir -p .live
             cp build/diag/cargo-build.log .live/cargo-build.log
-            source tools/ci/identity.sh 2>/dev/null || true
-            identify ci 2>/dev/null || true
-            git add -f .live/cargo-build.log
-            bash tools/ci/commit.sh -m "hold: cargo build failed (the compiler's words)" || true
-            for a in 1 2 3; do git push && break; sleep 3; git pull --rebase --autostash -q || true; done
             exit 1
             # NOTE FOR THE NEXT READER: autostash below does not restore ignored
             # files, and lineup-modjar/ is ignored. Any git pull between the build
@@ -351,14 +346,6 @@ jobs:
           if [ "$rc" != "0" ]; then
             mkdir -p .live
             { echo "exit=$rc"; tail -60 build/diag/build_mod.log; } > .live/hold-build.txt
-            git config user.name "oxi-java"
-            git config user.email "99556741+iZentric@users.noreply.github.com"
-            git add -f .live/hold-build.txt
-            bash tools/ci/commit.sh -m "hold: build_mod.sh exit $rc (the error, in the repo)" || true
-            for a in 1 2 3; do
-              git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null && break
-              sleep 4; git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" 2>/dev/null || true
-            done
           fi
           # DO NOT exit HERE. The tee and PIPESTATUS were added to capture the
           # compiler's words, and the 'exit $rc' that came with them sat ABOVE
@@ -430,11 +417,6 @@ jobs:
           if [ -s build/diag/build.txt ]; then
             mkdir -p .live
             cp build/diag/build.txt .live/hold-diag.txt
-            source tools/ci/identity.sh 2>/dev/null || true
-            identify ci 2>/dev/null || true
-            git add -f .live/hold-diag.txt
-            bash tools/ci/commit.sh -m "hold: build diagnostics, published ($(date -u +%FT%TZ))" || true
-            for a in 1 2 3; do git push && break; sleep 3; git pull --rebase --autostash -q || true; done
           fi
 
       # THE MODPACK, AND WHY IT IS A SEPARATE STEP
@@ -623,7 +605,7 @@ jobs:
             "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a .live/gc-ab.txt
           echo "::notice::A/B written: .live/gc-ab.txt (plain) and the receipt above (aikar)"
 
-      - name: commit the receipt
+      - name: Prepare the receipt for the artifact
         if: always()
         run: |
           # The receipt is the run's evidence and it is committed even when the
@@ -637,7 +619,6 @@ jobs:
           mkdir -p srv/mf
           if [ -f srv/mf/hold-run.txt ]; then
             cp srv/mf/hold-run.txt "bench/hold/raw-$(date -u +%Y-%m-%dT%H-%M-%SZ).txt"
-            git add bench/hold/raw-*.txt 2>/dev/null || true
           fi
           if [ -f srv/mf/RAPORT.txt ]; then
             cp srv/mf/RAPORT.txt "$dest"
@@ -652,7 +633,7 @@ jobs:
             # full file is committed separately by the diagnostics step; this
             # one says what happened and where to look.
             { echo "hold: no receipt -- the run failed before a server booted"
-              echo "diagnostics: .live/hold-diag.txt (committed by the step above)"
+              echo "diagnostics: build/diag/build.txt (artifact)"
               if [ -f srv/mf/RAPORT.txt ]; then echo "  RAPORT.txt existed but was empty"; fi
               echo
               echo "the compiler's words, last 40 lines of build_mod.log:"
@@ -664,47 +645,17 @@ jobs:
                 || echo "  (no cargo-build.log)"
             } > "$dest"
           fi
-          # One account, several names: the email decides attribution, the name
-          # only labels the kind of work. See tools/ci/identity.sh.
-          source tools/ci/identity.sh
-          identify bench
-          git add "$dest"
-          bash tools/ci/commit.sh -m "hold: mineflayer, real jars ($(basename "$dest" .txt))" || true
-          # PUSH FIRST, REBASE ONLY ON A REJECTION -- and this order is the fix.
-          #
-          # The loop below used to be `git push && break; sleep 3; git pull
-          # --rebase`. On the FIRST iteration push has not failed yet, so the
-          # `&& break` short-circuits and the pull never runs. Fine. But the
-          # run at 06:28 reported "commit the receipt -> success" and no receipt
-          # reached the branch, and the only step that can do that silently is
-          # this one: another job pushed between the rebase and this line, the
-          # push failed, the pull --rebase ran, and the retry pushed a tree the
-          # rebase had moved. With three runs live at once this happens every
-          # few minutes, so the retry now pulls, re-applies THIS commit by sha,
-          # and pushes again -- and if it still fails the step FAILS, because a
-          # green step whose only output is missing is the exact failure this
-          # project keeps paying for.
-          pushed=0
-          for a in 1 2 3 4 5; do
-            if git push origin "HEAD:$GITHUB_REF_NAME"; then pushed=1; break; fi
-            sleep 3
-            # `--rebase --autostash` REBASES our commit onto the new remote and
-            # leaves it in place, so the next push carries it. (The
-            # `git rebase --continue` that sat here was wrong: the pull already
-            # finished the rebase, and there is nothing left to continue.)
-            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" || true
-          done
-          if [ "$pushed" != "1" ]; then
-            echo "::error::the receipt was committed locally and never reached $GITHUB_REF_NAME"
-            git log --oneline -3
-            exit 1
-          fi
-          echo "receipt pushed: $dest"
+          echo "receipt prepared: $dest"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mf-hold
-          path: srv/mf/**
+          path: |
+            srv/mf/**
+            srv/gc-ab-first/**
+            bench/hold/*.txt
+            build/diag/*.log
+            build/diag/build.txt
           retention-days: 30
           if-no-files-found: warn

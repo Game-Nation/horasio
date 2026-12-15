@@ -41,7 +41,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   live:
@@ -90,9 +90,13 @@ jobs:
           echo "exit: $rc"
           mkdir -p bench/live
           cp .live/kernel-live.txt "bench/live/kernel-live-$(date -u +%FT%TZ).txt" || true
-          source tools/ci/identity.sh
-          identify bench
-          git add -f .live/kernel-live.txt bench/live/*.txt 2>/dev/null || true
-          bash tools/ci/commit.sh -m "kernel-live: the smallest real test ($(date -u +%FT%TZ))" || true
-          for a in 1 2 3; do git push && break; sleep 3; git pull --rebase --autostash -q || true; done
           exit "$rc"
+
+      - name: Upload kernel test result
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kernel-live-${{ github.run_id }}
+          path: .live/kernel-live.txt
+          include-hidden-files: true
+          if-no-files-found: warn

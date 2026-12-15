@@ -1,4 +1,8 @@
 name: "live (the server, up, on the owner's box, at the address in ACCESS.md)"
+# Legacy publication steps must not write commits or branches.
+permissions:
+  contents: read
+  actions: read
 
 # Owner-ul a cerut un server pe care sa intre. Adresa exista deja, scrisa de
 # masina (bench/live/ACCESS.md, 169.58.65.236:25574) si firewall-ul a fost
@@ -37,6 +41,8 @@ concurrency:
 jobs:
   up:
     name: "porneste si lasa-l pornit"
+    # Kill switch: no VPS job until isolation and owner approval are verified.
+    if: ${{ false }}
     runs-on: self-hosted
     timeout-minutes: 90
     steps:

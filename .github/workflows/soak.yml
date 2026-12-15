@@ -1,3 +1,7 @@
+# Prevent legacy publication scripts from writing to repository branches.
+permissions:
+  contents: read
+  actions: read
 # 24 DE ORE FĂRĂ RESTART.
 # ======================
 # Workflow separat, fără inputuri, pentru un singur motiv: measure-vps.yml are
@@ -24,11 +28,6 @@ on:
   #
   # The paths include this file so that editing it triggers a run, which is
   # what makes the workflow exist as far as dispatch is concerned.
-  push:
-    paths:
-      - .github/workflows/soak.yml
-      - tools/ci/soak.sh
-      - tools/ci/soak_compare.py
   workflow_dispatch:
     inputs:
       hours:
@@ -55,7 +54,9 @@ jobs:
     # runs-on to self-hosted via the input for the 24h run. A workflow that
     # only schedules where the runner might not exist is a workflow that never
     # tells you anything.
-    runs-on: ${{ inputs.runner || 'ubuntu-latest' }}
+    # Refuse self-hosted and arbitrary runner labels until VPS isolation exists.
+    if: ${{ inputs.runner == '' || inputs.runner == 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 1500
     steps:
       - uses: actions/checkout@v4
@@ -130,13 +131,15 @@ jobs:
           python3 tools/ci/soak_compare.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
           echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: raportul, pe branch
+      - name: Upload soak receipts
+        uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          set +e
-          git add -f bench/live/SOAK-mod.txt bench/live/SOAK-mod.tsv \
-                     bench/live/SOAK-vanilla.txt bench/live/SOAK-vanilla.tsv \
-                     bench/live/SOAK-GC.log 2>/dev/null
-          git status --short | head -6 >> "$GITHUB_STEP_SUMMARY"
-          bash tools/ci/commit.sh -m "soak: 24 de ore fara restart, cu optimizarile noastre" || true
-          git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null || true
+        with:
+          name: soak-${{ github.run_id }}
+          path: |
+            bench/live/SOAK-mod.txt
+            bench/live/SOAK-mod.tsv
+            bench/live/SOAK-vanilla.txt
+            bench/live/SOAK-vanilla.tsv
+            bench/live/SOAK-GC.log
+          if-no-files-found: warn

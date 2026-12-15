@@ -21,14 +21,9 @@ on:
         description: 'secunde per brat (implicit 900; sub 8 esantioane comparatia refuza sa dea verdict)'
         required: false
         default: '900'
-  push:
-    paths:
-      - .github/workflows/soak-smoke.yml
-      - tools/ci/soak.sh
-      - tools/ci/soak_compare.py
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   soak:
@@ -189,12 +184,6 @@ jobs:
             mkdir -p .live
             cp -f /tmp/build-mod.log .live/build-mod-failed.log
             cp -f mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java .live/OxiHybridCore.failed.java 2>/dev/null || true
-            git add -f .live/build-mod-failed.log .live/OxiHybridCore.failed.java 2>/dev/null || true
-            git -c user.name=oxi-ci -c user.email=ci@local commit -q -m "build_mod failure $GITHUB_SHA" 2>/dev/null || true
-            for a in $(seq 1 10); do
-              git push -f origin HEAD:refs/heads/soak-results 2>/dev/null && break
-              sleep 2
-            done
             exit 7
           fi
           echo "build_mod.sh OK ($(wc -l < /tmp/build-mod.log) lines of log)"
@@ -391,7 +380,7 @@ jobs:
           cp -f /tmp/cmp.txt .live/soak-verdict.txt 2>/dev/null
           git add -f .live/soak-verdict.txt 2>/dev/null || true
 
-      - name: pe branch, ca sa pot citi
+      - name: Prepare soak receipt
         if: always()
         run: |
           set +e
@@ -413,152 +402,23 @@ jobs:
           cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
           cp -f bench/live/SOAK-vanilla.tsv .live/ 2>/dev/null
           wc -l .live/soak-smoke.txt
-          # ONE COMMIT FOR ALL ARMS, AT THE END, WITH REAL RETRIES.
-          # -----------------------------------------------------
-          # Every arm used to commit and push on its own. Three arms on the same
-          # branch at the same time means two of them lose the push race, and
-          # because each ended in `|| true` the loss was invisible: run
-          # 48999988396 completed every step green while .live/soak-gcgone-arm.txt
-          # was never written to the branch. That is the fourth time this project
-          # has thrown away a result by discarding the exit code of a push.
-          #
-          # One commit at the end, and a failure to push FAILS the step.
-          git add -f .live/soak-smoke.txt .live/SOAK-mod.tsv .live/SOAK-vanilla.tsv \
-                     .live/SOAK-gcgone.tsv .live/soak-gcgone-arm.txt \
-                     .live/soak-gc-compare.txt 2>/dev/null
-          MODRC=$(cat /tmp/mod-rc.txt 2>/dev/null || echo "?")
-          VANRC=$(cat /tmp/van-rc.txt 2>/dev/null || echo "?")
-          git -c user.name=oxi-ci -c user.email=ci@local commit \
-            -m "soak smoke: mod=$MODRC vanilla=$VANRC" -q 2>/dev/null || echo "nimic de comis"
-          # THE PUSH THAT LOOKED LIKE SUCCESS AND WAS NOT.
-          # ---------------------------------------------
-          # Every earlier version ended with `git push ... 2>/dev/null`, so a
-          # rejected push printed nothing and the job finished green. The file
-          # .live/soak-smoke.txt in the repo was five runs old while the job
-          # reported success -- the results of the last four runs were never
-          # published at all, and nothing said so. This is the same failure as
-          # `bash soak.sh | tail` swallowing rc: a command whose result is
-          # discarded reports success for free.
-          #
-          # mod-jar.yml runs on the same branch and commits .live/mod-load.txt,
-          # so the two race. Losing that race is fine; losing it silently is not.
-          # Fetch, rebase, retry, and print what happened either way.
-          # PUBLISH ON A PRIVATE REF, NOT ON THE SHARED BRANCH.
-          # ------------------------------------------------
-          # Five separate attempts to push these results to the working branch
-          # were lost, each time to a different concurrent job (hold.yml, mod-jar,
-          # kernel-bench all commit to the same ref), and each loss looked like
-          # success because the step ended in `|| true`. The fix is not a sixth
-          # retry loop -- it is not competing. This workflow owns
-          # refs/heads/soak-results and nothing else writes to it, so the push
-          # cannot be rebased away, and afterwards the set of live soak files is
-          # exactly what the newest run produced.
-          #
-          # Read it with:
-          #   git fetch origin soak-results
-          #   git show FETCH_HEAD:.live/soak-mod-arm.txt
-          NS=$(date -u +%Y-%m-%dT%H-%M-%SZ)
-          # BRANCH FROM soak-results ITSELF, NOT FROM THE WORKING BRANCH.
-          # ----------------------------------------------------------
-          # The previous version created `soak-results-push` from whatever HEAD
-          # was, committed there, and force-pushed it over soak-results. A
-          # force-push built from the wrong base DELETES everything the previous
-          # run published -- and because nothing else writes to soak-results, it
-          # looked like the branch was simply stuck at an old commit. It was:
-          # every soak run since 20:55 was published by replacing the branch with
-          # a tree that did not contain the previous run's files.
-          #
-          # Starting from origin/soak-results means the commit CONTAINS the last
-          # published set, so the force-push is a fast-forward in content even if
-          # it is a rewrite in history. The branch accumulates; it never loses a
-          # file it had.
-          # SAVE THE FILES THE ARMS JUST WROTE. `git checkout -B` OVERWRITES THEM.
-          # ------------------------------------------------------------------
-          # This is the bug that took four runs to see. `git checkout -B
-          # soak-results-push FETCH_HEAD` replaces the working tree with the
-          # branch's contents, and `.live/` is tracked on that branch -- so the
-          # checkout OVERWROTE .live/soak-mod-arm.txt (written minutes ago by
-          # this run) with the copy from the last published soak. The `git add`
-          # that followed then found nothing changed and committed the OLD file,
-          # and the header line, which is written with `date -u` at publish time,
-          # made the stale log look current: it said the publish time, not the
-          # run time.
-          #
-          # Evidence: run 49093335056, mod arm 09:34-09:52, published file header
-          # "# bratul mod, 2026-12-12T21:40:54Z".
-          #
-          # The arms' output is stashed outside the working tree first, and put
-          # back after the checkout. What this run produced is what gets
-          # published, which is the entire point of publishing.
-          STASH=$(mktemp -d)
-          cp -a .live/. "$STASH/" 2>/dev/null || true
-          echo "salvat inainte de checkout: $(ls "$STASH" | wc -l) fisiere .live"
-          if git fetch -q origin soak-results 2>/dev/null; then
-            git checkout -q -B soak-results-push FETCH_HEAD
-            echo "baza: soak-results existent ($(git rev-parse --short FETCH_HEAD))"
-          else
-            git checkout -q -B soak-results-push
-            echo "baza: niciun soak-results inca, branch nou"
-          fi
-          # Put this run's files back over whatever the checkout restored.
-          cp -a "$STASH/." .live/ 2>/dev/null || true
-          echo "restaurat: $(stat -c %y .live/soak-mod-arm.txt 2>/dev/null | cut -d. -f1)"
-          rm -rf "$STASH"
-          # THE COMMIT MUST SUCCEED, AND THE FILE THAT CARRIES THE VERDICT MUST
-          # EXIST BEFORE IT IS ADDED.
-          # --------------------------------------------------------------
-          # `git add ... 2>/dev/null || true` followed by `git commit ... ||
-          # echo "nimic de comis"` is two ways to publish nothing while finishing
-          # green. It happened: a run finished at 23:59 and soak-results still
-          # held the 20:11 file, because the add silently skipped a file that
-          # was not there and the commit then had nothing to say.
-          #
-          # Both are now fatal, and the file existence is checked by name, so a
-          # missing verdict file names itself instead of being skipped.
-          if [ ! -s .live/soak-mod-arm.txt ]; then
-            echo "::error::.live/soak-mod-arm.txt is missing or empty -- the mod arm produced no log"
-            exit 1
-          fi
-          if [ ! -f .live/soak-verdicts.txt ]; then
-            echo "::warning::.live/soak-verdicts.txt was not produced by the mod arm; writing a stub so its absence is visible in the artifact"
-            echo "(the mod arm step did not write soak-verdicts.txt -- see the workflow, this is a bug)" > .live/soak-verdicts.txt
-          fi
-          for f in .live/soak-smoke.txt .live/soak-mod-arm.txt .live/soak-verdicts.txt \
-                   .live/SOAK-mod.tsv; do
-            if [ -f "$f" ]; then
-              git add -f "$f"
-            else
-              echo "  (absent, not adding: $f)"
-            fi
-          done
-          for f in .live/soak-vanilla-arm.txt .live/soak-gcgone-arm.txt .live/soak-verdict.txt \
-                   .live/soak-gc-compare.txt .live/SOAK-vanilla.tsv .live/SOAK-gcgone.tsv; do
-            [ -f "$f" ] && git add -f "$f"
-          done
-          if ! git -c user.name=oxi-ci -c user.email=ci@local commit \
-               -q -m "soak results $NS (mod+vanilla+gcgone, one run)"; then
-            echo "::error::nothing was committed -- the results would not be published"
-            git status --short | head -20
-            exit 1
-          fi
-          echo "commit: $(git rev-parse --short HEAD), $(git show --stat --oneline HEAD | head -8)"
-          pushed=0
-          for attempt in 1 2 3 4 5; do
-            if OUT=$(git push -f origin "HEAD:refs/heads/soak-results" 2>&1); then
-              echo "publicat pe soak-results (incercarea $attempt)"
-              pushed=1
-              break
-            fi
-            echo "push respins (incercarea $attempt): $(echo "$OUT" | head -2)"
-            sleep 5
-          done
-          if [ "$pushed" != "1" ]; then
-            echo "::error::rezultatele nu au ajuns pe refs/heads/soak-results"
-            exit 1
-          fi
-          # And a best-effort copy on the working branch, which may lose the race
-          # and is allowed to: the authoritative copy is soak-results.
-          git checkout -q "$GITHUB_REF_NAME" 2>/dev/null || true
-          git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 | tail -1 || true
-          echo "=== ultimul commit local ==="
-          git log --oneline -1
+
+      - name: Upload soak receipts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-smoke-${{ github.run_id }}
+          path: |
+            .live/soak-smoke.txt
+            .live/soak-mod-arm.txt
+            .live/soak-vanilla-arm.txt
+            .live/soak-gcgone-arm.txt
+            .live/soak-gc-compare.txt
+            .live/soak-verdict.txt
+            .live/soak-verdicts.txt
+            .live/SOAK-mod.tsv
+            .live/SOAK-vanilla.tsv
+            .live/SOAK-gcgone.tsv
+            .live/build-mod-failed.log
+          include-hidden-files: true
+          if-no-files-found: warn

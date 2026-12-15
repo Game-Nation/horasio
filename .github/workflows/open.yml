@@ -1,3 +1,7 @@
+# Prevent legacy publication scripts from writing to repository branches.
+permissions:
+  contents: read
+  actions: read
 name: "open (where the server is, where you come in from)"
 
 # Trei lucruri pe care le-am tot cerut pe nevazute si pe care masina le stie:
@@ -30,6 +34,8 @@ concurrency:
 jobs:
   survey:
     name: "ce e pe masina, inainte sa deschid ceva"
+    # Kill switch: no VPS job until isolation and owner approval are verified.
+    if: ${{ false }}
     runs-on: self-hosted
     timeout-minutes: 20
     outputs:

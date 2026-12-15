@@ -27,7 +27,7 @@ on:
         default: "45"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   bot-check:
@@ -59,9 +59,6 @@ jobs:
             echo "::error::build_mod.sh failed"
             grep -nE "error:|FAILED|ESEC" /tmp/build-mod.log | head -30
             mkdir -p .live; cp -f /tmp/build-mod.log .live/build-mod-failed.log
-            git add -f .live/build-mod-failed.log 2>/dev/null || true
-            git -c user.name=oxi-ci -c user.email=ci@local commit -q -m "build_mod failure $GITHUB_SHA" 2>/dev/null || true
-            git push -f origin HEAD:refs/heads/soak-results 2>/dev/null || true
             exit 7
           fi
           JAR=$(find mods/oxihybrid-core/build/libs -name '*.jar' ! -name '*sources*' | head -1)
@@ -117,15 +114,6 @@ jobs:
             .live/jar-contents.txt
             .live/SOAK-mod-bot.log
             .live/SOAK-mod-boot.log
+            .live/build-mod-failed.log
+          include-hidden-files: true
           if-no-files-found: warn
-
-      - name: publish
-        if: always()
-        run: |
-          set +e
-          git add -f .live/ 2>/dev/null
-          git -c user.name=oxi-ci -c user.email=ci@local commit -q -m "bot-check $GITHUB_SHA" 2>/dev/null
-          for a in $(seq 1 10); do
-            git push -f origin HEAD:refs/heads/soak-results 2>/dev/null && break
-            sleep 2
-          done

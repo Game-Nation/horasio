@@ -1,3 +1,7 @@
+# Prevent legacy publication scripts from writing to repository branches.
+permissions:
+  contents: read
+  actions: read
 # Măsoară pe runnerul self-hosted, adică pe VPS-ul owner-ului.
 #
 # DE CE AICI ȘI NU PE ubuntu-latest
@@ -58,6 +62,8 @@ on:
 
 jobs:
   measure:
+    # Kill switch: no VPS job until isolation and owner approval are verified.
+    if: ${{ false }}
     runs-on: self-hosted
     timeout-minutes: 180
     steps:

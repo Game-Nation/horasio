@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   jar:
@@ -123,22 +123,14 @@ jobs:
             build/mod-sources.txt
           if-no-files-found: warn
 
-      - name: publish the build log
+      - name: Upload log artifact
+        uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          # One account, several names: the email decides attribution, the name
-          # only labels the kind of work. See tools/ci/identity.sh.
-          source tools/ci/identity.sh
-          identify java
-          git add -f .live/mod-jar.txt
-          if ! git diff --cached --quiet; then
-            bash tools/ci/commit.sh -m "mod: jar build log" || true
-          fi
-          for a in 1 2 3; do
-            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" 2>/dev/null || true
-            git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 && break
-            sleep 4
-          done
+        with:
+          name: mod-build-log-${{ github.run_id }}
+          path: .live/mod-jar.txt
+          include-hidden-files: true
+          if-no-files-found: warn
 
   load:
     name: does a real server load it
@@ -478,21 +470,14 @@ jobs:
           fi
           echo "full bot: joined and stayed connected"
 
-      - name: publish what the server said
+      - name: Upload log artifact
+        uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          # One account, several names: email decides attribution, name labels the work.
-          source tools/ci/identity.sh
-          identify java
-          git add -f .live/mod-load.txt
-          if ! git diff --cached --quiet; then
-            bash tools/ci/commit.sh -m "mod: what the server logged" || true
-          fi
-          for a in 1 2 3; do
-            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" 2>/dev/null || true
-            git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 && break
-            sleep 4
-          done
+        with:
+          name: mod-load-log-${{ github.run_id }}
+          path: .live/mod-load.txt
+          include-hidden-files: true
+          if-no-files-found: warn
 
   afk-bridge:
     name: the EssentialsX bridge reaches Rust
@@ -523,18 +508,11 @@ jobs:
           echo "exit=$RC" >> .live/afk-bridge.txt
           exit $RC
 
-      - name: publish
+      - name: Upload log artifact
+        uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          # One account, several names: email decides attribution, name labels the work.
-          source tools/ci/identity.sh
-          identify java
-          git add -f .live/afk-bridge.txt
-          if ! git diff --cached --quiet; then
-            bash tools/ci/commit.sh -m "essentialsx: bridge test log" || true
-          fi
-          for a in 1 2 3; do
-            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" 2>/dev/null || true
-            git push origin "HEAD:$GITHUB_REF_NAME" 2>&1 && break
-            sleep 4
-          done
+        with:
+          name: afk-bridge-log-${{ github.run_id }}
+          path: .live/afk-bridge.txt
+          include-hidden-files: true
+          if-no-files-found: warn

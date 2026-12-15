@@ -20,7 +20,7 @@ on:
         default: lithium-ab
         type: string
 permissions:
-  contents: write
+  contents: read
   actions: read
 jobs:
   profile:
@@ -151,16 +151,7 @@ jobs:
             find "$d/mods" "$d/plugins" -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
           } > "$f"
           cat "$f"
-          echo "::notice title=profile result::Evidence committed in $f (check for INVALID or incomplete coverage)."
-          git config user.name 'Oxi CI'
-          git config user.email 'ci@users.noreply.github.com'
-          # Profile output is ignored by default; this one small text receipt is intentional.
-          git add -f "$f"
-          git commit -m "profile: hosted diagnostic $RUN_ID [skip ci]" || exit 0
-          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
-            git -c rebase.autoStash=true pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
+          echo "::notice title=profile result::Evidence is in the steady-profile artifact: $f (check for INVALID or incomplete coverage)."
       - name: Run repeated experiment on a cloned temporary world
         if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'rustchunk-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-')
         timeout-minutes: 65
@@ -390,14 +381,6 @@ jobs:
             find srv/mf/arclight-mods-plugins-perf/mods srv/mf/arclight-mods-plugins-perf/plugins -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
           } > "$f"
           cat "$f"
-          git config user.name 'Oxi CI'
-          git config user.email 'ci@users.noreply.github.com'
-          git add -f "$f"
-          git commit -m "profile: exploratory $EXPERIMENT $RUN_ID [skip ci]" || exit 0
-          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
-            git -c rebase.autoStash=true pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -443,11 +426,11 @@ jobs:
             gh run view "$RECOVER_RUN" --log > /tmp/recover.log
             python3 tools/ci/recover_profile_receipt.py "$RECOVER_RUN" /tmp/recover.log
           fi
-          git config user.name 'Oxi CI'
-          git config user.email 'ci@users.noreply.github.com'
-          git add -f "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
-          git commit -m "profile: recovered lithium experiment $RECOVER_RUN [skip ci]"
-          if ! git push origin "HEAD:$GITHUB_REF_NAME"; then
-            git -c rebase.autoStash=true pull --rebase origin "$GITHUB_REF_NAME"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
+      - name: Upload recovered receipt
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovered-profile-${{ github.run_id }}
+          path: bench/profile/${{ inputs.recover_kind }}-${{ inputs.recover_run }}.txt
+          if-no-files-found: warn
+          retention-days: 14
