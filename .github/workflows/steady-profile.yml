@@ -337,6 +337,7 @@ jobs:
               grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
               grep -aE 'TICK_AGENT|NET_AGENT|RUSTNET|REGION_RUST|MCMT|jmt_mcmt|packet_zlib|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
               cat "$d/candidate.sha256" 2>/dev/null || true
+              if [[ "$EXPERIMENT" = mcmt-pump-* ]]; then echo '== bridge activation =='; grep -aE 'MCMT_(PUMP|EVENT|ASYNC|BRIDGE)|TICK_AGENT' "$d/stdout.log" 2>/dev/null | head -20 || true; fi
               if [[ "$EXPERIMENT" = mcmt-* ]]; then echo '== sampled MCMT/server thread excerpts =='; grep -a -A18 -E '^"(MCMT-Pool-Thread-|Server thread)' "$d/mcmt-threads.txt" 2>/dev/null | head -130 || true; fi
               cat "$d/region-saves.txt" 2>/dev/null || true
               cat "$d/mcmt-config.toml" 2>/dev/null || true
