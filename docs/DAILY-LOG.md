@@ -288,3 +288,17 @@ logging now redacts the private runtime classpath. Hosted overlay result must be
 recorded separately after the code is pushed.
 
 Hosted integration at commit `23fa58d6`: [workflow 49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353) succeeded. The focused step requires four `forge_probe::tests` and four nested `forge_wire::tests` after applying the overlay to pinned Feather. The log download endpoint returned EOF locally, so this receipt uses the successful step and its fail-closed commands rather than an independently downloaded log. No Java runtime oracle or server startup ran in that hosted job.
+
+### Forge client mod-list reply
+
+Investigated #12 with actual local Forge 36.2.39 `C2SModListReply.decode`.
+354 synthetic bodies matched Rust decoded values and remaining bytes; seed
+116513, input SHA-256
+`050e105adad6bbbc91ba0433d0b25421a2e62df513388435c317107eae019ce3`.
+Fixed a concrete false rejection: channel IDs now normalize to Java-style
+`minecraft:` names before applying the experimental required-channel policy.
+Invalid names and canonical collisions now fail closed, with intentional
+stricter malformed UTF-8 and duplicate behavior than Java. Body-only sample;
+actual target 36.2.42, outer reply, discriminator, full Forge policy, registry
+sync, real client and gameplay remain unverified. No server started; no private
+binaries or modpack data published. See `experiments/track-b/README.md`.

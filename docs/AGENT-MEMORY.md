@@ -207,3 +207,13 @@ and bytecode command are in `experiments/track-b/README.md`. The focused local
 gate used mocked changed-path selection and actual Java/Rust subprocesses, not
 full CI. Gate logs no longer print the private runtime classpath.
 Hosted integration workflow [49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353) at `23fa58d6` succeeded; its focused step checks four probe and four wire tests. Log download returned EOF; step status and workflow commands are the receipt. Java oracle and server startup were not part of the hosted job.
+
+### Forge reply decoder
+
+The experimental client mod-list reply decoder canonicalizes channel and
+registry resource locations, and required-channel policy keys, fixing a valid
+`foo` vs `minecraft:foo` false rejection. Against actual local Forge 36.2.39,
+354 synthetic decoded bodies matched (seed and corpus hash in the Track B
+README); strict bounds, invalid UTF-8 and canonical duplicate rejection differ
+intentionally from Java. Target Forge 36.2.42, discriminator, outer wrapper,
+actual policy, complete login/registry sync and real modpack remain unverified.

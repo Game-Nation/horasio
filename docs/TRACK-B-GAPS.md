@@ -41,8 +41,11 @@ This exposed and corrected unqualified identifier serialization and Forge's
 256-byte mod/marker limit in the experimental outbound encoder. A separate
 bounded comparison matched 266 synthetic `fml:handshake` wrapper frames with
 the same local Java runtime; Java consumes its buffer whereas Rust
-borrows input. The discriminator, client reply, policy handling, registry sync
-and actual handshake remain unverified. See `experiments/track-b/README.md`
+borrows input. A separate 354-case client mod-list body comparison matched
+the same local Java decoder for valid synthetic samples, correcting canonical
+channel matching; malformed input handling intentionally differs. The reply
+envelope, discriminator, Forge policy handling, registry sync and actual
+handshake remain unverified. See `experiments/track-b/README.md`
 for input hashes and details.
 
 ## Permitted implementation scope

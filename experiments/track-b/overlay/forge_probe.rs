@@ -8,7 +8,7 @@ use crate::connection_worker::Worker;
 
 #[path = "forge_wire.rs"]
 mod forge_wire;
-use forge_wire::{LIMIT, MAX_ENTRIES, MAX_TEXT};
+use forge_wire::{LIMIT, MAX_TEXT};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -36,33 +36,12 @@ fn read_int(input: &mut &[u8]) -> anyhow::Result<u32> {
     }
     bail!("Forge VarInt too long")
 }
-fn read_count(input: &mut &[u8]) -> anyhow::Result<usize> {
-    let n = read_int(input)? as usize;
-    if n > MAX_ENTRIES { bail!("Forge list too large"); }
-    Ok(n)
-}
 fn read_text(input: &mut &[u8]) -> anyhow::Result<String> {
     let n = read_int(input)? as usize;
     if n > MAX_TEXT || n > input.len() { bail!("invalid Forge string size"); }
     let (value, rest) = input.split_at(n);
     *input = rest;
     Ok(std::str::from_utf8(value).context("invalid Forge UTF-8")?.to_owned())
-}
-fn read_names(input: &mut &[u8]) -> anyhow::Result<Vec<String>> {
-    let len = read_count(input)?;
-    let mut names = Vec::with_capacity(len);
-    for _ in 0..len { names.push(read_text(input)?); }
-    Ok(names)
-}
-fn read_pairs(input: &mut &[u8]) -> anyhow::Result<BTreeMap<String, String>> {
-    let len = read_count(input)?;
-    let mut pairs = BTreeMap::new();
-    for _ in 0..len {
-        let key = read_text(input)?;
-        let value = read_text(input)?;
-        if pairs.insert(key, value).is_some() { bail!("duplicate Forge key"); }
-    }
-    Ok(pairs)
 }
 fn load_config() -> anyhow::Result<Config> {
     let path = env::var("OXI_FORGE_PROBE").context("Forge probe is not configured")?;
@@ -89,15 +68,18 @@ fn check_reply(data: &[u8], config: &Config) -> anyhow::Result<()> {
     let inner_len = read_int(&mut input)? as usize;
     if inner_len != input.len() { bail!("invalid Forge wrapper length"); }
     if read_int(&mut input)? != 2 { bail!("unexpected Forge reply kind"); }
-    let mods = read_names(&mut input)?;
-    let channels = read_pairs(&mut input)?;
-    let _registries = read_pairs(&mut input)?;
+    let (mods, channels, _registries) = forge_wire::read_reply_body(&mut input).map_err(anyhow::Error::msg)?;
     if !input.is_empty() { bail!("trailing Forge reply bytes"); }
     for required in &config.required_client_mods {
         if !mods.contains(required) { bail!("required Forge client mod missing"); }
     }
+    let mut required = BTreeMap::new();
     for (name, marker) in &config.required_client_channels {
-        if channels.get(name) != Some(marker) { bail!("required Forge client channel differs"); }
+        let name = forge_wire::resource(name).map_err(anyhow::Error::msg)?;
+        if required.insert(name, marker).is_some() { bail!("duplicate canonical required Forge channel"); }
+    }
+    for (name, marker) in required {
+        if channels.get(&name) != Some(marker) { bail!("required Forge client channel differs"); }
     }
     Ok(())
 }
@@ -142,6 +124,11 @@ mod tests {
     fn accepts_matching_reply_and_rejects_policy_mismatch() {
         let reply = b"\x0dfml:handshake\x14\x02\x01\x03mod\x01\x03foo\x011\x01\x03reg\x011";
         assert!(check_reply(reply, &sample_config()).is_ok());
+        let canonical = b"\x0dfml:handshake\x1e\x02\x01\x03mod\x01\x0dminecraft:foo\x011\x01\x03reg\x011";
+        assert!(check_reply(canonical, &sample_config()).is_ok());
+        let mut aliases = sample_config();
+        aliases.required_client_channels.insert("minecraft:foo".into(), "1".into());
+        assert!(check_reply(canonical, &aliases).is_err());
         let mut config = sample_config();
         config.required_client_mods.push("missing".into());
         assert!(check_reply(reply, &config).is_err());
@@ -170,5 +157,8 @@ mod tests {
         config.required_client_channels.clear();
         assert!(check_reply(unique, &config).is_ok());
         assert!(check_reply(reply, &config).is_err());
+        // foo and minecraft:foo are the same ResourceLocation in Forge.
+        let alias = b"\x0dfml:handshake\x1a\x02\x00\x02\x03foo\x011\x0dminecraft:foo\x012\x00";
+        assert!(check_reply(alias, &config).is_err());
     }
 }

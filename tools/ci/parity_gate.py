@@ -69,6 +69,7 @@ if 'forge_modlist' in selected:
     # The supplied runtime must additionally contain Forge's matching SRG jar.
     run('python3', 'tools/parity/forge_modlist.py', '--classpath', classpath)
     run('python3', 'tools/parity/forge_wrapper.py', '--classpath', classpath)
+    run('python3', 'tools/parity/forge_reply.py', '--classpath', classpath)
 if 'rustnet' in selected:
     # CI is Linux. Honor Cargo's target directory override if explicitly set.
     target = Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'native/target')).resolve()

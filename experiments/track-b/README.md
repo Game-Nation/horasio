@@ -114,3 +114,40 @@ python3 tools/parity/forge_wrapper.py --classpath '/private/server-srg.jar:/priv
 ```
 
 Hosted overlay integration: [run 49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353) succeeded at `23fa58d6`. Its focused step fails unless the four probe and four wire tests pass after overlay application. The log download endpoint returned EOF, so the receipt is the successful step plus its fail-closed workflow commands. This run did not execute the Java oracle or start a server.
+
+## Client mod-list reply decoding
+
+`tools/parity/ForgeReplyOracle.java` invokes the actual static
+`C2SModListReply.decode` method from the separately supplied Forge 36.2.39 SRG
+runtime; `forge_reply_probe.rs` invokes the **same** decoder used by the
+experimental overlay. Without starting a game or using real modpack data, 354
+synthetic input bodies produced the same mod lists, normalized channel and
+registry maps, and remaining-byte counts. Seed 116513, corpus SHA-256
+`050e105adad6bbbc91ba0433d0b25421a2e62df513388435c317107eae019ce3`.
+This includes unqualified and empty-namespace resource names, UTF-8 and
+UTF-16-length boundaries, 128-element lists, and trailing bytes. The outer
+probe rejects trailing bytes even though the isolated body decoder leaves them.
+
+This exposed a real probe policy bug: the prior reply parser compared raw
+channel strings while Java constructs canonical `ResourceLocation`s, so a
+configured `foo` did not match a valid `minecraft:foo` reply. The Rust decoder
+now validates and canonicalizes reply keys and configured required channels;
+ambiguous canonical duplicates in either are rejected. The decoder also checks
+Forge's 256 UTF-16-code-unit limit for mod/marker strings. Conservative limits,
+strict UTF-8 and duplicate rejection deliberately diverge from Java: in a
+separate two-case local spot check Java kept the last value for `foo` plus
+`minecraft:foo` and replaced malformed UTF-8 with U+FFFD, while Rust rejects
+both (covered by Rust unit tests). These are **not** rejection parity claims.
+The Rust frame/list/string bounds are intentionally stricter than Java.
+
+Reproduce with the supplied runtime as above:
+
+```sh
+python3 tools/parity/forge_reply.py --classpath '/private/server-srg.jar:/private/forge-universal.jar:/private/runtime/*'
+```
+
+This comparison does not validate the outer reply wrapper, discriminator,
+actual Forge channel policy, 36.2.42, live client handshake, registry sync,
+mod/plugin execution or performance. The probe still deliberately disconnects
+before gameplay. The full normal parity gate remains blocked by runtime and CI
+provisioning; the focused locally selected gate is separately documented.

@@ -67,6 +67,16 @@
       "status": "266 synthetic frames match local Java 36.2.39 exactly; Java consumes buffer while Rust borrows. Discriminator and actual 36.2.42 handshake unverified",
       "evidence": "experiments/track-b/README.md",
       "issue": "https://github.com/iZentric/horasio/issues/12"
+    },
+    {
+      "method": "net.minecraftforge.fml.network.FMLHandshakeMessages$C2SModListReply.decode [Forge 36.2.39 SRG]",
+      "java_hook": "experiments/track-b/overlay/forge_probe.rs::check_reply (experimental, not deployed)",
+      "rust_port": "experiments/track-b/overlay/forge_wire.rs::read_reply_body",
+      "rust_probe": "experiments/track-b/forge_reply_probe.rs",
+      "oracle": "tools/parity/ForgeReplyOracle.java",
+      "status": "354 synthetic bodies matched local Java decoder; strict bounds/duplicates/UTF-8 intentionally differ; full wrapper and policy unverified",
+      "evidence": "experiments/track-b/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/12"
     }
   ]
 }

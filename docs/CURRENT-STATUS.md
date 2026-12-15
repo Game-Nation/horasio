@@ -78,3 +78,12 @@ consumes the source buffer while Rust borrows input. Hosted overlay workflow
 succeeded in its focused synthetic tests. See `experiments/track-b/README.md`
 for exact scope, input hash and log-download limitation. Forge 36.2.42,
 discriminator, full handshake, real client and gameplay remain unverified.
+
+### Forge reply decoder
+
+Fixed experimental channel-policy matching for canonical Java resource
+locations. 354 synthetic client mod-list bodies matched the local Forge 36.2.39
+Java decoder in parsed values and remaining bytes; strict malformed-input and
+size handling intentionally differs. Details and corpus hash:
+`experiments/track-b/README.md`. This is not a full handshake or real-client
+compatibility result.
