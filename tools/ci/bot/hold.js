@@ -8,6 +8,7 @@ const mineflayer = require('mineflayer')
 const { installVelocityCompatibility } = require('./velocity_compat')
 const { installFrameDiagnostic } = require('./frame_diagnostic')
 const { motionRandom } = require('./seeded_random')
+const { startActionProbe } = require('./action_probe')
 const { startResourceMonitor } = require('./resource_monitor')
 
 // A SHARD PREFIX, BECAUSE THE SERVER REJECTS DUPLICATE NAMES.
@@ -259,7 +260,7 @@ function startMotion (bots, mode) {
   if (motionTimer) return
   const step = () => {
     for (const b of bots) {
-      if (!b.entity || b.endedEarly) continue
+      if (!b.entity || b.endedEarly || b.oxiActionBusy) continue
       try {
         if (mode === 'dig') {
           // swing only: a real block break needs the chunk, and a failed break
@@ -350,6 +351,7 @@ function stopMotion () {
     reportStatus()
     const statusTimer = setInterval(reportStatus, 5000)
     const end = Date.now() + HOLD
+    const stopActionProbe = process.env.BOT_ACTION_PROBE === '1' ? startActionProbe(bots, label) : null
     if (MOTION !== 'idle') {
       startMotion(bots, MOTION)
       console.log('MOTION ' + MOTION + ' on ' + bots.length + ' bots')
@@ -361,6 +363,7 @@ function stopMotion () {
     reportStatus()
     clearInterval(statusTimer)
     holding = false
+    if (stopActionProbe) stopActionProbe()
     stopMotion()
 
     const here = bots.filter(b => b.oxiSpawned && !b.endedEarly).length

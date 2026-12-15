@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -217,6 +217,8 @@ jobs:
               export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.regionRustLibrary=$GITHUB_WORKSPACE/build/rustnet/classes/natives/liboxihybrid_packet_zlib.so"
             fi
             export HOLD_BENCH_GC=''
+            export BOT_ACTION_PROBE=0
+            if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then export BOT_ACTION_PROBE=1; fi
             export HOLD_DIAG_REGION_AUTOSAVE=0
             if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
             export HOLD_DIAG_MCMT_QUIET_ASYNC=0
@@ -243,6 +245,9 @@ jobs:
             if [ -d "$d/crash-reports" ]; then cp -r "$d/crash-reports" "$base/run-$index-$arm/"; fi
             r="$base/run-$index-$arm"
             candidate_ok=1
+            if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then
+              if ! python3 tools/ci/action_probe_analysis.py "$r/hold.raw.txt" > "$r/actions.txt"; then candidate_ok=0; fi
+            fi
             if [[ "$EXPERIMENT" = lithium-* ]]; then
               if [ "$arm" = B ]; then
                 if [[ "$EXPERIMENT" = lithium-compat-* ]] && ! grep -aq 'Force-disabling mixin.*collections.entity_filtering' "$r/stdout.log"; then candidate_ok=0; fi
@@ -309,6 +314,7 @@ jobs:
               echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
+              if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; gate requires confirmed air after at least one dig per shard. This is not a full mod/plugin functionality test.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
               echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump drains the main-thread queue at the MCMT barrier, forwards synchronous events, and changes async-catcher waiting. Pump suppresses per-access warnings in both arms but leaves block mode enabled. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
@@ -340,6 +346,7 @@ jobs:
               if [[ "$EXPERIMENT" = mcmt-pump-* ]]; then echo '== bridge activation =='; grep -aE 'MCMT_(PUMP|EVENT|ASYNC|BRIDGE)|TICK_AGENT' "$d/stdout.log" 2>/dev/null | head -20 || true; fi
               if [[ "$EXPERIMENT" = mcmt-* ]]; then echo '== sampled MCMT/server thread excerpts =='; grep -a -A18 -E '^"(MCMT-Pool-Thread-|Server thread)' "$d/mcmt-threads.txt" 2>/dev/null | head -130 || true; fi
               cat "$d/region-saves.txt" 2>/dev/null || true
+              cat "$d/actions.txt" 2>/dev/null || true
               cat "$d/mcmt-config.toml" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
