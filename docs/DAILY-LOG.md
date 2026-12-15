@@ -80,3 +80,9 @@
   private mode, no overwrite, dangling symlink, repository/parent-symlink
   rejection and fixed-wire malformed input. Synthetic parser tests are not a
   real Forge client or wire-parity result.
+- Focused Rust Forge probe tests passed in hosted run
+  https://github.com/iZentric/horasio/actions/runs/49561992224 at `1fa49487`:
+  4 passed, 0 failed (11 unrelated tests filtered out). Fixed synthetic wire
+  fixtures cover advertisement, reply policy, malformed lengths/VarInts and
+  duplicate channels. This did not start a server or use a real Forge client,
+  capture, registry sync, mods, plugins, or establish real wire parity.

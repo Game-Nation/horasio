@@ -27,3 +27,8 @@ before LoginSuccess, since registry synchronization and mod execution do not
 exist. Wire format, actual Forge 36.2.42 behavior and the private CUANTIC pack
 have not been tested. The bounds apply after Feather has decoded the packet;
 they do not establish a pre-allocation network limit.
+
+Synthetic-only update: four Forge mod-list probe encoding/parsing tests passed
+in [run 49561992224](https://github.com/iZentric/horasio/actions/runs/49561992224)
+at `1fa49487`. These do not cover a real capture, live client negotiation,
+registries or mod execution; the other Track B gaps above remain open.

@@ -64,3 +64,6 @@
 - Track B extractor now preserves the final path component for exclusive,
   no-follow creation; three local synthetic tests passed. This does not prove
   interoperability with a real Forge client or actual capture.
+- Focused Track B synthetic Forge probe tests passed 4/4 in hosted run
+  https://github.com/iZentric/horasio/actions/runs/49561992224 (`1fa49487`).
+  No server or client ran there; synthetic examples are not real wire parity.
