@@ -218,3 +218,19 @@ README); strict bounds, invalid UTF-8 and canonical duplicate rejection differ
 intentionally from Java. Target Forge 36.2.42, discriminator, outer wrapper,
 actual policy, complete login/registry sync and real modpack remain unverified.
 Hosted Feather overlay [49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) succeeded at `1b3b655c`, requiring four probe and five wire tests. It did not run Java oracle or a server. Local focused gate executed all three Forge Java/Rust comparisons with mocked changed-path selection, not the full normal gate.
+
+### Owner-requested project audit remains incomplete
+
+`docs/PROJECT-REQUEST-COVERAGE.md` enumerates 77 distinct requested names;
+`docs/PROJECT-REQUEST-INVENTORY.json` tracks each project's revision and gaps.
+Markdown/workflow root-tree inventories total 1,447 and 133 files across 69
+accessible GitHub trees; content was mechanically hashed, **not** read and
+understood in full. Oxide, four other non-GitHub entries, three 404 entries,
+submodules, separate wikis, non-Markdown docs, source files, workflow execution
+and most semantic review remain outstanding. Bamboo's GitLab/GitHub link and
+Feather provenance are unresolved. New catalog tests run locally; parity gate
+workflow is branch-only and not proof of a hosted run. See
+`docs/PROJECT-REVIEW.md` for Bullet/Starfield/PyMine/Lantern findings and
+licenses. Keep the user's request open; do not claim integration from every
+project or copy code without rights. The private hybrid and unchanged-client
+objective remains unachieved.

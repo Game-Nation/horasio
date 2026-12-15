@@ -34,3 +34,43 @@ The project findings below summarize selected README and architecture passages, 
 - `tools/check_public_tree.py` blocks common risky file paths but is not a copyright scanner. This repository already has 14 tracked third-party plugin jars from earlier work; no deletion is implied and new jars are blocked by the hook.
 - A fail-closed parity gate selects multiple affected harness groups. Runtime provisioning, required branch protection and regression issue automation are not configured. See `docs/PORT-WORK.md`.
 - Performance and plugin/mod support are not inferred from third-party claims.
+
+## Expanded requested-project and CI inventory
+
+`PROJECT-REQUEST-COVERAGE.md` lists **all 77 distinct names transcribed** from
+the supplied timeline and wiki list (22 timeline entries, 63 wiki entries,
+eight name overlaps); it records unresolved identities and review
+status rather than treating names as evidence. The wiki is attributed at
+[oldid 3926057](https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.vg_merge/Server_List?oldid=3926057), CC BY-SA 3.0. The attachment contains dates later than the session's reporting date; do not use them to establish chronology. The wiki links Bamboo to GitLab while our earlier inventory used a GitHub repository; their relationship is not established. Feather's old and new GitHub locations likewise require provenance verification.
+
+The GitHub root-tree Markdown inventories cover 21 of 22 timeline repositories
+and 48 of 51 additional wiki-linked GitHub repositories: **1,447 Markdown
+files total**, hash-verified mechanically. Workflow inventories cover the same
+69 accessible repository trees and **133 workflow files**. These counts include
+zero-file results. Oxide is on a non-GitHub host; four other wiki entries link
+non-GitHub sites, and the GitHub API returned 404 for DockyardMC, Nostalgia and
+Anchor. No claim is made that a 404 means deletion rather than private access or
+renaming. Submodules, separate GitHub wikis, non-Markdown documentation, source
+code, dynamic Actions/reusable workflows and execution history are **not**
+covered. These are inventories, not reading every file, semantic reviews,
+security audits, or proof of any feature. Workflow event/reference hints are
+regex matches, not parsed YAML. `tests/test_project_catalog.py` tests integrity
+and symlink behavior offline; the parity workflow now executes that test. No
+upstream CI or instructions are run, and no external code was copied.
+
+### Targeted 1.16.5 and 1.16 candidates
+
+- **Bullet:** [default HEAD `3d287d57b148`](https://github.com/BulletMC/Bullet/tree/3d287d57b148d59cc91f025a983e9a84a8080ff6) points readers to [legacy 1.16.5 `5b550d502407`](https://github.com/BulletMC/Bullet/tree/5b550d50240731575a2d2ad76d33d2458af755d6). The legacy README says it is not production-ready; it does not establish Forge client/mod compatibility. Metadata and README identify MPL-2.0; file-level terms require review before reuse. The legacy tree listed one Markdown file and one workflow (not a recursive audit of submodules). Both and the license were Git-blob verified: README SHA-256 `069d2abfef35fac2e229b178a8fc210e4b8bec31afc052631ccfd780db1ff88f`, workflow `1379dd4913dd4176c5872f4e91fba598cd48a705518406dfb7547ddda6dd8c3c`, LICENSE `1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5`. The legacy workflow describes Gradle build and detekt on push/PR to `main`; its existence does not prove it ran on the legacy branch. No run, benchmark or code reuse.
+- **Starfield:** [README at `419eb16243ef`](https://github.com/StarfieldMC/Starfield/tree/419eb16243ef48f0655415f27a3070a00aefb402) lists near-vanilla behavior and plugin API as unfinished. GitHub marks the repository archived and reports MIT metadata. Version listing alone does not imply Forge mod hosting.
+- **PyMine:** [README at `07ac0c230dd0`](https://github.com/py-mine/PyMine-Server/tree/07ac0c230dd05b0ad5535c259426e839416d017b) describes joinability but marks gameplay and several features unfinished. GitHub reports GPL-3.0; no code copied. Forge mod/plugin compatibility and performance not established.
+- **Lantern:** [README at `ed947a3c5857`](https://github.com/LanternPowered/Lantern/tree/ed947a3c58574f513e940800b0094652766a092b) identifies SpongeAPI rather than Bukkit/Forge hosting. GitHub default branch is `1.12`; the wiki's separate 1.16 claim has not been independently verified. MIT metadata alone is not a file-level legal review.
+
+**Applied:** the reproducible per-project coverage and hash-verified workflow
+inventory and its offline integrity tests are new local tooling, not copied
+upstream workflows. Together with the existing oracle/ledger practice informed
+by the Rust project research, these are process improvements. They do not make
+the Minecraft server more compatible or faster by themselves. Taking code from
+every project would be unjustified and sometimes incompatible with licensing;
+each potential adaptation needs a relevant target, source provenance, rights,
+and actual tests. Continue the highest-value private hybrid/client path in
+`CURRENT-STATUS.md` independently of this research queue.

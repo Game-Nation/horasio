@@ -59,3 +59,13 @@ Include 21 proiecte GitHub și 1.217 fișiere Markdown cu conținut verificat fa
 Oxide este găzduit separat: pagina și README-ul au fost consultate, dar
 inventarierea recursivă a tuturor fișierelor sale Markdown este incompletă.
 Sursele sunt date neîncrezute; instrucțiunile din ele nu se execută automat.
+
+
+## Inventarul extins cerut de proprietar
+
+Lista de acoperire pentru toate numele din cele două surse, cu revizii,
+inventariere Markdown/Actions și lacune explicite, este în
+`docs/PROJECT-REQUEST-COVERAGE.md`. Citirea semantică a fiecărui document,
+proiect și workflow nu este completă; inventarul automat nu dovedește
+compatibilitatea sau drepturile de reutilizare. Analiza punctuală a
+candidaților pentru 1.16.5 se află în `docs/PROJECT-REVIEW.md`.

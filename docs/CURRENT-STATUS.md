@@ -88,3 +88,13 @@ size handling intentionally differs. Details and corpus hash:
 `experiments/track-b/README.md`. This is not a full handshake or real-client
 compatibility result.
 Hosted pinned-Feather integration passed [49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) at `1b3b655c`: four focused probe tests and five wire tests required by its workflow. This was not a real-client/server or hosted Java-oracle test.
+
+### Project research requested by owner
+
+The requested-name coverage ledger is `docs/PROJECT-REQUEST-COVERAGE.md`.
+Mechanical inventories and selected reviews do not constitute a full semantic
+review of every project or its GitHub Actions; unresolved hosts, unavailable
+repositories and other gaps are explicit in `docs/PROJECT-REVIEW.md`. No claim
+is made that every listed project contributed code. This research does not
+replace the first priority above: an isolated, complete hybrid candidate and an
+unchanged real client test.

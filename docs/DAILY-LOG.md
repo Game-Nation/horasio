@@ -304,3 +304,26 @@ sync, real client and gameplay remain unverified. No server started; no private
 binaries or modpack data published. See `experiments/track-b/README.md`.
 
 Hosted integration [49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) succeeded at `1b3b655c`: the fail-closed focused step requires four probe and five wire tests after pinned Feather overlay application. It did not run the Java oracle or start a server. The local focused gate executed all three real Java/Rust Forge oracles but used mocked changed-path selection; the full gate remains unrun.
+
+### Requested project and workflow inventory
+
+Created `PROJECT-REQUEST-COVERAGE.md` and its machine-readable ledger for 77
+names from the supplied timeline/wiki, including four non-GitHub links and
+three GitHub API 404s; eight named overlaps include Bamboo's unverified
+GitLab/GitHub relationship. The cited wiki revision is CC BY-SA 3.0; names and
+links used for identification, no table prose copied. User-provided future
+dates conflict with the session date; do not infer chronology.
+
+Hash-verified root-tree inventory: 1,447 Markdown files and 133 GitHub workflow
+files across 69 accessible pinned GitHub repositories (21 timeline and 48
+additional). Oxide's Forgejo tree and the four other non-GitHub sites were not
+enumerated; submodules, separate wikis, all source files, runtime Actions
+history and reusable-action semantics remain uncovered. Workflow event/ref
+counts are only regex hints. Neither every document nor every workflow has been
+semantically reviewed. Reviewed selected README/metadata for Bullet (including
+its legacy 1.16.5 branch and workflow), Starfield, PyMine and Lantern; see
+`PROJECT-REVIEW.md`. No upstream workflow or code executed/copied. Added
+independently written catalog tooling and offline integrity tests; connected
+those tests to branch parity workflow, which is not enabled on default branch.
+Next: verify external-host identities, inspect remaining documents and workflows
+semantically by priority, and advance private hybrid/client testing separately.
