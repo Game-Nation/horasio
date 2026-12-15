@@ -416,3 +416,5 @@ at `991976b9` with the profile job skipped. Initial manual dispatch of the new
 standalone ledger workflow returned HTTP 404 because the workflow is not on the
 default branch; the existing dispatchable workflow ran the same checks. These
 runs do not verify all upstream license content or the live source lists.
+
+Update: Feather-integrated [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) succeeded at `2c7bd63f`: overlay applied and two synthetic sector arithmetic tests ran inside `feather-base` in debug and release; focused Forge probe/wire tests also passed. No Anvil file, Java oracle, server, client or actual world was tested. A rerun of updated ledger tests passed in [49648880628](https://github.com/iZentric/horasio/actions/runs/49648880628) at `cbfb8cb8`.

@@ -181,3 +181,9 @@ at `6e1fea8b`; the profile job was skipped. The full Feather-integrated test
 [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244)
 was still running when this note was written; inspect its final result before
 making any claim about that run. Neither run is a real-world or client test.
+
+Update: [run 49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244)
+completed successfully at `2c7bd63f`. The pinned Feather source was fetched,
+the overlay applied, and the two arithmetic tests ran within `feather-base` in
+both debug and release; focused synthetic Forge probe/wire tests also passed.
+No file read test, Java oracle, server launch, client, or real world was run.

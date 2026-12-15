@@ -136,3 +136,4 @@ license files were spot checked and hashed, not approved for whole-project or
 file-level reuse. Most semantic review and requested integrations remain undone;
 this is not M1 and not an implementation of all requested projects.
 Hosted receipts: standalone synthetic Anvil guard debug/optimized [49648634140](https://github.com/iZentric/horasio/actions/runs/49648634140); ledger/catalog [49648065942](https://github.com/iZentric/horasio/actions/runs/49648065942). The Feather-integrated test [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) was still running when recorded.
+Update: Feather-integrated synthetic tests completed successfully in [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244); no real Anvil file, server, Java oracle or client was run. Updated ledger test passed [49648880628](https://github.com/iZentric/horasio/actions/runs/49648880628).
