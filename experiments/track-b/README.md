@@ -27,3 +27,7 @@ registry snapshots, channel-specific mod traffic, JVM mod execution and plugin
 compatibility are missing. It has not been tested with a real Forge client.
 With no probe configured, the previous opt-in strict replay behavior remains.
 Never run on a live world or public server.
+
+The empty example at `experiments/track-b/forge-probe.example.json` is only a
+schema illustration, not a real Forge or CUANTIC configuration. Keep actual
+advertisements and captures outside the repository.

@@ -42,3 +42,9 @@
 - The future parity gate is intentionally fail-closed while the owner defers
   testing. It is not configured as required and lacks runtime provisioning and
   automatic regression issue lifecycle; see `docs/PORT-WORK.md`.
+- Issue #12: `experiments/track-b/overlay/forge_probe.rs` adds an opt-in FML2
+  mod-list negotiation stage to pinned Feather using private local config. It
+  parses bounded replies but deliberately stops before LoginSuccess; registry
+  sync, dynamic mod channels, Java Forge mod execution and plugins are absent.
+  No real client, parity harness, or tests have run. Compilation receipt and
+  exact revision must be checked before claiming build success.

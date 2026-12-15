@@ -40,3 +40,14 @@
 - Defined a fail-closed parity-gate workflow and affected-harness selector.
   Testing is disabled pending owner approval; hosted runtime provisioning,
   required branch protection and automatic regression issues remain absent.
+
+## Forge negotiation implementation
+
+- Implemented an opt-in Forge 1.16.5 FML2 mod-list request/reply stage on
+  Feather, with configurable advertisement, bounded parsing and explicit
+  required-entry policy. It always disconnects before gameplay: registry sync,
+  mod execution, and plugins are still missing. Real-client compatibility and
+  all tests remain unverified.
+- Build-only run https://github.com/iZentric/horasio/actions/runs/49538234587
+  was dispatched for revision `07623c5c`; outcome must be checked separately.
+  No server, client, world, or tests are run by that job.
