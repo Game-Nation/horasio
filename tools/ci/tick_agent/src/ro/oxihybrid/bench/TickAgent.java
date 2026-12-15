@@ -26,6 +26,7 @@ public final class TickAgent {
                     if (Boolean.getBoolean("oxibench.scanRegion")) scanRegion(bytes);
                     return regionLib == null ? null : transformRegion(bytes);
                 }
+                if ("org/bukkit/plugin/SimplePluginManager".equals(name) && Boolean.getBoolean("oxibench.mcmtPump")) return transformPluginManager(bytes);
                 if ("org/jmt/mcmt/asmdest/ASMHookTerminator".equals(name) && Boolean.getBoolean("oxibench.mcmtPump")) return transformMcmt(bytes);
                 if ("net/minecraft/network/NettyCompressionEncoder".equals(name)) return transformEncoder(bytes);
                 if (!"net/minecraft/server/MinecraftServer".equals(name)) return null;
@@ -91,6 +92,35 @@ public final class TickAgent {
             System.err.println("NET_AGENT transform failed: " + failure);
             return null;
         }
+    }
+
+    private static byte[] transformPluginManager(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        final int[] hits = {0};
+        reader.accept(new ClassVisitor(Opcodes.ASM6, writer) {
+            public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] exceptions) {
+                MethodVisitor next = super.visitMethod(access, name, desc, sig, exceptions);
+                if (!"callEvent".equals(name) || !"(Lorg/bukkit/event/Event;)V".equals(desc)) return next;
+                hits[0]++;
+                return new MethodVisitor(Opcodes.ASM6, next) {
+                    public void visitCode() {
+                        super.visitCode();
+                        super.visitVarInsn(Opcodes.ALOAD, 0);
+                        super.visitVarInsn(Opcodes.ALOAD, 1);
+                        super.visitMethodInsn(Opcodes.INVOKESTATIC, "ro/oxihybrid/bench/McmtBridge", "dispatchEvent", "(Ljava/lang/Object;Ljava/lang/Object;)Z", false);
+                        jdk.internal.org.objectweb.asm.Label vanilla = new jdk.internal.org.objectweb.asm.Label();
+                        super.visitJumpInsn(Opcodes.IFEQ, vanilla);
+                        super.visitInsn(Opcodes.RETURN);
+                        super.visitLabel(vanilla);
+                        super.visitFrame(Opcodes.F_SAME, 0, null, 0, null);
+                    }
+                };
+            }
+        }, 0);
+        if (hits[0] != 1) throw new IllegalStateException("MCMT_EVENT expected one callEvent, got " + hits[0]);
+        System.out.println("MCMT_EVENT replaced=" + hits[0]);
+        return writer.toByteArray();
     }
 
     // MCMT blocks the main thread on a Phaser, while Arclight workers can

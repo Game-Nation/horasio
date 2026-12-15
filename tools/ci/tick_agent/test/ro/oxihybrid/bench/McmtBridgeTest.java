@@ -6,6 +6,8 @@ public final class McmtBridgeTest {
     public static void main(String[] args) throws Exception {
         MinecraftServer server = new MinecraftServer();
         java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
+        io.izzel.arclight.common.mod.server.ArclightServer.server = server;
+        org.bukkit.plugin.SimplePluginManager pluginManager = new org.bukkit.plugin.SimplePluginManager();
         Thread test = new Thread(() -> {
             try {
             for (int i = 0; i < 100; i++) {
@@ -13,19 +15,22 @@ public final class McmtBridgeTest {
                 ASMHookTerminator.p = phaser;
                 CompletableFuture<Integer> result = new CompletableFuture<>();
                 Thread worker = new Thread(() -> {
-                    server.queue.add(() -> result.complete(42));
-                    if (result.join() != 42) throw new AssertionError();
+                    pluginManager.callEvent(new org.bukkit.event.Event(false));
+                    if (pluginManager.dispatchedOn == Thread.currentThread()) throw new AssertionError("sync event on worker");
+                    result.complete(42);
                     phaser.arriveAndDeregister();
                 });
+                worker.setName("MCMT-Pool-Thread-test");
                 worker.start();
                 ASMHookTerminator.postTick(server);
                 try { worker.join(); } catch (InterruptedException e) { throw new AssertionError(e); }
+                if (!result.isDone() || pluginManager.dispatchedOn != Thread.currentThread()) throw new AssertionError("event not on server thread");
             }
             } catch (Throwable e) { failure.set(e); }
         });
         test.setDaemon(true); test.start(); test.join(10000);
         if (test.isAlive()) throw new AssertionError("barrier deadlock");
         if (failure.get() != null) throw new AssertionError(failure.get());
-        System.out.println("MCMT_PUMP_TEST 100 queued worker callbacks passed");
+        System.out.println("MCMT_PUMP_TEST 100 worker events dispatched on server thread");
     }
 }
