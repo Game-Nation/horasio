@@ -1,7 +1,14 @@
 // Opt-in gameplay probe for disposable test worlds only. One bot per shard
-// digs natural blocks; an acknowledged air block is counted, not just a swing.
+// digs natural blocks. A local air state is not sufficient: mineflayer may
+// predict it locally. Confirmation requires the server's successful stop-dig
+// acknowledgement for the same position with air as its resulting state.
+function matchesDigAck (packet, position) {
+  return packet && packet.successful === true && packet.status === 2 && packet.block === 0 &&
+    packet.location && packet.location.x === position.x && packet.location.y === position.y && packet.location.z === position.z
+}
+
 function startActionProbe (bots, label) {
-  const stats = { label, attempts: 0, confirmed: 0, failed: 0, no_target: 0 }
+  const stats = { label, attempts: 0, confirmed: 0, failed: 0, no_target: 0, confirmation: 'server-dig-ack-air' }
   let running = true
   let busy = false
   let timer
@@ -22,18 +29,30 @@ function startActionProbe (bots, label) {
       if (!block) { stats.no_target++ } else {
         stats.attempts++
         let timeout
+        let ackTimeout
+        let sawAck = false
+        let wake
+        const ack = new Promise(resolve => { wake = resolve })
+        const onAck = packet => {
+          if (matchesDigAck(packet, block.position)) { sawAck = true; wake(true) }
+        }
+        bot._client.on('acknowledge_player_digging', onAck)
         try {
           await Promise.race([
             bot.dig(block, true),
             new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('dig timeout')), 8000) })
           ])
-          const after = bot.blockAt(block.position)
-          if (after && after.name === 'air') stats.confirmed++
+          if (!sawAck) await Promise.race([ack, new Promise(resolve => { ackTimeout = setTimeout(resolve, 3000) })])
+          if (sawAck) stats.confirmed++
           else stats.failed++
         } catch (_) {
           stats.failed++
           try { bot.stopDigging() } catch (_) {}
-        } finally { clearTimeout(timeout) }
+        } finally {
+          clearTimeout(timeout)
+          clearTimeout(ackTimeout)
+          bot._client.removeListener('acknowledge_player_digging', onAck)
+        }
       }
     } catch (error) {
       stats.failed++
@@ -52,4 +71,4 @@ function startActionProbe (bots, label) {
     console.log('ACTION_PROBE ' + JSON.stringify(stats))
   }
 }
-module.exports = { startActionProbe }
+module.exports = { startActionProbe, matchesDigAck }

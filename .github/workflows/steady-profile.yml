@@ -41,6 +41,8 @@ jobs:
           set -euo pipefail
           bash tools/ci/tick_agent/build.sh "$GITHUB_WORKSPACE/build/tick-agent" 2>&1 | tee /tmp/tick-agent-build.log
           python3 -m unittest discover -s tests -p 'test_tick_agent_analysis.py' -v
+          python3 -m unittest discover -s tests -p 'test_action_probe_analysis.py' -v
+          node tools/ci/bot/action_probe_test.js
       - name: Install pinned bot and Forge protocol support
         run: |
           set -euo pipefail
@@ -318,7 +320,7 @@ jobs:
               echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
-              if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; gate requires confirmed air after at least one dig per shard. This is not a full mod/plugin functionality test.'; fi
+              if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; gate requires a successful server stop-dig acknowledgement with air for at least one dig per shard. This is not a full mod/plugin functionality test.'; fi
               if [ "$EXPERIMENT" = lithium-compat-actions-ab ]; then echo 'Five-minute holds, at least 240 seconds sampled with all bots reported present.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then

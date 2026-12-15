@@ -13,6 +13,8 @@ def analyze(path, shards=4, min_confirmed=1):
     if len(rows) != shards or len({r['label'] for r in rows}) != shards:
         raise ValueError('missing or duplicate shard action report')
     for row in rows:
+        if row.get('confirmation') != 'server-dig-ack-air':
+            raise ValueError('server acknowledgement mode is required')
         for key in ('attempts', 'confirmed', 'failed', 'no_target'):
             if not isinstance(row[key], int) or row[key] < 0:
                 raise ValueError('invalid action count')
