@@ -25,6 +25,7 @@ public final class WordWriterTest {
     }
     public static void main(String[] args) throws Exception {
         NativeWords.load();
+        WordWriter.enable();
         ByteBuf small = Unpooled.buffer().writeInt(3);
         try {
             check(!WordWriter.write(small, new long[63]), "small fallback");

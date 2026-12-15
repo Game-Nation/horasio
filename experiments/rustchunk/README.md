@@ -15,9 +15,11 @@ sufficient* space and a successfully loaded native library are candidates. All
 other cases leave the buffer untouched and execute the original method. No
 fallback occurs once output writing begins. Shutdown counters record successful
 arrays, words and declines, not calls during a specific timing interval.
-The current Java oracle tests a VarInt prefix and big-endian longs against
-Netty; matching it alone does not prove the original runtime method or every
-custom/modded buffer has the same semantics. No full Forge/plugin, client,
+Before enabling the hook, a startup check compares the original runtime
+PacketBuffer method with the injected candidate on heap/direct buffers and
+multiple boundary lengths. Separately, the Java oracle checks VarInt and
+big-endian encoding against Netty. These tests do not cover every custom or
+modded buffer, exception, call path or concurrent world interaction. No full Forge/plugin, client,
 world reload or 24-hour compatibility is established.
 
 `experiments/rustchunk/build.sh` builds and tests on Linux with Java 11, Rust

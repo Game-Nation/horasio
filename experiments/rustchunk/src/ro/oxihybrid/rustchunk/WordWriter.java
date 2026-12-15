@@ -8,6 +8,8 @@ import java.util.concurrent.atomic.LongAdder;
 /** Opt-in whole-long-array packet encoding, not a world or mod replacement. */
 public final class WordWriter {
     private static final int MIN = 64, MAX = 8192;
+    private static volatile boolean enabled;
+    private static final ThreadLocal<Boolean> VALIDATING = ThreadLocal.withInitial(() -> false);
     private static final LongAdder calls = new LongAdder(), words = new LongAdder(), declined = new LongAdder();
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
     private static final class Scratch {
@@ -18,7 +20,7 @@ public final class WordWriter {
 
     /** False means the original method must run; true means it was completed. */
     public static boolean write(ByteBuf buf, long[] data) {
-        if (data == null || !NativeWords.ready() || data.length < MIN || data.length > MAX ||
+        if ((!enabled && !VALIDATING.get()) || data == null || !NativeWords.ready() || data.length < MIN || data.length > MAX ||
                 buf.order() != ByteOrder.BIG_ENDIAN || buf.isReadOnly()) return false;
         final Scratch s;
         try {
@@ -48,6 +50,9 @@ public final class WordWriter {
         calls.increment(); words.add(len);
         return true;
     }
+    static void validating(boolean value) { VALIDATING.set(value); }
+    static long callCount() { return calls.sum(); }
+    static void enable() { calls.reset(); words.reset(); declined.reset(); enabled = true; }
     public static String stats() {
         return "RUSTCHUNK arrays=" + calls.sum() + " words=" + words.sum() + " declined=" + declined.sum();
     }
