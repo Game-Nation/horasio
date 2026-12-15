@@ -190,3 +190,8 @@ is integrated into the experimental overlay; wrapper, decoder, actual 36.2.42
 client, registry sync, mod/plugin execution and performance remain unverified.
 Hosted integration tests must be recorded separately. Do not present this as a
 Forge-compatible server.
+
+Hosted Feather overlay integration / four synthetic probe tests passed:
+https://github.com/iZentric/horasio/actions/runs/49631377762 (`7f021541`).
+No Java oracle, server or client ran in that job. The local watch timed out just
+before workflow completion; the GitHub API confirmed success afterwards.

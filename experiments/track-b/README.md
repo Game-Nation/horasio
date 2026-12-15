@@ -81,3 +81,7 @@ The final classpath must include Netty and all required local runtime libraries;
 no private JARs, captures or real mod names are used as test input. The parity
 gate also selects this harness for Track B changes and requires Forge in
 `ORACLE_RUNTIME_CLASSPATH`; missing inputs must fail, not skip.
+
+Hosted overlay application and four focused synthetic probe tests passed in
+[49631377762](https://github.com/iZentric/horasio/actions/runs/49631377762)
+at `7f021541`; this job did not execute the Java oracle or start a server.

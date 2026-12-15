@@ -263,3 +263,9 @@ harness fail-closed test passed. The Forge runtime was 36.2.39, not target
 execution and performance remain unverified. Details, bytecode commands and
 runtime hash: `experiments/track-b/README.md`. Hosted integration test still to
 be run after pushing; no game server, EULA or live infrastructure touched.
+
+Hosted integration follow-up: [49631377762](https://github.com/iZentric/horasio/actions/runs/49631377762)
+at `7f021541` applied the overlay to pinned Feather and passed all four focused
+synthetic Forge probe tests. This is not the local Java oracle and no server or
+client ran. The local blocking watch timed out near completion; the GitHub API
+subsequently reported workflow and focused step successful.
