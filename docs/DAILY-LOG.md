@@ -229,3 +229,9 @@ secret-content audit. Tests mock release/network interactions; real GitHub
 archive and first release require separate verification. Daily schedule is not
 active from this non-default branch. GitHub runner and variables APIs returned
 HTTP 403; no VPS access or isolation established and no live resources touched.
+- First real GitHub-generated archive inspection correctly stopped on a false
+  positive: the project-owned synthetic Java test fixture uses a `world/`
+  package directory. Restricted the exception to the exact fixture file and
+  its parent directories; arbitrary world data there remains blocked. The
+  fetched archive then passed the filename/type check (3,478 entries, no JARs).
+  This does not establish copyright or secret safety.

@@ -10,6 +10,11 @@ import tarfile
 
 BLOCKED_SUFFIXES = {'.jar', '.class', '.mca', '.mcr', '.nbt', '.pem', '.key', '.p12', '.pfx', '.zip', '.gz', '.7z', '.rar'}
 BLOCKED_PARTS = {'.git', '.ssh', '.local', 'google_drive', 'world', 'world_nether', 'world_the_end'}
+# Project-owned synthetic Java test fixture, not a Minecraft save. Exact paths
+# only: a new file or actual world data under this tree must still be reviewed.
+_FIXTURE = 'tools/ci/tick_agent/test/net/minecraft/world'
+SAFE_FIXTURE_PATHS = {_FIXTURE, _FIXTURE + '/chunk', _FIXTURE + '/chunk/storage',
+                      _FIXTURE + '/chunk/storage/regionfileversion.java'}
 
 
 def blocked(member):
@@ -19,7 +24,7 @@ def blocked(member):
         return 'unsafe path'
     # GitHub adds one top-level directory; do not inspect that prefix as data.
     inner = parts[1:]
-    if any(part in BLOCKED_PARTS for part in inner):
+    if any(part in BLOCKED_PARTS for part in inner) and '/'.join(inner) not in SAFE_FIXTURE_PATHS:
         return 'private or world path'
     if p.suffix.lower() in BLOCKED_SUFFIXES:
         return 'binary or private suffix'

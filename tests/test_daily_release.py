@@ -37,7 +37,8 @@ class DailyReleaseTest(unittest.TestCase):
     def test_archive_guard_rejects_private_or_unsafe_paths(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'source.tar.gz'
-            for name in ['root/plugin.jar', 'root/world/level.dat', 'root/.env', 'root/../escape', 'root/secret.key']:
+            for name in ['root/plugin.jar', 'root/world/level.dat', 'root/.env', 'root/../escape', 'root/secret.key',
+                         'root/tools/ci/tick_agent/test/net/minecraft/world/chunk/storage/level.dat']:
                 archive(path, [(name, 'x')])
                 result = subprocess.run(['python3', str(ROOT / 'tools/release/check_source_archive.py'), str(path)], capture_output=True)
                 self.assertNotEqual(result.returncode, 0, name)
