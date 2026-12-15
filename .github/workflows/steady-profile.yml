@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -210,6 +210,9 @@ jobs:
             esac
             fi
             export JAVA_EXTRA="$agent"
+            if [[ "$EXPERIMENT" = mcmt-pump-* ]] && [ "$arm" = B ]; then
+              export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.mcmtPump=true"
+            fi
             if [[ "$EXPERIMENT" = region-rust-* ]] && [ "$arm" = B ]; then
               export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.regionRustLibrary=$GITHUB_WORKSPACE/build/rustnet/classes/natives/liboxihybrid_packet_zlib.so"
             fi
@@ -217,7 +220,7 @@ jobs:
             export HOLD_DIAG_REGION_AUTOSAVE=0
             if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
             export HOLD_DIAG_MCMT_ENTITY_ONLY=0
-            if [[ "$EXPERIMENT" = mcmt-entity-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_MCMT_ENTITY_ONLY=1; fi
+            if [[ "$EXPERIMENT" = mcmt-entity-* || "$EXPERIMENT" = mcmt-pump-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_MCMT_ENTITY_ONLY=1; fi
             export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
             if [[ "$EXPERIMENT" = lithium-compat-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=1; fi
             if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
@@ -249,6 +252,8 @@ jobs:
             if [[ "$EXPERIMENT" = mcmt-* ]]; then
               if [ "$arm" = B ]; then
                 if ! cmp -s "$candidate" "$d/mods/experimental-mcmt.jar" || ! grep -aq 'MCMT-Pool-Thread-' "$r/mcmt-threads.txt" || grep -aiqE '\[FATAL\]|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
+                if [[ "$EXPERIMENT" = mcmt-pump-* ]] && { ! grep -aq 'MCMT_PUMP replaced=1' "$r/stdout.log" || ! grep -aq 'MCMT_PUMP first barrier' "$r/stdout.log"; }; then candidate_ok=0; fi
+                if [[ "$EXPERIMENT" = mcmt-entity-* || "$EXPERIMENT" = mcmt-pump-* ]]; then cp "$d/config/jmt_mcmt-common.toml" "$r/mcmt-config.toml"; fi
                 sha256sum "$d/mods/experimental-mcmt.jar" > "$r/candidate.sha256" 2>/dev/null || true
               elif [ -e "$d/mods/experimental-mcmt.jar" ] || grep -aq 'MCMT-Pool-Thread-' "$r/stdout.log"; then candidate_ok=0; fi
             fi
@@ -304,7 +309,7 @@ jobs:
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
-              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only mode disables world, environment, chunk and tile-entity parallelism; mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
+              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump additionally drains the Arclight main-thread queue at MCMT's barrier. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
               echo 'Upstream warns that mods or vanilla may break; do not deploy on a live world.'
               cat build/candidate/mcmt.sha256 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = region-rust-* ]]; then
@@ -332,6 +337,7 @@ jobs:
               cat "$d/candidate.sha256" 2>/dev/null || true
               if [[ "$EXPERIMENT" = mcmt-* ]]; then echo '== sampled MCMT/server thread excerpts =='; grep -a -A18 -E '^"(MCMT-Pool-Thread-|Server thread)' "$d/mcmt-threads.txt" 2>/dev/null | head -130 || true; fi
               cat "$d/region-saves.txt" 2>/dev/null || true
+              cat "$d/mcmt-config.toml" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
                 echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true

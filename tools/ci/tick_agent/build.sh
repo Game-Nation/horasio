@@ -20,3 +20,7 @@ assert len(rows) == 12, f'expected 12 transformed ticks, got {len(rows)}'
 assert all(int(r['duration_ns']) >= 1_000_000 for r in rows), rows
 print('tick agent test: 12 instrumented method calls passed')
 PY
+
+java "${exports[@]}" -Doxibench.mcmtPump=true -javaagent:"$out/tick-agent.jar"="$out/test-pump.csv" -cp "$out/test" ro.oxihybrid.bench.McmtBridgeTest | tee "$out/pump-test-log"
+grep -q '^MCMT_PUMP replaced=1' "$out/pump-test-log"
+grep -q '^MCMT_PUMP_TEST 100 queued worker callbacks passed' "$out/pump-test-log"

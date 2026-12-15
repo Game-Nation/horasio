@@ -26,6 +26,7 @@ public final class TickAgent {
                     if (Boolean.getBoolean("oxibench.scanRegion")) scanRegion(bytes);
                     return regionLib == null ? null : transformRegion(bytes);
                 }
+                if ("org/jmt/mcmt/asmdest/ASMHookTerminator".equals(name) && Boolean.getBoolean("oxibench.mcmtPump")) return transformMcmt(bytes);
                 if ("net/minecraft/network/NettyCompressionEncoder".equals(name)) return transformEncoder(bytes);
                 if (!"net/minecraft/server/MinecraftServer".equals(name)) return null;
                 try {
@@ -90,6 +91,35 @@ public final class TickAgent {
             System.err.println("NET_AGENT transform failed: " + failure);
             return null;
         }
+    }
+
+    // MCMT blocks the main thread on a Phaser, while Arclight workers can
+    // synchronously queue work to that same thread. Drain the Arclight queue
+    // during this one barrier; do not bypass async checks or alter other calls.
+    private static byte[] transformMcmt(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        final int[] hits = {0};
+        reader.accept(new ClassVisitor(Opcodes.ASM6, writer) {
+            public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] exceptions) {
+                MethodVisitor next = super.visitMethod(access, name, desc, sig, exceptions);
+                if (!"postTick".equals(name) || !"(Lnet/minecraft/server/MinecraftServer;)V".equals(desc)) return next;
+                return new MethodVisitor(Opcodes.ASM6, next) {
+                    public void visitMethodInsn(int opcode, String owner, String method, String descriptor, boolean itf) {
+                        if (opcode == Opcodes.INVOKEVIRTUAL && "java/util/concurrent/Phaser".equals(owner) &&
+                            "arriveAndAwaitAdvance".equals(method) && "()I".equals(descriptor)) {
+                            super.visitVarInsn(Opcodes.ALOAD, 0);
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "ro/oxihybrid/bench/McmtBridge", "arriveAndPump",
+                                "(Ljava/util/concurrent/Phaser;Ljava/lang/Object;)I", false);
+                            hits[0]++;
+                        } else super.visitMethodInsn(opcode, owner, method, descriptor, itf);
+                    }
+                };
+            }
+        }, 0);
+        if (hits[0] != 1) throw new IllegalStateException("MCMT_PUMP expected one barrier, got " + hits[0]);
+        System.out.println("MCMT_PUMP replaced=" + hits[0]);
+        return writer.toByteArray();
     }
 
     private static byte[] transformRegion(byte[] bytes) {
