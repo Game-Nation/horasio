@@ -6,9 +6,9 @@ use serde::Deserialize;
 use std::{collections::BTreeMap, env, fs, io::Read, time::Duration};
 use crate::connection_worker::Worker;
 
-const LIMIT: usize = 1024 * 1024;
-const MAX_ENTRIES: usize = 4096;
-const MAX_TEXT: usize = 1024;
+#[path = "forge_wire.rs"]
+mod forge_wire;
+use forge_wire::{LIMIT, MAX_ENTRIES, MAX_TEXT};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -22,20 +22,8 @@ struct Config {
     required_client_channels: BTreeMap<String, String>,
 }
 
-fn put_int(buf: &mut Vec<u8>, mut n: u32) {
-    while n >= 128 { buf.push(((n & 127) as u8) | 128); n >>= 7; }
-    buf.push(n as u8);
-}
-fn put_text(buf: &mut Vec<u8>, text: &str) -> anyhow::Result<()> {
-    if text.len() > MAX_TEXT { bail!("Forge probe string too long"); }
-    put_int(buf, text.len() as u32);
-    buf.extend_from_slice(text.as_bytes());
-    if buf.len() > LIMIT { bail!("Forge probe request too large"); }
-    Ok(())
-}
 fn count(n: usize) -> anyhow::Result<u32> {
-    if n > MAX_ENTRIES { bail!("Forge probe has too many entries"); }
-    Ok(n as u32)
+    forge_wire::count(n).map_err(anyhow::Error::msg)
 }
 fn read_int(input: &mut &[u8]) -> anyhow::Result<u32> {
     let mut out = 0u32;
@@ -91,21 +79,8 @@ fn load_config() -> anyhow::Result<Config> {
     Ok(config)
 }
 fn mod_list(config: &Config) -> anyhow::Result<Vec<u8>> {
-    // FML2: build the inner packet, then wrap it with channel and byte length.
-    let mut out = Vec::new();
-    put_int(&mut out, 1);
-    put_int(&mut out, count(config.mods.len())?);
-    for item in &config.mods { put_text(&mut out, item)?; }
-    put_int(&mut out, count(config.channels.len())?);
-    for (name, marker) in &config.channels { put_text(&mut out, name)?; put_text(&mut out, marker)?; }
-    put_int(&mut out, count(config.registries.len())?);
-    for item in &config.registries { put_text(&mut out, item)?; }
-    let mut wrapper = Vec::new();
-    put_text(&mut wrapper, "fml:handshake")?;
-    put_int(&mut wrapper, out.len() as u32);
-    wrapper.extend_from_slice(&out);
-    if wrapper.len() > LIMIT { bail!("Forge wrapper too large"); }
-    Ok(wrapper)
+    forge_wire::mod_list(&config.mods, &config.channels, &config.registries)
+        .map_err(anyhow::Error::msg)
 }
 fn check_reply(data: &[u8], config: &Config) -> anyhow::Result<()> {
     if data.len() > LIMIT { bail!("Forge reply too large"); }
@@ -159,7 +134,7 @@ mod tests {
 
     #[test]
     fn mod_list_matches_fixed_synthetic_wire_bytes() {
-        let expected: &[u8] = b"\x0dfml:handshake\x12\x01\x01\x03mod\x01\x03foo\x011\x01\x03reg";
+        let expected: &[u8] = b"\x0dfml:handshake\x26\x01\x01\x03mod\x01\x0dminecraft:foo\x011\x01\x0dminecraft:reg";
         assert_eq!(mod_list(&sample_config()).unwrap().as_slice(), expected);
     }
 

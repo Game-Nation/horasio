@@ -34,6 +34,14 @@ in [run 49561992224](https://github.com/iZentric/horasio/actions/runs/4956199222
 at `1fa49487`. These do not cover a real capture, live client negotiation,
 registries or mod execution; the other Track B gaps above remain open.
 
+The server mod-list encoder body now has a bounded Java-vs-Rust comparison:
+375 synthetic cases matched a local Forge 36.2.39 runtime (362 byte-exact
+successes and 13 matching rejection categories), not the target 36.2.42.
+This exposed and corrected unqualified identifier serialization and Forge's
+256-byte mod/marker limit in the experimental outbound encoder. The envelope,
+client reply, policy handling, registry sync and actual handshake remain
+unverified. See `experiments/track-b/README.md` for input hash and details.
+
 ## Permitted implementation scope
 
 The owner permits changing or replacing server-side mod and plugin components,

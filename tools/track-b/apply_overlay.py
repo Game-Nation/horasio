@@ -43,11 +43,14 @@ replace('''    response: AuthResponse,
     }''')
 overlay = Path(__file__).resolve().parents[2] / 'experiments/track-b/overlay/forge_replay.rs'
 probe = overlay.parent / 'forge_probe.rs'
+wire = overlay.parent / 'forge_wire.rs'
 target = source.parent / 'initial_handler/forge_replay.rs'
 probe_target = source.parent / 'initial_handler/forge_probe.rs'
-if target.exists() or probe_target.exists():
+wire_target = source.parent / 'initial_handler/forge_wire.rs'
+if target.exists() or probe_target.exists() or wire_target.exists():
     raise SystemExit('overlay target already exists; refusing to overwrite')
 source.write_text(text)
 shutil.copyfile(overlay, target)
 shutil.copyfile(probe, probe_target)
+shutil.copyfile(wire, wire_target)
 print('Applied Track B Forge replay integration to pinned Feather; not tested.')

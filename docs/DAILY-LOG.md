@@ -245,3 +245,21 @@ HTTP 403; no VPS access or isolation established and no live resources touched.
   `target_commitish` metadata to match the existing tag; did not move the tag.
   A workflow API lookup returned 404 because the new workflow has not been
   registered on the default branch; the daily schedule is NOT active.
+
+### Forge S2C mod-list Java oracle and Rust correction
+
+Claimed #12. A Java reflection oracle invokes actual local Forge 36.2.39 SRG
+`FMLHandshakeMessages$S2CModList.encode` on synthetic inputs; the Rust probe
+uses the same standalone encoder file included by the experimental Feather
+overlay. Local result: 375 matches, comprising 362 exact message-body byte
+comparisons and 13 same-category rejections; seed 1165, corpus SHA-256
+`5fd8cad3255e2ea944150c71dca9767b1b5cf59ea0f19f343c4919a28aa1ad0c`.
+This exposed unqualified ResourceLocation normalization and Forge's 256-byte
+mod/marker limit. The candidate encoder corrects both, intentionally rejects
+canonical channel aliases, and retains stricter resource limits. Three standalone
+Rust tests, three existing extractor tests, four gate-selection tests and one
+harness fail-closed test passed. The Forge runtime was 36.2.39, not target
+36.2.42; wrapper, client reply, registry sync, real Forge join, mod/plugin
+execution and performance remain unverified. Details, bytecode commands and
+runtime hash: `experiments/track-b/README.md`. Hosted integration test still to
+be run after pushing; no game server, EULA or live infrastructure touched.

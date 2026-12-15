@@ -47,6 +47,16 @@
       "status": "10523 value/error/consumption comparisons matched a locally supplied SRG runtime; not integrated",
       "issue": "https://github.com/iZentric/horasio/issues/19",
       "evidence": "docs/VARINT-PARITY.md"
+    },
+    {
+      "method": "net.minecraftforge.fml.network.FMLHandshakeMessages$S2CModList.encode [Forge 36.2.39 SRG]",
+      "java_hook": "experiments/track-b/overlay/forge_probe.rs::mod_list (experimental, not deployed)",
+      "rust_port": "experiments/track-b/overlay/forge_wire.rs::mod_list",
+      "rust_probe": "experiments/track-b/forge_modlist_probe.rs",
+      "oracle": "tools/parity/ForgeModListOracle.java",
+      "status": "375 synthetic message-body comparisons matched local Forge 36.2.39 SRG; wrapper, reply, Forge 36.2.42, real client and gameplay not verified",
+      "evidence": "experiments/track-b/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/12"
     }
   ]
 }

@@ -59,6 +59,9 @@ if 'words' in selected:
 if 'varint' in selected:
     run('python3', 'tools/parity/varint.py', '--java-classpath', cp, '--java-method', os.environ['VARINT_WRITE_METHOD'], '--rust-probe', str(ROOT / 'native/target/debug/examples/varint_probe'))
     run('python3', 'tools/parity/varint_read.py', '--java-classpath', cp, '--java-method', os.environ['VARINT_READ_METHOD'], '--rust-probe', str(ROOT / 'native/target/debug/examples/varint_read_probe'))
+if 'forge_modlist' in selected:
+    # The supplied runtime must additionally contain Forge's matching SRG jar.
+    run('python3', 'tools/parity/forge_modlist.py', '--classpath', classpath)
 if 'rustnet' in selected:
     # CI is Linux. Honor Cargo's target directory override if explicitly set.
     target = Path(os.environ.get('CARGO_TARGET_DIR', ROOT / 'native/target')).resolve()

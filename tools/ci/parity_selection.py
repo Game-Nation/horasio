@@ -7,6 +7,8 @@ PATTERNS = {
                'tools/parity/varint.py', 'tools/parity/VarIntReadOracle.java',
                'tools/parity/varint_read.py'),
     'rustnet': ('native/kernels/packet_zlib/', 'experiments/rustnet/'),
+    'forge_modlist': ('experiments/track-b/', 'tools/track-b/apply_overlay.py',
+                      'tools/parity/ForgeModListOracle.java', 'tools/parity/forge_modlist.py'),
 }
 
 

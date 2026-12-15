@@ -20,6 +20,7 @@ class SelectionTest(unittest.TestCase):
         self.assertEqual(select_harnesses(['native/kernels/packet_zlib/src/lib.rs']), {'words', 'rustnet'})
         self.assertEqual(select_harnesses(['experiments/rustnet/src/Foo.java']), {'rustnet'})
         self.assertEqual(select_harnesses(['native/kernels/net_stage/src/codec.rs']), {'varint'})
+        self.assertEqual(select_harnesses(['experiments/track-b/overlay/forge_wire.rs']), {'forge_modlist'})
 
     def test_unknown_changes_are_conservative_and_documentation_is_skipped(self):
         self.assertEqual(select_harnesses(['tools/unknown.py']), set(PATTERNS))

@@ -7,7 +7,8 @@ checkout and never opens a world. Build from that directory with
 `cargo build --locked -p feather-server`. See `docs/TRACK-B-GAPS.md` before
 trying any client. No live server, world or credentials should be used.
 
-License provenance is in `docs/THIRD-PARTY.md`. All integrations are untested.
+License provenance is in `docs/THIRD-PARTY.md`. The broader integration remains
+unverified; scoped synthetic and local Java-oracle checks are described below.
 
 ## Forge mod-list negotiation probe (experimental)
 
@@ -38,3 +39,45 @@ to extract its server mod-list advertisement into a new private file outside
 this repository. The tool refuses to overwrite existing files. Client-side
 requirements remain empty until reviewed; it does not capture traffic or infer
 that the mods work. Do not publish transcripts or extracted configuration.
+
+## Actual Forge Java encoder comparison
+
+An isolated local reference used the supplied CatServer Forge **36.2.39**
+universal JAR SHA-256
+`3bd32f09795a5d08b7ebb0c23e172b771614bed5bee5cbba6fa955ec592a3953`
+and Minecraft 1.16.5 SRG runtime, not the target 36.2.42. The oracle calls
+`net.minecraftforge.fml.network.FMLHandshakeMessages$S2CModList.encode`
+on synthetic data via reflection; the Rust probe calls the same
+`overlay/forge_wire.rs::mod_list` code integrated into Feather. We compare the
+**inner message body only**: 375 matching cases (362 byte-exact successes and
+13 matching rejection categories), seed 1165, corpus SHA-256
+`5fd8cad3255e2ea944150c71dca9767b1b5cf59ea0f19f343c4919a28aa1ad0c`.
+Namespaced/unnamespaced ASCII identifiers, invalid locations, list counts 127
+and 128, and UTF-8 mod/version limits of 255/256/257 bytes are covered.
+
+The prior Rust implementation wrote unqualified resource names literally, while
+Java normalized them with `minecraft:`. It also accepted mod and marker fields
+larger than Forge's 256-byte encoder limit. The experimental encoder now
+normalizes/validates identifiers and applies the observed limit; duplicate
+canonical channel names are deliberately rejected. Our additional string,
+entry and frame bounds are stricter than Forge and this sample does not prove
+full error parity. Decoding and channel-policy normalization are separate,
+unverified work. The wrapper, discriminator, reply, registry sync, live client,
+mod/plugin execution and any performance gain remain **unverified**.
+
+Reproduce with separately acquired local JARs (never commit game files):
+
+```sh
+python3 tools/rea_vanilla.py --jar /private/forge-universal.jar \
+  'net.minecraftforge.fml.network.FMLHandshakeMessages$S2CModList' encode
+python3 tools/rea_vanilla.py --jar /private/forge-universal.jar \
+  'net.minecraftforge.fml.network.FMLHandshakeMessages$S2CModList' 'lambda$encode$1'
+python3 tools/rea_vanilla.py --jar /private/server-srg.jar \
+  net.minecraft.network.PacketBuffer func_211400_a
+python3 tools/parity/forge_modlist.py --classpath '/private/server-srg.jar:/private/forge-universal.jar:/private/runtime/*'
+```
+
+The final classpath must include Netty and all required local runtime libraries;
+no private JARs, captures or real mod names are used as test input. The parity
+gate also selects this harness for Track B changes and requires Forge in
+`ORACLE_RUNTIME_CLASSPATH`; missing inputs must fail, not skip.

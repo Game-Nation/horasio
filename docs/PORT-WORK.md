@@ -41,9 +41,9 @@ required. Automatic regression issue creation/closure is not implemented.
 
 **100% means 100% of what the executed harnesses compare.** Registered
 harness groups cover PacketBuffer long-array writes, VarInt reads and writes,
-and RustNet compression frames/JNI. The local VarInt and compression samples
-have run against a locally supplied CatServer SRG reference; the long-array
-harness is not yet verified against a real runtime. The RustNet group is added
-to the gate in this change but the complete gate remains blocked until its
-runtime and other prerequisites are provisioned. Mod, plugin and gameplay
-behavior remain outside the gate.
+RustNet compression frames/JNI, and the Forge server mod-list encoder body.
+Local VarInt and compression samples used a supplied CatServer SRG reference;
+the Forge sample used its Forge 36.2.39 JAR. The long-array harness is not yet
+verified against a real runtime. The complete gate remains blocked until a
+mapped runtime including Forge and other prerequisites are provisioned. Mod,
+plugin and gameplay behavior remain outside the gate.

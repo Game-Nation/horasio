@@ -179,3 +179,14 @@ publication timestamp disagrees with session date; see release notes and daily
 log. Daily workflow is not registered/default-branch scheduled yet. Runner and
 variable APIs returned HTTP 403; no VPS isolation verified. See
 `docs/DAILY-RELEASES.md` for safety and activation limits.
+
+### Forge mod-list outbound oracle
+
+See `experiments/track-b/README.md` and issue #12. Local Forge 36.2.39 SRG
+`S2CModList.encode` vs the Track B shared Rust encoder: 362 exact message-body
+outputs and 13 matching rejection categories on synthetic data. Fixed default
+resource namespaces and 256 UTF-8-byte mod/marker limits. The standalone encoder
+is integrated into the experimental overlay; wrapper, decoder, actual 36.2.42
+client, registry sync, mod/plugin execution and performance remain unverified.
+Hosted integration tests must be recorded separately. Do not present this as a
+Forge-compatible server.
