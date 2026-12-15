@@ -1,14 +1,12 @@
 name: steady-load server profile
 # Recheck after adapting decoded 1.16.5 velocity packets; synthetic clients only.
 on:
-  push:
-    paths: [.github/workflows/steady-profile.yml]
   workflow_dispatch:
     inputs:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -24,7 +22,7 @@ permissions:
   actions: read
 jobs:
   profile:
-    if: inputs.mode != 'recover'
+    if: inputs.mode != 'recover' && inputs.mode != 'g1-matrix'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -200,6 +198,8 @@ jobs:
           export HOLD_BENCH_FIXTURE="$base/fixture"
           good_a=0; good_b=0
           for index in 1 2 3 4 5 6; do
+            # RustChunk is one ABBA run only; invalid arms stay invalid.
+            if [ "$EXPERIMENT" = rustchunk-ab ] && [ "$index" -gt 4 ]; then break; fi
             if [[ "$EXPERIMENT" = *-debug ]]; then
               [ "$index" -eq 1 ] || break
               arm=B
@@ -381,6 +381,23 @@ jobs:
             find srv/mf/arclight-mods-plugins-perf/mods srv/mf/arclight-mods-plugins-perf/plugins -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
           } > "$f"
           cat "$f"
+          # Checks annotations remain readable through the GitHub API when
+          # artifact/log CDN access is blocked. Full evidence remains an artifact.
+          for d in "$base"/run-[1-6]-[AB]; do
+            [ -d "$d" ] || continue
+            label=${d##*/}
+            for source in "$d/analysis.txt" "$d/receipt.txt"; do
+              [ -f "$source" ] || continue
+              while IFS= read -r line; do
+                case "$line" in *SAMPLED\ FULL*|*INVALID*|*consum:*|*GC:*)
+                  escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+                  echo "::notice title=${label}::${escaped}";; esac
+              done < "$source"
+            done
+            gc=$(python3 tools/ci/gc_parse.py "$d/gc.log" --json 2>/dev/null || echo unavailable)
+            gc=${gc//'%'/'%25'}
+            echo "::notice title=${label} whole-run GC::${gc}"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -388,6 +405,9 @@ jobs:
           path: |
             build/gc-ab/run-*/*.csv
             build/gc-ab/run-*/hold.raw.txt
+            build/gc-ab/run-*/resource.tsv
+            build/gc-ab/run-*/actions.txt
+            build/gc-ab/run-*/candidate.sha256
             build/gc-ab/run-*/gc.log
             build/gc-ab/run-*/stdout.log
             build/gc-ab/run-*/crash-reports/*.txt
@@ -401,6 +421,122 @@ jobs:
             srv/mf/arclight-mods-plugins-perf/hold.raw.txt
             srv/mf/arclight-mods-plugins-perf/steady.jfr
             srv/mf/arclight-mods-plugins-perf/steady-profile.txt
+          if-no-files-found: warn
+          retention-days: 14
+  g1-matrix:
+    if: inputs.mode == 'g1-matrix'
+    name: G1 ${{ matrix.heap }} paired ABBA
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        heap: ['2G', '3G']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build instrumentation and install protocol bots
+        run: |
+          set -euo pipefail
+          bash tools/ci/tick_agent/build.sh "$GITHUB_WORKSPACE/build/tick-agent"
+          python3 -m unittest discover -s tests -p 'test_tick_agent_analysis.py' -v
+          cd tools/ci/bot
+          npm install --no-audit --no-fund mineflayer@4.20.1
+          npm install --no-audit --no-fund 'https://github.com/PrismarineJS/node-minecraft-protocol-forge/tarball/3d86a35acbb50c5a56e8e0ca5db5496230ad4362'
+      - name: Fetch server mod subset
+        run: python3 tools/ci/fetch_server_mods.py
+      - name: Same fixture and load, plain G1 versus Aikar G1
+        env:
+          JAVA_XMX: ${{ matrix.heap }}
+          MOTION: walk
+          BOT_MOTION_SEED: '20261204'
+          BOT_PROCS: '4'
+          BOT_CONNECT_SPACING_MS: '1500'
+          BOT_JOIN_TIMEOUT_MS: '120000'
+          HOLD_WORLD_SEED: '123456'
+          PROFILE_STEADY: '0'
+        run: |
+          set -euo pipefail
+          base="$GITHUB_WORKSPACE/build/g1-matrix"
+          d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
+          mkdir -p "$base"
+          export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
+          export JVM_FLAGS_SET=plain
+          java -version 2>&1 | tee "$base/java-version.txt"
+          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
+          grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log"
+          python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
+          sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
+          export HOLD_BENCH_FIXTURE="$base/fixture"
+          for i in 1 2 3 4; do
+            case "$i" in 1|4) arm=A; export JVM_FLAGS_SET=plain;; 2|3) arm=B; export JVM_FLAGS_SET=aikar;; esac
+            r="$base/run-$i-$arm"; mkdir -p "$r"
+            bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$r/runner.log" 2>&1 || echo 'hold command failed' > "$r/failure.txt"
+            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv; do
+              if [ -f "$d/$file" ]; then cp "$d/$file" "$r/$file"; fi
+            done
+            cp srv/mf/RAPORT.txt "$r/receipt.txt" || true
+            if grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
+              python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
+          import sys
+          from tools.ci.tick_agent.analyze import analyze
+          print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=90))
+          PY
+            else
+              echo 'INVALID: agent or population gate failed' > "$r/analysis.txt"
+            fi
+            python3 tools/ci/gc_parse.py "$r/gc.log" --json > "$r/gc-summary.json" 2>/dev/null || echo '{"error":"GC unavailable"}' > "$r/gc-summary.json"
+          done
+          if grep -L '^SAMPLED FULL' "$base"/run-*/analysis.txt | grep -q .; then
+            echo '::error::At least one matrix arm is invalid; see individual receipts.'
+            exit 1
+          fi
+      - name: Publish matrix evidence to checks and summary
+        if: always()
+        env:
+          HEAP: ${{ matrix.heap }}
+        run: |
+          set +e
+          base=build/g1-matrix
+          {
+            echo "G1 flags ${HEAP}, JDK 11, same-runner ABBA: A=plain G1, B=Aikar G1. 30 synthetic bots, cloned fixture, not real-client/whole-tick/24h proof."
+            cat "$base/java-version.txt" "$base/fixture.sha256" 2>/dev/null
+            for d in "$base"/run-[1-4]-[AB]; do
+              [ -d "$d" ] || continue
+              label=${d##*/}
+              echo "== $label =="
+              cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
+              grep -a 'consum:' "$d/receipt.txt" 2>/dev/null || echo 'CPU/RSS unavailable'
+              echo "GC whole run:"; cat "$d/gc-summary.json" 2>/dev/null || echo unavailable
+            done
+          } > "$RUNNER_TEMP/g1-${HEAP}.txt"
+          cat "$RUNNER_TEMP/g1-${HEAP}.txt" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=G1-${HEAP}::${escaped}"
+          done < "$RUNNER_TEMP/g1-${HEAP}.txt"
+      - name: Upload matrix measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g1-matrix-${{ matrix.heap }}-${{ github.run_id }}
+          path: |
+            build/g1-matrix/run-*/ticks.csv
+            build/g1-matrix/run-*/hold.raw.txt
+            build/g1-matrix/run-*/gc.log
+            build/g1-matrix/run-*/resource.tsv
+            build/g1-matrix/run-*/analysis.txt
+            build/g1-matrix/run-*/gc-summary.json
+            build/g1-matrix/run-*/receipt.txt
+            build/g1-matrix/run-*/runner.log
+            build/g1-matrix/fixture.sha256
+            build/g1-matrix/java-version.txt
           if-no-files-found: warn
           retention-days: 14
   recover:
