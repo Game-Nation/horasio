@@ -288,10 +288,7 @@ pub unsafe extern "C" fn rustchunk_encode_array(
     let result = catch_unwind(AssertUnwindSafe(|| {
         let source = pinned.as_slice();
         let target = std::slice::from_raw_parts_mut(dst, bytes);
-        for (&word, out) in source.iter().zip(target.chunks_exact_mut(8)) {
-            out.copy_from_slice(&word.to_be_bytes());
-        }
-        bytes as i32
+        crate::encode_words_be(source, target).map_or(ERR_LEN, |written| written as i32)
     })).unwrap_or(ERR_PANIC);
     drop(pinned);
     result

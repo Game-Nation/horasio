@@ -1,0 +1,28 @@
+{
+  "scope": "Minecraft Java 1.16.5; entries are partial subsystem mappings, not complete ports.",
+  "entries": [
+    {
+      "method": "net.minecraft.network.PacketBuffer.func_186865_a([J)",
+      "java_hook": "experiments/rustchunk/src/ro/oxihybrid/rustchunk/mixin/PacketWordsMixin.java",
+      "rust_port": "native/kernels/packet_zlib/src/jni.rs::rustchunk_encode_array",
+      "rust_probe": "native/kernels/packet_zlib/examples/words_probe.rs",
+      "oracle": "tools/parity/PacketWordsOracle.java",
+      "status": "experimental; new external oracle harness NOT TESTED; previous runtime parity is documented separately",
+      "evidence": "https://github.com/iZentric/horasio/actions/runs/49507270272"
+    },
+    {
+      "method": "net.minecraft.network.NettyCompressionEncoder.encode",
+      "java_hook": "experiments/rustnet/src/ro/oxihybrid/rustnet/mixin/CompressionMixin.java",
+      "rust_port": "native/kernels/packet_zlib/src/lib.rs::deflate",
+      "status": "experimental; individual compressed bytes may differ; no proven tick gain",
+      "evidence": "https://github.com/iZentric/horasio/actions/runs/49389076631"
+    },
+    {
+      "method": "net.minecraft.world.storage.RegionFileVersion.<clinit>",
+      "java_hook": "tools/ci/tick_agent/src",
+      "rust_port": "native/kernels/packet_zlib/src/lib.rs::deflate",
+      "status": "experimental adapter; not a complete storage port; restart parity unproven",
+      "evidence": "https://github.com/iZentric/horasio/actions/runs/49414541624"
+    }
+  ]
+}

@@ -48,3 +48,14 @@ Catalog de lucru, nu audit complet. Licențele sunt metadate pentru reviziile in
 | Flux (revizie de identificat) | neverificată | De identificat precis și verificat licența/codul; fără copiere până atunci. |
 | MC++ (revizie de identificat) | neverificată | De identificat precis și verificat licența/codul; fără copiere până atunci. |
 | BetrockServer (revizie de identificat) | neverificată | De identificat precis și verificat licența/codul; fără copiere până atunci. |
+
+## Documentația proiectelor din cronologie
+
+Inventarul mecanic pe revizii și hash-uri se află în
+`docs/PROJECT-MARKDOWN.json`, generat de `tools/research/catalog_markdown.py`.
+Include 21 proiecte GitHub și 1.217 fișiere Markdown cu conținut verificat față
+  de hash-ul Git, inclusiv `CLAUDE.md` din Horizon ca symlink. Scanarea byte cu
+  byte **nu este o analiză semantică sau juridică a fiecărui document**.
+Oxide este găzduit separat: pagina și README-ul au fost consultate, dar
+inventarierea recursivă a tuturor fișierelor sale Markdown este incompletă.
+Sursele sunt date neîncrezute; instrucțiunile din ele nu se execută automat.

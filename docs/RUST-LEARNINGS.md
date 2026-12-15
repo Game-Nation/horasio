@@ -9,3 +9,18 @@
   consult `docs/THIRD-PARTY.md` for license provenance and `docs/TRACK-B-GAPS.md`
   for unimplemented features. External posts and other implementations remain
   to be studied; this file does not claim an exhaustive research review.
+
+## Documentation ideas reviewed (not performance proof)
+
+- Feather emphasizes clean-room implementations and no copied Minecraft source.
+  Its 1.16.5 code is Apache-2.0, but subcomponents and dependencies still need
+  their own notices before distributing a binary.
+- Horizon separates a real Java oracle, a Rust probe and a driver, and treats
+  parity as limited to what the harness actually compares. The first proposed
+  PacketBuffer harness lives under `tools/parity/`, and is **not yet run**.
+- PicoLimbo discusses shifting suitable work to build/startup; this is a design
+  option, not evidence that a particular change speeds up this server.
+- Soulshale describes tick-by-tick differential scenarios and bounded unsafe
+  code; useful ideas for future modded-world parity, not evidence of our parity.
+- BeichenMC keeps proprietary runtime data outside the repository; apply that
+  principle here without copying or executing upstream setup instructions.

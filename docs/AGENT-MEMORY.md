@@ -14,3 +14,11 @@
 - Owner decision: target an offline-mode (non-premium) server; premium/Mojang
   account authentication is not required. This does not provide identity
   verification; assess impersonation protection separately before deployment.
+- Markdown inventory: `docs/PROJECT-MARKDOWN.json` records 1,217 files across
+  21 GitHub projects with blob verification; Oxide recursive scan is still
+  incomplete. This is a mechanical scan, not a full semantic or license audit.
+- Port ledger and the PacketBuffer runtime oracle/probe are work in progress,
+  not tested under the current owner instruction. Issue #11 tracks them.
+- Track B Feather + experimental login overlay compiled in build-only Actions
+  https://github.com/iZentric/horasio/actions/runs/49527595084. No server,
+  Forge client, mod/plugin integration, or performance test was run there.

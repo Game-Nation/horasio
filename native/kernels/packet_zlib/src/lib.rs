@@ -47,6 +47,18 @@ thread_local! {
     static DECOMPRESS: RefCell<Decompress> = RefCell::new(Decompress::new(true));
 }
 
+/// Encode Java long-array words in network byte order into caller-owned scratch.
+/// No allocation occurs here. Returns None without writing when too small.
+/// The Java framing layer still writes the array-length VarInt separately.
+pub fn encode_words_be(words: &[i64], output: &mut [u8]) -> Option<usize> {
+    let bytes = words.len().checked_mul(8)?;
+    if output.len() < bytes { return None; }
+    for (word, out) in words.iter().zip(output[..bytes].chunks_exact_mut(8)) {
+        out.copy_from_slice(&word.to_be_bytes());
+    }
+    Some(bytes)
+}
+
 /// The level the kernel actually compresses at.
 ///
 /// <b>Why 1 and not 6.</b> The JDK's default is 6 and that is what the Java path
