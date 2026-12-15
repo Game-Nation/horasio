@@ -418,3 +418,48 @@ default branch; the existing dispatchable workflow ran the same checks. These
 runs do not verify all upstream license content or the live source lists.
 
 Update: Feather-integrated [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) succeeded at `2c7bd63f`: overlay applied and two synthetic sector arithmetic tests ran inside `feather-base` in debug and release; focused Forge probe/wire tests also passed. No Anvil file, Java oracle, server, client or actual world was tested. A rerun of updated ledger tests passed in [49648880628](https://github.com/iZentric/horasio/actions/runs/49648880628) at `cbfb8cb8`.
+
+### Owner reset — isolated hybrid only
+
+Owner paused Rust, Track B and inventories and requested the full original
+Forge 1.16.5 client pack + 14 plugins on an isolated VPS, with stock/tuned
+measurements. The EULA must be accepted by the owner, never by the agent. No
+server was started, no live world touched and no real client joined.
+
+GitHub reports repository visibility public. Removed from this branch's index,
+while leaving local files in place: 14 plugin JARs, all 89 tracked `.live`
+files, 415 lineup `.log` files, 546 `*-load.txt` files and 9
+`server-join-lines.txt` files. `.gitignore` prevents re-addition; historical
+commits, older archives and default branch were not rewritten. The default
+branch currently still has 74 tracked `.live` files and 4 lineup `.log` files.
+These local files were not uploaded as artifacts: public repository artifact
+access and unreviewed log content do not meet the requested private handling.
+Safe private retention still needs an access-controlled runner/storage.
+The full public-tree path guard still flags three pre-existing test stubs; a
+clean staged-path scan is not a secret or license audit.
+
+GitHub reports 403 for runner list with `X-Accepted-GitHub-Permissions:
+administration=read`; Actions variables list separately reports
+`actions_variables=read`. The connected GitHub installation needs those
+repository permissions; user account admin is not the same as app permission.
+GitHub compare and local merge-base both show no common ancestor between current
+`main` and the fixed session branch. A normal PR cannot merge unrelated
+histories; no forced merge, force-push, branch switch or history rewrite was
+attempted. Main remains unchanged and schedules from this branch are not yet
+activated. The existing default-branch inventory workflow ID `453261840` and
+15 Rust-specific workflow IDs `446071344`, `446566668`, `448031634`,
+`453189299`, `447512534`, `449571980`, `443732516`, `453682330`, `446086050`,
+`447730820`, `447490400`, `447747198`, `442297180`, `444015767`, `445232098`
+were disabled via GitHub (repository-level workflow state); this does not prove
+other workflows are stopped or change their files. Resume only when authorized.
+
+Existing hosted [49616164970](https://github.com/iZentric/horasio/actions/runs/49616164970)
+verified downloads but retained no binaries; there is no private persistent
+cache. Local hybrid engine reports Forge 36.2.39, not 36.2.42; no compatible
+36.2.42 hybrid has been verified. Candidate Lithium's historical partial-pack
+run [49447737880](https://github.com/iZentric/horasio/actions/runs/49447737880)
+showed ~23.3% lower instrumented method p95, not a full-pack whole-tick result.
+A static unmeasured stock/tuned table has been added at `site/hibrid.html`;
+no valid stock or tuned data has been obtained. Local tests: hybrid hygiene 3,
+workflow safety 2, private assembler 7 and private downloader 7. Tests are
+synthetic and do not validate a server or client.

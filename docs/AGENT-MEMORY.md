@@ -290,3 +290,20 @@ was copied from these projects except existing Feather fetch/overlay use. Do
 not claim the entire user integration request, M1, or full review complete.
 Hosted standalone synthetic guard debug/optimized pass: [49648634140](https://github.com/iZentric/horasio/actions/runs/49648634140); Feather-integrated test [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) was still running when recorded. Ledger/catalog hosted pass: [49648065942](https://github.com/iZentric/horasio/actions/runs/49648065942); standalone ledger workflow is not on default and manual dispatch returned 404, so existing dispatchable workflow was used.
 Update: Feather-integrated [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) succeeded for the two synthetic arithmetic tests in debug/release plus focused Forge probe/wire tests; not an Anvil file/server/client test. Updated ledger test [49648880628](https://github.com/iZentric/horasio/actions/runs/49648880628) succeeded.
+
+### RESET — active hybrid scope
+
+Owner paused Rust, Track B and project inventories. Work only on isolated
+1.16.5 full-pack hybrid + 14 plugins and a same-load stock/tuned table. Never
+accept EULA on owner's behalf; verify runner/user/cgroups and keep live world
+untouched. See top of `docs/CURRENT-STATUS.md` and latest `docs/DAILY-LOG.md`.
+GitHub repo public; requested cleanup is staged on this branch, not historical
+or default-branch removal. Old files remain locally but have not been stored
+as private workflow artifacts. `main` and session branch have no common ancestor,
+so normal PR merge is blocked without repository-side reconciliation; never
+force histories. Runner enumeration 403 requires `administration=read` on the
+GitHub integration; Actions variables require `actions_variables=read`.
+Networked hosted audit verified eight inputs without retention; no private
+cache. Existing candidate is Forge 36.2.39 not target 36.2.42. Lithium ~23%
+was partial-pack instrumented-method p95 only. No measured full-pack table or
+real-client join exists. `site/hibrid.html` uses honest pending placeholders.

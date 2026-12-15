@@ -1,5 +1,10 @@
 # Agent rules
 
+- RESET: focus only on the isolated 1.16.5 hybrid with the unchanged owner client,
+  full mod pack and 14 plugins, and a measured stock-versus-tuned comparison.
+  Rust, Track B, and project inventories are paused until the owner changes scope.
+  Do not accept the Minecraft EULA for the owner or use a live world. Do not
+  assume a VPS runner is isolated. Preserve private inputs outside public Git.
 - Start with the pinned [STATUS #51](https://github.com/iZentric/horasio/issues/51),
   `docs/CURRENT-STATUS.md`, `docs/AGENT-MEMORY.md`, `docs/DAILY-LOG.md`,
   `docs/PROJECTS.md`, `docs/TRACK-B-GAPS.md`, Git status, open issues/claims
@@ -48,5 +53,5 @@
   prefer slices to unnecessary maps, and dispatch SIMD at batch boundaries.
   Test changed Rust in debug and release. Record profile/Tracy/nextest use only
   when actually configured and measured; do not trade safety for panic-abort.
-- If blocked for more than two hours, document the blocker, switch tracks, and
-  report. Mark prototypes and do not imply unfinished milestones are complete.
+- If blocked for more than two hours, document and report; switch only to an
+  unblocked task within the active hybrid scope. Mark prototypes honestly.

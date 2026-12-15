@@ -1,5 +1,50 @@
 # Project handoff — read first
 
+## Owner reset: active scope
+
+The owner reset the next seven days to **one goal**: an isolated 1.16.5 hybrid
+running the unchanged client modpack and 14 plugins, with a comparable stock vs
+one-change-at-a-time tuned table. Rust, Track B and project inventories are
+paused. Earlier sections below are historical evidence, not the active queue.
+Never accept the Minecraft EULA on the owner's behalf. Do not start or use a
+live world; a dedicated VPS user, runner, cgroup limits and isolation must be
+verified before any server launch. No valid full-pack stock/tuned table exists.
+
+Repository visibility is **public**. On this branch, 14 tracked plugin JARs,
+89 `.live` files and 970 raw lineup logs/text outputs were removed from the Git
+index but left on the local filesystem. Ignore rules protect future adds, not
+Git history, old source archives, other branches or artifact downloads. As of
+this check the default branch still contains 74 tracked `.live` files and four
+lineup `.log` files; this cleanup is not yet on default. Old logs and binaries
+have not been uploaded as Actions artifacts: on a public repository their
+privacy and licensing cannot be assumed. Preserve them privately until an
+access-controlled destination and content review are established.
+
+The GitHub integration receives `403 Resource not accessible by integration`
+for runner enumeration: the response says `administration=read` is required;
+repository Actions variables similarly require `actions_variables=read`.
+Account UI admin status does not give the installation those permissions.
+GitHub's `main` and this fixed session branch currently have no common ancestor
+(`git merge-base` and GitHub compare); no PR merge has been performed and no
+history was rewritten. Resolving that needs repository-side reconciliation;
+never force-push or merge unrelated histories implicitly. Review schedules
+before activation. Explicitly paused inventory and 15 Rust-specific workflow
+IDs are recorded in `docs/DAILY-LOG.md`.
+
+The networked hosted verify-only [49616164970](https://github.com/iZentric/horasio/actions/runs/49616164970)
+previously verified eight downloads against the manifest but discarded them;
+there is **no verified private persistent cache**. Public-repository Actions
+artifacts/cache are not a safe substitute for a private mod cache. The local
+hybrid engine reports Forge **36.2.39**, not the requested 36.2.42; no suitable
+36.2.42 hybrid runtime has been verified. The original 23.3% Lithium result was
+an instrumented tick-method result on a partial pack, not a full-pack server
+comparison; do not assume it is a proven gain for this goal.
+
+`site/hibrid.html` contains a deliberately unmeasured stock/tuned table. Do not
+replace placeholders until same-load, isolated runs report CPU, RAM, tick
+p50/p95, GC and run URLs and the original Forge client is tested. The site file
+is not evidence of a completed deployment or comparison.
+
 This is a compact navigation and decision record, **not** a claim of a finished
 server. The pinned GitHub entry point is [STATUS #51](https://github.com/iZentric/horasio/issues/51).
 Update both when the state changes; preserve historical details and run links in
