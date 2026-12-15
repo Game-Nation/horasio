@@ -826,9 +826,11 @@ PY
     else
       shard_ladder="$n"
     fi
+    bot_script=hold.js
+    if [ "${HOLD_DIAG_CLIENT:-mineflayer}" = protocol ]; then bot_script=protocol_hold.js; fi
     (
       cd tools/ci/bot && NODE_PATH="${NODE_PATH:-}" BOT_SHARD="s$k" MOTION="${MOTION:-idle}" \
-        $shard_pin node hold.js 127.0.0.1 25565 \
+        $shard_pin node "$bot_script" 127.0.0.1 25565 \
         "$n" "$SECONDS_TO_HOLD" "${name}-s$k" "$shard_ladder"
     ) >> "$dir/hold.raw.txt" 2>&1 &
     hold_pids="$hold_pids $!"

@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -41,6 +41,7 @@ jobs:
           python3 -m unittest discover -s tests -p 'test_tick_agent_analysis.py' -v
           python3 -m unittest discover -s tests -p 'test_action_probe_analysis.py' -v
           node tools/ci/bot/action_probe_test.js
+          node tests/test_protocol_motion.cjs
       - name: Install pinned bot and Forge protocol support
         run: |
           set -euo pipefail
@@ -93,11 +94,12 @@ jobs:
           JVM_FLAGS_SET: aikar
           MOTION: walk
           BOT_DIAG_FRAMES: '1'
+          HOLD_DIAG_CLIENT: ${{ inputs.mode == 'load-protocol' && 'protocol' || 'mineflayer' }}
           BOT_DIAG_RESOURCES: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           BOT_PROCS: '4'
           SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
-          BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared') && '6000' || '1500' }}
+          BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared' || inputs.mode == 'load-protocol') && '6000' || '1500' }}
           BOT_JOIN_TIMEOUT_MS: '120000'
           PROFILE_STEADY: ${{ inputs.mode == 'region-scan' && '0' || '1' }}
           HOLD_WORLD_SEED: '123456'
@@ -115,7 +117,7 @@ jobs:
         run: |
           set -uo pipefail
           if [[ "$MODE" == load-* ]]; then target=100; duration=240; elif [ "$MODE" = region-scan ]; then target=8; duration=40; else target=30; duration=150; fi
-          if [[ "$MODE" = load-staggered || "$MODE" = load-shared ]]; then spacing=6000; else spacing=1500; fi
+          if [[ "$MODE" = load-staggered || "$MODE" = load-shared || "$MODE" = load-protocol ]]; then spacing=6000; else spacing=1500; fi
           d=srv/mf/arclight-mods-plugins-perf
           mkdir -p bench/profile
           f="bench/profile/hosted-${RUN_ID}.txt"
@@ -124,6 +126,7 @@ jobs:
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
             echo "Requested: $target synthetic bots across 4 processes, ${spacing}ms stagger per process, ${duration}s; 2G Aikar; seed 123456; no OxiHybrid mod."
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
+            if [ "$MODE" = load-protocol ]; then echo 'PROTOCOL-ONLY: small synthetic position packets, no terrain, physics, actions or actual Forge mods; not comparable to Mineflayer gameplay.'; fi
             if [ "$MODE" = load-shared ]; then echo 'Server and bot CPUs overlap (0-3); not a controlled A/B with separate-core runs.'; fi
             echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== individual tick diagnostic =='
@@ -140,6 +143,7 @@ jobs:
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
             grep -aE '^(HOLD_JSON|HOLD_ERR|VERDICT|HOLD_STATUS)' "$d/hold.raw.txt" 2>/dev/null | tail -100 || true
+            echo '== protocol movement diagnostics =='; grep -a '^PROTOCOL_DIAG ' "$d/hold.raw.txt" 2>/dev/null || true
             echo '== first decoder frame metadata per shard =='; grep -a '^HOLD_FRAME_DIAG ' "$d/hold.raw.txt" 2>/dev/null || true
             echo '== synthetic server login and disconnect excerpts =='
             grep -aiE 'joined the game|lost connection|disconnect|timed out|kicked|Exception' "$d/stdout.log" 2>/dev/null | tail -60 | cut -c1-300 || true
@@ -149,6 +153,12 @@ jobs:
             find "$d/mods" "$d/plugins" -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
           } > "$f"
           cat "$f"
+          if [ "$MODE" = load-protocol ]; then
+            while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=protocol-only diagnostic::${escaped}"
+            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|^PROTOCOL_DIAG' "$f" | head -25)
+          fi
           echo "::notice title=profile result::Evidence is in the steady-profile artifact: $f (check for INVALID or incomplete coverage)."
       - name: Run repeated experiment on a cloned temporary world
         if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'rustchunk-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-')
