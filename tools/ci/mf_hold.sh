@@ -502,6 +502,35 @@ PY_REGION
     say "  DIAGNOSTIC: autosave every 400 ticks, both arms; not representative of default"
   fi
 
+  # Experimental MCMT configuration leaves only entity tick parallelism on.
+  # Other independent switches stay off; no chunk timeout or regen hacks.
+  if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ] || [ ! -f "$dir/mods/experimental-mcmt.jar" ]; then
+      say "  INVALID: MCMT diagnostic requires fixture and candidate"; continue
+    fi
+    mkdir -p "$dir/config"
+    cat > "$dir/config/jmt_mcmt-common.toml" <<'MCMT_CONFIG'
+[general]
+disabled = false
+[general.parallelism]
+paraMax = 2
+paraMaxMode = "Standard"
+[world]
+disableWorld = true
+disableWorldPostTick = true
+[world.chunk]
+disableMultiChunk = true
+[entity]
+disableEntity = false
+[te]
+disableTileEntity = true
+[misc]
+disableEnvironment = true
+disableChunkProvider = true
+MCMT_CONFIG
+    say "  DIAGNOSTIC: MCMT only entity tick parallelism; not validated for production"
+  fi
+
   # Isolated Lithium experiment only. Never apply to a live server: this tests
   # whether an Arclight/Lithium class-map conflict is affected by one toggle.
   if [ "${HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF:-0}" = 1 ]; then
@@ -774,6 +803,11 @@ PY
     ) >> "$dir/hold.raw.txt" 2>&1 &
     hold_pids="$hold_pids $!"
   done
+  mcmt_dump_pid=""
+  if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then
+    ( sleep 50; timeout 15 jcmd "$pid" Thread.print > "$dir/mcmt-threads.txt" 2>&1 || true ) &
+    mcmt_dump_pid=$!
+  fi
   region_save_pid=""
   if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
     # Same deliberately save-heavy workload in both arms. Commands are issued
@@ -790,6 +824,7 @@ PY
     profile_pid=$!
   fi
   for hp in $hold_pids; do wait "$hp" 2>/dev/null || true; done
+  if [ -n "$mcmt_dump_pid" ]; then wait "$mcmt_dump_pid" 2>/dev/null || true; fi
   if [ -n "$region_save_pid" ]; then
     wait "$region_save_pid" 2>/dev/null || say "  INVALID: save command scheduling failed"
     exec 8>&-
@@ -1015,9 +1050,12 @@ PY
   for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
   kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
 
-  # bound the logs before upload
+  # Preserve initial MCMT transformer / JVM markers for the experiment, while
+  # retaining the existing bound for every normal run.
+  log_max=2000000
+  if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then log_max=20000000; fi
   for f in stdout.log gc.log; do
-    [ -f "$dir/$f" ] && [ "$(stat -c%s "$dir/$f")" -gt 2000000 ] && {
+    [ -f "$dir/$f" ] && [ "$(stat -c%s "$dir/$f")" -gt "$log_max" ] && {
       tail -c 400000 "$dir/$f" > "$dir/$f.tail"; mv "$dir/$f.tail" "$dir/$f"; }
   done
 done

@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -67,6 +67,7 @@ jobs:
           curl --fail --location --retry 3 --output build/candidate/mcmt.jar 'https://github.com/jediminer543/JMT-MCMT/releases/download/v0.22.87/jmt_mcmt-1.16.5-0.22.87.jar'
           test "$(stat -c%s build/candidate/mcmt.jar)" = 178052
           unzip -t build/candidate/mcmt.jar >/dev/null
+          echo 'dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  build/candidate/mcmt.jar' | sha256sum -c -
           sha256sum build/candidate/mcmt.jar | tee build/candidate/mcmt.sha256
       - name: Build and test experimental Rust packet codec
         if: startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-')
@@ -215,6 +216,8 @@ jobs:
             export HOLD_BENCH_GC=''
             export HOLD_DIAG_REGION_AUTOSAVE=0
             if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
+            export HOLD_DIAG_MCMT_ENTITY_ONLY=0
+            if [[ "$EXPERIMENT" = mcmt-entity-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_MCMT_ENTITY_ONLY=1; fi
             export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
             if [[ "$EXPERIMENT" = lithium-compat-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=1; fi
             if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
@@ -228,7 +231,7 @@ jobs:
             echo "== run $index arm $arm =="
             bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
             mkdir -p "$base/run-$index-$arm"
-            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv; do
+            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv mcmt-threads.txt; do
               if [ -f "$d/$file" ]; then cp "$d/$file" "$base/run-$index-$arm/$file"; fi
             done
             cp srv/mf/RAPORT.txt "$base/run-$index-$arm/receipt.txt"
@@ -245,7 +248,7 @@ jobs:
             fi
             if [[ "$EXPERIMENT" = mcmt-* ]]; then
               if [ "$arm" = B ]; then
-                if ! cmp -s "$candidate" "$d/mods/experimental-mcmt.jar" || ! grep -aq 'MCMT-Pool-Thread-' "$r/stdout.log" || grep -aiqE '\[FATAL\]|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
+                if ! cmp -s "$candidate" "$d/mods/experimental-mcmt.jar" || ! grep -aq 'MCMT-Pool-Thread-' "$r/mcmt-threads.txt" || grep -aiqE '\[FATAL\]|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
                 sha256sum "$d/mods/experimental-mcmt.jar" > "$r/candidate.sha256" 2>/dev/null || true
               elif [ -e "$d/mods/experimental-mcmt.jar" ] || grep -aq 'MCMT-Pool-Thread-' "$r/stdout.log"; then candidate_ok=0; fi
             fi
@@ -301,7 +304,7 @@ jobs:
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
-              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Default settings, no Lithium. Isolated disposable clone, not full modpack or production validation.'
+              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only mode disables world, environment, chunk and tile-entity parallelism; mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
               echo 'Upstream warns that mods or vanilla may break; do not deploy on a live world.'
               cat build/candidate/mcmt.sha256 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = region-rust-* ]]; then
@@ -327,6 +330,7 @@ jobs:
               grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
               grep -aE 'TICK_AGENT|NET_AGENT|RUSTNET|REGION_RUST|MCMT|jmt_mcmt|packet_zlib|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
               cat "$d/candidate.sha256" 2>/dev/null || true
+              if [[ "$EXPERIMENT" = mcmt-* ]]; then echo '== sampled MCMT/server thread excerpts =='; grep -a -A18 -E '^"(MCMT-Pool-Thread-|Server thread)' "$d/mcmt-threads.txt" 2>/dev/null | head -130 || true; fi
               cat "$d/region-saves.txt" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
@@ -364,6 +368,7 @@ jobs:
             build/gc-ab/run-*/stdout.log
             build/gc-ab/run-*/crash-reports/*.txt
             build/gc-ab/run-*/analysis.txt
+            build/gc-ab/run-*/mcmt-threads.txt
             build/gc-ab/run-*/receipt.txt
             bench/profile/*-${{ github.run_id }}.txt
             build/gc-ab/fixture.sha256
