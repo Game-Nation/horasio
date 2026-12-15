@@ -8,7 +8,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, recover]
+        options: [profile, load-diagnostic, load-staggered, load-shared, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, rustnet-debug, rustnet-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, recover]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -59,6 +59,15 @@ jobs:
           echo 'dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  build/candidate/lithium.jar' | sha256sum -c -
           unzip -t build/candidate/lithium.jar >/dev/null
           sha256sum build/candidate/lithium.jar | tee build/candidate/sha256.txt
+      - name: Download experimental MCMT Forge candidate
+        if: startsWith(inputs.mode, 'mcmt-')
+        run: |
+          set -euo pipefail
+          mkdir -p build/candidate
+          curl --fail --location --retry 3 --output build/candidate/mcmt.jar 'https://github.com/jediminer543/JMT-MCMT/releases/download/v0.22.87/jmt_mcmt-1.16.5-0.22.87.jar'
+          test "$(stat -c%s build/candidate/mcmt.jar)" = 178052
+          unzip -t build/candidate/mcmt.jar >/dev/null
+          sha256sum build/candidate/mcmt.jar | tee build/candidate/mcmt.sha256
       - name: Build and test experimental Rust packet codec
         if: startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-')
         run: |
@@ -71,7 +80,7 @@ jobs:
           grep -q 'REGION_RUST replaced=1' /tmp/region-rust-test.log
           grep -q 'REGION_RUST_TEST concurrent parity and oversized fallback passed' /tmp/region-rust-test.log
       - name: Run isolated temporary server and record profile
-        if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'region-rust-')
+        if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         timeout-minutes: 20
         env:
           JAVA_XMX: 2G
@@ -92,7 +101,7 @@ jobs:
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; elif [[ "${{ inputs.mode }}" = region-scan ]]; then count=8; duration=40; export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.scanRegion=true"; else count=30; duration=150; fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
-        if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'region-rust-')
+        if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -145,7 +154,7 @@ jobs:
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
       - name: Run repeated experiment on a cloned temporary world
-        if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-')
+        if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-')
         timeout-minutes: 38
         env:
           EXPERIMENT: ${{ inputs.mode }}
@@ -167,6 +176,9 @@ jobs:
           if [[ "$EXPERIMENT" = lithium-* ]]; then
             candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-lithium.jar"
             source_jar="$GITHUB_WORKSPACE/build/candidate/lithium.jar"
+          elif [[ "$EXPERIMENT" = mcmt-* ]]; then
+            candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-mcmt.jar"
+            source_jar="$GITHUB_WORKSPACE/build/candidate/mcmt.jar"
           elif [[ "$EXPERIMENT" = rustnet-* ]]; then
             candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-rustnet.jar"
             source_jar="$GITHUB_WORKSPACE/build/rustnet/rustnet.jar"
@@ -231,6 +243,12 @@ jobs:
               elif [ -e "$d/mods/experimental-lithium.jar" ] || grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log"; then candidate_ok=0
               fi
             fi
+            if [[ "$EXPERIMENT" = mcmt-* ]]; then
+              if [ "$arm" = B ]; then
+                if ! cmp -s "$candidate" "$d/mods/experimental-mcmt.jar" || ! grep -aq 'MCMT-Pool-Thread-' "$r/stdout.log" || grep -aiqE '\[FATAL\]|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
+                sha256sum "$d/mods/experimental-mcmt.jar" > "$r/candidate.sha256" 2>/dev/null || true
+              elif [ -e "$d/mods/experimental-mcmt.jar" ] || grep -aq 'MCMT-Pool-Thread-' "$r/stdout.log"; then candidate_ok=0; fi
+            fi
             if [[ "$EXPERIMENT" = rustnet-* ]]; then
               # Latency instrumentation is separate from tick duration and
               # includes startup/join. Missing samples must not masquerade as 0.
@@ -265,7 +283,7 @@ jobs:
           done
           echo "valid arms: A=$good_a B=$good_b" > "$base/completeness.txt"
       - name: Publish experimental results even on failure
-        if: always() && (inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-'))
+        if: always() && (inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-'))
         env:
           RUN_ID: ${{ github.run_id }}
           REVISION: ${{ github.sha }}
@@ -282,6 +300,10 @@ jobs:
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
+            elif [[ "$EXPERIMENT" = mcmt-* ]]; then
+              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Default settings, no Lithium. Isolated disposable clone, not full modpack or production validation.'
+              echo 'Upstream warns that mods or vanilla may break; do not deploy on a live world.'
+              cat build/candidate/mcmt.sha256 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = region-rust-* ]]; then
               echo 'A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Save-heavy synthetic workload: save-all flush at 35, 60, 85 seconds after bot launch in both arms; autosave configured to 400 ticks. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.'
               cat /tmp/region-rust-test.log 2>/dev/null || echo 'INVALID: no parity test'
@@ -303,7 +325,7 @@ jobs:
               echo "== run $index arm $arm =="
               if [ ! -d "$d" ]; then echo 'INVALID: missing arm'; continue; fi
               grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
-              grep -aE 'TICK_AGENT|NET_AGENT|RUSTNET|REGION_RUST|packet_zlib|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
+              grep -aE 'TICK_AGENT|NET_AGENT|RUSTNET|REGION_RUST|MCMT|jmt_mcmt|packet_zlib|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
               cat "$d/candidate.sha256" 2>/dev/null || true
               cat "$d/region-saves.txt" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
