@@ -188,3 +188,21 @@ file-level reuse. Most semantic review and requested integrations remain undone;
 this is not M1 and not an implementation of all requested projects.
 Hosted receipts: standalone synthetic Anvil guard debug/optimized [49648634140](https://github.com/iZentric/horasio/actions/runs/49648634140); ledger/catalog [49648065942](https://github.com/iZentric/horasio/actions/runs/49648065942). The Feather-integrated test [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) was still running when recorded.
 Update: Feather-integrated synthetic tests completed successfully in [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244); no real Anvil file, server, Java oracle or client was run. Updated ledger test passed [49648880628](https://github.com/iZentric/horasio/actions/runs/49648880628).
+
+## Follow-up: synthetic guard and bounded study (not a server result)
+
+Newly assembled private candidates fail closed on wrong/unknown reported Forge
+version, and the launcher rechecks the assembled engine SHA-256 before Java.
+Old generated launchers do not have these checks. The engine version is
+self-reported, not a compatibility or authenticity proof. Hosted synthetic
+hygiene/assembler/downloader tests passed
+[49654140571](https://github.com/iZentric/horasio/actions/runs/49654140571);
+no server was started or EULA accepted. Hybrid blockers above remain.
+
+The owner's separate ~20% study exception is recorded in `docs/study/`.
+At last observation [the hosted matrix](https://github.com/iZentric/horasio/actions/runs/49652740308)
+had Feather succeeded, FerrumC failed for a not-yet-confirmed reason, and
+Pumpkin still running. One small MIT-attributed FerrumC location-table decoder
+has synthetic tests only; [49653979336](https://github.com/iZentric/horasio/actions/runs/49653979336)
+passed. No complete project review, game-start idle RSS, full-pack benchmark,
+real Java parity or newly integrated Feather/Pumpkin component is claimed.

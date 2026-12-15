@@ -329,3 +329,12 @@ rechecks engine SHA-256; only newly assembled launchers get it. Its manifest
 is not an authenticity proof, and it does not enforce VPS isolation or accept
 EULA. Exact eight inputs still unavailable locally; search included local pack
 archive and runner enumeration remains 403.
+
+At the follow-up snapshot, hosted hybrid synthetic safety tests passed
+[49654140571](https://github.com/iZentric/horasio/actions/runs/49654140571)
+and FerrumC component synthetic tests passed
+[49653979336](https://github.com/iZentric/horasio/actions/runs/49653979336).
+Study matrix: Feather completed success; FerrumC build/test step failed (cause
+unknown until logs/summary accessible); Pumpkin remained in progress. Recheck
+[49652740308](https://github.com/iZentric/horasio/actions/runs/49652740308)
+before reporting an outcome. No idle RSS or whole-server result was measured.

@@ -505,3 +505,13 @@ version is self-reported, the hash protects only the engine, and old launchers
 are not changed: this does not establish runtime authenticity, client join,
 EULA acceptance or isolation. Local 9 assembler and 8 metadata tests passed.
 No cache, target engine or full-pack comparison has been obtained.
+
+Follow-up receipts: hosted hygiene + assembler/downloader synthetic tests passed
+[49654140571](https://github.com/iZentric/horasio/actions/runs/49654140571)
+(profile skipped). The isolated component tests passed
+[49653979336](https://github.com/iZentric/horasio/actions/runs/49653979336)
+in debug, optimized and feature-disabled modes. The Feather upstream matrix job
+completed successfully; FerrumC failed in its build/test step, with the exact
+failed command and cause not retrievable locally while the workflow still ran.
+Pumpkin was still running at this snapshot. These are study receipts, not hybrid
+runtime outcomes. Check the linked jobs for eventual status and summaries.
