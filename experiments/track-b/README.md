@@ -153,3 +153,24 @@ before gameplay. The full normal parity gate remains blocked by runtime and CI
 provisioning; the focused locally selected gate is separately documented.
 
 Hosted integration at `1b3b655c`: [run 49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) succeeded. Its focused step fails unless four overlay probe tests and five shared-wire tests pass after applying the overlay to pinned Feather. It does not execute the Java oracle, start a server or connect a client. The local focused gate used mocked changed-path selection with real Java/Rust subprocesses; it was not a full normal gate run.
+
+## Experimental Anvil compressed-record boundary
+
+The pinned Feather Anvil reader checks a 1 MiB compressed-record limit but did
+not check the record length against the number of sectors recorded for that
+chunk before reading. The overlay adds a guard requiring a nonzero length,
+within Feather's existing 1 MiB cap, and `4 + length <= 4096 * sector_count`
+(the 4 bytes are the stored length field). This prevents this particular read
+from extending past its assigned sectors. It does not validate sector offsets,
+file/header integrity, overlapping allocations, decompressed NBT size, other
+readers, save correctness or real-world compatibility. Do not treat the guard
+as a secure world loader or M1. The imported upstream code is fetched at the
+pinned revision; see `docs/THIRD-PARTY.md`.
+
+Two standalone Rust unit tests cover 11 fixed cases and every boundary from 1
+through 255 sectors; they passed locally with Rust 1.92.0-nightly both without
+and with `-C opt-level=3`. This is a synthetic arithmetic test, not a real Anvil
+file, Java oracle, client join, or performance test. The overlay was separately
+applied once to a pristine archive of the exact pinned Feather SHA, and a second
+application was refused. Hosted integrated debug/release tests are separately
+reported only when they actually complete.

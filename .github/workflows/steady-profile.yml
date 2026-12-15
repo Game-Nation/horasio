@@ -749,6 +749,15 @@ jobs:
           grep -q 'test result: ok. 4 passed;' "$RUNNER_TEMP/track-b-build.log"
           cargo test --locked -p feather-server --lib forge_probe::forge_wire::tests 2>&1 | tee "$RUNNER_TEMP/track-b-wire-tests.log" | tee -a "$RUNNER_TEMP/track-b-build.log"
           grep -q 'test result: ok. 5 passed;' "$RUNNER_TEMP/track-b-wire-tests.log"
+      - name: Test integrated Anvil sector-bound guard in debug and release
+        if: inputs.mode == 'track-b-test'
+        run: |
+          set -euo pipefail
+          cd build/track-b/feather
+          cargo test --locked -p feather-base anvil::region::region_length::tests | tee "$RUNNER_TEMP/track-b-anvil-debug.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/track-b-anvil-debug.log"
+          cargo test --release --locked -p feather-base anvil::region::region_length::tests | tee "$RUNNER_TEMP/track-b-anvil-release.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/track-b-anvil-release.log"
       - name: Publish build or focused test status
         if: always()
         run: |

@@ -38,3 +38,15 @@
 - Never claim Forge compatibility, a performance gain or 24h operation without
   appropriate evidence. Do not touch the VPS/live world without isolation and
   explicit approval. Offline-mode is required; plan identity protection.
+- Never submit PRs, issues or comments to upstream projects. Work in this repo
+  only; before copying verify the LICENSE and file headers at the exact SHA,
+  retain notices and document changes in `docs/THIRD-PARTY.md`.
+- Bound each untrusted wire length before allocation; test round trips and
+  independently sourced real bytes where available, and label synthetic tests.
+  Use protocol/data for 1.16.5 only, not modern protocol layouts.
+- Never hardcode unverified game data; use build-time generation where justified,
+  prefer slices to unnecessary maps, and dispatch SIMD at batch boundaries.
+  Test changed Rust in debug and release. Record profile/Tracy/nextest use only
+  when actually configured and measured; do not trade safety for panic-abort.
+- If blocked for more than two hours, document the blocker, switch tracks, and
+  report. Mark prototypes and do not imply unfinished milestones are complete.

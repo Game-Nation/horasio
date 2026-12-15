@@ -43,3 +43,15 @@ PrismarineJS `node-minecraft-protocol-forge`, revision
 `3d86a35acbb50c5a56e8e0ca5db5496230ad4362`, whose `package.json` declares
 BSD-3-Clause. No PrismarineJS source or schema was copied into this project;
 this is a wire-format observation, not a verified implementation.
+
+Feather license verification for this work: pinned `LICENSE.md` at
+`4b152224ca8308c331a00e70dea97e98f6cab9bd`, Git blob
+`f49a4e16e68b128803cc2dcea614603632b04eac`, SHA-256
+`43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1`,
+identical to the retained Apache notice above. The upstream `region.rs` has no
+file-specific license header. `tools/track-b/apply_overlay.py` changes the
+locally fetched `feather/base/src/anvil/region.rs` to add a compressed-sector
+boundary guard and adds our independent `region_length.rs`; upstream code is
+not vendored in this commit. No other upstream license has been verified for
+new copying in this work. Forge, assets, transitive dependencies and generated
+data have separate terms; this is not a whole-product license audit.

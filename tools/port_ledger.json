@@ -87,6 +87,16 @@
       "status": "local synthetic blocked-outer name and EventBus registration/dispatch passed with transform; actual mod/server/client and target 36.2.42 unverified; agent can abort JVM",
       "evidence": "experiments/eventbus-agent/README.md",
       "issue": "https://github.com/iZentric/horasio/issues/8"
+    },
+    {
+      "method": "Feather anvil::region::RegionHandle::load_chunk [1.16.5 experimental]",
+      "java_hook": "not Java parity tested",
+      "rust_port": "experiments/track-b/overlay/region_length.rs integrated by tools/track-b/apply_overlay.py",
+      "rust_probe": "rustc --test experiments/track-b/overlay/region_length.rs (debug and opt-level=3)",
+      "oracle": "synthetic sector-length boundary only; Java and real Anvil not tested",
+      "status": "experimental extra rejection of compressed records exceeding assigned sectors; not full parser validation or M1",
+      "evidence": "experiments/track-b/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/14"
     }
   ]
 }

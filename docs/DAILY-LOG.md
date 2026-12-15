@@ -374,3 +374,17 @@ no EULA accepted and no world touched. Hosted synthetic test must be recorded
 separately; no full game test was run.
 
 Hosted synthetic-stub agent test succeeded [49646610615](https://github.com/iZentric/horasio/actions/runs/49646610615) at `6dce12ac`; the profile job was skipped. The real local EventBus oracle was not run there, and neither a game nor the private candidate was used.
+
+### Track B Anvil compressed-record bounds and contributor rules
+
+Verified pinned Feather LICENSE.md blob/SHA against our retained Apache license
+and added an experimental overlay guard rejecting compressed chunk records that
+extend beyond the location's allocated sectors. Two synthetic Rust tests
+passed locally in unoptimized and optimized builds (11 fixed examples and all
+255 representable positive sector-count boundaries); overlay applied once to a
+clean pinned Feather source archive and refused the second attempt. This is not
+a file parser security proof, actual world, Java oracle, client join, or M1.
+Header, offsets, decompression, save and mod/plugin execution remain unverified.
+Added root/area rules and project skills, including no upstream interactions and
+no unverified 1.16.5 packet data. Hosted integrated debug/release test outcome
+must be recorded separately.

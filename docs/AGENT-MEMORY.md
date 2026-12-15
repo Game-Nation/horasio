@@ -266,3 +266,13 @@ prototype did abort due to split classloaders, then current two-JAR design passe
 synthetic tests. Read the experiment README before considering any future use;
 never enable it on a live world or imply it solves full compatibility.
 Hosted synthetic-stub smoke test passed [49646610615](https://github.com/iZentric/horasio/actions/runs/49646610615) at `6dce12ac`; actual EventBus comparison remains local-only, no server or client in hosted job.
+
+### Track B Anvil boundary experiment
+
+The Feather overlay now rejects an Anvil chunk compressed record exceeding its
+allocated sector count before reading. Standalone synthetic Rust arithmetic
+passed debug/optimized locally; pinned source overlay applied and second apply
+refused. Not tested on real chunks or a Java oracle; other header, offsets,
+decompression and write issues remain. `experiments/track-b/README.md` details
+scope. Rules/skills now document no upstream interactions and require profile-
+scoped tests; do not mistake this guard for M1 or complete world safety.

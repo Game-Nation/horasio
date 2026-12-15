@@ -47,10 +47,29 @@ wire = overlay.parent / 'forge_wire.rs'
 target = source.parent / 'initial_handler/forge_replay.rs'
 probe_target = source.parent / 'initial_handler/forge_probe.rs'
 wire_target = source.parent / 'initial_handler/forge_wire.rs'
-if target.exists() or probe_target.exists() or wire_target.exists():
+region_source = root / 'feather/base/src/anvil/region.rs'
+region_text = region_source.read_text()
+region_anchor = '''        // Read `len` bytes into memory.
+        let mut buf = vec![0u8; len as usize];'''
+region_replacement = '''        // Experimental OxiHybrid guard: reject reads across the allocated chunk sectors.
+        if !region_length::record_fits(len, self.header.location_for_chunk(pos).0.count) {
+            return Err(Error::Header("Chunk length exceeds its allocated sectors"));
+        }
+
+        // Read `len` bytes into memory.
+        let mut buf = vec![0u8; len as usize];'''
+if region_text.count(region_anchor) != 1 or region_text.count('use crate::{') != 1:
+    raise SystemExit('pinned Feather region source did not match overlay')
+region_text = region_text.replace('use crate::{', 'mod region_length;\n\nuse crate::{', 1).replace(region_anchor, region_replacement, 1)
+region_target = region_source.parent / 'region/region_length.rs'
+if any(p.exists() for p in (target, probe_target, wire_target, region_target)):
     raise SystemExit('overlay target already exists; refusing to overwrite')
+# All content checks happen before any write. Upstream has no region/ directory.
+region_target.parent.mkdir(exist_ok=True)
 source.write_text(text)
+region_source.write_text(region_text)
 shutil.copyfile(overlay, target)
 shutil.copyfile(probe, probe_target)
 shutil.copyfile(wire, wire_target)
-print('Applied Track B Forge replay integration to pinned Feather; not tested.')
+shutil.copyfile(overlay.parent / 'region_length.rs', region_target)
+print('Applied Track B experimental Forge and Anvil guards; not tested.')
