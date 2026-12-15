@@ -404,3 +404,15 @@ previously conflicted with the session date. The ledger check rejects drift
 between its rendered table and pinned inventory; it does not automatically
 fetch new revisions of either upstream list. Local ledger tests 3 and catalog
 tests 5 passed. Hosted results are recorded separately when available.
+
+Hosted standalone Rust 1.70 synthetic Anvil-sector guard tests passed both debug
+and optimized in [49648634140](https://github.com/iZentric/horasio/actions/runs/49648634140)
+at `6e1fea8b` (no server). The full Feather-integrated debug/release run
+[49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244)
+was still in progress when recorded; inspect its final state before relying on
+it. Hosted ledger and pinned catalog tests passed in
+[49648065942](https://github.com/iZentric/horasio/actions/runs/49648065942)
+at `991976b9` with the profile job skipped. Initial manual dispatch of the new
+standalone ledger workflow returned HTTP 404 because the workflow is not on the
+default branch; the existing dispatchable workflow ran the same checks. These
+runs do not verify all upstream license content or the live source lists.

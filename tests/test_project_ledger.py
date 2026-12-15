@@ -35,6 +35,7 @@ class ProjectLedgerTests(unittest.TestCase):
             self.assertEqual(audit['commit'], inventory[audit['name']]['commit'])
             self.assertEqual(audit['repo'], inventory[audit['name']]['repo'])
             for license_file in audit.get('root_license_files', []):
+                self.assertTrue(license_file['git_blob_verified'])
                 self.assertRegex(license_file['git_blob'], r'^[0-9a-f]{40}$')
                 self.assertRegex(license_file['sha256'], r'^[0-9a-f]{64}$')
 

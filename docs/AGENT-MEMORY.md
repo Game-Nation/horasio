@@ -288,3 +288,4 @@ live crawl. Root license file spot checks for 16 priorities are in
 per-file clearance); unreviewed fields explicitly remain unknown. No new code
 was copied from these projects except existing Feather fetch/overlay use. Do
 not claim the entire user integration request, M1, or full review complete.
+Hosted standalone synthetic guard debug/optimized pass: [49648634140](https://github.com/iZentric/horasio/actions/runs/49648634140); Feather-integrated test [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) was still running when recorded. Ledger/catalog hosted pass: [49648065942](https://github.com/iZentric/horasio/actions/runs/49648065942); standalone ledger workflow is not on default and manual dispatch returned 404, so existing dispatchable workflow was used.

@@ -174,3 +174,10 @@ file, Java oracle, client join, or performance test. The overlay was separately
 applied once to a pristine archive of the exact pinned Feather SHA, and a second
 application was refused. Hosted integrated debug/release tests are separately
 reported only when they actually complete.
+
+Hosted Rust 1.70 standalone synthetic guard tests passed in debug and optimized
+modes in [run 49648634140](https://github.com/iZentric/horasio/actions/runs/49648634140)
+at `6e1fea8b`; the profile job was skipped. The full Feather-integrated test
+[49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244)
+was still running when this note was written; inspect its final result before
+making any claim about that run. Neither run is a real-world or client test.

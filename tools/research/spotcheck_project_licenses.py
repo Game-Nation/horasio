@@ -16,7 +16,11 @@ def scan(p):
         result={'name':p['name'],'repo':repo,'commit':sha,'root_license_files':[],'status':'examined root files only; per-file, submodule and dependency terms unverified'}
         for x in names:
             b=api(f'repos/{repo}/git/blobs/{x["sha"]}')
-            data=base64.b64decode(b['content']); text=data.decode('utf-8',errors='replace').lower()
+            data=base64.b64decode(b['content'], validate=False)
+            actual=hashlib.sha1(b'blob ' + str(len(data)).encode() + b'\0' + data).hexdigest()
+            if actual != x['sha'] or b.get('sha') != x['sha']:
+                raise ValueError('license git blob hash mismatch')
+            text=data.decode('utf-8',errors='replace').lower()
             if 'gnu affero general public license' in text[:250]: family='AGPL-3.0 family'
             elif 'gnu lesser general public license' in text[:250]: family='LGPL family'
             elif 'gnu general public license' in text[:250]: family='GPL family'
@@ -24,7 +28,7 @@ def scan(p):
             elif 'permission is hereby granted, free of charge' in text[:250]: family='MIT family'
             elif 'redistribution and use in source and binary forms' in text[:250]: family='BSD family'
             else: family='custom/unclassified'
-            result['root_license_files'].append({'path':x['path'],'git_blob':x['sha'],'sha256':hashlib.sha256(data).hexdigest(),'detected_text':family})
+            result['root_license_files'].append({'path':x['path'],'git_blob':x['sha'],'git_blob_verified':True,'sha256':hashlib.sha256(data).hexdigest(),'detected_text':family})
         result['commit_date_utc']=api(f'repos/{repo}/commits/{sha}')['commit']['committer']['date']
         return result
     except Exception as e:
