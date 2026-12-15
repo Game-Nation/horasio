@@ -15,7 +15,7 @@ def replace(before, after):
         raise SystemExit(f'pinned Feather source did not match overlay ({n} matches): {before!r}')
     text = text.replace(before, after, 1)
 
-replace('mod proxy;\n', 'mod proxy;\nmod forge_replay;\n')
+replace('mod proxy;\n', 'mod proxy;\nmod forge_replay;\nmod forge_probe;\n')
 replace('            handle_login(worker, proxy_data).await', '''            let forge = handshake.server_address.split('\\0').any(|part| part == "FML2" || part == "FML3");
             handle_login(worker, proxy_data, forge).await''')
 replace('''    mut proxy_data: Option<ProxyData>,
@@ -37,11 +37,17 @@ replace('''    response: AuthResponse,
     forge: bool,
 ) -> anyhow::Result<InitialHandling> {
     enable_compression(worker).await?;
-    if forge { forge_replay::run(worker).await?; }''')
+    if forge {
+        if std::env::var_os("OXI_FORGE_PROBE").is_some() { forge_probe::run(worker).await?; }
+        else { forge_replay::run(worker).await?; }
+    }''')
 overlay = Path(__file__).resolve().parents[2] / 'experiments/track-b/overlay/forge_replay.rs'
+probe = overlay.parent / 'forge_probe.rs'
 target = source.parent / 'initial_handler/forge_replay.rs'
-if target.exists():
+probe_target = source.parent / 'initial_handler/forge_probe.rs'
+if target.exists() or probe_target.exists():
     raise SystemExit('overlay target already exists; refusing to overwrite')
 source.write_text(text)
 shutil.copyfile(overlay, target)
+shutil.copyfile(probe, probe_target)
 print('Applied Track B Forge replay integration to pinned Feather; not tested.')

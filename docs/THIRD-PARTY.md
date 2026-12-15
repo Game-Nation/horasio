@@ -12,3 +12,14 @@ before distributing a compiled server. No Mojang server code is included.
 
 The original project's README describes client/world support, not a guarantee
 of compatibility with Forge, the owner's mods or Bukkit plugins.
+
+## FML2 protocol reference
+
+`experiments/track-b/overlay/forge_probe.rs` is an independent experimental
+implementation informed by the documented wire format at
+https://wiki.vg/Minecraft_Forge_Handshake and the Forge 1.16.5 API documentation
+for `net.minecraftforge.fml.network.FMLHandshakeHandler`. It contains no Forge
+or Mojang source code. The protocol reference is incomplete and is not a
+compatibility guarantee. MinecraftForge 1.16.x describes its own source as
+LGPL-2.1 with separate MCP-data restrictions; no Forge or MCP code/data has been
+copied by this change.

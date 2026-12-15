@@ -8,3 +8,22 @@ checkout and never opens a world. Build from that directory with
 trying any client. No live server, world or credentials should be used.
 
 License provenance is in `docs/THIRD-PARTY.md`. All integrations are untested.
+
+## Forge mod-list negotiation probe (experimental)
+
+Set `OXI_FORGE_PROBE` to a private, local JSON file to enable an initial FML2
+mod-list exchange instead of transcript replay. Its schema is:
+
+```json
+{"mods":[],"channels":{},"registries":[],"required_client_mods":[],"required_client_channels":{}}
+```
+
+Fill the server advertisement and expected client entries from the actual
+isolated Forge 36.2.42 server, not assumptions or public pack uploads. Required
+entries are an explicit probe policy, **not** Forge's complete version rules.
+Client reply is bounded and parsed; names and payloads are not logged. The
+probe **always disconnects before LoginSuccess**, even if the reply parses:
+registry snapshots, channel-specific mod traffic, JVM mod execution and plugin
+compatibility are missing. It has not been tested with a real Forge client.
+With no probe configured, the previous opt-in strict replay behavior remains.
+Never run on a live world or public server.

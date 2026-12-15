@@ -18,3 +18,12 @@ missing or differing exchanges fail closed. Session-specific data may make
 replay invalid. Do not commit transcripts, tokens, client jars or player data.
 Vanilla clients do not enter this path. This is an isolated research tool, not a
 Forge implementation and not a basis for relaxing authentication.
+
+Experimental addition: `OXI_FORGE_PROBE` sends an FML2 server mod-list built
+from a private local JSON configuration and parses a bounded client mod-list
+reply. The optional local policy compares required mods and channel markers;
+this is not the complete Forge validation policy. It intentionally disconnects
+before LoginSuccess, since registry synchronization and mod execution do not
+exist. Wire format, actual Forge 36.2.42 behavior and the private CUANTIC pack
+have not been tested. The bounds apply after Feather has decoded the packet;
+they do not establish a pre-allocation network limit.
