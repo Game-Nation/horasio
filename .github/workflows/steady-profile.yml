@@ -351,6 +351,7 @@ jobs:
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
                 echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true
+                if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo '== bot failure tail =='; tail -80 "$d/hold.raw.txt" 2>/dev/null || true; fi
                 grep -aiE 'Caused by:|Exception|Error|FAILED|crash|fatal' "$d/stdout.log" 2>/dev/null | tail -12 | cut -c1-350 || true
               fi
               if [ -d "$d/crash-reports" ]; then

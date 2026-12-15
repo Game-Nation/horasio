@@ -32,6 +32,10 @@ function startActionProbe (bots, label) {
           try { bot.stopDigging() } catch (_) {}
         } finally { clearTimeout(timeout) }
       }
+    } catch (error) {
+      stats.failed++
+      stats.attempts++
+      console.log('ACTION_ERROR ' + String(error && error.stack || error).slice(0, 1200))
     } finally {
       bot.oxiActionBusy = false
       busy = false
