@@ -112,3 +112,5 @@ above. Reproduce with the previously described local classpath:
 ```sh
 python3 tools/parity/forge_wrapper.py --classpath '/private/server-srg.jar:/private/forge-universal.jar:/private/runtime/*'
 ```
+
+Hosted overlay integration: [run 49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353) succeeded at `23fa58d6`. Its focused step fails unless the four probe and four wire tests pass after overlay application. The log download endpoint returned EOF, so the receipt is the successful step plus its fail-closed workflow commands. This run did not execute the Java oracle or start a server.

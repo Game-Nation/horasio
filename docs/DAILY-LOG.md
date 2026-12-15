@@ -286,3 +286,5 @@ The Forge parity gate ran locally with the changed-path response mocked while
 using real Java/Rust execution; the full normal gate did not run. Gate command
 logging now redacts the private runtime classpath. Hosted overlay result must be
 recorded separately after the code is pushed.
+
+Hosted integration at commit `23fa58d6`: [workflow 49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353) succeeded. The focused step requires four `forge_probe::tests` and four nested `forge_wire::tests` after applying the overlay to pinned Feather. The log download endpoint returned EOF locally, so this receipt uses the successful step and its fail-closed commands rather than an independently downloaded log. No Java runtime oracle or server startup ran in that hosted job.

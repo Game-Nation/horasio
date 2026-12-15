@@ -206,3 +206,4 @@ plugin operation and performance are not proven. Java and Rust test data/hashes
 and bytecode command are in `experiments/track-b/README.md`. The focused local
 gate used mocked changed-path selection and actual Java/Rust subprocesses, not
 full CI. Gate logs no longer print the private runtime classpath.
+Hosted integration workflow [49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353) at `23fa58d6` succeeded; its focused step checks four probe and four wire tests. Log download returned EOF; step status and workflow commands are the receipt. Java oracle and server startup were not part of the hosted job.

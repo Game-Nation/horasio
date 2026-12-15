@@ -68,3 +68,13 @@ separately supplied mapped local JAR. `tools/pr_ready --final` is fail-closed
 and needs toolchain and a local mapped runtime. The hosted parity gate has no
 runtime provisioned and is not a required branch-protection check. See
 `docs/PORT-WORK.md` for actual gate scope and reproduction.
+
+### Latest Forge wrapper evidence
+
+At `23fa58d6`, 266 synthetic `fml:handshake` wrapper frames matched the
+separately supplied Forge 36.2.39 Java implementation byte for byte; Java
+consumes the source buffer while Rust borrows input. Hosted overlay workflow
+[49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353)
+succeeded in its focused synthetic tests. See `experiments/track-b/README.md`
+for exact scope, input hash and log-download limitation. Forge 36.2.42,
+discriminator, full handshake, real client and gameplay remain unverified.
