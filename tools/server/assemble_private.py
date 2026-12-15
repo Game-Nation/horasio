@@ -85,7 +85,7 @@ def engine_version(engine):
     return 'unknown (verify server logs)'
 
 
-def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None):
+def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None, luckperms_plugins_dir=None):
     missing = [r for r in rows if r['status'] not in ('verified', 'client-only')]
     if missing and not allow_incomplete:
         raise ValueError(f'{len(missing)} server inputs missing or mismatched; no directory created')
@@ -120,6 +120,35 @@ def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None):
                 if path.is_symlink() or not (path.is_file() or path.is_dir()):
                     raise ValueError('runtime contains symlink or special file')
             runtime_dirs.append((name, source))
+    # Optional private dependency cache only: never copy LuckPerms config,
+    # database, player data, or any other plugin directory. A matching plugin
+    # establishes cache association, not dependency provenance or safety.
+    luckperms_cache = []
+    if luckperms_plugins_dir is not None:
+        plugins_dir = luckperms_plugins_dir
+        if plugins_dir.is_symlink() or not plugins_dir.is_dir():
+            raise ValueError('LuckPerms plugin source must be a regular directory')
+        plugins_dir = plugins_dir.resolve()
+        if output == plugins_dir or output in plugins_dir.parents or plugins_dir in output.parents:
+            raise ValueError('output overlaps LuckPerms plugin source')
+        name = 'LuckPerms-Bukkit-5.5.71.jar'
+        expected = [r for r in rows if r['kind'] == 'plugin' and r['name'] == name and r['status'] == 'verified' and r['path'] is not None]
+        source_plugin = plugins_dir / name
+        if (len(expected) != 1 or source_plugin.is_symlink() or not source_plugin.is_file() or
+                digest(source_plugin, 'sha256') != digest(expected[0]['path'], 'sha256')):
+            raise ValueError('LuckPerms cache source must have the verified matching plugin jar')
+        data_dir = plugins_dir / 'LuckPerms'
+        cache_dir = data_dir / 'libs'
+        if data_dir.is_symlink() or cache_dir.is_symlink() or not data_dir.is_dir() or not cache_dir.is_dir():
+            raise ValueError('LuckPerms libs must be a regular directory')
+        entries = sorted(cache_dir.iterdir())
+        if not entries or len(entries) > 100:
+            raise ValueError('LuckPerms cache must contain between 1 and 100 JARs')
+        for path in entries:
+            if (path.is_symlink() or not path.is_file() or not path.name.endswith('.jar') or
+                    path.stat().st_size > 64 * 1024 * 1024 or not zipfile.is_zipfile(path)):
+                raise ValueError('LuckPerms cache contains invalid or unsafe entry')
+            luckperms_cache.append((path, digest(path, 'sha256')))
     output.mkdir(mode=0o700)  # parent must already exist; never clear old data
     (output / 'mods').mkdir()
     (output / 'plugins').mkdir()
@@ -141,6 +170,16 @@ def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None):
         shutil.copyfile(row['path'], target)
         if digest(target) != row['sha1']:
             raise ValueError('input changed during copy; inspect incomplete output: ' + row['name'])
+    cache_records = []
+    if luckperms_cache:
+        cache_output = output / 'plugins' / 'LuckPerms' / 'libs'
+        cache_output.mkdir(parents=True)
+        for source, expected_sha256 in luckperms_cache:
+            target = cache_output / source.name
+            shutil.copyfile(source, target)
+            if digest(target, 'sha256') != expected_sha256:
+                raise ValueError('LuckPerms dependency changed during copy; inspect incomplete output')
+            cache_records.append({'name': source.name, 'sha256': expected_sha256})
     (output / 'eula.txt').write_text('eula=false\n', encoding='utf-8')
     (output / 'server.properties').write_text(
         'server-ip=127.0.0.1\nserver-port=25565\nonline-mode=false\nwhite-list=true\n'
@@ -150,6 +189,7 @@ def assemble(rows, engine, output, allow_incomplete=False, runtime_dir=None):
         'client_target': 'Minecraft 1.16.5 / Forge 36.2.42',
         'engine_reported_forge': version, 'engine_sha256': digest(engine, 'sha256'),
         'runtime_copied': bool(runtime_dirs),
+        'luckperms_cache': cache_records,
         'note': 'Private scratch candidate; no real world, no EULA acceptance, no compatibility claim.',
         'files': records,
     }, indent=2) + '\n', encoding='utf-8')
@@ -180,6 +220,7 @@ def main():
     parser.add_argument('--engine', type=Path)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--runtime-dir', type=Path, help='optional isolated engine directory with matching engine and libraries; never use live data')
+    parser.add_argument('--luckperms-plugins-dir', type=Path, help='optional private plugin directory with matching LuckPerms JAR and dependency cache; copies libs only')
     parser.add_argument('--allow-incomplete-diagnostic', action='store_true', help='create labeled incomplete scratch candidate, not a release')
     args = parser.parse_args()
     if not args.mod_source or not args.plugin_source:
@@ -193,7 +234,7 @@ def main():
         return 1 if missing else 0
     if not args.engine or not args.output:
         parser.error('assemble requires --engine and a new --output')
-    version, count = assemble(rows, args.engine, args.output, args.allow_incomplete_diagnostic, args.runtime_dir)
+    version, count = assemble(rows, args.engine, args.output, args.allow_incomplete_diagnostic, args.runtime_dir, args.luckperms_plugins_dir)
     print(f'Private candidate created. Engine reports Forge {version}; client target is Forge 36.2.42.')
     print(f'Incomplete inputs: {count}. No EULA accepted; no startup or compatibility verified.')
     return 1 if count else 0

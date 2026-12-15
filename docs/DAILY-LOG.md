@@ -139,3 +139,21 @@
   was advisory; this is not the strict `pr_ready` gate or Java/Rust oracle.
   Kernel-bench https://github.com/iZentric/horasio/actions/runs/49606129301
   also completed; no Java-vs-Rust process comparison or speedup is claimed.
+
+## Private LuckPerms cache discovery
+
+- Found an existing private LuckPerms dependency cache beside a byte-identical
+  copy of the inventoried LuckPerms plugin. The private assembler can optionally
+  copy regular cache JARs only, record their SHA-256, and reject unsafe inputs;
+  it never copies that plugin's config, database, translations or other data.
+  Matching the plugin does not authenticate the dependencies. No source server
+  or world was modified and no bundled game/dependency jars were committed.
+- Seven synthetic assembler tests passed. A new incomplete isolated candidate
+  was assembled with 24 cached dependency JARs, eight unresolved mod inputs,
+  `eula=false`, and startup blocked. It was NOT booted; LuckPerms functionality,
+  dependency provenance/licensing, original-client join and performance are
+  unverified. No EULA acceptance or server/network exposure was performed.
+- The best prior Lithium multi-rule ABBA remains an experimental ~23.3% lower
+  instrumented tick-method p95, not production performance. CPU sample
+  medians A=0.9/1.0 cores, B=0.8/0.8; RSS A=2655/2665 MB, B=2664/2661 MB,
+  includes startup. Two runs per arm, 30 synthetic bots, partial pack, no 24h.

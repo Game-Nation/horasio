@@ -21,7 +21,12 @@ compatibility audit. Do not commit the candidate, runtime, or pack.
   Forge reported 36.2.39, not the client's target 36.2.42. Fourteen plugins
   logged an enabling attempt; **LuckPerms failed** during initialization and
   enabling because runtime dependencies could not be downloaded in the
-  network namespace. Missing mod classes produced warnings and Forge logged
+  network namespace. A later local inventory found a matching private plugin
+  and 24 cached dependency JARs; the assembler can now copy those JARs only,
+  without plugin config or database, into a fresh diagnostic candidate. This
+  has **not** been booted and does not establish that LuckPerms works. Cache
+  hashes are recorded, but authenticity, licenses and compatibility have not
+  been independently established. Missing mod classes produced warnings and Forge logged
   dedicated-server distribution errors involving `ShrekEntity`. The final
   server did not establish that any plugin or mod is fully functional. There
   was no real Forge-client join or performance comparison. The process stopped
@@ -79,6 +84,16 @@ private information, symlinks, or live server data. If omitted, the caller
 must provision required libraries separately; downloads cannot succeed in the
 network-isolated launcher. The script only verifies the engine matches the
 runtime's copy, **not** that either is authentic or safe.
+
+Optionally, `--luckperms-plugins-dir /private/plugins-with-cached-libs` stages
+only regular JARs under `LuckPerms/libs`, after checking that the plugin JAR in
+that directory is byte-identical to the verified inventory entry. The tool
+rejects symlinks, unexpected files and invalid archives, limits cache size, and
+records each copied JAR's SHA-256 in `candidate.json`. It does **not** copy
+LuckPerms configuration, database, translations, players or other data. Cache
+contents still need independent provenance, licensing and functional checks;
+matching the plugin JAR does not authenticate its cached dependencies. Never
+modify the source server or read its world as part of assembly.
 
 `candidate.json` records inventory and makes no compatibility claim. The
 launcher requires explicit EULA acceptance, then starts in an isolated network

@@ -78,6 +78,51 @@ class AssemblePrivateServerTest(unittest.TestCase):
             server.assemble(self.rows(), self.engine, self.root / 'reject-engine', runtime_dir=runtime)
         self.assertFalse((self.root / 'reject-engine').exists())
 
+    def test_luckperms_cache_copies_only_dependencies(self):
+        name = 'LuckPerms-Bukkit-5.5.71.jar'
+        sha = make_jar(self.plugins / name)
+        self.plugin_manifest.write_text(json.dumps({'jars': [
+            {'name': 'plugin.jar', 'sha1': self.plugin_sha}, {'name': name, 'sha1': sha}]}))
+        source = self.root / 'private-plugin-source'
+        (source / 'LuckPerms' / 'libs').mkdir(parents=True)
+        (source / name).write_bytes((self.plugins / name).read_bytes())
+        dependency = source / 'LuckPerms' / 'libs' / 'sample.jar'
+        make_jar(dependency)
+        (source / 'LuckPerms' / 'config.yml').write_text('private config')
+        (source / 'LuckPerms' / 'luckperms.db').write_text('private database')
+        output = self.root / 'with-cache'
+        server.assemble(self.rows(), self.engine, output, luckperms_plugins_dir=source)
+        self.assertEqual((output / 'plugins/LuckPerms/libs/sample.jar').read_bytes(), dependency.read_bytes())
+        self.assertFalse((output / 'plugins/LuckPerms/config.yml').exists())
+        self.assertFalse((output / 'plugins/LuckPerms/luckperms.db').exists())
+        records = json.loads((output / 'candidate.json').read_text())['luckperms_cache']
+        self.assertEqual(records, [{'name': 'sample.jar', 'sha256': server.digest(dependency, 'sha256')}])
+        self.assertEqual((output / 'eula.txt').read_text(), 'eula=false\n')
+
+    def test_luckperms_cache_rejects_mismatch_symlink_and_nonjar(self):
+        name = 'LuckPerms-Bukkit-5.5.71.jar'
+        sha = make_jar(self.plugins / name)
+        self.plugin_manifest.write_text(json.dumps({'jars': [{'name': name, 'sha1': sha}]}))
+        source = self.root / 'private-plugin-source'
+        (source / 'LuckPerms' / 'libs').mkdir(parents=True)
+        source_plugin = source / name
+        source_plugin.write_bytes(b'mismatch')
+        target = self.root / 'refuse-cache'
+        with self.assertRaises(ValueError):
+            server.assemble(self.rows(), self.engine, target, luckperms_plugins_dir=source)
+        self.assertFalse(target.exists())
+        source_plugin.write_bytes((self.plugins / name).read_bytes())
+        bad = source / 'LuckPerms' / 'libs' / 'bad.jar'
+        bad.symlink_to(self.engine)
+        with self.assertRaises(ValueError):
+            server.assemble(self.rows(), self.engine, target, luckperms_plugins_dir=source)
+        self.assertFalse(target.exists())
+        bad.unlink()
+        bad.write_bytes(b'not a jar')
+        with self.assertRaises(ValueError):
+            server.assemble(self.rows(), self.engine, target, luckperms_plugins_dir=source)
+        self.assertFalse(target.exists())
+
     def test_start_script_passes_arguments_to_java_under_namespace(self):
         output = self.root / 'candidate'
         server.assemble(self.rows(), self.engine, output)

@@ -111,3 +111,13 @@ passed 26/26. The single `tools/pr_ready --final` attempt stopped at missing
 - Permission from the owner does not waive third-party licenses or allow copying
   restricted code. Continue license/provenance review and clean-room rules,
   preserve private packs and original client files, and test in scratch only.
+
+## Private LuckPerms cache
+
+The private assembler accepts an explicit directory containing a byte-matching
+inventoried LuckPerms JAR plus `LuckPerms/libs/`, copying only regular JARs and
+recording hashes, never config or database. Seven synthetic tests pass. A new
+scratch diagnostic copied 24 cached JARs, retains eight unresolved mod inputs,
+`eula=false` and a blocked launcher. No server boot or dependency provenance,
+license, compatibility or performance verification has occurred. Do not
+publish the cache or treat the matching plugin as authentication of dependencies.
