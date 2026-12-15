@@ -52,3 +52,16 @@
   succeeded for revision `07623c5c`: compilation only, no server, client,
   world, parity comparison or tests. Added an unrun local tool to derive probe
   configuration from an existing private transcript without overwriting files.
+
+## Tracker optimization investigation and accidental test run
+
+- An isolated profile workflow was mistakenly dispatched despite the standing
+  no-tests-until-the-end instruction. Its preflight tests completed and its
+  temporary-server step had started when cancellation was requested. Run
+  https://github.com/iZentric/horasio/actions/runs/49557046419 was cancelled;
+  no new performance conclusion is claimed. No live VPS/world was touched.
+- The earlier short, synthetic Lithium ABBA (49447737880) did show lower
+  instrumented tick-method p95 for the whole candidate (38.480 to 29.515 ms),
+  not proof for any one optimization or the full modpack. Prepared an unrun,
+  disposable tracker-only variant; it deliberately cannot validate candidate
+  arms until runtime mixin application can be proved. No production change.

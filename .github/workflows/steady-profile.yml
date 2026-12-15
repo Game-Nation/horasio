@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, kernel-compile]
+        options: [profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, kernel-compile]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
@@ -209,8 +209,8 @@ jobs:
           export HOLD_BENCH_FIXTURE="$base/fixture"
           good_a=0; good_b=0
           for index in 1 2 3 4 5 6; do
-            # RustChunk is one ABBA run only; invalid arms stay invalid.
-            if [ "$EXPERIMENT" = rustchunk-ab ] && [ "$index" -gt 4 ]; then break; fi
+            # Limit these exploratory modes to one ABBA; invalid arms stay invalid.
+            if [[ "$EXPERIMENT" = rustchunk-ab || "$EXPERIMENT" = lithium-tracker-actions-ab ]] && [ "$index" -gt 4 ]; then break; fi
             if [[ "$EXPERIMENT" = *-debug ]]; then
               [ "$index" -eq 1 ] || break
               arm=B
@@ -230,7 +230,7 @@ jobs:
             fi
             export HOLD_BENCH_GC=''
             export BOT_ACTION_PROBE=0 HOLD_DIAG_ACTION_OPS=0
-            if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = rustchunk-* ]]; then export BOT_ACTION_PROBE=1 HOLD_DIAG_ACTION_OPS=1; fi
+            if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* || "$EXPERIMENT" = rustchunk-* ]]; then export BOT_ACTION_PROBE=1 HOLD_DIAG_ACTION_OPS=1; fi
             export HOLD_DIAG_REGION_AUTOSAVE=0
             if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
             export HOLD_DIAG_MCMT_QUIET_ASYNC=0
@@ -239,6 +239,8 @@ jobs:
             if [[ "$EXPERIMENT" = mcmt-entity-* || "$EXPERIMENT" = mcmt-pump-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_MCMT_ENTITY_ONLY=1; fi
             export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
             if [[ "$EXPERIMENT" = lithium-compat-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=1; fi
+            export HOLD_DIAG_LITHIUM_TRACKER_ONLY=0
+            if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_TRACKER_ONLY=1; fi
             if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
             if [ -n "$candidate" ]; then
               rm -f "$candidate"
@@ -248,7 +250,7 @@ jobs:
               fi
             fi
             hold_seconds=120
-            if [[ "$EXPERIMENT" = lithium-compat-actions-ab || "$EXPERIMENT" = rustchunk-ab ]]; then hold_seconds=300; fi
+            if [[ "$EXPERIMENT" = lithium-compat-actions-ab || "$EXPERIMENT" = lithium-tracker-actions-ab || "$EXPERIMENT" = rustchunk-ab ]]; then hold_seconds=300; fi
             export HOLD_SECONDS_FOR_ANALYSIS="$hold_seconds"
             echo "== run $index arm $arm, hold ${hold_seconds}s =="
             bash tools/ci/mf_hold.sh 30 "$hold_seconds" arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
@@ -260,12 +262,20 @@ jobs:
             if [ -d "$d/crash-reports" ]; then cp -r "$d/crash-reports" "$base/run-$index-$arm/"; fi
             r="$base/run-$index-$arm"
             candidate_ok=1
-            if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = rustchunk-* ]]; then
+            candidate_attributed=1
+            if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* || "$EXPERIMENT" = rustchunk-* ]]; then
               if ! python3 tools/ci/action_probe_analysis.py "$r/hold.raw.txt" > "$r/actions.txt"; then candidate_ok=0; fi
             fi
             if [[ "$EXPERIMENT" = lithium-* ]]; then
               if [ "$arm" = B ]; then
                 if [[ "$EXPERIMENT" = lithium-compat-* ]] && ! grep -aq 'Force-disabling mixin.*collections.entity_filtering' "$r/stdout.log"; then candidate_ok=0; fi
+                if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
+                  if ! cmp -s experiments/lithium/tracker-only.properties "$d/config/lithium-mixins.properties" || ! grep -aq 'Force-disabling mixin.*collections.entity_filtering' "$r/stdout.log" || grep -aiqE 'No configuration key exists|Invalid value .*configuration key|Mixin apply failed|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
+                  cp "$d/config/lithium-mixins.properties" "$r/lithium-config.properties" || candidate_ok=0
+                  # Until runtime application is independently verified, never
+                  # label a candidate arm valid for the tracker comparison.
+                  candidate_attributed=0
+                fi
                 if ! grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log" || ! cmp -s "$candidate" "$d/mods/experimental-lithium.jar"; then candidate_ok=0; fi
                 sha256sum "$d/mods/experimental-lithium.jar" > "$r/candidate.sha256" 2>/dev/null || true
               elif [ -e "$d/mods/experimental-lithium.jar" ] || grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log"; then candidate_ok=0
@@ -312,7 +322,9 @@ jobs:
           print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=minimum))
           PY
               then echo 'INVALID: analysis failed' >> "$r/analysis.txt"; fi
-              if grep -q '^SAMPLED FULL' "$r/analysis.txt" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
+              if [ "$candidate_attributed" = 0 ]; then
+                echo 'INVALID: tracker mixin application not verified; sampled timing is not attributable to the candidate' >> "$r/analysis.txt"
+              elif grep -q '^SAMPLED FULL' "$r/analysis.txt" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
                 if [ "$arm" = A ]; then good_a=$((good_a+1)); else good_b=$((good_b+1)); fi
                 echo 'VALID sampled population, agent and final shard counts' >> "$r/analysis.txt"
               else echo 'INVALID: insufficient sampled interval or final shard counts' >> "$r/analysis.txt"; fi
@@ -336,8 +348,9 @@ jobs:
               echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
-              if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; four first bots are operators in both arms; gate requires a server air block-update or acknowledgement at the target in each shard. Other bots may also change that block. This is not a full mod/plugin functionality test.'; fi
-              if [ "$EXPERIMENT" = lithium-compat-actions-ab ]; then echo 'Five-minute holds, at least 240 seconds sampled with all bots reported present.'; fi
+              if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then echo 'B configures only alloc.entity_tracker. Configuration and disabled groups are checked; actual tracker mixin application is NOT proven by these checks. No claims about attribution, parity, safety or performance follow without a separate application marker and comparison.'; fi
+              if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; four first bots are operators in both arms; gate requires a server air block-update or acknowledgement at the target in each shard. Other bots may also change that block. This is not a full mod/plugin functionality test.'; fi
+              if [[ "$EXPERIMENT" = lithium-compat-actions-ab || "$EXPERIMENT" = lithium-tracker-actions-ab ]]; then echo 'Five-minute holds, at least 240 seconds sampled with all bots reported present.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
               echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump drains the main-thread queue at the MCMT barrier, forwards synchronous events, and changes async-catcher waiting. Pump suppresses per-access warnings in both arms but leaves block mode enabled. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
@@ -374,6 +387,7 @@ jobs:
               cat "$d/region-saves.txt" 2>/dev/null || true
               cat "$d/actions.txt" 2>/dev/null || true
               cat "$d/mcmt-config.toml" 2>/dev/null || true
+              cat "$d/lithium-config.properties" 2>/dev/null || true
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
                 echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true

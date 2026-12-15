@@ -53,3 +53,10 @@
   client, parity comparison, or test ran. `tools/track-b/make_probe_config.py`
   derives an advertisement from a private existing replay transcript; it has
   not been run and does not capture traffic or establish compatibility.
+- Accidental workflow https://github.com/iZentric/horasio/actions/runs/49557046419
+  violated the standing test deferral: its preliminary tests completed and an
+  isolated server step started before cancellation. Do not repeat without
+  explicit permission. New tracker-only Lithium config/AB mode is unrun and
+  candidate arms are intentionally invalid until tracker application is proven.
+  Historical Lithium candidate ABBA 49447737880 did show a narrower synthetic
+  tick-method p95 improvement; do not attribute it to the tracker rule.

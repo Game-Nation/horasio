@@ -1,0 +1,36 @@
+# Tracker-only experiment — not production ready
+
+A previous short ABBA comparison with the unofficial Lithium Forge 0.6.6
+pre-release showed mean instrumented tick-method p95 of 38.480 ms baseline
+versus 29.515 ms with many Lithium changes enabled. See
+[`../gameplay-action-results.md`](../gameplay-action-results.md) and
+[run 49447737880](https://github.com/iZentric/horasio/actions/runs/49447737880)
+for limits: 30 synthetic bots, two five-minute samples per arm, partial pack,
+server-side block updates in each shard, not real Forge clients or whole-tick
+MSPT. This is a candidate-level observation, not proof any particular rule is
+responsible. Default Lithium previously crashed on the Arclight fixture.
+
+The earlier JFR [49319603693](https://github.com/iZentric/horasio/actions/runs/49319603693)
+recorded 2.23% of sampled server-thread self samples at an EntityTracker method.
+That observation motivates examining `alloc.entity_tracker`; it does **not**
+measure the cost of its collection or establish an expected speedup.
+
+`tracker-only.properties` disables all other known 0.6.6 rule groups and other
+allocation rules. Options were checked against the versioned configuration
+names and hierarchy at
+[upstream tag](https://github.com/AeiouEnigma/lithium-forge/tree/mc1.16.5-0.6.6-forge).
+It is configuration, not a copy of the upstream implementation. Lithium Forge
+is LGPL-3.0-only; this repository does not distribute its jar as part of this
+experiment, and license/combined-work obligations need review before shipping.
+
+The manually dispatched `lithium-tracker-actions-debug` and
+`lithium-tracker-actions-ab` modes are **unrun**. They apply this file only to
+candidate arms on a restored disposable fixture with the pinned candidate jar.
+The configuration and one disabled-rule message are checked, but neither
+proves the tracker mixin actually applied: candidate arms remain INVALID for
+comparison until a separate reliable runtime application marker is added.
+Failures or incomplete population invalidate an arm. Existing world/network
+semantics and iteration-order differences also require parity checks. Never use
+this config or the upstream pre-release on a live world; no compatibility,
+Rust port, measured tracker-specific performance gain, or 24-hour proof exists.
+No tests or experiments may run before the owner authorizes the final gate.

@@ -573,6 +573,18 @@ MCMT_CONFIG
     say "  DIAGNOSTIC: Lithium entity filtering disabled; not validated for production"
   fi
 
+  # Explicit, isolated experiment: compare one tracker allocation rule, not
+  # the entire experimental mod. A restored fixture and candidate are required.
+  if [ "${HOLD_DIAG_LITHIUM_TRACKER_ONLY:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ] || [ ! -f "$dir/mods/experimental-lithium.jar" ] || [ "${HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF:-0}" = 1 ]; then
+      say "  INVALID: tracker-only diagnostic requires a fixture and candidate, without another Lithium profile"
+      continue
+    fi
+    mkdir -p "$dir/config"
+    cp experiments/lithium/tracker-only.properties "$dir/config/lithium-mixins.properties"
+    say "  DIAGNOSTIC: Lithium tracker-only profile; not validated for production"
+  fi
+
   size=$(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0)
   # A soft 404 is HTML and is not a zip at all: that is the case this check
   # exists for. Beyond that, the only honest test of "is a server" is whether
