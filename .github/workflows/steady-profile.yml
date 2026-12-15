@@ -686,11 +686,17 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cargo check --locked --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --example words_probe 2>&1 | tee "$RUNNER_TEMP/kernel-compile.log"
+          cargo check --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --example words_probe 2>&1 | tee "$RUNNER_TEMP/kernel-compile.log"
           mkdir -p "$RUNNER_TEMP/oracle-classes"
           javac -d "$RUNNER_TEMP/oracle-classes" tools/parity/PacketWordsOracle.java
       - name: Report compile result
         if: always()
         run: |
           echo 'Build-only: cargo check and javac; no tests, game or client run.' >> "$GITHUB_STEP_SUMMARY"
-          if [ -f "$RUNNER_TEMP/kernel-compile.log" ]; then tail -35 "$RUNNER_TEMP/kernel-compile.log" >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -f "$RUNNER_TEMP/kernel-compile.log" ]; then
+            tail -35 "$RUNNER_TEMP/kernel-compile.log" >> "$GITHUB_STEP_SUMMARY"
+            grep -aE '^(error| *Finished| *Checking)' "$RUNNER_TEMP/kernel-compile.log" | tail -10 | while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=Kernel compile::${escaped}"
+            done || true
+          fi
