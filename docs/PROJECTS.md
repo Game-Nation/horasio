@@ -4,8 +4,8 @@ Catalog de lucru, nu audit complet. Licențele sunt metadate pentru reviziile in
 
 | Proiect și revizie | Licență raportată | Concluzie pentru obiectivul nostru |
 | --- | --- | --- |
-| [calcite](https://github.com/tinuxongit/calcite) (fără revizie la data de referință) | AGPL-3.0 | Nicio revizie găsită până la data de referință; fără evaluare de cod sau compatibilitate. |
-| [beichenmc](https://github.com/beichenmc/beichenmc) (fără revizie la data de referință) | MIT | Nicio revizie găsită până la data de referință; fără evaluare de cod sau compatibilitate. |
+| [calcite](https://github.com/tinuxongit/calcite/tree/5dd27bb8187bd4495c6b1a64ef6d08142254d2bc) (`5dd27bb818`) | AGPL-3.0 | Server Rust separat; nu copia cod AGPL. Nu este demonstrat suportul Forge 1.16.5. |
+| [beichenmc](https://github.com/beichenmc/beichenmc/tree/8f036b538acf070609b1153eb67aae0ea1097e06) (`8f036b538a`) | MIT | Țintește o versiune diferită; documentează suport Paper, nu demonstrează compatibilitate Forge 1.16.5. Verifică licențele pe fișier. |
 | [soulshale](https://github.com/hthoene/soulshale/tree/f876578670fdbf22e95f37301591dc958abb632f) (`f876578670`) | Apache-2.0 | Server separat; README declară pluginuri Paper/Spigot beta. Forge 1.16.5 nu este demonstrat. Caching-ul chunk-urilor este o direcție de studiat, nu cod integrat. |
 | [gritmc](https://github.com/PointOfPressure/gritmc/tree/8b46b49c3cac26c8b524d5f9c5d0e1d70a4023f8) (`8b46b49c3c`) | MIT | Server separat; README spune că pluginurile Java nu rulează și proiectul este oprit. |
 | [horizon](https://github.com/horizon-rust/horizon/tree/8c402229c92778294e2a729623355f8427372a3c) (`8c402229c9`) | necunoscută / particulară | Reimplementare client și server; nu demonstrează suport pentru modurile Forge Java ale pachetului. Licența depinde de revizie. |
