@@ -119,3 +119,4 @@ and unregister tests; baseline failed for that synthetic case. It is **not**
 deployed or tested with the actual mod, full game, target 36.2.42, or client.
 Instrumentation can abort a JVM and generated names can differ. See
 `experiments/eventbus-agent/README.md` before any future isolated evaluation.
+Hosted synthetic-stub agent test succeeded [49646610615](https://github.com/iZentric/horasio/actions/runs/49646610615); the local actual EventBus comparison was not run in that hosted job.

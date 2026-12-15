@@ -90,3 +90,5 @@ all on a dedicated server, obtain a complete isolated target runtime, assess
 all affected listeners and classloader behavior, and test with the actual mod
 and unchanged client only after appropriate EULA acceptance and isolation. Do
 not bypass the existing candidate launch guard.
+
+Hosted synthetic-stub smoke tests succeeded at `6dce12ac` in [run 49646610615](https://github.com/iZentric/horasio/actions/runs/49646610615); the profile job was skipped. That job did **not** use the actual EventBus JAR, a game, a client or the private modpack. The actual EventBus comparison described above ran locally only.

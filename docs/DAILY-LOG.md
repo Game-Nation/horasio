@@ -372,3 +372,5 @@ the successful local tests. See `experiments/eventbus-agent/README.md` for
 hashes, reproduction and limitations. No private binaries/logs were published,
 no EULA accepted and no world touched. Hosted synthetic test must be recorded
 separately; no full game test was run.
+
+Hosted synthetic-stub agent test succeeded [49646610615](https://github.com/iZentric/horasio/actions/runs/49646610615) at `6dce12ac`; the profile job was skipped. The real local EventBus oracle was not run there, and neither a game nor the private candidate was used.
