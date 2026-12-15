@@ -309,7 +309,7 @@ jobs:
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
-              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump additionally drains the Arclight main-thread queue at MCMT's barrier. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
+              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump additionally drains the Arclight main-thread queue at the MCMT barrier. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
               echo 'Upstream warns that mods or vanilla may break; do not deploy on a live world.'
               cat build/candidate/mcmt.sha256 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = region-rust-* ]]; then
