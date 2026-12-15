@@ -191,3 +191,8 @@ not the normal workspace build. See `experiments/rustnet/README.md` for hashes,
 limits and reproduction. No Forge client, complete modpack, production deployment
 or 24-hour comparison. Upstream MIT notice was missing; original revision of the
 copied Horizon code is not recorded and remains a provenance gap.
+
+Standard hosted workspace `cargo test --all-targets --release` passed for
+`c3243551`: https://github.com/iZentric/horasio/actions/runs/49621216259 .
+Clippy was advisory, not a strict gate; this run did not include the local Java
+oracle, Forge gameplay or a server performance comparison.

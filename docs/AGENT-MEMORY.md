@@ -145,3 +145,7 @@ experimental, not deployed or a CPU/24h gain; standalone offline manifests diffe
 from normal workspace. Need isolated full-modpack/real Forge, bandwidth and CPU
 comparison before any deployment. Horizon MIT notice added; exact copied upstream
 revision remains unknown.
+
+The standard hosted kernel test workflow passed for `c3243551`:
+https://github.com/iZentric/horasio/actions/runs/49621216259 . Clippy was
+advisory; the run did not execute the local Java oracle or server gameplay.
