@@ -26,7 +26,7 @@ jobs:
   profile:
     if: inputs.mode != 'recover'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -156,7 +156,7 @@ jobs:
           fi
       - name: Run repeated experiment on a cloned temporary world
         if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-')
-        timeout-minutes: 38
+        timeout-minutes: 65
         env:
           EXPERIMENT: ${{ inputs.mode }}
           JAVA_XMX: 2G
@@ -235,8 +235,11 @@ jobs:
                 cmp "$source_jar" "$candidate"
               fi
             fi
-            echo "== run $index arm $arm =="
-            bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
+            hold_seconds=120
+            if [ "$EXPERIMENT" = lithium-compat-actions-ab ]; then hold_seconds=300; fi
+            export HOLD_SECONDS_FOR_ANALYSIS="$hold_seconds"
+            echo "== run $index arm $arm, hold ${hold_seconds}s =="
+            bash tools/ci/mf_hold.sh 30 "$hold_seconds" arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
             mkdir -p "$base/run-$index-$arm"
             for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv mcmt-threads.txt; do
               if [ -f "$d/$file" ]; then cp "$d/$file" "$base/run-$index-$arm/$file"; fi
@@ -285,9 +288,10 @@ jobs:
             fi
             if [ "$candidate_ok" = 1 ] && grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" 2>/dev/null; then
               if ! python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
-          import sys
+          import os, sys
           from tools.ci.tick_agent.analyze import analyze
-          print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=90))
+          minimum = 240 if int(os.environ.get('HOLD_SECONDS_FOR_ANALYSIS', '120')) == 300 else 90
+          print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=minimum))
           PY
               then echo 'INVALID: analysis failed' >> "$r/analysis.txt"; fi
               if grep -q '^SAMPLED FULL' "$r/analysis.txt" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
@@ -315,6 +319,7 @@ jobs:
               echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; gate requires confirmed air after at least one dig per shard. This is not a full mod/plugin functionality test.'; fi
+              if [ "$EXPERIMENT" = lithium-compat-actions-ab ]; then echo 'Five-minute holds, at least 240 seconds sampled with all bots reported present.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
               echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump drains the main-thread queue at the MCMT barrier, forwards synchronous events, and changes async-catcher waiting. Pump suppresses per-access warnings in both arms but leaves block mode enabled. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
