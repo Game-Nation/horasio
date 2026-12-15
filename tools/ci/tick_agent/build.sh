@@ -24,4 +24,5 @@ PY
 java "${exports[@]}" -Doxibench.mcmtPump=true -javaagent:"$out/tick-agent.jar"="$out/test-pump.csv" -cp "$out/test" ro.oxihybrid.bench.McmtBridgeTest | tee "$out/pump-test-log"
 grep -q '^MCMT_PUMP replaced=1' "$out/pump-test-log"
 grep -q '^MCMT_EVENT replaced=1' "$out/pump-test-log"
-grep -q '^MCMT_PUMP_TEST 100 worker events dispatched on server thread' "$out/pump-test-log"
+grep -q '^MCMT_ASYNC replaced=1' "$out/pump-test-log"
+grep -q '^MCMT_PUMP_TEST 100 worker events and async waits dispatched on server thread' "$out/pump-test-log"

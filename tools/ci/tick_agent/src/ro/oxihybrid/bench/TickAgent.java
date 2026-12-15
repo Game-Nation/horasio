@@ -26,6 +26,7 @@ public final class TickAgent {
                     if (Boolean.getBoolean("oxibench.scanRegion")) scanRegion(bytes);
                     return regionLib == null ? null : transformRegion(bytes);
                 }
+                if ("io/izzel/arclight/common/asm/AsyncCatcher".equals(name) && Boolean.getBoolean("oxibench.mcmtPump")) return transformAsyncCatcher(bytes);
                 if ("org/bukkit/plugin/SimplePluginManager".equals(name) && Boolean.getBoolean("oxibench.mcmtPump")) return transformPluginManager(bytes);
                 if ("org/jmt/mcmt/asmdest/ASMHookTerminator".equals(name) && Boolean.getBoolean("oxibench.mcmtPump")) return transformMcmt(bytes);
                 if ("net/minecraft/network/NettyCompressionEncoder".equals(name)) return transformEncoder(bytes);
@@ -92,6 +93,31 @@ public final class TickAgent {
             System.err.println("NET_AGENT transform failed: " + failure);
             return null;
         }
+    }
+
+    private static byte[] transformAsyncCatcher(byte[] bytes) {
+        ClassReader reader = new ClassReader(bytes);
+        ClassWriter writer = new ClassWriter(reader, ClassWriter.COMPUTE_MAXS);
+        final int[] hits = {0};
+        reader.accept(new ClassVisitor(Opcodes.ASM6, writer) {
+            public MethodVisitor visitMethod(int access, String name, String desc, String sig, String[] exceptions) {
+                MethodVisitor next = super.visitMethod(access, name, desc, sig, exceptions);
+                if (!"checkOp".equals(name)) return next;
+                return new MethodVisitor(Opcodes.ASM6, next) {
+                    public void visitMethodInsn(int op, String owner, String method, String descriptor, boolean itf) {
+                        if (op == Opcodes.INVOKEVIRTUAL && "java/util/concurrent/CompletableFuture".equals(owner) &&
+                            "get".equals(method) && "(JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;".equals(descriptor)) {
+                            super.visitMethodInsn(Opcodes.INVOKESTATIC, "ro/oxihybrid/bench/McmtBridge", "awaitFuture",
+                                "(Ljava/util/concurrent/CompletableFuture;JLjava/util/concurrent/TimeUnit;)Ljava/lang/Object;", false);
+                            hits[0]++;
+                        } else super.visitMethodInsn(op, owner, method, descriptor, itf);
+                    }
+                };
+            }
+        }, 0);
+        if (hits[0] != 1) throw new IllegalStateException("MCMT_ASYNC expected one future wait, got " + hits[0]);
+        System.out.println("MCMT_ASYNC replaced=" + hits[0]);
+        return writer.toByteArray();
     }
 
     private static byte[] transformPluginManager(byte[] bytes) {

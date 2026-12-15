@@ -502,6 +502,20 @@ PY_REGION
     say "  DIAGNOSTIC: autosave every 400 ticks, both arms; not representative of default"
   fi
 
+  if [ "${HOLD_DIAG_MCMT_QUIET_ASYNC:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ]; then say "  INVALID: MCMT logging setting requires fixture"; continue; fi
+    # Both arms retain defaultOperation=block: suppress only a per-access WARN
+    # and debug stack, which otherwise writes hundreds of MB and dominates IO.
+    cat > "$dir/arclight.conf" <<'ARCLIGHT_CONFIG'
+async-catcher {
+  warn = false
+  dump = false
+  defaultOperation = block
+}
+ARCLIGHT_CONFIG
+    say "  DIAGNOSTIC: async-catcher logging disabled in both arms; blocking remains enabled"
+  fi
+
   # Experimental MCMT configuration leaves only entity tick parallelism on.
   # Other independent switches stay off; no chunk timeout or regen hacks.
   if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then

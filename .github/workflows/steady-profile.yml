@@ -219,6 +219,8 @@ jobs:
             export HOLD_BENCH_GC=''
             export HOLD_DIAG_REGION_AUTOSAVE=0
             if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
+            export HOLD_DIAG_MCMT_QUIET_ASYNC=0
+            if [[ "$EXPERIMENT" = mcmt-pump-* ]]; then export HOLD_DIAG_MCMT_QUIET_ASYNC=1; fi
             export HOLD_DIAG_MCMT_ENTITY_ONLY=0
             if [[ "$EXPERIMENT" = mcmt-entity-* || "$EXPERIMENT" = mcmt-pump-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_MCMT_ENTITY_ONLY=1; fi
             export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
@@ -252,7 +254,7 @@ jobs:
             if [[ "$EXPERIMENT" = mcmt-* ]]; then
               if [ "$arm" = B ]; then
                 if ! cmp -s "$candidate" "$d/mods/experimental-mcmt.jar" || ! grep -aq 'MCMT-Pool-Thread-' "$r/mcmt-threads.txt" || grep -aiqE '\[FATAL\]|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
-                if [[ "$EXPERIMENT" = mcmt-pump-* ]] && { ! grep -aq 'MCMT_PUMP replaced=1' "$r/stdout.log" || ! grep -aq 'MCMT_PUMP first barrier' "$r/stdout.log"; }; then candidate_ok=0; fi
+                if [[ "$EXPERIMENT" = mcmt-pump-* ]] && { ! grep -aq 'MCMT_PUMP replaced=1' "$r/stdout.log" || ! grep -aq 'MCMT_PUMP first barrier' "$r/stdout.log" || ! grep -aq 'MCMT_EVENT replaced=1' "$r/stdout.log" || ! grep -aq 'MCMT_ASYNC replaced=1' "$r/stdout.log" || ! grep -aqE 'MCMT_BRIDGE barriers=[1-9][0-9]* events=[1-9][0-9]* waits=[1-9][0-9]*' "$r/stdout.log" || grep -aqE 'Exception in thread "MCMT-Pool-Thread-|cannot be triggered asynchronously' "$r/stdout.log"; }; then candidate_ok=0; fi
                 if [[ "$EXPERIMENT" = mcmt-entity-* || "$EXPERIMENT" = mcmt-pump-* ]]; then cp "$d/config/jmt_mcmt-common.toml" "$r/mcmt-config.toml"; fi
                 sha256sum "$d/mods/experimental-mcmt.jar" > "$r/candidate.sha256" 2>/dev/null || true
               elif [ -e "$d/mods/experimental-mcmt.jar" ] || grep -aq 'MCMT-Pool-Thread-' "$r/stdout.log"; then candidate_ok=0; fi
@@ -309,7 +311,7 @@ jobs:
               if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
               echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = mcmt-* ]]; then
-              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump additionally drains the Arclight main-thread queue at the MCMT barrier. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
+              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump drains the main-thread queue at the MCMT barrier, forwards synchronous events, and changes async-catcher waiting. Pump suppresses per-access warnings in both arms but leaves block mode enabled. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
               echo 'Upstream warns that mods or vanilla may break; do not deploy on a live world.'
               cat build/candidate/mcmt.sha256 2>/dev/null || echo 'INVALID: candidate missing'
             elif [[ "$EXPERIMENT" = region-rust-* ]]; then

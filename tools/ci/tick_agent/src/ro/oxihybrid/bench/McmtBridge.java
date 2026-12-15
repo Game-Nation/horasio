@@ -10,6 +10,12 @@ import java.util.concurrent.locks.LockSupport;
 public final class McmtBridge {
     private static volatile Method drainMethod;
     private static final AtomicLong calls = new AtomicLong();
+    private static final AtomicLong events = new AtomicLong();
+    private static final AtomicLong waits = new AtomicLong();
+    static {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println(
+            "MCMT_BRIDGE barriers=" + calls.get() + " events=" + events.get() + " waits=" + waits.get())));
+    }
     private McmtBridge() {}
 
     // Must run only on the server thread, replacing MCMT's blocking barrier.
@@ -50,6 +56,7 @@ public final class McmtBridge {
             final Method invoke = call;
             java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
             java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
+            events.incrementAndGet();
             queue.invoke(server, (Runnable) () -> {
                 try { invoke.invoke(manager, event); }
                 catch (InvocationTargetException e) { failure.set(e.getCause()); }
@@ -71,6 +78,22 @@ public final class McmtBridge {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("MCMT event bridge unavailable", e);
         }
+    }
+
+    // CompletableFuture.get uses ForkJoinPool.managedBlock and spawns
+    // compensating MCMT workers for each blocked async-catcher operation.
+    // Await the *same* future with a normal latch, preserving its timeout and
+    // exceptions, without multiplying worker threads. Only invoked from the
+    // transformed Arclight checkOp method in this isolated experiment.
+    public static Object awaitFuture(java.util.concurrent.CompletableFuture<?> future, long timeout,
+                                     java.util.concurrent.TimeUnit unit)
+        throws java.lang.InterruptedException, java.util.concurrent.ExecutionException, java.util.concurrent.TimeoutException {
+        if (!Thread.currentThread().getName().startsWith("MCMT-Pool-Thread-")) return future.get(timeout, unit);
+        waits.incrementAndGet();
+        java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        future.whenComplete((value, error) -> done.countDown());
+        if (!done.await(timeout, unit)) throw new java.util.concurrent.TimeoutException();
+        return future.get();
     }
 
 }

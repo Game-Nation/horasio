@@ -17,7 +17,11 @@ public final class McmtBridgeTest {
                 Thread worker = new Thread(() -> {
                     pluginManager.callEvent(new org.bukkit.event.Event(false));
                     if (pluginManager.dispatchedOn == Thread.currentThread()) throw new AssertionError("sync event on worker");
-                    result.complete(42);
+                    server.queue.add(() -> result.complete(42));
+                    try {
+                        Object value = io.izzel.arclight.common.asm.AsyncCatcher.checkOp(result, 2000);
+                        if (!Integer.valueOf(42).equals(value)) throw new AssertionError("wrong future value");
+                    } catch (Exception e) { throw new AssertionError(e); }
                     phaser.arriveAndDeregister();
                 });
                 worker.setName("MCMT-Pool-Thread-test");
@@ -31,6 +35,6 @@ public final class McmtBridgeTest {
         test.setDaemon(true); test.start(); test.join(10000);
         if (test.isAlive()) throw new AssertionError("barrier deadlock");
         if (failure.get() != null) throw new AssertionError(failure.get());
-        System.out.println("MCMT_PUMP_TEST 100 worker events dispatched on server thread");
+        System.out.println("MCMT_PUMP_TEST 100 worker events and async waits dispatched on server thread");
     }
 }
