@@ -23,6 +23,17 @@ def summarize(root):
         analysis = line(d / 'analysis.txt', 'SAMPLED FULL')
         if analysis == 'unavailable':
             analysis = line(d / 'analysis.txt', 'INVALID')
+        invalid = line(d / 'analysis.txt', 'INVALID')
+        valid = line(d / 'analysis.txt', 'VALID sampled')
+        gate = invalid if invalid != 'unavailable' else valid
+        marker = line(d / 'tracker-marker.txt', 'TRACKER_MARKER')
+        action = line(d / 'actions.txt', 'ACTION_PROBE')
+        if action.startswith('ACTION_PROBE VALID '):
+            try:
+                entries = json.loads(action[len('ACTION_PROBE VALID '):])
+                action = f"ACTION_PROBE VALID shards={len(entries)} confirmed={sum(row['confirmed'] for row in entries)}"
+            except (ValueError, KeyError, TypeError):
+                action = 'ACTION_PROBE INVALID: unreadable summary'
         resource = line(d / 'receipt.txt', 'consum:')
         gc = 'unavailable'
         file = d / 'gc-summary.json'
@@ -34,7 +45,7 @@ def summarize(root):
                 pass
         else:
             gc = line(d / 'receipt.txt', 'GC:')
-        yield f'{d.name} | {analysis} | {resource} | {gc}'
+        yield f'{d.name} | gate={gate} | {marker} | {action} | {analysis} | {resource} | {gc}'
 
 def main():
     lines = list(summarize(Path(sys.argv[1])))
