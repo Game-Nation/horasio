@@ -1,6 +1,10 @@
 // Opt-in benchmark diagnostics; this never controls or repairs a client.
 const { monitorEventLoopDelay, performance } = require('node:perf_hooks')
+const fs = require('node:fs')
 function startResourceMonitor (label, population) {
+  let cpus = 'unavailable'
+  try { cpus = /^Cpus_allowed_list:\s*(.+)$/m.exec(fs.readFileSync('/proc/self/status', 'utf8'))?.[1] || cpus } catch (_) {}
+  console.log('BOT_AFFINITY ' + JSON.stringify({ label, cpus }))
   const delay = monitorEventLoopDelay({ resolution: 20 })
   delay.enable()
   let cpu = process.cpuUsage()

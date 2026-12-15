@@ -721,6 +721,8 @@ PY
     continue
   fi
   say "  BOOT: Done în ${booted}s"
+  server_affinity=$(awk '/^Cpus_allowed_list:/ {print $2}' "/proc/$pid/status" 2>/dev/null || true)
+  say "  SERVER_AFFINITY actual=${server_affinity:-unavailable}"
 
   # --- hold with mineflayer ---------------------------------------------
   # The holder is a FILE IN THE REPO, not a heredoc inside a workflow. It used
@@ -803,8 +805,12 @@ PY
     [ "$n" -gt 0 ] || continue
     # Each shard gets its own slice of the bot core set when there are enough
     # cores; otherwise they share the set and the OS schedules them.
+    # Every shard must stay inside the declared bot CPU set even when fewer
+    # cores than shards are available. Previously the empty default silently
+    # let all four Node processes run on the server's cores as well.
     shard_pin=""
-    if [ -n "${BOT_CPUS:-}" ]; then
+    if [ -n "${BOT_CPUS:-}" ] && command -v taskset >/dev/null 2>&1; then
+      shard_pin="taskset -c $BOT_CPUS"
       set -- $BOT_CPUS
       bcpus=$(echo "$BOT_CPUS" | awk -F- '{print $2-$1+1}')
       if [ "${bcpus:-0}" -ge "$procs" ]; then

@@ -143,6 +143,7 @@ jobs:
             echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
             echo '== bot results and recent status =='
             grep -aE '^(HOLD_JSON|HOLD_ERR|VERDICT|HOLD_STATUS)' "$d/hold.raw.txt" 2>/dev/null | tail -100 || true
+            echo '== actual bot affinities =='; grep -a '^BOT_AFFINITY ' "$d/hold.raw.txt" 2>/dev/null || true
             echo '== protocol movement diagnostics =='; grep -a '^PROTOCOL_DIAG ' "$d/hold.raw.txt" 2>/dev/null || true
             echo '== first decoder frame metadata per shard =='; grep -a '^HOLD_FRAME_DIAG ' "$d/hold.raw.txt" 2>/dev/null || true
             echo '== synthetic server login and disconnect excerpts =='
@@ -153,11 +154,11 @@ jobs:
             find "$d/mods" "$d/plugins" -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
           } > "$f"
           cat "$f"
-          if [ "$MODE" = load-protocol ]; then
+          if [[ "$MODE" = load-* ]]; then
             while IFS= read -r line; do
               escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
-              echo "::notice title=protocol-only diagnostic::${escaped}"
-            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|^PROTOCOL_DIAG' "$f" | head -25)
+              echo "::notice title=load diagnostic::${escaped}"
+            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|SERVER_AFFINITY|^BOT_AFFINITY|^PROTOCOL_DIAG' "$f" | head -25)
           fi
           echo "::notice title=profile result::Evidence is in the steady-profile artifact: $f (check for INVALID or incomplete coverage)."
       - name: Run repeated experiment on a cloned temporary world
