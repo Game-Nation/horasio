@@ -687,8 +687,9 @@ jobs:
         run: |
           set -euo pipefail
           cargo check --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --example words_probe 2>&1 | tee "$RUNNER_TEMP/kernel-compile.log"
+          cargo check --manifest-path native/Cargo.toml -p oxihybrid-net-stage --example varint_probe 2>&1 | tee -a "$RUNNER_TEMP/kernel-compile.log"
           mkdir -p "$RUNNER_TEMP/oracle-classes"
-          javac -d "$RUNNER_TEMP/oracle-classes" tools/parity/PacketWordsOracle.java
+          javac -d "$RUNNER_TEMP/oracle-classes" tools/parity/PacketWordsOracle.java tools/parity/VarIntOracle.java
       - name: Report compile result
         if: always()
         run: |

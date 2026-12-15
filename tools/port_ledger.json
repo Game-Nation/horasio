@@ -23,6 +23,15 @@
       "rust_port": "native/kernels/packet_zlib/src/lib.rs::deflate",
       "status": "experimental adapter; not a complete storage port; restart parity unproven",
       "evidence": "https://github.com/iZentric/horasio/actions/runs/49414541624"
+    },
+    {
+      "method": "net.minecraft.network.PacketBuffer.writeVarInt(int) [mapped name to verify on supplied 1.16.5 jar]",
+      "java_hook": "not integrated; exact runtime name unverified",
+      "rust_port": "native/kernels/net_stage/src/codec.rs::encode_varint",
+      "rust_probe": "native/kernels/net_stage/examples/varint_probe.rs",
+      "oracle": "tools/parity/VarIntOracle.java",
+      "status": "existing experimental writer; oracle and Java mapping NOT TESTED; read path not implemented by this entry",
+      "issue": "https://github.com/iZentric/horasio/issues/19"
     }
   ]
 }

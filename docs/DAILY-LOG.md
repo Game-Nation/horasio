@@ -20,3 +20,17 @@
 - Added partial port ledger and a proposed real PacketBuffer Java oracle / Rust
   probe, issue https://github.com/iZentric/horasio/issues/11. Not run yet under
   the owner's no-tests-until-the-end instruction.
+
+## Port inventory and build-only gate
+
+- Planned Forge, world, bridge and protocol slices in issues #12–#20 and
+  catalogued all 29 CUANTIC pack entries in issues #21–#49. These are work
+  items, not claims that any mod runs on the Rust server.
+- Build-only compilation https://github.com/iZentric/horasio/actions/runs/49535881431
+  failed; diagnostic details unavailable from the logs CDN. The initial command
+  required a lockfile that was not tracked. After removing `--locked`,
+  https://github.com/iZentric/horasio/actions/runs/49536131804 passed; no tests,
+  server or client were run and that compilation did not resolve dependencies
+  from a tracked lockfile.
+- Added a VarInt writer oracle/probe and overflow-safe Rust packet staging;
+  both remain untested. Mapped Java method name and reader parity are open.

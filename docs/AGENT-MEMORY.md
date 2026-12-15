@@ -22,3 +22,16 @@
 - Track B Feather + experimental login overlay compiled in build-only Actions
   https://github.com/iZentric/horasio/actions/runs/49527595084. No server,
   Forge client, mod/plugin integration, or performance test was run there.
+- Project and Markdown research: `docs/PROJECT-REVIEW.md` is the scope-qualified
+  project summary and `docs/PROJECT-MARKDOWN-TOPICS.json` is a mechanically
+  classified per-file index. Topic matching is not semantic reading. Oxide's
+  full tree remains unverified because it is hosted outside GitHub.
+- Work queue: issues #12–#20 are ranked initial subsystem slices; #21–#49
+  inventory the 29 CUANTIC entries, not completed ports. Subdivide behavioral
+  features into smaller issues before implementing them. #11 and #19 track
+  the ongoing oracle work. Check active claims and duplicate PRs.
+- Build-only `kernel-compile` run 49535881431 failed; log CDN was inaccessible.
+  The checkout lacks `native/Cargo.lock`, while that job requested `--locked`.
+  After removing that flag the build-only run 49536131804 succeeded. This
+  supports that diagnosis but does not recover the original error message.
+  Dependencies are not locked on that path. Neither run executed tests.

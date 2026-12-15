@@ -109,12 +109,13 @@ pub fn encode_packet(
     id: i32,
     body: &[u8],
 ) -> Result<usize, EncodeError> {
-    let need = varint_len(id) + body.len();
-    if start + need > out.len() {
-        return Err(EncodeError::TooBig {
-            needed: need,
-            available: out.len().saturating_sub(start),
-        });
+    // Check with subtraction, not `start + need`: an attacker-controlled or
+    // erroneous cursor must be refused instead of overflowing or indexing out
+    // of bounds. Saturating the diagnostic size does not affect admission.
+    let need = varint_len(id).saturating_add(body.len());
+    let available = out.len().saturating_sub(start);
+    if start > out.len() || need > available {
+        return Err(EncodeError::TooBig { needed: need, available });
     }
     let mut at = encode_varint(out, start, id);
     out[at..at + body.len()].copy_from_slice(body);

@@ -9,6 +9,7 @@ if [[ ${1:-} != --final || $# -ne 1 ]]; then
   exit 2
 fi
 : "${ORACLE_RUNTIME_CLASSPATH:?supply the local mapped 1.16.5 server and Netty runtime classpath}"
+: "${VARINT_WRITE_METHOD:?supply exact mapped Java PacketBuffer writeVarInt method name}"
 command -v cargo >/dev/null
 command -v javac >/dev/null
 command -v java >/dev/null
@@ -17,7 +18,9 @@ cargo fmt --manifest-path native/Cargo.toml --all -- --check
 cargo clippy --manifest-path native/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path native/Cargo.toml --all-targets
 cargo build --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --example words_probe
+cargo build --manifest-path native/Cargo.toml -p oxihybrid-net-stage --example varint_probe
 scratch=$(mktemp -d "${TMPDIR:-/tmp}/horasio-oracle.XXXXXXXX")
-javac -d "$scratch" tools/parity/PacketWordsOracle.java
+javac -d "$scratch" tools/parity/PacketWordsOracle.java tools/parity/VarIntOracle.java
 python3 tools/parity/packet_words.py --java-classpath "$scratch:$ORACLE_RUNTIME_CLASSPATH" --rust-probe "$root/native/target/debug/examples/words_probe"
+python3 tools/parity/varint.py --java-classpath "$scratch:$ORACLE_RUNTIME_CLASSPATH" --java-method "$VARINT_WRITE_METHOD" --rust-probe "$root/native/target/debug/examples/varint_probe"
 echo "Scratch oracle classes retained at $scratch; no Forge join or complete parity implied."
