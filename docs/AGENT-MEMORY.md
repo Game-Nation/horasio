@@ -801,3 +801,4 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 ### RUST-01 — MinecraftServer.func_230512_b_ read (run 49933784040, commit 5e6c0da4)
 - `MinecraftServer.func_230512_b_(int)` body is `iload_1; ireturn`: an identity. So `EntityTracker.func_241091_a_(int)` returns its argument unchanged. The only clamp in the tracking range is `(viewDistance − 1) * 16` plus the passenger range. This corrects the earlier open question.
 - Kernel primitives added (`b741cc98`, `chunk_rule` module in `native/kernels/tracker_delta`): `effective_range`, `inside`, `block_to_chunk`, `chunk_distance`, with unit tests. Not wired; parity against Java not yet run.
+- kernel-compile run 49934603261 (commit b741cc98): success, which includes `cargo test -p oxihybrid-tracker-delta` (the chunk_rule unit tests run with the existing tests). These are unit tests of the rule primitives, not parity with the Java tracker.
