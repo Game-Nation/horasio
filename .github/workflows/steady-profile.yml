@@ -1319,6 +1319,18 @@ jobs:
           java -cp "$OUT/classes" ChunkRuleOracle "$OUT/cases.txt" "$OUT/expected.txt"
           cargo run --release --locked --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta --example chunk_rule_check -- "$OUT/cases.txt" > "$OUT/got.txt"
           if cmp -s "$OUT/expected.txt" "$OUT/got.txt"; then echo "PARITY ok $(wc -l < "$OUT/got.txt") cases"; else echo "PARITY FAIL"; diff "$OUT/expected.txt" "$OUT/got.txt" | head -20; exit 1; fi
+      - name: Chunk-rule microbenchmark (same cases, Java vs Rust, synthetic)
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/chunk-rule"
+          javac -d "$OUT/classes" tools/parity/ChunkRuleOracle.java tools/parity/ChunkRuleBench.java
+          J=$(java -cp "$OUT/classes" ChunkRuleBench "$OUT/cases.txt")
+          R=$(cargo run --release --locked --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta --example chunk_rule_check -- "$OUT/cases.txt" --bench 2>/dev/null)
+          echo "$J"; echo "$R"
+          jc=$(echo "$J" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p'); rc=$(echo "$R" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p')
+          if [ "$jc" = "$rc" ]; then echo "BENCH checksum match"; else echo "BENCH checksum MISMATCH"; exit 1; fi
+          { echo '### Chunk-rule microbenchmark (synthetic, same process not used; min of 30 reps)'; echo "$J"; echo "$R"; } >> "$GITHUB_STEP_SUMMARY"
       - name: Tracker-delta Java-vs-Rust parity and timing (microbenchmark)
         shell: bash
         run: |
