@@ -32,6 +32,9 @@
 //! test is a separate check that the Java side must make before wiring.
 
 /// Number of u64 words needed to hold one bit per player.
+/// JNI bridge. Not re-exported from the root; see `jni.rs`.
+pub mod jni;
+
 pub fn words_for(players: usize) -> usize {
     players.div_ceil(64)
 }

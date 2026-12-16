@@ -6,7 +6,7 @@ license = "MIT"
 description = "Batched entity-tracking delta: which player/entity pairs entered or left tracking range since the last tick. Pure arithmetic on flat arrays; no Java objects."
 
 [lib]
-crate-type = ["rlib"]
+crate-type = ["cdylib", "rlib"]
 name = "oxihybrid_tracker_delta"
 
 [dependencies]
