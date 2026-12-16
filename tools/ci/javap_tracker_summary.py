@@ -12,10 +12,10 @@ import sys
 
 
 def main(path, method):
+    # GitHub keeps at most 10 notices per step, so this prints ONE notice line.
     text = open(path, encoding="utf-8", errors="replace").read().split("\n")
-    header = [l for l in text if method + "(" in l]
-    print(f"::notice title=javap summary::method={method} header_lines={len(header)} "
-          f"total_invoke_lines={sum(1 for l in text if 'invoke' in l)}")
+    header = sum(1 for l in text if method + "(" in l)
+    total = sum(1 for l in text if "invoke" in l)
     inside = False
     counts = collections.Counter()
     for line in text:
@@ -24,10 +24,11 @@ def main(path, method):
             continue
         if inside and "invoke" in line:
             target = line.split("// ")[-1] if "// " in line else line.strip()
-            counts[target.strip()[:170]] += 1
-    print(f"::notice title=javap summary::distinct_invoke_targets={len(counts)}")
-    for t, n in counts.most_common(40):
-        print(f"::notice title=javap invoke::x{n} {t}")
+            counts[target.strip()[:120]] += 1
+    parts = [f"x{n} {t}" for t, n in counts.most_common(30)]
+    msg = (f"method={method} header_lines={header} total_invoke_lines={total} "
+           f"distinct_targets={len(counts)} :: " + " ; ".join(parts))
+    print(f"::notice title=javap invokes::{msg[:3800]}")
 
 
 if __name__ == "__main__":
