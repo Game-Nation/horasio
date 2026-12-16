@@ -388,7 +388,7 @@ jobs:
           echo "::notice title=JFR sample summary::${escaped}"
           # PLUGIN LOAD PROOF. Which plugin jars the bench copy actually enabled, and
           # any load error, as annotations (the stdout log is not downloadable).
-          { grep -aE 'Enabling (ProtocolLib|PacketEvents)|Could not load|Error occurred while enabling|pluginuri|OMITTED|injection method set' "$d/stdout.log" 2>/dev/null; grep -aE 'pluginuri|OMITTED|injection method set' srv/mf/RAPORT.txt 2>/dev/null; } | sort -u | head -20 | while IFS= read -r line; do
+          { grep -aE 'Enabling (ProtocolLib|PacketEvents)|Could not load|Error occurred while enabling|pluginuri|OMITTED|injection method set' "$d/stdout.log" 2>/dev/null; grep -aE 'pluginuri|OMITTED|injection method set' srv/mf/RAPORT.txt 2>/dev/null; grep -aE -A3 'Error occurred while enabling Essentials|Caused by' "$d/stdout.log" 2>/dev/null | grep -aE 'Caused by|Exception|Error' | head -8; } | sort -u | head -30 | while IFS= read -r line; do
             escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
             echo "::notice title=plugin load::${escaped:0:400}"
           done
