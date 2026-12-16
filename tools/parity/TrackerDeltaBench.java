@@ -78,15 +78,26 @@ public final class TrackerDeltaBench {
         double sink = 0;
         for (int r = 0; r < ROUNDS; r++) {
             long s = System.nanoTime();
-            for (int t = 0; t < BLOCK; t++) { moveAll(players, walk2); sink += javaStep(players, entities, sets2).size(); }
+            for (int t = 0; t < BLOCK; t++) { moveAll(players, walk2); sink += javaStepCount(players, entities, sets2); }
             javaNs += System.nanoTime() - s; javaTicks += BLOCK;
             s = System.nanoTime();
             for (int t = 0; t < BLOCK; t++) { moveAll(players, walk2); sink += NativeTracker.step(players, entities, RADIUS2, state2, out); }
             rustNs += System.nanoTime() - s; rustTicks += BLOCK;
         }
         double jNs = (double) javaNs / javaTicks, rNs = (double) rustNs / rustTicks;
-        System.out.printf("TIMING java_ns_per_tick=%.0f rust_ns_per_tick=%.0f ratio_java_over_rust=%.3f (sink=%.0f)%n",
+        System.out.printf("TIMING java_noalloc_ns_per_tick=%.0f rust_ns_per_tick=%.0f ratio_java_over_rust=%.3f (sink=%.0f)%n",
                 jNs, rNs, jNs / rNs, sink);
+        // Second Java control: the list-building variant the parity pass used.
+        long listNs = 0; long listTicks = 0;
+        List<HashSet<Integer>> sets3 = newSets();
+        Random walk3 = new Random(123L);
+        for (int r = 0; r < ROUNDS; r++) {
+            long s = System.nanoTime();
+            for (int t = 0; t < BLOCK; t++) { moveAll(players, walk3); sink += javaStep(players, entities, sets3).size(); }
+            listNs += System.nanoTime() - s; listTicks += BLOCK;
+        }
+        System.out.printf("TIMING java_list_ns_per_tick=%.0f ratio_java_list_over_rust=%.3f%n",
+                (double) listNs / listTicks, ((double) listNs / listTicks) / rNs);
         String verdict = mismatches == 0 ? "PARITY OK" : "PARITY FAILED";
         System.out.println("VERDICT " + verdict + "; speed is a same-function microbenchmark, not a server result");
         System.exit(mismatches == 0 ? 0 : 4);
@@ -99,6 +110,25 @@ public final class TrackerDeltaBench {
     }
 
     /** Server-shaped baseline: boxed set probe per pair, same order as the kernel. */
+    /** Same probes and order as javaStep, no list and no per-delta arrays. Timing control. */
+    static int javaStepCount(double[] players, double[] entities, List<HashSet<Integer>> sets) {
+        int n = 0;
+        for (int e = 0; e < ENTITIES; e++) {
+            double ex = entities[2 * e], ez = entities[2 * e + 1];
+            HashSet<Integer> set = sets.get(e);
+            for (int p = 0; p < PLAYERS; p++) {
+                double dx = players[2 * p] - ex, dz = players[2 * p + 1] - ez;
+                boolean inside = dx * dx + dz * dz <= RADIUS2;
+                boolean was = set.contains(p);
+                if (inside != was) {
+                    if (inside) set.add(p); else set.remove(p);
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
     static List<long[]> javaStep(double[] players, double[] entities, List<HashSet<Integer>> sets) {
         List<long[]> d = new ArrayList<>();
         for (int e = 0; e < ENTITIES; e++) {
