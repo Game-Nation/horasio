@@ -380,3 +380,9 @@ full-pack A/B. The private raw startup snapshot was uploaded to owner Dropbox;
 see `docs/PRIVATE-HYBRID-CANDIDATE.md`. This process and `/tmp` are ephemeral.
 After it stops, verify the cgroup is empty before deleting that cgroup and its
 one-off test account; do not kill unrelated processes or delete user data.
+
+## 2026-12-16 — T1 + primul push (owner rules rev.4)
+- Permisiunile §3.1 (rev.4) aplicate pentru prima dată: commit + push pe `arena/03a06c1c-horasio` (44adbc9, a8b2302, cea7bd0) — la comanda explicită din mesajul extensiei.
+- T1: untrack 64 fișiere raw (53 log, 6 pyc, server.lzma, 6 player-data). Lecție: gitignore-ul owner-reset anterior a adăugat reguli dar nu a rulat niciodată `git rm --cached` — regulile ignorate nu afectează fișierele track-uite.
+- Clasificarea folosită: raw console/measure logs = artifacts; receipt-uri cu numere parse-ate (reason.txt, facts.json, -load.json, row.csv, hold txt cu oră, profile run-ID txt) = evidence care rămân; payload Mojang (server.lzma) și player-data (banned-ips, usercache, ops, whitelist) = niciodată în git.
+- EULA/§3.1: în viitor, orice server de test/bench pornit de agent va avea eula=true direct, fără întrebare.

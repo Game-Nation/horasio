@@ -74,7 +74,7 @@ Format: `ID | goal | done when (measurable result + run URL) | status | next con
 
 | ID | Goal | Done when | Status | Next step |
 |---|---|---|---|---|
-| T1 | Clean repo: remove the 14 plugin jars, .live/ and raw bench logs from the tree (gitignore, artifacts instead; no history rewrite without notice). | tree clean; public/private answer posted | TODO | `git rm --cached` pe tiparele din .gitignore |
+| T1 | Clean repo: remove the 14 plugin jars, .live/ and raw bench logs from the tree (gitignore, artifacts instead; no history rewrite without notice). | tree clean; evidence = commit + `git ls-files` audit | **DONE 2026-12-16** @ `cea7bd0` | — (audit: `git ls-files \| grep -cE '\.(log\|pyc)$\|foxlaunch\|banned-\|ops\.json\|usercache\|whitelist'` = **0**) |
 | T2 | Merge workflows to the default branch; fix the runner 403. | scheduled jobs on default; 403 cause + missing permission named | TODO | reconciliere istorie (fără strămoș comun) |
 | T3 | Private hash-verified cache of the 8 missing mod files; Forge 36.2.42 engine. | cache verified by hash; engine pinned | TODO | workflow cu acces la rețea |
 | T4 | Start the isolated test server with the full pack and 14 plugins (EULA: see 3.1). | server up, pack + plugins loaded, receipt | TODO | eula=true pe serverul de test (autorizat), VPS runner izolat |
@@ -128,3 +128,10 @@ _(aliniazat la OWNER RULES revizia 4: §0 adaugă deadline-ul + libertatea de ar
   - **§1 FORBIDDEN realiniat**: schimbarea hibridului/arhitecturii/Rust e acum permisă prin §0; interzis rămâne schimbarea definiției produsului + inventare/cercetare/docs/site-uri necesare deadline-ului.
 - Coada T1–T8 rămâne cea din §6 (neschimbată în revizia 4); nota §0 adăugată deasupra cozii; EXTENSION MESSAGE realiniat.
 - Goal check: T4/T5 (A, C) servite — deadline-ul §0 impune exact căile rapide pe care le pregătesc T4 (server pornit) și T5 (tuning cu cifre).
+
+### 2026-12-16 (actualizare 4 — T1 DONE, primul push)
+- **T1 DONE @ `cea7bd0`**: 64 fișiere scoase din index (53 raw `.log`: vps-measure-* ×48, server/boot.log, bench/live/last-* ×4, foxlaunch install.log; 6 `.pyc`; `server.lzma` = payload Mojang; 6 json player-data: banned-ips/ops/usercache/whitelist). Fără history rewrite; fișierele rămân pe disc.
+- Verificat și **inexistent** (partea vacuoasă a sarcinii): 0 jar-uri track-uite sau pe disc; 0 `.live/` pe disc (deja ignorat).
+- **Păstrat** ca dovezi (lanțul de receipt-uri): 372 hold txt, 18 reason.txt, 598 lineup json (facts/probe/load), 56 profile run-ID txt, manifest modpack, scripts.
+- Primul push pe branch: `44adbc9` (fix-uri funcționale JNI/FML) → `a8b2302` (owner rules rev.4 + bibliotecă studiu) → `cea7bd0` (T1) + acest commit.
+- Goal check: T1 (A) — repo-ul curat e premisa releas-ului „working best build" cerut de §0.
