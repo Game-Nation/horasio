@@ -338,3 +338,16 @@ Study matrix: Feather completed success; FerrumC build/test step failed (cause
 unknown until logs/summary accessible); Pumpkin remained in progress. Recheck
 [49652740308](https://github.com/iZentric/horasio/actions/runs/49652740308)
 before reporting an outcome. No idle RSS or whole-server result was measured.
+
+### Private recovery follow-up
+
+`docs/PRIVATE-RECOVERY.md` records verified Dropbox recovery copies of all
+1,073 branch-removed files. No sharing link or explicit file members detected;
+it is not an Actions artifact, public history is not cleaned and archive
+privacy is point-in-time. Earlier pack check used the wrong small `.mrpack`;
+the actual `google_drive/CUANTIC-Client-1.7.7.mrpack` matches connected Drive
+and contains none of the eight exact missing names. The Drive `.rar` is over
+connector's download limit and uninspected. Arclight final 1.16.5 release
+metadata reports Forge 36.2.39. Study matrix now finished with Feather success,
+FerrumC/Pumpkin failures; raw logs inaccessible due network restrictions so
+causes unknown. No server progress or EULA acceptance is implied.

@@ -515,3 +515,30 @@ completed successfully; FerrumC failed in its build/test step, with the exact
 failed command and cause not retrievable locally while the workflow still ran.
 Pumpkin was still running at this snapshot. These are study receipts, not hybrid
 runtime outcomes. Check the linked jobs for eventual status and summaries.
+
+### Private recovery and final study snapshot
+
+User asked to finish the original hybrid work. The connected Dropbox was
+inspected for the eight exact mod names (none found) and a root recovery folder
+was created without shared-folder ID or links. The 1,073 previously removed
+paths all still matched their `405eda02^` Git blob hashes. Three ZIPs containing
+14 plugin JARs, 89 `.live` files and 970 logs were checked member-by-member,
+uploaded privately to owner Dropbox, and their returned Dropbox content hashes
+matched local calculations. See `docs/PRIVATE-RECOVERY.md`. This is not a
+workflow artifact and does not clean main, history, releases, or past exposures.
+
+Correction: the earlier archive check used a 2,284-byte generated `.mrpack`,
+not the owner's actual 90,746,165-byte pack. The latter was found locally,
+verified against the connected Drive SHA-1 and inspected; none of the eight
+exact missing mod names is embedded in it. The larger Drive RAR exceeds the
+connector's 100 MiB limit and has not been inspected. Filename search on Drive
+also found none separately. No claim is made about unsearched storage. Arclight
+final 1.16.5 release metadata says Forge 36.2.39, not requested 36.2.42.
+
+[Study 49652740308](https://github.com/iZentric/horasio/actions/runs/49652740308)
+is now complete: Feather succeeded, FerrumC and Pumpkin failed in their
+build/test steps. Authenticated raw log fetch redirects to a network-blocked
+host, and public pages show exit 1 but not individual command results. Their
+causes and timings remain unknown, no benchmark or idle RSS is claimed. No
+EULA accepted, game started, owner client tested, isolated VPS proven, or
+full-pack stock/tuned metrics obtained.

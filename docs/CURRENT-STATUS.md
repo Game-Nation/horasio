@@ -206,3 +206,18 @@ Pumpkin still running. One small MIT-attributed FerrumC location-table decoder
 has synthetic tests only; [49653979336](https://github.com/iZentric/horasio/actions/runs/49653979336)
 passed. No complete project review, game-start idle RSS, full-pack benchmark,
 real Java parity or newly integrated Feather/Pumpkin component is claimed.
+
+## Private recovery follow-up
+
+The 1,073 paths removed from the working branch at `405eda02` have now been
+backed up in the owner's connected Dropbox, in three archives whose contents
+and uploaded Dropbox content hashes were verified; see `docs/PRIVATE-RECOVERY.md`.
+This is private storage, **not a workflow artifact**, and does not remove the
+old public files from main or history. The owner pack's actual 90 MB `.mrpack`
+was rechecked and none of the eight missing exact filenames is embedded. A
+larger Drive RAR exists but exceeds the connector download limit; its contents
+are unknown. Drive/Dropbox filename search found no separate files. Upstream
+Arclight's final 1.16.5 release reports Forge 36.2.39. Neither conclusion is a
+server compatibility test. The study matrix has finished: Feather succeeded,
+FerrumC and Pumpkin failed in their build/test steps; exact causes were not
+accessible because authenticated log downloads redirect to a blocked host.
