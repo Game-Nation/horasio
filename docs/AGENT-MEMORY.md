@@ -775,3 +775,10 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Lesson: run-to-run variance is larger than the single-setting effects I can test here. Future A/B needs either a much larger N, or a deterministic workload (fixed bot seeds, fixed positions) to reduce variance first.
 - Next upgrade (not yet done): stock vs fast tier as one A/B, which needs the hard-coded `arclight-mods-plugins-perf` path parameterized in the workflow.
 
+## RUST-01 — tracker_delta kernel: parity OK, microbench 4.5x (same function), NOT on the server (learned)
+
+- Target: `ChunkManager$EntityTracker` per-tick visibility loop, the largest profiled Java path that is pure arithmetic plus set membership. Kernel `native/kernels/tracker_delta`: per-entity bitset of tracked players, returns only add/remove deltas. Pure Rust, zero dependencies, JNI surface in `jni.rs` on the repo's `jni_common.rs`.
+- Rust tests (kernel-compile run [49915985874]): 5 unit tests plus parity against an independent naive reference over 300 ticks, 131 players, 57 entities; the boundary tie goes to tracked; multi-word (>64 players) covered.
+- Java-vs-Rust bench (`tools/parity/tracker_delta_bench.sh`, run [49916298592]): PARITY 600 ticks, 40,000 pairs, 44,921 deltas, 0 mismatches against the Java HashSet baseline. TIMING java 312,679 ns/tick vs rust 69,441 ns/tick, ratio 4.5x.
+- Limits, stated plainly: (1) the Java baseline allocates a list per tick, so part of the 4.5x is allocation, not set cost; a non-allocating Java control is still required before any claim. (2) The Rust timing includes JNI pinning per call. (3) This is one function on synthetic positions. It is not the server, not a tick, not MSPT. (4) Not wired: the server still runs the Java tracker. Wiring needs a mixin on the real tracker and an A/B on the 30-bot profile; `PlayerTrackingSetMixin` exists in the repo and is NOT configured.
+

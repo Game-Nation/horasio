@@ -268,3 +268,7 @@ Arms: baseline (no override, view-distance 6) and override `view-distance=4`. On
 
 Pairwise p95 comparison gives AUC ~0.49, so the difference is consistent with noise. The spread between identical configs is larger than the apparent gain. Runs are listed in `docs/AGENT-MEMORY.md`. Verdict: no measured gain; keep view-distance 6; do not claim a gain.
 
+## Kernel microbench — tracker_delta, Java vs Rust, same process (NOT a server result)
+
+Run [49916298592] (commit d97b011c). 100 players, 400 entities, radius 48, 600 parity ticks, 150 timing ticks in alternating blocks. Parity: 0 mismatches. Timing: Java HashSet baseline 312,679 ns/tick, Rust 69,441 ns/tick, ratio 4.5x. Caveats: the Java baseline allocates per tick; JNI pinning is included; synthetic positions. Not a server measurement; not promoted.
+
