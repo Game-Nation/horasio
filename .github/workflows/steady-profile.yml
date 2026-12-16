@@ -265,6 +265,7 @@ jobs:
           HOLD_DIAG_CLIENT: ${{ inputs.mode == 'load-protocol' && 'protocol' || 'mineflayer' }}
           BOT_DIAG_RESOURCES: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           BOT_PROCS: '4'
+          HOLD_DIAG_STALL: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared' || inputs.mode == 'load-protocol') && '6000' || '1500' }}
@@ -376,6 +377,12 @@ jobs:
           escaped=${escaped//$'\r'/'%0D'}
           escaped=${escaped//$'\n'/'%0A'}
           echo "::notice title=JFR sample summary::${escaped}"
+          for dump in "$d"/stall-40.txt "$d"/stall-90.txt; do
+            [ -s "$dump" ] || continue
+            frames=$(awk '/^"Server thread"/{on=1} on&&/^$/{exit} on' "$dump" | head -14 | cut -c1-160)
+            escaped=${frames//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}; escaped=${escaped//$'\n'/'%0A'}
+            echo "::notice title=server thread stall $(basename "$dump" .txt)::${escaped}"
+          done
           python3 - "$d/hold.raw.txt" <<'PY' || true
           import json, sys
           lag, gap, n = 0, 0, 0

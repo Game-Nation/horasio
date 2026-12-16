@@ -903,6 +903,15 @@ PY
     ( sleep 50; timeout 15 jcmd "$pid" Thread.print > "$dir/mcmt-threads.txt" 2>&1 || true ) &
     mcmt_dump_pid=$!
   fi
+  # THREAD DUMPS DURING A STALL.
+  # The 6-second load run showed the server at 0% CPU while the bots reported a
+  # 28 s keep_alive gap: the server thread is waiting, not computing, and
+  # per-tick timing cannot say on what. Two dumps during the hold show the
+  # Server thread's frame when it is not in a tick. Off unless requested.
+  if [ "${HOLD_DIAG_STALL:-0}" = 1 ]; then
+    ( sleep 40; timeout 15 jcmd "$pid" Thread.print > "$dir/stall-40.txt" 2>&1 || true
+      sleep 50; timeout 15 jcmd "$pid" Thread.print > "$dir/stall-90.txt" 2>&1 || true ) &
+  fi
   region_save_pid=""
   if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
     # Same deliberately save-heavy workload in both arms. Commands are issued
