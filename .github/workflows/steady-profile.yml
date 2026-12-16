@@ -1327,7 +1327,7 @@ jobs:
           javac -d "$OUT/classes" tools/parity/ChunkRuleOracle.java tools/parity/ChunkRuleBench.java
           J=$(java -cp "$OUT/classes" ChunkRuleBench "$OUT/cases.txt")
           R=$(cargo run --release --locked --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta --example chunk_rule_check -- "$OUT/cases.txt" --bench 2>/dev/null)
-          echo "$J"; echo "$R"
+          echo "::notice title=chunk-rule bench java::$J"; echo "::notice title=chunk-rule bench rust::$R"
           jc=$(echo "$J" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p'); rc=$(echo "$R" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p')
           if [ "$jc" = "$rc" ]; then echo "BENCH checksum match"; else echo "BENCH checksum MISMATCH"; exit 1; fi
           { echo '### Chunk-rule microbenchmark (synthetic, same process not used; min of 30 reps)'; echo "$J"; echo "$R"; } >> "$GITHUB_STEP_SUMMARY"
