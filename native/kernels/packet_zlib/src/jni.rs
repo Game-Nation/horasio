@@ -210,6 +210,13 @@ pub extern "C" fn ohi_packet_bound(input_len: i32) -> i32 {
 }
 
 /// Standalone experimental Forge bridge, same contract as NativeLibrary.
+///
+/// # Safety
+/// `env` and both object handles must be valid for this JVM call, and both
+/// objects must be live direct `ByteBuffer`s. Their memory ranges must not
+/// overlap or be accessed concurrently; `input_len` must fit the input buffer,
+/// and the output buffer must have room for `bound(input_len)`. The JNI handles
+/// and direct-buffer storage must remain valid for the duration of the call.
 #[export_name = "Java_ro_oxihybrid_rustnet_NativeCodec_deflate"]
 pub unsafe extern "C" fn rustnet_deflate(
     env: JniEnv, clazz: JObject, input: JObject, input_len: i32, output: JObject,
