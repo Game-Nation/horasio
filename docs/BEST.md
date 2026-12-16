@@ -255,3 +255,16 @@ Same identity as the owner ratchet: 30 synthetic bots, 4 shards, 150 s steady ho
 - GC maximum pause: NOT MEASURED in the readout yet (`gc.log` is in the artifact only).
 - These values describe a synthetic 30-bot diagnostic, not 24-hour operation, not Forge-client compatibility, not the owner pack. No product best exists.
 
+## Config A/B — view-distance 6 vs 4 at 30 bots (negative, not promoted)
+
+Correction: the `*-perf` profile rows run `tools/ci/perf_profile.py --tier fast`, which already sets `view-distance=6`, `simulation-distance=6` and other tuning. The earlier "view-distance=8" assumption was wrong; the baseline is the fast tier, not stock.
+
+Arms: baseline (no override, view-distance 6) and override `view-distance=4`. Only view-distance changes; the rest of the fast tier is identical. Same 30-bot workload, 4 shards, 148 s full-population window, hosted runner.
+
+| Arm | Runs | p95 median (ms) | p95 range (ms) | p50 median (ms) | Median CPU (cores) |
+| --- | --- | --- | --- | --- | --- |
+| baseline (view 6) | 12 | ~33.8 | 17.7–42.7 | ~9.4 | 0.4–0.9 |
+| view-distance 4 | 8 | ~26.0 | 20.5–43.5 | ~8.5 | 0.4–0.8 |
+
+Pairwise p95 comparison gives AUC ~0.49, so the difference is consistent with noise. The spread between identical configs is larger than the apparent gain. Runs are listed in `docs/AGENT-MEMORY.md`. Verdict: no measured gain; keep view-distance 6; do not claim a gain.
+

@@ -767,3 +767,11 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Kernel check: none of these has a primitive, bounded input with an independent oracle. `binarySearch0` sorts Comparable tickets, not primitive keys, so a Rust port would need a key-extraction change to the owner's behavior. The random-tick path reads Java block-state objects. No port.
 - Next upgrade (config step 1 in the owner order, not Rust): an A/B that changes only one server setting on the same 30-bot workload. Candidates from the queue: view or simulation distance, or entity activation range. Compare p50/p95/p99 and CPU to the 2-run baseline above.
 
+## RUST-01 — view-distance A/B at 30 bots: no measurable gain; baseline was already the fast tier (learned)
+
+- The `-perf` rows apply `tools/ci/perf_profile.py --tier fast` (view 6, sim 6, activation, item merge, autosave spreading, max-tick-time off). My earlier belief that the baseline was view-distance 8 was wrong. `prepare_dir` writes 8, then the perf tier overwrites it to 6. A pre-start notice (`7f425e9d`) and a post-run config notice (`9750f055`) confirmed this.
+- Override path: `HOLD_VIEW_DISTANCE` from the workflow input `view_distance` (`11b064a3`); applied with sed after the perf tier. Verified: override 4 shows `view-distance=4` in the post-run notice.
+- Runs (tick-method p50/p95/p99 ms): baseline 12 runs, p95 17.7–42.7 (median ~33.8); view 4, 8 runs, p95 20.5–43.5 (median ~26.0). Pairwise AUC for p95 ~0.49. Identical configs vary by 2x at p95, so this harness cannot resolve a 25% change with 8–12 runs. Recorded in `docs/BEST.md`.
+- Lesson: run-to-run variance is larger than the single-setting effects I can test here. Future A/B needs either a much larger N, or a deterministic workload (fixed bot seeds, fixed positions) to reduce variance first.
+- Next upgrade (not yet done): stock vs fast tier as one A/B, which needs the hard-coded `arclight-mods-plugins-perf` path parameterized in the workflow.
+
