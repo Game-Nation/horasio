@@ -88,6 +88,15 @@ function recordError (value) {
   if (!errors.includes(message) && errors.length < 8) errors.push(message)
 }
 let rttSamples = []
+// Client-side health, reported in HOLD_STATUS. A keepAliveError disconnect
+// means this process did not see a keep_alive for 30 s. Two causes look the
+// same from the server: the server did not send one (server thread stalled),
+// or this Node process could not read it (event loop starved). The lag
+// monitor and the largest keep_alive gap say which one happened.
+const { monitorEventLoopDelay } = require('perf_hooks')
+const loopLag = monitorEventLoopDelay({ resolution: 20 })
+loopLag.enable()
+let kaGapMaxMs = 0
 let versionReported = false
 let frameDiagnosticReported = false
 const stopResourceMonitor = process.env.BOT_DIAG_RESOURCES === '1'
@@ -116,6 +125,13 @@ function spawnOne(i) {
     })
     if (bot._client && typeof bot._client.prependListener === 'function') {
       installVelocityCompatibility(bot._client)
+    }
+    if (bot._client && typeof bot._client.on === 'function') {
+      bot._client.on('keep_alive', () => {
+        const now = Date.now()
+        if (bot.lastKeepAliveAt) kaGapMaxMs = Math.max(kaGapMaxMs, now - bot.lastKeepAliveAt)
+        bot.lastKeepAliveAt = now
+      })
     }
     const frameDiagnostic = process.env.BOT_DIAG_FRAMES === '1'
       ? installFrameDiagnostic(bot._client) : null
@@ -346,8 +362,13 @@ function stopMotion () {
     holding = true
     const reportStatus = () => console.log('HOLD_STATUS ' + JSON.stringify({
       label, at: Date.now(), target,
-      alive: bots.filter(b => b.oxiSpawned && !b.endedEarly).length
+      alive: bots.filter(b => b.oxiSpawned && !b.endedEarly).length,
+      loop_lag_max_ms: Math.round(loopLag.max / 1e6),
+      loop_lag_p99_ms: Math.round(loopLag.percentile(99) / 1e6),
+      keepalive_gap_max_ms: kaGapMaxMs,
     }))
+    loopLag.reset()
+    kaGapMaxMs = 0
     reportStatus()
     const statusTimer = setInterval(reportStatus, 5000)
     const end = Date.now() + HOLD

@@ -382,6 +382,23 @@ jobs:
               echo "::notice title=load diagnostic::${escaped}"
             done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|SERVER_AFFINITY|^BOT_AFFINITY|^PROTOCOL_DIAG|^HOLD_ERR|^HOLD_JSON|kicked:|end: ' "$f" | cut -c1-400 | head -60)
           fi
+          python3 - "$d/hold.raw.txt" <<'PY' || true
+          import json, sys
+          lag, gap, n = 0, 0, 0
+          for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+              if not line.startswith('HOLD_STATUS '):
+                  continue
+              try:
+                  st = json.loads(line[len('HOLD_STATUS '):])
+              except ValueError:
+                  continue
+              n += 1
+              lag = max(lag, st.get('loop_lag_max_ms', 0) or 0)
+              gap = max(gap, st.get('keepalive_gap_max_ms', 0) or 0)
+          msg = ('CLIENT HEALTH bot-process event-loop max lag %d ms, largest keep_alive gap %d ms, %d status samples; '
+                 'keep_alive gap above 30000 ms means the server did not send one, lag above 30000 ms means the bot process was starved' % (lag, gap, n))
+          print('::notice title=client health::' + msg)
+          PY
           echo "::notice title=profile result::Evidence is in the steady-profile artifact: $f (check for INVALID or incomplete coverage)."
       - name: Run repeated experiment on a cloned temporary world
         if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'rustchunk-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-')
