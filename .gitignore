@@ -114,3 +114,20 @@ bench/live/opt-run/
 # rules do not remove existing Git history or guarantee artifact confidentiality.
 bench/lineup/**/*-load.txt
 bench/lineup/**/server-join-lines.txt
+
+# ---------------------------------------------------------------------------
+# T1 (OWNER RULES sec.6, 2026-12-16): raw logs, Mojang payload, player data,
+# pyc — scoase din arborele track-uit (fara history rewrite; files raman local).
+# Receipts-urile cu numere (reason.txt, facts.json, -load.json, row.csv,
+# bench/hold/*.txt cu ore, bench/profile/*-runID.txt) raman: sunt dovezile.
+*.pyc
+vps-measure-*.log
+server/
+bench/live/last-*.log
+bench/profile/*/foxlaunch-data/
+bench/profile/*/banned-ips.json
+bench/profile/*/banned-players.json
+bench/profile/*/ops.json
+bench/profile/*/usercache.json
+bench/profile/*/usernamecache.json
+bench/profile/*/whitelist.json
