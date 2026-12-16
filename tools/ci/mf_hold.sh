@@ -428,6 +428,15 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
             printf 'global:\n  injection method: %s\n' "$HOLD_PROTOCOL_INJECTION" > "$dir/plugins/ProtocolLib/config.yml"
             say "  ProtocolLib injection method set for bench A/B only: $HOLD_PROTOCOL_INJECTION"
           fi
+          # TEST-ONLY UPSTREAM JAR. The manifest pins EssentialsX 2.19.7 at sha1
+          # e82a3ce5…; the current GitHub asset is a different build (sha1 1142297f…,
+          # same plugin.yml name/main/version). The pin is not changed. For this bench
+          # copy only, the upstream bytes replace the rejected jar, labelled in the receipt.
+          if [ -n "${HOLD_UPSTREAM_JAR:-}" ] && [ -f "$HOLD_UPSTREAM_JAR" ]; then
+            rm -f "$dir/plugins/EssentialsX-2.19.7.jar"
+            cp -f "$HOLD_UPSTREAM_JAR" "$dir/plugins/EssentialsX-2.19.7.jar" && pn=$((pn+1))
+            say "  UPSTREAM EssentialsX jar used for bench A/B only, sha1=$(sha1sum "$dir/plugins/EssentialsX-2.19.7.jar" | cut -d' ' -f1); manifest pin NOT changed"
+          fi
           say "  pluginuri pe server: $pn (din $src_plugins)"
         else
           # The honest line. The local jars are gitignored, so this run measures

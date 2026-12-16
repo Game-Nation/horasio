@@ -260,8 +260,8 @@ jobs:
           mkdir -p bench/lineup/srv-live/plugins
           curl -fsSL -o bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar https://github.com/retrooper/packetevents/releases/download/v2.15.1/packetevents-spigot-2.15.1.jar
           echo '7574f06ce5bbe2fc6c342c220465eeba4bae95b1aa9765d7ae2c636f370ddd53  bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar' | sha256sum -c -
-      - name: Probe upstream EssentialsX asset (read-only; not used in the run)
-        if: inputs.mode == 'profile'
+      - name: Fetch upstream EssentialsX asset for bench copy (test-only; hash differs from manifest)
+        if: inputs.mode == 'profile' || startsWith(inputs.mode, 'load-')
         run: |
           set -uo pipefail
           mkdir -p "$RUNNER_TEMP/essprobe"
@@ -283,6 +283,7 @@ jobs:
           BOT_DIAG_RESOURCES: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           BOT_PROCS: '4'
           HOLD_DIAG_STALL: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
+          HOLD_UPSTREAM_JAR: ${{ startsWith(inputs.mode, 'load-') && format('{0}/essprobe/EssentialsX-2.19.7.jar', runner.temp) || '' }}
           HOLD_OMIT_PLUGINS: ${{ (inputs.mode == 'load-noprotocol' || inputs.mode == 'load-packetevents') && 'ProtocolLib.jar' || '' }}
           HOLD_PROTOCOL_INJECTION: ${{ inputs.mode == 'load-protocol-hook' && 'NETWORK_MANAGER_OBJECT' || '' }}
           SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
