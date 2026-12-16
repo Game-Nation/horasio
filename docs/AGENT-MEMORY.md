@@ -446,9 +446,11 @@ continue work asynchronously after a turn ends.
   against EssentialsX 2.20.1; it does not prove the owner's 2.19.7 plugin works
   in the actual server.
 - Local sandbox has no Java/Cargo executables. No VPS/live world was touched.
-  Local private candidate remains 14 verified server mods + 14 plugin JARs,
-  eight missing/mismatched mod inputs, and Forge 36.2.39; the client target is
-  36.2.42. The hosted verify-only input audit discards downloads. Full pack,
+  Local private candidate metadata records 14 present server-mod inputs and
+  14 plugin JARs, with eight mod inputs missing/mismatched; this is not a
+  license or runtime verification. The engine reports Forge 36.2.39 versus
+  client target 36.2.42; the hosted verify-only audit discarded downloads.
+  Full pack,
   unchanged Forge client join, actual functionality for all plugins, 24-hour
   stability and any production performance win remain unproven.
 - Next: securely assemble a complete private candidate and resolve the engine
