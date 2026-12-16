@@ -155,16 +155,20 @@ waiting for heavy load tests. The full objective is **not achieved**.
 OWNER NEEDS. `HYB-01` is blocked by exact private inputs and a verified Forge
 36.2.42 runtime. `MET-01` is complete only for the synthetic
 Arclight/OxiHybrid smoke (run 49770084121); it is not a benchmark baseline.
-`PERF-01` is now IN PROGRESS on a controlled public-subset G1 A/B using
-`steady-profile.yml` `g1-matrix`: 30 synthetic moving bots, cloned fixture,
-matched A/B on each `ubuntu-latest` runner, 2G/3G strata. This is exploratory,
-not the owner's full product pack or a product best. `docs/BEST.md` explicitly
-keeps the product-score table NOT ESTABLISHED. The status dashboard now has a
-product-only best-history chart/table and an explicit empty state; its
-`best_history` snapshot is empty, and these local changes have not been deployed.
-`RUST-01` remains queued after configuration/known optimization experiments and
-a fresh profile; its first FluidState candidate was rejected without code or
-A/B changes. The 22-project audit is non-blocking. This is a snapshot, not a
+`PERF-01` remains IN PROGRESS. Exploratory G1 matrix [49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
+completed at `72781d0`: at 2G, Aikar G1 had 17.564 ms mean tick-method p95
+versus 17.782 ms for plain G1, but RSS rose from 2,101.5 to 2,550 MB; at 3G,
+p95 was 19.064 vs 20.165 ms while RSS rose from 2,695 to 3,624 MB. Follow-up
+Aikar-vs-Shenandoah [49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625)
+showed worse Shenandoah p95 (18.322 vs 15.001 ms) and CPU (13.5% vs 12.0%)
+despite lower GC time/max pause. No collector/flags are promoted; neither run
+is a product baseline. Full results and limitations are in `docs/BEST.md` and
+`docs/NEXT.md`. The product-score table remains NOT ESTABLISHED. The status
+dashboard still has an empty product-only best-history chart/table; its
+`best_history` snapshot is empty, and these site changes have not been deployed.
+`RUST-01` remains queued after the configuration experiments and a fresh usable
+profile; its first FluidState candidate was rejected without code or A/B
+changes. The 22-project audit is non-blocking. This is a snapshot, not a
 replacement queue.
 
 ## Working rules and recovery
@@ -297,5 +301,6 @@ pack; eight mod inputs are still missing. Errors and class-loading warnings
 remain. It is a temporary sandbox process with a ten-minute automatic limit,
 not the VPS, a real client join or a public service. A private startup-log
 snapshot was saved to Dropbox. Isolation, limits and caveats are documented in
-`docs/PRIVATE-HYBRID-CANDIDATE.md`. No valid performance metrics have been
-obtained; the comparison table remains pending.
+`docs/PRIVATE-HYBRID-CANDIDATE.md`. No qualifying full-pack/product metrics have
+been obtained; the product comparison table remains pending. Exploratory G1
+and Shenandoah results are recorded separately in `docs/BEST.md`.

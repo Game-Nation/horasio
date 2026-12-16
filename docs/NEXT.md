@@ -116,7 +116,7 @@ synthetic evidence is always labeled synthetic.
 | --- | --- | --- | --- | --- |
 | HYB-01 | Complete private 1.16.5 candidate and prove the owner's unchanged Forge client, mods and 14 plugins. | Exact manifest inputs and compatible Forge 36.2.42 engine are privately hash-verified; bounded isolated server boots; a real unchanged Forge client joins and plugin/mod behavior is checked. Attach private-safe evidence and the run URL; never publish JARs or private logs. | BLOCKED: 8 exact mod inputs and a verified 36.2.42 hybrid runtime are not available in the workspace or the targeted connected-storage search. | Obtain the exact inputs from a legitimate private source, verify manifest hashes, then identify a compatible engine. Do not substitute builds or upload binaries to public artifacts. |
 | MET-01 | Capture one-second real process metrics during idle and a smoke workload, with a CSV artifact. | A hosted run URL and artifact contain timestamped CPU, RSS, JVM heap (when `jstat` works), GC pause count/time from the JVM log, thread count and network counters. Mark network counters as network-namespace totals, not PID-local. This clean Arclight/OxiHybrid smoke is synthetic evidence only. | DONE — synthetic only; hosted evidence in run 49770084121 below. | Reuse the sampler for a later isolated candidate; do not treat this as the full-pack A/B or a performance result. |
-| PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — bounded public-subset G1 flag comparison is independent of HYB-01, but is exploratory and not a product baseline. | Run `steady-profile.yml` `g1-matrix` (plain G1 vs Aikar G1, matched 30-bot fixture at 2G/3G); record each arm and caveats in `docs/BEST.md`/STATUS. If no gain, log it and start the next config/flag A/B in this turn. Keep the full-pack product baseline blocked until exact inputs/runtime are available. |
+| PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — exploratory public-subset G1 matrix [49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481) and 2G Aikar-vs-Shenandoah follow-up [49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625) completed; mixed trade-offs, no setting promoted and no product baseline. | Keep the owner-pack benchmark blocked until HYB-01 supplies the exact inputs and verified Forge 36.2.42 runtime. For further synthetic config work, keep plain G1 as the lower-RSS control and compare one flag at a time; all measurements and scope limits are in `docs/BEST.md`. |
 | RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | TODO — first profile candidate traced and rejected as unsuitable for Rust; no code/A-B change. Run after config/flags and known optimization patches, following a fresh profile. | Trace the next candidate from run 49757096630 only when the profile/stack is accessible; reject Java object/shape APIs unless a narrow batchable kernel and parity oracle are demonstrated. Raw profile artifact remains inaccessible here. |
 | STUDY-22 | Complete the requested pinned-SHA audit of Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather and Oxide. | 22 cards plus a summary table record exact SHA, LICENSE text/file, last commit, AI/agent policies and public developer statements, every workflow/trigger/runner/job/script/matrix/cache, testing/parity/benchmark and work-splitting methods, build/test results when safely runnable, reusable paths and COPY/REIMPLEMENT/SKIP decision. Run URL(s) recorded. No upstream PRs/issues/comments or code without license clearance. | TODO — parallel only; never blocks HYB-01, MET-01 or RUST-01 | Continue the existing partial ledger: verify pinned identities and licenses first, then write one bounded card at a time. Record inaccessible hosts/statements as gaps, not as completed review. |
 | EXT-01 | Provide the requested Chrome continuation extension for the queue prompt. | Source/package, reproducible local checks and a manual Arena-page smoke URL/result. It must show a visible stop control and send counter, avoid reading workspace/secrets, and never claim Arena compatibility without a real page test. | TODO — supporting tool, not a server result | Check the workspace for the previously mentioned extension artifact; if none is present, implement and test it only after the higher-priority metric task. |
@@ -180,6 +180,35 @@ synthetic evidence is always labeled synthetic.
 - No Rust code, microbenchmark or A/B changed in this trace. Next inspect the
   full caller/stack evidence for the next candidate, or record the raw artifact
   limitation and choose a different isolated workload before implementing code.
+
+## PERF-01 — exploratory results; product benchmark remains blocked
+
+- Plain G1 versus Aikar G1 completed in
+  [run 49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
+  at `72781d073f901519e635d23064e1af33d4707cb6`. Both heap jobs completed
+  four-arm ABBA with 30/30 synthetic bots. At 2G, Aikar p95 tick-method time
+  averaged 17.564 ms versus 17.782 ms, while mean process RSS rose from
+  2,101.5 to 2,550 MB. At 3G, Aikar averaged 19.064 ms versus 20.165 ms, while
+  RSS rose from 2,695 to 3,624 MB. Worst full-run GC pauses fell in both
+  strata; the two repeats and short instrumented public subset do not support
+  a product setting. Full per-arm metrics are in `docs/BEST.md`.
+- Per-heap recovery runs [49783744662](https://github.com/iZentric/horasio/actions/runs/49783744662)
+  and [49783744797](https://github.com/iZentric/horasio/actions/runs/49783744797)
+  restored and summarized all four arms. Each matrix job captured its own
+  fixture, so only compare within the same heap/job.
+- The next collector test was Aikar G1 versus Shenandoah on 2G, four valid
+  ABBA arms, in [run 49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625)
+  at `a0695e2fa5ffe035a8c33db9f2619380eea255cd`. Shenandoah lowered mean
+  whole-run GC time (219.758 vs 1,261.324 ms) and worst observed pause (48.905
+  vs 118.849 ms) but worsened tick-method p95 (18.322 vs 15.001 ms) and CPU
+  (13.5% vs 12.0% host); it is not retained. Recovery run
+  [49787630415](https://github.com/iZentric/horasio/actions/runs/49787630415)
+  summarized all arms and parsed maximum pauses directly from each `gc.log`.
+- These are synthetic diagnostic tests on a public mod/plugin subset, not the
+  owner's complete pack, Forge 36.2.42, a real-client join, a 24-hour soak or a
+  product-best comparison. `docs/BEST.md` keeps the product metrics
+  NOT MEASURED and `best_history` remains empty. The product baseline still
+  depends on the exact private inputs and compatible runtime listed below.
 
 ## OWNER NEEDS — exact blockers, not questions
 

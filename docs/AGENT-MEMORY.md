@@ -464,3 +464,40 @@ continue work asynchronously after a turn ends.
   version; run it only in a bounded isolated scratch; verify real client
   gameplay and plugin behavior before optimization or A/B. Public Actions must
   not retain or upload private JARs/logs.
+
+## PERF-01 exploratory results — no product setting selected
+
+The unblocked plain-G1 versus Aikar-G1 `g1-matrix` completed in
+[49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
+at commit `72781d073f901519e635d23064e1af33d4707cb6`. Both 2G and 3G jobs
+completed four same-runner ABBA arms with 30 synthetic bots confirmed for
+roughly 118–119 seconds per arm. Per-heap recovery runs
+[49783744662](https://github.com/iZentric/horasio/actions/runs/49783744662)
+and [49783744797](https://github.com/iZentric/horasio/actions/runs/49783744797)
+reported all arms. Compare only within a heap: 2G plain→Aikar averaged
+13.5→13.5% host CPU, 2,101.5→2,550 MB RSS, tick-method p50/p95
+7.356/17.782→7.234/17.564 ms, and worst observed whole-run STW pause
+199.729→69.719 ms. At 3G those values were 14.5→13.5%, 2,695→3,624 MB,
+9.029/20.165→8.590/19.064 ms, and 184.347→129.230 ms. The lower p95/GC
+numbers are offset by materially higher RSS; only two short repeats on a public
+subset are insufficient to select a product setting. Each heap job captured a
+different fixture. `docs/BEST.md` has the full table, units and limitations.
+
+The same-turn follow-up compared Aikar G1 with Shenandoah at 2G in
+[49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625),
+commit `a0695e2fa5ffe035a8c33db9f2619380eea255cd`. Recovery run
+[49787630415](https://github.com/iZentric/horasio/actions/runs/49787630415)
+reported all four valid ABBA arms and parsed each `gc.log`. Mean tick-method
+p50/p95 was 6.311/15.001 ms for Aikar and 7.404/18.322 ms for Shenandoah;
+CPU was 12.0% vs 13.5% host, RSS 2,561 vs 2,553.5 MB, mean whole-run GC time
+1,261.324 vs 219.758 ms, and worst observed STW pause 118.849 vs 48.905 ms.
+Shenandoah cut GC pauses but raised p95 22.1% and CPU 1.5 percentage points;
+not retained. Neither run is a full owner-pack/Forge-36.2.42 benchmark or a
+product-best result. HYB-01 blockers remain; `docs/BEST.md`'s product table and
+site `best_history` stay empty.
+
+Commit `493e0f36` made `recover_bench_summary.py` fall back to parsing each
+arm's `gc.log` when `gc-summary.json` is absent, instead of losing max-pause
+evidence in the aggregate receipt. Local recovery regression tests passed 2/2;
+GC parser self-test passed 6/6. This is a bounded evidence-recovery change, not
+a runtime or performance change.

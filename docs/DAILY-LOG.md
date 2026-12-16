@@ -774,6 +774,44 @@ this changes it into the build command for the current repository artifact:
   existing hybrid comparison page now has the required site navigation.
 - Local checks: heartbeat tests and JavaScript syntax checks passed; site
   verifier 140/140, GC parser self-test 6/6, tick-analysis unittest 1/1,
-  public-tree scan and `git diff --check` passed. No benchmark was run, no
-  performance gain is claimed, and no Vercel deployment was made. The product
-  best remains NOT ESTABLISHED; the exploratory G1 matrix remains pending.
+  public-tree scan and `git diff --check` passed. No benchmark was run in that
+  dashboard change; the product best remains NOT ESTABLISHED and the G1 matrix
+  was pending at that point.
+
+### PERF-01 — exploratory G1 matrix and collector follow-up
+
+- The plain-G1 versus Aikar-G1 matrix
+  [49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
+  completed successfully at `72781d073f901519e635d23064e1af33d4707cb6`.
+  Both the 2G and 3G jobs completed all four same-runner ABBA arms. Recovery
+  summaries from [49783744662](https://github.com/iZentric/horasio/actions/runs/49783744662)
+  and [49783744797](https://github.com/iZentric/horasio/actions/runs/49783744797)
+  reported all four arms in each stratum. All arms confirmed 30 synthetic bots
+  for roughly 118–119 seconds; each job used Temurin JDK 11.0.33.1. The 2G and
+  3G jobs captured distinct fixtures (`ee71aa7c…` and `2dd4fb94…` respectively).
+- Means below are across the two repeats per arm; max GC pause is the worst
+  complete-run GC-log pause across those two repeats. At 2G, plain G1 → Aikar:
+  CPU 13.5% → 13.5% host, RSS 2,101.5 → 2,550 MB, tick-method p50/p95
+  7.356/17.782 → 7.234/17.564 ms, and max STW GC pause 199.729 → 69.719 ms.
+  At 3G, CPU 14.5% → 13.5%, RSS 2,695 → 3,624 MB, tick-method p50/p95
+  9.029/20.165 → 8.590/19.064 ms, and max pause 184.347 → 129.230 ms.
+  Aikar lowered tick-method p95 and GC pause metrics but used substantially
+  more RSS (21.3% more at 2G; 34.5% at 3G). These two repeats on a short
+  synthetic public subset do not justify promoting Aikar or a product gain.
+- To follow the no-clear-winner rule, the next configuration test compared
+  Aikar G1 with Shenandoah at 2G in
+  [run 49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625),
+  commit `a0695e2fa5ffe035a8c33db9f2619380eea255cd`. All four ABBA arms were
+  valid. Complete GC-log metrics were recovered by
+  [49787630415](https://github.com/iZentric/horasio/actions/runs/49787630415).
+  Aikar → Shenandoah means: tick-method p50/p95 6.311/15.001 → 7.404/18.322
+  ms, CPU 12.0% → 13.5% host, RSS 2,561 → 2,553.5 MB, mean whole-run GC time
+  1,261.324 → 219.758 ms, and worst STW pause 118.849 → 48.905 ms. Shenandoah
+  reduced GC pauses but worsened tick p95 by 22.1% and CPU by 1.5 percentage
+  points; it is not retained. Neither test is a full-pack or product benchmark.
+- The generic artifact recovery now parses `gc.log` when a JSON GC summary is
+  absent, so maximum pauses are not lost to the aggregate receipt fallback.
+  Commit `493e0f36` added this narrowly scoped path and a regression test;
+  `test_recover_bench_summary.py` passed 2/2 and `gc_parse.py --self-test`
+  passed 6/6. Full numbers and interpretation are kept in `docs/BEST.md`;
+  product metrics remain NOT MEASURED and product `best_history` remains empty.
