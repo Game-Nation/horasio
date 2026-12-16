@@ -593,3 +593,26 @@ current start lacks eight required mods and reports Forge 36.2.39. No A/B
 performance claim. Raw console snapshot retained privately in Dropbox with
 verified content hash; only a snapshot, not the complete future log or a
 public workflow artifact. See `docs/PRIVATE-HYBRID-CANDIDATE.md`.
+
+### 2026-12-04 — final reference review and release-tree guard
+
+- Reviewed the last five BeichenMC reference files (README, AGENTS,
+  ARCHITECTURE, SECURITY, THIRD_PARTY_NOTICES). Added only scoped notes on
+  exact-file provenance and bounded trust-boundary testing. BeichenMC's
+  Java 26.4 runtime extraction, architecture, policies and license summaries
+  are not Horasio requirements or blanket reuse permission.
+- Added an exact-path allowlist for the three existing project-owned synthetic
+  Java fixtures in `tools/check_public_tree.py`, without allowing new files,
+  siblings, or binary suffixes. The daily release workflow now tests that guard
+  and scans all tracked paths before publication; archive inspection remains a
+  separate gate. These filename checks are not a license, privacy, or secret
+  audit.
+- Local verification: daily-release tests 3/3, public-tree tests 4/4 and GC-flag
+  tests 3/3 passed; `python3 tools/check_public_tree.py --all` and
+  `git diff --check` passed. The broader `verify_mixin_sources.py` check reported
+  1 failure (its soak-workflow push-trigger assertion) and 1 blocked compile
+  check (`javac` unavailable); the soak workflow was not changed. This is a
+  release-safety improvement, not a server, client, or performance result.
+- The scheduled release workflow still must be integrated into the default
+  branch and observed in Actions before any daily automation guarantee. The
+  current session branch does not by itself provide that guarantee.

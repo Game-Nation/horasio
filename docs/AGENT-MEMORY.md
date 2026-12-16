@@ -1,5 +1,23 @@
 # Agent memory — current state
 
+## Latest owner update: supplied cross-project references
+
+The owner superseded the previous 20% study cap and project allowlist by asking
+that the supplied cross-project documents be used as reference guidance. The set
+includes Pumpkin, Hyperion, Bamboo, Oxide, pkmc, KittyMC, Spinel, Infrarust,
+CactusMC, MCHPRS, SteelMC, Feather, PicoLimbo, Horizon, Soulshale, BeichenMC,
+Coral, Calcite and gritmc. Transferable practices and project-specific limits are
+recorded in `docs/ATTACHED-REFERENCE-GUIDANCE.md`. The files are not one coherent
+Horasio specification and do not imply cloning or copying those projects. No
+replacement Horasio product target was specified in the attachments. The final
+BeichenMC batch (README, AGENTS, ARCHITECTURE, SECURITY, THIRD_PARTY_NOTICES) has
+now been reviewed in full. Transfer only exact-file provenance practices and
+relevant bounded parser/security testing; its Java 26.4 data extraction, EULA
+workflow, Rust/plugin architecture, dependency claims, and security policy remain
+BeichenMC-specific. See `docs/ATTACHED-REFERENCE-GUIDANCE.md`. The owner currently
+requests no follow-up questions: verify repo/source/tests, avoid guesses, and
+record an exact blocker if a subtask cannot safely proceed.
+
 - Track A: JVM hybrid with opt-in Rust experiments; no production gameplay win
   proven. CPU affinity in older 4-shard/2-bot-core runs was not enforced.
 - Track B: pinned Apache-2.0 Feather checkout plus an experimental strict
@@ -380,3 +398,21 @@ full-pack A/B. The private raw startup snapshot was uploaded to owner Dropbox;
 see `docs/PRIVATE-HYBRID-CANDIDATE.md`. This process and `/tmp` are ephemeral.
 After it stops, verify the cgroup is empty before deleting that cgroup and its
 one-off test account; do not kill unrelated processes or delete user data.
+
+## Final BeichenMC references and daily-release guard
+
+The five final BeichenMC uploads (README, AGENTS, ARCHITECTURE, SECURITY and
+THIRD_PARTY_NOTICES) are fully reviewed. Scoped transferable notes are in
+`docs/ATTACHED-REFERENCE-GUIDANCE.md`; no BeichenMC EULA extractor, Rust/WASM
+architecture, license summary, or security policy is adopted for Horasio.
+
+`tools/check_public_tree.py --all` now allows only the three exact project-owned
+synthetic Java test fixtures whose package path resembles `net.minecraft`; it
+still rejects siblings and binary/private suffixes. `.github/workflows/daily-release.yml`
+runs this tracked-path guard and its tests before source-archive inspection.
+Local tests: daily-release 3/3, public-tree 4/4 and GC-flag 3/3; tracked-tree
+scan passed. A broader `verify_mixin_sources.py` run reported one soak-workflow
+push-trigger assertion failure and one compile check blocked by missing `javac`;
+no soak workflow change was made. This is only a path/type safeguard. The
+scheduled workflow is still not a verified daily automation guarantee while it
+is absent from the default branch.

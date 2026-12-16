@@ -33,7 +33,12 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Test release safeguards
-        run: python3 -m unittest discover -s tests -p 'test_daily_release.py' -v
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p 'test_daily_release.py' -v
+          python3 -m unittest discover -s tests -p 'test_public_tree.py' -v
+      - name: Check tracked paths before publication
+        run: python3 tools/check_public_tree.py --all
       - name: Verify GitHub source archive and publish notes
         env:
           GH_TOKEN: ${{ github.token }}

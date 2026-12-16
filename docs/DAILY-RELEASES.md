@@ -11,14 +11,19 @@ record. Record honest failures, incomplete tests and next steps before publishin
 
 - No separately attached server, modpack, world, credentials, player data, or
   plugin JARs are published by this job. Never add these to release notes.
+- Before publication, the workflow runs `tools/check_public_tree.py --all` on
+  the checked-out reporting branch. It rejects selected tracked paths and
+  sensitive/binary suffixes; three exact `tools/ci/tick_agent/test/net/minecraft/`
+  Java files are allowlisted as project-owned synthetic fixtures. The allowlist
+  does not extend to sibling files or compiled/game binaries.
 - GitHub automatically generates source archives for release tags. The repo
   already contains 14 tracked third-party plugin JARs; `.gitattributes`
   excludes JARs and certain binary/private file types from new source archives,
   without deleting or rewriting existing tracked content. `publish_daily.sh`
   downloads the actual GitHub-generated tarball for the exact commit and blocks
-  publication if its filename/type scan finds selected unsafe paths. A clean
-  scan does **not** prove a copyright, privacy or secret-content audit. Existing
-  releases, git history and the repository itself are not cleaned by this.
+  publication if its filename/type scan finds selected unsafe paths. Neither
+  filename scan proves copyright, privacy, provenance, or secret-content safety.
+  Existing releases, git history and the repository itself are not cleaned by this.
 - No version tag is reused or moved. The script creates a `daily-YYYY-MM-DD`
   ref atomically, then creates a prerelease using `--verify-tag`. If publication
   fails after ref creation, it leaves the tag for human inspection rather than
