@@ -486,3 +486,5 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Next: read `func_230512_b_`, then build a parity-tested kernel for the `func_219400_b` decision on CI. No wiring before parity; A/B on the 30-bot profile only after that.
 
 - Update 2026-12-04: `MinecraftServer.func_230512_b_(int)` is an identity (run 49933784040). The range is min(passenger range, (viewDistance−1)*16). `chunk_rule` primitives added in `b741cc98` with unit tests; kernel-compile CI next. Still not wired.
+
+- Update 2026-12-04: chunk-rule parity PASSED on 200k synthetic cases (run 49935509949, commit ac63e4b2; formula-only, spectator term as input). Next: microbenchmark the rule against a Java loop (same process, JNI or cdylib pattern from tracker_delta_bench.sh), then decide on wiring behind a flag. Not wired yet.

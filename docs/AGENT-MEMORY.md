@@ -802,3 +802,8 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - `MinecraftServer.func_230512_b_(int)` body is `iload_1; ireturn`: an identity. So `EntityTracker.func_241091_a_(int)` returns its argument unchanged. The only clamp in the tracking range is `(viewDistance − 1) * 16` plus the passenger range. This corrects the earlier open question.
 - Kernel primitives added (`b741cc98`, `chunk_rule` module in `native/kernels/tracker_delta`): `effective_range`, `inside`, `block_to_chunk`, `chunk_distance`, with unit tests. Not wired; parity against Java not yet run.
 - kernel-compile run 49934603261 (commit b741cc98): success, which includes `cargo test -p oxihybrid-tracker-delta` (the chunk_rule unit tests run with the existing tests). These are unit tests of the rule primitives, not parity with the Java tracker.
+
+### RUST-01 — chunk-rule parity (run 49935509949, commit ac63e4b2)
+- `tools/parity/ChunkRuleOracle.java` (Java transcription of the bytecode rule) generates 200,000 seeded synthetic cases (boundary values included) and writes expected decisions. `native/kernels/tracker_delta/examples/chunk_rule_check.rs` computes the Rust decisions. The kernel-compile step `cmp`s them: identical, step success.
+- Scope: parity of the rule formula only (range clamp, square inside, Chebyshev chunk distance, floor-div block→chunk). The spectator term is an input boolean, not evaluated. The `PlayerEntity.func_174827_a` body is still unconfirmed. This is not a server result and not a speed result.
+- Fix made before the run: `block_to_chunk` uses `floor(b/16)` to match vanilla rather than floor-then-div_euclid.
