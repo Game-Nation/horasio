@@ -364,6 +364,14 @@ jobs:
               echo "::notice title=hold log::${escaped}"
             done || true
           done
+      - name: Tick analysis as annotations (always)
+        if: always() && (startsWith(inputs.mode, 'load-') || inputs.mode == 'profile')
+        run: |
+          d=srv/mf/arclight-mods-plugins-perf
+          target=30; if [[ "${{ inputs.mode }}" == load-* ]]; then target=100; fi
+          out=$(python3 tools/ci/tick_agent/analyze.py "$d/ticks.csv" "$d/hold.raw.txt" "$target" 4 2>&1 || true)
+          echo "::notice title=tick analysis ${target} bots::${out//$'\n'/ }"
+          echo "::notice title=tick analysis input::ticks.csv $(wc -l < "$d/ticks.csv" 2>/dev/null || echo missing) rows; hold.raw.txt $(grep -c '^HOLD_STATUS ' "$d/hold.raw.txt" 2>/dev/null || echo 0) HOLD_STATUS lines"
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
