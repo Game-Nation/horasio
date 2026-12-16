@@ -415,6 +415,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-62a4c8e">v0.40 — compresia, doar la hibrizi</a></li>
       <li><a href="#rel-8987589">v0.39 — şapte failuri pre-existente, reparate</a></li>
       <li><a href="#rel-1521628">v0.38 — net_stage, mutat în produs</a></li>
       <li><a href="#rel-3dd9cdd">v0.37 — jar-ul, verificat ca produs</a></li>
@@ -441,6 +442,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-62a4c8e">
+        <span>v0.40</span>
+        <b>Compresia, doar la hibrizi</b>
+        <code>62a4c8e</code>
+      </a>
       <a class="cl-card" href="#rel-8987589">
         <span>v0.39</span>
         <b>Şapte failuri pre-existente, reparate</b>
@@ -656,6 +662,20 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-62a4c8e" data-commit="62a4c8e" data-date="2026-12-16">
+      <div class="rel-head">
+        <span class="rel-ver">v0.40</span>
+        <h3>Armare-siloz: bot-ul prefixa pachetele şi pe serverele fără compresie.</h3>
+        <code class="rel-sha">62a4c8e</code>
+        <time>2026-12-16</time>
+      </div>
+      <h4 class="rel-group">instrumentul de măsură</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">reparat</span>la Login Success, bot-ul arma compresa necondiţionat — fidel pentru Arclight (compresie pornită fără anunţ, dovedit pe rulări reale), greşit pentru un server cu pragul oprit: bot-ul prefixa fiecare pachet, iar serverul simplu citea tot fluxul deplasat cu un varint. Armarea e acum condiţionată de <code>--fml</code>; vanilla păstrează propria cale (anunţă <code>Set Compression</code> sau rămâne raw).</li>
+        <li><span class="tag fix">reparat</span>apelanţii testului de pachete mai foloseau semnătura veche cu cinci argumente poziţionale: <code>chat=0</code>, deci fereastra era dimensionată pentru un chat care nu putea porni niciodată. Steagurile sunt acum numite explicit.</li>
+        <li><span class="tag dovedit">dovedit</span>testul de pachete: 52 position_look, 26 dig, 86 swing, 6 place, chat, 2 keep-alive echo-uri după un flood de 400 pachete, 260 tick-uri; framing 37/0; FML handshake 19/19; verify-all local 0 failuri.</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-8987589" data-commit="8987589" data-date="2026-12-16">
       <div class="rel-head">
         <span class="rel-ver">v0.39</span>
