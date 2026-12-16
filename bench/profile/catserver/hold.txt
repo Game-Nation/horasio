@@ -1379,27 +1379,27 @@ Using forgeMods: [
   }
 ]
 HOLD_INFO version=1.16.5 fml=applied
-HOLD_STATUS {"label":"prof","at":1797416654766,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416659766,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416664766,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416669766,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416674766,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416679766,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416684767,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416689768,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416694768,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416699767,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416704770,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416709770,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416714769,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416719770,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416724770,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416729771,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416734771,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416739770,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416744770,"target":60,"alive":60}
-HOLD_STATUS {"label":"prof","at":1797416745083,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418816873,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418821873,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418826874,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418831874,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418836875,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418841875,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418846874,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418851876,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418856877,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418861877,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418866878,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418871878,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418876878,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418881879,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418886881,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418891881,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418896883,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418901883,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418906884,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797418906960,"target":60,"alive":60}
 RUNG prof target=60 alive=60 lost=0
-HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":[8200,22700,8200,8900,8800,9600,9500,10500,10300,11200,11100,11900,11700,12700,12300,13400,13000,14100,13800,14700,14300,15200,15000,16000,15800,16400,16100,17000,16900,17600,17200,18100,17700,21000,18900,21800,21300,22400,21200,22900,21600,23700,21800,24400,22400,25100,22800,26500,23600,26700,24000,28400,24800,28400,25000,28400,26300,28400,26900,28400],"join_outcomes":["joined in 8.2s","joined in 22.7s","joined in 8.2s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
+HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":[28300,9000,9900,9500,10600,10100,11400,11100,12200,11900,13000,12600,13800,13300,14500,14100,15300,14900,16100,15500,16700,16500,17500,17300,18300,18000,18800,18600,19400,19200,20100,20000,20400,20300,21100,21000,22800,22900,25700,26300,27300,26800,28100,27200,28400,27900,28900,28100,29700,28700,30100,29400,32200,29700,32800,31700,32900,32500,32900,32600],"join_outcomes":["joined in 28.3s","joined in 9.0s","joined in 9.9s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
 VERDICT prof: HELD all 60 for 90s
 HOLD_ERR (none recorded -- the bots never reached the server)
