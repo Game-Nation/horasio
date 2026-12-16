@@ -412,6 +412,8 @@ jobs:
               if inside and "invoke" in line:
                   target = line.split("// ")[-1] if "// " in line else line.strip()
                   counts[target.strip()[:170]] += 1
+          hdr = sum(1 for l in text if "func_219400_b(" in l)
+          print(f"::notice title=EntityTracker script::started; header_lines={hdr}; total_invoke_lines={sum(1 for l in text if 'invoke' in l)}")
           print(f"::notice title=EntityTracker func_219400_b invokes::distinct={len(counts)}")
           for t, n in counts.most_common(40):
               print(f"::notice title=EntityTracker invoke::x{n} {t}")
