@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, load-noprotocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       g1_heap:
         description: Heap strata for G1 matrix runs
@@ -267,6 +267,7 @@ jobs:
           BOT_PROCS: '4'
           HOLD_DIAG_STALL: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           HOLD_OMIT_PLUGINS: ${{ inputs.mode == 'load-noprotocol' && 'ProtocolLib.jar' || '' }}
+          HOLD_PROTOCOL_INJECTION: ${{ inputs.mode == 'load-protocol-hook' && 'NETWORK_MANAGER_OBJECT' || '' }}
           SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared' || inputs.mode == 'load-protocol') && '6000' || '1500' }}

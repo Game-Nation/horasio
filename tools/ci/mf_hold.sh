@@ -419,6 +419,15 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
               say "  OMITTED plugin for bench A/B only: $omit"
             fi
           done
+          # ONE CONFIG KEY, LABELLED. HOLD_PROTOCOL_INJECTION sets ProtocolLib's
+          # `injection method` (valid: NETWORK_SERVER_OBJECT, NETWORK_MANAGER_OBJECT,
+          # NETWORK_HANDLER_FIELDS; read from PlayerInjectHooks in the jar). The plugin
+          # jar is unchanged; only its config in this bench copy differs.
+          if [ -n "${HOLD_PROTOCOL_INJECTION:-}" ] && [ -d "$dir/plugins" ]; then
+            mkdir -p "$dir/plugins/ProtocolLib"
+            printf 'global:\n  injection method: %s\n' "$HOLD_PROTOCOL_INJECTION" > "$dir/plugins/ProtocolLib/config.yml"
+            say "  ProtocolLib injection method set for bench A/B only: $HOLD_PROTOCOL_INJECTION"
+          fi
           say "  pluginuri pe server: $pn (din $src_plugins)"
         else
           # The honest line. The local jars are gitignored, so this run measures
