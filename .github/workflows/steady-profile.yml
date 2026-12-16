@@ -8,6 +8,11 @@ on:
         type: choice
         options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
+      g1_heap:
+        description: Heap strata for G1 matrix runs
+        type: choice
+        options: [both, 2G, 3G]
+        default: both
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
         required: false
@@ -637,7 +642,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   g1-matrix:
-    if: inputs.mode == 'g1-matrix' || inputs.mode == 'g1-refproc-ab' || inputs.mode == 'g1-region-ab'
+    if: (inputs.mode == 'g1-matrix' || inputs.mode == 'g1-refproc-ab' || inputs.mode == 'g1-region-ab') && (inputs.g1_heap == 'both' || inputs.g1_heap == matrix.heap)
     name: G1 ${{ matrix.heap }} paired ABBA
     runs-on: ubuntu-latest
     timeout-minutes: 70
