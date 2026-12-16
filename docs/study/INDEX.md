@@ -1,0 +1,153 @@
+# docs/study/ — indexul bibliotecii upstream
+
+_Generat 2026-12-16. Documente salvate verbatim, nume `<TIP>-<proiect>.md`. Lista de proiecte: `CATALOG-dayssincelastrustmcserver.md` (link-ul ownerului). Setul ACTIVE al repo-ului: `AGENTS.md` + `SECURITY.md` din rădăcină (BeichenMC). Procedurile Pumpkin rămân în `.agents/skills/pumpkin-*`; vechile reguli în `docs/arhiva/`. Notele vechi de studiu (`feather.md`, `ferrumc.md`, `pumpkin.md`) rămân neschimbate.
+
+
+## dayssincelastrustmcserver — https://github.com/GoldenStack/dayssincelastrustmcserver
+- `CATALOG-dayssincelastrustmcserver.md` (7 KB)
+
+## pumpkin — https://github.com/Pumpkin-MC/Pumpkin
+- `README-pumpkin.md` (5 KB)
+- `SECURITY-pumpkin.md` (1 KB)
+
+## hyperion — https://github.com/andrewgazelka/hyperion
+- `README-hyperion.md` (19 KB)
+- `CLAUDE-hyperion.md` (9 KB)
+- `CONTRIBUTING-hyperion.md` (3 KB)
+- `CODE_OF_CONDUCT-hyperion.md` (3 KB)
+- `GOVERNANCE-hyperion.md` (3 KB)
+
+## beichenmc — https://github.com/beichenmc/beichenmc
+- `README-beichenmc.md` (10 KB)
+- `ARCHITECTURE-beichenmc.md` (22 KB)
+- `THIRD_PARTY_NOTICES-beichenmc.md` (16 KB)
+
+## horizon — https://github.com/rust-horizon/horizon (site playhorizon.dev)
+- `README-horizon.md` (6 KB)
+- `AGENTS-horizon.md` (9 KB)
+- `CONTRIBUTING-horizon.md` (17 KB)
+- `GOVERNANCE-horizon.md` (44 KB)
+- `ROADMAP-horizon.md` (62 KB)
+- `THIRD_PARTY_NOTICES-horizon.md` (27 KB)
+
+## valence — https://github.com/valence-rs/valence — licență: **MIT**
+- `README-valence.md` (5 KB)
+- `CONTRIBUTING-valence.md` (6 KB)
+- `CODE_OF_CONDUCT-valence.md` (5 KB)
+- `LICENSE-valence.md` (1 KB)
+
+## ferrumc — https://github.com/sweattypalms/ferrumc — licență: **MIT**
+- `README-ferrumc.md` (13 KB)
+- `CLAUDE-ferrumc.md` (7 KB)
+- `CONTRIBUTING-ferrumc.md` (8 KB)
+- `CODE_OF_CONDUCT-ferrumc.md` (3 KB)
+- `FEATURES-ferrumc.md` (1 KB)
+- `LICENSE-ferrumc.md` (1 KB)
+
+## temper — https://github.com/temper-mc/temper
+- `README-temper.md` (7 KB)
+- `CONTRIBUTING-temper.md` (6 KB)
+- `CODE_OF_CONDUCT-temper.md` (3 KB)
+- `LICENSE-temper.md` (34 KB)
+
+## steelmc — https://github.com/Steel-Foundation/SteelMC
+- `README-steelmc.md` (7 KB)
+- `AGENTS-steelmc.md` (16 KB)
+- `CONTRIBUTING-steelmc.md` (2 KB)
+
+## soulshale — https://github.com/hthoene/soulshale
+- `README-soulshale.md` (5 KB)
+- `CONTRIBUTING-soulshale.md` (10 KB)
+- `CODE_OF_CONDUCT-soulshale.md` (5 KB)
+- `SECURITY-soulshale.md` (1 KB)
+- `CHANGELOG-soulshale.md` (76 KB)
+
+## calcite — https://github.com/tinuxongit/calcite
+- `README-calcite.md` (2 KB)
+- `LICENSE-calcite.md` (33 KB)
+
+## gritmc — https://github.com/PointOfPressure/gritmc
+- `README-gritmc.md` (2 KB)
+
+## coral — https://github.com/Rinny-Inc/Coral
+- `README-coral.md` (8 KB)
+- `LICENSE-coral.md` (3 KB)
+
+## infrarust — https://github.com/Shadowner/infrarust
+- `README-infrarust.md` (5 KB)
+- `CONTRIBUTING-infrarust.md` (6 KB)
+- `ACKNOWLEDGEMENTS-infrarust.md` (8 KB)
+
+## picolimbo — https://github.com/Quozul/PicoLimbo
+- `README-picolimbo.md` (4 KB)
+- `AGENTS-picolimbo.md` (1 KB)
+- `CONTRIBUTING-picolimbo.md` (1 KB)
+- `CHANGELOG-picolimbo.md` (12 KB)
+
+## spinel — https://github.com/Spinel-MC/Spinel
+- `README-spinel.md` (1 KB)
+
+## pkmc — https://github.com/Vulae/pkmc
+- `README-pkmc.md` (3 KB)
+
+## oxide — https://git.thetxt.io/thetxt/oxide
+- `README-oxide.md` (5 KB)
+
+## kittymc — https://github.com/Kek5chen/kittymc
+- `README-kittymc.md` (1 KB)
+
+## bamboo — https://gitlab.com/macmv/bamboo (mirror github)
+- `README-bamboo.md` (10 KB)
+- `UPGRADING-bamboo.md` (3 KB)
+
+## mchprs — https://github.com/MCHPR/MCHPRS
+- `README-mchprs.md` (14 KB)
+- `CONTRIBUTING-mchprs.md` (6 KB)
+
+## feather — https://github.com/feather-rs/feather — licență: **Apache-2.0**
+- `README-feather.md` (4 KB)
+- `CONTRIBUTING-feather.md` (1 KB)
+- `ARCHITECTURE-feather.md` (5 KB)
+- `LICENSE-feather.md` (11 KB)
+
+## cactusmc — https://github.com/Cactus-minecraft-server/CactusMC — licență: **MPL-2.0**
+- `README-cactusmc.md` (1 KB)
+- `CODE_OF_CONDUCT-cactusmc.md` (3 KB)
+- `TODO-cactusmc.md` (5 KB)
+- `LICENSE-cactusmc.md` (16 KB)
+
+## hematite — https://github.com/PistonDevelopers/hematite_server — licență: **MIT**
+- `README-hematite.md` (1 KB)
+- `CONTRIBUTING-hematite.md` (1 KB)
+- `LICENSE-hematite.md` (1 KB)
+
+## quartz — https://github.com/Rusty-Quartz/Quartz — licență: **MIT**
+- `README-quartz.md` (1 KB)
+- `LICENSE-quartz.md` (1 KB)
+
+## FLOW-ferrumc — —
+- `PROTOCOL-FLOW-ferrumc.md` (10 KB)
+
+## INDEX.md — —
+- `INDEX.md` (5 KB)
+
+## SYNTHESIS — —
+- `RULES-SYNTHESIS.md` (4 KB)
+
+## TODO-ferrumc — —
+- `PARITY-TODO-ferrumc.md` (20 KB)
+
+## horizon-simd — —
+- `SKILL-horizon-simd.md` (3 KB)
+
+## horizon-vanilla-parity — —
+- `SKILL-horizon-vanilla-parity.md` (3 KB)
+
+## picolimbo-add-minecraft-version — —
+- `SKILL-picolimbo-add-minecraft-version.md` (3 KB)
+
+---
+## Note de licențiere
+- Documentele sunt referințe verbatim cu proveniența în nume + acest index; nu sunt cod copiat.
+- AGPL/GPL (Calcite, Temper, Infrarust, Pumpkin): doar citire — nimic nu se copiază în cod fără revizuirea obligațiilor GPL (`THIRD-PARTY.md`).
+- `README-gritmc.md`: proiect arhivat, MIT — „copy what you like".
