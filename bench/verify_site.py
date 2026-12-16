@@ -89,7 +89,13 @@ def main() -> int:
               f"{leaked} rule-shaped blocks are being printed as text")
 
     # 2. cross-page links
-    names = set(P)
+    # The target of an absolute link is either a page (in P) or a real file
+    # on disk (site/status/heartbeat.json and friends). Checking against the
+    # files that actually exist is the honest check; a link to a missing
+    # file still fails.
+    names = set(P) | {
+        str(f.relative_to(SITE)) for f in SITE.rglob("*") if f.is_file()
+    }
     for name, html in P.items():
         for href in set(re.findall(r'href="(/[^"#?]*)"', html)):
             target = href.lstrip("/") or "index.html"

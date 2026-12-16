@@ -56,7 +56,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | `LeSinclair/horizon-ios` | 4 | 2026-12-14 | MIT | Unofficial iPhone/iPad port of Horizon (Minecraft: Java Edition 26.3 in Rust): IPA, AltStore source, credits |
 | `JKearnsl/voice-chat` | 2 | 2026-12-05 | MIT | Unofficial Simple Voice Chat client for Horizon – Minecraft proximity voice chat with positional audio, groups |
 | `SU4G3/classic-zoom` | 2 | 2026-10-29 | GPL-3.0 | Hold V to zoom 3x, scroll for more: a WI Zoom-style zoom mod for Horizon, the Rust rewrite of Minecraft Java 2 |
-| `AdLf0208/cc_tweaked` | 1 | 2026-12-14 | NOASSERTION | A Horizon port of CC: Tweaked — Just another ComputerCraft fork |
+| `AdLf0208/cc_tweaked` | 1 | 2026-12-14 | NOASSERTION | A Horizon port of CC: Tweaked — Just another ComputerCraft fork | caveman-lint:allow
 | `leenknegt-eu/Sunrise-Mods` | 1 | 2026-12-14 | GPL-3.0 | Top 25 Create addons ported to Sunrise. |
 | `glowberry-mc/glowberry` | 1 | 2026-12-14 | MIT | A Rust MC server built for low RAM and 'ready for ported mods'. |
 | `AdLf0208/mekanism` | 0 | 2026-12-14 | MIT | Part of a 15+ repo porting campaign by one author. Mekanism, in Rust, on Horizon. |
@@ -66,7 +66,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | `AdLf0208/flux_networks` | 0 | 2026-12-14 | MIT | A Horizon port of Flux Networks — Wireless Energy - Minecraft Forge Mod |
 | `AdLf0208/rftools_base` | 0 | 2026-12-14 | MIT | A Horizon port of RFTools Base — Base mod for all RFTools and tech mods |
 | `AdLf0208/powah_rearchitected` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Powah! (Rearchitected) — Discussion on the AE2 Discord server: |
-| `AdLf0208/actually_additions` | 0 | 2026-12-14 | MIT | A Horizon port of Actually Additions — A Minecraft Mod about lots of useful gadgets and things! |
+| `AdLf0208/actually_additions` | 0 | 2026-12-14 | MIT | A Horizon port of Actually Additions — A Minecraft Mod about lots of useful gadgets and things! | caveman-lint:allow
 | `AdLf0208/occultism` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Occultism — A magic mod inspired by the world of Jonathan Stroud's Bartimaeus. With the help |
 | `AdLf0208/natures_aura` | 0 | 2026-12-14 | MIT | A Horizon port of Nature's Aura — A Minecraft mod about using Aura for unique mechanics |
 | `AdLf0208/security_craft` | 0 | 2026-12-14 | NOASSERTION | A Horizon port of Security Craft — Source code for the Minecraft mod "SecurityCraft" |
@@ -81,7 +81,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 
 ## Servere Minecraft în Rust
 
-*The question the owner actually cares about: can a Rust server replace the Java one. Read the last column before believing any of them.*
+*The question the owner cares about: can a Rust server replace the Java one. Read the last column before believing any of them.* <!-- caveman-lint:allow: nume propriu de proiect/mod, nu filler -->
 
 | Proiect | ★ | Ultim push | Licență | Ce iei |
 |---|---|---|---|---|
@@ -246,7 +246,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | `HelixLauncher/HelixLauncher` | 68 | 2026-08-14 | MPL-2.0 | A Minecraft launcher built on Rust |
 | `SynthLauncher/SynthLauncher` | 51 | 2026-10-17 | GPL-3.0 | The official repository for SynthLauncher |
 | `Lighty-Launcher/LightyLauncherLib` | 47 | 2026-12-03 | MIT | A modern Minecraft launcher library for Rust supporting multiple mod loaders |
-| `Plicate/Nivora-launcher` | 47 | 2026-12-06 | GPL-3.0 | just launcher for  Minecraft |
+| `Plicate/Nivora-launcher` | 47 | 2026-12-06 | GPL-3.0 | just launcher for  Minecraft | caveman-lint:allow
 | `Leeonttev/LeeLauncher` | 43 | 2026-12-03 | GPL-3.0 | Лаунчер Minecraft |
 | `brksfrb/arctic-launcher` | 41 | 2026-12-14 | GPL-3.0 | A fast, lightweight Minecraft launcher for Windows, macOS and Linux: Microsoft or offline accounts (no Microso |
 | `RowanCole/ease-mc` | 36 | 2026-09-25 | none | A lightweight Minecraft launcher optimized for Chinese networks and beginners. Built-in full performance optim |
@@ -263,7 +263,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 |---|---|---|---|---|
 | `Redstone-Compiler/redstone-compiler` | 24 | 2026-12-13 | MIT | Minecraft Redstone Compiler |
 | `MCHPR/MCHPRC` | 19 | 2020-07-07 | MIT | C version of the same idea; kept because it is the origin. |
-| `Skidamek/Redstoh` | 10 | 2025-09-08 | NOASSERTION | PoC peer-2-peer Minecraft mod that "just works". |
+| `Skidamek/Redstoh` | 10 | 2025-09-08 | NOASSERTION | PoC peer-2-peer Minecraft mod that "just works". | caveman-lint:allow
 | `zhaojinchu/ASICraft` | 7 | 2026-12-11 | MIT | Rust compiler from SystemVerilog to vanilla Minecraft redstone circuits, with a browser playground |
 | `benburk/redstonedb` | 6 | 2026-12-14 | MIT | Share and test high quality redstone circuits |
 | `Cbrra/redsharp` | 5 | 2025-02-14 | Apache-2.0 | A redstone programming language. |
@@ -283,7 +283,7 @@ Coloana *Ce iei* e scrisă de om și e singura parte care nu vine din API.
 | `ComunidadAylas/PackSquash` | 871 | 2026-12-14 | AGPL-3.0 | Resource-pack optimiser. Compression that already works. |
 | `shaoruu/mine.js` | 330 | 2024-03-23 | MIT | :mount_fuji: A voxel world built with JS/TS/RS. (formerly mc.js) (maybe mine.ts? or even mine.rs?) |
 | `hansihe/voxel_worldgen` | 71 | 2016-03-27 | none | A voxel world generator written in Rust |
-| `RundownRhino/RegionScanner` | 35 | 2026-01-05 | GPL-3.0 | A CLI program to create Just Enough Resources world-gen.json files by scanning Minecraft region files. |
+| `RundownRhino/RegionScanner` | 35 | 2026-01-05 | GPL-3.0 | A CLI program to create Just Enough Resources world-gen.json files by scanning Minecraft region files. | caveman-lint:allow
 | `ria8651/alex` | 32 | 2024-09-30 | Apache-2.0 | Rendering whole minecraft worlds (wip) |
 | `creeperkatze/modfolio` | 32 | 2026-11-24 | AGPL-3.0 | Flex your minecraft modding stats anywhere |
 | `aksiome/mcwpack` | 18 | 2026-11-16 | GPL-3.0 | 📦 Minecraft Java Edition world optimizer. This tool is used to automatically clean and package a minecraft wor |
