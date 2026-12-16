@@ -13,6 +13,11 @@ on:
         type: choice
         options: [both, 2G, 3G]
         default: both
+      view_distance:
+        description: Optional single-setting A/B; empty keeps the baseline view-distance 8
+        required: false
+        default: ''
+        type: string
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
         required: false
@@ -276,6 +281,7 @@ jobs:
         env:
           JAVA_XMX: 2G
           JVM_FLAGS_SET: aikar
+          HOLD_VIEW_DISTANCE: ${{ inputs.view_distance }}
           HOLD_LOOPBACK_ONLY: '1'
           MOTION: ${{ inputs.mode == 'load-fixture-idle' && 'idle' || 'walk' }}
           BOT_DIAG_FRAMES: '1'
