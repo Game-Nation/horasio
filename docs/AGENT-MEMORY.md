@@ -792,3 +792,8 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - The profile's bytecode tools (`tools/ci/javap_tracker_summary.py`, `tools/ci/javap_method_ops.py`) print counts; GitHub caps notices per step at 10, so each step prints few lines. Lesson: a `grep -c` returning 1 under `-e` does not abort, but `grep -q` on a `$`-containing name does not match; use `grep -F`.
 - Next step (not done): extract `func_219215_b` and the subclass overrides of `func_174827_a` with the same tool, write the chunk-rule kernel, and test parity against a Java re-implementation of that exact rule before any wiring.
 
+
+### RUST-01 — range clamp and view-distance accessor (run 49932305105, commit 2198752a)
+- `ChunkManager.access$400(ChunkManager)` returns field `viewDistance` (`field_219247_A`), a plain getter.
+- `EntityTracker.func_241091_a_(int)` (private) loads `ChunkManager.access$300(...)` → `ServerWorld.func_73046_m()` → `MinecraftServer.func_230512_b_(int)` and returns its int. The argument is the caller's value. What `func_230512_b_` computes is not established by this dump; do not name it or claim a clamp until its body is read.
+- Consequence for the kernel: `range = min(passengerRange, (viewDistance − 1) * 16)` in the `func_219400_b` rule is still the working hypothesis. Parity must not be claimed until `func_241091_a_`'s effect on that value is confirmed.

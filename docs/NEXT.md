@@ -478,3 +478,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
   private pack store.
 - No Chrome extension ZIP/source is verified in the workspace yet. Do not
   assume a prior assistant's claimed attachment exists or has been tested.
+
+
+### RUST-01 chunk-rule finding (2026-12-04)
+- Vanilla tracking rule is chunk-based (Chebyshev chunk distance ≤ viewDistance) with a square block range; spectator and passenger terms apply. The tracker_delta Euclidean kernel does not match and stays unwired.
+- Run 49932305105 (commit 2198752a) read `access$400` (viewDistance getter) and `func_241091_a_`. The meaning of `MinecraftServer.func_230512_b_` is still unread.
+- Next: read `func_230512_b_`, then build a parity-tested kernel for the `func_219400_b` decision on CI. No wiring before parity; A/B on the 30-bot profile only after that.
