@@ -243,7 +243,12 @@ def main() -> int:
     # Chat fires on the 200th tick (10 s at 20 tps), deliberately rare: 100 bots
     # chatting once a second is a flood, not a measurement. So the window has to
     # cover one chat line on top of the wait for the server's position.
-    t = threading.Thread(target=bot.play, args=(13.0, True, True, True, 0), daemon=True)
+    # FIVE POSITIONAL ARGS WERE THE OLD SIGNATURE (seconds, move, dig, chat,
+    # seed). place() joined later, so this call enabled move/dig/place and set
+    # chat=0 -- the window was sized for one chat line that could never fire.
+    # Spell the flags out so the columns cannot drift again.
+    t = threading.Thread(target=bot.play, args=(13.0, True, True, True, True, 0),
+                         daemon=True)
     t.start()
     t.join(timeout=40)
     bot.close()

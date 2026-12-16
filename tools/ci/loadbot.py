@@ -437,12 +437,21 @@ class Client:
                 # is `0d 00 05 05 72 6f 5f 52 4f ...`.
                 # From here on the connection IS compressed, whatever the
                 # server did or did not announce: the frame above proves the
-                # server expects it.
-                self.compression = True
-                if self.threshold <= 0:
-                    self.threshold = 256
+                # server expects it. THE PREMISE ONLY HOLDS FOR THE HYBRIDS.
+                # A vanilla server with compression off (threshold=-1 in
+                # server.properties) or a plain test fake announces nothing
+                # and expects nothing prefixed: arming here made a vanilla
+                # bot prefix every packet and the fake server read the whole
+                # stream one varint off. Vanilla keeps its own path: it
+                # either announces Set Compression (0x03, handled below) or
+                # stays raw end to end.
+                if self.fml:
+                    self.compression = True
+                    if self.threshold <= 0:
+                        self.threshold = 256
                 if not getattr(self, "no_settings", False):
-                    self._send_client_settings(force_threshold=self.threshold)
+                    self._send_client_settings(
+                        force_threshold=self.threshold if self.compression else None)
                 self.joined = True
                 self._start_reader()
                 if self.on_join:
