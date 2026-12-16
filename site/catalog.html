@@ -415,6 +415,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-7c7e2d7">v0.41 — clasamentul urmăreşte profilul</a></li>
       <li><a href="#rel-62a4c8e">v0.40 — compresia, doar la hibrizi</a></li>
       <li><a href="#rel-8987589">v0.39 — şapte failuri pre-existente, reparate</a></li>
       <li><a href="#rel-1521628">v0.38 — net_stage, mutat în produs</a></li>
@@ -442,6 +443,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-7c7e2d7">
+        <span>v0.41</span>
+        <b>Clasamentul urmăreşte profilul</b>
+        <code>7c7e2d7</code>
+      </a>
       <a class="cl-card" href="#rel-62a4c8e">
         <span>v0.40</span>
         <b>Compresia, doar la hibrizi</b>
@@ -662,6 +668,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-7c7e2d7" data-commit="7c7e2d7" data-date="2026-12-16">
+      <div class="rel-head">
+        <span class="rel-ver">v0.41</span>
+        <h3>Clasamentul de hot spot-uri a ajuns în urma profilului propriu.</h3>
+        <code class="rel-sha">7c7e2d7</code>
+        <time>2026-12-16</time>
+      </div>
+      <h4 class="rel-group">tabloul, regenerat din datele noi</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">reparat</span>rularea de profil a sesiunii paralele a schimbat cifrele (<code>docs/HOTSPOTS.csv</code> regenerat de <code>hotspots.py</code>), iar <code>docs/TABEL-PROBLEME.md</code> mai ţinea sumele vechi: colecţii 7.40→8.70, citire de bloc 5.20→4.83, chunk 1.98→5.32, worldgen 6.26→6.33; clasa <i>lumină</i> a ieşit din profil. Tabelul re-echilibrat, rând cu rând, din CSV.</li>
+        <li><span class="tag dovedit">dovedit</span><code>verify_tables</code>: 67 verificări, 0 eşecuri; fiecare procent din CSV există în <code>bench/profile/catserver/RAPORT.txt</code>.</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-62a4c8e" data-commit="62a4c8e" data-date="2026-12-16">
       <div class="rel-head">
         <span class="rel-ver">v0.40</span>
