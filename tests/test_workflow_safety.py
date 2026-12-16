@@ -47,6 +47,27 @@ class WorkflowSafetyTest(unittest.TestCase):
             for artifact in artifacts:
                 self.assertIn(artifact, text, (name, artifact))
 
+    def test_g1_refproc_ab_is_single_flag_and_loopback_only(self):
+        path = WORKFLOWS / 'steady-profile.yml'
+        text = path.read_text()
+        workflow = yaml.safe_load(text)
+        job = workflow['jobs']['g1-matrix']
+        step = next(item for item in job['steps']
+                    if item.get('name') == 'Same fixture and load, matched G1 configuration ABBA')
+        run = step['run']
+        self.assertIn('g1-refproc-ab', text)
+        self.assertIn('g1-refproc-ab', job['if'])
+        self.assertEqual(step['env']['HOLD_LOOPBACK_ONLY'], '1')
+        self.assertIn('RUNNER_ENVIRONMENT', run)
+        self.assertIn('verify_bench_preflight', run)
+        self.assertIn('JVM_FLAGS_SET=plain', run)
+        self.assertIn('JAVA_EXTRA="$agent -XX:+ParallelRefProcEnabled"', run)
+        self.assertIn('PrintFlagsFinal', run)
+        self.assertIn('VALID FLAG:', run)
+        hold = (ROOT / 'tools/ci/mf_hold.sh').read_text()
+        self.assertIn("printf 'server-ip=127.0.0.1\\n'", hold)
+        self.assertIn("ss -H -ltn 'sport = :25565'", hold)
+
 
 if __name__ == '__main__':
     unittest.main()

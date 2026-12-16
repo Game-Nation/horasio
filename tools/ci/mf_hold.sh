@@ -67,6 +67,9 @@ sync-chunk-writes=false
 enable-command-block=false
 motd=oxihybrid hold
 PROPS
+  if [ "${HOLD_LOOPBACK_ONLY:-0}" = 1 ]; then
+    printf 'server-ip=127.0.0.1\n' >> "$1/server.properties"
+  fi
   if [ -n "${HOLD_WORLD_SEED:-}" ]; then
     printf 'level-seed=%s\n' "$HOLD_WORLD_SEED" >> "$1/server.properties"
   fi
@@ -735,6 +738,22 @@ PY
   say "  BOOT: Done în ${booted}s"
   server_affinity=$(awk '/^Cpus_allowed_list:/ {print $2}' "/proc/$pid/status" 2>/dev/null || true)
   say "  SERVER_AFFINITY actual=${server_affinity:-unavailable}"
+  if [ "${HOLD_LOOPBACK_ONLY:-0}" = 1 ]; then
+    if ! command -v ss >/dev/null 2>&1; then
+      say "  INVALID: ss is required to verify the loopback-only listener"
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      continue
+    fi
+    listeners=$(ss -H -ltn 'sport = :25565' 2>/dev/null | awk '{print $4}')
+    if [ "$listeners" != "127.0.0.1:25565" ]; then
+      say "  INVALID: expected only 127.0.0.1:25565; observed ${listeners:-no listener}"
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      continue
+    fi
+    say "  NETWORK: Minecraft listener verified at 127.0.0.1:25565 only"
+  fi
 
   # --- hold with mineflayer ---------------------------------------------
   # The holder is a FILE IN THE REPO, not a heredoc inside a workflow. It used
