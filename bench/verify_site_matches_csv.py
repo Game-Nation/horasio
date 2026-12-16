@@ -78,7 +78,11 @@ def main() -> int:
             ranked.setdefault(k, m)
         for k, m in e.items():
             excluded.setdefault(k, m)
-    expected_html = board.page(ranked, excluded, day.name, str(day / "raw.csv"))
+    expected_html = board.detail_page(ranked, excluded, day.name, str(day / "raw.csv"))
+    # board.page WAS the generator of this page once; board.py's main() now
+    # writes detail_page(...) (the census/capacity/exclusions version), and
+    # comparing against the retired renderer produced phantom "score with no
+    # row" failures for rows that are on the page because the CSV says so.
     want = scores(expected_html)
     have = scores(page.read_text(encoding="utf-8"))
 
