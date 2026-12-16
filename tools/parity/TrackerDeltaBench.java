@@ -49,6 +49,7 @@ public final class TrackerDeltaBench {
         int[] out = new int[2 * ENTITIES * PLAYERS];
         List<HashSet<Integer>> javaSets = newSets();
         long mismatches = 0, deltas = 0;
+        double sink0;
         Random walk = new Random(77L);
         for (int t = 0; t < TICKS; t++) {
             moveAll(players, walk);
@@ -70,6 +71,20 @@ public final class TrackerDeltaBench {
         System.out.println("PARITY ticks=" + TICKS + " pairs=" + (PLAYERS * ENTITIES)
                 + " deltas=" + deltas + " mismatches=" + mismatches);
 
+        // JIT warm-up for every variant, untimed. Without this the first timed
+        // variant pays compilation and the ratio depends on run order.
+        {
+            List<HashSet<Integer>> w1 = newSets(), w2 = newSets();
+            long[] wstate = new long[ENTITIES * words];
+            Random wr = new Random(5L);
+            double wsink = 0;
+            for (int r = 0; r < 40; r++) {
+                moveAll(players, wr); wsink += javaStepCount(players, entities, w1);
+                moveAll(players, wr); wsink += javaStep(players, entities, w2).size();
+                moveAll(players, wr); wsink += NativeTracker.step(players, entities, RADIUS2, wstate, out);
+            }
+            sink0 = wsink;
+        }
         // Timing pass, alternating blocks so drift affects both.
         long javaNs = 0, rustNs = 0, javaTicks = 0, rustTicks = 0;
         long[] state2 = new long[ENTITIES * words];
