@@ -354,6 +354,16 @@ jobs:
         if: always() && startsWith(inputs.mode, 'load-')
         run: |
           python3 tools/ci/readout_annotations.py srv/mf/arclight-mods-plugins-perf/stall-40.txt srv/mf/arclight-mods-plugins-perf/stall-90.txt srv/mf/RAPORT.txt srv/mf/arclight-mods-plugins-perf/hold.raw.txt /tmp/hold-profile.log /tmp/load-fixture-warmup.log || true
+      - name: Hold log tail as annotations (always)
+        if: always() && startsWith(inputs.mode, 'load-')
+        run: |
+          for f in /tmp/hold-profile.log srv/mf/arclight-mods-plugins-perf/hold.raw.txt; do
+            echo "::notice title=hold log head ${f##*/}::$(wc -l < "$f" 2>/dev/null || echo missing) lines"
+            tail -n 60 "$f" 2>/dev/null | cut -c1-240 | while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=hold log::${escaped}"
+            done || true
+          done
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
