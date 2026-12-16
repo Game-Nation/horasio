@@ -57,6 +57,9 @@ class WorkflowSafetyTest(unittest.TestCase):
         run = step['run']
         self.assertIn('g1-refproc-ab', text)
         self.assertIn('g1-refproc-ab', job['if'])
+        self.assertIn("inputs.mode != 'g1-refproc-ab'", workflow['jobs']['profile']['if'])
+        self.assertIn('Matrix validity gate failed', run)
+        self.assertIn('gates.txt', text)
         self.assertEqual(step['env']['HOLD_LOOPBACK_ONLY'], '1')
         self.assertIn('RUNNER_ENVIRONMENT', run)
         self.assertIn('verify_bench_preflight', run)

@@ -178,7 +178,7 @@ jobs:
           "$RUNNER_TEMP/loc-disabled" | tee "$RUNNER_TEMP/loc-disabled.log"
           grep -q 'test result: ok. 0 passed;' "$RUNNER_TEMP/loc-disabled.log"
   profile:
-    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
+    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'g1-refproc-ab' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -765,26 +765,61 @@ jobs:
                 echo "INVALID FLAG: effective ParallelRefProcEnabled value did not equal $expected" > "$r/flags-check.txt"
               fi
             fi
-            if grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
-              python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
+            tick_match=0; tick_closed=0; tick_dropped=0
+            grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" && tick_match=1 || true
+            grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" && tick_closed=1 || true
+            grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" && tick_dropped=1 || true
+            held_count=$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)
+            tick_rows=0
+            if [ -s "$r/ticks.csv" ]; then tick_rows=$(( $(wc -l < "$r/ticks.csv") - 1 )); fi
+            loopback=0
+            grep -aq 'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only' "$r/runner.log" && loopback=1 || true
+            hold_failed=0
+            [ -f "$r/failure.txt" ] && hold_failed=1 || true
+            printf 'TICK_AGENT_MATCHED=%s\nTICK_AGENT_CLOSED=%s\nTICK_AGENT_DROPPED=%s\nHELD_ALL_VERDICTS=%s/4\nTICK_ROWS=%s\nLOOPBACK_ONLY=%s\nHOLD_COMMAND_FAILED=%s\n' \
+              "$tick_match" "$tick_closed" "$tick_dropped" "$held_count" "$tick_rows" "$loopback" "$hold_failed" > "$r/gates.txt"
+            gate_reason=''
+            [[ "$tick_match" == 1 ]] || gate_reason+='missing TICK_AGENT matched=1; '
+            [[ "$tick_closed" == 1 ]] || gate_reason+='missing clean TICK_AGENT shutdown; '
+            [[ "$tick_dropped" == 0 ]] || gate_reason+='TICK_AGENT reported dropped/failed samples; '
+            [[ "$held_count" == 4 ]] || gate_reason+="held-all verdicts=$held_count/4; "
+            [[ "$loopback" == 1 ]] || gate_reason+='loopback-only listener receipt missing; '
+            [[ "$hold_failed" == 0 ]] || gate_reason+='hold command failed; '
+            if [[ -z "$gate_reason" ]]; then
+              if ! python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
           import sys
           from tools.ci.tick_agent.analyze import analyze
           print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=90))
           PY
+              then echo 'INVALID: tick analysis process failed' >> "$r/analysis.txt"; fi
             else
-              echo 'INVALID: agent or population gate failed' > "$r/analysis.txt"
+              echo "INVALID: $gate_reason" > "$r/analysis.txt"
             fi
             if [[ "$EXPERIMENT" == g1-refproc-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then
               echo 'INVALID: one-flag setting attribution failed' >> "$r/analysis.txt"
             fi
             python3 tools/ci/gc_parse.py "$r/gc.log" --json > "$r/gc-summary.json" 2>/dev/null || echo '{"error":"GC unavailable"}' > "$r/gc-summary.json"
           done
-          if grep -L '^SAMPLED FULL' "$base"/run-*/analysis.txt | grep -q .; then
-            echo '::error::At least one matrix arm is invalid; see individual receipts.'
-            exit 1
-          fi
-          if [[ "$EXPERIMENT" == g1-refproc-ab ]] && grep -L '^VALID FLAG:' "$base"/run-*/flags-check.txt | grep -q .; then
-            echo '::error::At least one G1 arm did not prove its effective single-flag setting.'
+          arm_count=0
+          invalid_count=0
+          for r in "$base"/run-[1-4]-[AB]; do
+            [ -d "$r" ] || continue
+            arm_count=$((arm_count + 1))
+            if ! grep -q '^SAMPLED FULL POPULATION' "$r/analysis.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if ! grep -aq 'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only' "$r/runner.log" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if ! grep -aqE '^[[:space:]]*consum: CPU ' "$r/receipt.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if [[ "$EXPERIMENT" == g1-refproc-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if ! python3 - "$r/gc-summary.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as stream:
+              row = json.load(stream)
+          assert isinstance(row.get('pauses'), int)
+          assert isinstance(row.get('max_ms'), (int, float))
+          PY
+            then invalid_count=$((invalid_count + 1)); fi
+          done
+          if [ "$arm_count" -ne 4 ] || [ "$invalid_count" -ne 0 ]; then
+            echo "::error::Matrix validity gate failed: arms=$arm_count/4 invalid checks=$invalid_count; see per-arm diagnostics and artifacts."
             exit 1
           fi
       - name: Publish matrix evidence to checks and summary
@@ -807,6 +842,7 @@ jobs:
               label=${d##*/}
               echo "== $label =="
               if [ -f "$d/flags-check.txt" ]; then cat "$d/flags-check.txt"; fi
+              if [ -f "$d/gates.txt" ]; then cat "$d/gates.txt"; fi
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               grep -a 'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only' "$d/runner.log" 2>/dev/null || echo 'INVALID: loopback listener receipt unavailable'
               grep -a 'consum:' "$d/receipt.txt" 2>/dev/null || echo 'CPU/RSS unavailable'
@@ -830,6 +866,7 @@ jobs:
             build/${{ inputs.mode }}/run-*/resource.tsv
             build/${{ inputs.mode }}/run-*/analysis.txt
             build/${{ inputs.mode }}/run-*/flags-check.txt
+            build/${{ inputs.mode }}/run-*/gates.txt
             build/${{ inputs.mode }}/run-*/gc-summary.json
             build/${{ inputs.mode }}/run-*/receipt.txt
             build/${{ inputs.mode }}/run-*/runner.log
@@ -903,7 +940,7 @@ jobs:
               g1-refproc-3g-summary) artifact="g1-refproc-3G-${RECOVER_RUN}" ;;
             esac
             gh run download "$RECOVER_RUN" --name "$artifact" --dir /tmp/recovered
-            python3 tools/ci/recover_bench_summary.py /tmp/recovered
+            python3 tools/ci/recover_bench_summary.py /tmp/recovered "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
           elif [ "$RECOVER_KIND" = lithium-debug ]; then
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;

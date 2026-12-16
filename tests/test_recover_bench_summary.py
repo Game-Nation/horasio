@@ -3,7 +3,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from tools.ci.recover_bench_summary import summarize
+from tools.ci.recover_bench_summary import summarize, write_summary
 
 
 class RecoverBenchSummaryTest(unittest.TestCase):
@@ -33,6 +33,34 @@ class RecoverBenchSummaryTest(unittest.TestCase):
             )
             row, = summarize(Path(tmp))
             self.assertIn('pauses=2 total_ms=5.5 max_ms=4.0', row)
+
+    def test_includes_arm_diagnostics_and_writes_recovery_receipt(self):
+        with tempfile.TemporaryDirectory(prefix='synthetic-summary-') as tmp:
+            root = Path(tmp)
+            arm = root / 'run-1-A'
+            arm.mkdir()
+            (arm / 'analysis.txt').write_text('INVALID: TICK_AGENT marker missing\n')
+            (arm / 'flags-check.txt').write_text('VALID FLAG: A default value verified\n')
+            (arm / 'runner.log').write_text(
+                'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only\n')
+            (arm / 'gates.txt').write_text('TICK_AGENT_MATCHED=0\n')
+            (arm / 'hold.raw.txt').write_text(
+                'VERDICT shard-1: HELD all 8 for 120s\n'
+                'HOLD_STATUS {"label":"shard-1","at":1000,"alive":8,"target":8}\n'
+                'HOLD_STATUS {"label":"shard-1","at":2000,"alive":8,"target":8}\n')
+            (arm / 'ticks.csv').write_text(
+                'start_epoch_ms,duration_ns\n1000,1000000\n2000,2000000\n')
+            (arm / 'receipt.txt').write_text('consum: CPU 1.0 nuclee | RSS 100 MB\n')
+            rows = list(summarize(root))
+            self.assertEqual(len(rows), 1)
+            self.assertIn('VALID FLAG: A default value verified', rows[0])
+            self.assertIn('verdicts=1/1 held-all', rows[0])
+            self.assertIn('shard-1 polls=2 alive=8..8 last=8/8', rows[0])
+            self.assertIn('ticks=2 rows span_ms=1000', rows[0])
+            self.assertIn('consum: CPU 1.0 nuclee', rows[0])
+            output = root / 'bench/profile/recovered.txt'
+            write_summary(output, rows)
+            self.assertEqual(output.read_text(), rows[0] + '\n')
 
 
 if __name__ == '__main__':
