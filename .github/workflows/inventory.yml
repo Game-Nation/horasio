@@ -1,0 +1,69 @@
+name: inventory
+# The list of Minecraft-in-Rust projects is regenerated from the API, so the
+# document cannot drift from the data it claims to be.
+#
+# Two jobs, doing the two halves of the rule:
+#   check   on every push and pull request -- is the document on disk the one the
+#           API produces today? If a star count moved, this fails and says so,
+#           rather than letting the table quietly become a memory.
+#   refresh on a schedule -- regenerate a reviewable artifact, never commit
+#           or create a branch automatically.
+#
+# Why this exists at all: the previous hand-written list was wrong in four places
+# on the same day it was written (one project deleted, two archived without a
+# note, one license invented). None of those were judgement calls. All of them
+# are impossible when the table and the data come from one call.
+on:
+  push:
+    paths:
+      - 'docs/LISTA-COMPLETA-RUST-MC.md'
+      - 'tools/ci/rust_mc_inventory.py'
+      - '.github/workflows/inventory.yml'
+  pull_request:
+    paths:
+      - 'docs/LISTA-COMPLETA-RUST-MC.md'
+      - 'tools/ci/rust_mc_inventory.py'
+  schedule:
+    - cron: '23 5 * * 1'   # Mondays, so the diff is one week wide, not one day
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: inventory-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: the document matches the API today
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/rust_mc_inventory.py --check
+
+  refresh:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: regenerate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/rust_mc_inventory.py
+      - name: Upload refreshed inventory for review
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-inventory-${{ github.run_id }}
+          path: docs/LISTA-COMPLETA-RUST-MC.md
+          if-no-files-found: warn
+          retention-days: 14

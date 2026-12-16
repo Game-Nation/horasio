@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-14T16:48:58Z",
+  "task": {
+    "item": 3,
+    "step": "Am măsurat duratele metodei de tick cu 30 de boți. Urmează comparația controlată a unei optimizări; 100 de boți nu sunt încă stabili.",
+    "recorded_at": "2026-12-14T16:48:58Z"
+  },
+  "last_activity": {
+    "at": "2026-12-14T16:48:58Z",
+    "description": "Test cu 30 de boți în mișcare pe server temporar; nu este un câștig de performanță demonstrat.",
+    "source": "https://github.com/iZentric/horasio/actions/runs/49338595880"
+  },
+  "last_measurement": {
+    "at": "2026-12-14T16:48:58Z",
+    "timestamp_kind": "sfârșitul rulării conform GitHub",
+    "mspt_p50": null,
+    "mspt_p95": null,
+    "tps": null,
+    "ram_mb": null,
+    "tick_method_p50_ms": 10.178,
+    "tick_method_p95_ms": 37.948,
+    "tick_method_p99_ms": 70.892,
+    "description": "30 boți, interval 148,06s: durata metodei de tick, nu neapărat bucla completă; 18,898 apeluri/s calculate.",
+    "source": "https://github.com/iZentric/horasio/actions/runs/49338595880"
+  },
+  "events": [
+    {
+      "at": "2026-12-14T16:48:58Z",
+      "type": "blocked",
+      "reason": "Nu există încă o optimizare comparată și dovedită; testul de 100 de boți și testul de 24 de ore rămân incomplete.",
+      "source": "https://github.com/iZentric/horasio/actions/runs/49338595880"
+    }
+  ],
+  "daily_curve": []
+}

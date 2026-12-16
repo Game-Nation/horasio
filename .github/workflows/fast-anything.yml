@@ -16,6 +16,11 @@ name: fast-anything
 
 on:
   workflow_dispatch:
+    inputs:
+      seconds:
+        description: 'secunde per brat pentru soak smoke (implicit 240)'
+        required: false
+        default: '240'
   push:
     paths:
       - bench/verify_fast_anything.py
@@ -95,3 +100,17 @@ jobs:
             /tmp/verify.log
           if-no-files-found: warn
           retention-days: 30
+
+  # ==========================================================================
+  # SOAK, ON THE SAME VEHICLE.
+  # ==========================================================================
+  # soak.yml cannot be started: `gh workflow run soak.yml` answers 404 because
+  # the file lives only on this branch and GitHub registers workflow_dispatch
+  # for the default branch. This workflow IS registered, and a registered
+  # workflow can be dispatched onto any ref that contains it -- so this job is
+  # how the soak runs today, while soak.yml waits to reach main.
+  #
+  # It is minutes by default, not a day: two arms, two short boots, two TSVs,
+  # and one honest comparison. The point of this job is to prove the harness
+  # works end to end. The 24h answer needs `hours`, and ubuntu-latest caps a
+  # job at 6 hours, so a real day is the self-hosted run.

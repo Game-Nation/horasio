@@ -11,9 +11,38 @@
 # thing the jar will run beside.
 set -uo pipefail
 
+# THE COMPILER IS A VARIABLE, NOT AN ASSUMPTION.
+# Eleven javac calls in this file, and every one of them failed on a machine
+# without a JDK with the same three words. tools/ci/javac_shim.sh uses a real
+# javac when there is one, and fetches the Eclipse compiler when there is not.
+JAVAC_BIN="${JAVAC_BIN:-bash $(dirname "${BASH_SOURCE[0]}")/javac_shim.sh}"
+
 OUT="${OUT:-mods/oxihybrid-core/build/libs}"
 FML_JAR="${FML_JAR:-}"
 WORK=build/mod
+# THE WORK DIRECTORY IS CLEARED, EVERY TIME, BECAUSE TARGETS ARE REGENERATED
+# AND SOURCES ARE NOT.
+# ------------------------------------------------------------------------
+# This said `mkdir -p` and nothing else, and `$WORK/classes` was never removed
+# between runs. Then the workflow builds the jar twice in one checkout: once in
+# the "our jar" step, and again inside soak.sh when the lineup did not have it.
+#
+# The second build found the first build's class files already sitting in
+# `$WORK/classes`, compiled only what changed, derived its include list from the
+# whole directory, and produced a jar that was 2963 bytes LARGER than the first
+# one -- from the same sources, in the same checkout, minutes apart.
+#
+# The consequences are the worst kind, because nothing fails:
+#   * `unzip -l` listed every mixin class, so the build's own checks passed;
+#   * the jar that ran was not the jar that was inspected;
+#   * and the arm published a sha256 for a file that a later build had replaced.
+#
+# A build directory is output. Output is derived. Anything left in it belongs to
+# a previous question, so it is removed before the current one is asked.
+# `$OUT` is deliberately NOT cleared here: it is the artifact directory, it is
+# rewritten wholesale by the zip step below, and `find` in the workflow looks
+# there for the finished jar.
+rm -rf "$WORK"
 mkdir -p "$WORK/classes" "$OUT" build
 
 # The @Mod annotation is a marker with no members and no behaviour. Forge itself
@@ -39,7 +68,7 @@ public @interface Mod {
 }
 EOF
 echo "compiling the @Mod stub"
-javac --release 8 -nowarn -d "$WORK/stub-classes" \
+$JAVAC_BIN --release 8 -nowarn -d "$WORK/stub-classes" \
   "$WORK/stub/net/minecraftforge/fml/common/Mod.java" || exit 1
 CP="$WORK/stub-classes"
 echo "the stub is compile-only; the shipped jar does not contain it, because at"
@@ -83,7 +112,7 @@ grep -v '/mixin/' build/mod-sources.txt > "$MAIN_SOURCES" || true
 grep    '/mixin/' build/mod-sources.txt > "$MIXIN_SOURCES" || true
 
 echo "compiling $(wc -l < "$MAIN_SOURCES") sources (decision layer)"
-javac --release 8 -encoding UTF-8 -nowarn \
+$JAVAC_BIN --release 8 -encoding UTF-8 -nowarn \
       -cp "$CP" -d "$WORK/classes" @"$MAIN_SOURCES" || {
         echo "FAILED: javac"; exit 1; }
 
@@ -94,11 +123,37 @@ if [ -s "$MIXIN_SOURCES" ]; then
   MIXIN_OK=1
   MIXIN_ANNOTATIONS="${MIXIN_ANNOTATIONS:-${MIXIN_SERVER_JAR:-}}"
   if [ -z "${MIXIN_SERVER_JAR:-}" ] || [ ! -f "${MIXIN_SERVER_JAR:-}" ]; then
-    echo "no MIXIN_SERVER_JAR: the mixin cannot be compiled, and this build"
-    echo "will produce a jar WITHOUT it. The reachability check below fails"
-    echo "that jar, on purpose: a mod that reports 'native active' and sees"
-    echo "zero sweeps is the exact failure this script was changed for."
-    MIXIN_OK=0
+    # THIS IS NO LONGER A WARNING. IT IS A REFUSAL.
+    # --------------------------------------------
+    # It used to print two lines and then build a jar WITHOUT the mixins, which
+    # is how eight soak runs measured a jar whose mixin config pointed at three
+    # classes that were not in it. The server said so, precisely:
+    #
+    #   InvalidMixinException: The specified mixin
+    #   'ro.oxihybrid.core.mixin.VoxelShapeSweepMixin' was not found
+    #
+    # and every counter read zero for a week while a green build claimed the
+    # mod was fine. `soak-smoke.yml` never set MIXIN_SERVER_JAR; `mod-jar.yml`
+    # did. Two jars from one commit, and the reports were about different ones.
+    #
+    # A build that cannot compile what it ships is not a build. It is a jar with
+    # a story attached. If the annotations are genuinely unavailable, the caller
+    # must say so out loud with MOD_NO_MIXIN=1 -- and then the jar is labelled as
+    # such rather than silently missing the thing that makes it work.
+    if [ "${MOD_NO_MIXIN:-0}" = "1" ]; then
+      echo "MOD_NO_MIXIN=1: building WITHOUT the mixins, at the caller's explicit request."
+      echo "  This jar cannot apply a mixin. Every counter will read zero, and that is"
+      echo "  the expected result of this flag, not a measurement."
+      MIXIN_OK=0
+    else
+      echo "FAILED: $MIXIN_SOURCES exist and there is no MIXIN_SERVER_JAR."
+      echo "        The mixin would be skipped and the jar would ship the config, the"
+      echo "        refmap and the manifest entry for classes that are not in it -- a"
+      echo "        mod that loads, reports counters, and never applies a mixin."
+      echo "        Fetch the annotations (tools/ci/fetch_mixin_jar.sh) and set"
+      echo "        MIXIN_SERVER_JAR, or pass MOD_NO_MIXIN=1 to build without them."
+      exit 1
+    fi
   fi
   if [ "$MIXIN_OK" = "1" ]; then
     # Refresh the stubs from the checker's own table, so a signature that moves
@@ -148,24 +203,144 @@ PYS
     #
     # -proc:none turns annotation processing off entirely. If a refmap is ever
     # needed, the alternative is adding ASM to the classpath, not removing this.
-    javac --release 8 -encoding UTF-8 -nowarn -proc:none \
+    # THE STUBS ARE COMPILED, NOT SHIPPED, AND THE `-d` BELOW USED TO FORGET THAT
+    # --------------------------------------------------------------------------
+    # `-d "$WORK/classes"` sent the compiled stubs and the compiled mixin to the
+    # same directory, and the jar is made from that directory. So the jar carried
+    # net/minecraft/util/math/shapes/VoxelShapes.class -- our four-line stand-in,
+    # with exactly two methods on it -- into a running server. The classloader
+    # takes the first VoxelShapes it finds, Arclight's patches call a third method
+    # on it, and the boot dies before Done with:
+    #
+    #   NoSuchMethodError: VoxelShape VoxelShapes.func_197873_a(d,d,d,d,d,d)
+    #   at net.minecraft.server.Main.main(MainMixin.java:92)
+    #   Fail to launch Arclight.
+    #
+    # A mod that is supposed to change nothing had replaced a core Minecraft
+    # class with a stub. That is the whole reason the server would not boot, and
+    # it looked like an Arclight bug for two runs.
+    #
+    # Now: stubs go to their own directory, which is never jarred.
+    rm -rf "$WORK/stubclasses"; mkdir -p "$WORK/stubclasses"
+    $JAVAC_BIN --release 8 -encoding UTF-8 -nowarn -proc:none \
           -cp "$CP:$MIXIN_ANNOTATIONS:$WORK/classes:$MIXIN_SERVER_JAR" \
-          -d "$WORK/classes" \
-          $(find build/mixin-stubs -name '*.java') \
+          -d "$WORK/stubclasses" \
+          $(find build/mixin-stubs -name '*.java') || { echo "FAILED: javac (stubs)"; exit 1; }
+    # THE MIXIN COMPILES INTO ITS OWN DIRECTORY, NOT INTO THE MOD'S CLASSES.
+    # --------------------------------------------------------------------
+    # `-d "$WORK/classes"` is javac's output directory, and javac writes a
+    # .class there for EVERY source it compiles -- including every stub on the
+    # sourcepath it had to resolve while compiling the mixin. So the mod's
+    # classes directory filled up with net/minecraft/... and com/mojang/...
+    # copies, and the jar built from that directory shipped them. Arclight
+    # refused the jar, correctly, with five "Extra com/mojang/..." lines.
+    #
+    # Compiling the mixin to $WORK/mixinclasses keeps the two apart: the stubs
+    # are a compile-time fiction, the mod's classes are what ships. The jar is
+    # built from $WORK/classes + $WORK/mixinclasses, and from nothing else.
+    rm -rf "$WORK/mixinclasses"; mkdir -p "$WORK/mixinclasses"
+    $JAVAC_BIN --release 8 -encoding UTF-8 -nowarn -proc:none \
+          -cp "$CP:$MIXIN_ANNOTATIONS:$WORK/classes:$WORK/stubclasses:$MIXIN_SERVER_JAR" \
+          -d "$WORK/mixinclasses" \
           @"$MIXIN_SOURCES" || { echo "FAILED: javac (mixin)"; exit 1; }
+    # THE MIXIN COMPILES INTO ITS OWN DIRECTORY, AND IS THEN COPIED WITH AN
+    # ABSOLUTE PATH.
+    # -------------------------------------------------------------------
+    # The copy used to read:
+    #
+    #     ( cd "$WORK/mixinclasses" && find . -name '*.class' \
+    #         -exec cp --parents {} "$WORK/classes/" \; 2>/dev/null ) \
+    #       || cp -rf "$WORK/mixinclasses"/. "$WORK/classes"/
+    #
+    # $WORK is relative ("build/mod"), so after the cd it pointed at
+    # build/mod/mixinclasses/build/mod/classes -- a directory that does not
+    # exist. cp failed for every file. `2>/dev/null` threw the error away, and
+    # the subshell still exited 0 (find's status, not cp's), so the `||`
+    # fallback never ran either.
+    #
+    # The result: javac compiled all five mixins, printed "mixin compiled
+    # against mixin.jar", and then the classes were dropped on the floor. The
+    # jar shipped with the native libraries, mods.toml and the mixin CONFIG --
+    # and none of the classes that config names. That is why `shipped` was 0
+    # while every build step reported success.
+    #
+    # Found by running it: the MISS lines for all five mixin classes in
+    # .live/mod-jar.txt, on run 48948696492, after the Mixin download was
+    # fixed and the build got far enough to reach the jar listing.
+    #
+    # So: absolute path, no error suppression, and the count is checked.
+    WORK_ABS="$(cd "$WORK" && pwd)"
+    before=$(find "$WORK_ABS/classes" -name '*.class' 2>/dev/null | wc -l)
+    ( cd "$WORK/mixinclasses" && find . -name '*.class' -exec cp --parents {} "$WORK_ABS/classes/" \; ) \
+      || { echo "FAILED: could not copy the compiled mixin classes into the mod's classes"; exit 1; }
+    after=$(find "$WORK_ABS/classes" -name '*.class' 2>/dev/null | wc -l)
+    if [ "$after" -le "$before" ]; then
+      echo "FAILED: the mixin compiled but no class reached the jar's input directory"
+      echo "        before=$before after=$after  (mixins in $WORK/mixinclasses:)"
+      find "$WORK/mixinclasses" -name '*.class' | sed 's/^/        /'
+      exit 1
+    fi
+    echo "mixin classes merged into the jar input: $((after - before)) file(s)"
+
+    # AND THE CHECK THAT WOULD HAVE CAUGHT IT: the jar may not contain a single
+    # class from the net/minecraft, net/minecraftforge or com/mojang trees. Those
+    # belong to the server, never to a mod.
+    for stale in $(find "$WORK/classes/net" "$WORK/classes/com" -name '*.class' 2>/dev/null); do
+      echo "FAILED: the jar would ship $stale -- a Minecraft class inside a mod is"
+      echo "        a classloader conflict by construction, not by accident"
+      exit 1
+    done
     echo "mixin compiled against $(basename "$MIXIN_SERVER_JAR")"
     echo "mixin annotations from $(basename "$MIXIN_ANNOTATIONS")"
   fi
 fi
 
+# 2b. RUN THE COMPRESSION PROOF, ON THE MACHINE THAT JUST COMPILED IT.
+# -------------------------------------------------------------------
+# PacketCompressHook had no test, and its first version compressed the JDK's
+# OUTPUT instead of the payload -- a zlib stream of a zlib stream, which the
+# client cannot read. Every fallback path was correct, so nothing would have
+# looked wrong in a log: the server would have said "native active" and every
+# player would have been kicked. The proof below starts one step earlier than a
+# kernel round trip (it recovers what the Deflater was holding) and fails the
+# BUILD, not a run three hours later.
+echo "== running the compression proof"
+mkdir -p "$WORK/proof"
+$JAVAC_BIN --release 8 -encoding UTF-8 -nowarn -proc:none \
+      -cp "$WORK/classes" -d "$WORK/proof" \
+      mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/net/PacketCompressProof.java \
+      || { echo "FAILED: the compression proof does not compile"; exit 1; }
+java -cp "$WORK/classes:$WORK/proof" ro.oxihybrid.core.net.PacketCompressProof \
+      || { echo "FAILED: PacketCompressHook would corrupt packets"; exit 1; }
+
 # 3. the native libraries, if they were built. A jar without them is still a
 #    valid mod: NativeProbe reports the native side absent and Java runs.
 NATIVES=""
-if ls native/target/release/*.so >/dev/null 2>&1; then
+# A CARGO WORKSPACE PUTS ITS ARTIFACTS IN FIVE PLACES.
+# ---------------------------------------------------
+# A measurement server printed "jar fara parte nativa (build fara Rust)" on a
+# machine where cargo had just built every crate. The reason: this glob was
+# native/target/release/*.so, and the workspace root has no [[bin]], so cargo
+# writes each member's cdylib to native/target/<triple>/release/ and the
+# shared deps to native/target/release/deps/. Looking in one directory out of
+# three is how a jar ships "Java-only" and calls it a design decision.
+for d in native/target/release native/target/*/release native/target/release/deps \
+         native/target/*/release/deps; do
+  [ -d "$d" ] || continue
+  found=$(ls "$d"/liboxihybrid_*.so 2>/dev/null | wc -l)
+  [ "$found" -gt 0 ] || continue
   mkdir -p "$WORK/classes/natives"
-  cp native/target/release/*.so "$WORK/classes/natives/"
-  NATIVES=$(ls native/target/release/*.so | wc -l)
-  echo "packed $NATIVES native libraries"
+  # cp -L: cargo's deps/ entries are fine as hard links, but a symlinked one
+  # must be dereferenced or the jar gets a dangling name.
+  for f in "$d"/liboxihybrid_*.so; do
+    cp -fL "$f" "$WORK/classes/natives/" 2>/dev/null || true
+  done
+  echo "natives: $found from $d"
+done
+if [ -d "$WORK/classes/natives" ]; then
+  # One per kernel: the same name from a second directory is the same library.
+  NATIVES=$(ls -1 "$WORK/classes/natives" | wc -l)
+  echo "packed $NATIVES native libraries: $(ls -1 "$WORK/classes/natives" | tr '\n' ' ')"
 else
   echo "no native libraries built: the jar will run Java-only, by design"
 fi
@@ -183,8 +358,30 @@ if [ -n "$NATIVES" ]; then
   # present in the jar, refused at boot. A witness is not a file, it is a file
   # with the symbol.
   WITNESS=""
-  for so in native/target/release/*.so; do
-    if nm -D --defined-only "$so" 2>/dev/null | grep -q 'Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion'; then
+  # From the packed directory, not from a path guess: whatever reached the jar
+  # is exactly what the probe will try to load, and the two must not be able to
+  # disagree. (They did: the manifest globbed native/target/release/, which a
+  # cargo workspace leaves empty, while the packer had just copied nine .so
+  # files from target/<triple>/release/.)
+  # `nm` IS NOT ON A RUNNING SERVER, AND ITS ABSENCE LOOKED LIKE A BAD LIBRARY.
+  # ------------------------------------------------------------------------
+  # A run printed "packed 11 native libraries" and then "FAILED: no .so exports
+  # nativeAbiVersion" in the same breath. The libraries were fine; binutils is
+  # not installed on a machine that only runs Minecraft. Three readers, cheapest
+  # last, and the last one needs no tools at all: a symbol name lives verbatim
+  # in the ELF's dynamic string table, so a binary-safe grep finds it.
+  exports_abi() {
+    local f="$1"
+    if command -v nm >/dev/null 2>&1; then
+      nm -D --defined-only "$f" 2>/dev/null | grep -q 'Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion' && return 0
+    fi
+    if command -v readelf >/dev/null 2>&1; then
+      readelf --dyn-syms -W "$f" 2>/dev/null | grep -q 'Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion' && return 0
+    fi
+    grep -aq 'Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion' "$f"
+  }
+  for so in "$WORK/classes/natives"/*.so; do
+    if exports_abi "$so"; then
       WITNESS=$(basename "$so"); break
     fi
   done
@@ -197,7 +394,7 @@ if [ -n "$NATIVES" ]; then
     echo "library.0.name=$WITNESS"
     echo "library.0.platform=linux-x86_64"
     i=1
-    for so in native/target/release/*.so; do
+    for so in "$WORK/classes/natives"/*.so; do
       base=$(basename "$so")
       [ "$base" = "$WITNESS" ] && continue
       echo "library.$i.name=$base"
@@ -241,10 +438,172 @@ if [ -f "$MIXIN_CFG" ]; then
   cp "$MIXIN_CFG" "$WORK/classes/oxihybrid-core.mixins.json"
   echo "packed the mixin config: $(basename "$MIXIN_CFG")"
 fi
+# THE REFMAP, BECAUSE THE CONFIG NOW NAMES ONE.
+# ---------------------------------------------
+# `"refmap": false` meant Mixin resolved target names literally, and the
+# comment said that was right because Arclight runs the obfuscated SRG jar.
+# The boot on run 48949802282 disproved it:
+#
+#   @Inject ... could not find any targets matching 'func_241457_a_' in
+#   VoxelShapes. No refMap loaded.
+#   Redirector oxi$levelOne ... (0/1) succeeded. Scanned 40 target(s).
+#
+# Forty methods were enumerated; the class was right; the name was not there.
+# Arclight is a Forge hybrid and loads ModLauncher's classes, so the SRG name
+# Mixin compiled against is not the only name to try -- it needs the map that
+# says both.
+#
+# The config and this file are generated together by bench/mixin/gen_refmap.py,
+# which is the single place the SRG table lives. This step checks they agree and
+# packs the file the config names, so a refmap that exists on disk but not in
+# the jar cannot happen again -- that is the same class of bug as the mixin
+# classes that compiled and were dropped.
+if [ -f "$MIXIN_CFG" ]; then
+  REFMAP_NAME=$(python3 -c "
+import json,sys
+cfg = json.load(open('$MIXIN_CFG'))
+r = cfg.get('refmap')
+print(r if isinstance(r, str) else '')
+" 2>/dev/null)
+  if [ -n "$REFMAP_NAME" ]; then
+    REFMAP_SRC="mods/oxihybrid-core/src/main/resources/$REFMAP_NAME"
+    if [ ! -f "$REFMAP_SRC" ]; then
+      echo "FAILED: the mixin config names refmap '$REFMAP_NAME', which does not exist."
+      echo "        Run: python3 bench/mixin/gen_refmap.py"
+      exit 1
+    fi
+    cp "$REFMAP_SRC" "$WORK/classes/$REFMAP_NAME"
+    echo "packed the refmap the config names: $REFMAP_NAME"
+  fi
+fi
 JAR="$OUT/oxihybrid-core-0.1.0.jar"
 rm -f "$JAR"
-jar --create --file "$JAR" --manifest /dev/null -C "$WORK/classes" . 2>/dev/null \
-  || (cd "$WORK/classes" && jar cf "$OLDPWD/$JAR" .)
+
+# AND THE SAME RULE, APPLIED ONE LAST TIME, TO THE DIRECTORY THE JAR IS MADE FROM.
+# The compile above now writes mixin output to its own directory, but every
+# earlier version of this script wrote into $WORK/classes, and a stale build/ dir
+# survived an incremental run. Deleting the three server-owned trees here makes
+# the jar correct whether or not anything upstream was correct.
+for tree in net/minecraft net/minecraftforge com/mojang; do
+  rm -rf "$WORK/classes/$tree"
+done
+
+# THE MANIFEST IS HOW FORGE FINDS A MIXIN, AND THIS BUILD SHIPPED AN EMPTY ONE.
+# ---------------------------------------------------------------------------
+# `--manifest /dev/null` writes a manifest with no attributes at all. The mixin
+# config sat inside the jar, mods.toml named it, mixins.json listed three
+# mixins -- and Mixin never read any of it, because on Forge 1.16.5 the
+# ModLauncher mixin service discovers configs from the jar manifest's
+# `MixinConfigs` attribute. No attribute, no config, no injection, no error:
+# `required: false` made the silence legal and `required: true` could not help
+# because the config was never offered to Mixin in the first place.
+#
+# That is why every server printed `nativ activ (ABI 1)` -- the mod loads, the
+# probe loads the .so -- while `reached=0` said, truthfully, that no packet ever
+# came near the hook.
+#
+# The manifest is written out instead of generated, so it can be read.
+MF="$WORK/MANIFEST.MF"
+{
+  echo "Manifest-Version: 1.0"
+  echo "Implementation-Title: OxiHybrid Core"
+  echo "Implementation-Version: 0.1.0"
+  if [ -f "$MIXIN_CFG" ]; then
+    # The exact filename, because Mixin resolves it against the jar root.
+    echo "MixinConfigs: oxihybrid-core.mixins.json"
+  fi
+} > "$MF"
+
+# jar --create wants CRLF-safe attributes and a blank line at the end; the file
+# above is valid input and `jar` normalises it.
+# NO `jar` TOOL, NO `cfm`, NO DIRECTORY WALK.
+# ------------------------------------------
+# Three fixes in a row tried to make `jar cfm` stop packing Minecraft classes,
+# and three runs later Arclight still printed "Extra com/mojang/...". Whatever
+# the cause -- a stale directory, a second compile pass, a javac that writes a
+# stub next to the thing that references it -- the lesson is the method:
+# ARCHIVING A DIRECTORY trusts its contents. This project cannot afford to trust
+# a directory it has been wrong about three times.
+#
+# So the jar is built ONLY from an explicit list of paths: the mod's own sources'
+# output plus the resources it declares plus the natives it packed. Nothing else
+# can get in, because nothing else is named. And `zip` is used instead of `jar`,
+# so the build works on a machine without a JDK -- which is the other thing that
+# has cost this project a week.
+INCLUDE="$(cd "$WORK" && pwd)/jar-include.txt"
+: > "$INCLUDE"
+# DIRECTORY NAMES ARE NOT ENOUGH: `zip -@` with "ro/oxihybrid/" stores the
+# directory entry and nothing inside it. Tested, not assumed -- the archive came
+# out with one zero-length entry. Every file is named explicitly, taken from the
+# whitelist trees, and a tree with no files in it is a build failure rather than
+# a mod jar with no classes.
+add_tree() { # prefix
+  local p="$1" n=0 f
+  while IFS= read -r f; do
+    echo "${f#./}" >> "$INCLUDE"; n=$((n+1))
+  done < <( cd "$WORK/classes" && find ".$p" -name '*.class' 2>/dev/null )
+  [ "$n" -gt 0 ] || { echo "FAILED: no .class files under $p -- the jar would be empty"; exit 1; }
+}
+add_tree "/ro/oxihybrid"
+# THE REFMAP BELONGS IN THIS LIST TOO, AND IT WAS NOT IN IT.
+# A file packed into $WORK/classes but missing from the jar's include list is
+# the same bug as the mixin classes: present on disk, absent from the artifact.
+for f in META-INF/mods.toml pack.mcmeta oxihybrid-core.mixins.json oxihybrid-native.properties ${REFMAP_NAME:-}; do
+  [ -f "$WORK/classes/$f" ] && echo "$f" >> "$INCLUDE"
+done
+if [ -d "$WORK/classes/natives" ]; then
+  while IFS= read -r f; do echo "${f#./}" >> "$INCLUDE"; done \
+    < <( cd "$WORK/classes" && find ./natives -type f 2>/dev/null )
+fi
+echo "jar will contain $(wc -l < "$INCLUDE") entries, all named"
+
+rm -f "$JAR"
+( cd "$WORK/classes" && zip -q -X -@ "$(cd "$OLDPWD" && pwd)/$JAR" < "$INCLUDE" ) \
+  || { echo "FAILED: could not zip the mod's own files"; exit 1; }
+
+# THE MANIFEST GOES IN AS ITS OWN ENTRY, last, so it cannot be overwritten by a
+# file inside the classes tree.
+mkdir -p "$WORK/mf/META-INF"
+cp "$MF" "$WORK/mf/META-INF/MANIFEST.MF"
+( cd "$WORK/mf" && zip -q -X "$OLDPWD/$JAR" META-INF/MANIFEST.MF ) \
+  || { echo "FAILED: could not add the manifest"; exit 1; }
+
+# THE JAR MAY NOT CONTAIN A SINGLE MINECRAFT CLASS.
+# -----------------------------------------------
+# The check for this already existed, in the mixin branch, and it passed -- and
+# the jar still shipped com/mojang/authlib and com/mojang/datafixers, because
+# `jar cfm ... .` from $WORK/classes picks up anything that got written there
+# after the check ran, and a second compile pass can write into that directory.
+# Arclight said it exactly: "Extra com/mojang/...", five lines of them, and the
+# server did not boot.
+#
+# So the check moves here, to the jar itself, after it is built: list its
+# entries and refuse the three trees that belong to the server. A mod with a
+# copy of Mojang's classes is a classloader conflict by construction.
+for tree in net/minecraft net/minecraftforge com/mojang; do
+  if unzip -l "$JAR" 2>/dev/null | grep -q " $tree/"; then
+    echo "FAILED: the jar contains $tree/ -- those belong to the server."
+    echo "        A mod that ships them replaces Minecraft's own classes at"
+    echo "        classload time. Entries:"
+    unzip -l "$JAR" | grep " $tree/" | head -10 | sed 's/^/        /'
+    exit 1
+  fi
+done
+echo "ok   the jar contains no net/minecraft, net/minecraftforge or com/mojang class"
+
+# AND PROVE IT, IN THE JAR, NOT IN THE INTENTION.
+unzip -p "$JAR" META-INF/MANIFEST.MF > "$WORK/manifest-check.txt" 2>/dev/null || true
+if [ -f "$MIXIN_CFG" ]; then
+  if grep -qi '^MixinConfigs:' "$WORK/manifest-check.txt"; then
+    echo "ok   manifest names the mixin config: $(grep -i '^MixinConfigs:' "$WORK/manifest-check.txt" | tr -d '\r')"
+  else
+    echo "FAILED: the jar manifest has no MixinConfigs attribute -- Forge will never"
+    echo "        load oxihybrid-core.mixins.json, and every mixin in this jar is dead"
+    echo "        code that reports nothing. Manifest was:"
+    sed 's/^/        /' "$WORK/manifest-check.txt"
+    exit 1
+  fi
+fi
 echo "== built $JAR ($(stat -c%s "$JAR") bytes)"
 unzip -l "$JAR"
 
@@ -261,8 +620,33 @@ NEEDED="META-INF/mods.toml pack.mcmeta oxihybrid-native.properties ro/oxihybrid/
 # could be copied and still absent from the jar and this build would pass.
 if [ -f "$MIXIN_CFG" ]; then NEEDED="$NEEDED oxihybrid-core.mixins.json"; fi
 if [ "${MIXIN_OK:-0}" = "1" ]; then
-  NEEDED="$NEEDED ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class"
+  # EVERY MIXIN THE CONFIG NAMES, NOT THE ONE THAT HAPPENED TO BE CHECKED.
+  # -------------------------------------------------------------------
+  # This list said VoxelShapeSweepMixin and stopped there. PacketDeflateMixin
+  # and NetworkCompressMixin could be absent from the jar and this build would
+  # still print "all required entries present" and ship. And they could be
+  # absent for an ordinary reason: a javac error in one mixin file is caught,
+  # but a mixin silently dropped from build/mod-sources.txt is not.
+  #
+  # The consequence was six rounds of "nativ activ, kernel never called". The
+  # kernel was fine. The hook was not in the jar.
+  #
+  # So the list is DERIVED from the config that names them: whatever mixins.json
+  # promises is what this checks. A mixin can only be missing from the jar if
+  # this build fails, which is the correct order of events.
+  for mx in $(python3 -c "
+import json,sys
+cfg = json.load(open('$MIXIN_CFG'))
+print(' '.join(cfg.get('mixins', [])))
+"); do
+    NEEDED="$NEEDED ro/oxihybrid/core/mixin/$mx.class"
+  done
   NEEDED="$NEEDED ro/oxihybrid/core/hook/EntityBoxHook.class"
+  # AND THE REFMAP, IF THE CONFIG NAMES ONE. It is the file that turns the SRG
+  # name in the annotation into a name the loaded class actually has; a jar
+  # with the config and without it fails every injection with
+  # "No refMap loaded", on a server that started fine.
+  if [ -n "${REFMAP_NAME:-}" ]; then NEEDED="$NEEDED $REFMAP_NAME"; fi
 fi
 for so in native/target/release/*.so; do
   NEEDED="$NEEDED natives/$(basename "$so")"

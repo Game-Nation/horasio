@@ -208,6 +208,11 @@ impl LongMap {
 
     /// Remove `key`, returning its value or [`EMPTY`].
     pub fn remove(&mut self, key: i64) -> i64 {
+        // Reserved marker keys can never be stored; do not treat a free slot
+        // or tombstone as a live entry (which would also underflow len).
+        if key == EMPTY || key == TOMB {
+            return EMPTY;
+        }
         let mut i = Self::hash(key) & self.mask;
         loop {
             let k = self.slots[i].key;

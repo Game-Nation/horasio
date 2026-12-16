@@ -115,6 +115,14 @@ pub unsafe extern "C" fn ohi_brute_force_pairs(
 ///
 /// # Safety
 /// As [`ohi_brute_force_pairs`].
+// The argument count is the ABI, not a design choice: the JVM looks this
+// symbol up by name and passes exactly these positions. Grouping them into
+// a struct would move the problem, not solve it -- the struct's field order
+// becomes the thing a reader can get wrong, with no compiler help across
+// the boundary. `allow` because `expect` turns any disagreement about
+// whether the lint fires at all into a build failure, and the count is
+// already guarded by tools/ci/verify_arg_counts.py.
+#[allow(clippy::too_many_arguments)]
 #[export_name = "Java_ro_oxihybrid_jni_NativeBindings_hashedPairs"]
 pub unsafe extern "C" fn ohi_hashed_pairs(
     env: JniEnv,

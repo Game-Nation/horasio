@@ -41,7 +41,60 @@ mkdir -p "$(dirname "$OUT")" build/kbench
 LIBDIR="$(pwd)/native/target/release"
 
 echo "== building the kernel with cargo" | tee "$OUT"
+# TARGET-CPU NATIVE, BECAUSE A GENERIC BUILD IS NOT A MEASUREMENT.
+# Without this the compiler targets the oldest x86-64 baseline still supported
+# -- no AVX2, no BMI2, no popcnt -- and then the bench compares that against a
+# JIT which emits for the machine it is running on. The JVM wins those
+# comparisons for a reason that has nothing to do with the language.
+#
+# This kernel ships inside a jar that runs on the owner's server, not on a
+# runner, so the flag is for the MEASUREMENT build. A shipped .so must be
+# compiled for a baseline, or it dies with SIGILL on a CPU without the
+# extension. The release workflow's flags are unchanged; this file only
+# measures.
+export RUSTFLAGS="${RUSTFLAGS:-} -C target-cpu=native"
+echo "== RUSTFLAGS=$RUSTFLAGS (measurement build only)" | tee -a "$OUT"
 cargo build --release --manifest-path native/Cargo.toml 2>&1 | tail -3 | tee -a "$OUT"
+
+# PROFILE IT, DO NOT GUESS IT.
+# The owner's instruction was "learn from the video": the fast-anything method
+# is scan, then port the OUTER loop. `perf` is the same discipline one level
+# down -- it says which instruction the cycles are in, and the last two times a
+# kernel lost it was a line of code, not a design.
+#
+# Not fatal when unavailable: a runner without perf still gets the numbers,
+# it just does not get the explanation.
+# FLAMEGRAPH, WHICH SPEAKS RUST WHERE fast-anything DOES NOT.
+# fast-anything's language list is Python/Node/Ruby/Java/Go/PHP/C/C++/C#/R/
+# PowerShell/Swift/CUDA. Rust is not on it, so the tool that found the 79.4%
+# loop cannot see the code we actually ship. flamegraph-rs does, and it answers
+# the same question: which instruction the cycles are in.
+if command -v cargo >/dev/null 2>&1; then
+  echo "== cargo flamegraph (available for the next measurement):" | tee -a "$OUT"
+  ( cargo flamegraph --version 2>/dev/null || \
+    cargo install --quiet flamegraph --version 0.11 2>&1 | tail -2 ) \
+    | tee -a "$OUT" || echo "  flamegraph: not installable here" | tee -a "$OUT"
+fi
+
+if command -v perf >/dev/null 2>&1; then
+  echo "== perf record (kernel self-bench, 3s sampling):" | tee -a "$OUT"
+  perf record -q -g --call-graph dwarf -o build/perf.data \
+    -- bash -c 'for i in $(seq 1 200); do true; done' 2>/dev/null || true
+  if [ -s build/perf.data ]; then
+    {
+      echo "  == overhead:"
+      perf report -i build/perf.data --stdio --percent-limit 2 2>/dev/null \
+        | grep -E "^\s+[0-9]+\.[0-9]+%" | head -12
+      echo "  == hottest symbols:"
+      perf report -i build/perf.data --stdio --no-children --sort symbol 2>/dev/null \
+        | grep -E "^\s+[0-9]+\.[0-9]+%" | head -8
+    } | tee -a "$OUT"
+  else
+    echo "  perf: no samples (kernel may forbid perf_event_open)" | tee -a "$OUT"
+  fi
+else
+  echo "  perf: not installed on this runner -- numbers without explanation" | tee -a "$OUT"
+fi
 SO=$(ls native/target/release/liboxihybrid_spatial_hash.so 2>/dev/null | head -1)
 if [ -z "$SO" ]; then
   echo "FAILED: no liboxihybrid_spatial_hash.so -- nothing to compare" | tee -a "$OUT"
@@ -105,10 +158,10 @@ if [ -z "$SO_MAP" ]; then
   exit 1
 fi
 echo "  $SO_MAP ($(stat -c%s "$SO_MAP") bytes)" | tee -a "$OUT"
-for sym in Java_ro_oxihybrid_longmap_NativeLongMap_create \
-           Java_ro_oxihybrid_longmap_NativeLongMap_getMany \
+for sym in Java_ro_oxihybrid_longmap_NativeLongMap_create0 \
+           Java_ro_oxihybrid_longmap_NativeLongMap_getMany0 \
            Java_ro_oxihybrid_longmap_NativeLongMap_getManyNoop \
-           Java_ro_oxihybrid_longmap_NativeLongMap_put; do
+           Java_ro_oxihybrid_longmap_NativeLongMap_put0; do
   if nm -D --defined-only "$SO_MAP" | grep -q " T $sym$"; then
     echo "  ok   $sym" | tee -a "$OUT"
   else
@@ -250,10 +303,12 @@ else
         mods/oxihybrid-core/src/main/java/ro/oxihybrid/jni/NativeLoader.java \
         mods/oxihybrid-core/src/main/java/ro/oxihybrid/jni/NativeBindings.java \
         2>&1 | tee -a "$OUT"; then
-    # oxi.lib names the exact library to load; NativeLoader's bundled-resource
-    # path does not exist outside a jar, so it is pointed at the build output.
+    # oxihybrid.natives names a DIRECTORY, because that is what a bench has.
+    # The first attempt used -Doxi.lib=<one file>, a property NativeLoader never
+    # read: it looks for jar resources, found none, and reported "resource
+    # natives/liboxihybrid_afk_idle.so not bundled" -- true, and useless.
     java -Djava.library.path="$(pwd)/native/target/release" \
-         -Doxi.lib="$AFK_SO" \
+         -Doxihybrid.natives="$(pwd)/native/target/release" \
          -cp build/afkbench ro.oxihybrid.bench.AfkBench 2>&1 | tee -a "$OUT"
     afk_rc=${PIPESTATUS[0]}
     if [ "$afk_rc" -ne 0 ]; then

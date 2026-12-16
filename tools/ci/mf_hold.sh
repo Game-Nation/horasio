@@ -67,6 +67,9 @@ sync-chunk-writes=false
 enable-command-block=false
 motd=oxihybrid hold
 PROPS
+  if [ -n "${HOLD_WORLD_SEED:-}" ]; then
+    printf 'level-seed=%s\n' "$HOLD_WORLD_SEED" >> "$1/server.properties"
+  fi
 }
 
 # The tick time the server itself reports. Paper/Spigot/Arclight/CatServer print
@@ -87,7 +90,13 @@ server_health() { # dir
   echo "  server: $lost deconectări în log"
 }
 
-for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024}; do
+# THE ROW LIST, AND THE BUG THAT MADE THE NEW ROW DO NOTHING.
+# ---------------------------------------------------------
+# `arclight-mods-plugins` was added to the inner case below and NOT here, so the
+# loop never iterated over it: the directory was created empty, `server.jar`
+# never existed, and the receipt said "fisierul nu e un jar" for the one row the
+# owner asked for. A row has to appear in BOTH lists; this one now does.
+for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf}; do
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
@@ -260,7 +269,15 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
       say "  launcher: $(basename "$launch") ($(stat -c%s "$launch") B)"
       cp "$launch" "$dir/server.jar"
       ;;
-    oxihybrid|catserver-mods|forge-mods|arclight-pack)
+    # A ROW HAS TO BE IN THREE LISTS, AND TWO OF THEM WERE NOT ENOUGH.
+    # -------------------------------------------------------------------
+    # The outer `case` picks the branch that downloads a jar, copies the mods
+    # and applies the profile. A row missing from THIS list falls to the default
+    # branch, downloads nothing, and gets reported as "fisierul nu e un jar" --
+    # which is what happened to arclight-mods-plugins-perf twice, while the
+    # inner case already knew about it. Three lists: the for-loop, this branch,
+    # and the inner `case`. Keep all three or the row silently does nothing.
+    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust)
       # WHY THE NAME CARRIES "-mods"
       # ----------------------------
       # Until this line existed, every run booted the server jar with an empty
@@ -275,9 +292,38 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # CatServer boots and holds sixty. Putting the Rust kernel on top of a
         # base that does not start would produce a boot failure and call it a
         # Rust result.
-        oxihybrid)      base_jar=catserver; with_mod=yes ;;
+        # ARCLIGHT, NOT CATSERVER, AND THE RECEIPT IS WHY.
+        # mf-2026-12-09T23-12-51Z has the two rows next to each other:
+        #
+        #   arclight-pack  ceruți 100, intrați 100, încă conectați 100
+        #   oxihybrid      procesul a murit înainte de Done
+        #                  Mixin apply failed ferritecore...VoxelShapeAccess
+        #
+        # arclight-pack is Arclight + the same ten mods and NO kernel, and it
+        # holds a hundred. oxihybrid was CatServer + the same mods + the kernel,
+        # and the failure is FERRITECORE's mixin, not ours: 2.1.1 cannot resolve
+        # field_197768_g on the class CatServer builds. The kernel was being
+        # blamed for a base that does not take the pack -- and the base that does
+        # take it was sitting in the row above, without the kernel in it.
+        oxihybrid)      base_jar=arclight; with_mod=yes ;;
         catserver-mods) base_jar=catserver; with_mod=no ;;
         forge-mods)     base_jar=forge;    with_mod=no  ;;
+        # THE SAME MOD JAR ON EVERY BASE, AND THIS IS THE QUESTION THE OWNER
+        # ACTUALLY ASKED: "la arclight am sus la fel, mai e si catserver, vezi
+        # care merge cu rust si care nu".
+        #
+        # Until now exactly one row carried the kernel, and it sat on Arclight.
+        # So every compatibility statement in this project was about Arclight --
+        # and the failure that was blamed on our kernel (mf-2026-12-09T23-12-51Z,
+        # "Mixin apply failed ferritecore...VoxelShapeAccess") was CatServer
+        # refusing FerriteCore, not Rust refusing CatServer. Three rows, one
+        # identical jar, three bases, is the only shape that answers it.
+        #
+        # The name is what goes in the receipt, so it names the BASE first:
+        # arclight-rust, forge-rust, catserver-rust.
+        arclight-rust)  base_jar=arclight;  with_mod=yes ;;
+        forge-rust)     base_jar=forge;     with_mod=yes ;;
+        catserver-rust) base_jar=catserver; with_mod=yes ;;
         # arclight-mods DELETED. It selected with_mod=no, so it copied the
         # whole pack into mods/ and the Rust jar was never placed: a row that
         # is named after the pack and measures a server without the kernel.
@@ -285,9 +331,37 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # owner's pack -- is arclight-pack below, which puts the pack in and
         # nothing of ours on top.
         arclight-pack)  base_jar=arclight; with_mod=no  ;;
+        # THE ONE THE OWNER KEPT ASKING FOR: mods AND plugins, same server.
+        # -----------------------------------------------------------------
+        # Every row above is mods-only or plugins-only. The owner's request was
+        # never "mods" or "plugins" -- it was one server with both, and this
+        # project has measured neither together because nothing copied a jar
+        # into plugins/.
+        #
+        # bench/lineup/srv-live/plugins holds fourteen real plugin jars
+        # (EssentialsX x5, LuckPerms, Vault, WorldEdit, WorldGuard, Chunky,
+        # ProtocolLib, SkinsRestorer, claimchunk, the brand plugin). They are
+        # gitignored, exactly like the local mod jars, so a runner has never had
+        # them either -- see PLUGINS_DIR below for what this row does about it.
+        arclight-mods-plugins) base_jar=arclight; with_mod=no; with_plugins=yes ;;
+        # THE SERVER THE OWNER ASKED FOR: mods, plugins, and the profile.
+        arclight-mods-plugins-perf) base_jar=arclight; with_mod=no; with_plugins=yes ;;
+        oxihybrid-perf) base_jar=arclight; with_mod=yes; with_plugins=yes ;;
       esac
       case "$base_jar" in
-        arclight)  curl -fsSL --retry 3 -o "$dir/server.jar" "$ARCLIGHT" || { say "  descărcare eșuată"; continue; } ;;
+        arclight)
+          # SAY WHICH URL AND HOW BIG, BEFORE THE DOWNLOAD AND AFTER IT.
+          # "fișierul nu e un jar" cost two dispatch rounds on a row whose only
+          # problem was that the download never ran. A receipt that names the URL
+          # and the byte count makes that one line instead of three runs.
+          say "  descărcare: $ARCLIGHT"
+          if ! curl -fsSL --retry 3 -o "$dir/server.jar" "$ARCLIGHT"; then
+            say "  DESCĂRCARE EȘUATĂ (curl exit $?): $ARCLIGHT"
+            say "  server.jar are $(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0) bytes"
+            continue
+          fi
+          say "  descărcat: $(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0) bytes"
+          ;;
         catserver)
           # Built from the release asset, in the same shape the catserver row
           # uses, and cached in catserver/ so a second row in the same run does
@@ -309,23 +383,207 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         for m in "$pack"/*.jar; do [ -f "$m" ] && cp -f "$m" "$dir/mods/" && n=$((n+1)); done
       fi
       say "  moduri pe server: $n (din $pack)"
+
+      # PLUGINS, AND THE PROOF THAT THEY LOADED RATHER THAN LANDED.
+      # ---------------------------------------------------------
+      # Copying a jar into plugins/ proves nothing: a plugin that throws in
+      # onEnable is logged and then ignored, and the server boots clean. The
+      # evidence has to come from the server's own log, so this records how many
+      # jars were placed and then, after boot, how many the server says it
+      # enabled.
+      if [ "${with_plugins:-no}" = "yes" ]; then
+        # FETCH WHAT GITHUB CAN GIVE, THEN USE WHATEVER IS THERE.
+        # Only seven of the fourteen have a release asset; fetch_plugins.py
+        # names the other seven and refuses to invent them.
+        python3 tools/ci/fetch_plugins.py 2>&1 | tail -n 20 | sed 's/^/    /' | tee -a "$RECEIPT" || true
+        src_plugins=""
+        for cand in bench/lineup/srv-live/plugins tools/ci/plugins; do
+          [ -d "$cand" ] && ls "$cand"/*.jar >/dev/null 2>&1 && { src_plugins="$cand"; break; }
+        done
+        mkdir -p "$dir/plugins"
+        pn=0
+        if [ -n "$src_plugins" ]; then
+          for pl in "$src_plugins"/*.jar; do
+            [ -f "$pl" ] && cp -f "$pl" "$dir/plugins/" && pn=$((pn+1))
+          done
+          say "  pluginuri pe server: $pn (din $src_plugins)"
+        else
+          # The honest line. The local jars are gitignored, so this run measures
+          # a server whose plugins/ directory is EMPTY, and the receipt must say
+          # so in the same breath as the number, or the number will be read as
+          # "Arclight with plugins" when it is "Arclight without them".
+          say "  pluginuri pe server: 0 -- NO PLUGIN JAR IS IN THIS CHECKOUT ($PWD)"
+          say "  CAVEAT: this row measures mods only. Fourteen plugin jars are"
+          say "  gitignored in bench/lineup/srv-live/plugins and a runner cannot"
+          say "  fetch them; the number below is NOT a mods-plus-plugins number."
+          echo "PLUGINS-MISSING: row=$name" | tee -a "$RECEIPT"
+        fi
+      fi
       # The owner's mods do not boot on Arclight out of the box: ModernFix and
       # Arclight both rewrite BreakBlockGoal and only one may. The switch that
       # resolves it is ModernFix's own, and it goes in before java starts. See
       # tools/ci/hybrid_mod_fixes.py for the log line this came from.
       python3 tools/ci/hybrid_mod_fixes.py --dir "$dir" --cell "arclight-1025" \
         || say "  AVERTISMENT: hybrid_mod_fixes.py a eșuat; rularea continuă fără fix"
+
+      # THE PERFORMANCE PROFILE, AND WHY IT IS PER-ROW RATHER THAN ALWAYS ON.
+      # -------------------------------------------------------------------
+      # The owner asked for the fastest server that survives a day of survival
+      # and roleplay, not for vanilla. These are the settings that move a tick,
+      # tier `fast`: view distance, simulation distance, entity activation,
+      # item merging, autosave spreading, max-tick-time off. The last one is the
+      # difference between a server that survives a bad autosave and one that
+      # dies to its own watchdog.
+      #
+      # It is applied only to rows whose name ends in -perf, so the plain rows
+      # keep measuring the same server this project has measured all week and
+      # the difference between two rows is the profile and nothing else.
+      case "$name" in
+        *-perf)
+          say "  profil de performanță: tier ${PERF_TIER:-fast}"
+          python3 tools/ci/perf_profile.py --tier "${PERF_TIER:-fast}" --dir "$dir" \
+            | sed 's/^/    /' | tee -a "$RECEIPT"
+          ;;
+      esac
       if [ "$with_mod" = "yes" ]; then
-        if [ -f "lineup-modjar/oxihybrid-core.jar" ]; then
-          cp -f "lineup-modjar/oxihybrid-core.jar" "$dir/mods/"
-          say "  mod: oxihybrid-core.jar"
+        # SEARCH, DO NOT ASSUME ONE PATH.
+        # lineup-modjar/ is in .gitignore, and the build step publishes its
+        # diagnostic with `git pull --rebase --autostash`. autostash does not
+        # restore IGNORED files, so a jar built two steps earlier can be gone by
+        # the time this line runs. That is how a run whose build step printed
+        # the jar's 1,561,576 bytes ended with "moduri pe server: 0 / FARA jar
+        # de mod -- ar fi Arclight simplu".
+        #
+        # The build writes it in two places, neither of them tracked. Look in
+        # both, and print which one was used.
+        MODJAR=""
+        for cand in lineup-modjar/oxihybrid-core.jar mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar mods/oxihybrid-core/build/libs/oxihybrid-core.jar; do
+          if [ -s "$cand" ]; then MODJAR="$cand"; break; fi
+        done
+        if [ -n "$MODJAR" ]; then
+          cp -f "$MODJAR" "$dir/mods/oxihybrid-core.jar"
+          say "  mod: oxihybrid-core.jar (din $MODJAR)"
         else
-          say "  FĂRĂ jar de mod -- ar fi Arclight simplu, deci sar peste"
+          say "  FARA jar de mod -- ar fi Arclight simplu, deci sar peste"
           continue
         fi
       fi
       ;;
   esac
+
+  # Diagnostic-only control. This changes the network protocol and workload;
+  # it is not comparable as an optimization or a capacity measurement.
+  if [ "${HOLD_DIAG_DISABLE_COMPRESSION:-0}" = "1" ]; then
+    sed -i 's/^network-compression-threshold=.*/network-compression-threshold=-1/' "$dir/server.properties"
+    say "  DIAGNOSTIC: network compression disabled; different workload, not an A/B performance result"
+  fi
+
+  # Optional byte-verified copy of a STOPPED throwaway benchmark fixture.
+  # Never use a live world: this overwrites worlds/plugin/config directories.
+  if [ -n "${HOLD_BENCH_FIXTURE:-}" ]; then
+    python3 tools/ci/bench_fixture.py restore "$HOLD_BENCH_FIXTURE" "$dir" \
+      || { say "  INVALID: benchmark fixture could not be verified"; continue; }
+    say "  benchmark fixture: restored and verified"
+  fi
+
+  # Artificially frequent autosaves for the isolated region-codec benchmark,
+  # applied equally to A and B after profile setup. Never touches a live world.
+  if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ]; then
+      say "  INVALID: region autosave experiment requires isolated fixture"; continue
+    fi
+    python3 - "$dir/bukkit.yml" <<'PY_REGION'
+import sys, yaml
+p = sys.argv[1]
+with open(p) as f: doc = yaml.safe_load(f) or {}
+doc.setdefault('ticks-per', {})['autosave'] = 400
+with open(p, 'w') as f: yaml.safe_dump(doc, f, sort_keys=False)
+PY_REGION
+    say "  DIAGNOSTIC: autosave every 400 ticks, both arms; not representative of default"
+  fi
+
+  if [ "${HOLD_DIAG_ACTION_OPS:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ]; then say "  INVALID: action ops require isolated fixture"; continue; fi
+    python3 - "$dir/ops.json" <<'PY_ACTION_OPS'
+import hashlib, json, sys, uuid
+names = [f'OxiBots{i}00' for i in range(4)]
+rows = []
+for name in names:
+    digest = bytearray(hashlib.md5(('OfflinePlayer:' + name).encode('utf8')).digest())
+    digest[6] = (digest[6] & 15) | 48
+    digest[8] = (digest[8] & 63) | 128
+    rows.append({'uuid': str(uuid.UUID(bytes=bytes(digest))), 'name': name, 'level': 4, 'bypassesPlayerLimit': False})
+with open(sys.argv[1], 'w') as f: json.dump(rows, f)
+PY_ACTION_OPS
+    say "  DIAGNOSTIC: first bot per shard is operator, both arms, disposable world only"
+  fi
+
+  if [ "${HOLD_DIAG_MCMT_QUIET_ASYNC:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ]; then say "  INVALID: MCMT logging setting requires fixture"; continue; fi
+    # Both arms retain defaultOperation=block: suppress only a per-access WARN
+    # and debug stack, which otherwise writes hundreds of MB and dominates IO.
+    cat > "$dir/arclight.conf" <<'ARCLIGHT_CONFIG'
+async-catcher {
+  warn = false
+  dump = false
+  defaultOperation = block
+}
+ARCLIGHT_CONFIG
+    say "  DIAGNOSTIC: async-catcher logging disabled in both arms; blocking remains enabled"
+  fi
+
+  # Experimental MCMT configuration leaves only entity tick parallelism on.
+  # Other independent switches stay off; no chunk timeout or regen hacks.
+  if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ] || [ ! -f "$dir/mods/experimental-mcmt.jar" ]; then
+      say "  INVALID: MCMT diagnostic requires fixture and candidate"; continue
+    fi
+    mkdir -p "$dir/config"
+    cat > "$dir/config/jmt_mcmt-common.toml" <<'MCMT_CONFIG'
+[general]
+disabled = false
+[general.parallelism]
+paraMax = 2
+paraMaxMode = "Standard"
+[world]
+disableWorld = true
+disableWorldPostTick = true
+[world.chunk]
+disableMultiChunk = true
+[entity]
+disableEntity = false
+[te]
+disableTileEntity = true
+[misc]
+disableEnvironment = true
+disableChunkProvider = true
+MCMT_CONFIG
+    say "  DIAGNOSTIC: MCMT only entity tick parallelism; not validated for production"
+  fi
+
+  # Isolated Lithium experiment only. Never apply to a live server: this tests
+  # whether an Arclight/Lithium class-map conflict is affected by one toggle.
+  if [ "${HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ] || [ ! -f "$dir/mods/experimental-lithium.jar" ]; then
+      say "  INVALID: Lithium diagnostic requires a restored fixture and candidate jar"
+      continue
+    fi
+    mkdir -p "$dir/config"
+    printf '%s\n' 'mixin.collections.entity_filtering=false' > "$dir/config/lithium-mixins.properties"
+    say "  DIAGNOSTIC: Lithium entity filtering disabled; not validated for production"
+  fi
+
+  # Explicit, isolated experiment: compare one tracker allocation rule, not
+  # the entire experimental mod. A restored fixture and candidate are required.
+  if [ "${HOLD_DIAG_LITHIUM_TRACKER_ONLY:-0}" = 1 ]; then
+    if [ -z "${HOLD_BENCH_FIXTURE:-}" ] || [ ! -f "$dir/mods/experimental-lithium.jar" ] || [ "${HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF:-0}" = 1 ]; then
+      say "  INVALID: tracker-only diagnostic requires a fixture and candidate, without another Lithium profile"
+      continue
+    fi
+    mkdir -p "$dir/config"
+    cp experiments/lithium/tracker-only.properties "$dir/config/lithium-mixins.properties"
+    say "  DIAGNOSTIC: Lithium tracker-only profile; not validated for production"
+  fi
 
   size=$(stat -c%s "$dir/server.jar" 2>/dev/null || echo 0)
   # A soft 404 is HTML and is not a zip at all: that is the case this check
@@ -360,7 +618,8 @@ PY
   JAVA_XMX="${JAVA_XMX:-1024M}"
   JAVA_XMS="${JAVA_XMS:-$JAVA_XMX}"
   JAVA_EXTRA="${JAVA_EXTRA:-}"
-  say "  heap: $JAVA_XMS..$JAVA_XMX ${JAVA_EXTRA:+(+ extra flags)}"
+  # All jvm_flags sets use a fixed heap; JAVA_XMS is not passed to Java.
+  say "  heap: $JAVA_XMX..$JAVA_XMX ${JAVA_EXTRA:+(+ extra flags)}"
 
   # THE SERVER AND THE BOTS MUST NOT SHARE A CORE SET.
   # ------------------------------------------------
@@ -388,15 +647,55 @@ PY
   if [ -n "$SERVER_CPUS" ] && command -v taskset >/dev/null 2>&1; then
     pin_server="taskset -c $SERVER_CPUS"
     pin_bots="taskset -c $BOT_CPUS"
-    say "  nuclee: server $SERVER_CPUS, boți $BOT_CPUS (separate)"
+    if [ "$SERVER_CPUS" = "$BOT_CPUS" ]; then
+      say "  nuclee: server $SERVER_CPUS, boți $BOT_CPUS (comune)"
+    else
+      say "  nuclee: server $SERVER_CPUS, boți $BOT_CPUS (afinitate declarată; verificați suprapunerea)"
+    fi
   else
     say "  nuclee: nefixate -- serverul și boții se încetinesc reciproc, iar"
     say "           diferențele dintre rulări pot fi mai mari decât efectul măsurat"
   fi
 
-  ( cd "$dir" && exec $pin_server java -Xms"$JAVA_XMS" -Xmx"$JAVA_XMX" -XX:+UseG1GC $JAVA_EXTRA \
-      -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-      -jar server.jar nogui > stdout.log 2>&1 ) &
+  # THE FLAGS COME FROM ONE FILE, AND THE RECEIPT SAYS WHICH SET RAN.
+  # Every earlier receipt here was produced with -XX:+UseG1GC and no tuning --
+  # G1 defaults to a ~5% young generation, and a Minecraft tick is almost entirely
+  # short-lived objects. The 87 pauses / 2023 ms in the 100-player receipt is that
+  # default, not a shortage. tools/ci/jvm_flags.sh holds both sets so an A/B is a
+  # measurement and not an opinion.
+  # AIKAR IS THE DEFAULT NOW, AND THE A/B IS WHY.
+  # `plain` stays available so every earlier receipt remains comparable, and so
+  # the comparison can be re-run. But shipping the untuned set as the default
+  # meant every number this project produced was measured on a collector that
+  # pauses once or twice a second -- 87 pauses in six minutes at 100 players.
+  JVM_FLAGS_SET="${JVM_FLAGS_SET:-aikar}"
+  # shellcheck disable=SC1091
+  source tools/ci/jvm_flags.sh
+  FLAGS=$(jvm_flags "$JVM_FLAGS_SET" "$JAVA_XMX") || { say "  bad JVM_FLAGS_SET"; continue; }
+  # Explicitly opt-in benchmark arm only; never use this as a default.
+  if [ "${HOLD_BENCH_GC:-}" = "shenandoah" ]; then
+    FLAGS="-XX:+UnlockExperimentalVMOptions -XX:+UseShenandoahGC -XX:+AlwaysPreTouch -XX:+DisableExplicitGC -XX:+ParallelRefProcEnabled -Xms$JAVA_XMX -Xmx$JAVA_XMX"
+    say "  jvm: DIAGNOSTIC Shenandoah (not shipped)"
+  elif [ -n "${HOLD_BENCH_GC:-}" ]; then
+    say "  INVALID: unknown diagnostic GC"; continue
+  else
+    say "  jvm: $JVM_FLAGS_SET ($(echo "$FLAGS" | wc -l) flags)"
+  fi
+  # Only this disposable experiment needs a console for repeatable save-all
+  # commands while players are connected. Opening the FIFO read/write first
+  # prevents either side blocking; never applied to ordinary benchmark rows.
+  if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
+    rm -f "$dir/region-console.fifo"
+    mkfifo "$dir/region-console.fifo"
+    exec 8<>"$dir/region-console.fifo"
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+        -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
+        -jar server.jar nogui < region-console.fifo > stdout.log 2>&1 ) &
+  else
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+        -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
+        -jar server.jar nogui > stdout.log 2>&1 ) &
+  fi
   pid=$!
   booted=0
   for _ in $(seq 1 300); do
@@ -417,11 +716,25 @@ PY
     grep -aoE "Fail to launch|Critical injection failure|ExceptionInInitializerError|UnsupportedClassVersionError|NoSuchMethodError|ClassNotFoundException" \
       "$dir/stdout.log" 2>/dev/null | sort | uniq -c | head -3 | sed 's/^/    tip: /' | tee -a "$RECEIPT"
     tail -4 "$dir/stdout.log" 2>/dev/null | cut -c1-150 | sed 's/^/    coada: /' | tee -a "$RECEIPT"
+    # THE FIRST FRAME THAT NAMES A CLASS IS THE ANSWER.
+    # "NoSuchMethodError at MainMixin.java:92" says where it broke, not what was
+    # missing -- the frame above it names the absent method. Every previous
+    # failure I explained from a 4-line tail was a guess. Publish the throwable:
+    # its header line plus the frames in our own package, nothing from the JVM.
+    {
+      echo "    --- throwable (what was actually missing) ---"
+      grep -aE "NoSuchMethodError|NoClassDefFoundError|NoSuchFieldError|IncompatibleClassChangeError|AbstractMethodError|ExceptionInInitializerError|MixinApplyError|MixinTransformerError" \
+        "$dir/stdout.log" 2>/dev/null | head -6 | cut -c1-400 | sed 's/^/    X /'
+      grep -aE "^\s+at (ro\.oxihybrid|net\.minecraft\.server\.Main)" "$dir/stdout.log" 2>/dev/null \
+        | head -8 | cut -c1-300 | sed 's/^/    at /'
+    } | tee -a "$RECEIPT"
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     say ""
     continue
   fi
   say "  BOOT: Done în ${booted}s"
+  server_affinity=$(awk '/^Cpus_allowed_list:/ {print $2}' "/proc/$pid/status" 2>/dev/null || true)
+  say "  SERVER_AFFINITY actual=${server_affinity:-unavailable}"
 
   # --- hold with mineflayer ---------------------------------------------
   # The holder is a FILE IN THE REPO, not a heredoc inside a workflow. It used
@@ -504,8 +817,12 @@ PY
     [ "$n" -gt 0 ] || continue
     # Each shard gets its own slice of the bot core set when there are enough
     # cores; otherwise they share the set and the OS schedules them.
+    # Every shard must stay inside the declared bot CPU set even when fewer
+    # cores than shards are available. Previously the empty default silently
+    # let all four Node processes run on the server's cores as well.
     shard_pin=""
-    if [ -n "${BOT_CPUS:-}" ]; then
+    if [ -n "${BOT_CPUS:-}" ] && command -v taskset >/dev/null 2>&1; then
+      shard_pin="taskset -c $BOT_CPUS"
       set -- $BOT_CPUS
       bcpus=$(echo "$BOT_CPUS" | awk -F- '{print $2-$1+1}')
       if [ "${bcpus:-0}" -ge "$procs" ]; then
@@ -527,17 +844,136 @@ PY
     else
       shard_ladder="$n"
     fi
+    bot_script=hold.js
+    if [ "${HOLD_DIAG_CLIENT:-mineflayer}" = protocol ]; then bot_script=protocol_hold.js; fi
     (
-      cd tools/ci/bot && NODE_PATH="${NODE_PATH:-}" BOT_SHARD="s$k" \
-        $shard_pin node hold.js 127.0.0.1 25565 \
+      cd tools/ci/bot && NODE_PATH="${NODE_PATH:-}" BOT_SHARD="s$k" MOTION="${MOTION:-idle}" \
+        $shard_pin node "$bot_script" 127.0.0.1 25565 \
         "$n" "$SECONDS_TO_HOLD" "${name}-s$k" "$shard_ladder"
     ) >> "$dir/hold.raw.txt" 2>&1 &
     hold_pids="$hold_pids $!"
   done
+  mcmt_dump_pid=""
+  if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then
+    ( sleep 50; timeout 15 jcmd "$pid" Thread.print > "$dir/mcmt-threads.txt" 2>&1 || true ) &
+    mcmt_dump_pid=$!
+  fi
+  region_save_pid=""
+  if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
+    # Same deliberately save-heavy workload in both arms. Commands are issued
+    # at 35s, 60s and 85s after bot launch, not during boot or shutdown.
+    ( sleep 35; for n in 1 2 3; do
+        printf 'save-all flush\n' >&8 || exit 1
+        [ "$n" = 3 ] || sleep 25
+      done ) &
+    region_save_pid=$!
+  fi
+  profile_pid=""
+  if [ "${PROFILE_STEADY:-0}" = "1" ]; then
+    python3 tools/ci/steady_profile.py "$pid" "$dir" "$PLAYERS" "$procs" &
+    profile_pid=$!
+  fi
   for hp in $hold_pids; do wait "$hp" 2>/dev/null || true; done
+  if [ -n "$mcmt_dump_pid" ]; then wait "$mcmt_dump_pid" 2>/dev/null || true; fi
+  if [ -n "$region_save_pid" ]; then
+    wait "$region_save_pid" 2>/dev/null || say "  INVALID: save command scheduling failed"
+    exec 8>&-
+    rm -f "$dir/region-console.fifo"
+  fi
+  if [ -n "$profile_pid" ]; then
+    wait "$profile_pid" 2>/dev/null || true
+    [ ! -f "$dir/steady-profile.txt" ] || cat "$dir/steady-profile.txt" | tee -a "$RECEIPT"
+  fi
   # The shards report independently; concatenating them keeps one HOLD_JSON per
   # shard so the numbers add up without pretending they were one population.
   cp -f "$dir/hold.raw.txt" "$dir/hold.txt"
+  grep -a '^HOLD_JSON' "$dir/hold.txt" | sed 's/^HOLD_JSON //' > "$dir/hold.jsonl" || true
+
+  # THE TICK, READ FROM WHAT THE SERVER ALREADY PRINTS.
+  #
+  # Every receipt until now carried boot time, CPU cores and RSS, and none of
+  # those is what a player feels. A server can sit at 1.0 cores and still be at
+  # 8 TPS because one thread IS the tick. "HELD all 100" says the sockets were
+  # open, not that the world was running.
+  #
+  # Two signals need no console, no RCON, no plugin, and no FIFO that can hang:
+  #   1. Bukkit forks (Arclight, CatServer) print "Can't keep up!" when the tick
+  #      overruns. Its presence is a fact; its absence is a fact.
+  #   2. Every bot's login time. A slow tick shows up as a slow login before it
+  #      shows up anywhere else, and hold.js already records join_ms per rung.
+  {
+    echo "  == tick health (from the server's own log and the login times):"
+    lag=$(grep -ac "Can't keep up" "$dir/stdout.log" 2>/dev/null || echo 0)
+    if [ "$lag" -gt 0 ]; then
+      echo "    Can't keep up: $lag occurrence(s) -- cumulative scheduling delay"
+      # THE WORST ONE, NOT THE LAST ONE. The receipt printed tail -1 while the
+      # parser below reported the maximum; in the 2G run tail -1 said 2030 ms
+      # and the maximum was 29692 ms, so the two lines contradicted each other
+      # and the receipt looked broken. Show both, each labelled.
+      grep -a "Can't keep up" "$dir/stdout.log" | tail -1 | cut -c1-160 | sed 's/^/      ultima: /'
+      grep -a "Can't keep up" "$dir/stdout.log" | sed -E 's/.*Running ([0-9]+)ms.*/\1 &/' \
+        | sort -rn | head -1 | cut -c1-170 | sed 's/^/      cea mai rea: /'
+    else
+      echo "    Can't keep up: 0 -- absence of warnings does not prove no lag"
+    fi
+    # THE NUMBER THAT ACTUALLY DECIDES WHETHER PLAYERS FEEL LAG.
+    # ---------------------------------------------------------
+    # "Can't keep up: 0" is a count of complaints, not a measurement. The public
+    # Paper test cited in docs/PLAN-O-ZI.md shows why that matters: TPS stayed
+    # 20.0 at forty sprinting bots while single ticks spiked to 81.5 ms, and
+    # players feel those spikes as rubber-banding. A server reporting 20 TPS and
+    # a server that feels smooth are not the same claim.
+    #
+    # Bukkit forks print the overrun itself ("Running 2386ms or 47 ticks
+    # behind"), which gives the ACTUAL lag in ms. Take the worst one and the
+    # median of all of them. Vanilla/Forge print "Can't keep up!" without the
+    # number, so the fallback is the count and the biggest single tick delay
+    # parsed out of the text where a number exists.
+    python3 - "$dir/stdout.log" <<'PY3'
+import re,sys
+worst,vals=0.0,[]
+try:
+    for line in open(sys.argv[1],errors="replace"):
+        if "Can't keep up" not in line: continue
+        m=re.search(r"Running (\d+)ms",line)
+        if m:
+            v=float(m.group(1)); vals.append(v); worst=max(worst,v)
+        m2=re.search(r"(\d+) ticks behind",line)
+        if m2 and not m:
+            v=float(m2.group(1))*50.0; vals.append(v); worst=max(worst,v)
+except Exception:
+    pass
+if vals:
+    vals.sort()
+    med=vals[len(vals)//2]
+    print("    intarziere acumulata in avertismente: maxim %.0f ms, mediana %.0f ms, %d avertismente"
+          % (worst, med, len(vals)))
+    print("    Aceasta este intarziere acumulata, NU durata unui tick sau o pauza GC.")
+else:
+    print("    nicio avertizare cu intarziere numerica; nu dovedeste lipsa lagului")
+PY3
+    python3 - "$dir/hold.jsonl" <<'PY2'
+import json,sys,statistics
+vals=[]
+try:
+    for line in open(sys.argv[1]):
+        line=line.strip()
+        if not line: continue
+        try: d=json.loads(line)
+        except Exception: continue
+        for r in d.get("rungs",[]):
+            for v in (r.get("join_ms") or []):
+                if isinstance(v,(int,float)) and v>=0: vals.append(v)
+except Exception:
+    pass
+if vals:
+    vals.sort()
+    p95=vals[min(len(vals)-1,int(len(vals)*0.95))]
+    print(f"    login: n={len(vals)} median={statistics.median(vals):.0f}ms p95={p95:.0f}ms")
+else:
+    print("    login: nemăsurat (niciun join_ms în hold.jsonl)")
+PY2
+  } | tee -a "$RECEIPT"
 
   kill "$samp_pid" 2>/dev/null; wait "$samp_pid" 2>/dev/null
   if [ -s "$dir/resource.tsv" ]; then
@@ -545,7 +981,6 @@ PY
   else
     say "  consum: nemăsurat (fără eșantioane /proc)"
   fi
-  grep -a '^HOLD_JSON' "$dir/hold.txt" | sed 's/^HOLD_JSON //' > "$dir/hold.jsonl" || true
   # Per-shard verdicts, then one merged verdict for the row. A row whose
   # shards disagree is not a row: three shards holding and one collapsing is a
   # fact about the server that a single average would erase.
@@ -607,6 +1042,9 @@ PY
     head -20 "$dir/hold.txt" 2>/dev/null | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
   fi
 
+  # No per-player cost or extrapolated capacity: population, startup and
+  # server/bot CPU may vary. They require a controlled, measured comparison.
+
   server_health "$dir"
 
   # DID RUST ACTUALLY RUN? A row named "oxihybrid" claims the kernel is on the
@@ -614,8 +1052,37 @@ PY
   # when the .so files loaded and answered the ABI, or a named failure mode.
   # Without this line in the receipt the row is a claim, not a measurement --
   # a jar that did not load looks identical to a jar that loaded and helped.
-  be=$(grep -ahE "OxiHybrid( backend)?:" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
-       | head -3 | sed 's/^\s*//' | cut -c1-160)
+  # THREE LINES, AND THE THIRD IS THE ONLY ONE THAT IS A MEASUREMENT.
+  # `backend:` says the library loaded. `kernel:` says a real call went through it
+  # and getTicked against the Java answer. `hook:` says the mixin applied.
+  # The receipt printed only the first for a day, which is how a server that
+  # loaded a kernel and a server that ran one looked identical in every file.
+  # ANSI ESCAPES, AND THE LINE THAT WAS NEVER PRINTED.
+  # ------------------------------------------------------------------
+  # Two defects, one line, both found in mf-2026-12-10T06-16-46Z:
+  #
+  #   1. The three lines came out as `[m[0m[06:11:12] [modloading-worker-0/...`
+  #      -- ANSI colour codes from the server's own console were carried into
+  #      the receipt and every line looked like a log dump rather than a
+  #      verdict. The mod's verdict is the TEXT AFTER the last `]: `, so that is
+  #      what is kept.
+  #   2. `head -3` with three matching lines of the SAME class (there are two
+  #      "backend:" lines because stdout.log and latest.log are both grepped)
+  #      dropped the fourth. The hook summary is printed by a shutdown hook and
+  #      was therefore never in the receipt at all -- the one line that says
+  #      whether the mixin applied. It is cut from a de-duplicated list now.
+  # THE REASON IS AT THE END OF THE LINE, AND IT WAS BEING CUT OFF.
+  # ------------------------------------------------------------------
+  # This was `cut -c1-200`, and the one line that matters -- "fired and
+  # declined every time: <reason>" -- carries its reason after 200 characters
+  # of counters. The 2026-12-14 receipt ends at "fires=" on the packet-compress
+  # line, so the run said `native=0` on 2.9 billion packets and the receipt
+  # could not say why. A truncation that removes the diagnosis is worse than a
+  # long line. Counter lines keep 200; any line that names a cause keeps 400.
+  be=$(grep -ahE "OxiHybrid (backend|kernel|hook):" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
+       | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' \
+       | awk '!seen[$0]++' \
+       | awk '{ if (index($0,"declined") || index($0,"NEVER FIRED") || index($0,"MIXIN DID NOT APPLY") || index($0,"NoSuchMethodError") || index($0,"unreadable")) printf "%s\n", substr($0,1,400); else printf "%s\n", substr($0,1,200) }')
   if [ -n "$be" ]; then
     printf '%s\n' "$be" | sed 's/^/  rust: /' | tee -a "$RECEIPT"
   else
@@ -633,9 +1100,12 @@ PY
   for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
   kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
 
-  # bound the logs before upload
+  # Preserve initial MCMT transformer / JVM markers for the experiment, while
+  # retaining the existing bound for every normal run.
+  log_max=2000000
+  if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then log_max=20000000; fi
   for f in stdout.log gc.log; do
-    [ -f "$dir/$f" ] && [ "$(stat -c%s "$dir/$f")" -gt 2000000 ] && {
+    [ -f "$dir/$f" ] && [ "$(stat -c%s "$dir/$f")" -gt "$log_max" ] && {
       tail -c 400000 "$dir/$f" > "$dir/$f.tail"; mv "$dir/$f.tail" "$dir/$f"; }
   done
 done

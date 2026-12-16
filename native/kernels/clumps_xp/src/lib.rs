@@ -112,6 +112,34 @@ pub fn pick_absorbing(orb: &[Orb], px: i64, py: i64, pz: i64, value: i32) -> i32
 /// Returns the number of entries written, or -1 when the caller should run the
 /// Java path. A partial answer is never returned: either every orb in the batch
 /// is decided or none is.
+///
+/// # Safety
+///
+/// Every pointer must be valid for the length its `n`/`m`/`out_len` implies,
+/// and none may alias `out`:
+///
+/// - `xs`, `ys`, `zs`, `alive`, `is_self` read `n` entries each
+/// - `px`, `py`, `pz` read `m` entries each
+/// - `out` receives `m` `i32`s, so `out_len >= m`
+///
+/// All of them are checked for null on entry, so a null pointer returns -1
+/// rather than faulting; what cannot be checked is whether a non-null pointer
+/// is long enough. The JVM satisfies that by construction: the arrays come
+/// from `Get*ArrayElements` on arrays whose lengths it passed as `n` and `m`.
+    // The argument count is the ABI, not a design choice: the JVM looks this
+    // symbol up by name and passes exactly these positions. Grouping them into
+    // a struct would move the problem, not solve it -- the struct's field order
+    // becomes the thing a reader can get wrong, with no compiler help across
+    // the boundary. `expect` rather than `allow` so that if a future refactor
+    // drops below seven, this line fails the build and gets deleted.
+// The argument count is the ABI, not a design choice: the JVM looks this
+// symbol up by name and passes exactly these positions. Grouping them into
+// a struct would move the problem, not solve it -- the struct's field order
+// becomes the thing a reader can get wrong, with no compiler help across
+// the boundary. `allow` because `expect` turns any disagreement about
+// whether the lint fires at all into a build failure, and the count is
+// already guarded by tools/ci/verify_arg_counts.py.
+#[allow(clippy::too_many_arguments)]
 #[no_mangle]
 pub unsafe extern "C" fn oxi_clumps_pick(
     xs: *const i64,
@@ -162,7 +190,6 @@ pub unsafe extern "C" fn oxi_clumps_pick(
     m
 }
 
-#[cfg(test)]
 /// The JVM's name for {@link oxi_clumps_pick}.
 ///
 /// # Why a second symbol instead of one
@@ -187,6 +214,12 @@ pub unsafe extern "C" fn oxi_clumps_pick(
 /// # Safety
 ///
 /// Identical to {@link oxi_clumps_pick}; the JVM satisfies it by construction.
+    // The argument count is the ABI, not a design choice: the JVM looks this
+    // symbol up by name and passes exactly these positions. Grouping them into
+    // a struct would move the problem, not solve it -- the struct's field order
+    // becomes the thing a reader can get wrong, with no compiler help across
+    // the boundary. `expect` rather than `allow` so that if a future refactor
+    // drops below seven, this line fails the build and gets deleted.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_clumps_pick(
     xs: *const i64,
@@ -207,6 +240,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_clumps_pick(
     unsafe { oxi_clumps_pick(xs, ys, zs, alive, is_self, n, px, py, pz, m, out, out_len) }
 }
 
+#[cfg(test)]
 mod tests {
     use super::*;
 

@@ -1,0 +1,388 @@
+# Agent memory — current state
+
+- Track A: JVM hybrid with opt-in Rust experiments; no production gameplay win
+  proven. CPU affinity in older 4-shard/2-bot-core runs was not enforced.
+- Track B: pinned Apache-2.0 Feather checkout plus an experimental strict
+  Forge login-plugin transcript replay overlay, `experiments/track-b/`. The
+  overlay is untested and cannot run Forge mods or Bukkit plugins. See gaps.
+- Owner authorized tests and comparisons on temporary isolated environments.
+  Heavy 100-bot/24h tests remain weekly/on-demand; never touch live VPS/world.
+  Build-only dispatches do not start a server or a client; label accordingly.
+- Real client pack is not published. Never run on the shared VPS without its
+  explicit isolation/permission plan. No live world access.
+- Full Forge join, mod/plugin functionality, 24h stability and real resource
+  comparison have not been proven.
+- Owner decision: target an offline-mode (non-premium) server; premium/Mojang
+  account authentication is not required. This does not provide identity
+  verification; assess impersonation protection separately before deployment.
+- Markdown inventory: `docs/PROJECT-MARKDOWN.json` records 1,217 files across
+  21 GitHub projects with blob verification; Oxide recursive scan is still
+  incomplete. This is a mechanical scan, not a full semantic or license audit.
+- Port ledger and the PacketBuffer runtime oracle/probe are work in progress,
+  not yet compared to a mapped Java runtime. Issue #11 tracks them.
+- Track B Feather + experimental login overlay compiled in build-only Actions
+  https://github.com/iZentric/horasio/actions/runs/49527595084. No server,
+  Forge client, mod/plugin integration, or performance test was run there.
+- Project and Markdown research: `docs/PROJECT-REVIEW.md` is the scope-qualified
+  project summary and `docs/PROJECT-MARKDOWN-TOPICS.json` is a mechanically
+  classified per-file index. Topic matching is not semantic reading. Oxide's
+  full tree remains unverified because it is hosted outside GitHub.
+- Work queue: issues #12–#20 are ranked initial subsystem slices; #21–#49
+  inventory the 29 CUANTIC entries, not completed ports. Subdivide behavioral
+  features into smaller issues before implementing them. #11 and #19 track
+  the ongoing oracle work. Check active claims and duplicate PRs.
+- Build-only `kernel-compile` run 49535881431 failed; log CDN was inaccessible.
+  The checkout lacks `native/Cargo.lock`, while that job requested `--locked`.
+  After removing that flag the build-only run 49536131804 succeeded. This
+  supports that diagnosis but does not recover the original error message.
+  Dependencies are not locked on that path. Neither run executed tests.
+- Latest compile-only run of both Rust probes and Java oracle sources passed:
+  https://github.com/iZentric/horasio/actions/runs/49536524875. It did not run
+  either oracle, Rust tests, a server, or client. The workspace has no tracked
+  Rust lockfile, so the build does not prove locked dependency reproducibility.
+- The parity gate remains fail-closed: its repository approval variable is not
+  set and its mapped runtime is not provisioned. The owner now permits isolated
+  testing; this does not make the gate ready or configured as required. Automatic
+  regression issue lifecycle is also missing; see `docs/PORT-WORK.md`.
+- Issue #12: `experiments/track-b/overlay/forge_probe.rs` adds an opt-in FML2
+  mod-list negotiation stage to pinned Feather using private local config. It
+  parses bounded replies but deliberately stops before LoginSuccess; registry
+  sync, dynamic mod channels, Java Forge mod execution and plugins are absent.
+  No real client, parity harness, or tests have run. Compilation receipt and
+  exact revision must be checked before claiming build success.
+- Build-only Forge probe revision `07623c5c` succeeded:
+  https://github.com/iZentric/horasio/actions/runs/49538234587. No server,
+  client, parity comparison, or test ran. `tools/track-b/make_probe_config.py`
+  derives an advertisement from a private existing replay transcript; it has
+  not been run and does not capture traffic or establish compatibility.
+- Accidental workflow https://github.com/iZentric/horasio/actions/runs/49557046419
+  violated the standing test deferral: its preliminary tests completed and an
+  isolated server step started before cancellation. Do not repeat without
+  explicit permission, which the owner subsequently granted for isolated tests.
+  Tracker-only debug 49558272109 ran one candidate arm; no A/B conclusion.
+  Historical Lithium candidate ABBA 49447737880 did show a narrower synthetic
+  tick-method p95 improvement; do not attribute it to the tracker rule.
+- Track B extractor now preserves the final path component for exclusive,
+  no-follow creation; three local synthetic tests passed. This does not prove
+  interoperability with a real Forge client or actual capture.
+- Focused Track B synthetic Forge probe tests passed 4/4 in hosted run
+  https://github.com/iZentric/horasio/actions/runs/49561992224 (`1fa49487`).
+  No server or client ran there; synthetic examples are not real wire parity.
+- Tracker-only Lithium ABBA 49560202813 (recovery 49566455125): two 300s
+  synthetic samples each side, marker and population/action gates passed;
+  mean tick-method p95 A=15.158, B=15.876 ms (+4.74% B). No demonstrated
+  gain; no real Forge client, full modpack, parity or 24h. Receipt in
+  `bench/profile/lithium-tracker-actions-ab-49560202813-summary.txt`.
+
+## Private hybrid scratch candidate
+
+See `docs/PRIVATE-HYBRID-CANDIDATE.md`. An incomplete isolated CatServer
+candidate reached `Done` with Forge 36.2.39 but LuckPerms failed, mod-side
+errors occurred, eight exact mod inputs remain absent/mismatched, and no real
+client joined. It is not a usable release or proof of performance. The engine
+rewrote `eula=false` to true without explicit acceptance in a direct diagnostic
+run; it was reset after shutdown. Generated launchers now require the user to
+set `eula=true` themselves before Java is invoked. Do not bypass that gate.
+
+## VarInt parity slice
+
+See `docs/VARINT-PARITY.md`. `codec::decode_varint` is an experimental,
+unintegrated Rust reader; its result/error and consumed count matched a local
+CatServer SRG PacketBuffer on 10,523 generated inputs. The existing writer
+matched 269 inputs. Runtime provenance beyond local hashes is not established;
+no JNI, real client or performance claim. Standalone offline net-stage tests
+passed 26/26. The single `tools/pr_ready --final` attempt stopped at missing
+`cargo fmt`; workspace-wide final checks and full gate did not run.
+- Hosted kernel tests for `47a4fdaa` succeeded:
+  https://github.com/iZentric/horasio/actions/runs/49606129153 (clippy advisory,
+  no oracle). This does not replace the incomplete strict `pr_ready` gate.
+
+## Owner scope: server-side mod/plugin changes
+
+- Prioritize a functioning server, throughput and low overall resource use;
+  strengthen stability incrementally. A 24-hour claim requires an actual
+  measured continuous run; shared/self-hosted infrastructure still requires
+  separate authorization and isolation.
+- The owner permits modifying or replacing server-side parts of mods and
+  plugins, including with Rust, if useful. Original Forge 1.16.5 client mods
+  must remain unchanged and be able to connect; preserve their expected
+  registries, IDs and custom packets. Compatibility must be verified with a
+  real client; permission to modify server behavior is not proof it works.
+- Permission from the owner does not waive third-party licenses or allow copying
+  restricted code. Continue license/provenance review and clean-room rules,
+  preserve private packs and original client files, and test in scratch only.
+
+## Private LuckPerms cache
+
+The private assembler accepts an explicit directory containing a byte-matching
+inventoried LuckPerms JAR plus `LuckPerms/libs/`, copying only regular JARs and
+recording hashes, never config or database. Seven synthetic tests pass. A new
+scratch diagnostic copied 24 cached JARs, retains eight unresolved mod inputs,
+`eula=false` and a blocked launcher. No server boot or dependency provenance,
+license, compatibility or performance verification has occurred. Do not
+publish the cache or treat the matching plugin as authentication of dependencies.
+
+## Exact mod acquisition
+
+`tools/server/fetch_private_mods.py` privately fetches the eight unresolved
+manifest inputs with strict size/SHA-1/JAR checks and no overwrite. Seven
+synthetic tests pass. Hosted `owner-input-audit` verifies downloads temporarily
+without retaining or uploading JARs; record its result before claiming remote
+availability. Hashes do not establish license, independent provenance, runtime
+compatibility or a Forge client join. Never commit or publish the pack.
+- Hosted audit https://github.com/iZentric/horasio/actions/runs/49616164970
+  verified size, SHA-1 and JAR structure for all eight inputs and retained no
+  JAR artifacts. Sandbox still lacks CDN access, so its local candidate remains
+  incomplete; users can run the private fetcher where access is allowed.
+
+### RustNet refusal and scratch follow-up
+
+See `experiments/rustnet/README.md` and #18. Baseline JNI compressor can output a
+corrupt next stream following incomplete deflate; candidate reconstructs the
+compressor on refusal and has a baseline-red/candidate-green regression. Reduced
+output scratch overhead by 64,512 bytes per thread at equal maximum frame. This is
+experimental, not deployed or a CPU/24h gain; standalone offline manifests differ
+from normal workspace. Need isolated full-modpack/real Forge, bandwidth and CPU
+comparison before any deployment. Horizon MIT notice added; exact copied upstream
+revision remains unknown.
+
+The standard hosted kernel test workflow passed for `c3243551`:
+https://github.com/iZentric/horasio/actions/runs/49621216259 . Clippy was
+advisory; the run did not execute the local Java oracle or server gameplay.
+
+### Autonomous handoff and gate scope
+
+Start from `docs/CURRENT-STATUS.md`; the owner wants autonomous work and durable
+GitHub records, not repeated requests for routine approval. Preserve explicit
+EULA, license, private data and live-infrastructure protections. RustNet is now
+included in the affected-harness gate and final script; tests validate selection,
+missing input and failure propagation. A local RustNet-only gate execution passed
+using a synthetic changed-path response and standalone-build Cargo shim; it was
+not the full normal gate. Hosted gate still lacks a supplied mapped runtime and
+runner opt-in. See `docs/DAILY-LOG.md` for exact results.
+
+### Owner request: daily release trail and VPS use
+
+The owner requests a daily GitHub Release status and durable repo memory rather
+than dependence on chat, and authorizes autonomous VPS/GitHub use. See
+`docs/DAILY-RELEASES.md` for activation, tests and privacy limitations, and
+`docs/VPS-PLAN.md` for isolation. Runner/variables APIs returned HTTP 403, so
+runner availability and separation from live workloads are not established.
+A scheduled workflow is not active from a non-default branch. Do not claim
+that the daily automation is running until actually verified on the default
+branch. Never publish private inputs, fabricate activity, or bypass EULA.
+
+First notes-only progress prerelease:
+https://github.com/iZentric/horasio/releases/tag/daily-2026-12-04, tag SHA
+`77c712a0d236ece35b8a82ef319fc6c2621895b5`, zero attached assets. GitHub API
+publication timestamp disagrees with session date; see release notes and daily
+log. Daily workflow is not registered/default-branch scheduled yet. Runner and
+variable APIs returned HTTP 403; no VPS isolation verified. See
+`docs/DAILY-RELEASES.md` for safety and activation limits.
+
+### Forge mod-list outbound oracle
+
+See `experiments/track-b/README.md` and issue #12. Local Forge 36.2.39 SRG
+`S2CModList.encode` vs the Track B shared Rust encoder: 362 exact message-body
+outputs and 13 matching rejection categories on synthetic data. Fixed default
+resource namespaces and 256 UTF-8-byte mod/marker limits. The standalone encoder
+is integrated into the experimental overlay; wrapper, decoder, actual 36.2.42
+client, registry sync, mod/plugin execution and performance remain unverified.
+Hosted integration tests must be recorded separately. Do not present this as a
+Forge-compatible server.
+
+Hosted Feather overlay integration / four synthetic probe tests passed:
+https://github.com/iZentric/horasio/actions/runs/49631377762 (`7f021541`).
+No Java oracle, server or client ran in that job. The local watch timed out just
+before workflow completion; the GitHub API confirmed success afterwards.
+
+### Forge login-wrapper oracle
+
+The experimental Feather wrapper was checked against local Forge 36.2.39
+`FMLLoginWrapper.wrapPacket`: 266 byte-identical synthetic frames, different
+Java/Rust input ownership semantics. It remains bounded and experimental; the
+discriminator, target 36.2.42, complete login, real client, registries, mod and
+plugin operation and performance are not proven. Java and Rust test data/hashes
+and bytecode command are in `experiments/track-b/README.md`. The focused local
+gate used mocked changed-path selection and actual Java/Rust subprocesses, not
+full CI. Gate logs no longer print the private runtime classpath.
+Hosted integration workflow [49635561353](https://github.com/iZentric/horasio/actions/runs/49635561353) at `23fa58d6` succeeded; its focused step checks four probe and four wire tests. Log download returned EOF; step status and workflow commands are the receipt. Java oracle and server startup were not part of the hosted job.
+
+### Forge reply decoder
+
+The experimental client mod-list reply decoder canonicalizes channel and
+registry resource locations, and required-channel policy keys, fixing a valid
+`foo` vs `minecraft:foo` false rejection. Against actual local Forge 36.2.39,
+354 synthetic decoded bodies matched (seed and corpus hash in the Track B
+README); strict bounds, invalid UTF-8 and canonical duplicate rejection differ
+intentionally from Java. Target Forge 36.2.42, discriminator, outer wrapper,
+actual policy, complete login/registry sync and real modpack remain unverified.
+Hosted Feather overlay [49637670900](https://github.com/iZentric/horasio/actions/runs/49637670900) succeeded at `1b3b655c`, requiring four probe and five wire tests. It did not run Java oracle or a server. Local focused gate executed all three Forge Java/Rust comparisons with mocked changed-path selection, not the full normal gate.
+
+### Owner-requested project audit remains incomplete
+
+`docs/PROJECT-REQUEST-COVERAGE.md` enumerates 77 distinct requested names;
+`docs/PROJECT-REQUEST-INVENTORY.json` tracks each project's revision and gaps.
+Markdown/workflow root-tree inventories total 1,447 and 133 files across 69
+accessible GitHub trees; content was mechanically hashed, **not** read and
+understood in full. Oxide, four other non-GitHub entries, three 404 entries,
+submodules, separate wikis, non-Markdown docs, source files, workflow execution
+and most semantic review remain outstanding. Bamboo's GitLab/GitHub link and
+Feather provenance are unresolved. New catalog tests run locally; parity gate
+workflow is branch-only and not proof of a hosted run. See
+`docs/PROJECT-REVIEW.md` for Bullet/Starfield/PyMine/Lantern findings and
+licenses. Keep the user's request open; do not claim integration from every
+project or copy code without rights. The private hybrid and unchanged-client
+objective remains unachieved.
+
+### Private candidate static metadata audit
+
+The owner clarified the target is to build our own mod/plugin-capable server,
+not merely catalog external projects. Work on issue #8 added a non-executing
+Forge/Bukkit metadata dependency audit: `tools/server/audit_candidate_metadata.py`.
+The existing incomplete scratch candidate parsed 14 mod + 14 plugin descriptors;
+zero absent declared mandatory edges among those present is NOT a full-pack or
+runtime result. Eight inputs remain missing/mismatched, candidate says Forge
+36.2.39 rather than target 36.2.42, and the tool exits 1. It trusts the private
+candidate manifest and does not resolve versions, dynamic JARs or aliases.
+No game/client ran; EULA remains unaccepted. Requirements and reproduction are
+in `docs/PRIVATE-HYBRID-CANDIDATE.md`. Continue by privately provisioning the
+correct complete runtime/mods and testing the real unchanged client under an
+appropriately isolated setup, without publishing private binaries.
+Synthetic hosted tests for this work passed [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) at `4231a819`; profile skipped, private candidate and Java game not run on hosted CI.
+
+### EventBus experimental naming agent
+
+Old incomplete CatServer 36.2.39 diagnostic showed three invalid-dist renderer
+outer class warnings in EventBus wrapper naming, despite reaching `Done`.
+`experiments/eventbus-agent/` contains a newly written, **disabled by default**,
+not deployed early Java agent targeting the actual EventBus 4.0.0 naming
+method. Local supplied EventBus + synthetic blocked outer reproduced baseline
+failure and passed with the agent, including wrapper invoke and register/post/
+unregister; wrong target hash refused. Ordinary synthetic name matched. This
+is not actual mod, RuntimeDistCleaner, Forge 36.2.42, gameplay, client or full
+server evidence. Internal JDK ASM/instrumentation can abort startup: an initial
+prototype did abort due to split classloaders, then current two-JAR design passed
+synthetic tests. Read the experiment README before considering any future use;
+never enable it on a live world or imply it solves full compatibility.
+Hosted synthetic-stub smoke test passed [49646610615](https://github.com/iZentric/horasio/actions/runs/49646610615) at `6dce12ac`; actual EventBus comparison remains local-only, no server or client in hosted job.
+
+### Track B Anvil boundary experiment
+
+The Feather overlay now rejects an Anvil chunk compressed record exceeding its
+allocated sector count before reading. Standalone synthetic Rust arithmetic
+passed debug/optimized locally; pinned source overlay applied and second apply
+refused. Not tested on real chunks or a Java oracle; other header, offsets,
+decompression and write issues remain. `experiments/track-b/README.md` details
+scope. Rules/skills now document no upstream interactions and require profile-
+scoped tests; do not mistake this guard for M1 or complete world safety.
+
+### Requested project ledger
+
+`docs/PROJECTS.md` now includes a generated table for the 77 pinned catalog
+identifiers. `tools/research/render_project_ledger.py --check` validates the
+render, and `.github/workflows/project-ledger.yml` tests it independently of
+mapped Java runtime opt-in. Pinned source lists are snapshots, not an automatic
+live crawl. Root license file spot checks for 16 priorities are in
+`docs/PROJECT-LICENSE-SPOTCHECK.json` (hashes + heuristic family, not legal or
+per-file clearance); unreviewed fields explicitly remain unknown. No new code
+was copied from these projects except existing Feather fetch/overlay use. Do
+not claim the entire user integration request, M1, or full review complete.
+Hosted standalone synthetic guard debug/optimized pass: [49648634140](https://github.com/iZentric/horasio/actions/runs/49648634140); Feather-integrated test [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) was still running when recorded. Ledger/catalog hosted pass: [49648065942](https://github.com/iZentric/horasio/actions/runs/49648065942); standalone ledger workflow is not on default and manual dispatch returned 404, so existing dispatchable workflow was used.
+Update: Feather-integrated [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244) succeeded for the two synthetic arithmetic tests in debug/release plus focused Forge probe/wire tests; not an Anvil file/server/client test. Updated ledger test [49648880628](https://github.com/iZentric/horasio/actions/runs/49648880628) succeeded.
+
+### RESET — active hybrid scope
+
+Owner paused Rust, Track B and project inventories. Work only on isolated
+1.16.5 full-pack hybrid + 14 plugins and a same-load stock/tuned table. Never
+accept EULA on owner's behalf; verify runner/user/cgroups and keep live world
+untouched. See top of `docs/CURRENT-STATUS.md` and latest `docs/DAILY-LOG.md`.
+GitHub repo public; requested cleanup was committed on this branch at
+`405eda02`, not historical or default-branch removal. Old files remain locally but have not been stored
+as private workflow artifacts. `main` and session branch have no common ancestor,
+so normal PR merge is blocked without repository-side reconciliation; never
+force histories. Runner enumeration 403 requires `administration=read` on the
+GitHub integration; Actions variables require `actions_variables=read`.
+Networked hosted audit verified eight inputs without retention; no private
+cache. Existing candidate is Forge 36.2.39 not target 36.2.42. Lithium ~23%
+was partial-pack instrumented-method p95 only. No measured full-pack table or
+real-client join exists. `site/hibrid.html` uses honest pending placeholders.
+Hygiene CI [49651524443](https://github.com/iZentric/horasio/actions/runs/49651524443)
+passed (no server); PR creation was explicitly rejected for no common history.
+The [unmeasured status table](https://oxihybrid-status.vercel.app/hibrid.html)
+was deployed from `405eda02` and fetched successfully, but no stock/tuned data
+exists. Local ignored files must not be assumed to be durable or stored as
+workflow artifacts.
+
+### Bounded study exception / hybrid launch guard
+
+Owner now allows ~20% parallel study of Feather, FerrumC, Pumpkin and MCHPRS if
+time; other projects remain paused and research must not block hybrid work.
+Three pinned hosted jobs run independently in
+[49652740308](https://github.com/iZentric/horasio/actions/runs/49652740308);
+inspect final job status, no assumed pass or idle RSS. `docs/study/` is partial,
+not complete semantic review. MIT-attributed FerrumC location-table excerpt is
+feature gated with synthetic independent-reference tests; no real region/Java
+parity and no server integration. No new Feather/Pumpkin extracted component.
+Hybrid assembler now emits a start guard for mismatched/unknown Forge and
+rechecks engine SHA-256; only newly assembled launchers get it. Its manifest
+is not an authenticity proof, and it does not enforce VPS isolation or accept
+EULA. Exact eight inputs still unavailable locally; search included local pack
+archive and runner enumeration remains 403.
+
+At the follow-up snapshot, hosted hybrid synthetic safety tests passed
+[49654140571](https://github.com/iZentric/horasio/actions/runs/49654140571)
+and FerrumC component synthetic tests passed
+[49653979336](https://github.com/iZentric/horasio/actions/runs/49653979336).
+Study matrix: Feather completed success; FerrumC build/test step failed (cause
+unknown until logs/summary accessible); Pumpkin remained in progress. Recheck
+[49652740308](https://github.com/iZentric/horasio/actions/runs/49652740308)
+before reporting an outcome. No idle RSS or whole-server result was measured.
+
+### Private recovery follow-up
+
+`docs/PRIVATE-RECOVERY.md` records verified Dropbox recovery copies of all
+1,073 branch-removed files. No sharing link or explicit file members detected;
+it is not an Actions artifact, public history is not cleaned and archive
+privacy is point-in-time. Earlier pack check used the wrong small `.mrpack`;
+the actual `google_drive/CUANTIC-Client-1.7.7.mrpack` matches connected Drive
+and contains none of the eight exact missing names. The Drive `.rar` is over
+connector's download limit and uninspected. Arclight final 1.16.5 release
+metadata reports Forge 36.2.39. Study matrix now finished with Feather success,
+FerrumC/Pumpkin failures; raw logs inaccessible due network restrictions so
+causes unknown. No server progress or EULA acceptance is implied.
+
+### Owner EULA confirmation
+
+In response to a direct question whether they accept the Minecraft EULA for the
+isolated test, the owner replied `accept orice` (accept anything). Treat that as
+explicit acceptance for that isolated test, not as permission to touch live
+data, proof they read any particular text, or permission to bypass isolation.
+No EULA file changed or new server launched in response. Once a new candidate
+and verified isolation exist, the authorized operator can apply that acceptance
+to its private EULA file; retain the existing launcher guard. Eight exact mods,
+verified isolated VPS and target hybrid are still absent.
+
+The EULA-confirmation page from `e637a8a0` was deployed and independently
+fetched, with all metrics still unmeasured. Hosted synthetic hygiene tests
+passed [49744453453](https://github.com/iZentric/horasio/actions/runs/49744453453),
+profile skipped; runner enumeration remains 403. No server was started.
+
+### Short-lived owner-requested diagnostic
+
+A fresh partial CatServer diagnostic was started on the Arena sandbox, not
+the VPS: new dedicated UID/chroot, loopback-only net namespace, 2 GiB RAM,
+1.5 CPU, 192 task cgroup limits and 600-second automatic timeout. It reached
+`Done (38.783s)` and a loopback status protocol probe returned 754, zero online.
+14 plugin enable attempts are not proof of function; errors/warnings remain.
+Eight server mods were missing and Forge reported 36.2.39. No real client or
+full-pack A/B. The private raw startup snapshot was uploaded to owner Dropbox;
+see `docs/PRIVATE-HYBRID-CANDIDATE.md`. This process and `/tmp` are ephemeral.
+After it stops, verify the cgroup is empty before deleting that cgroup and its
+one-off test account; do not kill unrelated processes or delete user data.
+
+## 2026-12-16 — T1 + primul push (owner rules rev.4)
+- Permisiunile §3.1 (rev.4) aplicate pentru prima dată: commit + push pe `arena/03a06c1c-horasio` (44adbc9, a8b2302, cea7bd0) — la comanda explicită din mesajul extensiei.
+- T1: untrack 64 fișiere raw (53 log, 6 pyc, server.lzma, 6 player-data). Lecție: gitignore-ul owner-reset anterior a adăugat reguli dar nu a rulat niciodată `git rm --cached` — regulile ignorate nu afectează fișierele track-uite.
+- Clasificarea folosită: raw console/measure logs = artifacts; receipt-uri cu numere parse-ate (reason.txt, facts.json, -load.json, row.csv, hold txt cu oră, profile run-ID txt) = evidence care rămân; payload Mojang (server.lzma) și player-data (banned-ips, usercache, ops, whitelist) = niciodată în git.
+- EULA/§3.1: în viitor, orice server de test/bench pornit de agent va avea eula=true direct, fără întrebare.

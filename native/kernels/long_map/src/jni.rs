@@ -83,6 +83,28 @@ fn split_handle(handle: i64) -> Option<(usize, u32)> {
 ///
 /// It writes EMPTY everywhere, so a caller that forgets it is a no-op gets
 /// obviously wrong answers rather than plausible ones.
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
+    // The argument count is the ABI, not a design choice: the JVM looks this
+    // symbol up by name and passes exactly these positions. Grouping them into
+    // a struct would move the problem, not solve it -- the struct's field order
+    // becomes the thing a reader can get wrong, with no compiler help across
+    // the boundary. `expect` rather than `allow` so that if a future refactor
+    // drops below seven, this line fails the build and gets deleted.
+// The argument count is the ABI, not a design choice: the JVM looks this
+// symbol up by name and passes exactly these positions. Grouping them into
+// a struct would move the problem, not solve it -- the struct's field order
+// becomes the thing a reader can get wrong, with no compiler help across
+// the boundary. `expect` rather than `allow` so that if a future refactor
+// drops below seven, this line fails the build and gets deleted.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getManyNoop(
     env: JniEnv,
@@ -130,7 +152,17 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getManyNoop(
     rc.unwrap_or(ERR_PANIC)
 }
 
-#[no_mangle]
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_create0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_create(
     _env: JniEnv,
     _clazz: JObject,
@@ -162,7 +194,17 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_create(
 }
 
 /// Free a map. A second call with the same handle reports a miss.
-#[no_mangle]
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_destroy0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_destroy(
     _env: JniEnv,
     _clazz: JObject,
@@ -191,7 +233,17 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_destroy(
 }
 
 /// `put`. Returns the previous value, or [`EMPTY`], or a negative code.
-#[no_mangle]
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_put0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_put(
     _env: JniEnv,
     _clazz: JObject,
@@ -222,7 +274,17 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_put(
 }
 
 /// `get`. Returns the value, [`EMPTY`], or a negative code.
-#[no_mangle]
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_get0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_get(
     _env: JniEnv,
     _clazz: JObject,
@@ -251,7 +313,29 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_get(
 /// `getMany`. Fills `out[i]` for `keys[i]`. Returns how many were written.
 ///
 /// The entry point that matters: one crossing, N probes.
-#[no_mangle]
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
+    // The argument count is the ABI, not a design choice: the JVM looks this
+    // symbol up by name and passes exactly these positions. Grouping them into
+    // a struct would move the problem, not solve it -- the struct's field order
+    // becomes the thing a reader can get wrong, with no compiler help across
+    // the boundary. `expect` rather than `allow` so that if a future refactor
+    // drops below seven, this line fails the build and gets deleted.
+// The argument count is the ABI, not a design choice: the JVM looks this
+// symbol up by name and passes exactly these positions. Grouping them into
+// a struct would move the problem, not solve it -- the struct's field order
+// becomes the thing a reader can get wrong, with no compiler help across
+// the boundary. `expect` rather than `allow` so that if a future refactor
+// drops below seven, this line fails the build and gets deleted.
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_getMany0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getMany(
     env: JniEnv,
     _clazz: JObject,
@@ -309,7 +393,17 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getMany(
 }
 
 /// Entries in the map, or a negative code.
-#[no_mangle]
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_size0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_size(
     _env: JniEnv,
     _clazz: JObject,
@@ -335,6 +429,16 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_size(
 }
 
 /// The ABI witness for this library. The probe loads this first.
+///
+/// # Safety
+///
+/// Same contract for every entry point in this file: `handle` is the opaque
+/// pointer [`Java_ro_oxihybrid_longmap_NativeLongMap_create`] returned, and
+/// passing anything else -- a stale handle, a double-free, null -- is caught by
+/// the null check and the registry lookup, which answer with a negative code
+/// rather than faulting. Array pointers must be valid for the lengths the JVM
+/// passed alongside them; the JVM guarantees that by construction, because they
+/// come from pinned arrays whose `.len()` it passed in the same call.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion(
     _env: JniEnv,

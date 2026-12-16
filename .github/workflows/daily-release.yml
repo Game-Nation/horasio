@@ -1,0 +1,45 @@
+name: Daily progress release
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-progress-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Select and validate the reporting branch
+        id: branch
+        env:
+          REPORT_BRANCH: ${{ vars.DAILY_RELEASE_REF || 'arena/2d96bd1f-horasio' }}
+        run: |
+          set -euo pipefail
+          test -n "$REPORT_BRANCH" || { echo '::error::No reporting branch configured'; exit 1; }
+          git check-ref-format --branch "$REPORT_BRANCH" >/dev/null
+          echo "name=$REPORT_BRANCH" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.branch.outputs.name }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Test release safeguards
+        run: python3 -m unittest discover -s tests -p 'test_daily_release.py' -v
+      - name: Verify GitHub source archive and publish notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT_REPO: ${{ github.repository }}
+          REPORT_BRANCH: ${{ steps.branch.outputs.name }}
+        run: |
+          set -euo pipefail
+          export REPORT_DAY="$(date -u +%F)"
+          bash tools/release/publish_daily.sh

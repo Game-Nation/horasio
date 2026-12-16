@@ -44,6 +44,14 @@ static FIRST_CALL: jni_common::OnceLog = jni_common::OnceLog::new();
 /// # Safety
 /// Called by the JVM with `env` and `clazz` first. Every array handle must be
 /// non-null and distinct, and `n` must not exceed any of their lengths.
+// The argument count is the ABI, not a design choice: the JVM looks this
+// symbol up by name and passes exactly these positions. Grouping them into
+// a struct would move the problem, not solve it -- the struct's field order
+// becomes the thing a reader can get wrong, with no compiler help across
+// the boundary. `allow` because `expect` turns any disagreement about
+// whether the lint fires at all into a build failure, and the count is
+// already guarded by tools/ci/verify_arg_counts.py.
+#[allow(clippy::too_many_arguments)]
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_afkDecideAll"]
 pub unsafe extern "C" fn ohi_afk_decide_all(
     env: JniEnv,

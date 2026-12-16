@@ -226,7 +226,7 @@ pub unsafe fn array_len(env: JniEnv, array: JObject) -> Option<usize> {
 pub unsafe fn direct_buffer_address(env: JniEnv, buffer: JObject) -> *mut std::ffi::c_void {
     let table = *(env as *const *const usize);
     let f = *table.add(idx::GET_DIRECT_BUFFER_ADDRESS);
-    if f as usize == 0 {
+    if f == 0 {
         return std::ptr::null_mut();
     }
     let call: unsafe extern "C" fn(JniEnv, JObject) -> *mut std::ffi::c_void =
@@ -242,7 +242,7 @@ pub unsafe fn direct_buffer_address(env: JniEnv, buffer: JObject) -> *mut std::f
 pub unsafe fn direct_buffer_capacity(env: JniEnv, buffer: JObject) -> i64 {
     let table = *(env as *const *const usize);
     let f = *table.add(idx::GET_DIRECT_BUFFER_CAPACITY);
-    if f as usize == 0 {
+    if f == 0 {
         return -1;
     }
     let call: unsafe extern "C" fn(JniEnv, JObject) -> i64 = std::mem::transmute(f);
@@ -485,6 +485,11 @@ pub fn log_int(tag: &str, value: usize) {
     }
 }
 
+/// # Safety
+///
+/// `buf` must point to at least `len` initialised bytes, and `fd` must be a
+/// descriptor the process may write to. Both hold for the only caller in this
+/// file, which writes a stack buffer to fd 2.
 unsafe fn write_fd(fd: i32, buf: *const u8, len: usize) {
     // The signature is the real one from <unistd.h>: `const void *`. Declaring
     // it as `*const u8` is ABI-identical but rustc warns

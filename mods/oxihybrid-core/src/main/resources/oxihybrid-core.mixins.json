@@ -1,11 +1,13 @@
 {
-  "required": true,
+  "required": false,
   "minVersion": "0.8",
   "package": "ro.oxihybrid.core.mixin",
   "compatibilityLevel": "JAVA_8",
-  "refmap": false,
+  "refmap": "oxihybrid-core.refmap.json",
   "mixins": [
-    "VoxelShapeSweepMixin"
+    "VoxelShapeSweepMixin",
+    "ChunkListReuseMixin",
+    "NetworkCompressMixin"
   ],
   "client": [],
   "server": [],

@@ -73,10 +73,8 @@ lineup-modjar/
 # enormous -- the pull request for this branch came out at 2.4 million lines,
 # which is a number nobody can review.
 #
-# What IS kept: the .json and .txt receipts (kilobytes each), raw.csv, and the
-# scripts. Those are the measurements. The logs they came from can be produced
-# again by running the workflow that produced them, which is the property that
-# makes a thing evidence rather than a souvenir.
+# Keep reviewed summary receipts and scripts; raw boot/load logs stay outside
+# the tracked tree. Git history and any old archives are not cleaned by this.
 # BOOT LOGS ONLY. The first version of this list also excluded
 # bench/lineup/modpack/ -- the CUANTIC-FULL.json manifest, which is the INPUT to
 # every measurement in that directory. Excluding it made the exclusion bigger
@@ -91,3 +89,45 @@ bench/profile/*/mods/
 bench/profile/*/world*/
 bench/profile/*/logs/
 bench/profile/*/stdout.log
+
+# fast-anything
+.fast/
+node_modules/
+package-lock.json
+
+# IP-uri publice si date de server: niciodata in repo public.
+# Pune adresa ta in server.local.txt, care e ignorat.
+server.local.txt
+.live/*.conns
+
+# Jar-uri de client nu se commit: 87 MB in istorie e motivul real pentru
+# care sesiunea aia a murit. Se descarca de unde se descarca, nu din git.
+site/dl/*.tar.gz
+
+# Log-urile brute de boot: 219 MB pentru 122 de fisiere, si niciunul nu e
+# cifra. reason.txt ramine (acolo e numarul), log-ul se poate regenera.
+bench/lineup/*/*-boot.log
+bench/live/opt-run/
+
+# Owner-requested reset: plugin binaries, live state and raw benchmark logs are
+# local/private inputs or controlled run artifacts, never source. These ignore
+# rules do not remove existing Git history or guarantee artifact confidentiality.
+bench/lineup/**/*-load.txt
+bench/lineup/**/server-join-lines.txt
+
+# ---------------------------------------------------------------------------
+# T1 (OWNER RULES sec.6, 2026-12-16): raw logs, Mojang payload, player data,
+# pyc — scoase din arborele track-uit (fara history rewrite; files raman local).
+# Receipts-urile cu numere (reason.txt, facts.json, -load.json, row.csv,
+# bench/hold/*.txt cu ore, bench/profile/*-runID.txt) raman: sunt dovezile.
+*.pyc
+vps-measure-*.log
+server/
+bench/live/last-*.log
+bench/profile/*/foxlaunch-data/
+bench/profile/*/banned-ips.json
+bench/profile/*/banned-players.json
+bench/profile/*/ops.json
+bench/profile/*/usercache.json
+bench/profile/*/usernamecache.json
+bench/profile/*/whitelist.json

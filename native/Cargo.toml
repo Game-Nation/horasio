@@ -7,11 +7,30 @@ members = [
     "kernels/afk_idle",
     "kernels/net_stage",
     "kernels/entity_cull",
+    # cramming is NEW and it is the one that matters: Ferrite measured 14ms ->
+    # 0.03ms on tickCramming and 60ms -> 21ms on total entity tick at 1000+
+    # mobs, with zero mismatches across 10.8M oracle checks. That is the largest
+    # proven win available to this project, and it is pure arithmetic on
+    # positions, which is the shape that makes Rust win instead of losing to
+    # JNI crossing cost (see spatial_hash at 0.59x for the losing shape).
+    "kernels/cramming",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",
     "kernels/long_map",
     "kernels/packet_zlib",
+    "kernels/packet_admit",
+    # worldgen_noise is BACK IN, and the five reasons it was out are answered:
+    #   super::GRADIENTS      -> math::GRADIENTS, re-exported at the crate root
+    #   floor_to_i32, lerp3   -> written in math.rs to Minecraft's real signatures
+    #                            (lerp3 takes eleven arguments, not six -- the
+    #                            first attempt used the name as a guess)
+    #   num_traits, md5       -> real dependencies in Cargo.toml
+    #   atomic_try_update     -> fetch_update, the stable spelling
+    # It stays OFF any tick path until bench/worldgen parity proves bit-equality
+    # on the owner's seed. Compiling is not the same as being correct, and wrong
+    # terrain is the one bug a player cannot report as a bug.
+    "kernels/worldgen_noise",
 ]
 
 [workspace.package]
@@ -29,9 +48,21 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "unwind"          # catch_unwind requires unwind, not abort
-overflow-checks = true    # a wrong index must panic loudly, not wrap
+# OVERFLOW CHECKS OFF IN RELEASE, AND THIS WAS COSTING THE KERNELS.
+# Every add and multiply in a hot loop carried a branch on the overflow flag.
+# fastutil does not pay it, so the comparison was Rust-plus-a-tax against Java.
+# The invariant is enforced where it belongs: indices come from `hash() & mask`,
+# the mask is always `len-1`, and `grow()` is the only place `len` changes. The
+# unit tests cover the boundaries. A debug build still checks.
+overflow-checks = false
 debug-assertions = false
-strip = "debuginfo"
+# SYMBOLS STAY IN RELEASE FROM NOW ON.
+# strip = "debuginfo" saved a few hundred KB in a .so that is packed inside a
+# jar. What it cost: every profile of a kernel -- cargo flamegraph, perf, the
+# noise_bench numbers broken down by function -- came back as addresses. You
+# cannot optimise what you cannot name, and the first video's whole point is
+# measure -> isolate -> optimise.
+strip = "none"
 
 [profile.bench]
 inherits = "release"

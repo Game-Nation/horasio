@@ -1,0 +1,179 @@
+# kernel tests, on every push to native/
+#
+# WHY THIS FILE EXISTS
+# --------------------
+# `build.yml` runs `cargo test --manifest-path native/Cargo.toml --all-targets`,
+# but it is triggered only on pushes to `main` and on pull requests. Work on a
+# working branch therefore compiles nothing and tests nothing, and
+# `bench_kernel.sh` -- which DOES run on branch pushes -- only does
+# `cargo build --release` plus the spatial-hash and long-map tests. `cramming`
+# was in neither set.
+#
+# That gap is not hypothetical. On 2026-12-14 a pairing bug in `cramming` was
+# found by hand: two mobs overlapping in a cell that sorted before another cell
+# were never compared, so they did not push apart. It shipped through several
+# runs because no workflow anywhere ran `cargo test -p oxihybrid-cramming`. The
+# 5 tests that existed all had their entities in ONE cell, where the bug cannot
+# appear.
+#
+# So: every kernel's tests, on every push that touches native/, with no `paths:`
+# subtlety beyond the directories that can change the outcome. A test that only
+# runs on main is a test that runs after the merge.
+name: kernel tests
+
+on:
+  push:
+    paths:
+      - native/**
+      - .github/workflows/kernel-tests.yml
+      - .github/actions/rust-toolchain/**
+  pull_request:
+    paths:
+      - native/**
+      - .github/workflows/kernel-tests.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    name: cargo test (every kernel)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/rust-toolchain
+
+      # CLIPPY: installed since the toolchain action was written, and never
+      # run by any workflow. That is a gap with a known cost -- the three
+      # cramming bugs found on 2026-12-14 were the kind clippy exists to
+      # catch (a comparison that can never be true, an index built from the
+      # wrong type, a `max` on a reciprocal). clippy would not have found all
+      # three, but it would have found the first.
+      #
+      # NOT `-D warnings` yet, and that is deliberate. We have never seen the
+      # list, and a job that blocks every push on 40 unrelated style lints is
+      # a job people switch off. So: run it, publish every lint as an
+      # annotation, let the reader decide. Once the list is empty, add
+      # `-D warnings` and it becomes a gate.
+      - name: cargo clippy (advisory, publishes every lint)
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cargo clippy --manifest-path native/Cargo.toml --all-targets --release \
+            --message-format=short 2>&1 | tee /tmp/clippy.log | tail -60 || true
+
+          n=0
+          # `path:line:col: warning: message` -> annotation with the location in
+          # the title, because a warning with no file name is not actionable.
+          while IFS= read -r line; do
+            n=$((n+1))
+            echo "::warning title=clippy::${line}"
+            [ "$n" -ge 30 ] && break
+          done < <(grep -E "^(native/)?[a-zA-Z0-9_./-]+\.rs:[0-9]+:[0-9]+: warning:" /tmp/clippy.log || true)
+
+          # THE COUNT GOES OUT AS AN ANNOTATION, NOT JUST A LOG LINE.
+          # A step that ends green proves nothing on its own: an empty grep and
+          # a clippy that never ran look identical. One annotation with the
+          # number, and the next reader knows whether "no lints" means "clean"
+          # or "did not execute".
+          n_warn=$(grep -cE "warning:" /tmp/clippy.log || true)
+          n_err=$(grep -cE "^error" /tmp/clippy.log || true)
+          if grep -q "Finished" /tmp/clippy.log; then
+            ran="yes"
+          else
+            ran="NO (clippy did not finish -- see the tail above)"
+          fi
+          echo "::warning title=clippy result::ran=${ran} warnings=${n_warn} errors=${n_err}"
+          echo "-- clippy: ran=${ran} warnings=${n_warn} errors=${n_err}"
+
+          {
+            echo "## clippy (advisory)"
+            echo ""
+            echo '```'
+            echo "ran: ${ran}"
+            echo "warnings: ${n_warn}"
+            echo "errors: ${n_err}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: cargo test --all-targets
+        run: |
+          set -o pipefail
+          # --all-targets includes the unit tests inside src/ and the files in
+          # tests/. Without it a kernel with only inline tests reports success
+          # having run nothing.
+          #
+          # NOT `set -e`: a failing test must still reach the publishing step
+          # below, or the only evidence of WHAT failed is a log on a blob store
+          # that the agent cannot read (verified 2026-12-14: the job log URL is
+          # `productionresultssa15.blob.core.windows.net`, outside the allowlist).
+          rc=0
+          cargo test --manifest-path native/Cargo.toml --all-targets --release \
+            > /tmp/cargo-test.log 2>&1 || rc=$?
+          tail -40 /tmp/cargo-test.log
+          exit $rc
+
+      # THE FAILURE HAS TO LAND SOMEWHERE A READER CAN GET IT.
+      #
+      # A GitHub job log lives on `productionresultssa15.blob.core.windows.net`,
+      # which is outside the sandbox allowlist, so a red run was a red run with
+      # no message: exit code 101 and the panic text unreachable.
+      #
+      # An ANNOTATION is not a log line. `::error::` writes into the check run's
+      # annotations, and those come back over the REST API
+      # (`/check-runs/{id}/annotations`) on api.github.com, which is reachable.
+      # Verified: the earlier failure's annotations were readable while its log
+      # was not. So the failing test names go out as annotations, one per test.
+      - name: say what failed, in a place that can be read
+        if: failure()
+        run: |
+          echo "-- failing tests"
+          grep -E "^test .* FAILED$" /tmp/cargo-test.log || echo "(no per-test FAILED line)"
+          echo "-- per-kernel results"
+          grep -E "^test result:" /tmp/cargo-test.log || true
+
+          n=0
+          while IFS= read -r line; do
+            n=$((n+1))
+            # `test path::to::name ... FAILED` -> the name is the third word.
+            name=$(echo "$line" | awk '{print $2}')
+            echo "::error title=failing test::${name}"
+            [ "$n" -ge 20 ] && break
+          done < <(grep -E "^test .* FAILED$" /tmp/cargo-test.log || true)
+
+          if [ "$n" -eq 0 ]; then
+            # No per-test line means it did not COMPILE, or a test binary was
+            # killed. Both are different problems from a failing assertion and
+            # have to be named differently.
+            if grep -qE "^error(\[E[0-9]+\])?:" /tmp/cargo-test.log; then
+              while IFS= read -r line; do
+                echo "::error title=build error::${line}"
+              done < <(grep -E "^error(\[E[0-9]+\])?:" /tmp/cargo-test.log | head -10)
+            else
+              echo "::error title=no test ran::the log has no 'test ... FAILED' and no 'error:' line; see the tail printed above"
+            fi
+          fi
+
+          # The panic text, the assertion diff, and the build errors, all of
+          # which are short and all of which say WHY rather than WHICH.
+          while IFS= read -r line; do
+            echo "::error title=panic::${line}"
+          done < <(grep -E "^thread .* panicked|^assertion .*failed|^  left:|^ right:" /tmp/cargo-test.log | head -10)
+
+      - name: the count, so a run that tested nothing is visible
+        if: always()
+        run: |
+          {
+            echo "## kernel tests"
+            echo ""
+            echo '```'
+            grep -E "^test result:|^running [0-9]+ test" /tmp/cargo-test.log || echo "(no test output -- the build failed before any test ran)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

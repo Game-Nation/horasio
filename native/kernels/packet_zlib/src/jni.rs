@@ -24,11 +24,11 @@
 //! `ByteBuffer`'s position is a function that has to be trusted by every
 //! caller, and trusting it is unnecessary when returning the length is enough.
 //!
-//! # Refusal is negative, and the buffer is untouched on refusal
+//! # Refusal is negative
 //!
-//! Same rule as every other kernel. A refusal must leave the caller's buffer
-//! exactly as it was, because the caller's fallback is the JDK's `Deflater` and
-//! it will write to that buffer itself.
+//! Input is not modified. A failed compression may have written a partial
+//! stream to the output, so callers must discard it before falling back. Do not
+//! expose output to the network until a non-negative result is returned.
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -53,22 +53,21 @@ static FIRST_CALL: jni_common::OnceLog = jni_common::OnceLog::new();
 /// # Safety
 /// `env` must be the JNI environment the JVM passed in, and `buffer` a handle
 /// to a `java.nio.ByteBuffer` or null.
-unsafe fn direct<'a>(env: JniEnv, buffer: JObject) -> Option<(&'a mut [u8], usize)> {
-    if buffer.is_null() {
-        return None;
-    }
-    let addr = jni_common::direct_buffer_address(env, buffer);
-    if addr.is_null() {
-        return None;
-    }
+unsafe fn direct(env: JniEnv, buffer: JObject) -> Option<(*mut u8, usize)> {
+    if buffer.is_null() { return None; }
+    let addr = jni_common::direct_buffer_address(env, buffer) as *mut u8;
     let cap = jni_common::direct_buffer_capacity(env, buffer);
-    if cap < 0 {
-        return None;
+    if addr.is_null() || cap < 0 || cap as u64 > isize::MAX as u64 { return None; }
+    Some((addr, cap as usize))
+}
+
+// Check *ranges* before creating Rust references: distinct direct-buffer views
+// can overlap even when their starting addresses differ. Overflow fails closed.
+fn disjoint(a: usize, a_len: usize, b: usize, b_len: usize) -> bool {
+    match (a.checked_add(a_len), b.checked_add(b_len)) {
+        (Some(a_end), Some(b_end)) => a_len == 0 || b_len == 0 || a_end <= b || b_end <= a,
+        _ => false,
     }
-    Some((
-        std::slice::from_raw_parts_mut(addr as *mut u8, cap as usize),
-        cap as usize,
-    ))
 }
 
 /// FFI: compress `input_len` bytes of `input` into `output`.
@@ -93,22 +92,18 @@ pub unsafe extern "C" fn ohi_packet_deflate(
     }
     let input_len = input_len as usize;
 
-    let (in_slice, in_cap) = match direct(env, input) {
+    let (in_ptr, in_cap) = match direct(env, input) {
         Some(v) => v,
         None => return ERR_BAD_BUFFER,
     };
-    let (out_slice, out_cap) = match direct(env, output) {
+    let (out_ptr, out_cap) = match direct(env, output) {
         Some(v) => v,
         None => return ERR_BAD_BUFFER,
     };
     if input_len > in_cap {
         return ERR_LEN;
     }
-    // Two views onto the same memory would let compression overwrite the bytes
-    // it is still reading. A caller that passes one buffer twice has a bug, and
-    // the honest answer is to refuse rather than to produce a stream that
-    // decodes to something else.
-    if std::ptr::eq(in_slice.as_ptr(), out_slice.as_ptr()) {
+    if !disjoint(in_ptr as usize, input_len, out_ptr as usize, out_cap) {
         return ERR_BAD_BUFFER;
     }
     // bound() is what the caller must have sized for; if it did not, refusing
@@ -117,8 +112,10 @@ pub unsafe extern "C" fn ohi_packet_deflate(
         return crate::code_out_too_small();
     }
 
+    let in_slice = std::slice::from_raw_parts(in_ptr, input_len);
+    let out_slice = std::slice::from_raw_parts_mut(out_ptr, out_cap);
     let rc = catch_unwind(AssertUnwindSafe(|| {
-        deflate(&in_slice[..input_len], out_slice).map_or(crate::code_out_too_small(), |n| n as i32)
+        deflate(in_slice, out_slice).map_or(crate::code_out_too_small(), |n| n as i32)
     }))
     .unwrap_or(ERR_PANIC);
 
@@ -155,23 +152,24 @@ pub unsafe extern "C" fn ohi_packet_inflate(
     }
     let (input_len, output_len) = (input_len as usize, output_len as usize);
 
-    let (in_slice, in_cap) = match direct(env, input) {
+    let (in_ptr, in_cap) = match direct(env, input) {
         Some(v) => v,
         None => return ERR_BAD_BUFFER,
     };
-    let (out_slice, out_cap) = match direct(env, output) {
+    let (out_ptr, out_cap) = match direct(env, output) {
         Some(v) => v,
         None => return ERR_BAD_BUFFER,
     };
     if input_len > in_cap || output_len > out_cap {
         return ERR_LEN;
     }
-    if std::ptr::eq(in_slice.as_ptr(), out_slice.as_ptr()) {
+    if !disjoint(in_ptr as usize, input_len, out_ptr as usize, output_len) {
         return ERR_BAD_BUFFER;
     }
-
+    let in_slice = std::slice::from_raw_parts(in_ptr, input_len);
+    let out_slice = std::slice::from_raw_parts_mut(out_ptr, output_len);
     let rc = catch_unwind(AssertUnwindSafe(|| {
-        match inflate(&in_slice[..input_len], &mut out_slice[..output_len]) {
+        match inflate(in_slice, out_slice) {
             Inflated::Done(n) => n as i32,
             // Full means "ask again with more room"; -2 is that answer, and it
             // is distinct from Bad on purpose.
@@ -202,11 +200,103 @@ pub extern "C" fn ohi_packet_bound(input_len: i32) -> i32 {
     if input_len < 0 {
         return ERR_LEN;
     }
-    let b = bound(input_len as usize);
-    // 2 GB is the protocol's own limit; a bound larger than i32::MAX is a
-    // number the caller cannot use as a buffer size anyway.
-    if b > i32::MAX as usize {
-        return ERR_LEN;
+    // GUARDED LIKE EVERY ENTRY POINT: `bound` is integer arithmetic today, but
+    // overflow-checks make a bad future formula a panic, and a panic here
+    // aborts the JVM instead of handing the caller a negative code.
+    catch_unwind(AssertUnwindSafe(|| {
+        let b = bound(input_len as usize);
+        // 2 GB is the protocol's own limit; a bound larger than i32::MAX is a
+        // number the caller cannot use as a buffer size anyway.
+        if b > i32::MAX as usize {
+            ERR_LEN
+        } else {
+            b as i32
+        }
+    }))
+    .unwrap_or(ERR_PANIC)
+}
+
+/// Standalone experimental Forge bridge, same contract as NativeLibrary.
+#[export_name = "Java_ro_oxihybrid_rustnet_NativeCodec_deflate"]
+pub unsafe extern "C" fn rustnet_deflate(
+    env: JniEnv, clazz: JObject, input: JObject, input_len: i32, output: JObject,
+) -> i32 {
+    ohi_packet_deflate(env, clazz, input, input_len, output)
+}
+
+#[cfg(test)]
+mod alias_tests {
+    use super::disjoint;
+    #[test]
+    fn rejects_partially_overlapping_views_and_overflow() {
+        assert!(!disjoint(100, 20, 110, 20));
+        assert!(!disjoint(110, 20, 100, 20));
+        assert!(!disjoint(100, 20, 100, 20));
+        assert!(disjoint(100, 20, 120, 20));
+        assert!(disjoint(100, 0, 100, 20));
+        assert!(!disjoint(usize::MAX - 1, 4, 10, 1));
     }
-    b as i32
+}
+
+/// Experimental chunk-packet long-array conversion: the input contains native-
+/// endian 64-bit words in a direct buffer; output is network big-endian bytes.
+/// Nothing is written to a Minecraft packet until the Java caller sees success.
+///
+/// # Safety
+/// Both objects must be live direct byte buffers. The caller must not mutate or
+/// alias either region while this function is running.
+#[export_name = "Java_ro_oxihybrid_rustchunk_NativeWords_swap"]
+pub unsafe extern "C" fn rustchunk_swap(
+    env: JniEnv, _clazz: JObject, input: JObject, output: JObject, count: i32,
+) -> i32 {
+    if count < 0 { return ERR_LEN; }
+    let bytes = match (count as usize).checked_mul(8) {
+        Some(v) if v <= i32::MAX as usize => v,
+        _ => return ERR_LEN,
+    };
+    let (src, src_cap) = match direct(env, input) { Some(v) => v, None => return ERR_BAD_BUFFER };
+    let (dst, dst_cap) = match direct(env, output) { Some(v) => v, None => return ERR_BAD_BUFFER };
+    if src_cap < bytes || dst_cap < bytes { return ERR_LEN; }
+    if !disjoint(src as usize, bytes, dst as usize, bytes) { return ERR_BAD_BUFFER; }
+    catch_unwind(AssertUnwindSafe(|| {
+        let source = std::slice::from_raw_parts(src, bytes);
+        let target = std::slice::from_raw_parts_mut(dst, bytes);
+        for (s, d) in source.chunks_exact(8).zip(target.chunks_exact_mut(8)) {
+            let mut word = [0u8; 8];
+            word.copy_from_slice(s);
+            d.copy_from_slice(&u64::from_ne_bytes(word).to_be_bytes());
+        }
+        bytes as i32
+    })).unwrap_or(ERR_PANIC)
+}
+
+/// Read a Java long array in one short JNI critical section and encode into a
+/// separate direct scratch buffer. The caller must not mutate the array or the
+/// destination concurrently. No JNI calls or allocation occur while pinned.
+///
+/// # Safety
+/// `env` and both handles must be from the active Java native call; `array`
+/// must be a long[] and `output` a writable direct ByteBuffer. The regions must
+/// not alias. The output is scratch, not yet committed to a packet.
+#[export_name = "Java_ro_oxihybrid_rustchunk_NativeWords_encodeArray"]
+pub unsafe extern "C" fn rustchunk_encode_array(
+    env: JniEnv, _clazz: JObject, array: JObject, output: JObject,
+) -> i32 {
+    if env.is_null() || array.is_null() || output.is_null() { return ERR_BAD_BUFFER; }
+    let (dst, cap) = match direct(env, output) { Some(v) => v, None => return ERR_BAD_BUFFER };
+    let count = match jni_common::array_len(env, array) { Some(v) if v <= 8192 => v, _ => return ERR_LEN };
+    let bytes = count * 8;
+    if cap < bytes { return ERR_LEN; }
+    // Pin helper reads the array length before opening the critical section.
+    let pinned = match jni_common::pin_long_array(env, array) {
+        Ok(v) => v,
+        Err(e) => return e.code(),
+    };
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let source = pinned.as_slice();
+        let target = std::slice::from_raw_parts_mut(dst, bytes);
+        crate::encode_words_be(source, target).map_or(ERR_LEN, |written| written as i32)
+    })).unwrap_or(ERR_PANIC);
+    drop(pinned);
+    result
 }

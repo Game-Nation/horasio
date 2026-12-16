@@ -1,4 +1,5 @@
-//! Packet and chunk compression, in Rust, allocating nothing.
+//! Packet and chunk compression in Rust. Warm successful calls reuse state;
+//! a refused deflate replaces the compressor and may allocate.
 //!
 //! # Why this kernel exists at all
 //!
@@ -41,36 +42,88 @@
 use flate2::{Compress, Compression, Decompress, FlushCompress, FlushDecompress, Status};
 use std::cell::RefCell;
 
-/// `Deflater.DEFAULT_COMPRESSION`, which is zlib's level 6.
-const LEVEL: u32 = 6;
-
 thread_local! {
     // A compressor's state is ~270 KB: one per thread, reset between uses.
     static COMPRESS: RefCell<Compress> = RefCell::new(Compress::new(Compression::new(LEVEL), true));
     static DECOMPRESS: RefCell<Decompress> = RefCell::new(Decompress::new(true));
 }
 
-/// The output size [`deflate`] always fits in: zlib's `compressBound`.
+/// Encode Java long-array words in network byte order into caller-owned scratch.
+/// No allocation occurs here. Returns None without writing when too small.
+/// The Java framing layer still writes the array-length VarInt separately.
+pub fn encode_words_be(words: &[i64], output: &mut [u8]) -> Option<usize> {
+    let bytes = words.len().checked_mul(8)?;
+    if output.len() < bytes { return None; }
+    for (word, out) in words.iter().zip(output[..bytes].chunks_exact_mut(8)) {
+        out.copy_from_slice(&word.to_be_bytes());
+    }
+    Some(bytes)
+}
+
+/// The level the kernel actually compresses at.
 ///
-/// Copied from Horizon unchanged. The formula is zlib's own, and the point of
-/// having it here is that a caller can size a buffer once and never ask again.
+/// <b>Why 1 and not 6.</b> The JDK's default is 6 and that is what the Java path
+/// uses. This kernel exists to be faster, and zlib's own documentation is
+/// unambiguous about where the speed is: level 1 is "fastest", level 6 is
+/// "default". PacketFixer -- server-side, 45k downloads -- documents the same
+/// trade for the same reason, and so does Velocity's `compression-level`.
+///
+/// <b>What it costs.</b> A level-1 stream is a few percent larger than a level-6
+/// stream of the same bytes. That is a real cost, paid in bandwidth, to buy CPU
+/// on the one thread that runs the tick.
+///
+/// <b>What it does NOT cost.</b> Correctness. Any zlib stream at any level
+/// decodes to the same bytes, including the JDK's own Inflater on the client.
+/// The parity test below asserts exactly that: deflate at 1, inflate with a
+/// stock reader, compare against the input.
+const LEVEL: u32 = 1;
+
+/// zlib's `compressBound` formula, used as a JNI minimum capacity.
+///
+/// This is not a no-refusal guarantee for our multi-step zlib-rs adapter:
+/// intermediate workspace can exceed this size even when the stream fits.
+/// Callers must discard partial output and handle refusal.
 #[must_use]
 pub fn bound(len: usize) -> usize {
     len + (len >> 12) + (len >> 14) + (len >> 25) + 13
 }
 
+/// A sizing estimate for typical streams, not a guaranteed no-refusal bound.
+///
+/// The compressed size and the codec's working-space requirements differ.
+/// Some incompressible packets require more output space than this estimate,
+/// even when their final stream is smaller. Callers must handle `None` and
+/// discard any partial output, or use a larger bounded reusable scratch buffer.
+#[must_use]
+pub fn output_bound(len: usize) -> usize {
+    len + (len / 65_535) * 5 + 6 + 64
+}
+
 /// Compresses `input` into `output` as one zlib stream; the bytes written, or
-/// `None` when `output` is too small (never at [`bound`]).
+/// `None` when `output` is too small; partial output must be discarded.
 #[must_use]
 pub fn deflate(input: &[u8], output: &mut [u8]) -> Option<usize> {
     COMPRESS.with(|c| {
         let mut c = c.borrow_mut();
         // See the module docs: without this the second call never succeeds.
         c.reset();
-        match c.compress(input, output, FlushCompress::Finish) {
-            Ok(Status::StreamEnd) => Some(c.total_out() as usize),
-            _ => None,
+        // Finish is not guaranteed to complete in a single call, even when
+        // the output has enough capacity. Continue while zlib makes progress.
+        let result = loop {
+            let in_before = c.total_in() as usize;
+            let out_before = c.total_out() as usize;
+            let status = c.compress(&input[in_before..], &mut output[out_before..], FlushCompress::Finish);
+            if matches!(status, Ok(Status::StreamEnd)) { break Some(c.total_out() as usize); }
+            if status.is_err() || (c.total_in() as usize == in_before && c.total_out() as usize == out_before) {
+                break None;
+            }
+        };
+        if result.is_none() {
+            // Reset after an unfinished Finish was observed leaving zlib-rs
+            // in a state that emitted a corrupt subsequent stream. Discard it.
+            *c = Compress::new(Compression::new(LEVEL), true);
         }
+        result
     })
 }
 
@@ -138,6 +191,12 @@ pub mod jni;
 #[cfg(test)]
 mod tests {
     use super::*;
+    // read_to_end is a trait method on Read. The test compiled without it on the
+    // day the crate was written and has failed to compile ever since flate2's
+    // ZlibDecoder stopped being pulled in through another path -- which means
+    // `cargo test --workspace` has been exit 101 for at least three CI runs
+    // while the README said "25 suites, green". The build is the receipt.
+    use std::io::Read;
 
     fn sample() -> Vec<u8> {
         // Chunk-like: long runs with some variety, which is what a compressed
@@ -151,6 +210,42 @@ mod tests {
                 }
             })
             .collect()
+    }
+
+    #[test]
+    fn packet_sizes_complete_and_roundtrip_in_reused_compressor() {
+        for size in [256usize, 257, 1024, 8192, 65536, 524288] {
+            for patterned in [false, true] {
+                let data: Vec<u8> = (0..size).map(|i| {
+                    if patterned { (i % 19) as u8 } else { ((i * 37 + i / 7) % 251) as u8 }
+                }).collect();
+                let mut out = vec![0; output_bound(size) + 128];
+                let n = deflate(&data, &mut out).expect("complete zlib frame");
+                let mut decoded = Vec::new();
+                flate2::read::ZlibDecoder::new(&out[..n]).read_to_end(&mut decoded).unwrap();
+                assert_eq!(decoded, data);
+            }
+        }
+    }
+
+    /// Level 1 must decode with a stock reader, byte for byte.
+    ///
+    /// This is the test that makes the level change safe: the client's Inflater
+    /// does not know or care which level produced the stream, and this proves it
+    /// on the real data shape (100 KB of chunk-like bytes) rather than asserting
+    /// it in a comment.
+    #[test]
+    fn level_one_decodes_with_a_stock_reader() {
+        let data = sample();
+        let mut out = vec![0; bound(data.len())];
+        let n = deflate(&data, &mut out).expect("bound() is enough room");
+        let mut back = Vec::with_capacity(data.len());
+        flate2::read::ZlibDecoder::new(&out[..n])
+            .read_to_end(&mut back)
+            .expect("level 1 is a valid zlib stream");
+        assert_eq!(back, data, "level 1 changed the bytes on the way back");
+        // And it is smaller than the input, or the trade is not worth making.
+        assert!(n < data.len(), "compressing chunk-like data produced {n} of {}", data.len());
     }
 
     #[test]
@@ -215,6 +310,26 @@ mod tests {
         let data = sample();
         let mut tiny = [0u8; 8];
         assert_eq!(deflate(&data, &mut tiny), None, "must refuse, not truncate");
+    }
+
+    #[test]
+    fn successful_frame_after_unfinished_deflate_is_valid() {
+        let mut state = 1165u32;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            state as u8
+        };
+        let large: Vec<u8> = (0..2 * 1024 * 1024).map(|_| next()).collect();
+        let mut tight = vec![0; bound(large.len())];
+        assert_eq!(deflate(&large, &mut tight), None, "exercise unfinished stream");
+        let data: Vec<u8> = (0..8192).map(|_| next()).collect();
+        let mut out = vec![0; data.len() * 2 + 1024];
+        let n = deflate(&data, &mut out).expect("next frame completes");
+        let mut decoded = Vec::new();
+        flate2::read::ZlibDecoder::new(&out[..n]).read_to_end(&mut decoded).unwrap();
+        assert_eq!(decoded, data);
     }
 
     #[test]

@@ -1,0 +1,99 @@
+name: parity fuzz
+# A seeded search for the set of server behaviours this project gets wrong.
+#
+# The idea is horizon-rust/horizon's `parity-fuzz.yml`: a scenario family, a
+# seed, a count, and every failing case shrunk to the smallest input that still
+# fails and written into the log as the exact command that reproduces it. Theirs
+# drives a Python fuzzer against a full game; ours drives `tools/ci/parity_fuzz.py`
+# against whatever scenarios this repository can run without a Minecraft client,
+# which today is the native kernels and the mod's config invariants.
+#
+# The design decisions copied, because each one was learned the hard way over
+# there and is cheap to inherit:
+#   * dispatch only, never on a schedule: a fuzzer that runs on push turns every
+#     unrelated commit red for a bug that is not its own
+#   * no cache read or written by a job that holds a secret -- so nothing one job
+#     leaves behind can be picked up by another job's privileged step
+#   * the thing that builds is a job of its own, with no secret and no data
+#   * seed in the log, always: a failure nobody can reproduce is a rumour
+on:
+  workflow_dispatch:
+    inputs:
+      family:
+        description: What to fuzz
+        type: choice
+        options: [kernels, mixins, config]
+        default: kernels
+      seed:
+        description: The first seed
+        type: string
+        default: '1'
+      count:
+        description: How many cases from that seed
+        type: string
+        default: '200'
+      shrink_rounds:
+        description: Shrink rounds per failure, 0 to 6 (0 for a wide search)
+        type: string
+        default: '3'
+permissions:
+  contents: read
+concurrency:
+  group: parity-fuzz-${{ github.run_id }}
+  cancel-in-progress: false
+jobs:
+  build:
+    # No secret, no data, nothing cached: this job only produces binaries/artifacts
+    # that the fuzz job consumes. Kept separate for the reason in the header.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: what the fuzzer needs to exist
+        run: |
+          test -f tools/ci/parity_fuzz.py || { echo "::error::tools/ci/parity_fuzz.py missing"; exit 1; }
+          python3 tools/ci/parity_fuzz.py --selftest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-tool
+          path: tools/ci/parity_fuzz.py
+          retention-days: 1
+
+  fuzz:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: fuzz-tool
+          path: tools/ci
+      - name: fuzz ${{ inputs.family }}, seed ${{ inputs.seed }}, ${{ inputs.count }} cases
+        env:
+          FAMILY: ${{ inputs.family }}
+          SEED: ${{ inputs.seed }}
+          COUNT: ${{ inputs.count }}
+          SHRINK: ${{ inputs.shrink_rounds }}
+        run: |
+          set -o pipefail
+          echo "::notice::family=$FAMILY seed=$SEED count=$COUNT shrink=$SHRINK"
+          python3 tools/ci/parity_fuzz.py \
+            --family "$FAMILY" --seed "$SEED" --count "$COUNT" --shrink "$SHRINK" \
+            | tee /tmp/fuzz.txt
+          status=$?
+          if [ $status -ne 0 ]; then
+            echo "::error::the fuzzer found a failing case; the smallest one is in the log above with its exact command"
+          fi
+          exit $status
+      - name: keep the log either way
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-${{ inputs.family }}-seed-${{ inputs.seed }}
+          path: /tmp/fuzz.txt
+          retention-days: 7

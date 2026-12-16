@@ -114,7 +114,7 @@ struct Plane {
 ///
 /// `<= 0.0` keeps a box that is exactly on a plane. See the module note.
 #[inline]
-fn visible(b: &Aabb, planes: &[Plane; PLANES]) -> bool {
+fn visible_(b: &Aabb, planes: &[Plane; PLANES]) -> bool {
     for p in planes {
         let dot = b.positive_vertex_dot(p.nx, p.ny, p.nz) + p.d;
         // STRICT LESS-THAN, because vanilla's is. Frustum.isVisible (1.16.5)
@@ -173,19 +173,44 @@ pub fn cull_boxes(
         return Err(CullError::ShortOutput);
     }
     let p = read_planes(planes)?;
-    for i in 0..n {
+    // Indexed by enumerate, not by a range loop with `out[i] = ...`: clippy's
+    // needless_range_loop is right that a counter variable plus subscript is
+    // two chances to be wrong where one iterator is none, and here the index is
+    // still needed -- `Aabb::from_flat` reads box `i` out of the flat array --
+    // so `enumerate` is the shape that keeps the index without the subscript.
+    // THE RETURN VALUE WAS `n`, AND THE JAVA SIDE READS IT AS "VISIBLE".
+    // ------------------------------------------------------------------
+    // This is the bug that made every entity-cull receipt read `9 visible` for
+    // a nine-box self-test whose correct answer is five, and put the whole
+    // kernel behind the poison switch:
+    //
+    //   OxiHybrid hook: CULL KERNEL WRONG -- self-test disagrees:
+    //   kernel says 9 visible, Java says 5 (expected 5)
+    //
+    // `n` is how many boxes were DECIDED. The caller writes `count - visible`
+    // into `entitiesCulled`, so with `n` returned the culling count is always
+    // zero -- a kernel that runs on every tick, writes a correct per-box bitmap
+    // into `out`, and reports that it culled nothing. The per-box answers were
+    // right the whole time; only the number that summarised them was wrong.
+    //
+    // Counting the ones written as visible costs one increment inside a loop
+    // that already runs, and it makes the return value mean what its only
+    // caller thinks it means.
+    let mut visible = 0usize;
+    for (i, slot) in out.iter_mut().enumerate().take(n) {
         // A box that cannot be read is kept, not culled.
-        let decision = match Aabb::from_flat(boxes, i) {
+        let v = match Aabb::from_flat(boxes, i) {
             Some(b) => {
                 // NaN-safe: any comparison against NaN is false, so a box with
-                // a NaN corner fails `<= 0.0` on every plane and is kept.
-                if visible(&b, &p) { 1 } else { 0 }
+                // a NaN corner is kept.
+                if visible_(&b, &p) { 1 } else { 0 }
             }
             None => 1,
         };
-        out[i] = decision;
+        *slot = v;
+        visible += v as usize;
     }
-    Ok(n)
+    Ok(visible)
 }
 
 /// How many of `n` boxes a naive all-pairs version would test, for the receipt.
@@ -283,7 +308,16 @@ mod tests {
         }
         let mut out = vec![7u8; 100];
         let n = cull_boxes(&boxes, &identity_planes(), &mut out).unwrap();
-        assert_eq!(n, 100);
+        // `n` IS THE NUMBER OF VISIBLE BOXES, NOT THE NUMBER DECIDED.
+        //
+        // The doc comment on `cull_boxes` says so and explains why: the caller
+        // computes `entitiesCulled = count - visible`, so a function that
+        // returned `count` made that expression always zero and every receipt
+        // read "9 visible, 0 culled". Returning `count` here again -- as this
+        // assertion did -- is the exact regression the return value was
+        // changed to prevent.
+        let visible: usize = expect.iter().filter(|&&e| e == 1).count();
+        assert_eq!(n, visible, "return value must be the visible count");
         assert_eq!(out, expect);
     }
 
@@ -315,5 +349,63 @@ mod tests {
         assert_eq!(pairs_avoided(200, 34), 166);
         assert_eq!(pairs_avoided(10, 10), 0);
         assert_eq!(pairs_avoided(5, 9), 0, "cannot go negative");
+    }
+}
+
+/// The nine-box case the Java oracle also asserts, in Rust.
+///
+/// <p>Two implementations of one arithmetic, checked against the same
+/// hand-counted answer in two languages. A disagreement between these tests is
+/// a disagreement between the two implementations, which is the thing the
+/// runtime oracle would otherwise discover on a live server at three in the
+/// morning. The number 5 is counted by hand in the comment on each side and can
+/// be recounted from the array without running anything.
+#[cfg(test)]
+mod cross_language_case {
+    use super::*;
+
+    #[test]
+    fn nine_boxes_five_visible() {
+        // Camera at the origin looking down -Z, 20-wide box, near plane 0.1 out.
+        let planes = vec![
+            0.0, 0.0, -1.0, -0.1,
+            0.0, 0.0, 1.0, 10.0,
+            1.0, 0.0, 0.0, 10.0,
+            -1.0, 0.0, 0.0, 10.0,
+            0.0, 1.0, 0.0, 10.0,
+            0.0, -1.0, 0.0, 10.0,
+        ];
+        // Four inside, one straddling the near plane, four outside (one per side).
+        let boxes = vec![
+            -1.0, -1.0, -5.0, 1.0, 1.0, -3.0,
+            2.0, 2.0, -9.0, 3.0, 3.0, -8.0,
+            0.0, 0.0, -4.0, 0.0, 0.0, -4.0,
+            -9.0, -9.0, -9.0, -8.0, -8.0, -8.0,
+            -1.0, -1.0, -1.0, 1.0, 1.0, 1.0,
+            -100.0, 0.0, -5.0, -99.0, 1.0, -4.0,
+            99.0, 0.0, -5.0, 100.0, 1.0, -4.0,
+            0.0, 99.0, -5.0, 1.0, 100.0, -4.0,
+            0.0, -100.0, -5.0, 1.0, -99.0, -4.0,
+        ];
+        let mut out = vec![0u8; 9];
+        let n = cull_boxes(&boxes, &planes, &mut out).expect("layout accepted");
+        // THE ASSERTION THAT USED TO LOCK THE BUG IN PLACE.
+        // ---------------------------------------------------
+        // `assert_eq!(n, 9)` was here, and it passed for as long as the function
+        // returned the number of boxes DECIDED. The Java side reads that return
+        // as "how many are visible" and computes `entitiesCulled = count - visible`,
+        // so the two ends disagreed and the tests agreed with each other that
+        // both were right.
+        //
+        // The return value is now the visible count -- the same quantity the
+        // per-box bitmap summarises -- and this test asserts the two agree.
+        // That is the property worth pinning: the summary and the detail must
+        // never contradict, because a caller can only see one of them.
+        let visible: usize = out.iter().map(|&b| b as usize).sum();
+        assert_eq!(visible, 5, "hand-counted answer is 5 of 9; the same number the Java oracle asserts");
+        assert_eq!(
+            n, visible,
+            "cull_boxes returned {n} but the bitmap says {visible} visible -- the              summary and the detail disagree, which is the bug that made every              entity-cull receipt report 9 visible and 0 culled"
+        );
     }
 }

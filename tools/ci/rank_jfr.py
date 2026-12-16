@@ -67,7 +67,7 @@ def print_json(recording: str) -> dict:
     return json.loads(proc.stdout)
 
 
-def rank(recording: str) -> tuple[collections.Counter, int]:
+def rank(recording: str, thread: str | None = None) -> tuple[collections.Counter, int]:
     """Method name -> self samples, and the total sample count."""
     data = print_json(recording)
     events = (data.get("recording") or {}).get("events") or []
@@ -77,6 +77,8 @@ def rank(recording: str) -> tuple[collections.Counter, int]:
 
     for event in events:
         values = event.get("values") or {}
+        if thread is not None and (values.get("sampledThread") or {}).get("javaName") != thread:
+            continue
         stack = values.get("stackTrace") or {}
         frames = stack.get("frames") or []
         if not frames:
@@ -169,6 +171,7 @@ def main() -> int:
     ap.add_argument("--mode", choices=["cpu", "alloc"], default="cpu",
                     help="cpu = self time (default); alloc = bytes allocated per call site")
     ap.add_argument("--top", type=int, default=40)
+    ap.add_argument("--thread", default=None, help="exact sampled Java thread name; omit for all threads")
     ap.add_argument("--json", dest="json_out", default="")
     ap.add_argument("--min-pct", type=float, default=2.0,
                     help="below this a port cannot show a difference (fast-anything uses 2%%)")
@@ -177,7 +180,7 @@ def main() -> int:
     if args.mode == "alloc":
         return rank_alloc(args.recording, args.top)
 
-    self_samples, total = rank(args.recording)
+    self_samples, total = rank(args.recording, args.thread)
     if total == 0:
         raise SystemExit(
             "the recording has no ExecutionSample with a stack. Either the JVM "
@@ -193,21 +196,21 @@ def main() -> int:
             "self_pct": round(pct, 2),
             # fast-anything's own threshold, applied here so the two tools agree
             # on what is worth porting.
-            "worth_porting": pct >= args.min_pct,
+            "above_sample_threshold": pct >= args.min_pct,
         })
 
-    print(f"{'self %':>7}  {'port':5}  method")
+    print(f"{'self %':>7}  {'mark':5}  method")
     print("-" * 78)
     for r in rows:
-        mark = "PORT " if r["worth_porting"] else "  -  "
+        mark = "SAMP " if r["above_sample_threshold"] else "  -  "
         print(f"{r['self_pct']:>6.2f}%  {mark}  {r['method'][:64]}")
 
-    porting = [r for r in rows if r["worth_porting"]]
+    porting = [r for r in rows if r["above_sample_threshold"]]
     print()
     print(f"samples: {total}   methods: {len(self_samples)}   "
           f"above the 2% bar: {len(porting)}")
     if not porting:
-        print("Nothing clears 2%. A port here would be unmeasurable -- that is a "
+        print("Nothing clears 2%. This is not evidence for or against a Rust port -- that is a "
               "result, not a failure, and it is why this runs before any Rust.")
 
     if args.json_out:

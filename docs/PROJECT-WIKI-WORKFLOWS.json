@@ -1,0 +1,1187 @@
+{
+  "scope": "Pinned tree Git-blob-verified workflow inventory; regex hints are not parsed events, execution proof, security assessment or semantic review. No upstream workflow was executed.",
+  "projects": [
+    {
+      "name": "Minestom",
+      "repo": "Minestom/Minestom",
+      "commit": "48b459835c43034c9d85b9e504b63c6e3c17ba2a",
+      "files": [
+        {
+          "path": ".github/workflows/binary-compat-comment.yml",
+          "bytes": 3461,
+          "sha256": "208073266ec7f0847d2414408fa1b9337b480d471fd6504e1dd75e5b6f0ec6ad",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 0,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/build-main.yml",
+          "bytes": 5251,
+          "sha256": "6b95d531671daea38cd2c2de0c502eb218a14c6055db9386d71c299fd9b1f579",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 13,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 13,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/build-pr.yml",
+          "bytes": 7035,
+          "sha256": "7d218bdac48c0a7b63f268dc88886df932f4d4f4f16a2667709938f4c4fcc08e",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 16,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 16,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/close-invalid-prs.yml",
+          "bytes": 1307,
+          "sha256": "36b83f58abaae4f31465fbb96791ef5d9f6ac9b214086ca6cd20d244eb0aea34",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "pull_request_target"
+            ],
+            "uses_line_count": 0,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 3654,
+          "sha256": "066ef60dc1887d90ffb53c06b516af6ed9e9c6829f88b745389cffff7126fa6e",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 5,
+              "mutable_or_dynamic": 0
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 5
+    },
+    {
+      "name": "Jet",
+      "repo": "Hypejet/Jet",
+      "commit": "b4cbf3f8cc598c408379a738f4e4c205342b2850",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Obsidian",
+      "repo": "ObsidianMC/Obsidian",
+      "commit": "67669aef84ef93b6b6ff8c9e002454d1874b1390",
+      "files": [
+        {
+          "path": ".github/workflows/docker-publish.yml",
+          "bytes": 2739,
+          "sha256": "df48158e954c6654ee32c1971f6f63f6e3e37acab05136860c7832988b4ecdcc",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 4,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/dotnet.yml",
+          "bytes": 3574,
+          "sha256": "613f01c17ce7f8b3f3c39039e55426a9c87f8624c6ab4a84d218d17f9e5ab2f8",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 6
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/labeler.yml",
+          "bytes": 208,
+          "sha256": "9d44580bd5fd9a379322b17eff26950776ab8eca0a7f036136f9798521572e2a",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/nuget-push.yml",
+          "bytes": 9057,
+          "sha256": "b5c388a21c3a294a3548613cd2f391f62ff53ebd1ba2491a7558ca59d15e663c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/worldgen-captures.yml",
+          "bytes": 4439,
+          "sha256": "c9a8f341e7d2a336e86ff66fbdee47e8d5248650c1b82e9175fbc00e9b08dd6c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/worldgen.yml",
+          "bytes": 2956,
+          "sha256": "310f497852015e204e0e31f194fe6e6465f7f2c241797b044a8cbf2ec2678ec1",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 6
+    },
+    {
+      "name": "Cherryngine",
+      "repo": "SkolkovoLab/Cherryngine",
+      "commit": "5e47880b1e663ec9063520ecd0b02be352523c63",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Vectora Server",
+      "repo": "Hardrivetech/VectoraServer",
+      "commit": "1000c938268bedc525f519c7f2d973ee9aa3e962",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Flux",
+      "repo": "CraftInScale/Flux",
+      "commit": "19948e9ec25051fad591ea513a52a946272152f7",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Sharpmine",
+      "repo": "Spi3lot/Sharpmine",
+      "commit": "771b7bc45732829cf7e25a70d995e0f1ba3baa05",
+      "files": [
+        {
+          "path": ".github/workflows/dotnet.yml",
+          "bytes": 704,
+          "sha256": "bbd4f342ae7e9d764b1ed95503442fe418bac8ff8ae4f042f8350ce4ed4cd0cb",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "Bullet",
+      "repo": "bulletmc/bullet",
+      "commit": "3d287d57b148d59cc91f025a983e9a84a8080ff6",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Flying-squid",
+      "repo": "PrismarineJS/flying-squid",
+      "commit": "fa022792d30e79f96c8c8dbf659fc61ae4177b4f",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 1300,
+          "sha256": "dc5be039927d7e22a447099da164af50619c3fa40a802b255c66dbefeb4a9be1",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 6
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/commands.yml",
+          "bytes": 868,
+          "sha256": "1762fc40f62784123903406fbd7daf6d4a178ebe41267bc4af41b8f57b4d195e",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/copilot-setup-steps.yml",
+          "bytes": 695,
+          "sha256": "c8e37160bb093ba075dee53fa6526f72035927f4dd06839db27f0074a5461f99",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/npm-publish.yml",
+          "bytes": 931,
+          "sha256": "e413ba320ac5fa20e43fae65fb5849f0eaf939176fa0e8c5130940cfc6cc8e98",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 4
+    },
+    {
+      "name": "Cuberite",
+      "repo": "cuberite/cuberite",
+      "commit": "7fd3fa5c9345a3f1b949c0988c4849db00a68486",
+      "files": [
+        {
+          "path": ".github/workflows/Build.yml",
+          "bytes": 7500,
+          "sha256": "6f83fa3767cff26562593c2f012cf4e7bbb8ef9644c57e627773ed57507980c5",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/StyleCheck.yml",
+          "bytes": 573,
+          "sha256": "d2e7fac921d5d71f43f05daa0f1ad04aa1d2b08024b466e947d462b6dfbe3168",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 2
+    },
+    {
+      "name": "BetrockServer",
+      "repo": "OfficialPixelBrush/BetrockServer",
+      "commit": "97c8fc7e5839f0b066ebc1e1dbeec63219f39db6",
+      "files": [
+        {
+          "path": ".github/workflows/publish_new_version.yml",
+          "bytes": 3079,
+          "sha256": "a90babaaa353946ffbd7a4c1fae87e3f7e08b0e58fd920bbb085759971f0018f",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "MCpp Server",
+      "repo": "Noeli14/MCppServer",
+      "commit": "7693adf20be6895465f02bb21ba6b65d5f503a32",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 567,
+          "sha256": "1e28b7293aef3946185022bf6ac2c1fb828a6767a5818a105214d5b63eb69262",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "Zeppelin",
+      "repo": "ZeppelinMC/Zeppelin",
+      "commit": "ed75f63fe8f4f3e61628d29a5d79ffac32b23818",
+      "files": [
+        {
+          "path": ".github/workflows/go.yml",
+          "bytes": 1766,
+          "sha256": "d56a030aff3e69e4d5d5a134db34118cc18a295f704f3ff0e255aa1e87f5547c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 6
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "DockyardMC",
+      "repo": "DockyardMC/Dockyard",
+      "commit": null,
+      "files": [],
+      "complete": false,
+      "error": "Non-GitHub host or missing revision; enumeration not supported."
+    },
+    {
+      "name": "Glowstone",
+      "repo": "GlowstoneMC/Glowstone",
+      "commit": "2551b5322fef99fe275864130130fef97731df5a",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 1272,
+          "sha256": "f7d8f89cd90b93c507c5b5198f6a0468e0a805ae4248272d38e48f8bbf42f7de",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/dev.yml",
+          "bytes": 3226,
+          "sha256": "75e129e5ce2493f8d8ad6fb5204662aa63fc21812f8d07612bb4f0f391308a61",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 6
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/server.yml",
+          "bytes": 749,
+          "sha256": "a9877f2ae30c90c2b55eaea10495bc94fc3718fb2ab407374a0c997eb71eb8ec",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 0,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 0
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 3
+    },
+    {
+      "name": "Dynamite",
+      "repo": "ZeppelinMC/Dynamite",
+      "commit": "54241fc643a86cb057117564b96069456d9fc3f6",
+      "files": [
+        {
+          "path": ".github/workflows/go.yml",
+          "bytes": 1955,
+          "sha256": "bec4e6068c9a56ba0ac6321870ec697038cc0f5a304efacac2c74f65c693a404",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 8,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 8
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "Composition",
+      "repo": "garentyler/composition",
+      "commit": "a9324e529035658d3346bcfbf4f5de054c1da7cc",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Starfield",
+      "repo": "StarfieldMC/Starfield",
+      "commit": "419eb16243ef48f0655415f27a3070a00aefb402",
+      "files": [
+        {
+          "path": ".github/workflows/dotnet-linux.yml",
+          "bytes": 1373,
+          "sha256": "e726be295313e2749dfa5623f8e0eca2ea717080e58ffd972027b31461fb8129",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/dotnet-osx.yml",
+          "bytes": 717,
+          "sha256": "0c4c49922fbe894b731fce6e12942c46403acdb2be09a4ea17250cc12b664959",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/dotnet-win.yml",
+          "bytes": 725,
+          "sha256": "0aa2b175a0dd338982d281af94d756149a56d7a3cd90ddaf992d157fe116d55f",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 3
+    },
+    {
+      "name": "AVRCraft",
+      "repo": "cnlohr/avrcraft",
+      "commit": "02c165c836b2ee390eb64d9f9d978a8bc2505cf8",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "GoLangMc",
+      "repo": "GoLangMc/minecraft-server",
+      "commit": "ca992e94ba13b1e44ec8251fad59b1857e2eb980",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "MineCase",
+      "repo": "dotnetGame/MineCase",
+      "commit": "87863ae1ea4d90e33f799a2639ecb24872954507",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Nostalgia",
+      "repo": "BizarreCake/Nostalgia",
+      "commit": null,
+      "files": [],
+      "complete": false,
+      "error": "Non-GitHub host or missing revision; enumeration not supported."
+    },
+    {
+      "name": "Basin",
+      "repo": "basinserver/Basin",
+      "commit": "abf5ffec00e8e4bc546bdd8262fd96cce418dfe3",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Diorite",
+      "repo": "Diorite/Diorite",
+      "commit": "cdd5dca7a2e14a0c9a527c9905242944ae1b95e7",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "McEx",
+      "repo": "McEx/McEx",
+      "commit": "91627b37303a0840144d2e9a374d98b89ed69617",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "SharpMC",
+      "repo": "kennyvv/SharpMC",
+      "commit": "3624ab1e3e36865ec6fd35d4f2a1778df1744202",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Dragonet",
+      "repo": "DragonetMC/Dragonet",
+      "commit": "72791a7391a847111557fc876a9efb03081f4056",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Hematite",
+      "repo": "PistonDevelopers/hematite_server",
+      "commit": "e7603bf246ea15b9cd81ce3903c06766c22d61fa",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Mineserver",
+      "repo": "fador/mineserver",
+      "commit": "0d3ed44a43545cd2d7a23a0a5f978d279f52c000",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Netherrack",
+      "repo": "Techern/Netherrack",
+      "commit": "ad5925c4d7cf0fcbdbc57be339dc4938cdd8384c",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "QuartzPowered",
+      "repo": "quartz-powered/server",
+      "commit": "88b4f4bb827f60603cdafa0687473b43c694638f",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Rush",
+      "repo": "kangarko/Rush",
+      "commit": "7e8d8b7ce28d0a85a489972314d43f8de31f5c25",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "hCraft",
+      "repo": "hcraft/hCraft",
+      "commit": "c67d300d52e64ed4fea6461e2af6ce0d00b1ead8",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "TrueCraft",
+      "repo": "SirCmpwn/TrueCraft",
+      "commit": "cd0ed366580160dc58ff93603da158c161eb3ad6",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "BurningPig",
+      "repo": "JoeDoyle23/BurningPig",
+      "commit": "a29848ab3d7b921de93c28ebe590e691ef37dfdd",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "PartyCraft",
+      "repo": "SirCmpwn/PartyCraft",
+      "commit": "5b6d8d228a3d6be37c8f138726ccbd13970f9c35",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Spout",
+      "repo": "SpoutDev/Spout",
+      "commit": "52f0992db0acca466e192d41e790a680a0f66b72",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Bravo",
+      "repo": "bravoserver/bravo",
+      "commit": "7be5d792871a8447499911fa1502c6a7c1437dc3",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "C#raft",
+      "repo": "chraft/c-raft",
+      "commit": "bfe8f27251329c4b68d7f054ad21710c468b79e5",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "mc-erl",
+      "repo": "clonejo/mc-erl",
+      "commit": "cac58dcd9ec0cc9f50e4e1d20eabccab137c3ca2",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "jsmc",
+      "repo": "deoxxa/jsmc",
+      "commit": "e0ae86009cd386e364991313e21d03da401ebd1a",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "FastCraft",
+      "repo": "sprenger120/FastCraft",
+      "commit": "d3023b90533ff2eac40ae3334d007b59253694b8",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Realcraft",
+      "repo": "carlbennett/realcraft",
+      "commit": "4b19ccdcd40298f7c3affa7e66e6decaba23cc0f",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Mineserver 2",
+      "repo": "Mineserver/mineserver2",
+      "commit": "c9778daa0cbe72993f54c27e264664c489df2414",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "RedstoneInside",
+      "repo": "xTachyon/RedstoneInside",
+      "commit": "6fabed21c0ed92c4bc605ab4a968f6e8d9f7275d",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Krypton",
+      "repo": "KryptonMC/Krypton",
+      "commit": "a9eff5463328f34072cdaf37aae3e77b14fcac93",
+      "files": [
+        {
+          "path": ".github/workflows/build.yml",
+          "bytes": 2070,
+          "sha256": "cb8548b501e0f69fe9ab966d6afcf6bf97c8de6a1c46949f980829e4155468ce",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 9,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 9
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "Lantern",
+      "repo": "LanternPowered/Lantern",
+      "commit": "ed947a3c58574f513e940800b0094652766a092b",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "MotorMC",
+      "repo": "garet90/MotorMC",
+      "commit": "c66b504a419c5451a02864186e0721ba92bff122",
+      "files": [
+        {
+          "path": ".github/workflows/build.yml",
+          "bytes": 5353,
+          "sha256": "99c202f1c34052e3f9d76c9d3129ea6223b2b197473cc8248efa07430ee5555c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 7,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 7
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "PyMine",
+      "repo": "py-mine/PyMine",
+      "commit": "07ac0c230dd05b0ad5535c259426e839416d017b",
+      "files": [
+        {
+          "path": ".github/workflows/black.yml",
+          "bytes": 741,
+          "sha256": "669c488f59615eafb5041dd4865c1eefd9b55240b39f094c0e7a3a5b7dcce32c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/flake8.yml",
+          "bytes": 950,
+          "sha256": "812256c4b7f21bde84432fbf78a9463e09bf342086bc9027eca83843a4998cfe",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/profanity.yml",
+          "bytes": 362,
+          "sha256": "3fd9a724ffa69c36932dbf67ef20dba05ca2484c3a5990cd372bd097710c25a7",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/pytest.yml",
+          "bytes": 837,
+          "sha256": "37b08465a3aa6aee4316730d9f44a188346835230d636af6d3b4794b77918078",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 4
+    },
+    {
+      "name": "Anchor",
+      "repo": "AnchorMC/Anchor",
+      "commit": null,
+      "files": [],
+      "complete": false,
+      "error": "Non-GitHub host or missing revision; enumeration not supported."
+    },
+    {
+      "name": "Cobblestone Classic",
+      "repo": "Patbox/Cobblestone-Classic",
+      "commit": "f665f248b163e70c8ad79dd474ab215b412ca10f",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    }
+  ]
+}

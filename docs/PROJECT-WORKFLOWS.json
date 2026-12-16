@@ -1,0 +1,2292 @@
+{
+  "scope": "Pinned tree Git-blob-verified workflow inventory; regex hints are not parsed events, execution proof, security assessment or semantic review. No upstream workflow was executed.",
+  "projects": [
+    {
+      "name": "Calcite",
+      "repo": "tinuxongit/calcite",
+      "commit": "5dd27bb8187bd4495c6b1a64ef6d08142254d2bc",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "BeichenMC",
+      "repo": "beichenmc/beichenmc",
+      "commit": "8f036b538acf070609b1153eb67aae0ea1097e06",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 10031,
+          "sha256": "0c2a3adaa2b64d45fc435e29447b7ccb9274a7db4ba8e4a5621006b291779f61",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 10,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 10
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release-windows.yml",
+          "bytes": 5003,
+          "sha256": "70bacf6a741f5374fb87d2010b2b43fffc80c2d6dc93128ef6c37d183c64c7e7",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 2
+    },
+    {
+      "name": "Soulshale",
+      "repo": "hthoene/soulshale",
+      "commit": "f0914e99e1509e4eb594141b0d664f8052a58183",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 47395,
+          "sha256": "c65f1c8fd3d311727437c4e647a3119bb270c8cd1b8da3590733be003c13be4d",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 77,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 77,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/docker.yml",
+          "bytes": 10963,
+          "sha256": "f6744c1627831bfc0a96a8d78ebe1f29ed80bd432d49e57d251215391f0d2649",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 10,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 10,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/nightly.yml",
+          "bytes": 14261,
+          "sha256": "f340cdd5366011deeb951d112b249b630093d2fed5eecbe4dd1a0b50a1ded112",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 32,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 32,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release-retry.yml",
+          "bytes": 2794,
+          "sha256": "8103b564e557ddf35f3e529baa162f6defe8152ba113a14e2967d6ba5f770c33",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [],
+            "uses_line_count": 0,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 51580,
+          "sha256": "8e7a6c32f44ac5bb7e9d2f8efc1a7cd31cb14f78066e9412ba27d81d86ced742",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 51,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 51,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/windows-plugins.yml",
+          "bytes": 10960,
+          "sha256": "79aed9d30121ed467a240f0701d313a4261db397df2a3bbc6093fc6c8cc770df",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 12,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 12,
+              "mutable_or_dynamic": 0
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 6
+    },
+    {
+      "name": "gritmc",
+      "repo": "PointOfPressure/gritmc",
+      "commit": "8b46b49c3cac26c8b524d5f9c5d0e1d70a4023f8",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Horizon",
+      "repo": "horizon-rust/horizon",
+      "commit": "895b6c605ad3cb4bdfc5759df3145a70cdad4465",
+      "files": [
+        {
+          "path": ".github/workflows/cancel-on-close.yml",
+          "bytes": 1684,
+          "sha256": "4f0eb348c4f1dbe2905a50abf9235955bb6268b51bea2a745af203dbf5dc3544",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "pull_request_target"
+            ],
+            "uses_line_count": 0,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/cargo-horizon-mod.yml",
+          "bytes": 4838,
+          "sha256": "8398e1c38fdf03a5b511496a3d355336c015038c5c630d19756b41a7fe909695",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 6,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 59673,
+          "sha256": "f66609cde23e95e445b6d55bbd2c3e3b00a5018826f45b8bf2dff4e6cd5a72f5",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 32,
+            "uses_ref_classes": {
+              "local": 1,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 31,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/claim-command.yml",
+          "bytes": 3772,
+          "sha256": "87a4106875849537830dc650c159e72dfbab0606107faded6709c40fde87222c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 2,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/crowdin.yml",
+          "bytes": 21917,
+          "sha256": "3ed14dfe9b8bad4b8112e6691ad6ce72da10ecefec55b4dc9c8cc7cce2eb5dba",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 11,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 11,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/game-build.yml",
+          "bytes": 40819,
+          "sha256": "1afd8d5fc5b425bd2467410d7e6bc3dd859465c0487288da3048a31c140cb273",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_call"
+            ],
+            "uses_line_count": 23,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 23,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/l10n-paths.yml",
+          "bytes": 5165,
+          "sha256": "8bed83cede6c117a80d482b2f2ee5d6ca376173329381f101a5d4faa3efa982c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "pull_request_target",
+              "push"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/launcher.yml",
+          "bytes": 35398,
+          "sha256": "e57e032617fe9b448f1f502239932aebc9e4aec7b2aa9caaf730bd1e7f86dd66",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 20,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 20,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/merge-command.yml",
+          "bytes": 4511,
+          "sha256": "fec9df5750e0362eab85cae0581a6dde49156f257738f9781a82839ecc1975bd",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 2,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/mod-registry.yml",
+          "bytes": 2116,
+          "sha256": "c386f18506a1647f1b9ac0fa1db558861b0c426c3ab312d0ee6ab63d0a412044",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 2,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/mojang-republish.yml",
+          "bytes": 1663,
+          "sha256": "ebe5bc2c5fff80002f99466e4c74c594c4b996b9fd266c25c8b97e4b0b11652b",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/needs-info.yml",
+          "bytes": 1173,
+          "sha256": "c21e8c2f37724a240db0ceada2f475bc751883e57cd6d8cc6d889055f21f0d39",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/nightly-build.yml",
+          "bytes": 25504,
+          "sha256": "ee615c8cd1466070aecda814bac1655b1545db79a22dccdbe8758f523e6c173b",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 21,
+            "uses_ref_classes": {
+              "local": 3,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 18,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/nightly-command.yml",
+          "bytes": 2396,
+          "sha256": "a8cff4392fc5d5717f00fcb81b4379ef255664e270e5376d1697f046507c9cf2",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/nightly.yml",
+          "bytes": 4962,
+          "sha256": "9a2cf00b9c954c157552b0d79f571b44d08e400f41b28d83c84a194cbd677742",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 3,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/overlap-note.yml",
+          "bytes": 2009,
+          "sha256": "0409ef10ff7199af7e57d41746ed96405536b27d7c493b797a6554fa57fa7403",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "pull_request_target",
+              "push"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/pack-bench.yml",
+          "bytes": 4854,
+          "sha256": "d17937f21eae8879447653a09c840f9a84ea92ec2e142fd0ab36c42179d303b2",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 2,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/parity-fuzz.yml",
+          "bytes": 28168,
+          "sha256": "66c526651ba04e47a8a83cb90d2383f96bfb1ca934a7a42253b58fbba1341cdd",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 12,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 12,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/parity-hosted.yml",
+          "bytes": 60063,
+          "sha256": "b70d92742bb47b236f6155378c3af434241e7f61a632b21dc22530095213b7e8",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request_target",
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 18,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 18,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/parity-main.yml",
+          "bytes": 7981,
+          "sha256": "5d025c86818e493d0915ac28f04bf4a26a3e07f55354bcb80885530e1eee1d9a",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 5,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/parity.yml",
+          "bytes": 5955,
+          "sha256": "596bdbe429423937a910a8102799fd9c05f223a73c7de19812d338e4a1a1c7f4",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_call"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 3,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/perf-wasm.yml",
+          "bytes": 2078,
+          "sha256": "386ea277970a8dba2382c2e9943d6642531d36223ce58ecee9eac47e55699f1d",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 4,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/pr-labels.yml",
+          "bytes": 2450,
+          "sha256": "e1a8834218d7d88f4fd92acb2c9fa4f22a490e82aed1c6b885fe98e651e69a8a",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "pull_request_target"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/prebuilt-game-build.yml",
+          "bytes": 4993,
+          "sha256": "11b2abbc52123fd95fbcebd7a397af69f76dda9e92245f87097432d73e2c64ea",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_call"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 5,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/prebuilt-game.yml",
+          "bytes": 5177,
+          "sha256": "8ddd0a5f8f9c60376fe9483d4f573cfbfdaa72cdd3d44b8b9c77c56293844feb",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 2,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 3,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 4880,
+          "sha256": "df16cfb5b109c8e945da35e1bdbb5a3e450ec6fe96d9d506215d540db7e96b36",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/run-parity.yml",
+          "bytes": 1723,
+          "sha256": "34d35f9689e7617a4433e0c71286669a2642eb01008fd68d2c3669202871b9f7",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 1,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/runner-watch.yml",
+          "bytes": 1109,
+          "sha256": "56343b7a020fbebc38944596fbef4f4c893add324a8e73a1309eca020f704290",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/sdk-publish.yml",
+          "bytes": 9969,
+          "sha256": "b6848fb408b0a012f642a806ef0438e928310c3485353da8210285c231118628",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_call"
+            ],
+            "uses_line_count": 15,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 15,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/stale-prs.yml",
+          "bytes": 3943,
+          "sha256": "93115ae3a1981a2f9817656c535e30b5a8f7be7cda9c19ded907facaeede1b7e",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/telemetry-server.yml",
+          "bytes": 2120,
+          "sha256": "d6906a32a6c13c42ce4e1c0118696da7d6fdd747d03a46ae4a5e399263864765",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 2,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/testbox.yml",
+          "bytes": 6837,
+          "sha256": "887a966bc0c78842379e50db0c800324fcf234b7bc44b5c806c2aa04155e9fa0",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 4,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/triage-command.yml",
+          "bytes": 2394,
+          "sha256": "e235033955cad721b9a7bf3578bdaac3c7bd5263000007c0e50b072ac18ccf7b",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 1,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/wasm-std-hosts.yml",
+          "bytes": 2498,
+          "sha256": "cbf8239524b802694034d2efcf3e82ec5549d8d274c7ce5bb483f5d4093f780c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 5,
+              "mutable_or_dynamic": 0
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 34
+    },
+    {
+      "name": "Coral",
+      "repo": "Rinny-Inc/Coral",
+      "commit": "d158e4d4ab089a991e76d344143246a0d08cf987",
+      "files": [
+        {
+          "path": ".github/workflows/build.yml",
+          "bytes": 1241,
+          "sha256": "a1de3c5224046ecf95b6ed2eb09782bcfc547df8fcb1f5be337aa186f1d86b5b",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/line_counter.yml",
+          "bytes": 2144,
+          "sha256": "fd4779bcc8566c0c5389f7068923b3db5ff86bf8c671739ae5cd73284473e1ad",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 4063,
+          "sha256": "967e1044ed4bfb4581657cc4e3d36ddeb7f00d3586339187d27240a3ea6534f9",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 7,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 7
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 3
+    },
+    {
+      "name": "Infrarust",
+      "repo": "Shadowner/Infrarust",
+      "commit": "7aa83ad410b8064ff1b12b61402fa887d035496a",
+      "files": [
+        {
+          "path": ".github/workflows/docker-build.yml",
+          "bytes": 5148,
+          "sha256": "75b6db270d2f68b00c83af55eed36f5234ea7485e211f3addcf022666ddc6c51",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_call",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 10,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 10
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/docs.yml",
+          "bytes": 1645,
+          "sha256": "d7aa82e3f4813a5f2e3563b96dbef03d51a87946679ea10cb067d759997ed213",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/latest-build.yml",
+          "bytes": 1180,
+          "sha256": "cbd50d927e4aa2eb8bbd6ff6378ff4c871103ee2f03ad545f5c15cdf59b302ff",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 1,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/pr-checks.yml",
+          "bytes": 3856,
+          "sha256": "de19bc7fe030b31ec8316861f3bf6f0915a4dd7985a391d9c174b448a1d807bf",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 12,
+            "uses_ref_classes": {
+              "local": 2,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 10
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 5440,
+          "sha256": "d16e757cf897cdabd3427dc1becc59d6bcbce4fec6a91052632f00af8e95169c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 11,
+            "uses_ref_classes": {
+              "local": 3,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 8
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 5
+    },
+    {
+      "name": "Temper",
+      "repo": "temper-mc/temper",
+      "commit": "32a441b5ef59170d1384004cdcbd1f12e590e6ca",
+      "files": [
+        {
+          "path": ".github/workflows/nightly.yml",
+          "bytes": 2656,
+          "sha256": "86440c8dfcb3819d59bd3a83bd081c02eef12b0010c747219e40ae25653499ae",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 8,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 8
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 6040,
+          "sha256": "8277b23f40cec43887e17001f43bff783bda416b2da18534ddde24da3c5fc720",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 15,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 15
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/rust.yml",
+          "bytes": 4243,
+          "sha256": "7ee8bf6198e702f828fdec2d1695e97d13032c7a6fec91a0b596671919e57f1a",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 17,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 17
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/test-results.yml",
+          "bytes": 1492,
+          "sha256": "6e7cd84c21757fc84254dd1c07bcddef7359fffb2fa5f028faedb7663c6d4dd9",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 4
+    },
+    {
+      "name": "Spinel",
+      "repo": "Spinel-MC/Spinel",
+      "commit": "c0b718cae1ac9c0f47626b68af2f328986f81ca0",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "Steel MC",
+      "repo": "Steel-Foundation/SteelMC",
+      "commit": "a681cc29575a15026e94762f61b22606155fdd10",
+      "files": [
+        {
+          "path": ".github/workflows/approval-label.yml",
+          "bytes": 4582,
+          "sha256": "0747810198ca6dc43abfced560acedcba5deb8ce48f487e717399deb955879dd",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/approval-status.yml",
+          "bytes": 4289,
+          "sha256": "2e2c0e5e974d11c504ce5c82e2171adf4003ec761d6fb3f755c1b5a229ef7255",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/conflicts.yml",
+          "bytes": 1103,
+          "sha256": "b5684b42bfec61ca4ddea888153f86ffddef501438142bedb376a33bcab1e5c2",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "pull_request_target",
+              "push"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/discord-release.yml",
+          "bytes": 2287,
+          "sha256": "7dd7d702370fe036f6b5fd8b88bbe885c658584baea9c57fb5f0c81c2545c255",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 0,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 0
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/docker-build.yml",
+          "bytes": 5016,
+          "sha256": "01ea6b00c382d7429a54744f1d1d898d1c13c10374e4ff380db26effc34bf312",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 10,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 10
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/docs.yml",
+          "bytes": 811,
+          "sha256": "e1786972ffd25c0687d0ea362cb20b7a0fbf05da02194ffda34a9d8951d6f76d",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/flint-comment.yml",
+          "bytes": 2367,
+          "sha256": "f0fde66c7af2cea3fc0e6c6a9b2ebfea417c46ca359358d891a433b45700bcc6",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/flint.yml",
+          "bytes": 4841,
+          "sha256": "cae8a80660f9378fd7fbe82ecc60d94a2734d6f5e72070aee968b9ea1f689025",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 14,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 14
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/lint.yml",
+          "bytes": 1007,
+          "sha256": "1f0b23badc9a64b27737e30c1e4cba52263e7d541a2202ed8f3eaf5174841a83",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/live_forever.yml",
+          "bytes": 327,
+          "sha256": "99ade332d4e00f7a501cd4637814bcaef37058d7766d026588eb8e8dada2da91",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/notify-docs.yml",
+          "bytes": 423,
+          "sha256": "7a02da367a554459ac96b91e8c63b69ca1c78b90b89c80c9278e0d6e29867463",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/pr-review-capture.yml",
+          "bytes": 907,
+          "sha256": "d2e6dc554f6d095685c43762e06e27ee7aa963d59165f30be8a5338ad50bd9bd",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/pr-tags.yml",
+          "bytes": 4054,
+          "sha256": "18b0226ce03d4dab8cd9b1c57c4c78c7653fe470b7cb28c01b04bd6bfe9c45ec",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "pull_request_target"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 5212,
+          "sha256": "13070ff350f3e4b0ee085111bda3072a821fb12e2e1f0fc6ee5f233bc3ea7d08",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 8,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 8
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/test.yml",
+          "bytes": 419,
+          "sha256": "8903943fb56f22d7c0b5581ab632d01099e7896d769316784501c11019cb1478",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 15
+    },
+    {
+      "name": "PicoLimbo",
+      "repo": "Quozul/PicoLimbo",
+      "commit": "da0cb7cd5db2b268a1415774d98794f3effbd31a",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 1800,
+          "sha256": "4d686620941c29832b477856175e9333e393089e7a60eed6f93f5be800affab6",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/deploy-docs.yml",
+          "bytes": 1156,
+          "sha256": "39d78a014c70c18e85ac7b1db4a952fb316b323db93b50cf778b3c0d47db5d06",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 15502,
+          "sha256": "4f2d35b54f15df903cf1a67fe0b6758e8d6b1b003a8b5d6ab6f3fdf770baea12",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 35,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 35
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 3
+    },
+    {
+      "name": "KittyMC",
+      "repo": "Kek5chen/kittymc",
+      "commit": "3e69bfabb9c0e6076b8668c43e340301a7822592",
+      "files": [
+        {
+          "path": ".github/workflows/rust.yml",
+          "bytes": 320,
+          "sha256": "7a477f392d4c1265f908471a9f00a82eb4f17551a4460d381b096f6fc97caced",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "PKMC",
+      "repo": "Vulae/pkmc",
+      "commit": "7370b95df46e31773acc79ecedf402a63fc123ca",
+      "files": [
+        {
+          "path": ".github/workflows/test.yml",
+          "bytes": 606,
+          "sha256": "b5812d8dc8aed6e86a5dee0854fc070f45c8b64e059066838f1e081f97e6203b",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 1
+    },
+    {
+      "name": "FerrumC",
+      "repo": "ferrumc-rs/ferrumc",
+      "commit": "ce74af7ce087fbb07dc0ce18d5051daa595a4b23",
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 1600,
+          "sha256": "0549f79b893bcb4bd6823ea1b4518ac43dbabc41051d8d7495492ce1c113b745",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 8,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 8
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 4258,
+          "sha256": "a39cd3a8835157c246e13cb5c4134c9257ddc9f9950b5780c85eaa83628a9d6b",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 10,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 10
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 2
+    },
+    {
+      "name": "Pumpkin",
+      "repo": "Pumpkin-MC/Pumpkin",
+      "commit": "6e03066e62c44b1e64639b3a2c2342bc43f3b967",
+      "files": [
+        {
+          "path": ".github/workflows/cargo-deny.yml",
+          "bytes": 724,
+          "sha256": "40f6891620f1fd07b7ceb7224b6120ef9c6f16d779d0e4c65c0086bd707ef5ea",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/docker.yml",
+          "bytes": 7397,
+          "sha256": "b9bbdf9571e82b5b9b8e94d2b8729aef513076a2f3174925b1f536ae11da5cc5",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 11,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 11
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/gametest-cli.yml",
+          "bytes": 1738,
+          "sha256": "9517f6ee8e3b33322dc3432bfe05ed3c5b86795074c755c61cac0a575bc87ef7",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/nightly.yml",
+          "bytes": 4867,
+          "sha256": "0ad4bcc82dc1528a9a6aa2343d14df76ef389484f346ba9a3a842cbb2835db02",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 10,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 10
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/nix.yml",
+          "bytes": 983,
+          "sha256": "6952c76b9a0febf17dff31be8938c072d3cb6f6c01c22c29145b6fe0595de030",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 7119,
+          "sha256": "c879e83b7e3ff024242ba8c8e3d5a9a01815585657df21c4c1f364ce54c3775c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 16,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 16
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/rust.yml",
+          "bytes": 15773,
+          "sha256": "d76b10dd381b4c887325d7b633fe8aaae188ff28c0875eef1734f8339c52897b",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 38,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 38
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/sync-wit.yml",
+          "bytes": 1044,
+          "sha256": "f4728a6ca46801d1374787711e9de68c553ebefaa9d0c16e38bab0a2cf0bc641",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/typos.yml",
+          "bytes": 384,
+          "sha256": "64224985ffdd7a754b93880dd2b657e820f090d84215530792ee0916d3b5718d",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 9
+    },
+    {
+      "name": "Hyperion",
+      "repo": "hyperion-mc/hyperion",
+      "commit": "85abe336514e507b72a38e351b5df5a641a4bf30",
+      "files": [
+        {
+          "path": ".github/workflows/bench.yml",
+          "bytes": 5360,
+          "sha256": "a7e8d8c806f3554d947eb2ab6280f52f72ec09a67a7ad843b8bfe9a63b57b35f",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 12,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 12
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 14897,
+          "sha256": "b73f9875e429201f342a242098363eb91320f442a127a48e447b3f43b6069f21",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "schedule",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 19,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 19
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/conventional.yml",
+          "bytes": 1579,
+          "sha256": "43ae8422afb793980fde4f4eb2fda23b029e910bf517c0808acc4c535a9a0908",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 1,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 1
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/deploy.yml",
+          "bytes": 1551,
+          "sha256": "d8efef476fafdd114fcd655a3c13d514ae5165b8fb1953d85f70bb7e604f0034",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 7,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 7
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 4
+    },
+    {
+      "name": "Cactus",
+      "repo": "Cactus-minecraft-server/CactusMC",
+      "commit": "f3b1e156110861a8144ece59ace7f6d4307432e1",
+      "files": [
+        {
+          "path": ".github/workflows/docs.yml",
+          "bytes": 1449,
+          "sha256": "e4f77c761ae9630b082b267d9a9d801c31b1f14919f577849ea40667dcdaaca6",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 5,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 5
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/rust.yml",
+          "bytes": 558,
+          "sha256": "8698a215155065faacee97c0fc2a043d54ae43965256ca5ab6ba42aecec253bf",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 2,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 2
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 2
+    },
+    {
+      "name": "Valence",
+      "repo": "valence-rs/valence",
+      "commit": "c4177cab47ae109c848a431756d5d7c0207c05ed",
+      "files": [
+        {
+          "path": ".github/workflows/ci-pr-comments.yml",
+          "bytes": 2142,
+          "sha256": "3e5fb13d1cf9d928fee2b5da0f82987de60c722f3588454ac9ea778e0727cd4c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request"
+            ],
+            "uses_line_count": 3,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 3
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 6890,
+          "sha256": "0845a5fa4ed9d90410729bf1f73666f6d44f9bf6987b6b47223ea1a4eb2585f2",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 20,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 20
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/website.yml",
+          "bytes": 2136,
+          "sha256": "b2e126f8c8079c689fb1e245ec81a876de21bda85b4fba531284bf82f848f5f9",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push",
+              "workflow_dispatch"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 6
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 3
+    },
+    {
+      "name": "Bamboo",
+      "repo": "macmv/bamboo",
+      "commit": "aa48cff62a6fb4c941dbcdd7e5646cfc4c640487",
+      "files": [],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 0
+    },
+    {
+      "name": "MCHPRS",
+      "repo": "MCHPR/MCHPRS",
+      "commit": "956202b484ba36ab7a5b9133c7f0c9960b678361",
+      "files": [
+        {
+          "path": ".github/workflows/build.yml",
+          "bytes": 4496,
+          "sha256": "ea4a915122ce7de23658742c2e6616f42ceaa861143d5446cb34c4732ee86367",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 9,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 9
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "bytes": 1385,
+          "sha256": "6dac8d6eb864296b109d4259ca8f6aecb6551bcb53dcdbdbbd2e693773cf634f",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 8,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 8
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/docker.yml",
+          "bytes": 1330,
+          "sha256": "fcc557f916468007664ec75a167bdfb1458f1b54b349a3fcbe4c47c18b8bd98c",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 6,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 6
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 3
+    },
+    {
+      "name": "Feather",
+      "repo": "feather-rs/feather",
+      "commit": "4b152224ca8308c331a00e70dea97e98f6cab9bd",
+      "files": [
+        {
+          "path": ".github/workflows/main.yml",
+          "bytes": 3286,
+          "sha256": "74ead1d5425a6cbb3ecc618eebe0d1c39d0a164cdaafa0405c0f4d6da72f7dd8",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "pull_request",
+              "push"
+            ],
+            "uses_line_count": 20,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 20
+            }
+          }
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "bytes": 1570,
+          "sha256": "23f25e6d1fcfd2bbae438f5f0af19a314a2ac4ee95f4b227838a41b93da0b812",
+          "git_blob_verified": true,
+          "kind": "file",
+          "hints": {
+            "event_word_mentions": [
+              "push"
+            ],
+            "uses_line_count": 4,
+            "uses_ref_classes": {
+              "local": 0,
+              "container": 0,
+              "other_or_dynamic": 0,
+              "sha_pinned": 0,
+              "mutable_or_dynamic": 4
+            }
+          }
+        }
+      ],
+      "complete": true,
+      "tree_truncated": false,
+      "listed_files": 2
+    },
+    {
+      "name": "Oxide",
+      "repo": "git.thetxt.io/thetxt/oxide",
+      "commit": "44cdf084153d2793fafc968787b4d15749d97224",
+      "files": [],
+      "complete": false,
+      "error": "Non-GitHub host or missing revision; enumeration not supported."
+    }
+  ]
+}

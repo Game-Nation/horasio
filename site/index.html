@@ -185,6 +185,29 @@ footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--fg)}
 @media(max-width:700px){.hero-img{margin:2px 0 18px;border-radius:12px}}
 h2 .n{font-size:.72em}
 </style>
+
+<style>
+/* A short, readable update before the detailed results. */
+.hb-panel{background:#121b25;border:1px solid #293b4c;border-radius:18px;padding:24px;margin:24px auto 16px;font-size:15px;color:#c6d3df}
+.hb-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hb-eyebrow{display:block;color:#8bbdf1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.hb-panel h2{font-size:clamp(22px,3vw,28px);margin:0 0 8px;color:#f4f8fc}
+.hb-panel h3{font-size:16px;margin:22px 0 7px;color:#f4f8fc}
+.hb-panel p{margin:6px 0;line-height:1.55}.hb-panel a{color:#a5d3ff}
+.hb-status{display:inline-block;border-radius:999px;padding:6px 12px;font-size:12px;line-height:1.4}
+.hb-idle{color:#ffb3ae;background:#482326;border:1px solid #b94b50;font-weight:800}
+.hb-unknown{color:#ffe09a;background:#42341d;border:1px solid #89672d;font-weight:700}
+.hb-recent{color:#b0f1c6;background:#163628;border:1px solid #337b50;font-weight:700}
+.hb-task{margin:12px 0 16px;padding:14px 16px;background:#192735;border-radius:10px}
+.hb-task strong{display:block;color:#fff;font-size:16px}.hb-task span{display:block;margin-top:4px}
+.hb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.hb-card{background:#0e1822;border:1px solid #293b4c;border-radius:10px;padding:13px;min-width:0}
+.hb-card strong{display:block;color:#f4f8fc;margin-bottom:5px}.hb-card span{overflow-wrap:anywhere}
+.hb-times{font-size:13px;color:#b8c8d6}.hb-note{font-size:12px;color:#b1c1ce}
+.hb-table{width:100%;border-collapse:collapse;font-size:13px}.hb-table th,.hb-table td{text-align:left;padding:8px;border-bottom:1px solid #293b4c}
+.hb-overflow{overflow-x:auto}.hb-details{margin-top:12px;font-size:13px;color:#bdcbd7}.hb-details summary{cursor:pointer;color:#a5d3ff;font-weight:700}
+@media(max-width:700px){.hb-panel{padding:18px;margin-top:16px}.hb-grid{grid-template-columns:1fr}.hb-heading{gap:8px}}
+</style>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -193,12 +216,50 @@ h2 .n{font-size:.72em}
   <a href="/" aria-current="page">Rezultate</a>
   <a href="/detalii.html">Detalii</a>
   <a href="/masurat.html">Măsurat</a>
+  <a href="/hibrid.html">Hibrid stock vs optimizat</a>
   <a href="/rust.html">Rust vs moduri</a>
   <a href="/catalog.html">Catalog</a>
 </div></nav>
+<section class="wrap hb-panel" aria-label="Ce se întâmplă acum">
+  <div class="hb-heading">
+    <div><span class="hb-eyebrow">OxiHybrid, pe înțelesul tuturor</span><h2>Ce se întâmplă acum?</h2></div>
+    <span id="hb-state" class="hb-status hb-unknown" role="status">Se încarcă…</span>
+  </div>
+  <div class="hb-task"><strong>Ultimul pas notat</strong><span id="hb-task">Încărcăm ultima actualizare…</span></div>
+  <p class="hb-times"><b>Ultima activitate notată:</b> <span id="hb-activity">nu știm încă</span></p>
+  <p class="hb-times"><b>Ultima modificare de cod salvată:</b> <span id="hb-commit">nu știm încă</span></p>
+
+  <h3>Ultimul test de server</h3>
+  <p id="hb-measurement-time">Încărcăm rezultatul…</p>
+  <div class="hb-grid">
+    <div class="hb-card"><strong>Viteza serverului</strong><span id="hb-speed">Nu a fost măsurată</span></div>
+    <div class="hb-card"><strong>Ritmul jocului</strong><span id="hb-tps">Nu a fost măsurat</span></div>
+    <div class="hb-card"><strong>Memorie folosită</strong><span id="hb-ram">Nu a fost măsurată</span></div>
+  </div>
+  <p><a id="hb-measurement-source" hidden rel="noopener">Vezi dovada acestui test →</a></p>
+
+  <h3>Ce s-a întâmplat azi</h3>
+  <p class="hb-note">Numărăm doar lucrurile trecute în jurnal, pentru ziua UTC. Lista poate fi incompletă.</p>
+  <div class="hb-grid">
+    <div class="hb-card"><strong>Îmbunătățiri lansate</strong><span id="hb-shipped">Se încarcă…</span></div>
+    <div class="hb-card"><strong>Încercări retrase</strong><span id="hb-reverted">Se încarcă…</span></div>
+    <div class="hb-card"><strong>Lucruri blocate</strong><span id="hb-blocked">Se încarcă…</span></div>
+  </div>
+
+  <h3>Suntem mai buni decât celelalte servere?</h3>
+  <p id="hb-curve-empty">Nu știm încă. Când avem teste făcute în aceleași condiții, le arătăm aici, zi de zi.</p>
+  <div id="hb-curve-table" class="hb-overflow" hidden><table class="hb-table"><thead><tr><th>Ziua UTC</th><th>Viteza noastră (ms)</th><th>Memoria noastră (MB)</th><th>Alt server</th><th>Viteza lui (ms)</th><th>Memoria lui (MB)</th></tr></thead><tbody id="hb-curve"></tbody></table></div>
+  <details class="hb-details"><summary>Ce înseamnă cifrele?</summary>
+    <p><b>Viteza (MSPT)</b> este timpul în milisecunde pentru un pas al jocului: mai puțin este mai bine. Mediana arată o valoare obișnuită; p95 arată nivelul sub care se află 95% din măsurători.</p>
+    <p><b>Ritmul (TPS)</b> este numărul de pași ai jocului pe secundă; ținta obișnuită este 20. <b>Memoria folosită (RSS)</b> este memoria ocupată de procesul serverului, nu de întreaga mașină.</p>
+  </details>
+  <p class="hb-note" id="hb-snapshot">Se încarcă datele…</p>
+  <noscript>Această casetă are nevoie de JavaScript pentru a arăta datele. <a href="/status/heartbeat.json">Vezi fișierul cu date</a>.</noscript>
+</section>
+<script src="/status/heartbeat.js" defer></script>
 <header class="wrap">
   <h1>Toate hibridele 1.16.5,<br>cu și fără Rust, pe aceeași masă.</h1>
-  <p class="stamp">rulat pe 2026-12-09 · 8 celule · 8 clasate · pagina se regenerează din CSV</p>
+  <p class="stamp">rulat pe 2026-12-10 · 8 celule · 8 clasate · pagina se regenerează din CSV</p>
   <p class="lede">
     Fiecare server a rulat de trei ori, în aceleași condiții: aceeași lume plată,
     același heap, aceiași 30 de boți, aceeași fereastră de măsurare. Bara e
@@ -290,14 +351,14 @@ h2 .n{font-size:.72em}
   </table>
   </div>
   <p class="note">
-    Datele brute: <code>bench/lineup/2026-12-09/raw.csv</code> în repository, plus
+    Datele brute: <code>bench/lineup/2026-12-10/raw.csv</code> în repository, plus
     log-ul fiecărei celule. O celulă are nevoie de <b>două rulări reușite</b> ca
     să fie clasată; cu una singură apare ca „neclasat”, pentru că o rulare nu
     are interval.
   </p>
 </main>
 <footer><div class="wrap">
-  Generat din <code>bench/lineup/2026-12-09/raw.csv</code> — nu scris de mână. Ultima generare: 2026-12-09.
+  Generat din <code>bench/lineup/2026-12-10/raw.csv</code> — nu scris de mână. Ultima generare: 2026-12-10.
 </div></footer>
 </body>
 </html>

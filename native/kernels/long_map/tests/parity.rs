@@ -195,3 +195,15 @@ fn capacity_is_a_power_of_two() {
         assert!(m.capacity() >= hint.max(16));
     }
 }
+
+#[test]
+fn removing_reserved_markers_is_safe() {
+    let mut map = LongMap::new(16);
+    assert_eq!(map.remove(EMPTY), EMPTY);
+    assert_eq!(map.remove(EMPTY + 1), EMPTY);
+    map.put(12, 42).unwrap();
+    assert_eq!(map.remove(12), 42);
+    assert_eq!(map.remove(EMPTY), EMPTY);
+    assert_eq!(map.remove(EMPTY + 1), EMPTY);
+    assert_eq!(map.len(), 0);
+}

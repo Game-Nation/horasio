@@ -92,8 +92,12 @@ def main() -> int:
     # thread. So the rule is about readers that coexist, not about the number
     # of functions that mention a read -- and getting that distinction wrong
     # in the check would forbid the only correct way to log in.
+    # _read_packet_auto is on the same list: it is the per-packet decision the
+    # login-time reader and the compressed login both call, in their own
+    # thread, sequentially -- it is not a second reader, it is the reader.
     ALLOWED_BEFORE_READER = {"_login", "_login_compressed", "_read_packet",
-                             "_read_packet_z", "_read_packet_any", "_reader"}
+                             "_read_packet_z", "_read_packet_any", "_reader",
+                             "_read_packet_auto"}
     readers = {n.name for n in ast.walk(tree)
                if isinstance(n, ast.FunctionDef)
                and ("_read_packet" in ast.unparse(n)

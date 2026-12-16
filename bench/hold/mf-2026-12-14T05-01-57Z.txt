@@ -1,0 +1,77 @@
+cati jucatori tine fiecare server, cu clienti mineflayer
+data: 2026-12-14T04:48:35Z
+boți: ramp 30,60,100, ținuți 120s fiecare
+
+=== arclight-pack ===============================================
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 58s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 2 occurrence(s) -- the tick overran its 50 ms budget
+      [m[33m[04:54:38] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2112ms or 42 ticks behind
+    tick lag real: varf 2622 ms, mediana 2622 ms, 2 depasiri
+    (50 ms e bugetul; peste el jucatorii simt rubber-banding
+     chiar daca TPS scrie 20.0)
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 1.3 nuclee (32% din 4 nuclee) | RSS 1525 MB | 132 eșantioane în 6.6 min
+  shard VERDICT arclight-pack-s1: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s2: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s0: HELD all 25 for 120s
+  shard VERDICT arclight-pack-s3: HELD all 25 for 120s
+  ceruți 100, intrați 100, încă conectați 100  (4 procese)
+  bot: version=1.16.5 fml=applied
+  bot: kicked: {"extra":[{"text":"Invalid move player packet received"}],"text":""}
+  == procentul, nu numarul de boti:
+    tinut: 100 jucatori din 25 ceruti
+    CPU/jucator: 0.0130 nuclee (32.5% din 4 nuclee, la 100 jucatori)
+    pe un server de 4 nuclee, la acest cost: 308 jucatori
+    RSS/jucator: 15.2 MB (1.49 GB pentru 100 jucatori)
+    erori la boti: 2 feluri (vezi mai sus)
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     172 total      4040.388 ms 
+
+=== oxihybrid ===============================================
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+  mod: oxihybrid-core.jar (din lineup-modjar/oxihybrid-core.jar)
+  jar: 9954594 bytes
+  heap: 1024M..1024M 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 52s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 0 -- no tick overrun was reported under this population
+    tick lag real: nicio depasire cu numar in log -- serverul nu s-a plans
+    login: nemăsurat (niciun join_ms în hold.jsonl)
+  consum: CPU 2.8 nuclee (71% din 4 nuclee) | RSS 1458 MB | 35 eșantioane în 1.7 min
+  shard VERDICT oxihybrid-s1: BROKE at 15 -- held 8 of 25
+  shard VERDICT oxihybrid-s2: BROKE at 15 -- held 7 of 25
+  shard VERDICT oxihybrid-s0: BROKE at 15 -- held 7 of 25
+  shard VERDICT oxihybrid-s3: BROKE at 15 -- held 8 of 25
+  ceruți 100, intrați 0, încă conectați 30  (4 procese)
+  == procentul, nu numarul de boti:
+    tinut: 30 jucatori din 25 ceruti; s-a rupt la 15
+    CPU/jucator: 0.0933 nuclee (70.0% din 4 nuclee, la 30 jucatori)
+    pe un server de 4 nuclee, la acest cost: 43 jucatori
+    RSS/jucator: 48.6 MB (1.42 GB pentru 30 jucatori)
+  rust: OxiHybrid backend: nativ activ (ABI 1)
+  rust: OxiHybrid hook: mixin config: compression=APPLIED collision counter=APPLIED chunk list reuse=APPLIED || mixin class seen by mod[class=NoClassDefFoundError res=yes] target[class=NoClassDefFoundError re
+  rust: OxiHybrid kernel: kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie; net_stage: 4 octeti incadrati corect si parsati la intoarcere
+  rust: OxiHybrid hook: packet compress: UNPROVEN -- runs=3441357367 native=0 refusals=3441357556 entered=6882714383 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw n
+  rust: OxiHybrid hook: packet compress: UNPROVEN -- runs=3441414987 native=0 refusals=3441415098 entered=6882829958 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw n
+  rust: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflate
+  rust: OxiHybrid hook: collision sweeps: ~151296 (sampled 1 in 256), 591 counted, native=true || sweep kernel: offered=0 unreadable=591 calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poison
+  rust: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
+  rust: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
+  GC: pauses     41 total      921.922 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.

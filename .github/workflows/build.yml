@@ -1,4 +1,8 @@
 name: build
+# Legacy publication steps must not write commits or branches.
+permissions:
+  contents: read
+  actions: read
 
 # The three jobs that need a real toolchain, and the one that needs a server.
 # All four run in parallel; none depends on another.
@@ -16,6 +20,16 @@ name: build
 # minutes, so it was permanently re-queued and the runs that answer the owner's
 # questions (pair, lineup) sat behind it for half an hour. A check that runs on
 # everything ends up gating nothing.
+concurrency:
+  # ONE RUN PER WORKFLOW, AND THE OLD ONE DIES.
+  # Twenty-one of these files had no concurrency block, so every push
+  # started a run and no run ever yielded: the queue reached nine and the
+  # one that matters -- hold, the only workflow that boots a server with
+  # the kernel in it -- waited behind kernels and mod-jar from two commits
+  # ago. A result about a revision nobody is on is not a result.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -52,13 +66,96 @@ jobs:
       # Every fallible step goes through tools/ci/annotate.py. The reason is
       # in that file: this integration cannot download job logs, so an
       # unannotated failure is a red build with no message.
+      # The output goes to a file AND to the console. The console is for a human
+      # reading the run page; the file is because job logs cannot be downloaded
+      # from this integration (see annotate.py), so the only way to read a test
+      # failure is to publish it somewhere a fetch can reach.
       - name: cargo test (all four kernels, all targets)
-        run: python3 tools/ci/annotate.py -- cargo test --manifest-path native/Cargo.toml --all-targets
+        shell: bash
+        run: |
+          set +e
+          python3 tools/ci/annotate.py -- cargo test --manifest-path native/Cargo.toml --all-targets 2>&1 | tee /tmp/cargo-test.log
+          rc=${PIPESTATUS[0]}
+          echo "cargo test rc=$rc"
+          if [ "$rc" != "0" ]; then
+            # THE FILENAME CARRIES THE COMMIT.
+            # ---------------------------------
+            # The first version wrote `.live/cargo-test.log`, a fixed name. A
+            # push that lost the race left an OLD log under the NEW-looking
+            # name, and reading it showed a failure from a commit three pushes
+            # ago -- the test looked unfixed when it was fixed. The commit is
+            # in the filename now, so a stale file cannot masquerade as this
+            # run's output, and the fixed name is deleted rather than left to
+            # be misread.
+            SHORT=$(echo "$GITHUB_SHA" | cut -c1-8)
+            mkdir -p .live
+            cp /tmp/cargo-test.log ".live/cargo-test-$SHORT.log"
+            rm -f .live/cargo-test.log .live/cargo-test-summary.txt
+            {
+              echo "cargo test rc=$rc"
+              echo "commit: $GITHUB_SHA"
+              echo
+              grep -nE "^(error|warning|failures:|test .* FAILED|---- )" /tmp/cargo-test.log | head -60
+            } > ".live/cargo-test-$SHORT-summary.txt" || true
+            exit 1
+          fi
       # --lib, not --all-targets. The test files are generated from the golden
       # vectors (`cargo test` compiles and runs all of them), and linting
       # generated `format!("{:?}", x)` bodies for style produced 33 findings
       # that say nothing about correctness. The shipped code is linted with
       # warnings as errors; the tests are checked by being compiled and run.
+      # `allow(clippy::too_many_arguments)` nu poate fi neindeplinit, deci nu
+      # se auto-verifica. Verificarea sta aici: fiecare exceptie trebuie sa
+      # acopere o functie care chiar are peste 7 argumente. Fara linia asta,
+      # un allow ramas dupa un refactor ascunde un lint care ar fi fost real.
+      # Fiecare import dintr-un mixin trebuie sa aiba o sursa la compilare:
+      # stub, jar-ul real de adnotari, sau un tip propriu din primul pass.
+      # Descoperit pe runnerul ownerului, pe bucati: primul build a picat pe
+      # fastutil, al doilea pe guava, fiecare runda un dispatch intreg. Intrebarea
+      # se pune o data, aici, pentru toate.
+      - name: fiecare import de mixin are sursa
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import sys
+          sys.path.insert(0, "tools/ci")
+          import verify_mixin_sources as v
+          problems = v.check_every_import_has_a_stub()
+          for p in problems:
+              print("  FAIL  " + p)
+          if problems:
+              print(f"\n  {len(problems)} importuri fara sursa. build_mod.sh va pica pe ele.")
+              sys.exit(1)
+          print("  OK: fiecare import are stub, jar real, sau e tip propriu")
+          PY
+
+      - name: exceptiile de argumente sunt justificate
+        shell: bash
+        run: python3 tools/ci/verify_arg_counts.py
+
+      # THE REFMAP IS A CLAIM ABOUT METHOD NAMES, AND CLAIMS GET CHECKED.
+      # -----------------------------------------------------------------
+      # A mixin declares a target by name. If that name is not in the class the
+      # transformer loads, Mixin says so at runtime and the hook silently does
+      # nothing -- which is how two mixins spent a week "applied" while no
+      # collision sweep and no Deflater ever reached them.
+      #
+      # `--verify-mappings` re-reads the 1.16.5 MCP table that is in this
+      # repository and fails if a SRG name in the table is not in it. It caught
+      # two of them on the first run: `func_217210_a(BooleanSupplier)V` is
+      # `(Z)V` in the mapping, and `func_234878_a_` had the wrong descriptor
+      # too. Neither would have been visible without a boot.
+      #
+      # `--check` fails if the committed refmap.json differs from the table in
+      # `bench/mixin/gen_refmap.py`, so the artifact cannot drift from its
+      # source.
+      - name: the refmap agrees with the 1.16.5 mappings and with its source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 bench/mixin/gen_refmap.py --verify-mappings
+          python3 bench/mixin/gen_refmap.py --check
+
       - name: cargo clippy on the shipped code, warnings are errors
         run: python3 tools/ci/annotate.py -- cargo clippy --manifest-path native/Cargo.toml --lib -- -D warnings
       - name: cargo build --release
@@ -87,6 +184,49 @@ jobs:
             fi
           done
           [ "$missing" -eq 0 ] || exit 1
+
+      # ACELASI TEST, PENTRU AL DOILEA KERNEL CU SUPRAFATA JNI.
+      # ------------------------------------------------
+      # Verificarea de mai sus a acoperit doar `spatial_hash`. `entity_cull` are
+      # propriul contract JNI (`Java_ro_oxihybrid_entity_NativeCull_*`), se
+      # compileaza in propriul `.so`, si nimic nu confirma ca exporturile lui
+      # exista. Un `.so` care se construieste dar nu exporta ce cauta JVM-ul
+      # da `UnsatisfiedLinkError` la runtime -- adica exact clasa de esec care
+      # a costat proiectul o zi intreaga (cinci metode native inaccesibile in
+      # timp ce logul spunea ca mersul nativ e activ).
+      #
+      # Kernelul nu e inca apelat din Java (vezi `docs/TABEL-PROBLEME.md` §6.3:
+      # jumatatea client-only a lui `entityculling` nu are corespondent pe
+      # server). Testul de aici nu pretinde ca e folosit; pretinde doar ca, in
+      # ziua in care cineva il leaga, legatura are ce sa gaseasca.
+      - name: the entity_cull exports, as nm sees them
+        run: |
+          set -euo pipefail
+          so="native/target/release/liboxihybrid_entity_cull.so"
+          if [ ! -f "$so" ]; then
+            echo "::error::$so nu exista -- cargo build nu l-a produs"
+            exit 1
+          fi
+          missing=0
+          for sym in Java_ro_oxihybrid_entity_NativeCull_cullEntities \
+                     Java_ro_oxihybrid_entity_NativeCull_abiVersion; do
+            if nm -D --defined-only "$so" | grep -q " T $sym$"; then
+              echo "OK   $sym"
+            else
+              echo "::error::MISSING from $so: $sym -- the JVM will throw UnsatisfiedLinkError"
+              missing=$((missing + 1))
+            fi
+          done
+          [ "$missing" -eq 0 ] || exit 1
+      - name: Upload cargo test failure details
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cargo-test-diagnostics-${{ github.run_id }}
+          path: .live/cargo-test-*.log
+          include-hidden-files: true
+          if-no-files-found: ignore
+
       - uses: actions/upload-artifact@v4
         with:
           name: native-linux-x86_64
@@ -109,13 +249,33 @@ jobs:
       # is no wrapper in the repo, so `gradle -p hybrid test` cannot succeed
       # and never has. javac plus the JUnit console launcher does exactly what
       # the build file was trying to do, with two explicit commands.
-      - name: fetch the JUnit console launcher
+      # DESCARCAREA NU ARE VOIE SA OPREASCA COMPILAREA.
+      # ------------------------------------------
+      # repo1.maven.org a raspuns cu eroare HTTP (curl exit 22) in trei rulari
+      # consecutive pe 12 decembrie, si pasul asta era `set -euo pipefail`,
+      # deci jobul se oprea AICI -- inainte de javac. Trei rulari au raportat
+      # "javac esuat" pentru un javac care nu apucase sa ruleze. Diagnosticul
+      # a costat o ora: adnotarea zicea exit 22, nu o eroare de compilare.
+      #
+      # Acum descarcarea poate esua: compilarea si testele care nu au nevoie de
+      # JUnit merg oricum, iar testele JUnit se sar cu un mesaj clar. Un job
+      # care nu poate compila codul pentru ca un CDN a clipit nu e un job.
+      - name: fetch the JUnit console launcher (optional)
+        id: junitjar
         run: |
-          set -euo pipefail
           mkdir -p hybrid/libs
-          curl -fsSL -o hybrid/libs/junit-console.jar \
-            https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.10.2.jar
-          ls -l hybrid/libs/junit-console.jar
+          for i in 1 2 3; do
+            if curl -fsSL --max-time 60 -o hybrid/libs/junit-console.jar \
+              https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.2/junit-platform-console-standalone-1.10.2.jar; then
+              echo "descarcat, incercarea $i"
+              echo "have=yes" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "incercarea $i a esuat; astept"
+            sleep $((i * 10))
+          done
+          echo "::warning::JUnit nu s-a putut descarca; compilarea merge, testele JUnit se sar"
+          echo "have=no" >> "$GITHUB_OUTPUT"
 
       - name: compile every Java source that ships
         run: |
@@ -129,23 +289,54 @@ jobs:
           # mappings, not javac against mavenCentral. Excluding it is honest
           # and it is narrow -- one file, and its job is registering a mod.
           # Everything with actual logic is compiled and tested below.
+          # The mixin package is excluded for the SAME reason as the entry
+          # point, and it was the reason this job went red on 9 December and
+          # stayed red for ten runs: every file in core/mixin/ imports
+          # net.minecraft.* and org.spongepowered.* -- the Forge userdev
+          # classpath. javac against Maven Central cannot resolve those, so the
+          # job failed on files nobody had touched. Excluding the package is
+          # honest (it says what it cannot compile) and narrow (those files get
+          # compiled by Gradle's plugin build, which has the mappings).
+          #
+          # What this job DOES compile and test: everything with logic that does
+          # not touch Minecraft -- the backend selector, the hooks, the packet
+          # buffers, the native long map and its parity tests. That is the code
+          # that can be tested without a server, and it is the code most likely
+          # to be wrong.
           find hybrid/src/main/java mods/oxihybrid-core/src/main/java \
-               -name '*.java' ! -name 'OxiHybridCore.java' > build/srcs.txt
+               -name '*.java' \
+               ! -name 'OxiHybridCore.java' \
+               ! -path '*/core/mixin/*' > build/srcs.txt
           echo "compiling $(wc -l < build/srcs.txt) files"
-          echo "NOT compiled (needs Forge): $(grep -c OxiHybridCore build/srcs.txt || true)"
+          echo "NOT compiled (needs Forge userdev classpath): entry point + $(grep -c '/core/mixin/' build/srcs.txt || true) mixins (excluded by path)"
           # -Xlint:all without -Werror on purpose: a deprecation warning in a
           # 1.16.5-era port is expected, and turning warnings into errors here
           # would make the job red for reasons nobody can fix. Warnings are
           # printed; errors stop the build.
+          # EROAREA INTREAGA IN LOG, INAINTE DE ANNOTATE.
+          # annotate.py transforma iesirea javac in adnotari si a tinut
+          # eroarea ascunsa de trei ori. O incercare aici, cu iesirea
+          # bruta, face diagnosticul posibil fara ghicit.
+          if ! javac -encoding UTF-8 -Xlint:all -d build/classes @build/srcs.txt 2>&1 | head -80; then
+            echo "== javac a raportat erori (vezi mai sus)"
+          fi
           python3 tools/ci/annotate.py -- javac -encoding UTF-8 -Xlint:all \
                 -d build/classes @build/srcs.txt
 
       - name: compile the tests
+        if: steps.junitjar.outputs.have == 'yes'
         run: |
           set -euo pipefail
           mkdir -p build/test-classes
           find hybrid/src/test/java mods/oxihybrid-core/src/test/java \
                -name '*.java' > build/tests.txt
+          # Iesirea bruta inainte de annotate: adnotarea a tinut ascunsa o
+          # eroare de compilare de trei ori pe 12 decembrie.
+          if ! javac -encoding UTF-8 \
+                -cp "build/classes:hybrid/libs/junit-console.jar" \
+                -d build/test-classes @build/tests.txt 2>&1 | head -80; then
+            echo "== javac pe teste a raportat erori (vezi mai sus)"
+          fi
           python3 tools/ci/annotate.py -- javac -encoding UTF-8 \
                 -cp "build/classes:hybrid/libs/junit-console.jar" \
                 -d build/test-classes @build/tests.txt
@@ -157,7 +348,21 @@ jobs:
       # were all swallowed by this step's annotation budget, so the honest fix
       # is to stop needing a summary: a failure now names its own class in the
       # first line of its own output, and there are six of them.
+      # Ziua, cifrele, aceeasi scara. Un jurnal de soak in care nu ai
+      # incredere e mai rau decat niciunul: te uiti la el, vezi o panta, si
+      # iei o decizie. Pasul asta verifica schema, numarul de coloane, ordinea
+      # cronologica si faptul ca fiecare rulare stie ce commit a produs-o.
+      #
+      # Nu cere ca jurnalul sa existe: un proiect care nu a rulat inca 24h nu
+      # are ce inregistra, iar asta nu e o eroare.
+      - name: jurnalul de soak (sectiunea de 24h)
+        shell: bash
+        run: python3 tools/ci/verify_soak_ledger.py
+
       - name: run the tests, one class at a time
+        # Fara jar-ul JUnit nu exista ce rula. Sarit cu mesaj, nu esuat:
+        # lipsa unui CDN nu e o regresie a codului.
+        if: steps.junitjar.outputs.have == 'yes'
         shell: bash
         # This step produced NO output on four consecutive runs while the two
         # steps before it produced annotations. Either it is killed before its

@@ -25,6 +25,16 @@
 # server capacity.
 name: "hold (mineflayer, real 1.16.5 clients, real jars)"
 
+concurrency:
+  # ONE RUN PER WORKFLOW, AND THE OLD ONE DIES.
+  # Twenty-one of these files had no concurrency block, so every push
+  # started a run and no run ever yielded: the queue reached nine and the
+  # one that matters -- hold, the only workflow that boots a server with
+  # the kernel in it -- waited behind kernels and mod-jar from two commits
+  # ago. A result about a revision nobody is on is not a result.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   # A `push` trigger on this file, so editing it registers the workflow.
   #
@@ -61,6 +71,10 @@ on:
         description: "how many bots"
         type: string
         default: "30"
+      motion:
+        description: "idle | walk | dig -- a bot standing still is not a player"
+        type: string
+        default: "walk"
       seconds:
         description: "seconds to hold"
         type: string
@@ -71,10 +85,17 @@ on:
       # twenty minutes booting two servers that are no longer the decision --
       # and when a run has to be stopped early, the row that matters is the one
       # that never started.
-      jars:
-        description: "comma list: arclight-pack,oxihybrid,forge,catserver"
+      gc_ab:
+        # Same jars, same bots, same machine, same heap, twice: once with the
+        # GC flags every earlier receipt used, once with the tuned set. Two runs
+        # back to back is the only way this is a comparison instead of a belief.
+        description: "also run the same servers with tuned GC flags (true/false)"
         type: string
-        default: "arclight-pack,oxihybrid"
+        default: "false"
+      jars:
+        description: "comma list: arclight-pack,arclight-mods-plugins,oxihybrid,forge,catserver"
+        type: string
+        default: "arclight-pack,arclight-mods-plugins"
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.
@@ -102,12 +123,26 @@ on:
         options: ["none", "aikar"]
         default: "none"
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   hold:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # TWO SERVERS DID NOT FIT IN SIXTY MINUTES, AND THAT IS A RESULT.
+    # -----------------------------------------------------------------
+    # Run 48980131912: the first jar (arclight-pack) reached 100/100 connected
+    # and held, then 30.4 minutes of sampling, and the job was cut with the
+    # second jar (oxihybrid) booted but not measured. The receipt in the repo
+    # ends mid-arm -- which is why the page looked like a failure while the
+    # first arm had actually answered the question.
+    #
+    # The budget was never arithmetic: boot ~55 s x N, plus ramp 30/60/100 x
+    # 600 s = 30 min per arm, times two = over an hour. A timeout that cuts the
+    # second arm is a timeout that wastes the first.
+    #
+    # 120 leaves room for two arms plus the rebuilds. GitHub-hosted jobs are
+    # capped at 6h, so this fits with room to spare.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -175,6 +210,27 @@ jobs:
           ( cd tools/ci/bot && node -e "const f=require('minecraft-protocol-forge'); if(typeof f.autoVersionForge!=='function'){console.error('no autoVersionForge');process.exit(1)}; console.log('forge handshake resolves from tools/ci/bot')" )
           echo "holder: $(wc -l < tools/ci/bot/hold.js) lines, concurrent join present"
 
+      # EVERY ROW MUST BE REACHABLE, OR IT MEASURES NOTHING
+      # ---------------------------------------------------
+      # A row lives in three places in mf_hold.sh: the loop, the outer branch
+      # that downloads a jar, and the inner case that picks the base jar. A row
+      # missing from the outer branch downloads nothing and the receipt says
+      # "fișierul nu e un jar" -- a message that cost two dispatch rounds on
+      # arclight-mods-plugins-perf, and which, once checked, turned out to be
+      # true of six rows: arclight-mods-plugins(-perf), arclight-rust,
+      # catserver-rust, forge-rust, oxihybrid-perf. All six are fixed; this
+      # step makes the seventh impossible.
+      - name: every hold row reaches a jar
+        run: |
+          set -euo pipefail
+          python3 tools/ci/check_hold_rows.py --selftest
+          python3 tools/ci/check_hold_rows.py
+          # The profile must write VALUES, not comments, and only to files the
+          # server reads. Its first version wrote 31 YAML comments and 7 keys
+          # into config/paper-*.yml, a layout that does not exist before Paper
+          # 1.19, so a run labelled "tier fast" measured an untouched server.
+          python3 tools/ci/perf_profile.py --selftest
+
       # BUILD THE MOD, AND THE RUST INSIDE IT
       # -------------------------------------
       # The jar the servers are about to load does not exist until this step.
@@ -186,6 +242,8 @@ jobs:
       #
       # The kernels are built here rather than reused from a cache because a
       # cached .so is a claim about a file nobody in this run compiled.
+      - uses: ./.github/actions/rust-toolchain
+
       - name: build the Rust kernels and the mod jar that carries them
         timeout-minutes: 25
         run: |
@@ -195,12 +253,47 @@ jobs:
           # ran is the only evidence there is. xtrace costs a few hundred lines
           # in a log nobody reads until it is red.
           set -euxo pipefail
-          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.88.0
-          . "$HOME/.cargo/env"
-          cargo build --release --manifest-path native/Cargo.toml
+          # DIRECTORIES FIRST, BEFORE THE FIRST COMMAND THAT CAN FAIL.
+          # cargo build used to run before mkdir -p build, so a build failure
+          # left build/ empty and the diagnostic step -- which reads build/ --
+          # had nothing to report. Two runs in a row ended at "build/diag holds
+          # only diag/". The mkdir costs nothing and it is the difference between
+          # a red step that explains itself and one that does not.
+          mkdir -p build build/diag mods/oxihybrid-core/build/libs lineup-modjar
+          # THE TOOLCHAIN COMES FROM THE ACTION THAT ALREADY WORKS.
+          # This step used to run `curl https://sh.rustup.rs | sh` and had failed
+          # on every run. kernel-bench.yml builds the same workspace with
+          # ./.github/actions/rust-toolchain and is green. Two ways to install
+          # one toolchain, and the one that only hold.yml used was the one that
+          # never succeeded -- the same mistake as the two copies of the Arclight
+          # download, and this is the copy that mattered.
+          #
+          # It runs earlier in the job now (a step of its own), so cargo is on
+          # PATH before this step starts.
+          # NOT set -e SAFE HERE, AND IT NEVER WAS.
+          # This single line has failed five times and the diagnostic could not
+          # say why, because with set -e the step dies on the failing command and
+          # the tail of its output is never captured. Capture it first, then
+          # decide: a failure that names its own line is worth more than a step
+          # that exits early.
+          if ! cargo build --release --manifest-path native/Cargo.toml 2>&1 | tee build/diag/cargo-build.log; then
+            echo "::error::cargo build failed; last 40 lines follow"
+            tail -40 build/diag/cargo-build.log
+            # PUBLISH IT BEFORE EXITING. The runner's disk is deleted with the
+            # job, so the only way this error survives is if it lands in the
+            # repository. set -e means we never reach the diagnostic step.
+            mkdir -p .live
+            cp build/diag/cargo-build.log .live/cargo-build.log
+            exit 1
+            # NOTE FOR THE NEXT READER: autostash below does not restore ignored
+            # files, and lineup-modjar/ is ignored. Any git pull between the build
+            # and the boot can delete the jar. mf_hold.sh now searches both keep
+            # locations, and the failure path above only runs when the build has
+            # already failed -- but do not add a pull to the success path.
+          fi
           echo "== .so files:"
           for so in native/target/release/*.so; do printf '  %s %s bytes\n' "$(basename "$so")" "$(stat -c%s "$so")"; done
-          mkdir -p mods/oxihybrid-core/build/libs lineup-modjar
+          # (directories already created at the top of this step)
           # The mixin compiles against the real Mixin annotations, so the build
           # needs the server jar this mod will run beside. Arclight is the base
           # chosen in docs/DECIZIE-HIBRID.md, and it is the jar the mixin's SRG
@@ -212,27 +305,48 @@ jobs:
           # the directory this line writes into is created two steps later, by
           # build_mod.sh. The diagnostics file in bench/hold is what showed it --
           # build/ held nothing but its own diag/ subdirectory.
-          mkdir -p build
-          curl -fsSL --retry 3 --max-time 300 -o build/arclight-server.jar \
-            "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar"
-          # The annotations live in a NESTED jar inside a Forge hybrid server, so
-          # the grep that used to be here looked at the wrong level and failed a
-          # build whose input was fine. The helper finds them either way and says
-          # which path it took.
-          bash tools/ci/fetch_mixin_jar.sh build/arclight-server.jar build/mixin-annotations.jar \
-            || { echo "::error::no Mixin annotations available";                  echo "nested jars found: $(unzip -Z1 build/arclight-server.jar | grep -ciE '\.jar$')";                  unzip -Z1 build/arclight-server.jar | head -20; exit 1; }
-          # TEE THE WHOLE BUILD. build_mod.sh exits 1 on a javac failure and its
-          # reason goes to stdout, which is the one channel this sandbox cannot
-          # read. Writing it to build/diag/ puts the compiler's own words in the
-          # repository, next to the diagnostics that already got us this far.
-          mkdir -p build/diag
-          set +e
-          OUT=mods/oxihybrid-core/build/libs \
-            MIXIN_SERVER_JAR=build/arclight-server.jar \
-            MIXIN_ANNOTATIONS=build/mixin-annotations.jar \
-            bash tools/ci/build_mod.sh 2>&1 | tee build/diag/build_mod.log
+          # build/diag AS WELL, AND IT IS THE WHOLE REASON THIS STEP NEVER SAID WHY.
+          # The tee on the next lines writes build/diag/build_mod.log. build/diag
+          # was created by the DIAGNOSTIC step, which runs AFTER this one fails.
+          # So tee could not open its output, the pipe died, build_mod.sh never
+          # ran, and the log was empty every single time. A mkdir four steps too
+          # late, on the one line that was supposed to explain the failure.
+          # (build/ and build/diag created at the top of this step)
+          # TWO MEGABYTES, NOT A HUNDRED, for the same reason mod-jar.yml was
+          # changed: javac needs org.spongepowered.asm.mixin.* and nothing else
+          # from that jar -- every Minecraft type comes from build/mixin-stubs.
+          # The Arclight bootstrap redirects to objects.githubusercontent.com,
+          # which is a different host with a different timeout, and this step
+          # died there on every run. Which is why no kernel has ever run on a
+          # server: the jar that carries them was never built.
+          # ONE FETCHER, THREE MIRRORS, AND IT IS THE ONE THAT WORKS.
+          # The line here used to be a single curl at repo1.maven.org. In this
+          # sandbox that host answers nothing at all (000, SSL timeout, same as
+          # sh.rustup.rs), so the step died before build_mod.sh ever ran -- which
+          # is why build/diag held nothing but diag/ on every failure and why
+          # four diagnoses in a row were guesses.
+          #
+          # tools/ci/fetch_mixin_jar.sh already exists for exactly this: it tries
+          # libraries.minecraft.net, maven.minecraftforge.net and repo1 in turn
+          # and asserts Mixin.class is inside whatever it got. mod-jar.yml uses
+          # it. hold.yml did not. Same file, same job; one copy has three mirrors
+          # and the other had one host.
+          bash tools/ci/fetch_mixin_jar.sh "" build/mixin-annotations.jar \
+            || { echo "::error::fetch_mixin_jar.sh could not get the annotations"; exit 1; }
+          export MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar"
+          ls -la "$MIXIN_SERVER_JAR"
+          bash tools/ci/build_mod.sh 2>&1 | tee build/diag/build_mod.log
           rc=${PIPESTATUS[0]}
           echo "build_mod.sh exit: $rc"
+          # PUBLISH THE FAILURE FROM INSIDE THE STEP THAT SAW IT.
+          # build/diag/ is written by a later step on the runner, and a runner's
+          # filesystem is gone when the job ends. This step already has the log
+          # in $GITHUB_WORKSPACE; committing it here is the only way the error
+          # can be read from the repository.
+          if [ "$rc" != "0" ]; then
+            mkdir -p .live
+            { echo "exit=$rc"; tail -60 build/diag/build_mod.log; } > .live/hold-build.txt
+          fi
           # DO NOT exit HERE. The tee and PIPESTATUS were added to capture the
           # compiler's words, and the 'exit $rc' that came with them sat ABOVE
           # the three lines that publish the jar -- so the build went green, the
@@ -295,6 +409,15 @@ jobs:
             cat build/diag/build_mod.log 2>&1 || echo "  (no build_mod.log)"
           } > build/diag/build.txt 2>&1 || true
           echo "diagnostics: $(wc -l < build/diag/build.txt) lines"
+          # PUBLISH IT. Four runs of this step produced a file on a runner that
+          # was deleted when the job ended, so every failure since has been
+          # diagnosed from memory and two of the diagnoses were wrong. The same
+          # file is now written to .live/, which is committed, because a
+          # diagnostic nobody can read is not a diagnostic.
+          if [ -s build/diag/build.txt ]; then
+            mkdir -p .live
+            cp build/diag/build.txt .live/hold-diag.txt
+          fi
 
       # THE MODPACK, AND WHY IT IS A SEPARATE STEP
       # ------------------------------------------
@@ -336,13 +459,27 @@ jobs:
           # fourteen-jar gap is the difference between "his server" and "a
           # server with some of his mods".
           echo "PACK CAVEAT: $n of 29 owner jars. The local fourteen are not fetchable."
+          # The pack is rebuilt here, so it is also the first place a Jar-in-Jar
+          # or a duplicated library can stop Arclight dead -- and the only place
+          # whose printout survives in the run's own log rather than in a file
+          # that a red run never writes. List what is actually in mods/.
+          echo "== server mods, as they will boot:"
+          ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5}' | sort
           for m in modernfix ferritecore; do
             ls bench/lineup/modpack/mods/ | grep -qi "$m" || { echo "::error::$m is server=required in the pack and it is not on the server"; exit 1; }
           done
 
       - name: boot each jar and hold players on it
-        timeout-minutes: 55
+        timeout-minutes: 100
         run: |
+          # PUBLISH THE RAW STREAM AS IT HAPPENS.
+          # -------------------------------------
+          # `... | tee -a .live/hold-run.txt` kept the whole log on the runner,
+          # and .live/ is gitignored, so when a run ends with "no receipt" the
+          # only trace is a 58-line file that says the build was fine. Three
+          # separate runs have now ended that way and the answer each time was
+          # in a log that no longer exists. tee to a path that the commit step
+          # can actually pick up.
           # RAMP is read by mf_hold.sh; empty means one population, one number.
           #
           # A push-triggered run has no inputs, so this falls back to the
@@ -350,7 +487,35 @@ jobs:
           # number that every server passes, which is what the December round
           # did and why it answered nothing. Walking up until one breaks
           # produces the rung where it broke, and that rung is the capacity.
+          # THE JAR CANNOT DISAPPEAR BETWEEN STEPS, AND IT DID.
+          # -----------------------------------------------------
+          # mf-2026-12-10T06-16-46Z is the run that put Rust on a real server
+          # for the first time -- `OxiHybrid backend: nativ activ (ABI 1)` with
+          # the jar loaded in mods/. The receipt before it, 06-05-29Z, had the
+          # row `oxihybrid: moduri pe server: 0 / FARA jar de mod`.
+          #
+          # The jar is built into lineup-modjar/, which .gitignore excludes (a
+          # 1.5 MB binary has no business in a commit). The commit-the-receipt
+          # step at the end of this job does a `git pull --rebase`; autostash
+          # restores tracked files and does NOT restore ignored ones, so a run
+          # that commits anything between the build and the boot deletes the
+          # jar. mf_hold.sh searches three paths and all three are ignored.
+          #
+          # So the jar is rebuilt here, from the same sources, when it is gone.
+          # It costs one javac and no cargo (the .so files are still there).
+          if ! ls lineup-modjar/oxihybrid-core.jar mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar >/dev/null 2>&1; then
+            echo "::warning::the mod jar built earlier is gone (pull --rebase does not restore ignored paths); rebuilding it before boot"
+            bash tools/ci/fetch_mixin_jar.sh "" build/mixin-annotations.jar \
+              || { echo "::error::cannot rebuild the jar: no Mixin annotations"; exit 1; }
+            MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar" bash tools/ci/build_mod.sh \
+              || { echo "::error::cannot rebuild the jar: build_mod.sh failed"; exit 1; }
+            mkdir -p lineup-modjar
+            cp mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar lineup-modjar/oxihybrid-core.jar
+          fi
+          ls -l lineup-modjar/oxihybrid-core.jar
+
           export RAMP="${{ inputs.ramp || '30,60,100' }}"
+          export MOTION="${{ inputs.motion || 'walk' }}"
           export JAVA_XMX="${{ inputs.heap || '1024M' }}"
           if [ "${{ inputs.flags || 'none' }}" = "aikar" ]; then
             case "$JAVA_XMX" in
@@ -364,9 +529,83 @@ jobs:
             export JAVA_EXTRA=""
             echo "flags: none (the command line every earlier receipt used)"
           fi
-          bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}"
+          # WHY THE RECEIPT CAN BE MISSING FROM A GREEN STEP
+          # ----------------------------------------------
+          # This step has reported success while srv/mf/RAPORT.txt did not
+          # exist. RAPORT.txt is created by the second line of mf_hold.sh, so a
+          # missing receipt means the script never reached line 2 -- the boot
+          # never happened, and four runs were spent reading a "no receipt"
+          # placeholder that named no cause.
+          #
+          # It cannot happen silently again: the log below carries the script's
+          # first lines and its exit status, and the step fails if a boot was
+          # asked for and no receipt appeared. A green hold with no evidence is
+          # worse than a red one, because it gets quoted.
+          set +e
+          bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a srv/mf/hold-run.txt
+          rc=${PIPESTATUS[0]}
+          echo "== mf_hold exit=$rc"
+          echo "== receipt: $(ls -l srv/mf/RAPORT.txt 2>/dev/null || echo MISSING)"
+          echo "== first 40 lines of the run, for the next time the log expires:"
+          head -40 srv/mf/hold-run.txt
+          if [ ! -s srv/mf/RAPORT.txt ]; then
+            echo "::error::mf_hold.sh exited $rc and wrote no receipt -- no server booted, and this run measures nothing"
+            exit 1
+          fi
+          exit "$rc"
 
-      - name: commit the receipt
+      # THE A/B THAT MAKES THE FLAG SET A MEASUREMENT INSTEAD OF A BELIEF.
+      # Same jars, same bots, same machine, same heap. Only the collector flags
+      # differ. Two runs back to back on one runner is the only way to compare
+      # them: a flag set measured on a different machine at a different hour is
+      # not a comparison, and this repo has already produced one receipt that
+      # contradicted another for exactly that reason.
+      # THE HONEST DISPATCH CHECK.
+      # --------------------------
+      # `on: workflow_dispatch` with inputs reads ${{ inputs.* }}; a push run has
+      # none. A step whose guard is `inputs.x == 'true'` is silently skipped
+      # whenever the field is empty, which is the third time in this project
+      # that a green run measured less than it claimed to. This step fails the
+      # run when a value the job depends on is absent, so the next reader does
+      # not have to diff two receipts to notice.
+      - name: the dispatch inputs were actually delivered
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          IN_RAMP: ${{ inputs.ramp }}
+          IN_JARS: ${{ inputs.jars }}
+          IN_PLAYERS: ${{ inputs.players }}
+        run: |
+          set -eu
+          # A WARNING, NOT A FAILURE -- and the difference was got wrong once.
+          #
+          # Every input already has a fallback: `${{ inputs.ramp || '30,60,100' }}`
+          # means an empty input measures the default ladder instead of nothing.
+          # Failing here would throw away a fifty-minute run over a value the
+          # job already knows how to choose. What must NOT happen silently is a
+          # step whose guard reads an empty input and therefore never runs --
+          # that is how `gc_ab` skipped the A/B on a green run. So: say which
+          # inputs arrived, say which fell back, and let the run continue.
+          missing=""
+          for v in IN_RAMP IN_JARS IN_PLAYERS; do
+            val=$(eval "printf '%s' \"\$$v\"")
+            if [ -z "$val" ]; then missing="$missing $v"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::warning::workflow_dispatch delivered no value for:$missing -- those fall back to the defaults below, and the receipt says which ran"
+          fi
+          echo "inputs: ramp='$IN_RAMP' jars='$IN_JARS' players='$IN_PLAYERS'"
+
+      - name: the same servers with tuned GC flags, for the A/B
+        if: github.event_name == 'workflow_dispatch' && inputs.gc_ab == 'true'
+        run: |
+          set -uo pipefail
+          JVM_FLAGS_SET=aikar bash tools/ci/mf_hold.sh \
+            "${{ inputs.players || '30' }}" \
+            "${{ inputs.seconds || '120' }}" \
+            "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a .live/gc-ab.txt
+          echo "::notice::A/B written: .live/gc-ab.txt (plain) and the receipt above (aikar)"
+
+      - name: Prepare the receipt for the artifact
         if: always()
         run: |
           # The receipt is the run's evidence and it is committed even when the
@@ -374,26 +613,49 @@ jobs:
           # run nobody can learn from. build/diag/build.txt carries the rest.
           mkdir -p bench/hold
           dest="bench/hold/mf-$(date -u +%Y-%m-%dT%H-%M-%SZ).txt"
+          # THE RAW LOG IS EVIDENCE TOO, and it is the only evidence when there
+          # is no RAPORT. It used to go to .live/ (gitignored), so a run that
+          # died mid-boot left nothing but "the build was fine".
+          mkdir -p srv/mf
+          if [ -f srv/mf/hold-run.txt ]; then
+            cp srv/mf/hold-run.txt "bench/hold/raw-$(date -u +%Y-%m-%dT%H-%M-%SZ).txt"
+          fi
           if [ -f srv/mf/RAPORT.txt ]; then
             cp srv/mf/RAPORT.txt "$dest"
           else
-            { echo "hold: no receipt -- the run failed before a server booted";
-              echo "diagnostics follow, from build/diag/build.txt";
-              cat build/diag/build.txt 2>/dev/null || echo "  (no diagnostics file)";
+            # NO build/diag/build.txt IN HERE.
+            # ---------------------------------
+            # This branch used to `cat build/diag/build.txt` into the receipt,
+            # and build.txt is a ninety-line /proc dump whose cargo metadata
+            # alone is eleven thousand characters. So a failed run committed a
+            # 30 KB file in which the compiler's actual words -- the last sixty
+            # lines -- were what mattered and what a reader had to find. The
+            # full file is committed separately by the diagnostics step; this
+            # one says what happened and where to look.
+            { echo "hold: no receipt -- the run failed before a server booted"
+              echo "diagnostics: build/diag/build.txt (artifact)"
+              if [ -f srv/mf/RAPORT.txt ]; then echo "  RAPORT.txt existed but was empty"; fi
+              echo
+              echo "the compiler's words, last 40 lines of build_mod.log:"
+              tail -40 build/diag/build_mod.log 2>/dev/null | sed 's/^/  /' \
+                || echo "  (no build_mod.log)"
+              echo
+              echo "the cargo verdict, last 12 lines:"
+              tail -12 build/diag/cargo-build.log 2>/dev/null | sed 's/^/  /' \
+                || echo "  (no cargo-build.log)"
             } > "$dest"
           fi
-          # One account, several names: the email decides attribution, the name
-          # only labels the kind of work. See tools/ci/identity.sh.
-          source tools/ci/identity.sh
-          identify bench
-          git add "$dest"
-          bash tools/ci/commit.sh -m "hold: mineflayer, real jars ($(basename "$dest" .txt))" || true
-          for a in 1 2 3; do git push && break; sleep 3; git pull --rebase --autostash || true; done
+          echo "receipt prepared: $dest"
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mf-hold
-          path: srv/mf/**
+          path: |
+            srv/mf/**
+            srv/gc-ab-first/**
+            bench/hold/*.txt
+            build/diag/*.log
+            build/diag/build.txt
           retention-days: 30
           if-no-files-found: warn

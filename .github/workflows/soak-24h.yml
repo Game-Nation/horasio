@@ -1,0 +1,115 @@
+name: soak 24h
+# Disabled at the readiness check: hosted jobs cannot run a full day, and the
+# current collector does not measure per-tick timings, player counts or JVM RSS.
+# A future self-hosted implementation must pass isolation and telemetry gates.
+on:
+  schedule:
+    - cron: '17 22 * * 5'   # Friday 22:17 UTC: a day of server, ready Saturday
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: How long to run (24 for a real day; 1 for a smoke)
+        type: string
+        default: '24'
+      players:
+        description: Bots to keep connected
+        type: string
+        default: '100'
+      jars:
+        description: Which row of the hold to soak
+        type: choice
+        options: [arclight-mods-plugins-perf, arclight-mods-plugins, arclight-pack]
+        default: arclight-mods-plugins-perf
+permissions:
+  contents: read
+concurrency:
+  group: soak-24h
+  cancel-in-progress: false
+jobs:
+  soak:
+    runs-on: ubuntu-24.04
+    # The job may run six hours of GitHub's limit at a time, so a real 24 h soak
+    # needs either a self-hosted runner or four chained runs. This workflow is
+    # honest about that: it sets the timeout to what the hosted runner allows and
+    # the script calls VOID on anything shorter than 24 h, so a 6-hour run can
+    # never be quoted as a day.
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: the analyser's own answers
+        run: python3 tools/ci/soak_24h.py --selftest
+      # Fail before preparing or starting a server: the current live collector
+      # lacks valid tick, player and server-process telemetry. No false soak.
+      - name: check live soak telemetry readiness
+        run: python3 tools/ci/soak_24h.py --serve-cmd "not-started" --hours 24
+      - name: the profile this run is testing
+        env:
+          TIER: fast
+        run: |
+          python3 tools/ci/perf_profile.py --tier "$TIER" --dry-run | tee soak-profile.txt
+      - name: prepare the server this run will soak
+        id: prep
+        env:
+          ROW: ${{ inputs.jars || 'arclight-mods-plugins-perf' }}
+        run: |
+          set -o pipefail
+          mkdir -p srv/soak
+          # The hold script builds a row and runs it for two minutes. Here it is
+          # asked for the row's files only: a 1-second hold leaves the server
+          # directory behind, and the soak then runs THAT directory for a day.
+          # One script builds it, so the soak cannot drift from what the hold
+          # measured.
+          bash tools/ci/mf_hold.sh 1 1 "$ROW" 2>&1 | tail -60 | tee srv/soak/build.txt || true
+          for d in srv/mf/*; do
+            [ -f "$d/server.jar" ] || continue
+            case "$d" in *soak*) continue;; esac
+            echo "server directory: $d" | tee -a srv/soak/build.txt
+            echo "dir=$d" >> "$GITHUB_OUTPUT"
+            exit 0
+          done
+          echo "::error::no row produced a server.jar; nothing to soak"
+          exit 1
+
+      - name: soak it, and write the verdict
+        id: run
+        env:
+          HOURS: ${{ inputs.hours || '24' }}
+          DIR: ${{ steps.prep.outputs.dir }}
+        run: |
+          set -o pipefail
+          # A hosted runner allows ~6 h. Say so here rather than discovering it
+          # as a cancelled job at hour 6 that looks like a crash.
+          echo "::notice::requested ${HOURS} h; a hosted runner allows about 6. Under 24 h is VOID by design."
+          test -n "$DIR" || { echo "::error::no server directory from the build step"; exit 1; }
+          # The server's own start command, unchanged from the hold's, so the
+          # soak measures the same server under the same flags.
+          START="cd $DIR && java $(cat flags.txt 2>/dev/null | tr '\n' ' ') -jar server.jar nogui"
+          echo "$START"
+          python3 tools/ci/soak_24h.py \
+            --serve-cmd "$START" \
+            --hours "$HOURS" \
+            --out srv/soak/samples.jsonl 2>&1 | tee srv/soak/verdict.txt
+          tail -40 srv/soak/verdict.txt
+      - name: the verdict, in the run summary
+        if: always()
+        run: |
+          {
+            echo "## soak ${{ inputs.jars || 'arclight-mods-plugins-perf' }}"
+            echo '```'
+            cat srv/soak/verdict.txt 2>/dev/null || echo "no verdict written"
+            echo '```'
+            echo "Files:"
+            ls -l srv/soak/ 2>/dev/null || true
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-${{ github.run_id }}
+          path: srv/soak/
+          retention-days: 14

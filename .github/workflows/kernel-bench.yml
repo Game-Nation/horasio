@@ -11,9 +11,20 @@ name: kernel-bench
 # The push filter names this file so the workflow registers. A push filter that
 # excludes the workflow's own file leaves it invisible to GitHub, which cost
 # this project several days of believing CI was broken when it was unregistered.
+concurrency:
+  # ONE RUN PER WORKFLOW, AND THE OLD ONE DIES.
+  # Twenty-one of these files had no concurrency block, so every push
+  # started a run and no run ever yielded: the queue reached nine and the
+  # one that matters -- hold, the only workflow that boots a server with
+  # the kernel in it -- waited behind kernels and mod-jar from two commits
+  # ago. A result about a revision nobody is on is not a result.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
+      - .gitattributes
       - tools/ci/**
       - .github/actions/**
       - bench/java/**
@@ -29,7 +40,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   bench:
@@ -63,20 +74,11 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: commit the result
+      - name: Upload benchmark result
+        uses: actions/upload-artifact@v4
         if: always()
-        run: |
-          set -uo pipefail
-          f=bench/results/kernel-java-vs-rust.txt
-          [ -s "$f" ] || { echo "nothing to commit"; exit 0; }
-          # One account, several names: the email decides attribution, the name
-          # only labels the kind of work. See tools/ci/identity.sh.
-          source tools/ci/identity.sh
-          identify bench
-          git add "$f"
-          git diff --cached --quiet && { echo "identical to the last run"; exit 0; }
-          bash tools/ci/commit.sh -m "kernel-bench: the measured number ($(date -u +%FT%TZ))"
-          for i in 1 2 3; do
-            git pull --rebase --autostash -q origin arena/2d96bd1f-horasio || true
-            git push -q origin HEAD:arena/2d96bd1f-horasio && break || sleep 6
-          done
+        with:
+          name: kernel-bench-${{ github.run_id }}
+          path: bench/results/kernel-java-vs-rust.txt
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,102 @@
+{
+  "scope": "Minecraft Java 1.16.5; entries are partial subsystem mappings, not complete ports.",
+  "entries": [
+    {
+      "method": "net.minecraft.network.PacketBuffer.func_186865_a([J)",
+      "java_hook": "experiments/rustchunk/src/ro/oxihybrid/rustchunk/mixin/PacketWordsMixin.java",
+      "rust_port": "native/kernels/packet_zlib/src/jni.rs::rustchunk_encode_array",
+      "rust_probe": "native/kernels/packet_zlib/examples/words_probe.rs",
+      "oracle": "tools/parity/PacketWordsOracle.java",
+      "status": "experimental; new external oracle harness NOT TESTED; previous runtime parity is documented separately",
+      "evidence": "https://github.com/iZentric/horasio/actions/runs/49507270272"
+    },
+    {
+      "method": "net.minecraft.network.NettyCompressionEncoder.encode",
+      "java_hook": "experiments/rustnet/src/ro/oxihybrid/rustnet/mixin/CompressionMixin.java",
+      "rust_port": "native/kernels/packet_zlib/src/lib.rs::deflate",
+      "status": "experimental; 472 local SRG reference cases matched decoded data and buffer behavior, no proven tick gain",
+      "evidence": "https://github.com/iZentric/horasio/actions/runs/49389076631",
+      "oracle": "experiments/rustnet/test/ro/oxihybrid/rustnet/VanillaCompressionOracleTest.java",
+      "rust_probe": "experiments/rustnet/test/ro/oxihybrid/rustnet/FrameEncoderTest.java (JNI and forced-refusal regression)",
+      "parity_evidence": "experiments/rustnet/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/18"
+    },
+    {
+      "method": "net.minecraft.world.storage.RegionFileVersion.<clinit>",
+      "java_hook": "tools/ci/tick_agent/src",
+      "rust_port": "native/kernels/packet_zlib/src/lib.rs::deflate",
+      "status": "experimental adapter; not a complete storage port; restart parity unproven",
+      "evidence": "https://github.com/iZentric/horasio/actions/runs/49414541624"
+    },
+    {
+      "method": "net.minecraft.network.PacketBuffer.func_150787_b(int) [SRG 1.16.5]",
+      "java_hook": "not integrated; SRG method verified only in the sampled local runtime",
+      "rust_port": "native/kernels/net_stage/src/codec.rs::encode_varint",
+      "rust_probe": "native/kernels/net_stage/examples/varint_probe.rs",
+      "oracle": "tools/parity/VarIntOracle.java",
+      "status": "269 exact writes matched a locally supplied SRG runtime; probe only, JNI and integration unverified",
+      "issue": "https://github.com/iZentric/horasio/issues/19",
+      "evidence": "docs/VARINT-PARITY.md"
+    },
+    {
+      "method": "net.minecraft.network.PacketBuffer.func_150792_a() [SRG 1.16.5]",
+      "java_hook": "not integrated; standalone experimental decoder",
+      "rust_port": "native/kernels/net_stage/src/codec.rs::decode_varint",
+      "rust_probe": "native/kernels/net_stage/examples/varint_read_probe.rs",
+      "oracle": "tools/parity/VarIntReadOracle.java",
+      "status": "10523 value/error/consumption comparisons matched a locally supplied SRG runtime; not integrated",
+      "issue": "https://github.com/iZentric/horasio/issues/19",
+      "evidence": "docs/VARINT-PARITY.md"
+    },
+    {
+      "method": "net.minecraftforge.fml.network.FMLHandshakeMessages$S2CModList.encode [Forge 36.2.39 SRG]",
+      "java_hook": "experiments/track-b/overlay/forge_probe.rs::mod_list (experimental, not deployed)",
+      "rust_port": "experiments/track-b/overlay/forge_wire.rs::mod_list",
+      "rust_probe": "experiments/track-b/forge_modlist_probe.rs",
+      "oracle": "tools/parity/ForgeModListOracle.java",
+      "status": "375 synthetic message-body comparisons matched local Forge 36.2.39 SRG; wrapper, reply, Forge 36.2.42, real client and gameplay not verified",
+      "evidence": "experiments/track-b/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/12"
+    },
+    {
+      "method": "net.minecraftforge.fml.network.FMLLoginWrapper.wrapPacket [Forge 36.2.39 SRG]",
+      "java_hook": "experiments/track-b/overlay/forge_probe.rs::mod_list (experimental, not deployed)",
+      "rust_port": "experiments/track-b/overlay/forge_wire.rs::wrap_handshake",
+      "rust_probe": "experiments/track-b/forge_wrapper_probe.rs",
+      "oracle": "tools/parity/ForgeWrapperOracle.java",
+      "status": "266 synthetic frames match local Java 36.2.39 exactly; Java consumes buffer while Rust borrows. Discriminator and actual 36.2.42 handshake unverified",
+      "evidence": "experiments/track-b/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/12"
+    },
+    {
+      "method": "net.minecraftforge.fml.network.FMLHandshakeMessages$C2SModListReply.decode [Forge 36.2.39 SRG]",
+      "java_hook": "experiments/track-b/overlay/forge_probe.rs::check_reply (experimental, not deployed)",
+      "rust_port": "experiments/track-b/overlay/forge_wire.rs::read_reply_body",
+      "rust_probe": "experiments/track-b/forge_reply_probe.rs",
+      "oracle": "tools/parity/ForgeReplyOracle.java",
+      "status": "354 synthetic bodies matched local Java decoder; strict bounds/duplicates/UTF-8 intentionally differ; full wrapper and policy unverified",
+      "evidence": "experiments/track-b/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/12"
+    },
+    {
+      "method": "net.minecraftforge.eventbus.ASMEventHandler.getUniqueName [EventBus 4.0.0]",
+      "java_hook": "experiments/eventbus-agent/src/ro/oxihybrid/compat/EventBusAgent.java (disabled experimental instrumentation)",
+      "rust_port": "not a Rust port; independent Java agent experiment",
+      "rust_probe": "experiments/eventbus-agent/test-oracle.sh",
+      "oracle": "experiments/eventbus-agent/test/EventBusNameOracle.java and EventBusRegisterOracle.java (requires private supplied EventBus)",
+      "status": "local synthetic blocked-outer name and EventBus registration/dispatch passed with transform; actual mod/server/client and target 36.2.42 unverified; agent can abort JVM",
+      "evidence": "experiments/eventbus-agent/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/8"
+    },
+    {
+      "method": "Feather anvil::region::RegionHandle::load_chunk [1.16.5 experimental]",
+      "java_hook": "not Java parity tested",
+      "rust_port": "experiments/track-b/overlay/region_length.rs integrated by tools/track-b/apply_overlay.py",
+      "rust_probe": "rustc --test experiments/track-b/overlay/region_length.rs (debug and opt-level=3)",
+      "oracle": "synthetic sector-length boundary only; Java and real Anvil not tested",
+      "status": "experimental extra rejection of compressed records exceeding assigned sectors; not full parser validation or M1",
+      "evidence": "experiments/track-b/README.md",
+      "issue": "https://github.com/iZentric/horasio/issues/14"
+    }
+  ]
+}

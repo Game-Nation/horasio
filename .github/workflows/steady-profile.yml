@@ -1,0 +1,914 @@
+name: steady-load server profile
+# Recheck after adapting decoded 1.16.5 velocity packets; synthetic clients only.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Profile or exploratory A/B on a copied test world
+        type: choice
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        default: profile
+      recover_run:
+        description: Numeric run ID to recover (only used in recover mode)
+        required: false
+        type: string
+      recover_kind:
+        description: lithium-ab, lithium-debug, rustchunk-summary, g1-2g-summary or g1-3g-summary
+        required: false
+        default: lithium-ab
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  owner-input-audit:
+    if: inputs.mode == 'owner-input-audit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test private downloader and verify published inputs
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p 'test_fetch_private_mods.py' -v
+          status=0
+          python3 tools/server/fetch_private_mods.py --verify-only > "$RUNNER_TEMP/owner-input-audit.txt" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/owner-input-audit.txt"
+          while IFS= read -r line; do
+            case "$line" in VERIFIED\ *|FAILED\ *|ERROR:*)
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=Owner input audit::${escaped}";;
+            esac
+          done < "$RUNNER_TEMP/owner-input-audit.txt"
+          exit "$status"
+  private-metadata-test:
+    if: inputs.mode == 'private-metadata-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run synthetic private-candidate tests
+        run: |
+          set -euo pipefail
+          python3 -m pip install -r tools/server/requirements-audit.txt
+          python3 -m unittest discover -s tests -p 'test_candidate_metadata.py' -v
+          python3 -m unittest discover -s tests -p 'test_assemble_private_server.py' -v
+          python3 -m unittest discover -s tests -p 'test_fetch_private_mods.py' -v
+  eventbus-agent-test:
+    if: inputs.mode == 'eventbus-agent-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Test synthetic EventBus naming agent
+        run: |
+          set -euo pipefail
+          command -v javac
+          command -v jar
+          python3 -m unittest discover -s tests -p 'test_eventbus_agent.py' -v
+  project-ledger-test:
+    if: inputs.mode == 'project-ledger-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check requested project catalog coverage
+        run: |
+          set -euo pipefail
+          python3 tools/research/render_project_ledger.py --check
+          python3 -m unittest discover -s tests -p 'test_project_ledger.py' -v
+          python3 -m unittest discover -s tests -p 'test_project_catalog.py' -v
+  track-b-guard-test:
+    if: inputs.mode == 'track-b-guard-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.70.0'
+      - name: Test synthetic sector boundaries in debug and optimized modes
+        run: |
+          set -euo pipefail
+          rustc --edition 2018 --test experiments/track-b/overlay/region_length.rs -o "$RUNNER_TEMP/region-debug"
+          "$RUNNER_TEMP/region-debug" | tee "$RUNNER_TEMP/region-debug.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/region-debug.log"
+          rustc --edition 2018 -C opt-level=3 --test experiments/track-b/overlay/region_length.rs -o "$RUNNER_TEMP/region-release"
+          "$RUNNER_TEMP/region-release" | tee "$RUNNER_TEMP/region-release.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/region-release.log"
+  hybrid-hygiene-test:
+    if: inputs.mode == 'hybrid-hygiene-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check reset hygiene, table and private assembly guards
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p 'test_hybrid_reset_hygiene.py' -v
+          python3 -m unittest discover -s tests -p 'test_assemble_private_server.py' -v
+          python3 -m unittest discover -s tests -p 'test_fetch_private_mods.py' -v
+  bounded-project-study:
+    if: inputs.mode == 'bounded-project-study'
+    name: Study ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: feather
+            rust: '1.70.0'
+          - project: ferrumc
+            rust: nightly
+          - project: pumpkin
+            rust: stable
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+      - name: Build and test pinned upstream in disposable scratch
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: bash tools/study/run_project.sh "$PROJECT"
+  study-component-test:
+    if: inputs.mode == 'study-component-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Test optional FerrumC location decoder
+        run: |
+          set -euo pipefail
+          file=experiments/study/ferrumc_locations.rs
+          rustc --edition=2021 --test --cfg 'feature="ferrumc-location-study"' "$file" -o "$RUNNER_TEMP/loc-debug"
+          "$RUNNER_TEMP/loc-debug" | tee "$RUNNER_TEMP/loc-debug.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/loc-debug.log"
+          rustc --edition=2021 -C opt-level=3 --test --cfg 'feature="ferrumc-location-study"' "$file" -o "$RUNNER_TEMP/loc-release"
+          "$RUNNER_TEMP/loc-release" | tee "$RUNNER_TEMP/loc-release.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/loc-release.log"
+          rustc --edition=2021 --test "$file" -o "$RUNNER_TEMP/loc-disabled"
+          "$RUNNER_TEMP/loc-disabled" | tee "$RUNNER_TEMP/loc-disabled.log"
+          grep -q 'test result: ok. 0 passed;' "$RUNNER_TEMP/loc-disabled.log"
+  profile:
+    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build and verify diagnostic tick agent
+        run: |
+          set -euo pipefail
+          bash tools/ci/tick_agent/build.sh "$GITHUB_WORKSPACE/build/tick-agent" 2>&1 | tee /tmp/tick-agent-build.log
+          python3 -m unittest discover -s tests -p 'test_tick_agent_analysis.py' -v
+          python3 -m unittest discover -s tests -p 'test_action_probe_analysis.py' -v
+          node tools/ci/bot/action_probe_test.js
+          node tests/test_protocol_motion.cjs
+          if [[ "${{ inputs.mode }}" = lithium-tracker-actions-* ]]; then
+            exports=(--add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED)
+            javac "${exports[@]}" -d "$GITHUB_WORKSPACE/build/tracker-marker" experiments/lithium/src/ro/oxihybrid/bench/TrackerMarker.java experiments/lithium/test/ro/oxihybrid/bench/TrackerMarkerTest.java
+            java "${exports[@]}" -cp "$GITHUB_WORKSPACE/build/tracker-marker" ro.oxihybrid.bench.TrackerMarkerTest
+            python3 -m unittest discover -s tests -p 'test_lithium_tracker_profile.py' -v
+          fi
+      - name: Install pinned bot and Forge protocol support
+        run: |
+          set -euo pipefail
+          cd tools/ci/bot
+          npm install --no-audit --no-fund mineflayer@4.20.1
+          npm install --no-audit --no-fund 'https://github.com/PrismarineJS/node-minecraft-protocol-forge/tarball/3d86a35acbb50c5a56e8e0ca5db5496230ad4362'
+      - name: Fetch server mod subset
+        run: python3 tools/ci/fetch_server_mods.py
+      - name: Download experimental Lithium Forge candidate
+        if: startsWith(inputs.mode, 'lithium-')
+        run: |
+          set -euo pipefail
+          mkdir -p build/candidate
+          curl --fail --location --retry 3 --output build/candidate/lithium.jar 'https://github.com/AeiouEnigma/lithium-forge/releases/download/mc1.16.5-0.6.6-forge/lithium-forge-mc1.16.5-0.6.6%2Brev.1.jar'
+          test "$(stat -c%s build/candidate/lithium.jar)" = 354451
+          echo 'dac7f49678d38c46434a09e8448720a9af0faec3d11c78e737aa8ff3060a12ae  build/candidate/lithium.jar' | sha256sum -c -
+          unzip -t build/candidate/lithium.jar >/dev/null
+          sha256sum build/candidate/lithium.jar | tee build/candidate/sha256.txt
+      - name: Download experimental MCMT Forge candidate
+        if: startsWith(inputs.mode, 'mcmt-')
+        run: |
+          set -euo pipefail
+          mkdir -p build/candidate
+          curl --fail --location --retry 3 --output build/candidate/mcmt.jar 'https://github.com/jediminer543/JMT-MCMT/releases/download/v0.22.87/jmt_mcmt-1.16.5-0.22.87.jar'
+          test "$(stat -c%s build/candidate/mcmt.jar)" = 178052
+          unzip -t build/candidate/mcmt.jar >/dev/null
+          echo 'dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  build/candidate/mcmt.jar' | sha256sum -c -
+          sha256sum build/candidate/mcmt.jar | tee build/candidate/mcmt.sha256
+      - name: Build and test experimental Rust packet codec
+        if: startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'region-rust-')
+        run: |
+          set -o pipefail
+          bash experiments/rustnet/build.sh 2>&1 | tee /tmp/rustnet-build.log
+          java --add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED \
+            -Doxibench.regionRustLibrary="$GITHUB_WORKSPACE/build/rustnet/classes/natives/liboxihybrid_packet_zlib.so" \
+            -javaagent:"$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/build/tick-agent/region-test.csv" \
+            -cp "$GITHUB_WORKSPACE/build/tick-agent/test" ro.oxihybrid.bench.RegionRustTest | tee /tmp/region-rust-test.log
+          grep -q 'REGION_RUST replaced=1' /tmp/region-rust-test.log
+          grep -q 'REGION_RUST_TEST concurrent parity and oversized fallback passed' /tmp/region-rust-test.log
+      - name: Build and test experimental Rust long-array encoding
+        if: startsWith(inputs.mode, 'rustchunk-')
+        run: |
+          set -o pipefail
+          bash experiments/rustchunk/build.sh 2>&1 | tee /tmp/rustchunk-build.log
+      - name: Run isolated temporary server and record profile
+        if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
+        timeout-minutes: 20
+        env:
+          JAVA_XMX: 2G
+          JVM_FLAGS_SET: aikar
+          MOTION: walk
+          BOT_DIAG_FRAMES: '1'
+          HOLD_DIAG_CLIENT: ${{ inputs.mode == 'load-protocol' && 'protocol' || 'mineflayer' }}
+          BOT_DIAG_RESOURCES: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
+          BOT_PROCS: '4'
+          SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
+          BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
+          BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared' || inputs.mode == 'load-protocol') && '6000' || '1500' }}
+          BOT_JOIN_TIMEOUT_MS: '120000'
+          PROFILE_STEADY: ${{ inputs.mode == 'region-scan' && '0' || '1' }}
+          HOLD_WORLD_SEED: '123456'
+        run: |
+          set -o pipefail
+          export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
+          if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; elif [[ "${{ inputs.mode }}" = region-scan ]]; then count=8; duration=40; export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.scanRegion=true"; else count=30; duration=150; fi
+          bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
+      - name: Publish short evidence, including failures
+        if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
+        env:
+          RUN_ID: ${{ github.run_id }}
+          REVISION: ${{ github.sha }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -uo pipefail
+          if [[ "$MODE" == load-* ]]; then target=100; duration=240; elif [ "$MODE" = region-scan ]; then target=8; duration=40; else target=30; duration=150; fi
+          if [[ "$MODE" = load-staggered || "$MODE" = load-shared || "$MODE" = load-protocol ]]; then spacing=6000; else spacing=1500; fi
+          d=srv/mf/arclight-mods-plugins-perf
+          mkdir -p bench/profile
+          f="bench/profile/hosted-${RUN_ID}.txt"
+          {
+            echo "Hosted diagnostic run $RUN_ID, source revision $REVISION"
+            date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
+            echo "Requested: $target synthetic bots across 4 processes, ${spacing}ms stagger per process, ${duration}s; 2G Aikar; seed 123456; no OxiHybrid mod."
+            echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
+            if [ "$MODE" = load-protocol ]; then echo 'PROTOCOL-ONLY: small synthetic position packets, no terrain, physics, actions or actual Forge mods; not comparable to Mineflayer gameplay.'; fi
+            if [ "$MODE" = load-shared ]; then echo 'Server and bot CPUs overlap (0-3); not a controlled A/B with separate-core runs.'; fi
+            echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
+            echo '== individual tick diagnostic =='
+            grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || echo 'INVALID: no agent application marker'
+            if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
+              python3 tools/ci/tick_agent/analyze.py "$d/ticks.csv" "$d/hold.raw.txt" "$target" 4 || true
+            else
+              echo 'INVALID: missing match or clean shutdown marker, failed or dropped samples'
+            fi
+            if [[ "$MODE" == load-* ]]; then
+              echo '== per-interval load timeline =='; python3 tools/ci/load_timeline.py "$d/hold.raw.txt" "$d/resource.tsv" 4 || true
+            fi
+            if [ "$MODE" = region-scan ]; then echo '== RegionFileVersion bytecode scan =='; grep -a 'REGION_SCAN' "$d/stdout.log" || true; fi
+            echo '== receipt =='; cat srv/mf/RAPORT.txt 2>/dev/null || echo 'No receipt.'
+            echo '== bot results and recent status =='
+            grep -aE '^(HOLD_JSON|HOLD_ERR|VERDICT|HOLD_STATUS)' "$d/hold.raw.txt" 2>/dev/null | tail -100 || true
+            echo '== actual bot affinities =='; grep -a '^BOT_AFFINITY ' "$d/hold.raw.txt" 2>/dev/null || true
+            echo '== protocol movement diagnostics =='; grep -a '^PROTOCOL_DIAG ' "$d/hold.raw.txt" 2>/dev/null || true
+            echo '== first decoder frame metadata per shard =='; grep -a '^HOLD_FRAME_DIAG ' "$d/hold.raw.txt" 2>/dev/null || true
+            echo '== synthetic server login and disconnect excerpts =='
+            grep -aiE 'joined the game|lost connection|disconnect|timed out|kicked|Exception' "$d/stdout.log" 2>/dev/null | tail -60 | cut -c1-300 || true
+            echo '== plugin activation excerpts =='
+            grep -aiE 'Enabling |Could not load|Error occurred while enabling' "$d/stdout.log" 2>/dev/null | tail -50 | cut -c1-300 || true
+            echo '== hashes of supplied jars =='
+            find "$d/mods" "$d/plugins" -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
+          } > "$f"
+          cat "$f"
+          if [[ "$MODE" = load-* ]]; then
+            while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=load diagnostic::${escaped}"
+            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|SERVER_AFFINITY|^BOT_AFFINITY|^PROTOCOL_DIAG' "$f" | head -25)
+          fi
+          echo "::notice title=profile result::Evidence is in the steady-profile artifact: $f (check for INVALID or incomplete coverage)."
+      - name: Run repeated experiment on a cloned temporary world
+        if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'rustchunk-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-')
+        timeout-minutes: 65
+        env:
+          EXPERIMENT: ${{ inputs.mode }}
+          JAVA_XMX: 2G
+          JVM_FLAGS_SET: aikar
+          MOTION: walk
+          BOT_MOTION_SEED: '20261204'
+          BOT_PROCS: '4'
+          BOT_CONNECT_SPACING_MS: '1500'
+          BOT_JOIN_TIMEOUT_MS: '120000'
+          HOLD_WORLD_SEED: '123456'
+          PROFILE_STEADY: '0'
+        run: |
+          set -euo pipefail
+          base="$GITHUB_WORKSPACE/build/gc-ab"
+          d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
+          mkdir -p "$base"
+          candidate=""
+          if [[ "$EXPERIMENT" = lithium-* ]]; then
+            candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-lithium.jar"
+            source_jar="$GITHUB_WORKSPACE/build/candidate/lithium.jar"
+          elif [[ "$EXPERIMENT" = mcmt-* ]]; then
+            candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-mcmt.jar"
+            source_jar="$GITHUB_WORKSPACE/build/candidate/mcmt.jar"
+          elif [[ "$EXPERIMENT" = rustchunk-* ]]; then
+            candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-rustchunk.jar"
+            source_jar="$GITHUB_WORKSPACE/build/rustchunk/rustchunk.jar"
+          elif [[ "$EXPERIMENT" = rustnet-* ]]; then
+            candidate="$GITHUB_WORKSPACE/bench/lineup/modpack/mods/experimental-rustnet.jar"
+            source_jar="$GITHUB_WORKSPACE/build/rustnet/rustnet.jar"
+          fi
+          if [ -n "$candidate" ]; then
+            test -s "$source_jar"
+            test ! -e "$candidate"
+            trap 'rm -f "$candidate"' EXIT
+          fi
+          agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
+          if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
+            # Same filtered Mixin export in A and B, before the timed hold.
+            agent="$agent -Dmixin.debug.export=true -Dmixin.debug.export.filter=net.minecraft.world.server.ChunkManager*"
+          fi
+          export JAVA_EXTRA="$agent"
+          echo '== generate isolated fixture, not a measured arm =='
+          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
+          grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log" || { tail -100 "$base/warmup.log"; exit 1; }
+          python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
+          sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
+          export HOLD_BENCH_FIXTURE="$base/fixture"
+          good_a=0; good_b=0
+          for index in 1 2 3 4 5 6; do
+            # Limit these exploratory modes to one ABBA; invalid arms stay invalid.
+            if [[ "$EXPERIMENT" = rustchunk-ab || "$EXPERIMENT" = lithium-tracker-actions-ab ]] && [ "$index" -gt 4 ]; then break; fi
+            if [[ "$EXPERIMENT" = *-debug ]]; then
+              [ "$index" -eq 1 ] || break
+              arm=B
+            else
+            case "$index" in 1|4) arm=A;; 2|3) arm=B;; *)
+              if [ "$good_a" -lt 2 ]; then arm=A
+              elif [ "$good_b" -lt 2 ]; then arm=B
+              else break; fi;;
+            esac
+            fi
+            export JAVA_EXTRA="$agent"
+            if [[ "$EXPERIMENT" = mcmt-pump-* ]] && [ "$arm" = B ]; then
+              export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.mcmtPump=true"
+            fi
+            if [[ "$EXPERIMENT" = region-rust-* ]] && [ "$arm" = B ]; then
+              export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.regionRustLibrary=$GITHUB_WORKSPACE/build/rustnet/classes/natives/liboxihybrid_packet_zlib.so"
+            fi
+            export HOLD_BENCH_GC=''
+            export BOT_ACTION_PROBE=0 HOLD_DIAG_ACTION_OPS=0
+            if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* || "$EXPERIMENT" = rustchunk-* ]]; then export BOT_ACTION_PROBE=1 HOLD_DIAG_ACTION_OPS=1; fi
+            export HOLD_DIAG_REGION_AUTOSAVE=0
+            if [[ "$EXPERIMENT" = region-rust-* ]]; then export HOLD_DIAG_REGION_AUTOSAVE=1; fi
+            export HOLD_DIAG_MCMT_QUIET_ASYNC=0
+            if [[ "$EXPERIMENT" = mcmt-pump-* ]]; then export HOLD_DIAG_MCMT_QUIET_ASYNC=1; fi
+            export HOLD_DIAG_MCMT_ENTITY_ONLY=0
+            if [[ "$EXPERIMENT" = mcmt-entity-* || "$EXPERIMENT" = mcmt-pump-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_MCMT_ENTITY_ONLY=1; fi
+            export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=0
+            if [[ "$EXPERIMENT" = lithium-compat-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_ENTITY_FILTER_OFF=1; fi
+            export HOLD_DIAG_LITHIUM_TRACKER_ONLY=0
+            if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]] && [ "$arm" = B ]; then export HOLD_DIAG_LITHIUM_TRACKER_ONLY=1; fi
+            if [ "$EXPERIMENT" = gc-ab ] && [ "$arm" = B ]; then export HOLD_BENCH_GC=shenandoah; fi
+            if [ -n "$candidate" ]; then
+              rm -f "$candidate"
+              if [ "$arm" = B ]; then
+                cp "$source_jar" "$candidate"
+                cmp "$source_jar" "$candidate"
+              fi
+            fi
+            hold_seconds=120
+            if [[ "$EXPERIMENT" = lithium-compat-actions-ab || "$EXPERIMENT" = lithium-tracker-actions-ab || "$EXPERIMENT" = rustchunk-ab ]]; then hold_seconds=300; fi
+            export HOLD_SECONDS_FOR_ANALYSIS="$hold_seconds"
+            echo "== run $index arm $arm, hold ${hold_seconds}s =="
+            bash tools/ci/mf_hold.sh 30 "$hold_seconds" arclight-mods-plugins-perf > "$base/run-$index-$arm.log" 2>&1
+            mkdir -p "$base/run-$index-$arm"
+            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv mcmt-threads.txt; do
+              if [ -f "$d/$file" ]; then cp "$d/$file" "$base/run-$index-$arm/$file"; fi
+            done
+            cp srv/mf/RAPORT.txt "$base/run-$index-$arm/receipt.txt"
+            if [ -d "$d/crash-reports" ]; then cp -r "$d/crash-reports" "$base/run-$index-$arm/"; fi
+            r="$base/run-$index-$arm"
+            candidate_ok=1
+            candidate_attributed=1
+            if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
+              exported="$d/.mixin.out/class/net/minecraft/world/server/ChunkManager\$EntityTracker.class"
+              marker_status=0
+              java --add-exports java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -cp "$GITHUB_WORKSPACE/build/tracker-marker" ro.oxihybrid.bench.TrackerMarker "$exported" > "$r/tracker-marker.txt" 2>&1 || marker_status=$?
+              if { [ "$arm" = B ] && { [ "$marker_status" != 0 ] || ! grep -qx 'TRACKER_MARKER MATCH' "$r/tracker-marker.txt"; }; } || { [ "$arm" = A ] && { [ "$marker_status" != 1 ] || ! grep -qx 'TRACKER_MARKER ABSENT' "$r/tracker-marker.txt"; }; }; then
+                candidate_attributed=0
+              fi
+            fi
+            if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* || "$EXPERIMENT" = rustchunk-* ]]; then
+              if ! python3 tools/ci/action_probe_analysis.py "$r/hold.raw.txt" > "$r/actions.txt"; then candidate_ok=0; fi
+            fi
+            if [[ "$EXPERIMENT" = lithium-* ]]; then
+              if [ "$arm" = B ]; then
+                if [[ "$EXPERIMENT" = lithium-compat-* ]] && ! grep -aq 'Force-disabling mixin.*collections.entity_filtering' "$r/stdout.log"; then candidate_ok=0; fi
+                if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
+                  if ! cmp -s experiments/lithium/tracker-only.properties "$d/config/lithium-mixins.properties" || ! grep -aq 'Force-disabling mixin.*collections.entity_filtering' "$r/stdout.log" || grep -aiqE 'No configuration key exists|Invalid value .*configuration key|Mixin apply failed|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
+                  cp "$d/config/lithium-mixins.properties" "$r/lithium-config.properties" || candidate_ok=0
+                fi
+                if ! grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log" || ! cmp -s "$candidate" "$d/mods/experimental-lithium.jar"; then candidate_ok=0; fi
+                sha256sum "$d/mods/experimental-lithium.jar" > "$r/candidate.sha256" 2>/dev/null || true
+              elif [ -e "$d/mods/experimental-lithium.jar" ] || grep -aq 'Loaded configuration file for Lithium' "$r/stdout.log"; then candidate_ok=0
+              fi
+            fi
+            if [[ "$EXPERIMENT" = mcmt-* ]]; then
+              if [ "$arm" = B ]; then
+                if ! cmp -s "$candidate" "$d/mods/experimental-mcmt.jar" || ! grep -aq 'MCMT-Pool-Thread-' "$r/mcmt-threads.txt" || grep -aiqE '\[FATAL\]|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
+                if [[ "$EXPERIMENT" = mcmt-pump-* ]] && { ! grep -aq 'MCMT_PUMP replaced=1' "$r/stdout.log" || ! grep -aq 'MCMT_PUMP first barrier' "$r/stdout.log" || ! grep -aq 'MCMT_EVENT replaced=1' "$r/stdout.log" || ! grep -aq 'MCMT_ASYNC replaced=1' "$r/stdout.log" || ! grep -aqE 'MCMT_BRIDGE barriers=[1-9][0-9]* events=[1-9][0-9]* waits=[1-9][0-9]*' "$r/stdout.log" || grep -aqE 'Exception in thread "MCMT-Pool-Thread-|cannot be triggered asynchronously' "$r/stdout.log"; }; then candidate_ok=0; fi
+                if [[ "$EXPERIMENT" = mcmt-entity-* || "$EXPERIMENT" = mcmt-pump-* ]]; then cp "$d/config/jmt_mcmt-common.toml" "$r/mcmt-config.toml"; fi
+                sha256sum "$d/mods/experimental-mcmt.jar" > "$r/candidate.sha256" 2>/dev/null || true
+              elif [ -e "$d/mods/experimental-mcmt.jar" ] || grep -aq 'MCMT-Pool-Thread-' "$r/stdout.log"; then candidate_ok=0; fi
+            fi
+            if [[ "$EXPERIMENT" = rustchunk-* ]]; then
+              if [ "$arm" = B ]; then
+                if ! cmp -s "$candidate" "$d/mods/experimental-rustchunk.jar" || ! grep -aq 'RUSTCHUNK native library loaded' "$r/stdout.log" || ! grep -aq 'RUSTCHUNK runtime parity passed' "$r/stdout.log" || ! grep -aqE 'RUSTCHUNK arrays=[1-9][0-9]* words=[1-9][0-9]*' "$r/stdout.log" || grep -aiqE '\[FATAL\]|Mixin apply failed|Preparing crash report|A single server tick took' "$r/stdout.log"; then candidate_ok=0; fi
+                sha256sum "$d/mods/experimental-rustchunk.jar" > "$r/candidate.sha256" 2>/dev/null || true
+              elif [ -e "$d/mods/experimental-rustchunk.jar" ] || grep -aq 'RUSTCHUNK native library loaded' "$r/stdout.log"; then candidate_ok=0; fi
+            fi
+            if [[ "$EXPERIMENT" = rustnet-* ]]; then
+              # Latency instrumentation is separate from tick duration and
+              # includes startup/join. Missing samples must not masquerade as 0.
+              if ! grep -aq 'NET_AGENT matched=1' "$r/stdout.log" || ! grep -aqE 'NET_AGENT sampled=[1-9][0-9]{2,} ' "$r/stdout.log"; then candidate_ok=0; fi
+              if [ "$arm" = B ]; then
+                if ! cmp -s "$candidate" "$d/mods/experimental-rustnet.jar" || ! grep -aq 'RUSTNET native library loaded' "$r/stdout.log" || ! grep -aqE 'RUSTNET frames=[1-9][0-9]* .* disabled=false' "$r/stdout.log"; then candidate_ok=0; fi
+                sha256sum "$d/mods/experimental-rustnet.jar" > "$r/candidate.sha256" 2>/dev/null || true
+              elif [ -e "$d/mods/experimental-rustnet.jar" ] || grep -aq 'RUSTNET native library loaded' "$r/stdout.log"; then candidate_ok=0
+              fi
+            fi
+            if [[ "$EXPERIMENT" = region-rust-* ]]; then
+              # Require acknowledged saves during the hold in both arms.
+              saves=$(grep -ac 'Saved the game' "$r/stdout.log" || true)
+              if [ "$saves" -lt 3 ]; then candidate_ok=0; fi
+              echo "REGION_SAVE_ACKNOWLEDGED=$saves" > "$r/region-saves.txt"
+              if [ "$arm" = B ]; then
+                if ! grep -aq 'REGION_RUST replaced=1' "$r/stdout.log" || ! grep -aqE 'REGION_RUST frames=[1-9][0-9]* ' "$r/stdout.log"; then candidate_ok=0; fi
+              elif grep -aq 'REGION_RUST replaced=1' "$r/stdout.log"; then candidate_ok=0; fi
+            fi
+            if [ "$candidate_ok" = 1 ] && grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" 2>/dev/null; then
+              if ! python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
+          import os, sys
+          from tools.ci.tick_agent.analyze import analyze
+          minimum = 240 if int(os.environ.get('HOLD_SECONDS_FOR_ANALYSIS', '120')) == 300 else 90
+          print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=minimum))
+          PY
+              then echo 'INVALID: analysis failed' >> "$r/analysis.txt"; fi
+              if [ "$candidate_attributed" = 0 ]; then
+                echo 'INVALID: exported tracker marker missing or unexpected in this arm; no attributed comparison' >> "$r/analysis.txt"
+              elif grep -q '^SAMPLED FULL' "$r/analysis.txt" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
+                if [ "$arm" = A ]; then good_a=$((good_a+1)); else good_b=$((good_b+1)); fi
+                echo 'VALID sampled population, agent and final shard counts' >> "$r/analysis.txt"
+              else echo 'INVALID: insufficient sampled interval or final shard counts' >> "$r/analysis.txt"; fi
+            else echo 'INVALID: agent incomplete' > "$r/analysis.txt"; fi
+          done
+          echo "valid arms: A=$good_a B=$good_b" > "$base/completeness.txt"
+      - name: Publish experimental results even on failure
+        if: always() && (inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'rustchunk-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-'))
+        env:
+          RUN_ID: ${{ github.run_id }}
+          REVISION: ${{ github.sha }}
+          EXPERIMENT: ${{ inputs.mode }}
+        run: |
+          set -uo pipefail
+          base=build/gc-ab
+          mkdir -p bench/profile
+          f="bench/profile/${EXPERIMENT}-${RUN_ID}.txt"
+          {
+            if [[ "$EXPERIMENT" = *-debug ]]; then echo "Crash reproduction $RUN_ID revision $REVISION, one B arm, not a comparison."; else echo "Exploratory A/B $RUN_ID revision $REVISION on one hosted runner, ABBA order."; fi
+            if [[ "$EXPERIMENT" = lithium-* ]]; then
+              echo 'A: existing server; B: adds experimental unofficial Lithium Forge 0.6.6 pre-release (LGPL-3.0-only). Both Aikar G1. Not Rust, not 24h, not a real Forge client, not complete owner modpack.'
+              echo 'Upstream https://github.com/AeiouEnigma/lithium-forge/releases/tag/mc1.16.5-0.6.6-forge; upstream warns of instability/world damage. Never use this experiment on a live server.'
+              if [[ "$EXPERIMENT" = lithium-compat-* ]]; then echo 'B disables mixin.collections.entity_filtering to investigate the observed Arclight class-map crash; compatibility remains unproven.'; fi
+              if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then echo 'B configures only alloc.entity_tracker. Filtered Mixin class export and a bytecode marker are checked in both arms; this shows the exported constructor references a set-replacing handler, not that gameplay is semantically equivalent or production-safe.'; fi
+              if [[ "$EXPERIMENT" = lithium-compat-actions-* || "$EXPERIMENT" = lithium-tracker-actions-* ]]; then echo 'Each shard has one bot attempting natural-block digs; four first bots are operators in both arms; gate requires a server air block-update or acknowledgement at the target in each shard. Other bots may also change that block. This is not a full mod/plugin functionality test.'; fi
+              if [[ "$EXPERIMENT" = lithium-compat-actions-ab || "$EXPERIMENT" = lithium-tracker-actions-ab ]]; then echo 'Five-minute holds, at least 240 seconds sampled with all bots reported present.'; fi
+              echo '== candidate SHA256 (pinned to first observed download, not independently verified against upstream digest) =='; cat build/candidate/sha256.txt 2>/dev/null || echo 'INVALID: candidate missing'
+            elif [[ "$EXPERIMENT" = mcmt-* ]]; then
+              echo 'A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump drains the main-thread queue at the MCMT barrier, forwards synchronous events, and changes async-catcher waiting. Pump suppresses per-access warnings in both arms but leaves block mode enabled. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.'
+              echo 'Upstream warns that mods or vanilla may break; do not deploy on a live world.'
+              cat build/candidate/mcmt.sha256 2>/dev/null || echo 'INVALID: candidate missing'
+            elif [[ "$EXPERIMENT" = region-rust-* ]]; then
+              echo 'A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Save-heavy synthetic workload: save-all flush at 35, 60, 85 seconds after bot launch in both arms; autosave configured to 400 ticks. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.'
+              cat /tmp/region-rust-test.log 2>/dev/null || echo 'INVALID: no parity test'
+            elif [[ "$EXPERIMENT" = rustchunk-* ]]; then
+              echo 'A: existing server; B: experimental opt-in Rust long-array packet serialization. JNI reads the Java long array in a bounded critical section and encodes into scratch; unsupported cases use original Java. Four operator-enabled bot shards attempt block digs in both arms. Synthetic clone only; not full compatibility, whole-tick measurement or 24h.'
+              echo '== RustChunk build and parity tests =='; tail -40 /tmp/rustchunk-build.log 2>/dev/null || echo 'INVALID: no RustChunk build'
+            elif [[ "$EXPERIMENT" = rustnet-* ]]; then
+              echo 'A: existing server; B: experimental whole-frame Rust zlib-rs encoder, Aikar G1 in both. Not a 24h run, real Forge client, complete owner modpack or production release.'
+              echo 'NET_AGENT measures sampled wall time of complete encode calls across the entire run, including joins; histogram p95 is an upper bound, not exact and not CPU time.'
+              echo '== RustNet build and parity tests =='; tail -40 /tmp/rustnet-build.log 2>/dev/null || echo 'INVALID: no RustNet build'
+            else
+              echo 'A: Aikar G1; B: experimental Shenandoah adaptive with the same heap, pre-touch and explicit GC disabled. Not Rust, not 24h, not a real Forge client, not the complete owner modpack.'
+            fi
+            echo '30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.'
+            date -u; uname -a; java -version 2>&1
+            echo '== preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
+            echo '== fixture SHA256 =='; cat "$base/fixture.sha256" 2>/dev/null || echo 'INVALID: no fixture'
+            cat "$base/completeness.txt" 2>/dev/null || echo 'INVALID: experiment did not finish'
+            for d in "$base"/run-[1-6]-[AB]; do
+              [ -d "$d" ] || continue
+              arm=${d##*-}; index=${d##*/run-}; index=${index%%-*}
+              echo "== run $index arm $arm =="
+              if [ ! -d "$d" ]; then echo 'INVALID: missing arm'; continue; fi
+              grep -a -m1 'PrintCommandLineFlags' "$d/stdout.log" 2>/dev/null || echo 'INVALID: missing effective JVM flags'
+              grep -aE 'TICK_AGENT|NET_AGENT|RUSTNET|RUSTCHUNK|REGION_RUST|MCMT|jmt_mcmt|packet_zlib|Loaded configuration file for Lithium|Force-disabling mixin|lithium.*(ERROR|WARN)|Mixin apply failed' "$d/stdout.log" 2>/dev/null | head -60 || true
+              cat "$d/candidate.sha256" 2>/dev/null || true
+              if [[ "$EXPERIMENT" = mcmt-pump-* ]]; then echo '== bridge activation =='; grep -aE 'MCMT_(PUMP|EVENT|ASYNC|BRIDGE)|TICK_AGENT' "$d/stdout.log" 2>/dev/null | head -20 || true; fi
+              if [[ "$EXPERIMENT" = mcmt-* ]]; then echo '== sampled MCMT/server thread excerpts =='; grep -a -A18 -E '^"(MCMT-Pool-Thread-|Server thread)' "$d/mcmt-threads.txt" 2>/dev/null | head -130 || true; fi
+              cat "$d/region-saves.txt" 2>/dev/null || true
+              cat "$d/actions.txt" 2>/dev/null || true
+              cat "$d/mcmt-config.toml" 2>/dev/null || true
+              cat "$d/lithium-config.properties" 2>/dev/null || true
+              cat "$d/tracker-marker.txt" 2>/dev/null || true
+              cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
+              if grep -q '^INVALID' "$d/analysis.txt" 2>/dev/null || [ ! -s "$d/analysis.txt" ]; then
+                echo '== failure excerpt =='; tail -35 "$d/receipt.txt" 2>/dev/null || true
+                if [[ "$EXPERIMENT" = lithium-compat-actions-* ]]; then echo '== bot failure tail =='; tail -80 "$d/hold.raw.txt" 2>/dev/null || true; fi
+                grep -aiE 'Caused by:|Exception|Error|FAILED|crash|fatal' "$d/stdout.log" 2>/dev/null | tail -12 | cut -c1-350 || true
+              fi
+              if [ -d "$d/crash-reports" ]; then
+                echo '== crash reports =='
+                find "$d/crash-reports" -type f -name '*.txt' -exec cat {} \;
+              fi
+              echo 'whole-run GC summary (includes warmup/join, not only the sampled interval):'
+              python3 tools/ci/gc_parse.py "$d/gc.log" --json 2>/dev/null || echo 'unavailable'
+              grep -aE '^  (benchmark fixture:|consum:|ceruți|shard VERDICT|GC:)' "$d/receipt.txt" 2>/dev/null || true
+            done
+            echo '== hash of mod/plugin jars in final run =='
+            find srv/mf/arclight-mods-plugins-perf/mods srv/mf/arclight-mods-plugins-perf/plugins -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
+          } > "$f"
+          cat "$f"
+          # Checks annotations remain readable through the GitHub API when
+          # artifact/log CDN access is blocked. Full evidence remains an artifact.
+          for d in "$base"/run-[1-6]-[AB]; do
+            [ -d "$d" ] || continue
+            label=${d##*/}
+            for source in "$d/analysis.txt" "$d/receipt.txt" "$d/tracker-marker.txt" "$d/actions.txt"; do
+              [ -f "$source" ] || continue
+              while IFS= read -r line; do
+                case "$line" in *SAMPLED\ FULL*|*INVALID*|*VALID\ sampled*|*TRACKER_MARKER*|*ACTION_PROBE*|*consum:*|*GC:*)
+                  escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+                  echo "::notice title=${label}::${escaped}";; esac
+              done < "$source"
+            done
+            gc=$(python3 tools/ci/gc_parse.py "$d/gc.log" --json 2>/dev/null || echo unavailable)
+            gc=${gc//'%'/'%25'}
+            echo "::notice title=${label} whole-run GC::${gc}"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: steady-profile
+          path: |
+            build/gc-ab/run-*/*.csv
+            build/gc-ab/run-*/hold.raw.txt
+            build/gc-ab/run-*/resource.tsv
+            build/gc-ab/run-*/actions.txt
+            build/gc-ab/run-*/tracker-marker.txt
+            build/gc-ab/run-*/lithium-config.properties
+            build/gc-ab/run-*/candidate.sha256
+            build/gc-ab/run-*/gc.log
+            build/gc-ab/run-*/stdout.log
+            build/gc-ab/run-*/crash-reports/*.txt
+            build/gc-ab/run-*/analysis.txt
+            build/gc-ab/run-*/mcmt-threads.txt
+            build/gc-ab/run-*/receipt.txt
+            bench/profile/*-${{ github.run_id }}.txt
+            build/gc-ab/fixture.sha256
+            srv/mf/arclight-mods-plugins-perf/resource.tsv
+            srv/mf/arclight-mods-plugins-perf/ticks.csv
+            srv/mf/arclight-mods-plugins-perf/hold.raw.txt
+            srv/mf/arclight-mods-plugins-perf/steady.jfr
+            srv/mf/arclight-mods-plugins-perf/steady-profile.txt
+          if-no-files-found: warn
+          retention-days: 14
+  g1-matrix:
+    if: inputs.mode == 'g1-matrix'
+    name: G1 ${{ matrix.heap }} paired ABBA
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    strategy:
+      fail-fast: false
+      matrix:
+        heap: ['2G', '3G']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build instrumentation and install protocol bots
+        run: |
+          set -euo pipefail
+          bash tools/ci/tick_agent/build.sh "$GITHUB_WORKSPACE/build/tick-agent"
+          python3 -m unittest discover -s tests -p 'test_tick_agent_analysis.py' -v
+          cd tools/ci/bot
+          npm install --no-audit --no-fund mineflayer@4.20.1
+          npm install --no-audit --no-fund 'https://github.com/PrismarineJS/node-minecraft-protocol-forge/tarball/3d86a35acbb50c5a56e8e0ca5db5496230ad4362'
+      - name: Fetch server mod subset
+        run: python3 tools/ci/fetch_server_mods.py
+      - name: Same fixture and load, plain G1 versus Aikar G1
+        env:
+          JAVA_XMX: ${{ matrix.heap }}
+          MOTION: walk
+          BOT_MOTION_SEED: '20261204'
+          BOT_PROCS: '4'
+          BOT_CONNECT_SPACING_MS: '1500'
+          BOT_JOIN_TIMEOUT_MS: '120000'
+          HOLD_WORLD_SEED: '123456'
+          PROFILE_STEADY: '0'
+        run: |
+          set -euo pipefail
+          base="$GITHUB_WORKSPACE/build/g1-matrix"
+          d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
+          mkdir -p "$base"
+          export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
+          export JVM_FLAGS_SET=plain
+          java -version 2>&1 | tee "$base/java-version.txt"
+          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
+          grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log"
+          python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
+          sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
+          export HOLD_BENCH_FIXTURE="$base/fixture"
+          for i in 1 2 3 4; do
+            case "$i" in 1|4) arm=A; export JVM_FLAGS_SET=plain;; 2|3) arm=B; export JVM_FLAGS_SET=aikar;; esac
+            r="$base/run-$i-$arm"; mkdir -p "$r"
+            bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$r/runner.log" 2>&1 || echo 'hold command failed' > "$r/failure.txt"
+            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv; do
+              if [ -f "$d/$file" ]; then cp "$d/$file" "$r/$file"; fi
+            done
+            cp srv/mf/RAPORT.txt "$r/receipt.txt" || true
+            if grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
+              python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
+          import sys
+          from tools.ci.tick_agent.analyze import analyze
+          print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=90))
+          PY
+            else
+              echo 'INVALID: agent or population gate failed' > "$r/analysis.txt"
+            fi
+            python3 tools/ci/gc_parse.py "$r/gc.log" --json > "$r/gc-summary.json" 2>/dev/null || echo '{"error":"GC unavailable"}' > "$r/gc-summary.json"
+          done
+          if grep -L '^SAMPLED FULL' "$base"/run-*/analysis.txt | grep -q .; then
+            echo '::error::At least one matrix arm is invalid; see individual receipts.'
+            exit 1
+          fi
+      - name: Publish matrix evidence to checks and summary
+        if: always()
+        env:
+          HEAP: ${{ matrix.heap }}
+        run: |
+          set +e
+          base=build/g1-matrix
+          {
+            echo "G1 flags ${HEAP}, JDK 11, same-runner ABBA: A=plain G1, B=Aikar G1. 30 synthetic bots, cloned fixture, not real-client/whole-tick/24h proof."
+            cat "$base/java-version.txt" "$base/fixture.sha256" 2>/dev/null
+            for d in "$base"/run-[1-4]-[AB]; do
+              [ -d "$d" ] || continue
+              label=${d##*/}
+              echo "== $label =="
+              cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
+              grep -a 'consum:' "$d/receipt.txt" 2>/dev/null || echo 'CPU/RSS unavailable'
+              echo "GC whole run:"; cat "$d/gc-summary.json" 2>/dev/null || echo unavailable
+            done
+          } > "$RUNNER_TEMP/g1-${HEAP}.txt"
+          cat "$RUNNER_TEMP/g1-${HEAP}.txt" >> "$GITHUB_STEP_SUMMARY"
+          while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=G1-${HEAP}::${escaped}"
+          done < "$RUNNER_TEMP/g1-${HEAP}.txt"
+      - name: Upload matrix measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g1-matrix-${{ matrix.heap }}-${{ github.run_id }}
+          path: |
+            build/g1-matrix/run-*/ticks.csv
+            build/g1-matrix/run-*/hold.raw.txt
+            build/g1-matrix/run-*/gc.log
+            build/g1-matrix/run-*/resource.tsv
+            build/g1-matrix/run-*/analysis.txt
+            build/g1-matrix/run-*/gc-summary.json
+            build/g1-matrix/run-*/receipt.txt
+            build/g1-matrix/run-*/runner.log
+            build/g1-matrix/fixture.sha256
+            build/g1-matrix/java-version.txt
+          if-no-files-found: warn
+          retention-days: 14
+  client-prereq:
+    if: inputs.mode == 'client-prereq'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Check exact CUANTIC client jar availability (not a join test)
+        run: |
+          set -uo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          manifest = json.loads(Path('bench/lineup/modpack/CUANTIC-FULL.json').read_text())
+          entries = manifest['files']
+          found = {}
+          for directory in (Path('bench/lineup/modpack/client/mods'), Path('bench/lineup/modpack/mods')):
+              if directory.is_dir():
+                  for p in directory.glob('*.jar'):
+                      digest = hashlib.sha1(p.read_bytes()).hexdigest()
+                      found[digest] = p.name
+          missing = [x for x in entries if x.get('sha1') not in found]
+          missing_local = [x for x in missing if x.get('kind') == 'local']
+          lines = [
+              'BLOCKED: this is an input preflight, not a Forge client or a join test.',
+              f"Manifest: {len(entries)} jars; matching SHA-1 on this hosted runner: {len(entries)-len(missing)}; missing: {len(missing)}; missing local-only: {len(missing_local)}.",
+              'No owner modpack is committed. A secure owner-approved non-public transfer and all original jars are required before a headless real-client attempt.',
+              'The current synthetic bot reflects server mod/channel lists: it does not execute the original client mods and is not a real-client proof.',
+          ]
+          if not missing:
+              lines.append('All manifest jars found, but a headless real Forge client join harness is still required; no join has been attempted here.')
+          for line in lines:
+              escaped = line.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print('::notice title=Forge-client preflight::' + escaped, flush=True)
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as out:
+              out.write('\n'.join(lines) + '\n')
+          raise SystemExit(1)
+          PY
+  recover:
+    if: inputs.mode == 'recover'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recover published receipt from an earlier run log
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECOVER_RUN: ${{ inputs.recover_run }}
+          RECOVER_KIND: ${{ inputs.recover_kind }}
+        run: |
+          set -euo pipefail
+          [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
+          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary ]]
+          if [[ "$RECOVER_KIND" = *-summary ]]; then
+            case "$RECOVER_KIND" in
+              rustchunk-summary|tracker-summary) artifact=steady-profile ;;
+              g1-2g-summary) artifact="g1-matrix-2G-${RECOVER_RUN}" ;;
+              g1-3g-summary) artifact="g1-matrix-3G-${RECOVER_RUN}" ;;
+            esac
+            gh run download "$RECOVER_RUN" --name "$artifact" --dir /tmp/recovered
+            python3 tools/ci/recover_bench_summary.py /tmp/recovered
+          elif [ "$RECOVER_KIND" = lithium-debug ]; then
+            gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
+            find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;
+            test -s "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
+          else
+            gh run view "$RECOVER_RUN" --log > /tmp/recover.log
+            python3 tools/ci/recover_profile_receipt.py "$RECOVER_RUN" /tmp/recover.log
+          fi
+      - name: Upload recovered receipt
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recovered-profile-${{ github.run_id }}
+          path: bench/profile/${{ inputs.recover_kind }}-${{ inputs.recover_run }}.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+  track-b-build:
+    if: inputs.mode == 'track-b-build' || inputs.mode == 'track-b-test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.70.0'
+      - name: Prepare pinned Feather and apply experimental overlay
+        run: bash tools/track-b/prepare_feather.sh
+      - name: Build only, without tests or server start
+        if: inputs.mode == 'track-b-build'
+        run: |
+          set -o pipefail
+          cd build/track-b/feather
+          cargo build --locked -p feather-server 2>&1 | tee "$RUNNER_TEMP/track-b-build.log"
+      - name: Run focused synthetic Forge probe tests
+        if: inputs.mode == 'track-b-test'
+        run: |
+          set -o pipefail
+          cd build/track-b/feather
+          cargo test --locked -p feather-server --lib forge_probe::tests 2>&1 | tee "$RUNNER_TEMP/track-b-build.log"
+          grep -q 'test result: ok. 4 passed;' "$RUNNER_TEMP/track-b-build.log"
+          cargo test --locked -p feather-server --lib forge_probe::forge_wire::tests 2>&1 | tee "$RUNNER_TEMP/track-b-wire-tests.log" | tee -a "$RUNNER_TEMP/track-b-build.log"
+          grep -q 'test result: ok. 5 passed;' "$RUNNER_TEMP/track-b-wire-tests.log"
+      - name: Test integrated Anvil sector-bound guard in debug and release
+        if: inputs.mode == 'track-b-test'
+        run: |
+          set -euo pipefail
+          cd build/track-b/feather
+          cargo test --locked -p feather-base anvil::region::region_length::tests | tee "$RUNNER_TEMP/track-b-anvil-debug.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/track-b-anvil-debug.log"
+          cargo test --release --locked -p feather-base anvil::region::region_length::tests | tee "$RUNNER_TEMP/track-b-anvil-release.log"
+          grep -q 'test result: ok. 2 passed;' "$RUNNER_TEMP/track-b-anvil-release.log"
+      - name: Publish build or focused test status
+        if: always()
+        run: |
+          if [ "${{ inputs.mode }}" = track-b-test ]; then
+            echo 'Focused synthetic parser tests only: no server start, real Forge client, real capture, or performance measurement.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Build only: no tests, server start, client join or performance measurement.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f "$RUNNER_TEMP/track-b-build.log" ]; then
+            tail -30 "$RUNNER_TEMP/track-b-build.log" >> "$GITHUB_STEP_SUMMARY"
+            grep -aE '^(error| *Finished| *Compiling|test result:|test .*forge_probe)' "$RUNNER_TEMP/track-b-build.log" | tail -10 | while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=Track B build::${escaped}"
+            done || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: track-b-build-log-${{ github.run_id }}
+          path: ${{ runner.temp }}/track-b-build.log
+          if-no-files-found: warn
+
+  kernel-compile:
+    if: inputs.mode == 'kernel-compile'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Compile only — no tests or server
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo check --manifest-path native/Cargo.toml -p oxihybrid-packet-zlib --example words_probe 2>&1 | tee "$RUNNER_TEMP/kernel-compile.log"
+          cargo check --manifest-path native/Cargo.toml -p oxihybrid-net-stage --example varint_probe 2>&1 | tee -a "$RUNNER_TEMP/kernel-compile.log"
+          mkdir -p "$RUNNER_TEMP/oracle-classes"
+          javac -d "$RUNNER_TEMP/oracle-classes" tools/parity/PacketWordsOracle.java tools/parity/VarIntOracle.java
+      - name: Report compile result
+        if: always()
+        run: |
+          echo 'Build-only: cargo check and javac; no tests, game or client run.' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f "$RUNNER_TEMP/kernel-compile.log" ]; then
+            tail -35 "$RUNNER_TEMP/kernel-compile.log" >> "$GITHUB_STEP_SUMMARY"
+            grep -aE '^(error| *Finished| *Checking)' "$RUNNER_TEMP/kernel-compile.log" | tail -10 | while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=Kernel compile::${escaped}"
+            done || true
+          fi
