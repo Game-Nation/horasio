@@ -6,6 +6,11 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    from .gc_parse import parse as parse_gc_log
+except ImportError:  # Direct script execution in the recovery workflow.
+    from gc_parse import parse as parse_gc_log
+
 ARM = re.compile(r'^run-[1-4]-[AB]$')
 
 def line(path, prefix):
@@ -36,14 +41,21 @@ def summarize(root):
                 action = 'ACTION_PROBE INVALID: unreadable summary'
         resource = line(d / 'receipt.txt', 'consum:')
         gc = 'unavailable'
-        file = d / 'gc-summary.json'
-        if file.is_file():
+        summary_file = d / 'gc-summary.json'
+        if summary_file.is_file():
             try:
-                data = json.loads(file.read_text())
+                data = json.loads(summary_file.read_text())
                 gc = f"pauses={data.get('pauses', '?')} total_ms={data.get('total_ms', '?')} max_ms={data.get('max_ms', '?')}"
             except (ValueError, OSError):
                 pass
-        else:
+        if gc == 'unavailable' and (d / 'gc.log').is_file():
+            try:
+                data = parse_gc_log(d / 'gc.log')
+                if data is not None:
+                    gc = f"pauses={data.get('pauses', '?')} total_ms={data.get('total_ms', '?')} max_ms={data.get('max_ms', '?')}"
+            except (ValueError, OSError):
+                pass
+        if gc == 'unavailable':
             gc = line(d / 'receipt.txt', 'GC:')
         yield f'{d.name} | gate={gate} | {marker} | {action} | {analysis} | {resource} | {gc}'
 
