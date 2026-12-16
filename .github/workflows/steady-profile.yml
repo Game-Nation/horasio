@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, load-packetevents, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-fixture, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, load-packetevents, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       g1_heap:
         description: Heap strata for G1 matrix runs
@@ -335,6 +335,18 @@ jobs:
           verify_profile_preflight | tee /tmp/profile-preflight.log
           export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; elif [[ "${{ inputs.mode }}" = region-scan ]]; then count=8; duration=40; export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.scanRegion=true"; else count=30; duration=150; fi
+          if [[ "${{ inputs.mode }}" == load-fixture ]]; then
+            # Same 100-bot load, but the world is pre-generated and captured as a
+            # verified stopped fixture first, so the measured hold does not generate
+            # chunks while bots walk. Warm-up is not a measured arm.
+            echo '== load-fixture: warm-up 100 bots to pre-generate chunks, not measured =='
+            bash tools/ci/mf_hold.sh 100 150 arclight-mods-plugins-perf > /tmp/load-fixture-warmup.log 2>&1 || true
+            d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
+            rm -rf "$GITHUB_WORKSPACE/build/load-fixture"; mkdir -p "$GITHUB_WORKSPACE/build/load-fixture"
+            python3 tools/ci/bench_fixture.py capture "$d" "$GITHUB_WORKSPACE/build/load-fixture/fixture" || { echo 'INVALID: fixture capture failed'; exit 1; }
+            export HOLD_BENCH_FIXTURE="$GITHUB_WORKSPACE/build/load-fixture/fixture"
+            echo "load-fixture: fixture captured and verified; measured hold restores it"
+          fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
