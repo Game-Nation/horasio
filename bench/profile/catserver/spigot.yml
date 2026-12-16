@@ -11,6 +11,18 @@
 # Forums: http://www.spigotmc.org/
 
 config-version: 12
+commands:
+  tab-complete: 0
+  send-namespaced: true
+  log: true
+  spam-exclusions:
+  - /skill
+  silent-commandblock-console: false
+  replace-commands:
+  - setblock
+  - summon
+  - testforblock
+  - tellraw
 settings:
   bungeecord: false
   sample-count: 12
@@ -32,18 +44,6 @@ settings:
       max: 2048.0
     attackDamage:
       max: 2048.0
-commands:
-  spam-exclusions:
-  - /skill
-  silent-commandblock-console: false
-  replace-commands:
-  - setblock
-  - summon
-  - testforblock
-  - tellraw
-  tab-complete: 0
-  send-namespaced: true
-  log: true
 advancements:
   disable-saving: false
   disabled:
