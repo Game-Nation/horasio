@@ -602,28 +602,45 @@ Local workflow checks passed: YAML parsing; extracted experiment shell and
 private pack or runtime default was changed. Product best remains NOT MEASURED;
 HYB-01 remains blocked.
 
-## PERF-01 — Lithium compatibility/actions receipt is unresolved; do not compare
+## PERF-01 — Lithium ABBA receipt reconstructed; bundle not promoted
 
-Run [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873)
-completed `lithium-compat-actions-ab` on one hosted runner. This is only an
-unofficial Lithium Forge 0.6.6 pre-release synthetic probe; B also disables
-`mixin.collections.entity_filtering`, and the workflow warns of instability and
-world-damage risk. It is not a production-safe candidate.
+Original synthetic run
+[49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873)
+was `lithium-compat-actions-ab`, A/B/B/A on one hosted runner, one restored
+2G fixture, 30 synthetic bots and five-minute holds. B added unofficial
+Lithium Forge 0.6.6 pre-release and disabled
+`mixin.collections.entity_filtering`; this is one combined candidate treatment,
+not attribution to Lithium alone. The workflow warns of instability and
+world-damage risk.
 
-The original check annotations surfaced two arm-labelled snapshots, not the
-full ABBA: `run-1-A` (30 bots, 5,985 ticks, 5.2 min, tick-method
-p50/p95/p99 7.330/12.720/17.066 ms, CPU 11% host, RSS 2,553 MB, 102
-whole-run GC pauses / 1,515.429 ms) and `run-2-B` (30 bots, 5,984 ticks,
-p50/p95/p99 5.235/10.001/13.001 ms, CPU 10%, RSS 2,560 MB, 86 pauses /
-1,375.384 ms). They are instrumented tick-method and whole-run GC figures,
-not whole-tick MSPT and not an A/B treatment effect.
+The first recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
+only surfaced confusing fragments. Commit `7869c046` adds
+`tools/ci/summarize_lithium_receipt.py`, which validates arm order, per-arm
+metrics/gates, B candidate markers and action summaries, then emits one concise
+annotation per arm. Tests in `tests/test_summarize_lithium_receipt.py` cover
+association, missing arms, failed gates and wrong order. Hosted recovery
+[49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304)
+passed and exposed all four correctly labelled summaries: A=2/2 and B=2/2
+valid; both B arms loaded the candidate, disabled entity filtering and shared
+candidate SHA prefix `dac7f49678d3`. This is recovery of the original run, not a
+new measurement. Artifact downloads still return EOF; data below is from its
+hosted check annotations, not a local raw artifact analysis.
 
-Recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
-reported `valid arms: A=2 B=2`, but its visible `run 2 arm B` excerpt carried
-the original `run-1-A` values (p50 7.330 ms; GC 102 / 1,515.429 ms); the other
-arm summaries were not exposed. Direct downloads of both the original and
-recovered artifacts and `gh run view 49835252873 --log` returned EOF. Do not
-compute or publish an ABBA mean, effect, or setting recommendation from this
-inconsistent partial record. The run is excluded from measured results unless a
-complete correctly associated receipt can be recovered. Its synthetic scope
-cannot establish full-pack, whole-tick, capacity, Forge-client, or 24-hour proof.
+| Arm | Ticks / full-population interval (s) | Tick-method p50/p95/p99 (ms) | CPU (% host) | RSS (MB) | Whole-run GC pauses / total / max STW (ms) | Action probe confirmed/attempts; failed; no_target |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1-A | 5,985 / 299.25 | 7.330/12.720/17.066 | 11 | 2,553 | 102 / 1,515.429 / 72.607 | 45/52; 5; 2 |
+| 2-B | 5,984 / 299.22 | 5.235/10.001/13.001 | 10 | 2,560 | 86 / 1,375.384 / 91.175 | 51/53; 2; 2 |
+| 3-B | 5,966 / 298.30 | 4.908/9.085/12.071 | 9 | 2,564 | 85 / 1,342.448 / 76.919 | 51/53; 2; 2 |
+| 4-A | 5,967 / 298.35 | 7.517/12.736/16.973 | 10 | 2,575 | 101 / 1,508.442 / 71.593 | 51/52; 1; 3 |
+
+Two-repeat means A (runs 1,4) → B (runs 2,3): tick-method p50/p95/p99
+7.424/12.728/17.020 → 5.072/9.543/12.536 ms; CPU 10.5→9.5% host; RSS
+2,564→2,562 MB; mean whole-run GC 101.5 / 1,511.936→85.5 / 1,358.916
+pauses/ms; worst observed full-run STW 72.607→91.175 ms. B's tick-method
+percentiles and mean GC totals were lower, but the worst full-run pause rose
+25.6%. CPU/RSS are median steady resource samples; GC includes startup/join;
+tick durations are not whole-tick MSPT. Action probes are targeted natural-
+block digs, not full gameplay proof. The result belongs in the exploratory
+handoff but is not a product best or a promotion recommendation: the pre-release
+risk, bundled mixin change, two repeats, public subset and lack of original
+Forge-client/full-pack/24-hour validation remain decisive.

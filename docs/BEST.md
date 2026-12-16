@@ -192,30 +192,52 @@ CPU sample shares, not tick time/MSPT. The top state/shape methods are Java
 object operations; this does not justify a Rust rewrite or establish a faster
 build. Keep product metrics NOT MEASURED and site `best_history` empty.
 
-### Exploratory Lithium compatibility/actions ABBA — excluded from measured results
+### Exploratory Lithium compatibility/actions ABBA — recorded, not promoted
 
-The successful profile job [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873)
-used `lithium-compat-actions-ab`: A was the existing synthetic server; B added
-an unofficial Lithium Forge 0.6.6 pre-release and disabled
-`mixin.collections.entity_filtering`. It is explicitly an instability/world-
-damage-risk experiment on a public synthetic subset, not production validation.
+The successful synthetic profile job
+[49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873)
+used `lithium-compat-actions-ab`, ABBA order, one hosted runner, 2G heap, a
+restored stopped-world fixture and 30 synthetic bots. A was the existing
+server; B added an unofficial Lithium Forge 0.6.6 pre-release and disabled
+`mixin.collections.entity_filtering`. That is a **candidate bundle**, so the
+comparison cannot attribute any effect to Lithium alone. The workflow warns of
+instability and world-damage risk.
 
-The original check annotations expose only `run-1-A` and `run-2-B` snapshots.
-For those fragments, A reported 30 bots, 5,985 completed ticks over 5.2 min,
-tick-method p50/p95/p99 7.330/12.720/17.066 ms, CPU 11% of four host cores,
-RSS 2,553 MB, and 102 whole-run GC pauses / 1,515.429 ms. The single visible B
-fragment reported 30 bots, 5,984 ticks, p50/p95/p99 5.235/10.001/13.001 ms,
-CPU 10%, RSS 2,560 MB, and 86 pauses / 1,375.384 ms. These are tick-method
-instrumentation and whole-run GC diagnostics, not whole-tick MSPT or the four
-ABBA-arm means.
+The initial recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
+exposed ambiguous fragments. Structured recovery
+[49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304)
+parsed the original published receipt into four arm-labelled check annotations:
+all four arm gates were `VALID`, with `valid arms: A=2 B=2`. Both B arms report
+Lithium loaded, entity filtering disabled, and candidate SHA-256 prefix
+`dac7f49678d3`; A arms report no Lithium candidate. The compact summaries are
+from the hosted log extractor; the raw original and recovered artifacts still
+return EOF on download, so no local raw-artifact reanalysis is claimed.
 
-Recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
-reports `valid arms: A=2 B=2`, but its visible `run 2 arm B` fragment repeats
-the original `run-1-A` values (including p50 7.330 ms and GC 102 / 1,515.429 ms)
-and does not expose the complete, correctly associated four-arm metrics. The
-original and recovered artifact downloads, plus local log retrieval, returned
-EOF. Thus the valid-arm count cannot be reconciled with per-arm results here.
-**Exclude this run from any A/B mean, effect estimate, tuning decision, or
-product-best claim.** Revisit only if a complete, arm-associated receipt becomes
-available. This synthetic run does not establish whole-tick MSPT, full-pack
-behavior, capacity, an unchanged Forge-client join, or 24-hour stability.
+| Arm | Sample (bots / ticks / seconds) | Tick-method p50/p95/p99 (ms) | CPU (% host) | RSS (MB) | Whole-run GC pauses / total / max STW (ms) | Action probe confirmed/attempts; failed; no_target |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1-A, VALID | 30 / 5,985 / 299.25 | 7.330 / 12.720 / 17.066 | 11 | 2,553 | 102 / 1,515.429 / 72.607 | 45/52; 5; 2 |
+| 2-B, VALID | 30 / 5,984 / 299.22 | 5.235 / 10.001 / 13.001 | 10 | 2,560 | 86 / 1,375.384 / 91.175 | 51/53; 2; 2 |
+| 3-B, VALID | 30 / 5,966 / 298.30 | 4.908 / 9.085 / 12.071 | 9 | 2,564 | 85 / 1,342.448 / 76.919 | 51/53; 2; 2 |
+| 4-A, VALID | 30 / 5,967 / 298.35 | 7.517 / 12.736 / 16.973 | 10 | 2,575 | 101 / 1,508.442 / 71.593 | 51/52; 1; 3 |
+
+Means across the two repeats per side (A = runs 1 and 4; B = runs 2 and 3):
+
+| Metric | A | B | A→B |
+| --- | ---: | ---: | ---: |
+| Tick-method p50 / p95 / p99 (ms) | 7.424 / 12.728 / 17.020 | 5.072 / 9.543 / 12.536 | lower by 31.7% / 25.0% / 26.3% |
+| CPU (% host) | 10.5 | 9.5 | −1.0 percentage point |
+| RSS (MB) | 2,564 | 2,562 | −2 MB |
+| Mean whole-run GC pauses / total (ms) | 101.5 / 1,511.936 | 85.5 / 1,358.916 | −15.8% pauses / −10.1% time |
+| Worst full-run STW pause (ms) | 72.607 | 91.175 | +25.6% |
+
+This is a **mixed, exploratory candidate-bundle result**: tick-method
+percentiles and mean GC totals are lower, CPU is modestly lower and RSS is
+nearly unchanged, but the worst STW pause increased. CPU/RSS are medians over
+the steady resource samples; GC is whole-run (including startup/join), and the
+tick percentiles are instrumented method durations—not whole-server-tick MSPT.
+The action probe covers only targeted synthetic natural-block digs; it is not a
+full mod/plugin functionality test. Two repeats over roughly five minutes on a
+public subset do not establish production safety, full-pack behavior, capacity,
+an unchanged Forge-client join, or 24-hour stability. **Do not promote the
+Lithium bundle or record it as product best.** Product metrics and site
+`best_history` remain NOT MEASURED / empty.

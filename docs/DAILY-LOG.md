@@ -914,3 +914,33 @@ this changes it into the build command for the current repository artifact:
   whole-tick MSPT, capacity, original Forge-client compatibility nor 24-hour
   stability. Details are cross-linked in `docs/BEST.md`, `docs/NEXT.md` and
   `docs/AGENT-MEMORY.md`.
+
+## PERF-01 — complete Lithium ABBA receipt recovered; bundle not promoted
+
+- To resolve the missing arm association, commit `7869c046` added
+  `tools/ci/summarize_lithium_receipt.py`: one check annotation per arm, strict
+  ABBA order, valid gate, CPU/RSS, tick sample, whole-run GC, action-probe and B
+  candidate/config markers. The four focused summarizer tests passed; workflow
+  safety passed 5/5 and recovery tests 6/6; YAML/shell syntax and the
+  public-tree check passed.
+- Hosted recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304)
+  completed successfully against original run
+  [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873).
+  It reported the expected 1-A / 2-B / 3-B / 4-A sequence, all four `VALID`,
+  and `valid arms: A=2 B=2`. Both B arms showed the same candidate SHA prefix
+  `dac7f49678d3`, Lithium loaded, and the entity-filtering mixin disabled. The
+  raw recovered artifact still returned EOF; values below are from these hosted
+  check annotations, not a local artifact inspection.
+- Four-arm values (A1, B1, B2, A2): tick-method p50/p95/p99 respectively
+  7.330/12.720/17.066, 5.235/10.001/13.001, 4.908/9.085/12.071,
+  7.517/12.736/16.973 ms; CPU 11/10/9/10% host; RSS 2,553/2,560/2,564/2,575
+  MB; whole-run GC pauses/time/max STW 102/1,515.429/72.607,
+  86/1,375.384/91.175, 85/1,342.448/76.919, 101/1,508.442/71.593.
+- Means A (arms 1,4)→B (arms 2,3): p50/p95/p99 7.424/12.728/17.020→
+  5.072/9.543/12.536 ms; CPU 10.5→9.5% host; RSS 2,564→2,562 MB; mean GC
+  101.5 pauses / 1,511.936→85.5 / 1,358.916 ms; worst full-run STW
+  72.607→91.175 ms. This is a mixed synthetic result: tick-method percentiles
+  and mean GC totals fell, but worst STW increased 25.6%. The B treatment is a
+  combined unofficial Lithium pre-release plus mixin disable, not Lithium-only
+  attribution. Do not promote it or treat these diagnostics as whole-tick
+  MSPT, full-pack, capacity, unchanged Forge-client or 24-hour proof.

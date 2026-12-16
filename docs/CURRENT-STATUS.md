@@ -166,13 +166,16 @@ waiting for heavy load tests. The full objective is **not achieved**.
   Top self-samples repeat Java-owned state/shape/map operations; this is not
   MSPT and does not justify a Rust port. Profile summary and limits are in
   `docs/NEXT.md` / `docs/AGENT-MEMORY.md`.
-- **Lithium exploratory follow-up** [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873):
-  original annotations expose only one A and one B arm; recovery
-  [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
-  reports 2/2 valid per side but its visible B-labelled fragment repeats the
-  original A metrics. Artifact/log retrieval returned EOF. This run is
-  quarantined: no ABBA mean, treatment-effect claim, or production inference.
-  See `docs/BEST.md` for the partial values and exact caveats.
+- **Lithium exploratory compatibility/actions ABBA**
+  [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873):
+  structured receipt recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304)
+  associates all four valid arms (A=2, B=2). Two-repeat A→B means: tick-method
+  p50/p95 7.424/12.728→5.072/9.543 ms, CPU 10.5→9.5% host, RSS 2,564→2,562 MB,
+  mean whole-run GC 101.5 / 1,511.936→85.5 / 1,358.916 pauses/ms; worst STW
+  rose 72.607→91.175 ms. This is a combined unofficial Lithium + mixin-disable
+  synthetic treatment, not an isolated Lithium effect or product result; it is
+  not promoted. Raw artifact downloads still return EOF. Full details/limits:
+  `docs/BEST.md` and `docs/AGENT-MEMORY.md`.
 - **Architecture decision under the current owner rules**: changing the hybrid
   base or architecture, including a Rust server with a Forge/Bukkit compatibility
   layer, is authorized; the unchanged Forge client, original client JARs, owner
