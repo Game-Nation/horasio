@@ -797,3 +797,7 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - `ChunkManager.access$400(ChunkManager)` returns field `viewDistance` (`field_219247_A`), a plain getter.
 - `EntityTracker.func_241091_a_(int)` (private) loads `ChunkManager.access$300(...)` → `ServerWorld.func_73046_m()` → `MinecraftServer.func_230512_b_(int)` and returns its int. The argument is the caller's value. What `func_230512_b_` computes is not established by this dump; do not name it or claim a clamp until its body is read.
 - Consequence for the kernel: `range = min(passengerRange, (viewDistance − 1) * 16)` in the `func_219400_b` rule is still the working hypothesis. Parity must not be claimed until `func_241091_a_`'s effect on that value is confirmed.
+
+### RUST-01 — MinecraftServer.func_230512_b_ read (run 49933784040, commit 5e6c0da4)
+- `MinecraftServer.func_230512_b_(int)` body is `iload_1; ireturn`: an identity. So `EntityTracker.func_241091_a_(int)` returns its argument unchanged. The only clamp in the tracking range is `(viewDistance − 1) * 16` plus the passenger range. This corrects the earlier open question.
+- Kernel primitives added (`b741cc98`, `chunk_rule` module in `native/kernels/tracker_delta`): `effective_range`, `inside`, `block_to_chunk`, `chunk_distance`, with unit tests. Not wired; parity against Java not yet run.

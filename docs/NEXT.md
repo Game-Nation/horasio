@@ -484,3 +484,5 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Vanilla tracking rule is chunk-based (Chebyshev chunk distance ≤ viewDistance) with a square block range; spectator and passenger terms apply. The tracker_delta Euclidean kernel does not match and stays unwired.
 - Run 49932305105 (commit 2198752a) read `access$400` (viewDistance getter) and `func_241091_a_`. The meaning of `MinecraftServer.func_230512_b_` is still unread.
 - Next: read `func_230512_b_`, then build a parity-tested kernel for the `func_219400_b` decision on CI. No wiring before parity; A/B on the 30-bot profile only after that.
+
+- Update 2026-12-04: `MinecraftServer.func_230512_b_(int)` is an identity (run 49933784040). The range is min(passenger range, (viewDistance−1)*16). `chunk_rule` primitives added in `b741cc98` with unit tests; kernel-compile CI next. Still not wired.
