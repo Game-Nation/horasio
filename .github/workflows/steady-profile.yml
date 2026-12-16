@@ -379,6 +379,30 @@ jobs:
           echo "::notice title=tick analysis ${target} bots::${out//$'\n'/ }"
           echo "::notice title=config in effect::view-distance / simulation-distance: $(grep -a '^view-distance=\|^simulation-distance=' "$d/server.properties" 2>/dev/null | tr '\n' ' ' || echo missing) (override input: ${HOLD_VIEW_DISTANCE:-none})"
           echo "::notice title=tick analysis input::ticks.csv $(wc -l < "$d/ticks.csv" 2>/dev/null || echo missing) rows; hold.raw.txt $(grep -c '^HOLD_STATUS ' "$d/hold.raw.txt" 2>/dev/null || echo 0) HOLD_STATUS lines"
+      - name: EntityTracker bytecode summary (profile, not committed)
+        if: always() && inputs.mode == 'profile'
+        shell: bash
+        run: |
+          set -uo pipefail
+          d=srv/mf/arclight-mods-plugins-perf
+          target_cls='net/minecraft/world/server/ChunkManager$EntityTracker.class'
+          jar=""
+          for j in $(find "$d" srv/mf -maxdepth 3 -name '*.jar' 2>/dev/null); do
+            if unzip -l "$j" 2>/dev/null | grep -q "$target_cls"; then jar="$j"; break; fi
+          done
+          if [ -z "$jar" ]; then echo "::notice title=EntityTracker bytecode::no jar with $target_cls found"; exit 0; fi
+          out="$RUNNER_TEMP/entitytracker-javap.txt"
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > "$out" 2>&1 || true
+          echo "::notice title=EntityTracker bytecode::jar=${jar##*/} methods=$(grep -c '^  [a-z].*(' "$out") lines=$(wc -l < "$out")"
+          # Summarise only method signatures and the invoke targets of the hot method, not the whole class.
+          grep -aE '^  [a-zA-Z].*\(' "$out" | sed 's/^ *//' | cut -c1-160 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=EntityTracker method::${escaped}"
+          done || true
+          awk '/^  [a-zA-Z].*\(/{m=$0} /invoke/{ if (m ~ /func_219400_b|func_219397_a/) print m " || " $0 }' "$out" | sed 's/^ *//' | cut -c1-200 | head -60 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=EntityTracker invoke::${escaped}"
+          done || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
