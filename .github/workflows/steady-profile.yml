@@ -1257,6 +1257,17 @@ jobs:
             echo "::notice title=tracker-delta tests::${escaped}"
           done || true
           exit $rc
+      - name: Tracker-delta Java-vs-Rust parity and timing (microbenchmark)
+        shell: bash
+        run: |
+          set -uo pipefail
+          bash tools/parity/tracker_delta_bench.sh 2>&1 | tee "$RUNNER_TEMP/tracker-delta-bench.log"
+          rc=${PIPESTATUS[0]}
+          grep -aE '^(PARITY|TIMING|VERDICT)' "$RUNNER_TEMP/tracker-delta-bench.log" | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=tracker-delta bench::${escaped}"
+          done || true
+          exit $rc
       - name: Report compile result
         if: always()
         run: |
