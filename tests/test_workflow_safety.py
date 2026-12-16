@@ -107,6 +107,21 @@ class WorkflowSafetyTest(unittest.TestCase):
         hold = (ROOT / 'tools/ci/mf_hold.sh').read_text()
         self.assertIn('size_t[[:space:]]+G1HeapRegionSize', hold)
 
+    def test_lithium_recovery_publishes_arm_diagnostics(self):
+        path = WORKFLOWS / 'steady-profile.yml'
+        text = path.read_text()
+        workflow = yaml.safe_load(text)
+        job = workflow['jobs']['recover']
+        step = next(item for item in job['steps']
+                    if item.get('name') == 'Recover published receipt from an earlier run log')
+        run = step['run']
+        self.assertIn('recover_profile_receipt.py', run)
+        self.assertIn('Recovered Lithium receipt', run)
+        self.assertIn('valid arms:', run)
+        self.assertIn('SAMPLED\\ FULL\\ POPULATION', run)
+        self.assertIn('ACTION_PROBE', run)
+        self.assertIn('GC:\\ pauses', run)
+
 
 if __name__ == '__main__':
     unittest.main()

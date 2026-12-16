@@ -973,6 +973,17 @@ jobs:
           else
             gh run view "$RECOVER_RUN" --log > /tmp/recover.log
             python3 tools/ci/recover_profile_receipt.py "$RECOVER_RUN" /tmp/recover.log
+            receipt="bench/profile/lithium-ab-${RECOVER_RUN}.txt"
+            test -s "$receipt"
+            while IFS= read -r line; do
+              case "$line" in
+                'Exploratory A/B '*|'valid arms:'*|'== run '*|*SAMPLED\ FULL\ POPULATION*|*INVALID*|*ACTION_PROBE*|*VALID\ sampled\ population*|*consum:*|*GC:\ pauses*)
+                  escaped=${line//'%'/'%25'}
+                  escaped=${escaped//$'\r'/'%0D'}
+                  escaped=${escaped//$'\n'/'%0A'}
+                  echo "::notice title=Recovered Lithium receipt::${escaped}";;
+              esac
+            done < "$receipt"
           fi
       - name: Upload recovered receipt
         uses: actions/upload-artifact@v4
