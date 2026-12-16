@@ -65,6 +65,21 @@ class RecoverBenchSummaryTest(unittest.TestCase):
             write_summary(output, rows)
             self.assertEqual(output.read_text(), rows[0] + '\n')
 
+    def test_recovers_server_startup_failure_hints(self):
+        with tempfile.TemporaryDirectory(prefix='synthetic-summary-') as tmp:
+            arm = Path(tmp) / 'run-1-A'
+            arm.mkdir()
+            (arm / 'runner.log').write_text(
+                '  NU A BOOTAT -- nu se măsoară jucători pe el\n'
+                '    cauza: java.lang.IllegalStateException: synthetic failure\n')
+            (arm / 'stdout.log').write_text(
+                'Caused by: java.lang.IllegalStateException: synthetic failure\n')
+
+            row, = summarize(Path(tmp), kind='g1-refproc-2g-summary')
+            self.assertIn('runner-hints=NU A BOOTAT', row)
+            self.assertIn('cauza: java.lang.IllegalStateException', row)
+            self.assertIn('server-startup-hints=Caused by: java.lang.IllegalStateException', row)
+
     def test_reports_exact_matrix_gate_checks_and_gc_json_types(self):
         with tempfile.TemporaryDirectory(prefix='synthetic-summary-') as tmp:
             arm = Path(tmp) / 'run-1-A'

@@ -13,6 +13,12 @@ except ImportError:  # Direct script execution in the recovery workflow.
     from gc_parse import parse as parse_gc_log
 
 ARM = re.compile(r'^run-[1-4]-[AB]$')
+RUNNER_HINT = re.compile(
+    r'(INVALID|BOOT|Done|procesul a murit|NU A BOOTAT|cauza:|tip:|coada:|'
+    r'JVM_FLAG|NETWORK:|GC:|FAILED|ERROR|EXCEPTION)', re.IGNORECASE)
+SERVER_HINT = re.compile(
+    r'(Exception|Error|Caused by|Done \(|failed|fatal|crash|unable|bind|'
+    r'address already in use|mixin.*(fail|error)|Failed to)', re.IGNORECASE)
 
 def line(path, prefix):
     if path.is_file():
@@ -134,6 +140,23 @@ def matrix_gate_checks(directory, require_flag=False):
     return status, rendered
 
 
+def diagnostic_excerpt(path, pattern, limit=8, char_limit=220):
+    path = Path(path)
+    if not path.is_file():
+        return 'missing'
+    try:
+        matches = []
+        for text in path.read_text(errors='replace').splitlines():
+            text = text.strip()
+            if pattern.search(text):
+                matches.append(text[:char_limit])
+                if len(matches) >= limit:
+                    break
+        return ' | '.join(matches) if matches else 'no matching diagnostics'
+    except OSError as exc:
+        return f'unreadable ({exc.__class__.__name__})'
+
+
 def summarize(root, require_flag=False, kind=''):
     dirs = sorted(p for p in root.rglob('*') if p.is_dir() and ARM.fullmatch(p.name))
     if not dirs:
@@ -184,6 +207,8 @@ def summarize(root, require_flag=False, kind=''):
         else:
             analysis_markers = 'analysis.txt missing'
         matrix_status, matrix_checks = matrix_gate_checks(d, require_flag=require_flag)
+        runner_hints = diagnostic_excerpt(d / 'runner.log', RUNNER_HINT)
+        server_hints = diagnostic_excerpt(d / 'stdout.log', SERVER_HINT, limit=5)
         resource = line(d / 'receipt.txt', 'consum:')
         gc = 'unavailable'
         summary_file = d / 'gc-summary.json'
@@ -205,7 +230,8 @@ def summarize(root, require_flag=False, kind=''):
         yield (f'kind={kind or "unspecified"} {d.name} | gate={gate} | matrix-checks={matrix_status} '
                f'[{matrix_checks}] | flag={flag} | runtime-flag={runtime_flag} | '
                f'listener={listener} | {gates} | {verdicts} | {statuses} | {ticks} | {marker} | '
-               f'{action} | analysis-markers={analysis_markers} | {analysis} | {resource} | {gc}')
+               f'{action} | analysis-markers={analysis_markers} | {analysis} | {resource} | {gc} | '
+               f'runner-hints={runner_hints} | server-startup-hints={server_hints}')
 
 
 def main():
