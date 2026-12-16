@@ -379,6 +379,17 @@ jobs:
           echo "::notice title=tick analysis ${target} bots::${out//$'\n'/ }"
           echo "::notice title=config in effect::view-distance / simulation-distance: $(grep -a '^view-distance=\|^simulation-distance=' "$d/server.properties" 2>/dev/null | tr '\n' ' ' || echo missing) (override input: ${HOLD_VIEW_DISTANCE:-none})"
           echo "::notice title=tick analysis input::ticks.csv $(wc -l < "$d/ticks.csv" 2>/dev/null || echo missing) rows; hold.raw.txt $(grep -c '^HOLD_STATUS ' "$d/hold.raw.txt" 2>/dev/null || echo 0) HOLD_STATUS lines"
+      - name: Range-rule bytecode (profile, not committed)
+        if: always() && inputs.mode == 'profile'
+        shell: bash
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          if [ -z "$jar" ]; then echo "::notice title=range rule::no server jar found"; exit 0; fi
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager' > "$RUNNER_TEMP/cm.txt" 2>&1 || true
+          javap -c -p -classpath "$jar" 'net.minecraft.entity.Entity' > "$RUNNER_TEMP/ent.txt" 2>&1 || true
+          python3 tools/ci/javap_method_ops.py "$RUNNER_TEMP/cm.txt" access\$400 access\$500 func_219219_b 2>&1 || true
+          python3 tools/ci/javap_method_ops.py "$RUNNER_TEMP/ent.txt" func_174827_a 2>&1 || true
       - name: EntityTracker bytecode summary (profile, not committed)
         if: always() && inputs.mode == 'profile'
         shell: bash
