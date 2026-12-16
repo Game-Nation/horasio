@@ -1,0 +1,215 @@
+//! Batched tracking deltas for player/entity visibility.
+//!
+//! # What it replaces
+//!
+//! Every tick, the server asks for every entity, for every player, whether the
+//! player is within tracking range, and then adds or removes that player from
+//! the entity's tracked set. Most pairs do not change state between ticks, but
+//! the Java code still hashes and probes a set for every pair.
+//!
+//! This kernel keeps the tracked state as a bitset per entity (one bit per
+//! player) and returns only the pairs whose bit flipped. The Java side applies
+//! those deltas to the real tracker. Unchanged pairs cost one compare.
+//!
+//! # Contract
+//!
+//! * Positions are the horizontal (x, z) pair of each player and entity, as
+//!   flat `f64` arrays: `players = [x0, z0, x1, z1, ...]`.
+//! * A pair is in range when `dx*dx + dz*dz <= radius2`. The tie goes to
+//!   tracked: a player exactly on the radius stays tracked. This is the same
+//!   tie rule the entity culler uses (keep rather than drop when in doubt).
+//! * Output order is entity-major, then player ascending, identical to the
+//!   naive reference, so the Java side can apply deltas in order.
+//! * `state` holds `entities * words` u64 words, `words = ceil(players / 64)`.
+//!   It is owned by the caller and persists across ticks. Zero-initialised
+//!   state means "nobody tracked yet".
+//!
+//! # What this does not do
+//!
+//! It does not decide what a tracked entity sends to a player, does not touch
+//! chunks, does not handle vanilla's chunk-based range rule, and does not
+//! replace any Java callback. Whether vanilla's range rule equals this radius
+//! test is a separate check that the Java side must make before wiring.
+
+/// Number of u64 words needed to hold one bit per player.
+pub fn words_for(players: usize) -> usize {
+    players.div_ceil(64)
+}
+
+/// One pair whose tracking state changed this tick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Delta {
+    pub entity: u32,
+    pub player: u32,
+    /// `true` = became tracked (add), `false` = stopped being tracked (remove).
+    pub tracked: bool,
+}
+
+/// Advance the tracked state by one tick and append every changed pair.
+///
+/// Returns the number of deltas appended. Panics are not expected: a size
+/// mismatch returns `Err` instead, so a JNI caller can fall back to Java.
+pub fn step(
+    players: &[f64],
+    entities: &[f64],
+    radius2: f64,
+    state: &mut [u64],
+    out: &mut Vec<Delta>,
+) -> Result<usize, &'static str> {
+    if players.len() % 2 != 0 || entities.len() % 2 != 0 {
+        return Err("coordinate array must hold x,z pairs");
+    }
+    let np = players.len() / 2;
+    let ne = entities.len() / 2;
+    let words = words_for(np);
+    if state.len() != ne * words {
+        return Err("state size does not match entities * words");
+    }
+    if !radius2.is_finite() || radius2 < 0.0 {
+        return Err("radius2 must be finite and non-negative");
+    }
+    let before = out.len();
+    for e in 0..ne {
+        let ex = entities[2 * e];
+        let ez = entities[2 * e + 1];
+        let row = &mut state[e * words..(e + 1) * words];
+        for p in 0..np {
+            let dx = players[2 * p] - ex;
+            let dz = players[2 * p + 1] - ez;
+            let inside = dx * dx + dz * dz <= radius2;
+            let word = p >> 6;
+            let bit = 1u64 << (p & 63);
+            let was = row[word] & bit != 0;
+            if inside != was {
+                if inside {
+                    row[word] |= bit;
+                } else {
+                    row[word] &= !bit;
+                }
+                out.push(Delta { entity: e as u32, player: p as u32, tracked: inside });
+            }
+        }
+    }
+    Ok(out.len() - before)
+}
+
+/// Independent reference: one `bool` per pair, no bit tricks. Used as the
+/// oracle in tests. Kept deliberately naive so a shared bug is unlikely.
+pub fn step_naive(
+    players: &[(f64, f64)],
+    entities: &[(f64, f64)],
+    radius2: f64,
+    tracked: &mut [Vec<bool>],
+) -> Vec<Delta> {
+    let mut out = Vec::new();
+    for (e, &(ex, ez)) in entities.iter().enumerate() {
+        for (p, &(px, pz)) in players.iter().enumerate() {
+            let dx = px - ex;
+            let dz = pz - ez;
+            let inside = dx * dx + dz * dz <= radius2;
+            if tracked[e][p] != inside {
+                tracked[e][p] = inside;
+                out.push(Delta { entity: e as u32, player: p as u32, tracked: inside });
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn flat(v: &[(f64, f64)]) -> Vec<f64> {
+        v.iter().flat_map(|&(x, z)| [x, z]).collect()
+    }
+
+    #[test]
+    fn boundary_is_tracked_and_just_outside_is_not() {
+        // radius 10 at origin; player exactly on the circle at (10, 0).
+        let players = flat(&[(10.0, 0.0), (10.000001, 0.0)]);
+        let entities = flat(&[(0.0, 0.0)]);
+        let mut state = vec![0u64; words_for(2)];
+        let mut out = Vec::new();
+        let n = step(&players, &entities, 100.0, &mut state, &mut out).unwrap();
+        assert_eq!(n, 1);
+        assert_eq!(out[0], Delta { entity: 0, player: 0, tracked: true });
+    }
+
+    #[test]
+    fn no_change_means_no_deltas() {
+        let players = flat(&[(1.0, 1.0), (50.0, 50.0)]);
+        let entities = flat(&[(0.0, 0.0)]);
+        let mut state = vec![0u64; words_for(2)];
+        let mut out = Vec::new();
+        step(&players, &entities, 9.0, &mut state, &mut out).unwrap();
+        out.clear();
+        let n = step(&players, &entities, 9.0, &mut state, &mut out).unwrap();
+        assert_eq!(n, 0);
+    }
+
+    #[test]
+    fn leaving_range_emits_remove() {
+        let entities = flat(&[(0.0, 0.0)]);
+        let mut state = vec![0u64; words_for(1)];
+        let mut out = Vec::new();
+        step(&flat(&[(1.0, 0.0)]), &entities, 4.0, &mut state, &mut out).unwrap();
+        out.clear();
+        step(&flat(&[(9.0, 0.0)]), &entities, 4.0, &mut state, &mut out).unwrap();
+        assert_eq!(out, vec![Delta { entity: 0, player: 0, tracked: false }]);
+    }
+
+    #[test]
+    fn rejects_bad_shapes() {
+        let mut out = Vec::new();
+        assert!(step(&[1.0], &[0.0, 0.0], 1.0, &mut [0u64; 1], &mut out).is_err());
+        assert!(step(&[1.0, 2.0], &[0.0, 0.0], 1.0, &mut [0u64; 3], &mut out).is_err());
+        assert!(step(&[1.0, 2.0], &[0.0, 0.0], f64::NAN, &mut [0u64; 1], &mut out).is_err());
+        assert!(step(&[1.0, 2.0], &[0.0, 0.0], -1.0, &mut [0u64; 1], &mut out).is_err());
+    }
+
+    /// Parity against the naive oracle over many ticks, including more than
+    /// 64 players so the multi-word path is exercised.
+    #[test]
+    fn matches_naive_reference_over_moving_population() {
+        let mut seed: u64 = 0x9E37_79B9_7F4A_7C15;
+        let mut rnd = move || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let np = 131usize;
+        let ne = 57usize;
+        let mut players: Vec<(f64, f64)> =
+            (0..np).map(|_| (rnd() * 200.0 - 100.0, rnd() * 200.0 - 100.0)).collect();
+        let entities: Vec<(f64, f64)> =
+            (0..ne).map(|_| (rnd() * 200.0 - 100.0, rnd() * 200.0 - 100.0)).collect();
+        let r2 = 40.0 * 40.0;
+
+        let words = words_for(np);
+        let mut state = vec![0u64; ne * words];
+        let mut naive_tracked = vec![vec![false; np]; ne];
+        let mut total = 0usize;
+
+        for _tick in 0..300 {
+            for p in players.iter_mut() {
+                p.0 += rnd() * 6.0 - 3.0;
+                p.1 += rnd() * 6.0 - 3.0;
+            }
+            let mut fast = Vec::new();
+            step(&flat(&players), &flat(&entities), r2, &mut state, &mut fast).unwrap();
+            let slow = step_naive(&players, &entities, r2, &mut naive_tracked);
+            assert_eq!(fast, slow, "delta mismatch");
+            total += fast.len();
+            // The bitset must agree with the naive table after every tick.
+            for e in 0..ne {
+                for p in 0..np {
+                    let bit = state[e * words + (p >> 6)] & (1u64 << (p & 63)) != 0;
+                    assert_eq!(bit, naive_tracked[e][p]);
+                }
+            }
+        }
+        assert!(total > 0, "test population never crossed the radius");
+    }
+}
