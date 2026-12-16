@@ -416,6 +416,17 @@ jobs:
           names=$(grep -aE '^  [a-zA-Z].*[(]' "$out" | sed 's/^ *//; s/(.*//; s/.* //' | tr '\n' ' ')
           echo "::notice title=EntityTracker methods::${names}"
           python3 tools/ci/javap_tracker_summary.py "$out" func_219400_b || true
+      - name: Range-rule full bodies (profile, read only)
+        if: always() && inputs.mode == 'profile'
+        shell: bash
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          if [ -z "$jar" ]; then echo "::notice title=range bodies::no server jar"; exit 0; fi
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > "$RUNNER_TEMP/et.txt" 2>&1 || true
+          javap -c -p -classpath "$jar" 'net.minecraft.entity.player.PlayerEntity' 'net.minecraft.entity.Entity' > "$RUNNER_TEMP/pe.txt" 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" func_219400_b 4 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/pe.txt" func_174827_a 2 2>&1 || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
