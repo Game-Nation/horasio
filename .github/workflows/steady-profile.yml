@@ -395,10 +395,9 @@ jobs:
           javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > "$out" 2>&1 || true
           echo "::notice title=EntityTracker bytecode::jar=${jar##*/} methods=$(grep -c '^  [a-z].*(' "$out") lines=$(wc -l < "$out")"
           # Summarise only method signatures and the invoke targets of the hot method, not the whole class.
-          grep -aE '^  [a-zA-Z].*\(' "$out" | sed 's/^ *//' | cut -c1-160 | while IFS= read -r line; do
-            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
-            echo "::notice title=EntityTracker method::${escaped}"
-          done || true
+          # GitHub keeps at most 10 notices per step: one line with all method names.
+          names=$(grep -aE '^  [a-zA-Z].*[(]' "$out" | sed 's/^ *//; s/(.*//; s/.* //' | tr '\n' ' ')
+          echo "::notice title=EntityTracker methods::${names}"
           python3 tools/ci/javap_tracker_summary.py "$out" func_219400_b || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
