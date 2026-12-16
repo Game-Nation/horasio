@@ -1378,6 +1378,28 @@ Using forgeMods: [
     modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
   }
 ]
+HOLD_INFO version=1.16.5 fml=applied
+HOLD_STATUS {"label":"prof","at":1797416654766,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416659766,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416664766,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416669766,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416674766,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416679766,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416684767,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416689768,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416694768,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416699767,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416704770,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416709770,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416714769,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416719770,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416724770,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416729771,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416734771,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416739770,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416744770,"target":60,"alive":60}
+HOLD_STATUS {"label":"prof","at":1797416745083,"target":60,"alive":60}
 RUNG prof target=60 alive=60 lost=0
-HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":["joined in 5.3s","joined in 4.7s","joined in 5.8s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[]}
+HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":[8200,22700,8200,8900,8800,9600,9500,10500,10300,11200,11100,11900,11700,12700,12300,13400,13000,14100,13800,14700,14300,15200,15000,16000,15800,16400,16100,17000,16900,17600,17200,18100,17700,21000,18900,21800,21300,22400,21200,22900,21600,23700,21800,24400,22400,25100,22800,26500,23600,26700,24000,28400,24800,28400,25000,28400,26300,28400,26900,28400],"join_outcomes":["joined in 8.2s","joined in 22.7s","joined in 8.2s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
 VERDICT prof: HELD all 60 for 90s
+HOLD_ERR (none recorded -- the bots never reached the server)
