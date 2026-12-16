@@ -216,3 +216,63 @@ mod tests {
         assert!(total > 0, "test population never crossed the radius");
     }
 }
+
+/// Vanilla `EntityTracker` chunk-rule primitives, transcribed from the 1.16.5
+/// server bytecode (`EntityTracker.func_219400_b`, `func_229843_b_`,
+/// `func_241091_a_`, `ChunkManager.access$400`, `func_219232_a`).
+/// Pure functions; parity is NOT yet established against Java.
+pub mod chunk_rule {
+    /// Effective block range: min(passenger-aware tracking range, (viewDistance - 1) * 16).
+    /// `func_241091_a_` is an identity on its argument (MinecraftServer.func_230512_b_ returns it).
+    pub fn effective_range(passenger_range_blocks: f64, view_distance: i32) -> f64 {
+        let vd_range = ((view_distance - 1) * 16) as f64;
+        if passenger_range_blocks < vd_range { passenger_range_blocks } else { vd_range }
+    }
+
+    /// Inside iff |dx| <= range and |dz| <= range and the entity's spectator term allows it.
+    pub fn inside(dx: f64, dz: f64, range: f64, spectator_ok: bool) -> bool {
+        spectator_ok && dx.abs() <= range && dz.abs() <= range
+    }
+
+    /// Floor division of a block coordinate into a chunk coordinate.
+    pub fn block_to_chunk(b: f64) -> i32 {
+        b.floor().div_euclid(16.0) as i32
+    }
+
+    /// Chebyshev chunk distance `max(|cx - vx|, |cz - vz|)` (`func_219232_a`).
+    pub fn chunk_distance(cx: i32, cz: i32, vx: i32, vz: i32) -> i32 {
+        (cx - vx).abs().max((cz - vz).abs())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn range_is_clamped_by_view_distance() {
+            assert_eq!(effective_range(256.0, 6), 80.0);
+            assert_eq!(effective_range(64.0, 6), 64.0);
+            assert_eq!(effective_range(256.0, 1), 0.0);
+        }
+
+        #[test]
+        fn inside_is_square_and_respects_spectator_term() {
+            assert!(inside(80.0, -80.0, 80.0, true));
+            assert!(!inside(80.5, 0.0, 80.0, true));
+            assert!(!inside(0.0, 0.0, 80.0, false));
+        }
+
+        #[test]
+        fn chunk_distance_is_chebyshev() {
+            assert_eq!(chunk_distance(3, -2, 0, 0), 3);
+            assert_eq!(chunk_distance(-5, 4, -2, 1), 3);
+        }
+
+        #[test]
+        fn block_to_chunk_floors_negatives() {
+            assert_eq!(block_to_chunk(-0.5), -1);
+            assert_eq!(block_to_chunk(15.9), 0);
+            assert_eq!(block_to_chunk(16.0), 1);
+        }
+    }
+}
