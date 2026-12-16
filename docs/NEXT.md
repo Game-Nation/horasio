@@ -116,8 +116,8 @@ synthetic evidence is always labeled synthetic.
 | --- | --- | --- | --- | --- |
 | HYB-01 | Complete private 1.16.5 candidate and prove the owner's unchanged Forge client, mods and 14 plugins. | Exact manifest inputs and compatible Forge 36.2.42 engine are privately hash-verified; bounded isolated server boots; a real unchanged Forge client joins and plugin/mod behavior is checked. Attach private-safe evidence and the run URL; never publish JARs or private logs. | BLOCKED: 8 exact mod inputs and a verified 36.2.42 hybrid runtime are not available in the workspace or the targeted connected-storage search. | Obtain the exact inputs from a legitimate private source, verify manifest hashes, then identify a compatible engine. Do not substitute builds or upload binaries to public artifacts. |
 | MET-01 | Capture one-second real process metrics during idle and a smoke workload, with a CSV artifact. | A hosted run URL and artifact contain timestamped CPU, RSS, JVM heap (when `jstat` works), GC pause count/time from the JVM log, thread count and network counters. Mark network counters as network-namespace totals, not PID-local. This clean Arclight/OxiHybrid smoke is synthetic evidence only. | DONE — synthetic only; hosted evidence in run 49770084121 below. | Reuse the sampler for a later isolated candidate; do not treat this as the full-pack A/B or a performance result. |
-| PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — the single-flag plain-G1 `ParallelRefProcEnabled` ABBA at 2G/3G passed all arm gates in [49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258); recovery [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091) and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484) confirm effective flag, listener, clean agent, 4/4 shards, ≥118 s samples, CPU/RSS and parseable GC. Disabling the flag is mixed; no setting promoted. Full-pack/product baseline remains blocked. | Keep the owner-pack benchmark blocked until HYB-01 supplies exact inputs and verified Forge 36.2.42. Do not promote `ParallelRefProcEnabled=false`; if continuing synthetic tuning, retain same-heap ABBA and one-flag attribution. Results and scope limits are in `docs/BEST.md`. |
-| RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | TODO — first profile candidate traced and rejected as unsuitable for Rust; no code/A-B change. Run after config/flags and known optimization patches, following a fresh profile. | Trace the next candidate from run 49757096630 only when the profile/stack is accessible; reject Java object/shape APIs unless a narrow batchable kernel and parity oracle are demonstrated. Raw profile artifact remains inaccessible here. |
+| PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — both one-flag G1 tests (`ParallelRefProcEnabled` and `G1HeapRegionSize=8M`) produced valid same-heap A/B evidence, but results are mixed and no setting was promoted. Region-size 2G passed in [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114) (recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)); the 3G matrix job passed in [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933) (recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335)). Fresh profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) reconfirmed Java object/shape methods as top CPU samples; no Rust change is justified. Lithium follow-up [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873) has a recovery annotation reporting 2/2 valid arms per side in [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338), but the recovered `run 2 arm B` fragment repeats the original `run-1-A` metrics and the rest of the four-arm receipt is unavailable (artifact/log downloads returned EOF). Keep it quarantined: no ABBA mean or treatment-effect decision is safe. Full-pack/product baseline remains blocked. | Keep the owner-pack benchmark blocked until HYB-01 supplies exact inputs and verified Forge 36.2.42. Do not promote either JVM flag or Lithium. Repair/verify complete four-arm receipt association for the existing Lithium run before interpreting it; use only existing queue experiments with all arms and scope evidence. Results and limits are in `docs/BEST.md` and `docs/AGENT-MEMORY.md`. |
+| RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | TODO — refreshed profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) is valid (30/30 synthetic bots; 1,296 Server-thread samples), but its top entries again lead with Java-owned `AbstractBlockState.func_204520` and `VoxelShapeSpliterator.func_234878`; no bounded Rust kernel or code/A-B change identified. | Trace a distinct hotspot only if accessible caller/stack evidence exposes a narrow batchable kernel with an independent Java parity oracle. Do not port Java object/shape/collection operations based on CPU sample share alone. |
 | STUDY-22 | Complete the requested pinned-SHA audit of Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather and Oxide. | 22 cards plus a summary table record exact SHA, LICENSE text/file, last commit, AI/agent policies and public developer statements, every workflow/trigger/runner/job/script/matrix/cache, testing/parity/benchmark and work-splitting methods, build/test results when safely runnable, reusable paths and COPY/REIMPLEMENT/SKIP decision. Run URL(s) recorded. No upstream PRs/issues/comments or code without license clearance. | TODO — parallel only; never blocks HYB-01, MET-01 or RUST-01 | Continue the existing partial ledger: verify pinned identities and licenses first, then write one bounded card at a time. Record inaccessible hosts/statements as gaps, not as completed review. |
 | EXT-01 | Provide the requested Chrome continuation extension for the queue prompt. | Source/package, reproducible local checks and a manual Arena-page smoke URL/result. It must show a visible stop control and send counter, avoid reading workspace/secrets, and never claim Arena compatibility without a real page test. | TODO — supporting tool, not a server result | Check the workspace for the previously mentioned extension artifact; if none is present, implement and test it only after the higher-priority metric task. |
 
@@ -237,6 +237,71 @@ synthetic evidence is always labeled synthetic.
   2,516→2,640 MB, and worst pause was 153.401→161.434 ms. The results are
   mixed: no flag is promoted. This completes the one-flag synthetic comparison,
   not the broader PERF-01 product benchmark or a capacity/stability claim.
+
+### One-flag plain-G1 follow-up — `G1HeapRegionSize` (no setting promoted)
+
+A = plain G1/JDK 11 with the ergonomic heap-region size (1 MiB); B = the same
+plain G1 plus only `-XX:G1HeapRegionSize=8M` (effective 8 MiB, command-line
+origin). The workflow now captures the flag in each JVM receipt and accepts
+whitespace-padded `PrintFlagsFinal` values. Commit `880b97a5` adds a selectable
+single-heap matrix dispatch so an invalid sibling heap can be rerun alone.
+
+- The 2G four-arm ABBA passed all validity gates in
+  [run 49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114)
+  at `880b97a50f5d4ebf5c2007dc871e112c51739726`; recovery
+  [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)
+  records all four arms. Fixture manifest SHA-256:
+  `b5b60a7756b4f2506c38cad2f695ed266132aeb5cc8f05e4f5f5cdc8ebb2e300`.
+- The 3G four-arm matrix job passed all gates in
+  [run 49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933)
+  at `1cc9fbf386189f43a5a316029738ef8023cd77ab`; its sibling 2G job failed,
+  so the overall workflow failed. Use only the successful 3G matrix job and its
+  recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335).
+  Fixture manifest SHA-256:
+  `c88141666186d0300a86ec1d5226e1f88208de0b856973237ab59ea91c7d7308`.
+- A later 3G-only retry,
+  [49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159),
+  selected the intended single stratum but failed validity: B arm 2 held only
+  3/4 shards. Recovery [49832873142](https://github.com/iZentric/horasio/actions/runs/49832873142)
+  confirms the failure; do not interpret this retry's performance values. The
+  earlier 3G matrix job remains the valid evidence. The 2G/3G fixture hashes
+  differ; compare only within each heap.
+
+The values below average the two A or two B repeats per heap. CPU is the mean of
+the rounded per-run process-median host percentages; RSS and tick-method
+p50/p95 are means across the repeats. GC total is the mean of each full-run
+pause total; max STW is the worst observed pause across the two logs.
+
+| Heap | A ergonomic 1 MiB → B explicit 8 MiB | CPU (% host) | RSS (MB) | Tick-method p50 / p95 (ms) | Mean GC pauses / total (ms) | Worst full-run STW (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2G | A → B | 17.5 → 18.5 | 2,095.5 → 2,035 | 10.312 / 25.016 → 10.608 / 25.184 | 46.5 / 1,764.664 → 51.5 / 2,014.097 | 189.638 → 185.740 |
+| 3G | A → B | 11.5 → 12.0 | 2,703 → 2,669.5 | 7.304 / 13.214 → 7.451 / 13.272 | 46.5 / 1,463.347 → 44.5 / 1,327.838 | 116.341 → 203.985 |
+
+At 2G, B slightly worsened p50/p95, raised CPU by 1 percentage point and
+increased mean whole-run GC time 14.1%; lower RSS and a 2.1% lower worst pause
+do not offset that. At 3G, B slightly worsened p50/p95 and CPU, lowered RSS and
+mean GC time, but the worst pause rose 75.3%. With two repeats per arm and a
+short instrumented public subset, this is mixed evidence, not a product
+setting. Do not promote `G1HeapRegionSize=8M`; no default/server configuration
+was changed. Runner receipts retain `fetched=0 already=6 failed=0 bad_hash=1`.
+
+To continue the profiling queue after the mixed flag result, fresh profile
+[49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+passed its JFR validity gate with 30/30 synthetic bots, a 1,481,238-byte
+recording and 1,296 Server-thread samples. Top Server-thread CPU shares were
+`AbstractBlockState.func_204520` 3.32%, `VoxelShapeSpliterator.func_234878`
+3.16%, `HashMap.remove` 2.85%, `Long2ObjectOpenHashMap.find` 2.55%, and
+`HashMap.getNode` 2.47%. These are CPU sample shares, not MSPT or tick-time
+shares. The leading state accessor and shape traversal are Java-owned object
+operations already rejected as unsuitable for a direct Rust port; this profile
+identifies no bounded Rust kernel or measured speedup. The annotation summary
+is available; no raw-profile reanalysis is claimed.
+
+Local validation on the workflow changes: workflow YAML parsed, extracted
+experiment shell and `tools/ci/mf_hold.sh` passed `bash -n`, focused workflow
+safety tests passed 4/4, recovery tests 6/6, and `git diff --check` passed. A
+local Temurin/OpenJDK 11 `PrintFlagsFinal` receipt matched the whitespace-
+tolerant B-arm validator. No live server, world or private pack was touched.
 
 ## OWNER NEEDS — exact blockers, not questions
 

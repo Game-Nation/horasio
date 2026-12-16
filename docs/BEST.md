@@ -134,3 +134,88 @@ beyond measured run-to-run noise may be retained. Record no-gain or mixed
 results in `docs/AGENT-MEMORY.md`; the next unblocked experiment must start in
 the same turn. Keep qualifying product-best history separate from exploratory
 partial-pack measurements on the status site.
+
+### One-flag G1 heap-region-size ABBA — no setting promoted
+
+**Scope:** public synthetic subset only; A = plain G1 with JDK 11 ergonomic
+`G1HeapRegionSize` (1 MiB), B = same plain G1 with only
+`-XX:G1HeapRegionSize=8M` (8 MiB). Each heap is a separate same-runner ABBA
+stratum with its own restored stopped-world fixture; do not compare absolute
+values across heap sizes. The test is diagnostic, not an owner-pack result.
+
+- 2G four-arm validity gates passed in
+  [run 49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114)
+  at commit `880b97a50f5d4ebf5c2007dc871e112c51739726`; recovery
+  [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)
+  summarizes all arms. Fixture manifest SHA-256:
+  `b5b60a7756b4f2506c38cad2f695ed266132aeb5cc8f05e4f5f5cdc8ebb2e300`.
+- The 3G matrix job passed all four arm gates in
+  [run 49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933)
+  at commit `1cc9fbf386189f43a5a316029738ef8023cd77ab`; overall run conclusion
+  is failure because its sibling 2G job was invalid. Use only the 3G job's
+  recovered receipt [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335).
+  Fixture manifest SHA-256:
+  `c88141666186d0300a86ec1d5226e1f88208de0b856973237ab59ea91c7d7308`.
+- Same-commit isolated 3G retry
+  [49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159)
+  failed its gate because B arm 2 held 3/4 shards; recovery
+  [49832873142](https://github.com/iZentric/horasio/actions/runs/49832873142)
+  confirms it is invalid. It is not included in the table.
+
+Values average the two A or two B repeats in each stratum. CPU is the mean of
+per-run server-process median host percentages (rounded in receipts); RSS and
+tick-method p50/p95 are the means of the repeat values. Mean pause count and GC
+time average the whole-run logs, including boot/join/shutdown. Worst STW is the
+largest pause across the two logs.
+
+| Heap | A ergonomic → B 8 MiB | CPU (% host) | RSS (MB) | Tick-method p50 / p95 (ms) | Mean pause count / GC total (ms) | Worst full-run STW (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2G | plain G1 → plain G1 + region=8M | 17.5 → 18.5 | 2,095.5 → 2,035 | 10.312 / 25.016 → 10.608 / 25.184 | 46.5 / 1,764.664 → 51.5 / 2,014.097 | 189.638 → 185.740 |
+| 3G | plain G1 → plain G1 + region=8M | 11.5 → 12.0 | 2,703 → 2,669.5 | 7.304 / 13.214 → 7.451 / 13.272 | 46.5 / 1,463.347 → 44.5 / 1,327.838 | 116.341 → 203.985 |
+
+The change is mixed. At 2G, p50 rose 2.9%, p95 0.7%, CPU 1 percentage point,
+and total GC time 14.1%; RSS fell 2.9% and the worst pause fell 2.1%. At 3G,
+p50 rose 2.0%, p95 0.4%, and CPU 0.5 percentage point; RSS fell 1.2% and mean
+GC time fell 9.3%, but the worst pause rose 75.3%. Only two repeats per arm
+were measured, and p95 deltas are within likely run noise. **Do not promote the
+8 MiB region setting or change the default.** The receipts also retain
+`fetched=0 already=6 failed=0 bad_hash=1`; this is not a complete or
+hash-verified owner pack.
+
+A subsequent fresh profile,
+[49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708),
+passed its JFR gate with 30/30 synthetic bots and 1,296 Server-thread samples.
+Its top self-sample shares were `AbstractBlockState.func_204520` 3.32%,
+`VoxelShapeSpliterator.func_234878` 3.16%, `HashMap.remove` 2.85%,
+`Long2ObjectOpenHashMap.find` 2.55%, and `HashMap.getNode` 2.47%. These are
+CPU sample shares, not tick time/MSPT. The top state/shape methods are Java
+object operations; this does not justify a Rust rewrite or establish a faster
+build. Keep product metrics NOT MEASURED and site `best_history` empty.
+
+### Exploratory Lithium compatibility/actions ABBA — excluded from measured results
+
+The successful profile job [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873)
+used `lithium-compat-actions-ab`: A was the existing synthetic server; B added
+an unofficial Lithium Forge 0.6.6 pre-release and disabled
+`mixin.collections.entity_filtering`. It is explicitly an instability/world-
+damage-risk experiment on a public synthetic subset, not production validation.
+
+The original check annotations expose only `run-1-A` and `run-2-B` snapshots.
+For those fragments, A reported 30 bots, 5,985 completed ticks over 5.2 min,
+tick-method p50/p95/p99 7.330/12.720/17.066 ms, CPU 11% of four host cores,
+RSS 2,553 MB, and 102 whole-run GC pauses / 1,515.429 ms. The single visible B
+fragment reported 30 bots, 5,984 ticks, p50/p95/p99 5.235/10.001/13.001 ms,
+CPU 10%, RSS 2,560 MB, and 86 pauses / 1,375.384 ms. These are tick-method
+instrumentation and whole-run GC diagnostics, not whole-tick MSPT or the four
+ABBA-arm means.
+
+Recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
+reports `valid arms: A=2 B=2`, but its visible `run 2 arm B` fragment repeats
+the original `run-1-A` values (including p50 7.330 ms and GC 102 / 1,515.429 ms)
+and does not expose the complete, correctly associated four-arm metrics. The
+original and recovered artifact downloads, plus local log retrieval, returned
+EOF. Thus the valid-arm count cannot be reconciled with per-arm results here.
+**Exclude this run from any A/B mean, effect estimate, tuning decision, or
+product-best claim.** Revisit only if a complete, arm-associated receipt becomes
+available. This synthetic run does not establish whole-tick MSPT, full-pack
+behavior, capacity, an unchanged Forge-client join, or 24-hour stability.

@@ -843,3 +843,74 @@ this changes it into the build command for the current repository artifact:
   mod inputs and verified Forge 36.2.42 runtime remain blocked; no real-client,
   24-hour, capacity or product-best conclusion follows. Detailed table and
   caveats are in `docs/BEST.md` and `docs/NEXT.md`.
+
+## PERF-01 — `G1HeapRegionSize` ABBA and fresh profile
+
+- Workflow work: `600462f1` added `G1HeapRegionSize` to JVM receipts;
+  `1cc9fbf3` made the B-arm attribution regex whitespace-tolerant;
+  `880b97a5` added and successfully exercised the single-heap selector. An
+  intermediate job-level `matrix.heap` condition in `2e87e0d2` was rejected by
+  GitHub's workflow parser with HTTP 422; matrix filtering was moved into the
+  matrix expression. Focused workflow-safety tests passed 4/4, recovery tests
+  6/6, workflow YAML parsed, extracted experiment shell and `mf_hold.sh` passed
+  `bash -n`, `git diff --check` passed, and local JDK 11 flag output matched the
+  validator.
+- Valid 2G ABBA: [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114)
+  at `880b97a50f5d4ebf5c2007dc871e112c51739726`, all four arms passed;
+  recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872).
+  Fixture manifest SHA-256 was
+  `b5b60a7756b4f2506c38cad2f695ed266132aeb5cc8f05e4f5f5cdc8ebb2e300`.
+- Valid 3G ABBA matrix job: [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933)
+  at `1cc9fbf386189f43a5a316029738ef8023cd77ab`, all four arms passed;
+  recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335).
+  The overall workflow failed because its sibling 2G job was invalid. The 3G
+  fixture manifest SHA-256 was
+  `c88141666186d0300a86ec1d5226e1f88208de0b856973237ab59ea91c7d7308`.
+- 2G A→B means across two repeats: CPU 17.5→18.5% host, RSS 2,095.5→2,035 MB,
+  tick-method p50/p95 10.312/25.016→10.608/25.184 ms, mean pause count / total
+  GC 46.5 / 1,764.664→51.5 / 2,014.097, worst full-run STW 189.638→185.740 ms.
+  3G A→B: CPU 11.5→12.0%, RSS 2,703→2,669.5 MB, p50/p95
+  7.304/13.214→7.451/13.272 ms, pauses / total 46.5 / 1,463.347→44.5 /
+  1,327.838, worst pause 116.341→203.985 ms. Both fixtures differ, so compare
+  only within heap. Results are mixed; do not promote 8 MiB or change defaults.
+- The later 3G-only retry [49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159)
+  failed validity because B arm 2 held 3/4 shards; recovery
+  [49832873142](https://github.com/iZentric/horasio/actions/runs/49832873142)
+  confirms the invalid arm. Do not interpret that retry.
+- Following the mixed flag result, fresh profile
+  [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+  passed JFR checks with 30/30 synthetic bots, 1,296 Server-thread samples and
+  a 1,481,238-byte recording. Top shares: `AbstractBlockState.func_204520`
+  3.32%, `VoxelShapeSpliterator.func_234878` 3.16%, `HashMap.remove` 2.85%,
+  `Long2ObjectOpenHashMap.find` 2.55%, `HashMap.getNode` 2.47%. CPU sample
+  shares are not MSPT. Java-owned object/shape/collection calls offer no
+  justified bounded Rust kernel; no code or A/B was made.
+- Full pack is not hash-clean (`fetched=0 already=6 failed=0 bad_hash=1`); these
+  are not product metrics, real-client proof, 24-hour evidence or capacity
+  claims. No live server/world was touched. Product best and site history stay
+  NOT MEASURED / empty. Exact blockers and next queue item are in `docs/NEXT.md`.
+
+## PERF-01 — Lithium partial-evidence reconciliation
+
+- Reviewed successful synthetic compatibility/actions run
+  [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873).
+  Its original check annotations expose only `run-1-A` and `run-2-B`: A had
+  30 bots, 5,985 ticks, tick-method p50/p95/p99 7.330/12.720/17.066 ms,
+  CPU 11% host, RSS 2,553 MB and 102 / 1,515.429 ms whole-run GC pauses;
+  B had 30 bots, 5,984 ticks, p50/p95/p99 5.235/10.001/13.001 ms, CPU 10%,
+  RSS 2,560 MB and 86 / 1,375.384 ms pauses. These are two arm-labelled
+  fragments, not the complete ABBA result or whole-tick MSPT.
+- The later recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
+  completed and its annotations say `valid arms: A=2 B=2`, but the visible
+  `run 2 arm B` lines repeat values from the original `run-1-A` annotation
+  (p50 7.330 ms; GC 102 / 1,515.429 ms) and do not expose a complete,
+  consistently associated four-arm table. Downloads of the original and
+  recovered artifacts, and local `gh run view --log`, each returned EOF.
+- Decision: keep this experiment quarantined and out of measured PERF-01
+  comparisons. Do not compute an ABBA mean or infer a Lithium effect from the
+  two visible original arms or the recovery's validity count. The experiment
+  used an unofficial Lithium Forge pre-release and has explicit instability /
+  world-damage warnings; it is synthetic and proves neither full-pack safety,
+  whole-tick MSPT, capacity, original Forge-client compatibility nor 24-hour
+  stability. Details are cross-linked in `docs/BEST.md`, `docs/NEXT.md` and
+  `docs/AGENT-MEMORY.md`.

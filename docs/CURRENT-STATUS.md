@@ -151,6 +151,28 @@ waiting for heavy load tests. The full objective is **not achieved**.
   Results are mixed; no setting is promoted. This is synthetic public-subset
   evidence, not a product baseline, real-client proof or 24-hour/capacity result.
   Per-heap results and limits are in `docs/BEST.md` and `docs/NEXT.md`.
+- **PERF-01 G1HeapRegionSize ABBA**: the 2G four-arm job passed in
+  [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114),
+  recovered by [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872).
+  The 3G matrix job passed in [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933),
+  with recovered summary [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335);
+  the workflow as a whole failed because its 2G sibling was invalid. B set only
+  the region size from ergonomic 1 MiB to explicit 8 MiB. Effects were mixed
+  and no setting is promoted; a later 3G-only run [49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159)
+  failed because B arm 2 held 3/4 shards and is not a comparison. Full table,
+  fixtures and scope limits are in `docs/BEST.md` and `docs/NEXT.md`.
+- **Fresh profile after configuration tests**: [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+  passed JFR checks (30/30 synthetic bots, 1,296 Server-thread samples).
+  Top self-samples repeat Java-owned state/shape/map operations; this is not
+  MSPT and does not justify a Rust port. Profile summary and limits are in
+  `docs/NEXT.md` / `docs/AGENT-MEMORY.md`.
+- **Lithium exploratory follow-up** [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873):
+  original annotations expose only one A and one B arm; recovery
+  [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
+  reports 2/2 valid per side but its visible B-labelled fragment repeats the
+  original A metrics. Artifact/log retrieval returned EOF. This run is
+  quarantined: no ABBA mean, treatment-effect claim, or production inference.
+  See `docs/BEST.md` for the partial values and exact caveats.
 - **Architecture decision under the current owner rules**: changing the hybrid
   base or architecture, including a Rust server with a Forge/Bukkit compatibility
   layer, is authorized; the unchanged Forge client, original client JARs, owner
@@ -165,23 +187,26 @@ waiting for heavy load tests. The full objective is **not achieved**.
 OWNER NEEDS. `HYB-01` is blocked by exact private inputs and a verified Forge
 36.2.42 runtime. `MET-01` is complete only for the synthetic
 Arclight/OxiHybrid smoke (run 49770084121); it is not a benchmark baseline.
-`PERF-01` remains IN PROGRESS. The one-flag plain-G1 `ParallelRefProcEnabled`
-ABBA [49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
-passed at both heaps; recoveries [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091)
-and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
-confirmed every arm passed the listener, live flag, clean agent, held-all,
-sampled-population, CPU/RSS and GC evidence checks. Disabling the flag had
-mixed tick/GC/resource effects and is not promoted. This does not replace the
-older plain-vs-Aikar and Aikar-vs-Shenandoah results: PERF-01's full-pack
-product comparison remains blocked. The product-score table remains NOT
-ESTABLISHED; the status dashboard still has an empty product-only
-best-history chart/table and `best_history` snapshot, and these site changes
-have not been deployed. Full metrics and scope limits are in `docs/BEST.md`,
-`docs/NEXT.md`, and `docs/AGENT-MEMORY.md`.
-`RUST-01` remains queued after the configuration experiments and a fresh usable
-profile; its first FluidState candidate was rejected without code or A/B
-changes. The 22-project audit is non-blocking. This is a snapshot, not a
-replacement queue.
+`PERF-01` remains IN PROGRESS. The single-flag `ParallelRefProcEnabled`
+comparison and the `G1HeapRegionSize` 1 MiB→8 MiB comparison have valid same-heap
+A/B evidence; both are mixed, and no setting is promoted. Region-size evidence:
+2G [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114)
+with recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872),
+and the successful 3G matrix job within [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933)
+with recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335).
+The overall 498206 run failed only because its sibling 2G job was invalid; a
+later 3G-only retry [49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159)
+failed the 4/4-shard hold gate and is excluded. Fresh profile
+[49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+passed 30/30-bot JFR coverage but again shows Java object/shape/map methods, not
+a measured Rust-ready kernel. Full-pack PERF-01 remains blocked by HYB-01.
+The product-score table remains NOT ESTABLISHED; the status dashboard still
+has an empty product-only best-history chart/table and `best_history` snapshot,
+and these site changes have not been deployed. Full metrics and scope limits
+are in `docs/BEST.md`, `docs/NEXT.md`, and `docs/AGENT-MEMORY.md`.
+`RUST-01` remains TODO: the fresh profile is valid, but no bounded parity-ready
+Rust candidate or A/B gain is identified. The 22-project audit is non-blocking.
+This is a snapshot, not a replacement queue.
 
 ## Working rules and recovery
 
