@@ -733,3 +733,31 @@ this changes it into the build command for the current repository artifact:
   capacity or 24-hour stability. The earlier failure cause remains unknown;
   the successful rerun is not attributed to a proven causal fix. No private pack,
   live world or VPS was touched.
+
+### RUST-01 — trace the selected profile candidate
+
+- Searched issue history/duplicates and open PRs; claimed the existing synthetic
+  profile issue #50 in [comment 7766823802](https://github.com/iZentric/horasio/issues/50#issuecomment-7766823802).
+- Verified [profile run 49757096630](https://github.com/iZentric/horasio/actions/runs/49757096630),
+  commit `e7c204788d4260b916dc4217b18ebccf42673528`. The hosted check annotation
+  reports a valid CPU-sampled JFR, 30/30 synthetic clients, 1,077 Server-thread
+  samples, with `AbstractBlock$AbstractBlockState.func_204520` at 3.90% self
+  samples. These are not tick-time or MSPT shares; the raw artifact is
+  inaccessible from this sandbox.
+- Traced the versioned MCPConfig `1.16.5-20210115.111550` mapping entry:
+  `AbstractBlock$AbstractBlockState.func_204520_s` has descriptor `()Lcux;`,
+  and `cux` maps to `net/minecraft/fluid/FluidState`. This is a no-argument
+  Java-owned state accessor, not a numeric kernel. Recreating modded fluid-state
+  lookup in Rust would mirror Java object/registry behavior and require a JNI
+  boundary; the top profile sample does not justify it. Rejected this candidate
+  without changing code.
+- The same profile puts `VoxelShapeSpliterator.func_234878` at 3.16%. Its
+  `tryAdvance(Consumer)Z` path iterates Java voxel shapes. Existing
+  `spatial_hash` computes pairs of AABBs and does not replace shape traversal,
+  union or selection-context behavior; the mixin only observes sampled sweeps.
+  No Rust port or optimization follows from that mismatch. The raw stack needed
+  to trace the other `ServerChunkProvider` entries is not available here.
+- No source, Rust code, microbenchmark or A/B changed. RUST-01 remains queued
+  for another profile candidate with accessible caller/stack evidence and a
+  narrow, parity-testable kernel. Unclaimed issue #50 after recording the result
+  in [comment 7766903997](https://github.com/iZentric/horasio/issues/50#issuecomment-7766903997).

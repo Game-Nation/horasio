@@ -152,9 +152,11 @@ waiting for heavy load tests. The full objective is **not achieved**.
 OWNER NEEDS. Current order: `HYB-01` is blocked by private inputs/runtime;
 `MET-01` is done for the synthetic Arclight/OxiHybrid smoke only (run
 49770084121); full-pack resource measurement remains part of `PERF-01`.
-`RUST-01` may proceed with cheap, profile-backed parity work without waiting
-for a heavy bot/soak run. The 22-project audit is explicitly non-blocking. Do
-not treat this handoff snapshot as a replacement queue.
+`RUST-01` remains queued after tracing and rejecting the profile-selected
+FluidState accessor as unsuitable for Rust; no code or A/B change was made.
+Choose the next candidate with accessible caller/stack evidence; cheap parity
+work need not wait for a heavy bot/soak run. The 22-project audit is explicitly
+non-blocking. This is a snapshot, not a replacement queue.
 
 ## Working rules and recovery
 
