@@ -6,14 +6,14 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
         required: false
         type: string
       recover_kind:
-        description: lithium-ab, lithium-debug, rustchunk-summary, g1-2g-summary, g1-3g-summary, g1-refproc-2g-summary or g1-refproc-3g-summary
+        description: lithium-ab, lithium-debug, rustchunk-summary, g1-2g-summary, g1-3g-summary, g1-refproc-2g-summary, g1-refproc-3g-summary, g1-region-2g-summary or g1-region-3g-summary
         required: false
         default: lithium-ab
         type: string
@@ -178,7 +178,7 @@ jobs:
           "$RUNNER_TEMP/loc-disabled" | tee "$RUNNER_TEMP/loc-disabled.log"
           grep -q 'test result: ok. 0 passed;' "$RUNNER_TEMP/loc-disabled.log"
   profile:
-    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'g1-refproc-ab' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
+    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'g1-refproc-ab' && inputs.mode != 'g1-region-ab' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -637,7 +637,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   g1-matrix:
-    if: inputs.mode == 'g1-matrix' || inputs.mode == 'g1-refproc-ab'
+    if: inputs.mode == 'g1-matrix' || inputs.mode == 'g1-refproc-ab' || inputs.mode == 'g1-region-ab'
     name: G1 ${{ matrix.heap }} paired ABBA
     runs-on: ubuntu-latest
     timeout-minutes: 70
@@ -736,6 +736,11 @@ jobs:
                 1|4) arm=A; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent" ;;
                 2|3) arm=B; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent -XX:-ParallelRefProcEnabled" ;;
               esac
+            elif [[ "$EXPERIMENT" == g1-region-ab ]]; then
+              case "$i" in
+                1|4) arm=A; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent" ;;
+                2|3) arm=B; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent -XX:G1HeapRegionSize=8M" ;;
+              esac
             else
               case "$i" in
                 1|4) arm=A; export JVM_FLAGS_SET=plain ;;
@@ -758,6 +763,19 @@ jobs:
                 echo 'VALID FLAG: B explicitly disables ParallelRefProcEnabled (effective=false, origin=command line)' > "$r/flags-check.txt"
               else
                 printf 'INVALID FLAG: expected A default true or B command-line false; observed=%s\n' "${flag_line:-missing ParallelRefProcEnabled flag line}" > "$r/flags-check.txt"
+              fi
+            elif [[ "$EXPERIMENT" == g1-region-ab ]]; then
+              flag_line=$(grep -aE '^[[:space:]]*size_t[[:space:]]+G1HeapRegionSize[[:space:]]*=' "$r/jvm-flag.txt" 2>/dev/null | tail -1 || true)
+              if [[ "$arm" == A && "$flag_line" =~ =[[:space:]]*[0-9]+[[:space:]]+\{product\}[[:space:]]+\{ergonomic\} ]]; then
+                if [[ "$flag_line" != *'= 8388608 '* ]]; then
+                  printf 'VALID FLAG: A uses ergonomic G1HeapRegionSize, observed=%s\n' "$flag_line" > "$r/flags-check.txt"
+                else
+                  printf 'INVALID FLAG: A unexpectedly uses 8M; observed=%s\n' "$flag_line" > "$r/flags-check.txt"
+                fi
+              elif [[ "$arm" == B && "$flag_line" == *'= 8388608 {product} {command line}'* ]]; then
+                printf 'VALID FLAG: B explicitly sets G1HeapRegionSize=8M, observed=%s\n' "$flag_line" > "$r/flags-check.txt"
+              else
+                printf 'INVALID FLAG: expected A ergonomic non-8M or B command-line 8M; observed=%s\n' "${flag_line:-missing G1HeapRegionSize flag line}" > "$r/flags-check.txt"
               fi
             fi
             tick_match=0; tick_closed=0; tick_dropped=0
@@ -790,7 +808,7 @@ jobs:
             else
               echo "INVALID: $gate_reason" > "$r/analysis.txt"
             fi
-            if [[ "$EXPERIMENT" == g1-refproc-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then
+            if [[ "$EXPERIMENT" == g1-refproc-ab || "$EXPERIMENT" == g1-region-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then
               echo 'INVALID: one-flag setting attribution failed' >> "$r/analysis.txt"
             fi
             python3 tools/ci/gc_parse.py "$r/gc.log" --json > "$r/gc-summary.json" 2>/dev/null || echo '{"error":"GC unavailable"}' > "$r/gc-summary.json"
@@ -803,7 +821,7 @@ jobs:
             if ! grep -q '^SAMPLED FULL POPULATION' "$r/analysis.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
             if ! grep -aq 'NETWORK: Minecraft listener verified as loopback-only' "$r/runner.log" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
             if ! grep -aqE '^[[:space:]]*consum: CPU ' "$r/receipt.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
-            if [[ "$EXPERIMENT" == g1-refproc-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if [[ "$EXPERIMENT" == g1-refproc-ab || "$EXPERIMENT" == g1-region-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
             if ! python3 - "$r/gc-summary.json" <<'PY'
           import json, sys
           with open(sys.argv[1], encoding='utf-8') as stream:
@@ -828,6 +846,8 @@ jobs:
           {
             if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
               echo "Single-flag G1 ABBA, ${HEAP}, JDK 11: A=plain G1 default (ParallelRefProcEnabled=true); B=plain G1 plus only -XX:-ParallelRefProcEnabled. 30 synthetic bots, same stopped fixture per heap, loopback-only, not real-client/whole-tick/24h proof."
+            elif [[ "$EXPERIMENT" == g1-region-ab ]]; then
+              echo "Single-flag G1 ABBA, ${HEAP}, JDK 11: A=plain G1 with ergonomic G1HeapRegionSize; B=plain G1 plus only -XX:G1HeapRegionSize=8M. 30 synthetic bots, same stopped fixture per heap, loopback-only, not real-client/whole-tick/24h proof."
             else
               echo "G1 flags ${HEAP}, JDK 11, same-runner ABBA: A=plain G1, B=Aikar G1. 30 synthetic bots, cloned fixture, not real-client/whole-tick/24h proof."
             fi
@@ -854,7 +874,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.mode == 'g1-refproc-ab' && 'g1-refproc' || 'g1-matrix' }}-${{ matrix.heap }}-${{ github.run_id }}
+          name: ${{ inputs.mode == 'g1-refproc-ab' && 'g1-refproc' || inputs.mode == 'g1-region-ab' && 'g1-region' || 'g1-matrix' }}-${{ matrix.heap }}-${{ github.run_id }}
           path: |
             build/${{ inputs.mode }}/run-*/ticks.csv
             build/${{ inputs.mode }}/run-*/hold.raw.txt
@@ -928,7 +948,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
-          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary || "$RECOVER_KIND" = g1-refproc-2g-summary || "$RECOVER_KIND" = g1-refproc-3g-summary ]]
+          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary || "$RECOVER_KIND" = g1-refproc-2g-summary || "$RECOVER_KIND" = g1-refproc-3g-summary || "$RECOVER_KIND" = g1-region-2g-summary || "$RECOVER_KIND" = g1-region-3g-summary ]]
           if [[ "$RECOVER_KIND" = *-summary ]]; then
             case "$RECOVER_KIND" in
               rustchunk-summary|tracker-summary) artifact=steady-profile ;;
@@ -936,6 +956,8 @@ jobs:
               g1-3g-summary) artifact="g1-matrix-3G-${RECOVER_RUN}" ;;
               g1-refproc-2g-summary) artifact="g1-refproc-2G-${RECOVER_RUN}" ;;
               g1-refproc-3g-summary) artifact="g1-refproc-3G-${RECOVER_RUN}" ;;
+              g1-region-2g-summary) artifact="g1-region-2G-${RECOVER_RUN}" ;;
+              g1-region-3g-summary) artifact="g1-region-3G-${RECOVER_RUN}" ;;
             esac
             gh run download "$RECOVER_RUN" --name "$artifact" --dir /tmp/recovered
             python3 tools/ci/recover_bench_summary.py /tmp/recovered "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" "$RECOVER_KIND"

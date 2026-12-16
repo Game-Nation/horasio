@@ -65,6 +65,30 @@ class RecoverBenchSummaryTest(unittest.TestCase):
             write_summary(output, rows)
             self.assertEqual(output.read_text(), rows[0] + '\n')
 
+    def test_recovers_g1_region_size_flag(self):
+        with tempfile.TemporaryDirectory(prefix='synthetic-summary-') as tmp:
+            arm = Path(tmp) / 'run-2-B'
+            arm.mkdir()
+            (arm / 'analysis.txt').write_text(
+                'SAMPLED FULL POPULATION 30 bots, 100 completed ticks\n')
+            (arm / 'flags-check.txt').write_text(
+                'VALID FLAG: B explicitly sets G1HeapRegionSize=8M\n')
+            (arm / 'jvm-flag.txt').write_text(
+                'size_t G1HeapRegionSize = 8388608 {product} {command line}\n')
+            (arm / 'runner.log').write_text(
+                'NETWORK: Minecraft listener verified as loopback-only\n')
+            (arm / 'receipt.txt').write_text(
+                'consum: CPU 1.0 nuclee | RSS 100 MB\n')
+            (arm / 'gc-summary.json').write_text(
+                '{"pauses": 45, "total_ms": 12.5, "max_ms": 1.25}\n')
+
+            row, = summarize(Path(tmp), require_flag=True,
+                             kind='g1-region-2g-summary')
+            self.assertIn('kind=g1-region-2g-summary', row)
+            self.assertIn('runtime-flag=size_t G1HeapRegionSize = 8388608', row)
+            self.assertIn('matrix-checks=PASS', row)
+            self.assertIn('flag=PASS', row)
+
     def test_recovers_server_startup_failure_hints(self):
         with tempfile.TemporaryDirectory(prefix='synthetic-summary-') as tmp:
             arm = Path(tmp) / 'run-1-A'

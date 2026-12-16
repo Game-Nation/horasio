@@ -81,6 +81,27 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn('jcmd "$pid" VM.flags -all', hold)
         self.assertIn('ParallelRefProcEnabled', hold)
 
+    def test_g1_region_ab_is_one_flag_and_effective_value_is_gated(self):
+        path = WORKFLOWS / 'steady-profile.yml'
+        text = path.read_text()
+        workflow = yaml.safe_load(text)
+        job = workflow['jobs']['g1-matrix']
+        step = next(item for item in job['steps']
+                    if item.get('name') == 'Same fixture and load, matched G1 configuration ABBA')
+        run = step['run']
+        self.assertIn('g1-region-ab', text)
+        self.assertIn('g1-region-ab', job['if'])
+        self.assertIn("inputs.mode != 'g1-region-ab'", workflow['jobs']['profile']['if'])
+        self.assertIn('JAVA_EXTRA="$agent -XX:G1HeapRegionSize=8M"', run)
+        self.assertIn('G1HeapRegionSize=8M', run)
+        self.assertIn('8388608 {product} {command line}', run)
+        self.assertIn('ergonomic', run)
+        self.assertIn('Matrix validity gate failed', run)
+        upload = next(item for item in job['steps']
+                      if item.get('uses') == 'actions/upload-artifact@v4')
+        self.assertIn('g1-region', upload['with']['name'])
+        self.assertIn('build/${{ inputs.mode }}/run-*/jvm-flag.txt', upload['with']['path'])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -179,7 +179,11 @@ def summarize(root, require_flag=False, kind=''):
         flag = line(d / 'flags-check.txt', 'VALID FLAG')
         if flag == 'unavailable':
             flag = line(d / 'flags-check.txt', 'INVALID FLAG')
-        runtime_flag = line(d / 'jvm-flag.txt', 'bool ParallelRefProcEnabled')
+        runtime_flag_prefix = (
+            'size_t G1HeapRegionSize' if kind.startswith('g1-region-')
+            else 'bool ParallelRefProcEnabled'
+        )
+        runtime_flag = line(d / 'jvm-flag.txt', runtime_flag_prefix)
         if runtime_flag == 'unavailable':
             runtime_flag = line(d / 'jvm-flag.txt', 'INVALID:')
         listener = line(d / 'runner.log', 'NETWORK: Minecraft listener')
@@ -236,7 +240,7 @@ def summarize(root, require_flag=False, kind=''):
 
 def main():
     kind = sys.argv[3] if len(sys.argv) > 3 else ''
-    require_flag = kind.startswith('g1-refproc-')
+    require_flag = kind.startswith(('g1-refproc-', 'g1-region-'))
     lines = list(summarize(Path(sys.argv[1]), require_flag=require_flag, kind=kind))
     if len(sys.argv) > 2:
         write_summary(sys.argv[2], lines)
