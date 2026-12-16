@@ -169,7 +169,7 @@ than dependence on chat, and authorizes autonomous VPS/GitHub use. See
 `docs/VPS-PLAN.md` for isolation. Runner/variables APIs returned HTTP 403, so
 runner availability and separation from live workloads are not established.
 A scheduled workflow is not active from a non-default branch. Do not claim
-that the daily automation is running until actually verified on the default
+that the daily automation is running until it is verified on the default branch
 branch. Never publish private inputs, fabricate activity, or bypass EULA.
 
 First notes-only progress prerelease:
@@ -193,7 +193,7 @@ Forge-compatible server.
 
 Hosted Feather overlay integration / four synthetic probe tests passed:
 https://github.com/iZentric/horasio/actions/runs/49631377762 (`7f021541`).
-No Java oracle, server or client ran in that job. The local watch timed out just
+No Java oracle, server or client ran in that job. The local watch timed out
 before workflow completion; the GitHub API confirmed success afterwards.
 
 ### Forge login-wrapper oracle

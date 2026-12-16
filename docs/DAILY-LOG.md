@@ -9,7 +9,7 @@
   Previously completed 100-connection synthetic protocol-only diagnostic:
   https://github.com/iZentric/horasio/actions/runs/49524628577 — 100 connected
   at the end of 240s, p95 tick-method 60.190 ms. Simplified motion, not real
-  Forge clients, no 24h proof; CPU affinity was not actually isolated.
+  Forge clients, no 24h proof; CPU affinity was not isolated.
 
 ## Documentation inventory and oracle infrastructure
 
