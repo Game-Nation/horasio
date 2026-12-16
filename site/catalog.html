@@ -415,6 +415,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-8987589">v0.39 — şapte failuri pre-existente, reparate</a></li>
       <li><a href="#rel-1521628">v0.38 — net_stage, mutat în produs</a></li>
       <li><a href="#rel-3dd9cdd">v0.37 — jar-ul, verificat ca produs</a></li>
       <li><a href="#rel-60ae039">v0.36 — site-ul era live, butoanele lui nu</a></li>
@@ -440,6 +441,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-8987589">
+        <span>v0.39</span>
+        <b>Şapte failuri pre-existente, reparate</b>
+        <code>8987589</code>
+      </a>
       <a class="cl-card" href="#rel-1521628">
         <span>v0.38</span>
         <b>net_stage, mutat în produs</b>
@@ -650,6 +656,22 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-8987589" data-commit="8987589" data-date="2026-12-16">
+      <div class="rel-head">
+        <span class="rel-ver">v0.39</span>
+        <h3>Şapte failuri pre-existente ale verificărilor, reparate în aceeaşi zi.</h3>
+        <code class="rel-sha">8987589</code>
+        <time>2026-12-16</time>
+      </div>
+      <h4 class="rel-group">modul, site-ul, verificările</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">reparat</span><code>oxihybrid-core.mixins.json</code> nu numea <code>PacketDeflateMixin</code> şi <code>PlayerTrackingSetMixin</code> — mixin-urile existau în sursă, dar erau cod mort: compresia nu trecea prin kernel şi tracker-ul nu schimba layout-ul. Înregistrate; boot-ul real rămâne validarea lor.</li>
+        <li><span class="tag fix">reparat</span><code>verify_site.py</code> cerea ca orice link absolut să indice o pagină html, deci <code>/status/heartbeat.json</code> „nu exista” deşi fişierul e în repo. Linkurile absolute pot indica acum orice fişier real de pe disc; un link spre un fişier care lipseşte tot eşuează. <code>hibrid.html</code> a primit nav-ul cu <code>aria-current</code> pe sine.</li>
+        <li><span class="tag fix">reparat</span><code>proof/jni-local</code> s-a mutat în <code>compat/jni-local</code> (regula arborelui: fişierele C trăiesc în <code>bench/</code>, <code>compat/</code> sau <code>tools/ci/</code>); <code>jni_proof.sh</code> construieşte şi rulează din calea nouă.</li>
+        <li><span class="tag fix">reparat</span>lint-ul de proză: patru filler-uri reale rescrise; cinci nume proprii de proiect (<i>Actually Additions</i>, <i>Just Enough</i>, <i>just launcher</i>) cu markerul documentat <code>caveman-lint:allow</code>.</li>
+        <li><span class="tag fix">reparat</span><code>site/index.html</code> regenerat de <code>chart.py</code> din <code>bench/lineup/2026-12-10/raw.csv</code>, dovadă byte-identică; <code>fast-anything</code> pin-uit la 3.0.0 cu digest-ul din GitHub API.</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-1521628" data-commit="1521628" data-date="2026-12-09">
       <div class="rel-head">
         <span class="rel-ver">v0.38</span>
