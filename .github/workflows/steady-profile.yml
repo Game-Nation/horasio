@@ -394,7 +394,7 @@ jobs:
           unzip -Z1 "$jar" | grep -E '^net/minecraft/(entity|world)/.*[.]class$' | sed 's/[.]class$//; s#/#.#g' | head -400 > "$RUNNER_TEMP/ent-classes.txt"
           xargs -a "$RUNNER_TEMP/ent-classes.txt" javap -c -p -classpath "$jar" > "$RUNNER_TEMP/allent.txt" 2>/dev/null || true
           python3 tools/ci/javap_overrides.py "$RUNNER_TEMP/allent.txt" func_174827_a 2>&1 || true
-          python3 tools/ci/javap_method_ops.py "$RUNNER_TEMP/cm.txt" func_219215_b 2>&1 || true
+          python3 tools/ci/javap_method_ops.py "$RUNNER_TEMP/cm.txt" func_219232_a 2>&1 || true
       - name: EntityTracker bytecode summary (profile, not committed)
         if: always() && inputs.mode == 'profile'
         shell: bash
