@@ -352,7 +352,7 @@ jobs:
       - name: Readout for API-visible annotations (always)
         if: always() && startsWith(inputs.mode, 'load-')
         run: |
-          python3 tools/ci/readout_annotations.py srv/mf/RAPORT.txt srv/mf/arclight-mods-plugins-perf/hold.raw.txt /tmp/hold-profile.log /tmp/load-fixture-warmup.log || true
+          python3 tools/ci/readout_annotations.py srv/mf/arclight-mods-plugins-perf/stall-40.txt srv/mf/arclight-mods-plugins-perf/stall-90.txt srv/mf/RAPORT.txt srv/mf/arclight-mods-plugins-perf/hold.raw.txt /tmp/hold-profile.log /tmp/load-fixture-warmup.log || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:

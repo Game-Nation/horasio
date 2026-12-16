@@ -11,7 +11,25 @@ import sys
 from pathlib import Path
 
 KEY = re.compile(r'^(VERDICT|HOLD_STATUS|HOLD_ERR|RUNG|RUNG-STOP|BOT_AFFINITY|  (boți|consum|ceruți|shard|benchmark fixture|INVALID|AVERTISMENT))', re.M)
-MAX_NOTICES, CHUNK = 9, 1400
+MAX_NOTICES, CHUNK = 9, 1900
+
+
+def server_thread_block(text):
+    """Return the Server thread stack (top frames) from a jcmd Thread.print dump."""
+    out, grab = [], False
+    for ln in text:
+        if ln.startswith('"Server thread"'):
+            grab, n = True, 0
+            out.append(ln.strip()[:160])
+            continue
+        if grab:
+            if ln.strip() == '':
+                grab = False
+                continue
+            n += 1
+            if n <= 10:
+                out.append(ln.strip()[:160])
+    return out
 
 
 def lines_from(path):
@@ -19,6 +37,8 @@ def lines_from(path):
     if not p.is_file():
         return [f'MISSING {path}']
     text = p.read_text(encoding='utf-8', errors='replace').splitlines()
+    if p.name.startswith('stall-'):
+        return [f'[{p.name} SERVER] {x}' for x in server_thread_block(text)] or [f'[{p.name}] no Server thread block']
     picked = [ln for ln in text if KEY.search(ln)]
     tail = text[-8:]
     return [f'[{p.name}] {ln.strip()[:300]}' for ln in picked[-40:]] + [f'[{p.name} tail] {ln.strip()[:200]}' for ln in tail]
