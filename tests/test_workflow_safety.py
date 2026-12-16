@@ -94,7 +94,8 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn("inputs.mode != 'g1-region-ab'", workflow['jobs']['profile']['if'])
         self.assertIn('JAVA_EXTRA="$agent -XX:G1HeapRegionSize=8M"', run)
         self.assertIn('G1HeapRegionSize=8M', run)
-        self.assertIn('8388608 {product} {command line}', run)
+        self.assertIn('8388608[[:space:]]+\\{product\\}', run)
+        self.assertIn('command[[:space:]]line', run)
         self.assertIn('ergonomic', run)
         self.assertIn('Matrix validity gate failed', run)
         upload = next(item for item in job['steps']

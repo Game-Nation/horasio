@@ -772,7 +772,7 @@ jobs:
                 else
                   printf 'INVALID FLAG: A unexpectedly uses 8M; observed=%s\n' "$flag_line" > "$r/flags-check.txt"
                 fi
-              elif [[ "$arm" == B && "$flag_line" == *'= 8388608 {product} {command line}'* ]]; then
+              elif [[ "$arm" == B && "$flag_line" =~ =[[:space:]]*8388608[[:space:]]+\{product\}[[:space:]]+\{command[[:space:]]line\} ]]; then
                 printf 'VALID FLAG: B explicitly sets G1HeapRegionSize=8M, observed=%s\n' "$flag_line" > "$r/flags-check.txt"
               else
                 printf 'INVALID FLAG: expected A ergonomic non-8M or B command-line 8M; observed=%s\n' "${flag_line:-missing G1HeapRegionSize flag line}" > "$r/flags-check.txt"
