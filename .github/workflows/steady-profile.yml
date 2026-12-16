@@ -387,8 +387,8 @@ jobs:
           d=srv/mf/arclight-mods-plugins-perf
           target_cls='net/minecraft/world/server/ChunkManager$EntityTracker.class'
           jar=""
-          for j in $(find "$d" srv/mf -maxdepth 3 -name '*.jar' 2>/dev/null); do
-            if unzip -l "$j" 2>/dev/null | grep -q "$target_cls"; then jar="$j"; break; fi
+          for j in $(find srv build -name '*.jar' 2>/dev/null); do
+            if unzip -l "$j" 2>/dev/null | grep -qF "$target_cls"; then jar="$j"; break; fi
           done
           if [ -z "$jar" ]; then echo "::notice title=EntityTracker bytecode::no jar with $target_cls found"; exit 0; fi
           out="$RUNNER_TEMP/entitytracker-javap.txt"
