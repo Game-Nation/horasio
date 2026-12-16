@@ -29,10 +29,98 @@
     return result;
   }
   const fmt = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? String(value) : 'nemăsurat';
-  if (typeof module !== 'undefined' && module.exports) module.exports = { elapsed, idleState, eventsToday, fmt };
+  const BEST_METRICS = [
+    ['cpu_host_pct', 'CPU (% din host)', '%'],
+    ['rss_mb', 'RSS proces server', 'MB'],
+    ['tick_p50_ms', 'Tick p50', 'ms'],
+    ['tick_p95_ms', 'Tick p95', 'ms'],
+    ['gc_max_ms', 'Pauza GC maximă', 'ms']
+  ];
+  function validBestHistory(entries) {
+    if (!Array.isArray(entries)) return [];
+    const out = [];
+    let benchmark = null;
+    for (const row of entries) {
+      if (!row || row.scope !== 'product' || row.kept !== true ||
+          typeof row.benchmark_id !== 'string' || !row.benchmark_id ||
+          typeof row.date !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(row.date) ||
+          !Number.isFinite(Date.parse(row.date)) ||
+          typeof row.commit !== 'string' || !/^[0-9a-f]{7,40}$/i.test(row.commit) ||
+          typeof row.run_url !== 'string' ||
+          !row.run_url.startsWith('https://github.com/iZentric/horasio/actions/runs/') ||
+          !/^[0-9]+$/.test(row.run_url.split('/').pop()) ||
+          BEST_METRICS.some(([key]) => typeof row[key] !== 'number' || !Number.isFinite(row[key]) || row[key] < 0)) continue;
+      if (benchmark === null) benchmark = row.benchmark_id;
+      if (row.benchmark_id === benchmark) out.push(row);
+    }
+    return out;
+  }
+  if (typeof module !== 'undefined' && module.exports) module.exports = { elapsed, idleState, eventsToday, fmt, validBestHistory };
   if (typeof document === 'undefined') return;
   const $ = id => document.getElementById('hb-' + id);
-  let data = null, commit = null, fetchError = false;
+  let data = null, commit = null, fetchError = false, renderedBestHistory = null;
+  function svgElement(name, attrs) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [key, value] of Object.entries(attrs || {})) element.setAttribute(key, String(value));
+    return element;
+  }
+  function renderBestHistory(entries) {
+    const root = $('best-chart'), empty = $('best-empty');
+    const wrap = $('best-table-wrap'), body = $('best-table');
+    if (!root || !empty || !wrap || !body) return;
+    const rows = validBestHistory(entries);
+    root.replaceChildren(); body.replaceChildren();
+    if (!rows.length) {
+      root.hidden = true; wrap.hidden = true; empty.hidden = false;
+      return;
+    }
+    root.hidden = false; wrap.hidden = false; empty.hidden = true;
+    for (const [key, label, unit] of BEST_METRICS) {
+      const panel = document.createElement('div'); panel.className = 'hb-best-panel';
+      const heading = document.createElement('strong'); heading.textContent = label;
+      panel.appendChild(heading);
+      const chart = svgElement('svg', {viewBox:'0 0 640 132', role:'img', 'aria-label':label + ' over time; lower is better'});
+      const max = Math.max(1, ...rows.map(row => row[key]));
+      const left = 46, right = 622, top = 14, bottom = 94;
+      chart.appendChild(svgElement('line', {x1:left, y1:bottom, x2:right, y2:bottom, stroke:'#526170', 'stroke-width':1}));
+      const values = rows.map((row, i) => {
+        const x = rows.length === 1 ? (left + right) / 2 : left + (right - left) * i / (rows.length - 1);
+        const y = bottom - row[key] / max * (bottom - top);
+        return {row, x, y};
+      });
+      if (values.length > 1) {
+        chart.appendChild(svgElement('polyline', {
+          points: values.map(point => point.x.toFixed(1) + ',' + point.y.toFixed(1)).join(' '),
+          fill:'none', stroke:'#6db8ff', 'stroke-width':2
+        }));
+      }
+      for (const point of values) {
+        const dot = svgElement('circle', {cx:point.x, cy:point.y, r:4, fill:'#4ade80'});
+        const title = svgElement('title', {});
+        title.textContent = point.row.date + ' · ' + point.row.commit.slice(0, 8) + ' · ' + point.row[key] + ' ' + unit;
+        dot.appendChild(title); chart.appendChild(dot);
+        const tick = svgElement('text', {x:point.x, y:116, 'text-anchor':'middle', fill:'#b9c5d3', 'font-size':10});
+        tick.textContent = point.row.date.slice(5) + ' / ' + point.row.commit.slice(0, 7);
+        chart.appendChild(tick);
+      }
+      const topLabel = svgElement('text', {x:2, y:top + 4, fill:'#8a98a8', 'font-size':10});
+      topLabel.textContent = max.toFixed(1) + ' ' + unit;
+      chart.appendChild(topLabel);
+      panel.appendChild(chart); root.appendChild(panel);
+    }
+    for (const row of rows) {
+      const tr = document.createElement('tr');
+      const date = document.createElement('td'); date.textContent = row.date; tr.appendChild(date);
+      const commitCell = document.createElement('td'); commitCell.textContent = row.commit.slice(0, 8); tr.appendChild(commitCell);
+      const sourceCell = document.createElement('td');
+      const link = document.createElement('a'); link.href = row.run_url; link.rel = 'noopener';
+      link.textContent = 'run'; sourceCell.appendChild(link); tr.appendChild(sourceCell);
+      for (const [key] of BEST_METRICS) {
+        const cell = document.createElement('td'); cell.textContent = row[key].toFixed(2); tr.appendChild(cell);
+      }
+      body.appendChild(tr);
+    }
+  }
   function display() {
     const now = Date.now();
     if (!data) { $('state').textContent = 'Nu știm încă ce se întâmplă'; $('state').className = 'hb-status hb-unknown'; return; }
@@ -65,6 +153,10 @@
     }
     $('curve-empty').hidden = curve.length > 0;
     $('curve-table').hidden = curve.length === 0;
+    if (data.best_history !== renderedBestHistory) {
+      renderBestHistory(data.best_history);
+      renderedBestHistory = data.best_history;
+    }
     $('snapshot').textContent = 'Ultima actualizare a datelor: ' + (data.updated_at || 'nu știm') + (fetchError ? ' · Nu putem verifica GitHub acum; arătăm ultima copie disponibilă' : '') + '. Nu vedem automat fiecare activitate. Avertismentul se bazează doar pe ce a fost notat; fișierul se actualizează manual.';
   }
   async function refresh() {

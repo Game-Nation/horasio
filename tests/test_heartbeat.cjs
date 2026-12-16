@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {elapsed, idleState, eventsToday, fmt} = require('../site/status/heartbeat.js');
+const {elapsed, idleState, eventsToday, fmt, validBestHistory} = require('../site/status/heartbeat.js');
 const now = Date.parse('2026-12-14T13:00:00Z');
 assert.equal(idleState('2026-12-14T12:29:59Z', null, now), 'idle');
 assert.equal(idleState('2026-12-14T12:30:00Z', null, now), 'recent');
@@ -10,6 +10,18 @@ assert.equal(elapsed('2026-12-14T11:45:00Z', now), '1 h 15 min');
 assert.equal(elapsed(null, now), 'necunoscut');
 assert.equal(fmt(null), 'nemăsurat');
 assert.equal(fmt(0), '0');
+const best = {
+  scope:'product', kept:true, benchmark_id:'owner-pack-30-v1', date:'2026-12-04',
+  commit:'a'.repeat(40), run_url:'https://github.com/iZentric/horasio/actions/runs/12345',
+  cpu_host_pct:25, rss_mb:2400, tick_p50_ms:10, tick_p95_ms:35, gc_max_ms:12
+};
+assert.equal(validBestHistory(null).length, 0);
+assert.deepEqual(validBestHistory([
+  best,
+  {...best, scope:'exploratory', benchmark_id:'public-subset'},
+  {...best, benchmark_id:'other-benchmark'},
+  {...best, run_url:'https://example.com/not-a-run'}
+]), [best]);
 const groups = eventsToday([
   {at:'2026-12-14T12:59:00Z', type:'blocked', reason:'lipsește profilul'},
   {at:'2026-12-13T12:59:00Z', type:'blocked', reason:'ieri'},

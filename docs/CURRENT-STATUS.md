@@ -59,10 +59,12 @@ passed without starting a server. An attempted pull request was rejected by GitH
 because the branch and `main` have no history in common.
 
 This is a compact navigation and decision record, **not** a claim of a finished
-server. The pinned GitHub entry point is [STATUS #51](https://github.com/iZentric/horasio/issues/51).
-Update both when the state changes; preserve historical details and run links in
-`docs/DAILY-LOG.md`. Check current Git status, open issues and claims, because
-this file is a snapshot, not a live dashboard.
+server. The per-turn scoreboard is [STATUS #52](https://github.com/iZentric/horasio/issues/52);
+[STATUS #51](https://github.com/iZentric/horasio/issues/51) remains the detailed
+handoff. Update both when the state changes; preserve historical details and
+run links in `docs/DAILY-LOG.md`, and keep best measurements in `docs/BEST.md`.
+Check Git status, open issues and claims because this file is a snapshot, not a
+live dashboard.
 
 ## Goal and scope
 
@@ -139,24 +141,28 @@ waiting for heavy load tests. The full objective is **not achieved**.
   run [49768432484](https://github.com/iZentric/horasio/actions/runs/49768432484)
   failed and its cause remains unknown. See `docs/NEXT.md` for the detailed
   evidence and limitations.
-- **Architecture decision for the owner's one-week request**: retain the JVM
-  Forge/Arclight host needed for original Java Forge mods and Bukkit plugins;
-  use Rust only for bounded server-side components when their behavior and
-  value are verified. A from-scratch Rust server/runtime rewrite would not
-  execute these Java mod/plugin APIs and would put the unchanged client target
-  at risk. The deadline is a best-effort target, not a stability guarantee.
+- **Architecture decision under the current owner rules**: changing the hybrid
+  base or architecture, including a Rust server with a Forge/Bukkit compatibility
+  layer, is authorized; the unchanged Forge client, original client JARs, owner
+  mods and 14 plugins remain fixed acceptance criteria. No replacement runtime
+  is currently proven functional. Deadline: 2027-01-16; a major rewrite that is
+  not functional by 2027-01-06 must stop in favor of the best working build.
+  Weekly checkpoints: 2026-12-23, 2026-12-30, 2027-01-06 and 2027-01-13.
 
 ## Immediate queue
 
 `docs/NEXT.md` is authoritative and contains statuses, concrete next steps and
-OWNER NEEDS. Current order: `HYB-01` is blocked by private inputs/runtime;
-`MET-01` is done for the synthetic Arclight/OxiHybrid smoke only (run
-49770084121); full-pack resource measurement remains part of `PERF-01`.
-`RUST-01` remains queued after tracing and rejecting the profile-selected
-FluidState accessor as unsuitable for Rust; no code or A/B change was made.
-Choose the next candidate with accessible caller/stack evidence; cheap parity
-work need not wait for a heavy bot/soak run. The 22-project audit is explicitly
-non-blocking. This is a snapshot, not a replacement queue.
+OWNER NEEDS. `HYB-01` is blocked by exact private inputs and a verified Forge
+36.2.42 runtime. `MET-01` is complete only for the synthetic
+Arclight/OxiHybrid smoke (run 49770084121); it is not a benchmark baseline.
+`PERF-01` is now IN PROGRESS on a controlled public-subset G1 A/B using
+`steady-profile.yml` `g1-matrix`: 30 synthetic moving bots, cloned fixture,
+matched A/B on each `ubuntu-latest` runner, 2G/3G strata. This is exploratory,
+not the owner's full product pack or a product best. `docs/BEST.md` explicitly
+keeps the product-score table NOT ESTABLISHED. `RUST-01` remains queued after
+configuration/known optimization experiments and a fresh profile; its first
+FluidState candidate was rejected without code or A/B changes. The 22-project
+audit is non-blocking. This is a snapshot, not a replacement queue.
 
 ## Working rules and recovery
 

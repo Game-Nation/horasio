@@ -1,19 +1,44 @@
 # Agent rules
 
-- GOAL LOCK: near-term, an isolated 1.16.5 hybrid with the original unchanged
-  Forge client/mod jars and the owner's mods + 14 plugins, then a comparable
-  stock-vs-tuned measurement. Long term, move profiled hot spots to Rust and aim
-  to beat Paper/Fabric on the same load; do not promise a full Rust rewrite or
-  unmeasured gains. Advance profile-backed Rust work with cheap parity/microbench
-  gates; heavy bot/soak runs never block unrelated ports. Follow `docs/NEXT.md`
-  and its A-E scope; read it every turn. Server-side mod/plugin changes are
-  allowed only after exact-file license review
-  and only if the original client-visible behavior remains unchanged. Never
-  commit third-party JARs. The owner accepted EULA for isolated tests only, not
-  live worlds; verify scratch user, filesystem, network and cgroup limits before
-  any launch. Reference-project rules are project-specific; use only relevant
-  guidance, not wholesale source or policy copying (`docs/ATTACHED-REFERENCE-GUIDANCE.md`).
-- Start with the pinned [STATUS #51](https://github.com/iZentric/horasio/issues/51),
+- GOAL LOCK: an isolated Minecraft 1.16.5 server where a normal Forge client
+  joins with the owner's original unchanged client mod JARs, and the owner's
+  mods plus 14 Bukkit plugins work. Reduce CPU/RAM and target roughly twice the
+  player capacity for 24h on a weak host; these are goals, not results. Rust is
+  preferred for measured hot spots when parity and A/B evidence justify it. The
+  owner authorizes changing the hybrid base or architecture, including a Rust
+  server/compatibility layer; the product definition above does not change.
+  Deadline: a functional finished best build by 2027-01-16; stop any major
+  rewrite not functional by 2027-01-06 and ship the best working build. Weekly
+  checkpoints: 2026-12-23, 2026-12-30, 2027-01-06 and 2027-01-13. Follow
+  `docs/NEXT.md` and its A-E scope; read it every turn. Server-side mod/plugin
+  changes require exact-file license review and unchanged client-visible
+  behavior. Never commit third-party JARs. The owner authorizes EULA acceptance
+  for isolated tests, not live-world changes; verify scratch user, filesystem,
+  network and resource limits before every launch. Reference-project rules are
+  project-specific; use only relevant guidance, not wholesale source or policy
+  copying (`docs/ATTACHED-REFERENCE-GUIDANCE.md`).
+- PERFORMANCE RATCHET: use one fixed benchmark (same pack, 30 bots, same world
+  fixture and host class). For every server-changing experiment, report CPU %,
+  process RSS, tick p50/p95 and maximum stop-the-world GC pause with the run URL
+  in STATUS; compare to the prior best. Record best values and their producing
+  commit in `docs/BEST.md`. Revert a measured regression beyond run-to-run noise
+  in the same turn. Keep one change per A/B for attribution even though broader
+  architectural changes are authorized. On no gain, log numbers and the reason
+  in `docs/AGENT-MEMORY.md` and start the next queued experiment in the same turn.
+  After three turns without a new best, stop experiments, profile five hotspots,
+  post their percentages and queue the top three. The status site charts kept
+  best measurements over time; never chart synthetic smoke as a product best.
+  Full-pack inputs/runtime block only that product benchmark, not independent
+  controlled experiments.
+- DEADLINE / STATUS: update the pinned scoreboard issue #52 every turn with
+  DONE / IN PROGRESS / BLOCKED, last push time, last measured value plus run URL,
+  and OWNER NEEDS. Issue #51 remains the detailed handoff. Work only from
+  `docs/NEXT.md`, in order; when blocked, record the exact missing input and
+  take the next unblocked task. Do not ask routine questions. Do not spend real
+  money unless an amount is written in STATUS. Every report ends with a
+  `Goal check` naming the queue item and A-E reason.
+- Start with the pinned [scoreboard STATUS #52](https://github.com/iZentric/horasio/issues/52)
+  and [handoff STATUS #51](https://github.com/iZentric/horasio/issues/51),
   `docs/CURRENT-STATUS.md`, `docs/AGENT-MEMORY.md`, `docs/DAILY-LOG.md`,
   `docs/PROJECTS.md`, `docs/TRACK-B-GAPS.md`, Git status, open issues/claims
   and relevant open PRs. Preserve unrelated dirty files.
