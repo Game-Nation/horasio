@@ -376,12 +376,6 @@ jobs:
           escaped=${escaped//$'\r'/'%0D'}
           escaped=${escaped//$'\n'/'%0A'}
           echo "::notice title=JFR sample summary::${escaped}"
-          if [[ "$MODE" = load-* ]]; then
-            while IFS= read -r line; do
-              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
-              echo "::notice title=load diagnostic::${escaped}"
-            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|SERVER_AFFINITY|^BOT_AFFINITY|^PROTOCOL_DIAG|^HOLD_ERR|^HOLD_JSON|kicked:|end: ' "$f" | cut -c1-400 | head -60)
-          fi
           python3 - "$d/hold.raw.txt" <<'PY' || true
           import json, sys
           lag, gap, n = 0, 0, 0
@@ -399,6 +393,12 @@ jobs:
                  'keep_alive gap above 30000 ms means the server did not send one, lag above 30000 ms means the bot process was starved' % (lag, gap, n))
           print('::notice title=client health::' + msg)
           PY
+          if [[ "$MODE" = load-* ]]; then
+            while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=load diagnostic::${escaped}"
+            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|SERVER_AFFINITY|^BOT_AFFINITY|^PROTOCOL_DIAG|^HOLD_ERR|^HOLD_JSON|kicked:|end: ' "$f" | cut -c1-400 | head -60)
+          fi
           echo "::notice title=profile result::Evidence is in the steady-profile artifact: $f (check for INVALID or incomplete coverage)."
       - name: Run repeated experiment on a cloned temporary world
         if: inputs.mode == 'gc-ab' || startsWith(inputs.mode, 'lithium-') || startsWith(inputs.mode, 'rustnet-') || startsWith(inputs.mode, 'rustchunk-') || startsWith(inputs.mode, 'region-rust-') || startsWith(inputs.mode, 'mcmt-')
