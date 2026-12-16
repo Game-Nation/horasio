@@ -1246,6 +1246,17 @@ jobs:
           cargo check --manifest-path native/Cargo.toml -p oxihybrid-net-stage --example varint_probe 2>&1 | tee -a "$RUNNER_TEMP/kernel-compile.log"
           mkdir -p "$RUNNER_TEMP/oracle-classes"
           javac -d "$RUNNER_TEMP/oracle-classes" tools/parity/PacketWordsOracle.java tools/parity/VarIntOracle.java
+      - name: Tracker-delta kernel tests (parity vs naive oracle)
+        shell: bash
+        run: |
+          set -uo pipefail
+          cargo test --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta 2>&1 | tee "$RUNNER_TEMP/tracker-delta-test.log"
+          rc=${PIPESTATUS[0]}
+          grep -aE '^test |test result|panicked|error' "$RUNNER_TEMP/tracker-delta-test.log" | tail -20 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=tracker-delta tests::${escaped}"
+          done || true
+          exit $rc
       - name: Report compile result
         if: always()
         run: |
