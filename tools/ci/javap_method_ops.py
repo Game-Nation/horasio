@@ -24,8 +24,11 @@ def main(path, wanted):
         ops = collections.Counter()
         for line in text:
             if re.match(r"^  \S", line):
-                inside = want in line
-                name = line.strip()[:110]
+                if inside:
+                    break  # the wanted method ended at the next header
+                if want in line and not name:
+                    inside = True
+                    name = line.strip()[:110]
                 continue
             if not inside:
                 continue
