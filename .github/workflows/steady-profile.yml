@@ -386,6 +386,12 @@ jobs:
           escaped=${escaped//$'\r'/'%0D'}
           escaped=${escaped//$'\n'/'%0A'}
           echo "::notice title=JFR sample summary::${escaped}"
+          # PLUGIN LOAD PROOF. Which plugin jars the bench copy actually enabled, and
+          # any load error, as annotations (the stdout log is not downloadable).
+          { grep -aE 'Enabling (ProtocolLib|PacketEvents)|Could not load|Error occurred while enabling|pluginuri|OMITTED|injection method set' "$d/stdout.log" 2>/dev/null; grep -aE 'pluginuri|OMITTED|injection method set' srv/mf/RAPORT.txt 2>/dev/null; } | sort -u | head -20 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=plugin load::${escaped:0:400}"
+          done
           for dump in "$d"/stall-40.txt "$d"/stall-90.txt; do
             [ -s "$dump" ] || continue
             frames=$(awk '/^"Server thread"/{on=1} on&&/^$/{exit} on' "$dump" | head -14 | cut -c1-160)
