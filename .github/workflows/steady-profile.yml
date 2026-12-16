@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-fixture, load-fixture-noprotocol, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, load-packetevents, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-fixture, load-fixture-noprotocol, load-fixture-nomobs, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, load-packetevents, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       g1_heap:
         description: Heap strata for G1 matrix runs
@@ -284,7 +284,7 @@ jobs:
           BOT_PROCS: '4'
           HOLD_DIAG_STALL: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           HOLD_UPSTREAM_JAR: ${{ startsWith(inputs.mode, 'load-') && format('{0}/essprobe/EssentialsX-2.19.7.jar', runner.temp) || '' }}
-          HOLD_OMIT_PLUGINS: ${{ (inputs.mode == 'load-noprotocol' || inputs.mode == 'load-packetevents' || inputs.mode == 'load-fixture-noprotocol') && 'ProtocolLib.jar' || '' }}
+          HOLD_OMIT_PLUGINS: ${{ (inputs.mode == 'load-noprotocol' || inputs.mode == 'load-packetevents' || inputs.mode == 'load-fixture-noprotocol' || inputs.mode == 'load-fixture-nomobs') && 'ProtocolLib.jar' || '' }}
           HOLD_PROTOCOL_INJECTION: ${{ inputs.mode == 'load-protocol-hook' && 'NETWORK_MANAGER_OBJECT' || '' }}
           SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
@@ -292,7 +292,8 @@ jobs:
           BOT_JOIN_TIMEOUT_MS: '120000'
           PROFILE_STEADY: ${{ inputs.mode == 'region-scan' && '0' || '1' }}
           HOLD_WORLD_SEED: '123456'
-          HOLD_ALLOW_FLIGHT: ${{ (inputs.mode == 'load-fixture' || inputs.mode == 'load-fixture-noprotocol') && '1' || '0' }}
+          HOLD_ALLOW_FLIGHT: ${{ (inputs.mode == 'load-fixture' || inputs.mode == 'load-fixture-noprotocol' || inputs.mode == 'load-fixture-nomobs') && '1' || '0' }}
+          HOLD_NO_MOBS: ${{ inputs.mode == 'load-fixture-nomobs' && '1' || '0' }}
         run: |
           set -euo pipefail
           verify_profile_preflight() {
@@ -336,7 +337,7 @@ jobs:
           verify_profile_preflight | tee /tmp/profile-preflight.log
           export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; elif [[ "${{ inputs.mode }}" = region-scan ]]; then count=8; duration=40; export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.scanRegion=true"; else count=30; duration=150; fi
-          if [[ "${{ inputs.mode }}" == load-fixture || "${{ inputs.mode }}" == load-fixture-noprotocol ]]; then
+          if [[ "${{ inputs.mode }}" == load-fixture || "${{ inputs.mode }}" == load-fixture-noprotocol || "${{ inputs.mode }}" == load-fixture-nomobs ]]; then
             # Same 100-bot load, but the world is pre-generated and captured as a
             # verified stopped fixture first, so the measured hold does not generate
             # chunks while bots walk. Warm-up is not a measured arm.

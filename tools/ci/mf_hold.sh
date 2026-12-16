@@ -75,6 +75,11 @@ PROPS
   if [ "${HOLD_ALLOW_FLIGHT:-0}" = 1 ]; then
     printf 'allow-flight=true\n' >> "$1/server.properties"
   fi
+  # Bench-only config A/B: no mob or animal spawning, so entity collision work
+  # comes from the bots, not from a growing mob population.
+  if [ "${HOLD_NO_MOBS:-0}" = 1 ]; then
+    printf 'spawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\n' >> "$1/server.properties"
+  fi
   if [ -n "${HOLD_WORLD_SEED:-}" ]; then
     printf 'level-seed=%s\n' "$HOLD_WORLD_SEED" >> "$1/server.properties"
   fi
