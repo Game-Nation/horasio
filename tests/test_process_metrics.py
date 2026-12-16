@@ -136,6 +136,46 @@ class ProcessMetricsIntegrationTests(unittest.TestCase):
             self.assertIn("samples=", summary_path.read_text(encoding="utf-8"))
             self.assertIn("not process-local", summary_path.read_text(encoding="utf-8"))
 
+    def test_missing_network_namespace_file_keeps_process_samples(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            proc_root = root / "proc"
+            process_dir = proc_root / "4242"
+            process_dir.mkdir(parents=True)
+            fields = ["0"] * 20
+            fields[0] = "S"
+            fields[11] = "12"
+            fields[12] = "4"
+            fields[19] = "12345"
+            (process_dir / "stat").write_text(
+                "4242 (java worker) " + " ".join(fields) + "\n", encoding="ascii"
+            )
+            (process_dir / "status").write_text(
+                "Name:\tjava\nVmRSS:\t1024 kB\nThreads:\t7\n", encoding="ascii"
+            )
+            csv_path = root / "process.csv"
+            summary_path = root / "summary.txt"
+
+            result = metrics.main(
+                [
+                    "--pid", "4242",
+                    "--proc-root", str(proc_root),
+                    "--output", str(csv_path),
+                    "--summary", str(summary_path),
+                    "--interval", "0.05",
+                    "--duration", "0.16",
+                    "--jstat", "none",
+                ]
+            )
+
+            self.assertEqual(result, 0)
+            with csv_path.open(newline="", encoding="utf-8") as stream:
+                rows = list(csv.DictReader(stream))
+            self.assertGreaterEqual(len(rows), 2)
+            self.assertTrue(all(row["network_status"] == "unavailable" for row in rows))
+            self.assertTrue(all(row["netns_rx_bytes_total"] == "" for row in rows))
+            self.assertIn("last_network_status=unavailable", summary_path.read_text(encoding="utf-8"))
+
     def test_refuses_to_overwrite_existing_csv(self):
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "existing.csv"

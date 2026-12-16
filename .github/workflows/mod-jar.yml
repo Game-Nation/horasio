@@ -104,6 +104,51 @@ jobs:
         run: |
           set +e
           mkdir -p .live srv/mods
+          REPO_ROOT=$PWD
+          STAGE="setup"
+          escape_annotation() {
+            local value="$1"
+            value=${value//'%'/'%25'}
+            value=${value//$'\r'/'%0D'}
+            value=${value//$'\n'/'%0A'}
+            printf '%s' "$value"
+          }
+          on_exit() {
+            local rc=$?
+            trap - EXIT
+            if [ "$rc" -ne 0 ]; then
+              {
+                printf 'stage=%s\nexit=%s\nserver_pid=%s\n' "$STAGE" "$rc" "${SRV:-unstarted}"
+                for file in "$REPO_ROOT/srv/boot.log" "$REPO_ROOT/srv/gc.log" \
+                            "$REPO_ROOT/.live/mod-resource-sampler.log"; do
+                  if [ -f "$file" ]; then
+                    printf '\n===== %s (last 80 lines) =====\n' "$file"
+                    tail -n 80 "$file"
+                  fi
+                done
+                for mode in move dig place swing chat full hold fml; do
+                  if [ -f "/tmp/bot-$mode.txt" ]; then
+                    printf '\n===== bot %s (last 12 lines) =====\n' "$mode"
+                    tail -n 12 "/tmp/bot-$mode.txt"
+                  fi
+                done
+              } > "$REPO_ROOT/.live/mod-load-debug.txt"
+              printf '::error title=Arclight smoke diagnostic::stage=%s exit=%s (see mod-load-debug artifact)\n' "$(escape_annotation "$STAGE")" "$rc"
+              if [ -f "$REPO_ROOT/srv/boot.log" ]; then
+                while IFS= read -r line; do
+                  printf '::error title=Arclight startup log::%s\n' "$(escape_annotation "$line")"
+                done < <(grep -aiE 'ERROR|Exception|Caused by|FAILED|Cannot|No such file|OutOfMemory' \
+                          "$REPO_ROOT/srv/boot.log" | tail -n 3)
+              fi
+              if [ -f "$REPO_ROOT/.live/mod-resource-sampler.log" ]; then
+                while IFS= read -r line; do
+                  printf '::error title=Process sampler diagnostic::%s\n' "$(escape_annotation "$line")"
+                done < <(tail -n 5 "$REPO_ROOT/.live/mod-resource-sampler.log")
+              fi
+            fi
+            exit "$rc"
+          }
+          trap on_exit EXIT
           # upload-artifact nests by the common ancestor of the uploaded paths,
           # and ours are `mods/oxihybrid-core/build/libs/*.jar` together with
           # `build/mod-sources.txt` -- whose common ancestor is the repository
@@ -123,8 +168,14 @@ jobs:
           echo "placed $(basename "$MODJAR") ($(stat -c%s "$MODJAR") bytes)"
           echo "== contents of mods/"
           ls -l srv/mods/
+          STAGE="download-arclight"
           curl -fL --retry 3 --max-time 300 -o srv/server.jar \
             "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar"
+          CURL_RC=$?
+          if [ "$CURL_RC" -ne 0 ] || [ ! -s srv/server.jar ]; then
+            echo "FAILED: Arclight download rc=$CURL_RC or server.jar is empty"
+            exit 1
+          fi
           cd srv
           echo "eula=true" > eula.txt
           # network-compression-threshold IS SET EXPLICITLY NOW.
@@ -149,18 +200,31 @@ jobs:
           # actually walks (--play move: the server computes collisions for a
           # moving entity), then SIGTERM -- which runs the shutdown hook that
           # prints the counter. The mixin's own verdict is that line.
+          STAGE="server-startup"
           java -Xmx1400M \
             -Xlog:gc*:file=gc.log:time,uptime,level,tags \
             -jar server.jar nogui > boot.log 2>&1 &
           SRV=$!
           for i in $(seq 1 120); do
-            grep -aq 'Done (' boot.log && break
+            if grep -aq 'Done (' boot.log; then break; fi
+            if ! kill -0 "$SRV" 2>/dev/null; then
+              echo "server process exited before readiness"
+              break
+            fi
             sleep 1
           done
-          grep -aq 'Done (' boot.log || echo "MISSING: server never reached Done"
+          if ! grep -aq 'Done (' boot.log; then
+            echo "FAILED: server never reached Done (pid=$SRV)"
+            tail -n 100 boot.log
+            wait "$SRV" 2>/dev/null
+            SERVER_RC=$?
+            echo "server startup exit: $SERVER_RC"
+            exit 1
+          fi
           # This is a clean synthetic Arclight smoke, not the owner's private
           # pack. Sample only the server PID; use the GC log for actual STW
           # pause count/time. Network counters are explicitly netns-scoped.
+          STAGE="process-metrics-startup"
           printf 'idle\n' > ../.live/mod-phase.txt
           python3 ../tools/ci/process_metrics.py \
             --pid "$SRV" \
@@ -171,6 +235,17 @@ jobs:
             --interval 1 \
             > ../.live/mod-resource-sampler.log 2>&1 &
           METRICS=$!
+          sleep 0.25
+          METRICS_STATE=$(ps -o stat= -p "$METRICS" 2>/dev/null | tr -d '[:space:]')
+          case "$METRICS_STATE" in
+            ""|Z*)
+              wait "$METRICS" 2>/dev/null
+              METRICS_RC=$?
+              echo "FAILED: process metrics sampler stopped at startup (rc=$METRICS_RC)"
+              cat ../.live/mod-resource-sampler.log 2>/dev/null || true
+              exit 1
+              ;;
+          esac
           echo "== one bot, walking"
           # TWO ATTEMPTS, because the failure is in the login handler and the
           # two login paths are different code: a vanilla handshake and one
@@ -244,6 +319,7 @@ jobs:
           echo "== settled; sample phase: smoke"
           printf 'smoke\n' > ../.live/mod-phase.txt
           for MODE in move dig place swing chat full hold fml; do
+            STAGE="loadbot-$MODE"
             EXTRA=""
             case "$MODE" in
               fml) EXTRA="--fml";;
@@ -270,6 +346,7 @@ jobs:
             python3 -c "import json;r=json.load(open('/tmp/bot-$MODE.json'));print('   joined=%s alive=%s err=%s' % (r.get('joined'), r.get('still_connected'), (r.get('errors') or ['-'])[:1]))" \
               || echo "   no report for $MODE"
           done
+          STAGE="server-shutdown"
           printf 'shutdown\n' > ../.live/mod-phase.txt
           kill -TERM $SRV 2>/dev/null
           for i in $(seq 1 60); do
@@ -280,15 +357,29 @@ jobs:
           wait "$SRV" 2>/dev/null
           SERVER_RC=$?
           echo "server exit: $SERVER_RC"
+          STAGE="process-metrics-shutdown"
           wait "$METRICS" 2>/dev/null
           METRICS_RC=$?
           echo "metrics sampler exit: $METRICS_RC"
-          cat ../.live/mod-resource-summary.txt 2>/dev/null || true
+          if [ -f ../.live/mod-resource-summary.txt ]; then
+            cat ../.live/mod-resource-summary.txt
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo '### Process metrics (synthetic Arclight smoke)'
+                echo '```text'
+                cat ../.live/mod-resource-summary.txt
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            METRICS_ONE_LINE=$(tr '\n' ';' < ../.live/mod-resource-summary.txt | cut -c1-3000)
+            printf '::notice title=Process metrics summary::%s\n' "$(escape_annotation "$METRICS_ONE_LINE")"
+          fi
           cp gc.log ../.live/mod-resource-gc.log 2>/dev/null || true
           if [ "$METRICS_RC" -ne 0 ]; then
             echo "FAILED: process metrics sampler exited with $METRICS_RC"
             exit "$METRICS_RC"
           fi
+          STAGE="smoke-verdict"
           # The first version of this block grepped `oxihybrid|native|Loading`
           # and then `head -40`. Arclight's own log is full of the word
           # "Native" (netty natives, native image patches), so forty unrelated
@@ -452,7 +543,9 @@ jobs:
         if: always()
         with:
           name: mod-load-log-${{ github.run_id }}
-          path: .live/mod-load.txt
+          path: |
+            .live/mod-load.txt
+            .live/mod-load-debug.txt
           include-hidden-files: true
           if-no-files-found: warn
 

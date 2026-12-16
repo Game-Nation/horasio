@@ -62,6 +62,7 @@ CSV_FIELDS = (
     "jstat_age_s",
     "threads",
     "network_scope",
+    "network_status",
     "netns_inode",
     "netns_rx_bytes_total",
     "netns_tx_bytes_total",
@@ -163,13 +164,26 @@ def read_proc_snapshot(pid: int, proc_root: Path = Path("/proc")) -> dict[str, A
     proc_dir = proc_root / str(pid)
     stat = parse_proc_stat((proc_dir / "stat").read_text(encoding="ascii"))
     status = parse_proc_status((proc_dir / "status").read_text(encoding="ascii", errors="replace"))
-    net = parse_net_dev((proc_dir / "net/dev").read_text(encoding="ascii", errors="replace"))
+    try:
+        net = parse_net_dev((proc_dir / "net/dev").read_text(encoding="ascii", errors="replace"))
+        network_status = "ok"
+    except (OSError, ValueError):
+        # Network-namespace accounting is useful but optional; never lose the
+        # process CPU/RSS sample just because this /proc view is restricted.
+        net = {"rx_bytes": None, "tx_bytes": None}
+        network_status = "unavailable"
     try:
         netns_link = os.readlink(proc_dir / "ns/net")
     except OSError:
         netns_link = ""
     match = re.fullmatch(r"net:\[(\d+)\]", netns_link)
-    return {**stat, **status, **net, "netns_inode": match.group(1) if match else ""}
+    return {
+        **stat,
+        **status,
+        **net,
+        "network_status": network_status,
+        "netns_inode": match.group(1) if match else "",
+    }
 
 
 def _jstat_header(tokens: list[str]) -> bool:
@@ -319,8 +333,8 @@ def collect(args: argparse.Namespace) -> int:
     gc_log_samples = 0
     phase_counts: dict[str, int] = {}
     previous_ticks = int(initial["cpu_ticks"])
-    previous_net_rx = int(initial["rx_bytes"])
-    previous_net_tx = int(initial["tx_bytes"])
+    previous_net_rx = initial.get("rx_bytes")
+    previous_net_tx = initial.get("tx_bytes")
     previous_time = time.monotonic()
     start_time = previous_time
     latest_row: dict[str, Any] | None = None
@@ -360,8 +374,16 @@ def collect(args: argparse.Namespace) -> int:
                 cpu_pct_host = cpu_cores / logical_cores * 100.0 if cpu_cores is not None else None
                 net_rx = snapshot.get("rx_bytes")
                 net_tx = snapshot.get("tx_bytes")
-                net_rx_delta = (net_rx - previous_net_rx) if net_rx is not None and net_rx >= previous_net_rx else None
-                net_tx_delta = (net_tx - previous_net_tx) if net_tx is not None and net_tx >= previous_net_tx else None
+                net_rx_delta = (
+                    net_rx - previous_net_rx
+                    if net_rx is not None and previous_net_rx is not None and net_rx >= previous_net_rx
+                    else None
+                )
+                net_tx_delta = (
+                    net_tx - previous_net_tx
+                    if net_tx is not None and previous_net_tx is not None and net_tx >= previous_net_tx
+                    else None
+                )
                 jstat_data, jstat_status, jstat_age = jstat.sample(now, args.interval)
                 if jstat_data.get("jvm_heap_used_bytes") is not None:
                     jstat_samples += 1
@@ -390,6 +412,7 @@ def collect(args: argparse.Namespace) -> int:
                     "jstat_age_s": f"{jstat_age:.3f}" if jstat_age is not None else "",
                     "threads": snapshot.get("threads"),
                     "network_scope": "pid_network_namespace",
+                    "network_status": snapshot.get("network_status", "unknown"),
                     "netns_inode": snapshot.get("netns_inode", ""),
                     "netns_rx_bytes_total": net_rx,
                     "netns_tx_bytes_total": net_tx,
@@ -435,6 +458,7 @@ def collect(args: argparse.Namespace) -> int:
         f"last_gc_pause_count_total={last('gc_pause_count_total')}",
         f"last_gc_pause_time_ms_total={last('gc_pause_time_ms_total')}",
         f"last_threads={last('threads')}",
+        f"last_network_status={last('network_status')}",
         f"last_netns_rx_bytes_total={last('netns_rx_bytes_total')}",
         f"last_netns_tx_bytes_total={last('netns_tx_bytes_total')}",
         f"gc_log_samples={gc_log_samples}",
