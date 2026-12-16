@@ -397,6 +397,11 @@ jobs:
           escaped=${escaped//$'\r'/'%0D'}
           escaped=${escaped//$'\n'/'%0A'}
           echo "::notice title=JFR sample summary::${escaped}"
+          # SERVER TAIL. Last log lines and receipt head, when the hold produced no verdict.
+          { tail -n 12 "$d/stdout.log" 2>/dev/null; echo '--- receipt ---'; head -n 25 srv/mf/RAPORT.txt 2>/dev/null; echo '--- hold tail ---'; tail -n 6 /tmp/hold-profile.log 2>/dev/null; } | cut -c1-240 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=server tail::${escaped}"
+          done || true
           # PLUGIN DIRECTORY, BYTES AND NAMES. Proves which jars were on disk.
           ls -l "$d/plugins" 2>/dev/null | awk 'NR>1 {print "PLUGINDIR " $5 " " $9}' | head -20 | while IFS= read -r line; do echo "::notice title=plugin dir::${line}"; done || true
           # PLUGIN LOAD PROOF. Which plugin jars the bench copy actually enabled, and
