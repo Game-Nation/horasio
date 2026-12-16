@@ -64,12 +64,16 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn('RUNNER_ENVIRONMENT', run)
         self.assertIn('verify_bench_preflight', run)
         self.assertIn('JVM_FLAGS_SET=plain', run)
-        self.assertIn('JAVA_EXTRA="$agent -XX:+ParallelRefProcEnabled"', run)
+        self.assertIn('JAVA_EXTRA="$agent -XX:-ParallelRefProcEnabled"', run)
+        self.assertIn("'{command line}'", run)
+        self.assertIn("'{default}'", run)
         self.assertIn('PrintFlagsFinal', run)
         self.assertIn('VALID FLAG:', run)
         hold = (ROOT / 'tools/ci/mf_hold.sh').read_text()
         self.assertIn("printf 'server-ip=127.0.0.1\\n'", hold)
         self.assertIn("ss -H -ltn 'sport = :25565'", hold)
+        self.assertIn('[::ffff:127.0.0.1]:25565', hold)
+        self.assertIn('NETWORK: Minecraft listener verified as loopback-only', hold)
 
 
 if __name__ == '__main__':

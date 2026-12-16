@@ -734,7 +734,7 @@ jobs:
             if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
               case "$i" in
                 1|4) arm=A; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent" ;;
-                2|3) arm=B; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent -XX:+ParallelRefProcEnabled" ;;
+                2|3) arm=B; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent -XX:-ParallelRefProcEnabled" ;;
               esac
             else
               case "$i" in
@@ -751,18 +751,13 @@ jobs:
             done
             cp srv/mf/RAPORT.txt "$r/receipt.txt" || true
             if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
-              expected=false
-              if [[ "$arm" == B ]]; then expected=true; fi
-              if grep -aEq "^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=[[:space:]]*$expected([[:space:]]|$)" "$r/stdout.log"; then
-                if [[ "$arm" == B ]] && grep -aq 'CommandLine flags:.*-XX:+ParallelRefProcEnabled' "$r/stdout.log"; then
-                  echo "VALID FLAG: B explicitly enables ParallelRefProcEnabled (effective=$expected)" > "$r/flags-check.txt"
-                elif [[ "$arm" == A ]] && ! grep -aq 'CommandLine flags:.*-XX:[+-]ParallelRefProcEnabled' "$r/stdout.log"; then
-                  echo "VALID FLAG: A leaves ParallelRefProcEnabled at default (effective=$expected)" > "$r/flags-check.txt"
-                else
-                  echo "INVALID FLAG: command-line selection does not match arm $arm (expected effective=$expected)" > "$r/flags-check.txt"
-                fi
+              flag_line=$(grep -aE '^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=' "$r/stdout.log" | tail -1 || true)
+              if [[ "$arm" == A && "$flag_line" == *'= true '* && "$flag_line" == *'{default}'* ]]; then
+                echo 'VALID FLAG: A uses JDK 11 default (effective=true, origin=default)' > "$r/flags-check.txt"
+              elif [[ "$arm" == B && "$flag_line" == *'= false '* && "$flag_line" == *'{command line}'* ]]; then
+                echo 'VALID FLAG: B explicitly disables ParallelRefProcEnabled (effective=false, origin=command line)' > "$r/flags-check.txt"
               else
-                echo "INVALID FLAG: effective ParallelRefProcEnabled value did not equal $expected" > "$r/flags-check.txt"
+                printf 'INVALID FLAG: expected A default true or B command-line false; observed=%s\n' "${flag_line:-missing ParallelRefProcEnabled flag line}" > "$r/flags-check.txt"
               fi
             fi
             tick_match=0; tick_closed=0; tick_dropped=0
@@ -773,7 +768,7 @@ jobs:
             tick_rows=0
             if [ -s "$r/ticks.csv" ]; then tick_rows=$(( $(wc -l < "$r/ticks.csv") - 1 )); fi
             loopback=0
-            grep -aq 'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only' "$r/runner.log" && loopback=1 || true
+            grep -aq 'NETWORK: Minecraft listener verified as loopback-only' "$r/runner.log" && loopback=1 || true
             hold_failed=0
             [ -f "$r/failure.txt" ] && hold_failed=1 || true
             printf 'TICK_AGENT_MATCHED=%s\nTICK_AGENT_CLOSED=%s\nTICK_AGENT_DROPPED=%s\nHELD_ALL_VERDICTS=%s/4\nTICK_ROWS=%s\nLOOPBACK_ONLY=%s\nHOLD_COMMAND_FAILED=%s\n' \
@@ -806,7 +801,7 @@ jobs:
             [ -d "$r" ] || continue
             arm_count=$((arm_count + 1))
             if ! grep -q '^SAMPLED FULL POPULATION' "$r/analysis.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
-            if ! grep -aq 'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only' "$r/runner.log" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if ! grep -aq 'NETWORK: Minecraft listener verified as loopback-only' "$r/runner.log" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
             if ! grep -aqE '^[[:space:]]*consum: CPU ' "$r/receipt.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
             if [[ "$EXPERIMENT" == g1-refproc-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
             if ! python3 - "$r/gc-summary.json" <<'PY'
@@ -832,7 +827,7 @@ jobs:
           base="build/$EXPERIMENT"
           {
             if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
-              echo "Single-flag G1 ABBA, ${HEAP}, JDK 11: A=plain G1 default; B=plain G1 plus only -XX:+ParallelRefProcEnabled. 30 synthetic bots, same stopped fixture per heap, loopback-only, not real-client/whole-tick/24h proof."
+              echo "Single-flag G1 ABBA, ${HEAP}, JDK 11: A=plain G1 default (ParallelRefProcEnabled=true); B=plain G1 plus only -XX:-ParallelRefProcEnabled. 30 synthetic bots, same stopped fixture per heap, loopback-only, not real-client/whole-tick/24h proof."
             else
               echo "G1 flags ${HEAP}, JDK 11, same-runner ABBA: A=plain G1, B=Aikar G1. 30 synthetic bots, cloned fixture, not real-client/whole-tick/24h proof."
             fi
@@ -844,7 +839,7 @@ jobs:
               if [ -f "$d/flags-check.txt" ]; then cat "$d/flags-check.txt"; fi
               if [ -f "$d/gates.txt" ]; then cat "$d/gates.txt"; fi
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
-              grep -a 'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only' "$d/runner.log" 2>/dev/null || echo 'INVALID: loopback listener receipt unavailable'
+              grep -a 'NETWORK: Minecraft listener verified as loopback-only' "$d/runner.log" 2>/dev/null || echo 'INVALID: loopback listener receipt unavailable'
               grep -a 'consum:' "$d/receipt.txt" 2>/dev/null || echo 'CPU/RSS unavailable'
               echo "GC whole run:"; cat "$d/gc-summary.json" 2>/dev/null || echo unavailable
             done

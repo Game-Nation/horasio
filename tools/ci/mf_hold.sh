@@ -746,13 +746,13 @@ PY
       continue
     fi
     listeners=$(ss -H -ltn 'sport = :25565' 2>/dev/null | awk '{print $4}')
-    if [ "$listeners" != "127.0.0.1:25565" ]; then
-      say "  INVALID: expected only 127.0.0.1:25565; observed ${listeners:-no listener}"
+    if [ "$listeners" != "127.0.0.1:25565" ] && [ "$listeners" != "[::ffff:127.0.0.1]:25565" ]; then
+      say "  INVALID: expected only IPv4 loopback; observed ${listeners:-no listener}"
       kill "$pid" 2>/dev/null || true
       wait "$pid" 2>/dev/null || true
       continue
     fi
-    say "  NETWORK: Minecraft listener verified at 127.0.0.1:25565 only"
+    say "  NETWORK: Minecraft listener verified as loopback-only; observed $listeners"
   fi
 
   # --- hold with mineflayer ---------------------------------------------

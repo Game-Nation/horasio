@@ -96,6 +96,8 @@ def summarize(root):
             flag = line(d / 'flags-check.txt', 'INVALID FLAG')
         listener = line(d / 'runner.log', 'NETWORK: Minecraft listener')
         if listener == 'unavailable':
+            listener = line(d / 'runner.log', 'INVALID: expected only IPv4 loopback')
+        if listener == 'unavailable':
             listener = line(d / 'runner.log', 'INVALID: expected only 127.0.0.1:25565')
         verdicts, statuses = hold_details(d / 'hold.raw.txt')
         ticks = tick_details(d / 'ticks.csv')
