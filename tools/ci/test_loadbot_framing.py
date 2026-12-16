@@ -46,6 +46,7 @@ class Frame:
     _LOGIN_IDS = lb.Client._LOGIN_IDS
     _try_framed = lb.Client._try_framed
     _try_raw = lb.Client._try_raw
+    _read_packet = lb.Client._read_packet
 
 
 # The exact shape from the log: 0x02, 16 UUID bytes, a 5-byte name string.
@@ -127,6 +128,54 @@ def main():
     check("a compressed frame still parses",
           n._try_framed(lb.varint(len(LOGIN_SUCCESS)) + zlib.compress(LOGIN_SUCCESS))[0],
           0x02)
+
+    print()
+    print("the login-phase reader takes both framings, per packet")
+    # The measured failure this pins: with compression armed before the FML
+    # exchange, _read_packet raised "login-phase frame is compressed
+    # (data_length=4)" on the zlib frames inside the wrapper and
+    # "data_length=2" on the raw Login Success tail. Both are real packets.
+    class FakeSock:
+        def __init__(self, data):
+            self.buf = data
+        def recv(self, n):
+            out, self.buf = self.buf[:n], self.buf[n:]
+            return out
+
+    def login_reader(data, compression=True):
+        c = Frame()
+        c.sock = FakeSock(data)
+        c.compression = compression
+        c.threshold = 256
+        return c._read_packet()
+
+    compressed_frame = (lb.varint(len(LOGIN_SUCCESS))
+                        + zlib.compress(LOGIN_SUCCESS))
+    frame_len = lb.varint(len(compressed_frame))
+    pid, body = login_reader(frame_len + compressed_frame)
+    check("login reader takes a compressed frame", pid, 0x02)
+    check("compressed login body survives", body,
+          bytes(range(16)) + bytes([5]) + b"hello")
+
+    raw_frame = lb.varint(len(LOGIN_SUCCESS)) + LOGIN_SUCCESS
+    pid, body = login_reader(raw_frame)
+    check("login reader takes a raw frame", pid, 0x02)
+    check("raw login body survives", body,
+          bytes(range(16)) + bytes([5]) + b"hello")
+
+    pid, body = login_reader(raw_frame, compression=False)
+    check("pre-compression login unchanged", pid, 0x02)
+
+    print()
+    print("the inflate is bounded by the declared length")
+    # A varint off the wire is a claim, not a size. A claim past the 2 MiB
+    # ceiling the admission kernel uses must fall through, not allocate.
+    bomb_claim = lb.varint(64 * 1024 * 1024) + b"\x78\x9c" + zlib.compress(b"\x00" * 64)
+    check("a dlen past the ceiling is refused", Frame()._try_framed(bomb_claim), None)
+    huge_varint = b"\xff\xff\xff\x7f"          # 268435455, no allocation at all
+    check("an absurd dlen is refused",
+          Frame()._try_framed(huge_varint + b"\x78\x9c" + zlib.compress(b"\x00" * 8)),
+          None)
 
     print()
     print("outbound framing at and below the threshold")

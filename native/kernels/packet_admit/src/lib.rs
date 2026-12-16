@@ -85,6 +85,9 @@ pub mod code {
     /// The frame claims more than the protocol allows. Kept distinct from
     /// `ERR_TOO_LARGE` so a receipt can tell "our limit" from "the wire's".
     pub const ERR_PROTOCOL: i32 = -5;
+    /// The kernel panicked. Fall back to Java; a panic must never cross the
+    /// FFI boundary into the JVM.
+    pub const ERR_PANIC: i32 = -6;
 }
 
 /// Limits for one connection.
