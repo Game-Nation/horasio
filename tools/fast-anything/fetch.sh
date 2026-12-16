@@ -44,11 +44,11 @@ cd "$DEST"
 # verifier below was measuring a binary two minor versions behind the tool it
 # claimed to describe. A pinned version with a checksum is the only form of
 # this that can be re-run and believed.
-FA_VERSION=${FA_VERSION:-1.8.1}
+FA_VERSION=${FA_VERSION:-3.0.0}
 FA_TARBALL="fast-anything-x86_64-unknown-linux-gnu.tar.gz"
-# sha256 for v1.8.1, taken from the release asset digest published by the
+# sha256 for v3.0.0, taken from the release asset digest published by the
 # GitHub API (`assets[].digest`), not computed from a download in this sandbox.
-FA_SHA256="d626c1710a31e54518a0e20e1ec98098bbe665ee51fc0af3279af2654a973be0"
+FA_SHA256="875a55c5223b2d45ff022b0b41d0e955fb6a9a3a77fb492adc62b6bc887bd90d"
 FA_URL="https://github.com/EL4CTEO/fast-anything/releases/download/v${FA_VERSION}/${FA_TARBALL}"
 
 # TWO SOURCES, IN THIS ORDER, BECAUSE ONE OF THEM IS BLOCKED SOMEWHERE
