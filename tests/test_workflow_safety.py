@@ -91,7 +91,7 @@ class WorkflowSafetyTest(unittest.TestCase):
         run = step['run']
         self.assertIn('g1-region-ab', text)
         self.assertIn('g1-region-ab', job['if'])
-        self.assertIn("inputs.g1_heap == 'both' || inputs.g1_heap == matrix.heap", job['if'])
+        self.assertIn("inputs.g1_heap == 'both' && '[\"2G\",\"3G\"]'", text)
         self.assertIn('options: [both, 2G, 3G]', text)
         self.assertIn("inputs.mode != 'g1-region-ab'", workflow['jobs']['profile']['if'])
         self.assertIn('JAVA_EXTRA="$agent -XX:G1HeapRegionSize=8M"', run)

@@ -642,14 +642,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   g1-matrix:
-    if: (inputs.mode == 'g1-matrix' || inputs.mode == 'g1-refproc-ab' || inputs.mode == 'g1-region-ab') && (inputs.g1_heap == 'both' || inputs.g1_heap == matrix.heap)
+    if: inputs.mode == 'g1-matrix' || inputs.mode == 'g1-refproc-ab' || inputs.mode == 'g1-region-ab'
     name: G1 ${{ matrix.heap }} paired ABBA
     runs-on: ubuntu-latest
     timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        heap: ['2G', '3G']
+        heap: ${{ fromJSON(inputs.g1_heap == 'both' && '["2G","3G"]' || inputs.g1_heap == '2G' && '["2G"]' || '["3G"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
