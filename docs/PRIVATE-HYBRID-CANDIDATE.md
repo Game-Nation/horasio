@@ -195,3 +195,45 @@ private names, binaries or detailed metadata reports were published. Synthetic
 fixtures cover the audit's limits; no server was started for this check.
 
 The synthetic-only GitHub workflow [49644157411](https://github.com/iZentric/horasio/actions/runs/49644157411) succeeded at `4231a819`: it installs PyYAML 6.0.2 and runs the metadata, assembler and downloader fixture tests. The profile job was skipped. The run did not receive the private candidate, execute the local descriptor audit, start a server, download the modpack or connect a client.
+
+## Owner-requested isolated partial startup
+
+Following the owner's explicit EULA confirmation and later request to start,
+a **separate partial diagnostic**, not a full candidate, was run on the Arena
+sandbox (not the owner's VPS). It used a newly assembled scratch directory:
+14 SHA-1-matched server mods, 14 SHA-1-matched plugin JARs, 24 pre-existing
+LuckPerms dependency-cache JARs, and the local CatServer engine reporting Forge
+36.2.39. Eight required mods were still missing. The normal generated launcher
+retains its refusal to launch such a candidate; a separate explicitly labeled,
+10-minute-limited diagnostic runner was used. This is not permission to bypass
+those guards for production, nor a full-pack success.
+
+Before launch, a fresh dedicated unprivileged sandbox account, a private
+chroot containing no host home or previous scratch world, an isolated network
+namespace with only loopback and no default route, a new PID/mount namespace,
+and a new cgroup were established. Cgroup limits were 2 GiB RAM, no swap,
+1.5 CPU and 192 tasks; the Java process ran as the dedicated UID with no
+capabilities. The bootstrap/mount helper ran as root within the sandbox; this
+is not a verification of the owner's VPS. The owner-authorized EULA acceptance
+was written only into this fresh private diagnostic. No host port 25565 was
+opened. The scratch world was generated there; the live world was not used.
+
+The log showed `Done (38.783s)`. All 14 plugins logged an enabling attempt,
+but that does not establish correct functionality; there were error/warning
+lines, including missing `config/modernlife-common.toml`, failed update checks
+in the offline namespace, and client-only class-loading warnings. A local
+loopback Minecraft **status** protocol probe received protocol 754 and zero
+online players; this was not a login or Forge handshake. The temporary process
+is configured to stop automatically after ten minutes; its status is a snapshot,
+not a persistent service, public endpoint, 24-hour test or performance result.
+No actual client joined. The automatic limit and namespace are intentional.
+
+A point-in-time raw startup console snapshot is stored in owner Dropbox at
+`/horasio-private-recovery-405eda02/isolated-startup-snapshot.log`, not in
+public Actions artifacts. Its returned Dropbox content hash matched the local
+snapshot (`67d1ac99f6bcdf769286046869645e24401cd991ff1a28f026a99fa32a4e98a4`);
+it does not include later output. The scratch directory and process are
+sandbox-ephemeral, not durable VPS infrastructure. Do not publish raw logs.
+After the process exits, a future agent should verify the dedicated cgroup is
+empty before removing it and the dedicated test account, without deleting user
+data or affecting other processes.

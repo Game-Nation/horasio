@@ -7,8 +7,11 @@
   never blocking the hybrid goal. Do not study other projects.
   The owner explicitly accepted the Minecraft EULA for the isolated test in
   conversation (in reply to the direct confirmation request). Do not infer any
-  wider consent, use a live world, or start before all isolation and candidate
-  prerequisites are verified. Preserve private inputs outside public Git.
+  wider consent or use a live world. The owner explicitly requested a start;
+  a clearly labeled, time-limited partial diagnostic may run only after
+  verifying a dedicated user, scratch-only filesystem, isolated network and
+  cgroup limits. It must not be called the full-pack result. Production/full
+  candidate prerequisites still apply. Preserve private inputs outside public Git.
 - Start with the pinned [STATUS #51](https://github.com/iZentric/horasio/issues/51),
   `docs/CURRENT-STATUS.md`, `docs/AGENT-MEMORY.md`, `docs/DAILY-LOG.md`,
   `docs/PROJECTS.md`, `docs/TRACK-B-GAPS.md`, Git status, open issues/claims

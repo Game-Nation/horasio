@@ -367,3 +367,16 @@ The EULA-confirmation page from `e637a8a0` was deployed and independently
 fetched, with all metrics still unmeasured. Hosted synthetic hygiene tests
 passed [49744453453](https://github.com/iZentric/horasio/actions/runs/49744453453),
 profile skipped; runner enumeration remains 403. No server was started.
+
+### Short-lived owner-requested diagnostic
+
+A fresh partial CatServer diagnostic was started on the Arena sandbox, not
+the VPS: new dedicated UID/chroot, loopback-only net namespace, 2 GiB RAM,
+1.5 CPU, 192 task cgroup limits and 600-second automatic timeout. It reached
+`Done (38.783s)` and a loopback status protocol probe returned 754, zero online.
+14 plugin enable attempts are not proof of function; errors/warnings remain.
+Eight server mods were missing and Forge reported 36.2.39. No real client or
+full-pack A/B. The private raw startup snapshot was uploaded to owner Dropbox;
+see `docs/PRIVATE-HYBRID-CANDIDATE.md`. This process and `/tmp` are ephemeral.
+After it stops, verify the cgroup is empty before deleting that cgroup and its
+one-off test account; do not kill unrelated processes or delete user data.

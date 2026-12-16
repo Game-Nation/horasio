@@ -12,8 +12,10 @@ The owner explicitly accepted the Minecraft EULA for the isolated test in
 conversation, answering the direct confirmation request. This does not prove
 they reviewed any particular text, does not authorize a live world, and does
 not establish the other test prerequisites. A dedicated VPS user, runner,
-cgroup limits and isolation must be verified before any server launch. No
-valid full-pack stock/tuned table exists.
+cgroup limits and isolation must be verified before a VPS server launch. A
+separate short-lived sandbox diagnostic has now started, as described below;
+it is not a VPS or the full-pack result. No valid full-pack stock/tuned table
+exists.
 
 Repository visibility is **public**. On this branch, 14 tracked plugin JARs,
 89 `.live` files and 970 raw lineup logs/text outputs were removed from the Git
@@ -225,3 +227,15 @@ Arclight's final 1.16.5 release reports Forge 36.2.39. Neither conclusion is a
 server compatibility test. The study matrix has finished: Feather succeeded,
 FerrumC and Pumpkin failed in their build/test steps; exact causes were not
 accessible because authenticated log downloads redirect to a blocked host.
+
+## Isolated partial sandbox diagnostic
+
+At the owner's request, a fresh, loopback-only diagnostic **did start**, reached
+`Done (38.783s)`, and answered a local protocol-754 status probe. It uses Forge
+36.2.39, 14 present server mods and 14 plugin enabling attempts, not the full
+pack; eight mod inputs are still missing. Errors and class-loading warnings
+remain. It is a temporary sandbox process with a ten-minute automatic limit,
+not the VPS, a real client join or a public service. A private startup-log
+snapshot was saved to Dropbox. Isolation, limits and caveats are documented in
+`docs/PRIVATE-HYBRID-CANDIDATE.md`. No valid performance metrics have been
+obtained; the comparison table remains pending.

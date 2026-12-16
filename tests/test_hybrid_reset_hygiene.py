@@ -47,7 +47,8 @@ class HybridResetTests(unittest.TestCase):
             self.assertIn(label, text)
         self.assertIn('/hibrid.html', (ROOT / 'site/index.html').read_text())
         self.assertIn('Proprietarul a confirmat acceptarea EULA', text)
-        self.assertIn('serverul nu a fost pornit', text)
+        self.assertIn('diagnostic cu pachet incomplet a pornit izolat', text)
+        self.assertIn('nu confirmă funcționarea pachetului complet', text)
         self.assertGreaterEqual(text.count('Nemăsurat'), 10)
 
 

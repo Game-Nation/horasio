@@ -569,3 +569,27 @@ acceptance acknowledged, all metrics unmeasured. Hosted synthetic hygiene and
 private assembler/downloader tests passed [49744453453](https://github.com/iZentric/horasio/actions/runs/49744453453);
 the server profile was skipped. Runner enumeration still returned 403. No
 server start, full-pack run or client join is implied.
+
+### Owner-requested partial isolated startup
+
+Owner requested starting instead of repeated status messages. After explicit
+EULA acceptance, assembled a fresh **incomplete** scratch candidate with the
+present verified mod/plugin JARs and locally cached LuckPerms dependencies.
+A dedicated unprivileged sandbox user, chroot without host home or old worlds,
+network/PID/mount namespaces and cgroup caps (2 GiB RAM, no swap, 1.5 CPUs,
+192 tasks) were checked before launching. The network namespace had only
+loopback and no default route; the host did not listen on port 25565. Java had
+no capabilities. The EULA file was set only in the new scratch. This is the
+Arena sandbox, not verification of the owner's VPS. Generated launcher refusal
+remained in place; a separate, labeled partial diagnostic was run with an
+automatic 600-second limit.
+
+Startup reached `Done (38.783s)`, with 14 plugin enable attempts. Errors and
+warnings remain: missing ModernLife config, offline update checks and
+client-only class-loading errors; enable attempts do not prove plugin
+functionality. A loopback status request returned Minecraft protocol 754 and
+zero online players; not a real login/Forge handshake or full-pack test. The
+current start lacks eight required mods and reports Forge 36.2.39. No A/B
+performance claim. Raw console snapshot retained privately in Dropbox with
+verified content hash; only a snapshot, not the complete future log or a
+public workflow artifact. See `docs/PRIVATE-HYBRID-CANDIDATE.md`.
