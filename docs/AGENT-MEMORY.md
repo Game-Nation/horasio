@@ -715,3 +715,10 @@ These 100-bot profiles are not an A/B and did not change code or product best.
   `softdepend` on ProtocolLib.
 - Next limit with ProtocolLib absent: `ChunkManager$EntityTracker.func_219400_b`
   under `CPlayerPacket` movement — Java tracker work; no bounded Rust kernel.
+- Searched others: ProtocolLib reviews and docs recommend PacketEvents as the
+  async alternative; Arclight #596 and Paper #6769 show the same
+  `EventLoopProxy.execute` stack under load. Config-only `injection method:
+  NETWORK_MANAGER_OBJECT` did not remove the path (run 49867375343, no gain).
+- Per packet from the server thread: `EventLoopProxy.execute` →
+  `SingleThreadEventExecutor.execute` → `EpollEventLoop.wakeup` → eventfd write.
+  This is the mechanism to remove, not the hold count.

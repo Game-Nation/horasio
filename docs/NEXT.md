@@ -302,6 +302,20 @@ Decision points for the owner:
 - Unless the owner decides, keep ProtocolLib and continue measuring with it. This
   A/B does not show a product gain.
 
+Follow-up (same turn, after searching): the stack in `EventLoopProxy.execute` ends
+in `io.netty` `SingleThreadEventExecutor.execute` → `EpollEventLoop.wakeup` →
+`eventFdWrite`, so each server-thread packet send costs an eventfd write through
+ProtocolLib. The same ProtocolLib hook shows on Arclight issue
+[#596](https://github.com/IzzelAliz/Arclight/issues/596) and a Paper
+watchdog report [#6769](https://github.com/PaperMC/Paper/issues/6769).
+Attempted config-only alternative: `injection method: NETWORK_MANAGER_OBJECT`
+(valid values read from the jar: `NETWORK_SERVER_OBJECT`, `NETWORK_MANAGER_OBJECT`,
+`NETWORK_HANDLER_FIELDS`) in [49867375343](https://github.com/iZentric/horasio/actions/runs/49867375343):
+shards held 0, 1, 0 of 25; keep_alive gap 29,821 ms; still `EventLoopProxy`.
+No gain; not kept. Remaining options for the owner: remove or replace ProtocolLib
+(PacketEvents is the alternative other servers use), or accept it and keep the
+hold limit. `NETWORK_HANDLER_FIELDS` is untested.
+
 Next concrete step: a repeat of the same no-ProtocolLib arm to test variance, and a
 separate experiment on the EntityTracker movement update (Java) as the next
 limit. Do not port it to Rust without a bounded, parity-tested batch kernel.
