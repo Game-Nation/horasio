@@ -167,9 +167,17 @@ waiting for heavy load tests. The full objective is **not achieved**.
   [49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920):
   the top five remain Java FluidState/block access, VoxelShape stream iteration,
   EntityTracker collection removal, TicketManager FastUtil lookup and JDK map
-  lookup. No bounded parity-testable Rust kernel, port, A/B or gain was
-  identified. This is CPU sample attribution, not MSPT or product proof; the
-  exact counts and limits are in `docs/NEXT.md`.
+  lookup. No bounded parity-testable Rust kernel was identified.
+- **RUST-01 separate 100-bot profile traces**: `load-diagnostic`
+  [49849171455](https://github.com/iZentric/horasio/actions/runs/49849171455)
+  with caller recovery [49850671639](https://github.com/iZentric/horasio/actions/runs/49850671639),
+  and `load-staggered` [49850883188](https://github.com/iZentric/horasio/actions/runs/49850883188)
+  with recovery [49852663353](https://github.com/iZentric/horasio/actions/runs/49852663353).
+  Both recorded 100 joins, but all four 25-player shard holds broke and only
+  one bot remained connected at the end. Caller samples repeat Java HashMap /
+  EntityTracker set updates; the run summaries are not stable-load/capacity or
+  Rust-port evidence. Existing `long_map` A/B is slower than FastUtil
+  (0.58–0.72×). No server change or gain; details are in `docs/NEXT.md`.
 - **Lithium exploratory compatibility/actions ABBA**
   [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873):
   structured receipt recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304)
@@ -211,11 +219,14 @@ The product-score table remains NOT ESTABLISHED; the status dashboard still
 has an empty product-only best-history chart/table and `best_history` snapshot,
 and these site changes have not been deployed. Full metrics and scope limits
 are in `docs/BEST.md`, `docs/NEXT.md`, and `docs/AGENT-MEMORY.md`.
-`RUST-01` is IN PROGRESS: caller stacks recovered in
-[49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920)
-confirm the profile's leading methods are Java object/state/collection paths;
-no bounded parity-ready Rust candidate, port or A/B gain is identified. The
-22-project audit is non-blocking. This is a snapshot, not a replacement queue.
+`RUST-01` is IN PROGRESS: caller stacks recovered for the 30-bot profile
+[49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920) and
+100-bot profiles [49850671639](https://github.com/iZentric/horasio/actions/runs/49850671639)
+and [49852663353](https://github.com/iZentric/horasio/actions/runs/49852663353)
+show Java-owned object/state/collection paths; both 100-bot runs failed all
+shard hold gates. The existing Rust long-map benchmark is 0.58–0.72× FastUtil;
+no bounded faster Rust candidate, port or gain is identified. The 22-project
+audit is non-blocking. This is a snapshot, not a replacement queue.
 
 ## Working rules and recovery
 

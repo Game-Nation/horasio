@@ -644,3 +644,49 @@ block digs, not full gameplay proof. The result belongs in the exploratory
 handoff but is not a product best or a promotion recommendation: the pre-release
 risk, bundled mixin change, two repeats, public subset and lack of original
 Forge-client/full-pack/24-hour validation remain decisive.
+
+## RUST-01 — 100-bot caller traces; no Rust-safe kernel
+
+The profile workflow was hardened at `d5c53c99` before launching two existing
+100-bot diagnostic modes: `load-diagnostic` [49849171455](https://github.com/iZentric/horasio/actions/runs/49849171455)
+and `load-staggered` [49850883188](https://github.com/iZentric/horasio/actions/runs/49850883188).
+It now checks hosted-runner identity, non-root user, owned/writable scratch
+paths, CPU/memory/cgroup limits and a free TCP/25565 before launch, and binds
+and inspects the server as loopback-only. Workflow-safety tests passed 7/7 and
+ranker tests 2/2; YAML parsing, extracted shell `bash -n`, Python compile and
+`git diff --check` passed. The two server/profile steps completed these gates.
+
+The workflows reported 100/100 joined and a `SAMPLED FULL POPULATION` interval,
+but all four 25-player shards in both runs ended `BROKE at 25`; only 0 or 1 of
+25 remained held per shard, and only one bot remained connected at the end.
+This distinction matters: a JFR population marker and valid sample summary do
+not override the load-hold gate. Treat both recordings as join/disconnect/move
+churn diagnostics, not a steady 100-player profile or capacity result.
+
+- `load-diagnostic` (1.5s connect spacing): median CPU 0.1 cores (~2% of a
+  4-core host), RSS 2,707 MB, tick-method p95 75.012 ms, GC 125 / 4,164.827 ms.
+  JFR Server-thread top: HashMap.putVal 9.20%, HashMap.remove 5.60%,
+  EntityTracker.func_219400_b 2.98%, HashMap.getNode 2.80%,
+  NetworkManager.func_150732_b 2.58%. Caller receipt recovery
+  [49850671639](https://github.com/iZentric/horasio/actions/runs/49850671639)
+  traces put/remove through `HashSet.add/remove` and EntityTracker.
+- `load-staggered` (6s spacing): median CPU 0.1 cores (~3%), RSS 2,684 MB,
+  tick-method p95 65.697 ms, GC 118 / 2,782.333 ms. JFR Server-thread top:
+  HashMap.putVal 10.60% (217/2,048), EntityTracker.func_219400_b 6.15%,
+  VoxelShapeSpliterator 2.83%, ChunkManager.func_219183_a 2.49%, and
+  Long2ObjectLinkedOpenHashMap.get 2.34%. Caller recovery
+  [49852663353](https://github.com/iZentric/horasio/actions/runs/49852663353)
+  shows 184/217 putVal samples through `HashSet.add` → EntityTracker update →
+  ChunkManager player update; 109/126 EntityTracker self samples are on
+  player-movement update paths. The same Java-object-set/map path appears in
+  both profiles, but the broken shard gates invalidate any steady-load claim.
+
+No Rust batch kernel is visible: HashSet elements are Java `ServerPlayerEntity`
+objects and the candidate path mutates Minecraft's entity-tracking state per
+movement update. Do not translate individual set/map operations across JNI.
+The nearby long-map sample is also not a Rust invitation: `bench/long_map/VERDICT.md`
+records the native map at 0.58–0.72× FastUtil despite 10/10 parity, so do not
+wire it into the tick path. A previous tracker-only ABBA
+[49560202813](https://github.com/iZentric/horasio/actions/runs/49560202813)
+showed mean tick-method p95 A=15.158 ms, B=15.876 ms; no gain was demonstrated.
+These 100-bot profiles are not an A/B and did not change code or product best.

@@ -117,7 +117,7 @@ synthetic evidence is always labeled synthetic.
 | HYB-01 | Complete private 1.16.5 candidate and prove the owner's unchanged Forge client, mods and 14 plugins. | Exact manifest inputs and compatible Forge 36.2.42 engine are privately hash-verified; bounded isolated server boots; a real unchanged Forge client joins and plugin/mod behavior is checked. Attach private-safe evidence and the run URL; never publish JARs or private logs. | BLOCKED: 8 exact mod inputs and a verified 36.2.42 hybrid runtime are not available in the workspace or the targeted connected-storage search. | Obtain the exact inputs from a legitimate private source, verify manifest hashes, then identify a compatible engine. Do not substitute builds or upload binaries to public artifacts. |
 | MET-01 | Capture one-second real process metrics during idle and a smoke workload, with a CSV artifact. | A hosted run URL and artifact contain timestamped CPU, RSS, JVM heap (when `jstat` works), GC pause count/time from the JVM log, thread count and network counters. Mark network counters as network-namespace totals, not PID-local. This clean Arclight/OxiHybrid smoke is synthetic evidence only. | DONE — synthetic only; hosted evidence in run 49770084121 below. | Reuse the sampler for a later isolated candidate; do not treat this as the full-pack A/B or a performance result. |
 | PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — both one-flag G1 tests (`ParallelRefProcEnabled` and `G1HeapRegionSize=8M`) produced valid same-heap A/B evidence, but results are mixed and no setting was promoted. Region-size 2G passed in [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114) (recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)); the 3G matrix job passed in [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933) (recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335)). Fresh profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) reconfirmed Java object/shape methods as top CPU samples; no Rust change is justified. Lithium compatibility/actions bundle [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873) now has four correctly associated valid arms in recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304). Two-repeat means A→B: tick-method p50/p95 7.424/12.728→5.072/9.543 ms, CPU 10.5→9.5% host, RSS 2,564→2,562 MB, whole-run GC 101.5 pauses / 1,511.936→85.5 / 1,358.916 ms, worst full-run STW 72.607→91.175 ms. B combines an unofficial Lithium pre-release with a mixin disable; synthetic/mixed only, not promoted or attributable to Lithium alone. Full-pack/product baseline remains blocked. | Keep the owner-pack benchmark blocked until HYB-01 supplies exact inputs and verified Forge 36.2.42. Do not promote either JVM flag or the Lithium candidate bundle; receipt recovery is complete. Proceed to RUST-01 only with an accessible, bounded, parity-testable profile candidate. Results and limits are in `docs/BEST.md` and `docs/AGENT-MEMORY.md`. |
-| RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | IN PROGRESS — caller paths recovered for profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) by [49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920): 1,296 Server-thread samples on 30/30 synthetic bots. The top five are Java FluidState/block lookup (3.32%), VoxelShape iteration (3.16%), EntityTracker HashMap/HashSet removal (2.85%), FastUtil TicketManager long-map lookup (2.55%), and JDK HashMap lookups (2.47%). No bounded, parity-testable Rust kernel found; no port/A-B. These are CPU sample shares, not tick time or product proof. Details below. | Keep RUST-01 open; use a separate existing isolated workload only if it yields a new hotspot with accessible caller stacks. Port only a bounded primitive/batch kernel with an independent Java oracle; do not move Java object/collection/shape semantics into Rust. |
+| RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | IN PROGRESS — the 30-bot profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) has caller recovery [49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920). Two separate 100-bot traces [49849171455](https://github.com/iZentric/horasio/actions/runs/49849171455) / recovery [49850671639](https://github.com/iZentric/horasio/actions/runs/49850671639) and [49850883188](https://github.com/iZentric/horasio/actions/runs/49850883188) / recovery [49852663353](https://github.com/iZentric/horasio/actions/runs/49852663353) found the same Java EntityTracker HashSet/map path, but both load runs failed all four 25-player shard hold gates (100 joined, only 1 remained connected). Not valid steady-capacity evidence. The Rust long-map candidate is already measured at 0.58–0.72× FastUtil; no bounded faster Rust kernel, port or A/B is justified. Shares are JFR self-samples, not tick/MSPT or product metrics. Details below. | Do not port Java object collection or shape operations. Resume only with a valid stable profile whose caller path exposes a bounded primitive/batch kernel and independent oracle; do not treat the failed 100-bot holds as capacity evidence. |
 | STUDY-22 | Complete the requested pinned-SHA audit of Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather and Oxide. | 22 cards plus a summary table record exact SHA, LICENSE text/file, last commit, AI/agent policies and public developer statements, every workflow/trigger/runner/job/script/matrix/cache, testing/parity/benchmark and work-splitting methods, build/test results when safely runnable, reusable paths and COPY/REIMPLEMENT/SKIP decision. Run URL(s) recorded. No upstream PRs/issues/comments or code without license clearance. | TODO — parallel only; never blocks HYB-01, MET-01 or RUST-01 | Continue the existing partial ledger: verify pinned identities and licenses first, then write one bounded card at a time. Record inaccessible hosts/statements as gaps, not as completed review. |
 | EXT-01 | Provide the requested Chrome continuation extension for the queue prompt. | Source/package, reproducible local checks and a manual Arena-page smoke URL/result. It must show a visible stop control and send counter, avoid reading workspace/secrets, and never claim Arena compatibility without a real page test. | TODO — supporting tool, not a server result | Check the workspace for the previously mentioned extension artifact; if none is present, implement and test it only after the higher-priority metric task. |
 
@@ -218,6 +218,55 @@ synthetic evidence is always labeled synthetic.
   result is promoted, and product best remains **NOT MEASURED**. RUST-01 stays
   **IN PROGRESS** until another accessible profile exposes a bounded kernel
   with an independent Java oracle. The current best build is unchanged.
+
+### RUST-01 load-profile follow-up — EntityTracker sets; 100-bot hold gates failed
+
+- Commit `d5c53c99` hardened the existing profile workflow before using its
+  different 100-bot modes: it now requires a GitHub-hosted non-root runner,
+  runner-owned writable scratch paths, at least 4 visible CPUs/6 GiB memory,
+  adequate cgroup limits and no pre-existing TCP/25565 listener; it sets
+  `HOLD_LOOPBACK_ONLY=1`, which writes `server-ip=127.0.0.1` and has `mf_hold.sh`
+  verify the listening address. Workflow safety tests passed 7/7, JFR-ranker
+  tests 2/2, YAML parsing, extracted profile-step `bash -n`, Python compile and
+  `git diff --check` passed. Both profile jobs completed their preflight.
+- `load-diagnostic` run [49849171455](https://github.com/iZentric/horasio/actions/runs/49849171455)
+  and caller recovery [49850671639](https://github.com/iZentric/horasio/actions/runs/49850671639)
+  requested 100 bots with 1.5-second connect spacing. `load-staggered` run
+  [49850883188](https://github.com/iZentric/horasio/actions/runs/49850883188)
+  and caller recovery [49852663353](https://github.com/iZentric/horasio/actions/runs/49852663353)
+  used 6-second spacing. Each profile emitted a `SAMPLED FULL POPULATION`
+  interval and a valid JFR sample summary, but **every one of the four shard
+  verdicts in both runs was `BROKE at 25`**: only 0 or 1 of 25 bots remained
+  held in each shard; 100 joined overall and only 1 remained connected at the
+  final summary. These are join/disconnect/movement diagnostics, not valid
+  sustained 100-player evidence, capacity, or an A/B.
+- Run 49849171455 reported process CPU median 0.1 cores (~2% of its 4-core
+  host), RSS 2,707 MB, tick-method p95 75.012 ms and whole-run GC 125 pauses /
+  4,164.827 ms. Run 49850883188 reported 0.1 cores (~3%), RSS 2,684 MB,
+  tick-method p95 65.697 ms and GC 118 / 2,782.333 ms. The workloads differ
+  and both fail the hold gate, so do not compare or promote these numbers; tick
+  method time is not whole-tick MSPT.
+- Caller recovery for the 6-second run found 2,048 Server-thread samples:
+  `HashMap.putVal` 10.60% (217/2,048), `ChunkManager$EntityTracker.func_219400_b`
+  6.15% (126), `VoxelShapeSpliterator.func_234878_a_` 2.83%,
+  `ChunkManager.func_219183_a` 2.49%, and
+  `Long2ObjectLinkedOpenHashMap.get` 2.34%. In 184/217 `HashMap.putVal`
+  samples the caller path was `HashSet.add` → EntityTracker update →
+  `ChunkManager.func_219183_a`; 109/126 EntityTracker self samples were under
+  the player-movement update path. The 1.5-second run independently showed
+  `HashMap.putVal` 9.20%, `HashMap.remove` 5.60% and the same EntityTracker
+  methods. These are Java object-set/map and chunk-tracking operations, not a
+  bounded primitive Rust kernel. `NetworkManager.func_150732_b` is a packet-send
+  orchestration path in its callers, not evidence that the Rust compression
+  kernel is hot.
+- The existing `native/kernels/long_map` candidate is already a measured
+  negative for `Long2ObjectLinkedOpenHashMap.get`: its nine-run verdict is
+  0.58–0.72× FastUtil despite 10/10 parity (`bench/long_map/VERDICT.md`). The
+  prior tracker-only Lithium ABBA [49560202813](https://github.com/iZentric/horasio/actions/runs/49560202813)
+  also showed no tick-method p95 gain (A 15.158 ms, B 15.876 ms); it is not a
+  new candidate. No Rust/server change, A/B or gain was made. Keep the current
+  best; do not promote these broken-load results. Profile caller receipts and
+  scope limits are in the recovery-run annotations above.
 
 ## PERF-01 — exploratory results; product benchmark remains blocked
 
