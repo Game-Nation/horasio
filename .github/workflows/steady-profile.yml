@@ -386,6 +386,8 @@ jobs:
           escaped=${escaped//$'\r'/'%0D'}
           escaped=${escaped//$'\n'/'%0A'}
           echo "::notice title=JFR sample summary::${escaped}"
+          # PLUGIN DIRECTORY, BYTES AND NAMES. Proves which jars were on disk.
+          ls -l "$d/plugins" 2>/dev/null | awk 'NR>1 {print "PLUGINDIR " $5 " " $9}' | head -20 | while IFS= read -r line; do echo "::notice title=plugin dir::${line}"; done || true
           # PLUGIN LOAD PROOF. Which plugin jars the bench copy actually enabled, and
           # any load error, as annotations (the stdout log is not downloadable).
           { grep -aE 'Enabling (ProtocolLib|PacketEvents)|Could not load|Error occurred while enabling|pluginuri|OMITTED|injection method set' "$d/stdout.log" 2>/dev/null; grep -aE 'pluginuri|OMITTED|injection method set' srv/mf/RAPORT.txt 2>/dev/null; grep -aE -A3 'Error occurred while enabling Essentials|Caused by' "$d/stdout.log" 2>/dev/null | grep -aE 'Caused by|Exception|Error' | head -8; grep -aiE 'essentials' "$d/stdout.log" 2>/dev/null | grep -aviE 'Could not load|Caused by' | head -15; } | sort -u | head -45 | while IFS= read -r line; do
