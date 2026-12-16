@@ -727,3 +727,11 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Plugin evidence: the workflow now annotates `Enabling`, `Could not load`, `Caused by` and
   pluginuri/OMITTED lines. The EssentialsX `ClassNotFoundException` is the first root-cause
   line visible from the API; the rest are downstream "Could not load" messages.
+
+## RUST-01 — EssentialsX test-only jar; load arms still lack verdicts (learned)
+
+- The manifest pin for EssentialsX 2.19.7 (sha1 `e82a3ce5…`, 2,967,617 bytes) is rejected by `fetch_plugins.py`; the current upstream asset is 2,967,611 bytes, sha1 `1142297f…`, plugin.yml name Essentials, version 2.19.7. Added `HOLD_UPSTREAM_JAR` in `tools/ci/mf_hold.sh` so load bench copies (not profile) use the upstream bytes, labelled in the log. The manifest was NOT repinned; that is an owner decision.
+- Evidence step bug: the GitHub default shell is `pipefail`, so an empty `grep` in the plugin-load block aborted the step. Fixed with `|| true`. Lesson: every grep in annotation steps needs `|| true` under pipefail.
+- Runs with the fixed jar: [49880714621] (load-noprotocol), [49880736727] (load-diagnostic) show the JFR summary `population-coverage record is missing`; no verdict annotation. [49882418653] (load-noprotocol) reached clean shutdown with JFR coverage 1/100 (INCOMPLETE). The `server tail` annotations show only save lines, so the hold verdict remains unknown from this channel.
+- Next step for the handoff is a hosted recovery run to read the hold receipt, not a repeat of the same arm.
+
