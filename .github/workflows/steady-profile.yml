@@ -260,6 +260,16 @@ jobs:
           mkdir -p bench/lineup/srv-live/plugins
           curl -fsSL -o bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar https://github.com/retrooper/packetevents/releases/download/v2.15.1/packetevents-spigot-2.15.1.jar
           echo '7574f06ce5bbe2fc6c342c220465eeba4bae95b1aa9765d7ae2c636f370ddd53  bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar' | sha256sum -c -
+      - name: Probe upstream EssentialsX asset (read-only; not used in the run)
+        if: inputs.mode == 'profile'
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/essprobe"
+          curl -fsSL -o "$RUNNER_TEMP/essprobe/EssentialsX-2.19.7.jar" https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsX-2.19.7.jar || { echo '::notice title=essentials probe::download failed'; exit 0; }
+          f="$RUNNER_TEMP/essprobe/EssentialsX-2.19.7.jar"
+          sz=$(stat -c %s "$f"); sh=$(sha1sum "$f" | cut -d' ' -f1)
+          py=$(python3 -c "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.read('plugin.yml').decode('utf-8','replace').replace(chr(10),' | ')[:300])" "$f" 2>&1)
+          echo "::notice title=essentials probe::bytes=$sz sha1=$sh manifest_bytes=2967617 manifest_sha1=e82a3ce565dd94c65f4e3a1b58a3885000817e48 plugin.yml: $py"
       - name: Run isolated temporary server and record profile
         if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         timeout-minutes: 20
