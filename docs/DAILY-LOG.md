@@ -642,13 +642,20 @@ stability guarantee.
   from that empty baseline; not a full-pack resource comparison.
 - Push-triggered [mod-jar run 49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
   succeeded: build, load into Arclight, and the EssentialsX-to-Rust harness jobs
-  all passed. The load script requires the OxiHybrid backend marker, server
-  readiness and one `full` synthetic bot that joins and remains connected. This
-  is not an unchanged Forge 36.2.42 client or owner-pack test. The AFK harness
-  compiles against EssentialsX 2.20.1 and exercises a synthetic bridge/JNI/Rust
-  chain; it does not load the owner's EssentialsX 2.19.7 plugin in the server.
-  Artifacts/logs were not manually inspected, so do not claim further behavior
-  from the run.
+  all passed. In the checked-in load script, success requires an `OxiHybrid
+  backend` marker, server `Done`, at least one synthetic bot joining, and the
+  `full` bot joining and staying connected. Only the produced OxiHybrid jar is
+  placed in the clean Arclight 1.16.5 server. I attempted both `gh run download`
+  for its load/AFK/build log artifacts and `gh run view --log`; each failed with
+  EOF from the signed Actions-results blob host, which is outside this sandbox's
+  network allowlist. Therefore the exact marker/backend choice and bot/sweep
+  counts remain unread. The script accepts native or Java fallback, and its
+  collision-hook sweep count is informational rather than a job gate: this run
+  does not establish native selection or mixin behavior. The separate AFK
+  harness compiles against EssentialsX 2.20.1 and requires the synthetic
+  bridge/JNI/Rust decision chain to pass; it is not the owner's EssentialsX
+  2.19.7 plugin running in Bukkit. These are not an unchanged Forge 36.2.42
+  client or owner-pack test.
 - This sandbox has no local Java or Cargo toolchain; hosted CI provided these
   checks. No VPS/live world was touched. No full pack, all 14 working plugins,
   original-client gameplay, 24-hour stability or performance gain is claimed.

@@ -437,10 +437,14 @@ continue work asynchronously after a turn ends.
   A/B.
 - `mod-jar` [49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
   succeeded on the same commit. Its script gates on the backend marker, server
-  readiness and a synthetic `full` bot joining/staying. Its separate AFK bridge
-  job tests a synthetic bridge/JNI/Rust chain against EssentialsX 2.20.1; it
-  does not prove the owner's 2.19.7 plugin works in the actual server. Raw job
-  artifact contents were not manually reviewed.
+  readiness and a synthetic `full` bot joining/staying. The source gate accepts
+  native or Java-fallback backend; the hook-sweep count is informational, not a
+  pass condition. Artifact and job-log downloads returned EOF from the signed
+  Actions-results host, so exact backend choice and bot/sweep counts are
+  unavailable. No native-selection or mixin-effect claim is supported. Its
+  separate AFK bridge job exercises a synthetic bridge/JNI/Rust decision chain
+  against EssentialsX 2.20.1; it does not prove the owner's 2.19.7 plugin works
+  in the actual server.
 - Local sandbox has no Java/Cargo executables. No VPS/live world was touched.
   Local private candidate remains 14 verified server mods + 14 plugin JARs,
   eight missing/mismatched mod inputs, and Forge 36.2.39; the client target is

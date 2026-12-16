@@ -102,12 +102,18 @@ not been measured. Current objective is **not achieved**.
   36.2.42 client.
 - **OxiHybrid smoke, same commit**: `mod-jar` push run
   [49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
-  passed its build and Arclight-load jobs, whose script requires the backend
-  marker, server `Done`, and a full synthetic bot to join and remain connected.
-  Its EssentialsX-to-Rust harness is not the plugin running in Bukkit and used
-  EssentialsX 2.20.1, not the owner's 2.19.7. None of these checks load the
-  complete owner mod/plugin set, use a real Forge client, establish stability
-  over 24 hours, or measure a production performance gain.
+  passed its build and Arclight-load jobs. The checked-in load script gates on
+  an `OxiHybrid backend` log marker, server `Done`, at least one synthetic bot
+  joining, and the `full` bot joining and staying connected; it places only the
+  OxiHybrid jar in a clean Arclight 1.16.5 server. The artifact and job-log
+  downloads failed with EOF at the sandbox's non-allowlisted Actions-results
+  hosts, so the exact marker/backend choice and bot/sweep counts could not be
+  independently read. The gate accepts the Java fallback as well as native, and
+  hook-sweep count is informational, not a success condition: do not claim
+  native selection or a mixin effect. The separate AFK harness is not the
+  plugin running in Bukkit and uses EssentialsX 2.20.1, not the owner's 2.19.7.
+  None of these checks load the complete owner mod/plugin set, use a real Forge
+  client, establish stability over 24 hours, or measure a production gain.
 - **Architecture decision for the owner's one-week request**: retain the JVM
   Forge/Arclight host needed for original Java Forge mods and Bukkit plugins;
   use Rust only for bounded server-side components when their behavior and
