@@ -3,10 +3,9 @@
 # WHY A SEPARATE WORKFLOW FROM build.yml
 # --------------------------------------
 # build.yml compiles sources with javac to prove they are valid Java. That does
-# not produce a jar, and a jar is the deliverable. This one produces
-# `oxihybrid-core-0.1.0.jar` with the four compiled Rust libraries inside it,
-# loads it into Arclight, and reports what the server logged: native loaded, or
-# native absent and Java running.
+# not produce a jar, and a jar is the deliverable. This one calls the
+# clean-checkout entrypoint to produce `oxihybrid-core-0.1.0.jar` with the
+# compiled native kernels, loads it into Arclight, and reports the backend marker.
 #
 # The distinction matters because both are acceptable outcomes and only one of
 # them is the point of the project.
@@ -15,18 +14,16 @@ name: mod jar (build it and load it in a real server)
 on:
   push:
     paths:
-      # ITS OWN FILE, tools/, AND bench/.
-      #
-      # This workflow builds the jar, and the jar's build script lives in
-      # tools/ci/build_mod.sh -- which was not in this list. So every commit
-      # that changed the thing this workflow runs did not start it. The same
-      # omission, in the fourth file: a filter that excludes the inputs is a
-      # workflow that cannot be tested by changing it.
+      # Include every input to the clean-checkout artifact build. In particular,
+      # `scripts/build.sh` is the documented clean-checkout entrypoint; changing
+      # it must run this build-and-load workflow rather than leave it untested.
       - .github/workflows/mod-jar.yml
+      - .github/actions/**
       - mods/oxihybrid-core/**
       - native/**
       - tools/ci/**
-      - bench/java/**
+      - scripts/build.sh
+      - bench/**
       - .github/mod-jar-request.json
   workflow_dispatch:
 
@@ -47,70 +44,19 @@ jobs:
           # bytecode, which is what the 1.16.5 server needs.
           java-version: "17"
 
+      - uses: ./.github/actions/rust-toolchain
+
       - name: toolchain
         run: |
           java -version 2>&1 | head -2
           grep -m1 rust-version native/Cargo.toml || true
 
-      - name: build the native kernels
-        run: |
-          cd native
-          cargo build --release --workspace 2>&1 | tail -5
-          ls -lh target/release/*.so
-
-      # THE SERVER JAR IS A COMPILE DEPENDENCY NOW.
-      #
-      # The mixin imports net.minecraft.* and org.spongepowered.asm.*. The
-      # Minecraft types come from stubs generated out of verify_mixin_sources.py;
-      # the Mixin annotations come from this jar, because they are real at
-      # runtime and a stub would be a second copy of a class Forge already has.
-      #
-      # The same jar the mod runs beside, at the same version, is the only thing
-      # that can prove the SRG name in the mixin exists. Downloading it here
-      # rather than in the build script keeps build_mod.sh free of network I/O --
-      # a build that reaches the network can pass locally and fail on a runner
-      # for a reason nobody sees.
-      - name: fetch the Mixin annotations the mod compiles against
-        run: |
-          set -uo pipefail
-          mkdir -p build
-          # ONE HOST WAS THE BUG, AND IT WAS THE SAME HOST TWICE.
-          # ------------------------------------------------
-          # This step used to be a single curl to repo1.maven.org. On every run
-          # it died with exit 22 -- curl's "HTTP error" -- and both the jar build
-          # and the server hold were skipped behind it. The same host had already
-          # broken the JUnit download in build.yml and the same 22 appeared
-          # there. A build that depends on one Maven host is a build that fails
-          # for a reason that has nothing to do with its code.
-          #
-          # tools/ci/fetch_mixin_jar.sh already existed and already tried three
-          # hosts in order, and already verified that what arrived really has
-          # org/spongepowered/asm/mixin/Mixin.class rather than an HTML error
-          # page. It just was not what this step called. Now it is.
-          #
-          # The script also looks inside a server jar first if one is on disk,
-          # so on a runner that already fetched Arclight this costs no network.
-          bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar
-          test -s build/mixin.jar || { echo "::error::no Mixin annotations arrived"; exit 1; }
-          ls -lh build/mixin.jar
-          unzip -l build/mixin.jar | grep -q "org/spongepowered/asm/mixin/Mixin.class" \
-            || { echo "::error::the jar has no Mixin.class"; exit 1; }
-          unzip -l build/mixin.jar | grep -q "injection/callback/CallbackInfoReturnable.class" \
-            || { echo "::error::the jar has no CallbackInfoReturnable.class"; exit 1; }
-
-      - name: build the jar (javac plus a jar that contains FML)
-        env:
-          MIXIN_SERVER_JAR: build/mixin.jar
+      - name: clean-checkout build entrypoint (Rust + Java mod artifact)
         run: |
           set +e
           mkdir -p .live
-          bash tools/ci/build_mod.sh > .live/mod-jar.txt 2>&1
-          RC=$?
-          {
-            echo "exit=$RC"
-            cat .live/mod-jar.txt
-          } >> /tmp/combined.txt
-          cat .live/mod-jar.txt
+          bash scripts/build.sh 2>&1 | tee .live/mod-jar.txt
+          RC=${PIPESTATUS[0]}
           echo "exit=$RC" >> .live/mod-jar.txt
           exit $RC
 
