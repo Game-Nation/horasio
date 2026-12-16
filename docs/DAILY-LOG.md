@@ -665,3 +665,38 @@ stability guarantee.
 - Next: find a private, safe path to a complete candidate and compatible
   hybrid runtime; boot it in a bounded isolated environment; test the unchanged
   client and real plugin/mod behavior before any optimization or A/B.
+
+### Clean-checkout build entrypoint — Rust + OxiHybrid mod artifact
+
+Continued the bounded issue #8 packaging task after the prior CI smoke. The old
+root `scripts/build.sh` only printed stale Tenet/Farmer's Delight clone commands;
+this changes it into the build command for the current repository artifact:
+
+- On Linux, it checks for Rust 1.88+, matching JDK 11+, Python, and archive
+  tools; it does not install toolchains. It obtains only the compile-time Mixin
+  annotation jar, runs Rust workspace tests, strict Clippy and release build,
+  checks the Java/Rust ABI source contract, invokes `tools/ci/build_mod.sh` for
+  the Java 8 mod, its compression proof and jar reachability/purity checks, and
+  prints the resulting ignored local jar path and SHA-256.
+- `.github/workflows/mod-jar.yml` now runs this command on a clean runner, uses
+  the pinned local Rust toolchain action, and watches the script and its build
+  inputs. It still runs the separate Arclight-load and EssentialsX bridge jobs.
+- Local checks: `bash -n scripts/build.sh`; ABI and refmap checks; workflow
+  verifier (345 checks); public-tree scan; public-tree tests 4/4; `git diff
+  --check`. The actual local build is **blocked** because Cargo is absent.
+- Hosted [mod-jar run 49764960967](https://github.com/iZentric/horasio/actions/runs/49764960967)
+  passed the entrypoint, uploaded the artifact, and passed both Arclight-load
+  and AFK-bridge jobs. This proves the component build path and the configured
+  synthetic smoke only. Exact backend choice and bot/sweep counts are not in
+  the run summary; the checked-in script accepts Java fallback, and the hook
+  sweep is informational. No native-selection or mixin-effect claim follows.
+- This script does not download Mojang files, apply patches to a hybrid server,
+  assemble the owner's private pack, accept EULA, or start a game. It builds the
+  mod artifact only. `native/Cargo.lock` is absent, dependency hashes and ZIP
+  timestamps are not normalized, so it is not yet a byte-for-byte reproducible
+  build. The issue body’s full server-source/patch path remains unimplemented;
+  issue #8 is open and was unclaimed after recording this bounded result at
+  [comment 7766019445](https://github.com/iZentric/horasio/issues/8#issuecomment-7766019445).
+- No private pack, VPS, live world or player data was touched. Eight mod inputs
+  and the Forge 36.2.39/36.2.42 mismatch remain the critical blockers for the
+  full-pack/client target.

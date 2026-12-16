@@ -445,13 +445,20 @@ continue work asynchronously after a turn ends.
   separate AFK bridge job exercises a synthetic bridge/JNI/Rust decision chain
   against EssentialsX 2.20.1; it does not prove the owner's 2.19.7 plugin works
   in the actual server.
-- Local sandbox has no Java/Cargo executables. No VPS/live world was touched.
-  Local private candidate metadata records 14 present server-mod inputs and
-  14 plugin JARs, with eight mod inputs missing/mismatched; this is not a
-  license or runtime verification. The engine reports Forge 36.2.39 versus
-  client target 36.2.42; the hosted verify-only audit discarded downloads.
-  Full pack,
-  unchanged Forge client join, actual functionality for all plugins, 24-hour
+- Commit `febd0fce` adds a clean-checkout `scripts/build.sh` for Rust tests,
+  strict Clippy, release libraries, and the Java mod jar/proof; `mod-jar` run
+  [49764960967](https://github.com/iZentric/horasio/actions/runs/49764960967)
+  passed that entrypoint plus the synthetic Arclight-load and AFK-bridge jobs.
+  It builds only the mod artifact, not a Mojang/Forge server source pipeline or
+  owner pack. `native/Cargo.lock` and hash/timestamp normalization are absent,
+  so do not call it byte-for-byte reproducible. The sandbox has no Cargo, so the
+  local build could not run; issue #8 remains open and is unclaimed.
+- No VPS/live world was touched. Local private candidate metadata records 14
+  present server-mod inputs and 14 plugin JARs, with eight mod inputs
+  missing/mismatched; this is not a license or runtime verification. The engine
+  reports Forge 36.2.39 versus client target 36.2.42; the hosted verify-only
+  audit discarded downloads. Full pack, unchanged Forge client join, actual
+  functionality for all plugins, 24-hour
   stability and any production performance win remain unproven.
 - Next: securely assemble a complete private candidate and resolve the engine
   version; run it only in a bounded isolated scratch; verify real client

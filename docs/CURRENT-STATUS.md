@@ -114,6 +114,17 @@ not been measured. Current objective is **not achieved**.
   plugin running in Bukkit and uses EssentialsX 2.20.1, not the owner's 2.19.7.
   None of these checks load the complete owner mod/plugin set, use a real Forge
   client, establish stability over 24 hours, or measure a production gain.
+- **Clean-checkout build entrypoint, commit `febd0fce`**: `scripts/build.sh`
+  orchestrates Rust workspace tests, strict Clippy, release libraries, the
+  OxiHybrid Java mod build, packet-compression proof and jar inspection. The
+  `mod-jar` workflow uses it on a clean Linux runner; [run 49764960967](https://github.com/iZentric/horasio/actions/runs/49764960967)
+  passed the build, Arclight-load and AFK-bridge jobs. The load job is still a
+  clean OxiHybrid-only synthetic smoke; it does not test the owner pack or a real
+  client, and the exact backend marker/counts are not available from the run
+  summary. This command is not the full Mojang/Forge server patch pipeline and
+  is not byte-for-byte reproducible: `native/Cargo.lock` is absent and archive
+  timestamps/dependency hashes are not pinned. Local execution is blocked by
+  missing Cargo; CI executed it.
 - **Architecture decision for the owner's one-week request**: retain the JVM
   Forge/Arclight host needed for original Java Forge mods and Bukkit plugins;
   use Rust only for bounded server-side components when their behavior and
