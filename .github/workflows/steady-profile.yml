@@ -428,7 +428,8 @@ jobs:
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" func_219400_b 4 2>&1 || true
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/pe.txt" func_174827_a 2 2>&1 || true
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" func_229843_b_ 1 2>&1 || true
-          python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" access 1 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" func_241091_a_ 1 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/cm.txt" 'access$400' 1 2>&1 || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
