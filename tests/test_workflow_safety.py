@@ -121,6 +121,23 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn('summary_status', run)
         self.assertIn('GITHUB_STEP_SUMMARY', run)
 
+    def test_jfr_recovery_publishes_server_thread_callers(self):
+        path = WORKFLOWS / 'steady-profile.yml'
+        workflow = yaml.safe_load(path.read_text())
+        job = workflow['jobs']['recover']
+        setup = next(item for item in job['steps']
+                     if item.get('uses') == 'actions/setup-java@v4')
+        self.assertEqual(setup['if'], "inputs.recover_kind == 'jfr-profile'")
+        self.assertEqual(setup['with']['java-version'], '21')
+        step = next(item for item in job['steps']
+                    if item.get('name') == 'Recover published receipt from an earlier run log')
+        run = step['run']
+        self.assertIn('jfr-profile', run)
+        self.assertIn("--thread 'Server thread'", run)
+        self.assertIn('--callers', run)
+        self.assertIn("grep -c '^JFR_CALLER '", run)
+        self.assertIn('Recovered JFR caller summary', run)
+
 
 if __name__ == '__main__':
     unittest.main()

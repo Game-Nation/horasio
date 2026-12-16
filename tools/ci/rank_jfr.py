@@ -22,9 +22,13 @@ would rank `Server.tick` above everything, which is true and useless.
 
 Usage:
   rank_jfr.py <recording.jfr> [--top N] [--json out.json]
+  rank_jfr.py <recording.jfr> --thread "Server thread" --top 5 --callers
 
-Requires a JDK whose `jfr` tool can read the file. A Java 11 recording read by a
-Java 21 `jfr` works: the format is forward-compatible on purpose.
+`--callers` keeps the top self frame separate and reports its most frequent
+caller paths; it is for profile triage, not a claim that every caller is a
+bounded optimization target. Requires a JDK whose `jfr` tool can read the file.
+A Java 11 recording read by a Java 21 `jfr` works: the format is forward-
+compatible on purpose.
 """
 from __future__ import annotations
 
@@ -93,6 +97,58 @@ def rank(recording: str, thread: str | None = None) -> tuple[collections.Counter
         self_samples[f"{cls}.{name}"] += 1
 
     return self_samples, total
+
+
+def caller_summary(recording: str, thread: str | None = None, top: int = 5,
+                   depth: int = 4, paths: int = 3) -> list[str]:
+    """Rank top self frames and show the most frequent caller paths for each.
+
+    The first frame is the sampled/self method; subsequent frames are its
+    immediate callers and then progressively higher callers. This preserves
+    attribution while exposing just enough stack context to judge whether a
+    method is a bounded kernel or a Java object/API operation.
+    """
+    data = print_json(recording)
+    events = (data.get("recording") or {}).get("events") or []
+    self_samples: collections.Counter = collections.Counter()
+    callers: dict[str, collections.Counter] = collections.defaultdict(collections.Counter)
+    total = 0
+
+    def frame_name(frame: dict) -> str:
+        method = frame.get("method") or {}
+        cls = (method.get("type") or {}).get("name") or "?"
+        name = method.get("name") or "?"
+        return f"{cls}.{name}"
+
+    for event in events:
+        values = event.get("values") or {}
+        sampled = (values.get("sampledThread") or {}).get("javaName")
+        if thread is not None and sampled != thread:
+            continue
+        frames = ((values.get("stackTrace") or {}).get("frames") or [])
+        if not frames:
+            continue
+        names = [frame_name(frame) for frame in frames[:depth + 1]]
+        method = names[0]
+        path = tuple(names[1:]) or ("(no caller frame)",)
+        self_samples[method] += 1
+        callers[method][path] += 1
+        total += 1
+
+    if total == 0:
+        raise ValueError("no ExecutionSample with a stack for the selected thread")
+
+    scope = f"thread={thread}" if thread else "thread=all"
+    output = [f"JFR_CALLER_SUMMARY {scope} samples={total} top={top}; top frame is self, following frames are callers"]
+    for method, count in self_samples.most_common(top):
+        pct = 100.0 * count / total
+        contexts = callers[method].most_common(paths)
+        rendered = []
+        for context, context_count in contexts:
+            path = " <- ".join(context)
+            rendered.append(f"{context_count}/{count} samples: {path}")
+        output.append(f"JFR_CALLER {pct:.2f}% {method} self={count}/{total}; callers: " + " | ".join(rendered))
+    return output
 
 
 def rank_alloc(recording: str, top: int) -> int:
@@ -175,10 +231,27 @@ def main() -> int:
     ap.add_argument("--json", dest="json_out", default="")
     ap.add_argument("--min-pct", type=float, default=2.0,
                     help="below this a port cannot show a difference (fast-anything uses 2%%)")
+    ap.add_argument("--callers", action="store_true",
+                    help="print compact top-self-method caller paths for trace triage")
+    ap.add_argument("--depth", type=int, default=4,
+                    help="caller frames to retain after the sampled/self method")
+    ap.add_argument("--caller-paths", type=int, default=3,
+                    help="distinct caller paths shown per hot method")
     args = ap.parse_args()
 
     if args.mode == "alloc":
+        if args.callers:
+            ap.error("--callers is only available in CPU mode")
         return rank_alloc(args.recording, args.top)
+
+    if args.callers:
+        try:
+            for line in caller_summary(args.recording, args.thread, args.top,
+                                       args.depth, args.caller_paths):
+                print(line)
+        except ValueError as error:
+            raise SystemExit(str(error))
+        return 0
 
     self_samples, total = rank(args.recording, args.thread)
     if total == 0:
