@@ -561,3 +561,11 @@ returned an LFS pointer rather than a JAR; the incomplete candidate was deleted.
 A search by name is not proof of licensing, origin, or full storage coverage.
 The generated comparison page now acknowledges the owner's confirmation while
 keeping all performance cells unmeasured. This work is not a game test.
+
+The owner confirmation status page was deployed from `e637a8a0` to Vercel
+(`dpl_EsVyRXs7utssiBYvbQoenVR2wSTJ`, READY/PROMOTED), and the actual
+[public page](https://oxihybrid-status.vercel.app/hibrid.html) was fetched:
+acceptance acknowledged, all metrics unmeasured. Hosted synthetic hygiene and
+private assembler/downloader tests passed [49744453453](https://github.com/iZentric/horasio/actions/runs/49744453453);
+the server profile was skipped. Runner enumeration still returned 403. No
+server start, full-pack run or client join is implied.

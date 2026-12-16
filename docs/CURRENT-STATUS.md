@@ -47,7 +47,8 @@ comparison; do not assume it is a proven gain for this goal.
 
 [The live status page](https://oxihybrid-status.vercel.app/hibrid.html) contains
 a deliberately unmeasured stock/tuned table. Production deployment from
-`405eda02` was observed READY and the page fetched successfully. Do not replace
+`e637a8a0` was observed READY and the page fetched successfully; it records the
+owner's explicit EULA confirmation without claiming a test. Do not replace
 placeholders until same-load, isolated runs report CPU, RAM, tick p50/p95, GC
 and run URLs and the original Forge client is tested; this is not a completed
 comparison. Hygiene CI [49651524443](https://github.com/iZentric/horasio/actions/runs/49651524443)

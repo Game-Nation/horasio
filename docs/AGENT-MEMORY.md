@@ -362,3 +362,8 @@ No EULA file changed or new server launched in response. Once a new candidate
 and verified isolation exist, the authorized operator can apply that acceptance
 to its private EULA file; retain the existing launcher guard. Eight exact mods,
 verified isolated VPS and target hybrid are still absent.
+
+The EULA-confirmation page from `e637a8a0` was deployed and independently
+fetched, with all metrics still unmeasured. Hosted synthetic hygiene tests
+passed [49744453453](https://github.com/iZentric/horasio/actions/runs/49744453453),
+profile skipped; runner enumeration remains 403. No server was started.
