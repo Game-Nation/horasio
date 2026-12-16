@@ -6,7 +6,7 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, load-packetevents, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
       g1_heap:
         description: Heap strata for G1 matrix runs
@@ -253,6 +253,13 @@ jobs:
         run: |
           set -o pipefail
           bash experiments/rustchunk/build.sh 2>&1 | tee /tmp/rustchunk-build.log
+      - name: Fetch PacketEvents bench candidate (load-packetevents only)
+        if: inputs.mode == 'load-packetevents'
+        run: |
+          set -euo pipefail
+          mkdir -p bench/lineup/srv-live/plugins
+          curl -fsSL -o bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar https://github.com/retrooper/packetevents/releases/download/v2.15.1/packetevents-spigot-2.15.1.jar
+          echo '7574f06ce5bbe2fc6c342c220465eeba4bae95b1aa9765d7ae2c636f370ddd53  bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar' | sha256sum -c -
       - name: Run isolated temporary server and record profile
         if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         timeout-minutes: 20
@@ -266,7 +273,7 @@ jobs:
           BOT_DIAG_RESOURCES: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           BOT_PROCS: '4'
           HOLD_DIAG_STALL: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
-          HOLD_OMIT_PLUGINS: ${{ inputs.mode == 'load-noprotocol' && 'ProtocolLib.jar' || '' }}
+          HOLD_OMIT_PLUGINS: ${{ (inputs.mode == 'load-noprotocol' || inputs.mode == 'load-packetevents') && 'ProtocolLib.jar' || '' }}
           HOLD_PROTOCOL_INJECTION: ${{ inputs.mode == 'load-protocol-hook' && 'NETWORK_MANAGER_OBJECT' || '' }}
           SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
           BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
