@@ -514,6 +514,8 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
 
   # Diagnostic-only control. This changes the network protocol and workload;
   # it is not comparable as an optimization or a capacity measurement.
+  # Workflow-command notice: lands in the API annotations straight from the step log.
+  echo "::notice title=pre-start config::view-distance=$(grep -a '^view-distance=' "$dir/server.properties" | cut -d= -f2) simulation-distance=$(grep -a '^simulation-distance=' "$dir/server.properties" | cut -d= -f2) override=${HOLD_VIEW_DISTANCE:-none}"
   # Single-setting A/B override (one arm changes only view-distance). Printed so the receipt names it.
   if [ -n "${HOLD_VIEW_DISTANCE:-}" ]; then
     case "$HOLD_VIEW_DISTANCE" in
