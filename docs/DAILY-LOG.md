@@ -619,3 +619,42 @@ public workflow artifact. See `docs/PRIVATE-HYBRID-CANDIDATE.md`.
   Its prior integration attempt is blocked by unrelated branch histories; no
   release was published and no history was rewritten. This branch alone cannot
   guarantee daily automation.
+
+### One-agent hybrid milestone — clean build and Rust mod smoke
+
+The owner delegated the architecture choice and requested steady progress toward
+a functioning server by next week. I chose the existing 1.16.5 JVM hybrid as
+the compatibility host for the unchanged Forge client and Java/Bukkit APIs;
+Rust remains for bounded server-side kernels/bridges that can be tested. This is
+not a promise to rewrite the Forge/Bukkit runtime in Rust or a production
+stability guarantee.
+
+- Claimed issue #8 for the clean-checkout packaging/build prerequisite; unclaimed
+  issue #50 after recording the JFR profile and switching the priority to the
+  full hybrid. The issue #8 local-script task itself is not being called done.
+- `build.yml` first passed at `e7c20478` except strict Clippy, which rejected
+  `rustnet_deflate` for missing `# Safety` documentation. Added the JNI buffer
+  contract in `native/kernels/packet_zlib/src/jni.rs`, commit `dcd31856`, then
+  reran [49762179374](https://github.com/iZentric/horasio/actions/runs/49762179374):
+  workflow success, including all Rust tests, strict Clippy, release library and
+  symbol checks, Java/JUnit, and the Arclight job. The baseline server was empty
+  of owner mods/plugins and used Arclight Forge 36.2.39. RSS annotations were
+  from that empty baseline; not a full-pack resource comparison.
+- Push-triggered [mod-jar run 49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
+  succeeded: build, load into Arclight, and the EssentialsX-to-Rust harness jobs
+  all passed. The load script requires the OxiHybrid backend marker, server
+  readiness and one `full` synthetic bot that joins and remains connected. This
+  is not an unchanged Forge 36.2.42 client or owner-pack test. The AFK harness
+  compiles against EssentialsX 2.20.1 and exercises a synthetic bridge/JNI/Rust
+  chain; it does not load the owner's EssentialsX 2.19.7 plugin in the server.
+  Artifacts/logs were not manually inspected, so do not claim further behavior
+  from the run.
+- This sandbox has no local Java or Cargo toolchain; hosted CI provided these
+  checks. No VPS/live world was touched. No full pack, all 14 working plugins,
+  original-client gameplay, 24-hour stability or performance gain is claimed.
+  The private candidate remains 14 matched server mods/14 plugins with eight
+  missing or hash-mismatched mod inputs and a 36.2.39 engine versus client
+  target 36.2.42. The prior hosted verify-only audit discarded its downloads.
+- Next: find a private, safe path to a complete candidate and compatible
+  hybrid runtime; boot it in a bounded isolated environment; test the unchanged
+  client and real plugin/mod behavior before any optimization or A/B.

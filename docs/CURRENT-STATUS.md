@@ -92,6 +92,29 @@ not been measured. Current objective is **not achieved**.
   instrumented tick-method p95; tracker-only later did not. Neither is proof of
   a safe production win. See `experiments/gameplay-action-results.md`.
 
+- **Clean-checkout hybrid baseline, commit `dcd31856`**: hosted `build.yml`
+  [49762179374](https://github.com/iZentric/horasio/actions/runs/49762179374)
+  passed after documenting the RustNet JNI safety contract that strict Clippy
+  required. Rust tests, strict Clippy, release library/symbol checks and Java
+  tests passed; the Arclight smoke reached its configured readiness checks.
+  The server was Arclight 1.16.5 / Forge 36.2.39 with empty `mods/` and
+  `plugins/`; this is only a baseline, not the owner's target pack or Forge
+  36.2.42 client.
+- **OxiHybrid smoke, same commit**: `mod-jar` push run
+  [49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
+  passed its build and Arclight-load jobs, whose script requires the backend
+  marker, server `Done`, and a full synthetic bot to join and remain connected.
+  Its EssentialsX-to-Rust harness is not the plugin running in Bukkit and used
+  EssentialsX 2.20.1, not the owner's 2.19.7. None of these checks load the
+  complete owner mod/plugin set, use a real Forge client, establish stability
+  over 24 hours, or measure a production performance gain.
+- **Architecture decision for the owner's one-week request**: retain the JVM
+  Forge/Arclight host needed for original Java Forge mods and Bukkit plugins;
+  use Rust only for bounded server-side components when their behavior and
+  value are verified. A from-scratch Rust server/runtime rewrite would not
+  execute these Java mod/plugin APIs and would put the unchanged client target
+  at risk. The deadline is a best-effort target, not a stability guarantee.
+
 ## Immediate queue
 
 1. Build a complete, private, isolated hybrid candidate from legally obtained

@@ -419,3 +419,35 @@ is the default branch, `gh workflow list` omits `Daily progress release`, and
 is registered on default. The session branch has no common history with `main`,
 so repository-side reconciliation is required; do not force-merge or rewrite
 history. No new release was published.
+
+## Current owner task: functioning hybrid, with Rust where it fits
+
+The owner delegated architecture choice and asked for active progress toward a
+working server by next week. Decision: keep a JVM Forge/Arclight host for the
+unchanged Forge client, Java mods and Bukkit plugins; use Rust for bounded
+server-side kernels/bridges only when behavior is testable. Do not promise a
+full Rust rewrite or production stability by a fixed date. The agent cannot
+continue work asynchronously after a turn ends.
+
+- Commit `dcd31856` adds the missing `# Safety` contract for the RustNet JNI
+  alias. Hosted `build.yml` [49762179374](https://github.com/iZentric/horasio/actions/runs/49762179374)
+  succeeded: tests, strict Clippy, release build/symbol checks, Java/JUnit,
+  and the clean Arclight boot/RSS check. That boot has empty mods/plugins and
+  runs Forge 36.2.39, not target 36.2.42; its memory readings are not a full-pack
+  A/B.
+- `mod-jar` [49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
+  succeeded on the same commit. Its script gates on the backend marker, server
+  readiness and a synthetic `full` bot joining/staying. Its separate AFK bridge
+  job tests a synthetic bridge/JNI/Rust chain against EssentialsX 2.20.1; it
+  does not prove the owner's 2.19.7 plugin works in the actual server. Raw job
+  artifact contents were not manually reviewed.
+- Local sandbox has no Java/Cargo executables. No VPS/live world was touched.
+  Local private candidate remains 14 verified server mods + 14 plugin JARs,
+  eight missing/mismatched mod inputs, and Forge 36.2.39; the client target is
+  36.2.42. The hosted verify-only input audit discards downloads. Full pack,
+  unchanged Forge client join, actual functionality for all plugins, 24-hour
+  stability and any production performance win remain unproven.
+- Next: securely assemble a complete private candidate and resolve the engine
+  version; run it only in a bounded isolated scratch; verify real client
+  gameplay and plugin behavior before optimization or A/B. Public Actions must
+  not retain or upload private JARs/logs.
