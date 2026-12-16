@@ -351,7 +351,7 @@ jobs:
           fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
       - name: Readout for API-visible annotations (always)
-        if: always() && startsWith(inputs.mode, 'load-')
+        if: always() && (startsWith(inputs.mode, 'load-') || inputs.mode == 'profile')
         run: |
           python3 tools/ci/readout_annotations.py srv/mf/arclight-mods-plugins-perf/stall-40.txt srv/mf/arclight-mods-plugins-perf/stall-90.txt srv/mf/RAPORT.txt srv/mf/arclight-mods-plugins-perf/hold.raw.txt /tmp/hold-profile.log /tmp/load-fixture-warmup.log || true
       - name: Hold log tail as annotations (always)
