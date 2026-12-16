@@ -141,6 +141,16 @@ waiting for heavy load tests. The full objective is **not achieved**.
   run [49768432484](https://github.com/iZentric/horasio/actions/runs/49768432484)
   failed and its cause remains unknown. See `docs/NEXT.md` for the detailed
   evidence and limitations.
+- **PERF-01 single-flag G1 comparison**: hosted ABBA [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+  at `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` passed both 2G and 3G jobs.
+  Recovery [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091)
+  and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+  confirmed all eight arms: live A default `ParallelRefProcEnabled=true`, B
+  only explicit `false`, loopback-only listener, clean agent/no drops, four
+  held-all shards, 118.65–119.15s sampled population, CPU/RSS and parseable GC.
+  Results are mixed; no setting is promoted. This is synthetic public-subset
+  evidence, not a product baseline, real-client proof or 24-hour/capacity result.
+  Per-heap results and limits are in `docs/BEST.md` and `docs/NEXT.md`.
 - **Architecture decision under the current owner rules**: changing the hybrid
   base or architecture, including a Rust server with a Forge/Bukkit compatibility
   layer, is authorized; the unchanged Forge client, original client JARs, owner
@@ -155,17 +165,19 @@ waiting for heavy load tests. The full objective is **not achieved**.
 OWNER NEEDS. `HYB-01` is blocked by exact private inputs and a verified Forge
 36.2.42 runtime. `MET-01` is complete only for the synthetic
 Arclight/OxiHybrid smoke (run 49770084121); it is not a benchmark baseline.
-`PERF-01` remains IN PROGRESS. Exploratory G1 matrix [49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
-completed at `72781d0`: at 2G, Aikar G1 had 17.564 ms mean tick-method p95
-versus 17.782 ms for plain G1, but RSS rose from 2,101.5 to 2,550 MB; at 3G,
-p95 was 19.064 vs 20.165 ms while RSS rose from 2,695 to 3,624 MB. Follow-up
-Aikar-vs-Shenandoah [49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625)
-showed worse Shenandoah p95 (18.322 vs 15.001 ms) and CPU (13.5% vs 12.0%)
-despite lower GC time/max pause. No collector/flags are promoted; neither run
-is a product baseline. Full results and limitations are in `docs/BEST.md` and
-`docs/NEXT.md`. The product-score table remains NOT ESTABLISHED. The status
-dashboard still has an empty product-only best-history chart/table; its
-`best_history` snapshot is empty, and these site changes have not been deployed.
+`PERF-01` remains IN PROGRESS. The one-flag plain-G1 `ParallelRefProcEnabled`
+ABBA [49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+passed at both heaps; recoveries [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091)
+and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+confirmed every arm passed the listener, live flag, clean agent, held-all,
+sampled-population, CPU/RSS and GC evidence checks. Disabling the flag had
+mixed tick/GC/resource effects and is not promoted. This does not replace the
+older plain-vs-Aikar and Aikar-vs-Shenandoah results: PERF-01's full-pack
+product comparison remains blocked. The product-score table remains NOT
+ESTABLISHED; the status dashboard still has an empty product-only
+best-history chart/table and `best_history` snapshot, and these site changes
+have not been deployed. Full metrics and scope limits are in `docs/BEST.md`,
+`docs/NEXT.md`, and `docs/AGENT-MEMORY.md`.
 `RUST-01` remains queued after the configuration experiments and a fresh usable
 profile; its first FluidState candidate was rejected without code or A/B
 changes. The 22-project audit is non-blocking. This is a snapshot, not a

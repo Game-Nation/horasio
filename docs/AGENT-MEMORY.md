@@ -501,3 +501,41 @@ arm's `gc.log` when `gc-summary.json` is absent, instead of losing max-pause
 evidence in the aggregate receipt. Local recovery regression tests passed 2/2;
 GC parser self-test passed 6/6. This is a bounded evidence-recovery change, not
 a runtime or performance change.
+
+### One-flag G1 follow-up — `ParallelRefProcEnabled` (no setting promoted)
+
+Hosted [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+at commit `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` completed the two matched
+four-arm ABBA strata. The only intended effective-flag difference was A:
+plain G1/JDK 11 default `ParallelRefProcEnabled=true` (`{default}`), versus B:
+the same plain G1 plus only `-XX:-ParallelRefProcEnabled` (`false`,
+`{command line}`). Per-heap recovery summaries
+[49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091) and
+[49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+confirm every arm's `jcmd VM.flags -all` line and matrix gate checks.
+
+All eight arms verified the loopback-only listener, tick-agent match and clean
+close with zero drops, 4/4 `HELD all` shard verdicts, CPU/RSS, parseable
+whole-run GC summaries, and `SAMPLED FULL POPULATION` for 118.65–119.15 s.
+Every arm confirmed 30 synthetic bots. 2G fixture SHA-256 was
+`9fbbc6ab7dec5ff0d8e13af79e52329ab8407853fb4677214f37f41fd4204378`; 3G was
+`726ebd279ad5898b8bdded5c1ed4379812bc30b9a2aa39d6da7d1cf7d97f1737`. Each
+heap job restored its own captured fixture for all four arms; the two heap
+fixtures are different and their absolute values are not cross-comparable.
+
+Means below average the two A or two B repeats. `max STW` is the largest
+full-run pause across the two logs; GC time is the arithmetic mean of the
+per-run pause totals.
+
+| Heap | A default true → B explicit false | CPU (% host) | RSS (MB) | Tick-method p50/p95 (ms) | Mean pause count / GC total (ms) | Worst full-run STW (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2G | A → B | 17.5 → 18.0 | 2,048 → 2,045 | 10.093/23.971 → 10.404/25.835 | 52 → 51 / 1,871.668 → 1,840.357 | 233.952 → 173.856 |
+| 3G | A → B | 18.0 → 18.0 | 2,516 → 2,640 | 11.489/25.086 → 11.506/25.790 | 43.5 → 44.5 / 1,648.262 → 1,699.404 | 153.401 → 161.434 |
+
+Disabling the flag worsened 2G tick p95 by 7.8% while lowering its worst
+observed pause; at 3G tick p95 worsened 2.8%, RSS rose 4.9%, and the worst
+pause was slightly higher. This is mixed evidence with only two repeats and a
+short synthetic public mod/plugin subset. Do not promote the setting, and do
+not infer full-pack, real-client, capacity, 24-hour, or product-best results.
+The requested single-flag comparison criteria are met; broader PERF-01 remains
+in progress pending the product-input/runtime blockers in HYB-01.

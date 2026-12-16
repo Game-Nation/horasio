@@ -94,6 +94,41 @@ one runner and two repeats per arm. The owner-pack/Forge 36.2.42 product
 benchmark is still blocked; no product best, capacity gain or stability claim
 follows. The status site's product-only `best_history` remains empty.
 
+### One-flag G1 follow-up — `ParallelRefProcEnabled`
+
+Hosted [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+at `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` completed the single-flag ABBA
+at 2G and 3G. A was plain G1 with the JDK 11 effective default
+`ParallelRefProcEnabled=true` (`{default}`); B was plain G1 with only
+`-XX:-ParallelRefProcEnabled` (`false`, `{command line}`). Per-heap recovery
+[49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091) and
+[49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+confirmed all four arms in each heap. All eight arms proved loopback-only,
+`TICK_AGENT_MATCHED=1`, clean agent close with zero drops, 4/4 `HELD all`
+shards, CPU/RSS, parseable GC JSON, and 118.65–119.15 seconds of sampled full
+population (30 synthetic bots). Runner receipts consistently report plugin
+fetch `fetched=0 already=6 failed=0 bad_hash=1`; treat this strictly as the
+available public subset, not a hash-clean or complete owner pack.
+
+Means below average the two repeats per arm. CPU percentages are the average
+of per-run server-process medians (each rounded in the receipt); RSS and
+p50/p95 are averaged across repeats. `Worst STW` is the largest full-run GC
+pause across the two logs, not a mean. Compare only within a heap: the jobs
+captured distinct fixture hashes (`9fbbc6ab…` for 2G and `726ebd27…` for 3G),
+while each heap used its own same fixture across all four arms.
+
+| Experiment / heap | A → B | CPU (% host) | RSS (MB) | Tick-method p50 / p95 (ms) | Mean pauses / GC total (ms) | Worst full-run STW (ms) | Decision |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `g1-refproc-public-subset` / 2G | plain G1 default true → same plain G1, explicit false | 17.5 → 18.0 | 2,048 → 2,045 | 10.093 / 23.971 → 10.404 / 25.835 | 52 / 1,871.668 → 51 / 1,840.357 | 233.952 → 173.856 | Mixed: tick-method p95 +7.8%; worst pause lower. No setting promoted. |
+| `g1-refproc-public-subset` / 3G | plain G1 default true → same plain G1, explicit false | 18.0 → 18.0 | 2,516 → 2,640 | 11.489 / 25.086 → 11.506 / 25.790 | 43.5 / 1,648.262 → 44.5 / 1,699.404 | 153.401 → 161.434 | Mixed: p95 +2.8%, RSS +4.9%, worst pause slightly higher. No setting promoted. |
+
+Disabling reference processing did not produce a clear, repeatable gain at
+both heap sizes. These are short synthetic diagnostics on the public
+mod/plugin subset, not the owner's complete pack, a real Forge-client join,
+Forge 36.2.42, a full-server-tick measurement, 24-hour soak or capacity proof.
+The one-flag ABBA criteria are met; broader PERF-01 and the product best remain
+unresolved. Keep product metrics NOT MEASURED and site `best_history` empty.
+
 Only a change with a clear, repeatable improvement and no metric regression
 beyond measured run-to-run noise may be retained. Record no-gain or mixed
 results in `docs/AGENT-MEMORY.md`; the next unblocked experiment must start in

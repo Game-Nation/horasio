@@ -116,7 +116,7 @@ synthetic evidence is always labeled synthetic.
 | --- | --- | --- | --- | --- |
 | HYB-01 | Complete private 1.16.5 candidate and prove the owner's unchanged Forge client, mods and 14 plugins. | Exact manifest inputs and compatible Forge 36.2.42 engine are privately hash-verified; bounded isolated server boots; a real unchanged Forge client joins and plugin/mod behavior is checked. Attach private-safe evidence and the run URL; never publish JARs or private logs. | BLOCKED: 8 exact mod inputs and a verified 36.2.42 hybrid runtime are not available in the workspace or the targeted connected-storage search. | Obtain the exact inputs from a legitimate private source, verify manifest hashes, then identify a compatible engine. Do not substitute builds or upload binaries to public artifacts. |
 | MET-01 | Capture one-second real process metrics during idle and a smoke workload, with a CSV artifact. | A hosted run URL and artifact contain timestamped CPU, RSS, JVM heap (when `jstat` works), GC pause count/time from the JVM log, thread count and network counters. Mark network counters as network-namespace totals, not PID-local. This clean Arclight/OxiHybrid smoke is synthetic evidence only. | DONE — synthetic only; hosted evidence in run 49770084121 below. | Reuse the sampler for a later isolated candidate; do not treat this as the full-pack A/B or a performance result. |
-| PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — exploratory public-subset G1 matrix [49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481) and 2G Aikar-vs-Shenandoah follow-up [49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625) completed; mixed trade-offs, no setting promoted and no product baseline. | Keep the owner-pack benchmark blocked until HYB-01 supplies the exact inputs and verified Forge 36.2.42 runtime. For further synthetic config work, keep plain G1 as the lower-RSS control and compare one flag at a time; all measurements and scope limits are in `docs/BEST.md`. |
+| PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — the single-flag plain-G1 `ParallelRefProcEnabled` ABBA at 2G/3G passed all arm gates in [49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258); recovery [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091) and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484) confirm effective flag, listener, clean agent, 4/4 shards, ≥118 s samples, CPU/RSS and parseable GC. Disabling the flag is mixed; no setting promoted. Full-pack/product baseline remains blocked. | Keep the owner-pack benchmark blocked until HYB-01 supplies exact inputs and verified Forge 36.2.42. Do not promote `ParallelRefProcEnabled=false`; if continuing synthetic tuning, retain same-heap ABBA and one-flag attribution. Results and scope limits are in `docs/BEST.md`. |
 | RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | TODO — first profile candidate traced and rejected as unsuitable for Rust; no code/A-B change. Run after config/flags and known optimization patches, following a fresh profile. | Trace the next candidate from run 49757096630 only when the profile/stack is accessible; reject Java object/shape APIs unless a narrow batchable kernel and parity oracle are demonstrated. Raw profile artifact remains inaccessible here. |
 | STUDY-22 | Complete the requested pinned-SHA audit of Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather and Oxide. | 22 cards plus a summary table record exact SHA, LICENSE text/file, last commit, AI/agent policies and public developer statements, every workflow/trigger/runner/job/script/matrix/cache, testing/parity/benchmark and work-splitting methods, build/test results when safely runnable, reusable paths and COPY/REIMPLEMENT/SKIP decision. Run URL(s) recorded. No upstream PRs/issues/comments or code without license clearance. | TODO — parallel only; never blocks HYB-01, MET-01 or RUST-01 | Continue the existing partial ledger: verify pinned identities and licenses first, then write one bounded card at a time. Record inaccessible hosts/statements as gaps, not as completed review. |
 | EXT-01 | Provide the requested Chrome continuation extension for the queue prompt. | Source/package, reproducible local checks and a manual Arena-page smoke URL/result. It must show a visible stop control and send counter, avoid reading workspace/secrets, and never claim Arena compatibility without a real page test. | TODO — supporting tool, not a server result | Check the workspace for the previously mentioned extension artifact; if none is present, implement and test it only after the higher-priority metric task. |
@@ -209,6 +209,34 @@ synthetic evidence is always labeled synthetic.
   product-best comparison. `docs/BEST.md` keeps the product metrics
   NOT MEASURED and `best_history` remains empty. The product baseline still
   depends on the exact private inputs and compatible runtime listed below.
+
+### One-flag plain-G1 follow-up — `ParallelRefProcEnabled`
+
+- Hosted [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+  at `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` completed the matched four-arm
+  ABBA at both 2G and 3G. A was plain G1 with JDK 11's effective default
+  `ParallelRefProcEnabled=true` (`{default}`); B was the same plain G1 plus only
+  `-XX:-ParallelRefProcEnabled` (effective `false`, `{command line}`). Recovery
+  runs [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091)
+  and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+  expose all per-arm gate evidence.
+- All eight arms passed: loopback-only listener, `TICK_AGENT_MATCHED=1`, clean
+  close with zero drops, four `HELD all` shard verdicts, and
+  `SAMPLED FULL POPULATION` intervals of 118.65–119.15 s. CPU/RSS and parseable
+  whole-run GC results are present for every arm. Runner receipts also report
+  the same plugin-fetch status (`fetched=0 already=6 failed=0 bad_hash=1`);
+  interpret this only as the available public subset, not a hash-clean owner
+  pack. Fixture hashes were `9fbbc6ab…` at 2G and `726ebd27…` at 3G; each heap
+  job restored one identical stopped fixture across its four arms, but the
+  independently captured
+  cross-heap fixtures differ. Compare only within a heap.
+- Across the two repeats per arm, disabling the flag moved 2G p50/p95 from
+  10.093/23.971 to 10.404/25.835 ms, CPU 17.5→18.0% host, RSS 2,048→2,045 MB,
+  and worst whole-run STW pause 233.952→173.856 ms. At 3G, p50/p95 moved from
+  11.489/25.086 to 11.506/25.790 ms, CPU remained 18.0%, RSS rose
+  2,516→2,640 MB, and worst pause was 153.401→161.434 ms. The results are
+  mixed: no flag is promoted. This completes the one-flag synthetic comparison,
+  not the broader PERF-01 product benchmark or a capacity/stability claim.
 
 ## OWNER NEEDS — exact blockers, not questions
 

@@ -815,3 +815,31 @@ this changes it into the build command for the current repository artifact:
   `test_recover_bench_summary.py` passed 2/2 and `gc_parse.py --self-test`
   passed 6/6. Full numbers and interpretation are kept in `docs/BEST.md`;
   product metrics remain NOT MEASURED and product `best_history` remains empty.
+
+## PERF-01 — valid one-flag `ParallelRefProcEnabled` ABBA
+
+- Hosted [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+  at commit `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` completed both heap
+  strata. A = plain G1/JDK 11 default `ParallelRefProcEnabled=true` with
+  `{default}` origin; B = same plain G1 plus only
+  `-XX:-ParallelRefProcEnabled`, effective `false` with `{command line}` origin.
+  Recovery [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091)
+  and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+  confirmed the per-arm evidence.
+- All eight arms passed the live-flag, loopback-only listener, clean tick-agent
+  match/close with zero drops, 4/4 `HELD all` shards, ≥90-second sampled-full-
+  population, CPU/RSS and parseable GC gates. The observed sampled intervals
+  were 118.65–119.15 s with 30 synthetic bots. Each heap job restored the same
+  captured fixture across A/B/A/B; fixture hashes differ between independent
+  2G (`9fbbc6ab…`) and 3G (`726ebd27…`) jobs, so compare only within a heap.
+- Mean A→B results at 2G: CPU 17.5→18.0% host, RSS 2,048→2,045 MB,
+  tick-method p50/p95 10.093/23.971→10.404/25.835 ms, mean pause count/GC
+  total 52 / 1,871.668→51 / 1,840.357, and worst full-run STW pause
+  233.952→173.856 ms. At 3G: CPU 18.0→18.0%, RSS 2,516→2,640 MB,
+  p50/p95 11.489/25.086→11.506/25.790 ms, mean pause count/GC total
+  43.5 / 1,648.262→44.5 / 1,699.404, and worst pause 153.401→161.434 ms.
+- Mixed result; no setting is promoted. This completes the requested
+  one-flag synthetic comparison, not the full-pack PERF-01 objective. Owner
+  mod inputs and verified Forge 36.2.42 runtime remain blocked; no real-client,
+  24-hour, capacity or product-best conclusion follows. Detailed table and
+  caveats are in `docs/BEST.md` and `docs/NEXT.md`.
