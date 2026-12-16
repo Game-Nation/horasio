@@ -60,6 +60,9 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn("inputs.mode != 'g1-refproc-ab'", workflow['jobs']['profile']['if'])
         self.assertIn('Matrix validity gate failed', run)
         self.assertIn('gates.txt', text)
+        upload = next(item for item in job['steps']
+                      if item.get('uses') == 'actions/upload-artifact@v4')
+        self.assertIn('build/${{ inputs.mode }}/run-*/stdout.log', upload['with']['path'])
         self.assertEqual(step['env']['HOLD_LOOPBACK_ONLY'], '1')
         self.assertEqual(step['env']['HOLD_JVM_FLAGS_SNAPSHOT'], '1')
         self.assertIn('RUNNER_ENVIRONMENT', run)

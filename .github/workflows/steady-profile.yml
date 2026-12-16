@@ -859,6 +859,7 @@ jobs:
             build/${{ inputs.mode }}/run-*/ticks.csv
             build/${{ inputs.mode }}/run-*/hold.raw.txt
             build/${{ inputs.mode }}/run-*/gc.log
+            build/${{ inputs.mode }}/run-*/stdout.log
             build/${{ inputs.mode }}/run-*/resource.tsv
             build/${{ inputs.mode }}/run-*/analysis.txt
             build/${{ inputs.mode }}/run-*/flags-check.txt
