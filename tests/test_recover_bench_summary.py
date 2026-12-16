@@ -65,6 +65,40 @@ class RecoverBenchSummaryTest(unittest.TestCase):
             write_summary(output, rows)
             self.assertEqual(output.read_text(), rows[0] + '\n')
 
+    def test_reports_exact_matrix_gate_checks_and_gc_json_types(self):
+        with tempfile.TemporaryDirectory(prefix='synthetic-summary-') as tmp:
+            arm = Path(tmp) / 'run-1-A'
+            arm.mkdir()
+            (arm / 'analysis.txt').write_text(
+                'SAMPLED FULL POPULATION 30 bots, 100 completed ticks\n')
+            (arm / 'runner.log').write_text(
+                'NETWORK: Minecraft listener verified as loopback-only\n')
+            (arm / 'receipt.txt').write_text('  consum: CPU 1.0 nuclee | RSS 100 MB\n')
+            (arm / 'flags-check.txt').write_text('VALID FLAG: default true\n')
+            (arm / 'gates.txt').write_text(
+                'TICK_AGENT_MATCHED=1\n'
+                'TICK_AGENT_CLOSED=1\n'
+                'TICK_AGENT_DROPPED=0\n'
+                'HELD_ALL_VERDICTS=4/4\n')
+            (arm / 'gc-summary.json').write_text(
+                '{"pauses": 45, "total_ms": 12.5, "max_ms": 1.25}\n')
+
+            row, = summarize(Path(tmp), require_flag=True, kind='g1-refproc-2g-summary')
+            self.assertIn('kind=g1-refproc-2g-summary', row)
+            self.assertIn('matrix-checks=PASS', row)
+            self.assertIn('analysis=PASS', row)
+            self.assertIn('loopback=PASS', row)
+            self.assertIn('cpu-rss=PASS', row)
+            self.assertIn('flag=PASS', row)
+            self.assertIn('gc=PASS (pauses=45 (int), max_ms=1.25 (float))', row)
+            self.assertIn('TICK_AGENT_CLOSED=1', row)
+
+            (arm / 'gc-summary.json').write_text(
+                '{"pauses": "45", "total_ms": 12.5, "max_ms": "1.25"}\n')
+            row, = summarize(Path(tmp), require_flag=True, kind='g1-refproc-2g-summary')
+            self.assertIn('matrix-checks=FAIL:gc', row)
+            self.assertIn('gc=FAIL (pauses=\'45\' (str), max_ms=\'1.25\' (str))', row)
+
 
 if __name__ == '__main__':
     unittest.main()

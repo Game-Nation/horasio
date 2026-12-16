@@ -72,7 +72,69 @@ def write_summary(path, lines):
     path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
-def summarize(root):
+def matrix_gate_checks(directory, require_flag=False):
+    """Report the same artifact-level checks as the G1 matrix gate."""
+    checks = []
+    analysis = directory / 'analysis.txt'
+    analysis_text = analysis.read_text(errors='replace') if analysis.is_file() else ''
+    checks.append((
+        'analysis',
+        bool(re.search(r'(?m)^SAMPLED FULL POPULATION', analysis_text)),
+        'SAMPLED FULL POPULATION line',
+    ))
+
+    runner = directory / 'runner.log'
+    runner_text = runner.read_text(errors='replace') if runner.is_file() else ''
+    checks.append((
+        'loopback',
+        'NETWORK: Minecraft listener verified as loopback-only' in runner_text,
+        'loopback-only listener receipt',
+    ))
+
+    receipt = directory / 'receipt.txt'
+    receipt_text = receipt.read_text(errors='replace') if receipt.is_file() else ''
+    checks.append((
+        'cpu-rss',
+        bool(re.search(r'(?m)^[ \t]*consum: CPU ', receipt_text)),
+        'consum: CPU receipt line',
+    ))
+
+    if require_flag:
+        flags = directory / 'flags-check.txt'
+        flags_text = flags.read_text(errors='replace') if flags.is_file() else ''
+        checks.append((
+            'flag',
+            bool(re.search(r'(?m)^VALID FLAG:', flags_text)),
+            'VALID FLAG attribution line',
+        ))
+
+    gc_path = directory / 'gc-summary.json'
+    gc_detail = 'missing gc-summary.json'
+    gc_valid = False
+    if gc_path.is_file():
+        try:
+            gc_data = json.loads(gc_path.read_text(encoding='utf-8'))
+            pauses = gc_data.get('pauses')
+            max_ms = gc_data.get('max_ms')
+            gc_valid = isinstance(pauses, int) and isinstance(max_ms, (int, float))
+            gc_detail = (
+                f'pauses={pauses!r} ({type(pauses).__name__}), '
+                f'max_ms={max_ms!r} ({type(max_ms).__name__})'
+            )
+        except (ValueError, OSError, AttributeError) as exc:
+            gc_detail = f'{exc.__class__.__name__}: invalid gc-summary.json'
+    checks.append(('gc', gc_valid, gc_detail))
+
+    rendered = '; '.join(
+        f'{name}={"PASS" if ok else "FAIL"} ({detail})'
+        for name, ok, detail in checks
+    )
+    failed = [name for name, ok, _ in checks if not ok]
+    status = 'PASS' if not failed else 'FAIL:' + ','.join(failed)
+    return status, rendered
+
+
+def summarize(root, require_flag=False, kind=''):
     dirs = sorted(p for p in root.rglob('*') if p.is_dir() and ARM.fullmatch(p.name))
     if not dirs:
         raise ValueError('no run arms in downloaded artifact')
@@ -104,9 +166,24 @@ def summarize(root):
             listener = line(d / 'runner.log', 'INVALID: expected only 127.0.0.1:25565')
         verdicts, statuses = hold_details(d / 'hold.raw.txt')
         ticks = tick_details(d / 'ticks.csv')
-        gates = line(d / 'gates.txt', 'TICK_AGENT_MATCHED=')
-        if gates == 'unavailable':
+        gates_path = d / 'gates.txt'
+        if gates_path.is_file():
+            gates = ';'.join(
+                text.strip() for text in gates_path.read_text(errors='replace').splitlines()
+                if text.strip()
+            ) or 'empty gates.txt'
+        else:
             gates = 'agent-gates=not recorded in source artifact'
+        analysis_path = d / 'analysis.txt'
+        if analysis_path.is_file():
+            markers = [
+                text.strip() for text in analysis_path.read_text(errors='replace').splitlines()
+                if text.startswith(('SAMPLED FULL POPULATION', 'VALID ', 'INVALID:'))
+            ]
+            analysis_markers = '; '.join(markers) if markers else 'no recognized analysis markers'
+        else:
+            analysis_markers = 'analysis.txt missing'
+        matrix_status, matrix_checks = matrix_gate_checks(d, require_flag=require_flag)
         resource = line(d / 'receipt.txt', 'consum:')
         gc = 'unavailable'
         summary_file = d / 'gc-summary.json'
@@ -125,13 +202,16 @@ def summarize(root):
                 pass
         if gc == 'unavailable':
             gc = line(d / 'receipt.txt', 'GC:')
-        yield (f'{d.name} | gate={gate} | flag={flag} | runtime-flag={runtime_flag} | '
+        yield (f'kind={kind or "unspecified"} {d.name} | gate={gate} | matrix-checks={matrix_status} '
+               f'[{matrix_checks}] | flag={flag} | runtime-flag={runtime_flag} | '
                f'listener={listener} | {gates} | {verdicts} | {statuses} | {ticks} | {marker} | '
-               f'{action} | {analysis} | {resource} | {gc}')
+               f'{action} | analysis-markers={analysis_markers} | {analysis} | {resource} | {gc}')
 
 
 def main():
-    lines = list(summarize(Path(sys.argv[1])))
+    kind = sys.argv[3] if len(sys.argv) > 3 else ''
+    require_flag = kind.startswith('g1-refproc-')
+    lines = list(summarize(Path(sys.argv[1]), require_flag=require_flag, kind=kind))
     if len(sys.argv) > 2:
         write_summary(sys.argv[2], lines)
     for text in lines:

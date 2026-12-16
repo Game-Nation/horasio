@@ -937,7 +937,7 @@ jobs:
               g1-refproc-3g-summary) artifact="g1-refproc-3G-${RECOVER_RUN}" ;;
             esac
             gh run download "$RECOVER_RUN" --name "$artifact" --dir /tmp/recovered
-            python3 tools/ci/recover_bench_summary.py /tmp/recovered "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
+            python3 tools/ci/recover_bench_summary.py /tmp/recovered "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" "$RECOVER_KIND"
           elif [ "$RECOVER_KIND" = lithium-debug ]; then
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;
