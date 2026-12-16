@@ -116,11 +116,10 @@ class WorkflowSafetyTest(unittest.TestCase):
                     if item.get('name') == 'Recover published receipt from an earlier run log')
         run = step['run']
         self.assertIn('recover_profile_receipt.py', run)
+        self.assertIn('summarize_lithium_receipt.py', run)
         self.assertIn('Recovered Lithium receipt', run)
-        self.assertIn('valid arms:', run)
-        self.assertIn('SAMPLED\\ FULL\\ POPULATION', run)
-        self.assertIn('ACTION_PROBE', run)
-        self.assertIn('GC:\\ pauses', run)
+        self.assertIn('summary_status', run)
+        self.assertIn('GITHUB_STEP_SUMMARY', run)
 
 
 if __name__ == '__main__':

@@ -975,15 +975,21 @@ jobs:
             python3 tools/ci/recover_profile_receipt.py "$RECOVER_RUN" /tmp/recover.log
             receipt="bench/profile/lithium-ab-${RECOVER_RUN}.txt"
             test -s "$receipt"
+            summary_status=0
+            python3 tools/ci/summarize_lithium_receipt.py "$receipt" > /tmp/lithium-summary.txt || summary_status=$?
             while IFS= read -r line; do
-              case "$line" in
-                'Exploratory A/B '*|'valid arms:'*|'== run '*|*SAMPLED\ FULL\ POPULATION*|*INVALID*|*ACTION_PROBE*|*VALID\ sampled\ population*|*consum:*|*GC:\ pauses*)
-                  escaped=${line//'%'/'%25'}
-                  escaped=${escaped//$'\r'/'%0D'}
-                  escaped=${escaped//$'\n'/'%0A'}
-                  echo "::notice title=Recovered Lithium receipt::${escaped}";;
-              esac
-            done < "$receipt"
+              escaped=${line//'%'/'%25'}
+              escaped=${escaped//$'\r'/'%0D'}
+              escaped=${escaped//$'\n'/'%0A'}
+              echo "::notice title=Recovered Lithium receipt::${escaped}"
+            done < /tmp/lithium-summary.txt
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              { echo '### Recovered Lithium ABBA arm summary'; cat /tmp/lithium-summary.txt; } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            if [ "$summary_status" -ne 0 ]; then
+              echo 'Lithium recovery summary is incomplete; see per-arm annotations.' >&2
+              exit "$summary_status"
+            fi
           fi
       - name: Upload recovered receipt
         uses: actions/upload-artifact@v4
