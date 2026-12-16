@@ -9,13 +9,23 @@
 body{margin:0} main{max-width:1000px;margin:auto;padding:2rem 1.2rem 4rem}
 a{color:#8cc8ff} h1{font-size:clamp(1.8rem,4vw,3rem)}
 p{line-height:1.65;max-width:78ch} .note{color:#ffcf83}
+.nav{position:sticky;top:0;z-index:10;background:rgba(11,17,25,.94);border-bottom:1px solid #344354;backdrop-filter:blur(12px)}
+.nav-inner{max-width:1000px;margin:auto;padding:0 1.2rem;min-height:58px;display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.nav a{text-decoration:none;font-size:.9rem}.nav a:hover{text-decoration:underline}
+.nav .brand{margin-right:auto;font-weight:800;color:#e6edf5}.nav a[aria-current="page"]{color:#e6edf5;font-weight:700}
 .wrap{overflow-x:auto} table{width:100%;border-collapse:collapse;min-width:800px}
 th,td{border:1px solid #344354;padding:.8rem;text-align:left;vertical-align:top}
 th{background:#192636} td{background:#101c29} caption{text-align:left;font-weight:bold;margin:1.5rem 0 .7rem}
 </style>
 </head>
-<body><main>
-<a href="/">← Pagina principală</a>
+<body>
+<nav class="nav"><div class="nav-inner">
+<a class="brand" href="/">⛏ OxiHybrid</a>
+<a href="/server.html">Serverul</a>
+<a href="/">Rezultate</a>
+<a href="/hibrid.html" aria-current="page">Hibrid stock vs optimizat</a>
+</div></nav>
+<main>
 <h1>Hibrid 1.16.5: stock vs optimizat</h1>
 <p class="note">Nu există încă o comparație validă pentru pachetul complet al proprietarului și cele 14 pluginuri. Nici clientul Forge original nu a fost verificat. Testul va folosi aceeași încărcare pentru ambele variante; datele se completează numai din rulări izolate verificabile. Proprietarul a confirmat acceptarea EULA. Un diagnostic cu pachet incomplet a pornit izolat și a răspuns la un test local de status; acesta nu confirmă funcționarea pachetului complet sau conectarea clientului original.</p>
 <div class="wrap"><table>

@@ -41,19 +41,19 @@
     const out = [];
     let benchmark = null;
     for (const row of entries) {
+      const date = row && typeof row.date === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(row.date)
+        ? new Date(row.date + 'T00:00:00.000Z') : null;
       if (!row || row.scope !== 'product' || row.kept !== true ||
           typeof row.benchmark_id !== 'string' || !row.benchmark_id ||
-          typeof row.date !== 'string' || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(row.date) ||
-          !Number.isFinite(Date.parse(row.date)) ||
+          !date || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== row.date ||
           typeof row.commit !== 'string' || !/^[0-9a-f]{7,40}$/i.test(row.commit) ||
           typeof row.run_url !== 'string' ||
-          !row.run_url.startsWith('https://github.com/iZentric/horasio/actions/runs/') ||
-          !/^[0-9]+$/.test(row.run_url.split('/').pop()) ||
+          !/^https:\/\/github\.com\/iZentric\/horasio\/actions\/runs\/[0-9]+$/.test(row.run_url) ||
           BEST_METRICS.some(([key]) => typeof row[key] !== 'number' || !Number.isFinite(row[key]) || row[key] < 0)) continue;
       if (benchmark === null) benchmark = row.benchmark_id;
       if (row.benchmark_id === benchmark) out.push(row);
     }
-    return out;
+    return out.sort((a, b) => a.date.localeCompare(b.date) || a.commit.localeCompare(b.commit));
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { elapsed, idleState, eventsToday, fmt, validBestHistory };
   if (typeof document === 'undefined') return;

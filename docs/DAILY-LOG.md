@@ -761,3 +761,19 @@ this changes it into the build command for the current repository artifact:
   for another profile candidate with accessible caller/stack evidence and a
   narrow, parity-testable kernel. Unclaimed issue #50 after recording the result
   in [comment 7766903997](https://github.com/iZentric/horasio/issues/50#issuecomment-7766903997).
+
+### Status dashboard — product best-history wiring
+
+- Added `best_history: []` to the status snapshot and connected the dashboard to
+  a product-only SVG history chart and evidence table. Rows require a kept
+  product scope, one benchmark ID, a valid UTC date, commit/run URL and all five
+  metrics; exploratory and synthetic scopes are excluded. The current empty
+  state explicitly says that no qualifying owner-pack product result exists.
+- Updated the site schema guidance and added unit/static wiring coverage. The
+  site verifier now resolves root-relative static assets under `site/`, and the
+  existing hybrid comparison page now has the required site navigation.
+- Local checks: heartbeat tests and JavaScript syntax checks passed; site
+  verifier 140/140, GC parser self-test 6/6, tick-analysis unittest 1/1,
+  public-tree scan and `git diff --check` passed. No benchmark was run, no
+  performance gain is claimed, and no Vercel deployment was made. The product
+  best remains NOT ESTABLISHED; the exploratory G1 matrix remains pending.

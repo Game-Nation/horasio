@@ -159,10 +159,13 @@ Arclight/OxiHybrid smoke (run 49770084121); it is not a benchmark baseline.
 `steady-profile.yml` `g1-matrix`: 30 synthetic moving bots, cloned fixture,
 matched A/B on each `ubuntu-latest` runner, 2G/3G strata. This is exploratory,
 not the owner's full product pack or a product best. `docs/BEST.md` explicitly
-keeps the product-score table NOT ESTABLISHED. `RUST-01` remains queued after
-configuration/known optimization experiments and a fresh profile; its first
-FluidState candidate was rejected without code or A/B changes. The 22-project
-audit is non-blocking. This is a snapshot, not a replacement queue.
+keeps the product-score table NOT ESTABLISHED. The status dashboard now has a
+product-only best-history chart/table and an explicit empty state; its
+`best_history` snapshot is empty, and these local changes have not been deployed.
+`RUST-01` remains queued after configuration/known optimization experiments and
+a fresh profile; its first FluidState candidate was rejected without code or
+A/B changes. The 22-project audit is non-blocking. This is a snapshot, not a
+replacement queue.
 
 ## Working rules and recovery
 
