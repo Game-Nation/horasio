@@ -101,6 +101,8 @@ class WorkflowSafetyTest(unittest.TestCase):
                       if item.get('uses') == 'actions/upload-artifact@v4')
         self.assertIn('g1-region', upload['with']['name'])
         self.assertIn('build/${{ inputs.mode }}/run-*/jvm-flag.txt', upload['with']['path'])
+        hold = (ROOT / 'tools/ci/mf_hold.sh').read_text()
+        self.assertIn('size_t[[:space:]]+G1HeapRegionSize', hold)
 
 
 if __name__ == '__main__':

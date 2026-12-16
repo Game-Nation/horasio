@@ -764,9 +764,14 @@ PY
       jcmd "$pid" VM.flags -all > "$flag_output" 2>&1
       jcmd_status=$?
       flag_line=$(grep -aE '^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=' "$flag_output" | tail -1 || true)
+      region_line=$(grep -aE '^[[:space:]]*size_t[[:space:]]+G1HeapRegionSize[[:space:]]*=' "$flag_output" | tail -1 || true)
       if [ -n "$flag_line" ]; then
         printf '%s\n' "$flag_line" > "$flag_file"
         say "  JVM_FLAG: $flag_line"
+        if [ -n "$region_line" ]; then
+          printf '%s\n' "$region_line" >> "$flag_file"
+          say "  JVM_FLAG: $region_line"
+        fi
       else
         jcmd_detail=$(tail -5 "$flag_output" | tr '\n' ' ' | cut -c1-400)
         printf 'INVALID: jcmd status=%s; ParallelRefProcEnabled line missing; detail=%s\n' "$jcmd_status" "${jcmd_detail:-no jcmd output}" > "$flag_file"
