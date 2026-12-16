@@ -70,6 +70,11 @@ PROPS
   if [ "${HOLD_LOOPBACK_ONLY:-0}" = 1 ]; then
     printf 'server-ip=127.0.0.1\n' >> "$1/server.properties"
   fi
+  # Bots walking over uneven terrain trigger the vanilla "Flying is not enabled"
+  # kick. Allowing flight is a bench-only config setting for the fixture arms.
+  if [ "${HOLD_ALLOW_FLIGHT:-0}" = 1 ]; then
+    printf 'allow-flight=true\n' >> "$1/server.properties"
+  fi
   if [ -n "${HOLD_WORLD_SEED:-}" ]; then
     printf 'level-seed=%s\n' "$HOLD_WORLD_SEED" >> "$1/server.properties"
   fi

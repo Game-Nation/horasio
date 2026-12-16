@@ -292,6 +292,7 @@ jobs:
           BOT_JOIN_TIMEOUT_MS: '120000'
           PROFILE_STEADY: ${{ inputs.mode == 'region-scan' && '0' || '1' }}
           HOLD_WORLD_SEED: '123456'
+          HOLD_ALLOW_FLIGHT: ${{ (inputs.mode == 'load-fixture' || inputs.mode == 'load-fixture-noprotocol') && '1' || '0' }}
         run: |
           set -euo pipefail
           verify_profile_preflight() {
