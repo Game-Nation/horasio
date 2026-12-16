@@ -35,9 +35,13 @@ record. Record honest failures, incomplete tests and next steps before publishin
 
 `.github/workflows/daily-release.yml` schedules 06:17 UTC and also supports
 manual dispatch. **GitHub only executes scheduled workflows from the default
-branch**; this workflow exists on the current work branch, so it is not yet a
-live daily guarantee. A future authorized integration into the default branch
-is necessary. It uses `DAILY_RELEASE_REF` if set; otherwise it explicitly
+branch**. A post-change GitHub check confirmed the default branch is `main`;
+`gh workflow list` did not list this workflow and `gh run list --workflow
+daily-release.yml` returned 404. The schedule is therefore not registered on the
+default branch and is not a live daily guarantee. A future authorized integration
+into the default branch is necessary. This branch has no common Git history with
+`main`, so that needs repository-side reconciliation; do not force-merge or
+rewrite either history. It uses `DAILY_RELEASE_REF` if set; otherwise it explicitly
 snapshots the current working branch `arena/2d96bd1f-horasio`. If that branch is
 removed or no longer represents the project, publication fails or becomes stale;
 update the configured branch and verify the release commit. GitHub's schedule

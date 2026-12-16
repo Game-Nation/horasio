@@ -413,6 +413,9 @@ runs this tracked-path guard and its tests before source-archive inspection.
 Local tests: daily-release 3/3, public-tree 4/4 and GC-flag 3/3; tracked-tree
 scan passed. A broader `verify_mixin_sources.py` run reported one soak-workflow
 push-trigger assertion failure and one compile check blocked by missing `javac`;
-no soak workflow change was made. This is only a path/type safeguard. The
-scheduled workflow is still not a verified daily automation guarantee while it
-is absent from the default branch.
+no soak workflow change was made. This is only a path/type safeguard. A post-push GitHub check confirmed `main`
+is the default branch, `gh workflow list` omits `Daily progress release`, and
+`gh run list --workflow daily-release.yml` returns 404. No scheduled automation
+is registered on default. The session branch has no common history with `main`,
+so repository-side reconciliation is required; do not force-merge or rewrite
+history. No new release was published.

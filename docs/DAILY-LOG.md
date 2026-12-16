@@ -613,6 +613,9 @@ public workflow artifact. See `docs/PRIVATE-HYBRID-CANDIDATE.md`.
   1 failure (its soak-workflow push-trigger assertion) and 1 blocked compile
   check (`javac` unavailable); the soak workflow was not changed. This is a
   release-safety improvement, not a server, client, or performance result.
-- The scheduled release workflow still must be integrated into the default
-  branch and observed in Actions before any daily automation guarantee. The
-  current session branch does not by itself provide that guarantee.
+- Post-push GitHub check: default branch is `main`; `gh workflow list` omits
+  `Daily progress release`, and `gh run list --workflow daily-release.yml`
+  returned 404. The scheduled workflow is not registered on the default branch.
+  Its prior integration attempt is blocked by unrelated branch histories; no
+  release was published and no history was rewritten. This branch alone cannot
+  guarantee daily automation.
