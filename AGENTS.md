@@ -1,29 +1,26 @@
 # Agent rules
 
-- RESET: focus on the isolated 1.16.5 hybrid with the unchanged owner client,
-  full mod pack and 14 plugins, and a measured stock-versus-tuned comparison.
-  Rust/Track B and inventories remain paused as the main track. The owner has
-  superseded the former 20% study cap and project allowlist by supplying reference
-  documents across Pumpkin, Hyperion, Bamboo, Oxide, pkmc, KittyMC, Spinel,
-  Infrarust, CactusMC, MCHPRS, SteelMC, Feather, PicoLimbo, Horizon, Soulshale,
-  BeichenMC, Coral, Calcite and gritmc. Use only
-  task-relevant, transferable guidance from them; their project-specific paths,
-  APIs, policies, versions and README claims do not transfer to Horasio. This
-  does not request whole-project cloning or code copying. See
-  `docs/ATTACHED-REFERENCE-GUIDANCE.md`.
-  The owner explicitly accepted the Minecraft EULA for the isolated test in
-  conversation (in reply to the direct confirmation request). Do not infer any
-  wider consent or use a live world. The owner explicitly requested a start;
-  a clearly labeled, time-limited partial diagnostic may run only after
-  verifying a dedicated user, scratch-only filesystem, isolated network and
-  cgroup limits. It must not be called the full-pack result. Production/full
-  candidate prerequisites still apply. Preserve private inputs outside public Git.
+- GOAL LOCK: near-term, an isolated 1.16.5 hybrid with the original unchanged
+  Forge client/mod jars and the owner's mods + 14 plugins, then a comparable
+  stock-vs-tuned measurement. Long term, move profiled hot spots to Rust and aim
+  to beat Paper/Fabric on the same load; do not promise a full Rust rewrite or
+  unmeasured gains. Advance profile-backed Rust work with cheap parity/microbench
+  gates; heavy bot/soak runs never block unrelated ports. Follow `docs/NEXT.md`
+  and its A-E scope; read it every turn. Server-side mod/plugin changes are
+  allowed only after exact-file license review
+  and only if the original client-visible behavior remains unchanged. Never
+  commit third-party JARs. The owner accepted EULA for isolated tests only, not
+  live worlds; verify scratch user, filesystem, network and cgroup limits before
+  any launch. Reference-project rules are project-specific; use only relevant
+  guidance, not wholesale source or policy copying (`docs/ATTACHED-REFERENCE-GUIDANCE.md`).
 - Start with the pinned [STATUS #51](https://github.com/iZentric/horasio/issues/51),
   `docs/CURRENT-STATUS.md`, `docs/AGENT-MEMORY.md`, `docs/DAILY-LOG.md`,
   `docs/PROJECTS.md`, `docs/TRACK-B-GAPS.md`, Git status, open issues/claims
   and relevant open PRs. Preserve unrelated dirty files.
   The owner permits tests and comparisons on temporary isolated environments;
-  build-only jobs are not join or parity tests.
+  build-only jobs are not join or parity tests. Use available runners, GitHub
+  features, connectors and profiling tools that serve a queued task; verify
+  actual permissions, isolation and private-data boundaries first.
 - Work autonomously: select a bounded, high-impact unclaimed task, record the
   claim, implement and test it, commit and push only the current branch, record
   evidence/limitations and the next step, then unclaim. Never imply work will

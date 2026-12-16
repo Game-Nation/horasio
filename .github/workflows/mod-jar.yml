@@ -24,6 +24,7 @@ on:
       - tools/ci/**
       - scripts/build.sh
       - bench/**
+      - tests/test_process_metrics.py
       - .github/mod-jar-request.json
   workflow_dispatch:
 
@@ -50,6 +51,9 @@ jobs:
         run: |
           java -version 2>&1 | head -2
           grep -m1 rust-version native/Cargo.toml || true
+
+      - name: test process metrics sampler
+        run: python3 -m unittest tests.test_process_metrics -v
 
       - name: clean-checkout build entrypoint (Rust + Java mod artifact)
         run: |
@@ -145,13 +149,28 @@ jobs:
           # actually walks (--play move: the server computes collisions for a
           # moving entity), then SIGTERM -- which runs the shutdown hook that
           # prints the counter. The mixin's own verdict is that line.
-          java -Xmx1400M -jar server.jar nogui > boot.log 2>&1 &
+          java -Xmx1400M \
+            -Xlog:gc*:file=gc.log:time,uptime,level,tags \
+            -jar server.jar nogui > boot.log 2>&1 &
           SRV=$!
           for i in $(seq 1 120); do
             grep -aq 'Done (' boot.log && break
             sleep 1
           done
           grep -aq 'Done (' boot.log || echo "MISSING: server never reached Done"
+          # This is a clean synthetic Arclight smoke, not the owner's private
+          # pack. Sample only the server PID; use the GC log for actual STW
+          # pause count/time. Network counters are explicitly netns-scoped.
+          printf 'idle\n' > ../.live/mod-phase.txt
+          python3 ../tools/ci/process_metrics.py \
+            --pid "$SRV" \
+            --output ../.live/mod-resource.csv \
+            --summary ../.live/mod-resource-summary.txt \
+            --phase-file ../.live/mod-phase.txt \
+            --gc-log gc.log \
+            --interval 1 \
+            > ../.live/mod-resource-sampler.log 2>&1 &
+          METRICS=$!
           echo "== one bot, walking"
           # TWO ATTEMPTS, because the failure is in the login handler and the
           # two login paths are different code: a vanilla handshake and one
@@ -220,9 +239,10 @@ jobs:
           #
           # So: let it settle, then run the matrix. One `sleep`, and the reason
           # is a measured pair of runs rather than a hunch.
-          echo "== letting the server settle before the first bot"
+          echo "== letting the server settle before the first bot (sample phase: idle)"
           sleep 25
-          echo "== settled"
+          echo "== settled; sample phase: smoke"
+          printf 'smoke\n' > ../.live/mod-phase.txt
           for MODE in move dig place swing chat full hold fml; do
             EXTRA=""
             case "$MODE" in
@@ -250,14 +270,25 @@ jobs:
             python3 -c "import json;r=json.load(open('/tmp/bot-$MODE.json'));print('   joined=%s alive=%s err=%s' % (r.get('joined'), r.get('still_connected'), (r.get('errors') or ['-'])[:1]))" \
               || echo "   no report for $MODE"
           done
+          printf 'shutdown\n' > ../.live/mod-phase.txt
           kill -TERM $SRV 2>/dev/null
           for i in $(seq 1 60); do
             kill -0 $SRV 2>/dev/null || break
             sleep 1
           done
           kill -KILL $SRV 2>/dev/null || true
-          wait $SRV 2>/dev/null
-          echo "server exit: $?"
+          wait "$SRV" 2>/dev/null
+          SERVER_RC=$?
+          echo "server exit: $SERVER_RC"
+          wait "$METRICS" 2>/dev/null
+          METRICS_RC=$?
+          echo "metrics sampler exit: $METRICS_RC"
+          cat ../.live/mod-resource-summary.txt 2>/dev/null || true
+          cp gc.log ../.live/mod-resource-gc.log 2>/dev/null || true
+          if [ "$METRICS_RC" -ne 0 ]; then
+            echo "FAILED: process metrics sampler exited with $METRICS_RC"
+            exit "$METRICS_RC"
+          fi
           # The first version of this block grepped `oxihybrid|native|Loading`
           # and then `head -40`. Arclight's own log is full of the word
           # "Native" (netty natives, native image patches), so forty unrelated
@@ -422,6 +453,20 @@ jobs:
         with:
           name: mod-load-log-${{ github.run_id }}
           path: .live/mod-load.txt
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Upload sampled process metrics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mod-load-resources-${{ github.run_id }}
+          path: |
+            .live/mod-resource.csv
+            .live/mod-resource-summary.txt
+            .live/mod-resource-sampler.log
+            .live/mod-resource-gc.log
+            .live/mod-phase.txt
           include-hidden-files: true
           if-no-files-found: warn
 

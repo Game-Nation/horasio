@@ -1,21 +1,22 @@
 # Project handoff — read first
 
-## Owner reset: active scope
+## Active scope — see `docs/NEXT.md`
 
-The owner reset the next seven days to **one goal**: an isolated 1.16.5 hybrid
-running the unchanged client modpack and 14 plugins, with a comparable stock vs
-one-change-at-a-time tuned table. Rust/Track B and project inventories remain
-paused as main work; the owner permits a parallel study budget of at most ~20%
-for Feather, FerrumC, Pumpkin and optionally MCHPRS, never blocking the hybrid.
-Earlier sections below are historical evidence, not the active queue.
-The owner explicitly accepted the Minecraft EULA for the isolated test in
-conversation, answering the direct confirmation request. This does not prove
-they reviewed any particular text, does not authorize a live world, and does
-not establish the other test prerequisites. A dedicated VPS user, runner,
-cgroup limits and isolation must be verified before a VPS server launch. A
-separate short-lived sandbox diagnostic has now started, as described below;
-it is not a VPS or the full-pack result. No valid full-pack stock/tuned table
-exists.
+`docs/NEXT.md` is the authoritative owner-directed queue. The fixed goal is an
+isolated Minecraft 1.16.5 hybrid for the unchanged Forge client/mod jars and the
+owner's mods + 14 Bukkit plugins, with honest CPU/RAM/tick/GC/player measurements.
+Rust ports of profiled hot spots and the pinned 22-project audit may progress
+without waiting for heavy bot/soak runs; the project audit must not block the
+server path. The owner states they accepted the Minecraft EULA and authorizes
+`eula=true` only for isolated test/bench servers. Never touch live data; verify
+the actual scratch user, filesystem, network and cgroup limits before a launch.
+
+The current full-pack candidate is **blocked** by eight missing/hash-mismatched
+mod inputs and the absence of a verified Forge 36.2.42 hybrid runtime. The
+prior bounded Arena-sandbox diagnostic is incomplete and is not a VPS,
+full-pack, real-client or performance result. No valid full-pack stock/tuned
+table exists. Read the queue and **OWNER NEEDS** in `docs/NEXT.md` before
+choosing work.
 
 Repository visibility is **public**. On this branch, 14 tracked plugin JARs,
 89 `.live` files and 970 raw lineup logs/text outputs were removed from the Git
@@ -65,12 +66,11 @@ this file is a snapshot, not a live dashboard.
 
 ## Goal and scope
 
-A Minecraft 1.16.5 server supporting the owner's mods and Bukkit plugins, with
-original Forge 36.2.42 clients and client-side modpack unchanged. Favor measured
-throughput and low resource use. Server-side components can be replaced,
-including with Rust, subject to licenses. Work autonomously; use two tracks and
-choose by evidence, not a Rust rewrite promise. Never assert a result that has
-not been measured. Current objective is **not achieved**.
+The authoritative goal, A–E scope and active queue are in `docs/NEXT.md`.
+The unchanged Forge 1.16.5 client and original client mod JARs, owner's mods
+and 14 Bukkit plugins remain acceptance criteria. Favor measured throughput and
+low resource use; progress Rust ports of profile-backed hot spots without
+waiting for heavy load tests. The full objective is **not achieved**.
 
 ## Current evidence
 
@@ -134,18 +134,12 @@ not been measured. Current objective is **not achieved**.
 
 ## Immediate queue
 
-1. Build a complete, private, isolated hybrid candidate from legally obtained
-   inputs. Prove mod and plugin operation and an unchanged real Forge client;
-   the current evidence is insufficient. See `docs/PRIVATE-HYBRID-CANDIDATE.md`
-   and issues #8, #12–#17. The sandbox cannot access the Modrinth CDN directly.
-2. Measure isolated, comparable A/B loads with identical inputs; evaluate CPU,
-   memory, tick latency and bandwidth, then decide what to enable. A 24-hour
-   claim requires a real 24-hour run. The owner authorizes autonomous VPS use;
-   runner availability and isolation remain unverified. Protect live workloads
-   and apply `docs/VPS-PLAN.md` before using self-hosted infrastructure.
-3. Continue Track B's bounded protocol and registry work without claiming a
-   replay or synthetic probe implements Forge. Keep the ledger and Java/Rust
-   oracle beside every port; protect private data and provenance.
+`docs/NEXT.md` is authoritative and contains statuses, concrete next steps and
+OWNER NEEDS. Current order: `HYB-01` is blocked by private inputs/runtime;
+`MET-01` is in progress as an isolated synthetic measurement task; `RUST-01`
+may proceed with cheap, profile-backed parity work without waiting for a heavy
+bot/soak run. The 22-project audit is explicitly non-blocking. Do not treat
+this handoff snapshot as a replacement queue.
 
 ## Working rules and recovery
 
@@ -155,10 +149,10 @@ Search issues/PRs and claim a bounded task before work; unclaim when stopping.
 Record source and license,
 commands, hashes, meaningful failures, tests and next steps in the repo; publish
 only safe code and summaries. Do not commit game jars, packs, worlds, secrets,
-private data or decompiled sources. Tests and short isolated comparisons are
-authorized. Explicit EULA acceptance still belongs to the operator; do not
-bypass the launch guard. Offline mode permits impersonation; do not expose it
-without identity protection and explicit deployment approval.
+private data or decompiled sources. The owner states that the EULA was accepted
+and authorizes `eula=true` only for isolated test/bench servers; keep the launch
+guard and never touch live data. Offline mode permits impersonation; do not
+expose it without identity protection and explicit deployment approval.
 
 `tools/port_ledger.py` locates recorded slices; `tools/rea_vanilla.py` inspects a
 separately supplied mapped local JAR. `tools/pr_ready --final` is fail-closed
