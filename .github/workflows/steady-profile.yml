@@ -668,6 +668,7 @@ jobs:
         env:
           EXPERIMENT: ${{ inputs.mode }}
           HOLD_LOOPBACK_ONLY: '1'
+          HOLD_JVM_FLAGS_SNAPSHOT: '1'
           JAVA_XMX: ${{ matrix.heap }}
           MOTION: walk
           BOT_MOTION_SEED: '20261204'
@@ -720,7 +721,6 @@ jobs:
             printf 'BENCH_NETWORK no pre-existing listener on TCP/25565; netns=%s\n' "$(readlink /proc/self/ns/net)"
           }
           agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
-          if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then agent="$agent -XX:+PrintFlagsFinal"; fi
           export JAVA_EXTRA="$agent"
           export JVM_FLAGS_SET=plain
           java -version 2>&1 | tee "$base/java-version.txt"
@@ -746,12 +746,12 @@ jobs:
             r="$base/run-$i-$arm"; mkdir -p "$r"
             verify_bench_preflight | tee -a "$base/preflight.txt"
             bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$r/runner.log" 2>&1 || echo 'hold command failed' > "$r/failure.txt"
-            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv; do
+            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv jvm-flag.txt; do
               if [ -f "$d/$file" ]; then cp "$d/$file" "$r/$file"; fi
             done
             cp srv/mf/RAPORT.txt "$r/receipt.txt" || true
             if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
-              flag_line=$(grep -aE '^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=' "$r/stdout.log" | tail -1 || true)
+              flag_line=$(grep -aE '^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=' "$r/jvm-flag.txt" 2>/dev/null | tail -1 || true)
               if [[ "$arm" == A && "$flag_line" == *'= true '* && "$flag_line" == *'{default}'* ]]; then
                 echo 'VALID FLAG: A uses JDK 11 default (effective=true, origin=default)' > "$r/flags-check.txt"
               elif [[ "$arm" == B && "$flag_line" == *'= false '* && "$flag_line" == *'{command line}'* ]]; then
@@ -837,6 +837,7 @@ jobs:
               label=${d##*/}
               echo "== $label =="
               if [ -f "$d/flags-check.txt" ]; then cat "$d/flags-check.txt"; fi
+              if [ -f "$d/jvm-flag.txt" ]; then cat "$d/jvm-flag.txt"; fi
               if [ -f "$d/gates.txt" ]; then cat "$d/gates.txt"; fi
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
               grep -a 'NETWORK: Minecraft listener verified as loopback-only' "$d/runner.log" 2>/dev/null || echo 'INVALID: loopback listener receipt unavailable'
@@ -861,6 +862,7 @@ jobs:
             build/${{ inputs.mode }}/run-*/resource.tsv
             build/${{ inputs.mode }}/run-*/analysis.txt
             build/${{ inputs.mode }}/run-*/flags-check.txt
+            build/${{ inputs.mode }}/run-*/jvm-flag.txt
             build/${{ inputs.mode }}/run-*/gates.txt
             build/${{ inputs.mode }}/run-*/gc-summary.json
             build/${{ inputs.mode }}/run-*/receipt.txt

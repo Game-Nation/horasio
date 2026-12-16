@@ -41,6 +41,8 @@ class RecoverBenchSummaryTest(unittest.TestCase):
             arm.mkdir()
             (arm / 'analysis.txt').write_text('INVALID: TICK_AGENT marker missing\n')
             (arm / 'flags-check.txt').write_text('VALID FLAG: A default value verified\n')
+            (arm / 'jvm-flag.txt').write_text(
+                'bool ParallelRefProcEnabled = true {product} {default}\n')
             (arm / 'runner.log').write_text(
                 'NETWORK: Minecraft listener verified at 127.0.0.1:25565 only\n')
             (arm / 'gates.txt').write_text('TICK_AGENT_MATCHED=0\n')
@@ -54,6 +56,7 @@ class RecoverBenchSummaryTest(unittest.TestCase):
             rows = list(summarize(root))
             self.assertEqual(len(rows), 1)
             self.assertIn('VALID FLAG: A default value verified', rows[0])
+            self.assertIn('runtime-flag=bool ParallelRefProcEnabled = true', rows[0])
             self.assertIn('verdicts=1/1 held-all', rows[0])
             self.assertIn('shard-1 polls=2 alive=8..8 last=8/8', rows[0])
             self.assertIn('ticks=2 rows span_ms=1000', rows[0])

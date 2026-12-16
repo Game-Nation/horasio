@@ -94,6 +94,9 @@ def summarize(root):
         flag = line(d / 'flags-check.txt', 'VALID FLAG')
         if flag == 'unavailable':
             flag = line(d / 'flags-check.txt', 'INVALID FLAG')
+        runtime_flag = line(d / 'jvm-flag.txt', 'bool ParallelRefProcEnabled')
+        if runtime_flag == 'unavailable':
+            runtime_flag = line(d / 'jvm-flag.txt', 'INVALID:')
         listener = line(d / 'runner.log', 'NETWORK: Minecraft listener')
         if listener == 'unavailable':
             listener = line(d / 'runner.log', 'INVALID: expected only IPv4 loopback')
@@ -122,8 +125,8 @@ def summarize(root):
                 pass
         if gc == 'unavailable':
             gc = line(d / 'receipt.txt', 'GC:')
-        yield (f'{d.name} | gate={gate} | flag={flag} | listener={listener} | '
-               f'{gates} | {verdicts} | {statuses} | {ticks} | {marker} | '
+        yield (f'{d.name} | gate={gate} | flag={flag} | runtime-flag={runtime_flag} | '
+               f'listener={listener} | {gates} | {verdicts} | {statuses} | {ticks} | {marker} | '
                f'{action} | {analysis} | {resource} | {gc}')
 
 

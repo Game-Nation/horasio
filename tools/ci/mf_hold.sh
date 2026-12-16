@@ -755,6 +755,27 @@ PY
     say "  NETWORK: Minecraft listener verified as loopback-only; observed $listeners"
   fi
 
+  if [ "${HOLD_JVM_FLAGS_SNAPSHOT:-0}" = 1 ]; then
+    flag_file="$dir/jvm-flag.txt"
+    flag_output="$dir/jvm-flags-output.txt"
+    if ! command -v jcmd >/dev/null 2>&1; then
+      printf 'INVALID: jcmd is unavailable\n' > "$flag_file"
+    else
+      jcmd "$pid" VM.flags -all > "$flag_output" 2>&1
+      jcmd_status=$?
+      flag_line=$(grep -aE '^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=' "$flag_output" | tail -1 || true)
+      if [ -n "$flag_line" ]; then
+        printf '%s\n' "$flag_line" > "$flag_file"
+        say "  JVM_FLAG: $flag_line"
+      else
+        jcmd_detail=$(tail -5 "$flag_output" | tr '\n' ' ' | cut -c1-400)
+        printf 'INVALID: jcmd status=%s; ParallelRefProcEnabled line missing; detail=%s\n' "$jcmd_status" "${jcmd_detail:-no jcmd output}" > "$flag_file"
+        say "  INVALID: jcmd did not report ParallelRefProcEnabled (status=$jcmd_status)"
+      fi
+      rm -f "$flag_output"
+    fi
+  fi
+
   # --- hold with mineflayer ---------------------------------------------
   # The holder is a FILE IN THE REPO, not a heredoc inside a workflow. It used
   # to be written by the workflow into /tmp/bot, so any job that did not run

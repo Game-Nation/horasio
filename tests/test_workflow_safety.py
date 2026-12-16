@@ -61,19 +61,22 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn('Matrix validity gate failed', run)
         self.assertIn('gates.txt', text)
         self.assertEqual(step['env']['HOLD_LOOPBACK_ONLY'], '1')
+        self.assertEqual(step['env']['HOLD_JVM_FLAGS_SNAPSHOT'], '1')
         self.assertIn('RUNNER_ENVIRONMENT', run)
         self.assertIn('verify_bench_preflight', run)
         self.assertIn('JVM_FLAGS_SET=plain', run)
         self.assertIn('JAVA_EXTRA="$agent -XX:-ParallelRefProcEnabled"', run)
         self.assertIn("'{command line}'", run)
         self.assertIn("'{default}'", run)
-        self.assertIn('PrintFlagsFinal', run)
+        self.assertIn('jvm-flag.txt', run)
         self.assertIn('VALID FLAG:', run)
         hold = (ROOT / 'tools/ci/mf_hold.sh').read_text()
         self.assertIn("printf 'server-ip=127.0.0.1\\n'", hold)
         self.assertIn("ss -H -ltn 'sport = :25565'", hold)
         self.assertIn('[::ffff:127.0.0.1]:25565', hold)
         self.assertIn('NETWORK: Minecraft listener verified as loopback-only', hold)
+        self.assertIn('jcmd "$pid" VM.flags -all', hold)
+        self.assertIn('ParallelRefProcEnabled', hold)
 
 
 if __name__ == '__main__':
