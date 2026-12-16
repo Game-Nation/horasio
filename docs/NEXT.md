@@ -488,3 +488,5 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Update 2026-12-04: `MinecraftServer.func_230512_b_(int)` is an identity (run 49933784040). The range is min(passenger range, (viewDistance−1)*16). `chunk_rule` primitives added in `b741cc98` with unit tests; kernel-compile CI next. Still not wired.
 
 - Update 2026-12-04: chunk-rule parity PASSED on 200k synthetic cases (run 49935509949, commit ac63e4b2; formula-only, spectator term as input). Next: microbenchmark the rule against a Java loop (same process, JNI or cdylib pattern from tracker_delta_bench.sh), then decide on wiring behind a flag. Not wired yet.
+
+- Update 2026-12-04: chunk-rule microbench (synthetic, checksums equal): Java 10.64 ns/case vs Rust 13.40 ns/case (0.79×). The single-decision form is not faster; not wired. Next: a batched per-tick chunk-rule kernel (one JNI call returning enter/leave deltas) benchmarked against the Java HashSet-based reference, same pattern as tracker_delta_bench.sh. Decision on wiring only after parity and a measured gain.

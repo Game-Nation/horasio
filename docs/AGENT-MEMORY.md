@@ -807,3 +807,9 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - `tools/parity/ChunkRuleOracle.java` (Java transcription of the bytecode rule) generates 200,000 seeded synthetic cases (boundary values included) and writes expected decisions. `native/kernels/tracker_delta/examples/chunk_rule_check.rs` computes the Rust decisions. The kernel-compile step `cmp`s them: identical, step success.
 - Scope: parity of the rule formula only (range clamp, square inside, Chebyshev chunk distance, floor-div block→chunk). The spectator term is an input boolean, not evaluated. The `PlayerEntity.func_174827_a` body is still unconfirmed. This is not a server result and not a speed result.
 - Fix made before the run: `block_to_chunk` uses `floor(b/16)` to match vanilla rather than floor-then-div_euclid.
+
+### RUST-01 — chunk-rule microbenchmark (runs 49936438135 numbers; 49936253825 same code, numbers not readable)
+- Same 200k cases, pre-parsed in memory, min of 30 reps, synthetic. Checksums identical (1919426073290940175).
+- Java `ChunkRuleBench`: 10.64 ns/case. Rust `chunk_rule_check --bench`: 13.40 ns/case. Rust is about 0.79× Java on this rule, so no speed gain for the per-entity arithmetic. Not wired. Labeled synthetic microbenchmark.
+- For contrast, the existing Euclidean batched kernel (same run, `tracker_delta_bench.sh`): Java no-alloc control 149,677 ns/tick vs Rust 37,280 ns/tick (4.0×), parity 0 mismatches over 40,000 pairs × 600 ticks. That kernel does not implement the server rule and is not wired.
+- Lesson: per-entity arithmetic is not where the time is. The profiled cost is the HashSet membership churn in EntityTracker (`HashMap.putVal` via `HashSet.add`, 10.6% of caller samples). Next level: a batched per-tick kernel that returns enter/leave deltas for the chunk rule in one JNI call, measured in the same pattern as the tracker_delta bench. Do not wire the single-decision form.
