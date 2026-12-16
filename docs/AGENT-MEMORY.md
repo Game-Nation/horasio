@@ -749,3 +749,13 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Variance: same config 0–100 connected. Any single run is not a capacity result; need N≥3 per arm before any A/B claim.
 - Tooling lesson: the GitHub API exposes check-run annotations (about 10 per step visible). Artifacts and raw logs cannot be downloaded from the sandbox (blob host blocked; EOF). `tools/ci/readout_annotations.py` packs the decisive lines into ≤9 notices.
 - Next arm: `load-fixture-nomobs` (no mob/animal spawn, bench only), run in parallel twice to see variance.
+
+## RUST-01 — first valid 30-bot profile; caller paths; 100-bot holds still break (learned)
+
+- Hold log annotations (new "Hold log tail" step, `783710ae`) made the 100-bot results readable without artifact download. Run [49903689062]: 100 joined, 100 connected at spawn, 1 still connected at end; all four shards BROKE at 25 (`keepAliveError`, `kicked: Timed out`); keep_alive gap up to ~48.8 s; loop lag max 114 ms. Not capacity evidence.
+- The 30-bot `profile` mode is the valid one: [49905136420] reports `VALID JFR CPU sample shares; bots=30/30 confirmed`, 776 server-thread samples. Shares are CPU samples, not tick time.
+- Caller recovery [49906075212] (`recover`, `jfr-profile`): the top leaf `AbstractBlockState.func_204519_t` (5.15%) has 40/40 callers in `ServerWorld.func_217441_a` under `ServerChunkProvider.func_241099_a_`, which is the chunk loop over the Arclight redirect. `VoxelShapeSpliterator.func_234878_a_` (2.84%) is driven by Java `Stream` pipelines over shapes. `World.func_217353_a` (2.45%) comes from `ActivationRange` and `VoxelShape` lookups. `EntityTracker.func_219400_b` (2.19%) comes from `CPlayerPacket` handling.
+- The top five leaves together are about 15% of server-thread samples. Even a perfect kernel could not exceed that ceiling, and a per-sample share is not a tick-time gain. No port.
+- Conclusion: the random-tick chunk path (`ServerWorld.func_217441_a`) is the one remaining bounded candidate. Its inner step is a block-state lookup on Java objects, so it needs a primitive table and an independent oracle before any Rust A/B.
+- Lesson: the `readout` step caps annotations at about 6 notices. Use a dedicated tail step for any content that must be seen.
+
