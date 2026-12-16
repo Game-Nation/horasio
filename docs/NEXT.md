@@ -117,7 +117,7 @@ synthetic evidence is always labeled synthetic.
 | HYB-01 | Complete private 1.16.5 candidate and prove the owner's unchanged Forge client, mods and 14 plugins. | Exact manifest inputs and compatible Forge 36.2.42 engine are privately hash-verified; bounded isolated server boots; a real unchanged Forge client joins and plugin/mod behavior is checked. Attach private-safe evidence and the run URL; never publish JARs or private logs. | BLOCKED: 8 exact mod inputs and a verified 36.2.42 hybrid runtime are not available in the workspace or the targeted connected-storage search. | Obtain the exact inputs from a legitimate private source, verify manifest hashes, then identify a compatible engine. Do not substitute builds or upload binaries to public artifacts. |
 | MET-01 | Capture one-second real process metrics during idle and a smoke workload, with a CSV artifact. | A hosted run URL and artifact contain timestamped CPU, RSS, JVM heap (when `jstat` works), GC pause count/time from the JVM log, thread count and network counters. Mark network counters as network-namespace totals, not PID-local. This clean Arclight/OxiHybrid smoke is synthetic evidence only. | DONE — synthetic only; hosted evidence in run 49770084121 below. | Reuse the sampler for a later isolated candidate; do not treat this as the full-pack A/B or a performance result. |
 | PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — both one-flag G1 tests (`ParallelRefProcEnabled` and `G1HeapRegionSize=8M`) produced valid same-heap A/B evidence, but results are mixed and no setting was promoted. Region-size 2G passed in [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114) (recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)); the 3G matrix job passed in [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933) (recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335)). Fresh profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) reconfirmed Java object/shape methods as top CPU samples; no Rust change is justified. Lithium compatibility/actions bundle [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873) now has four correctly associated valid arms in recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304). Two-repeat means A→B: tick-method p50/p95 7.424/12.728→5.072/9.543 ms, CPU 10.5→9.5% host, RSS 2,564→2,562 MB, whole-run GC 101.5 pauses / 1,511.936→85.5 / 1,358.916 ms, worst full-run STW 72.607→91.175 ms. B combines an unofficial Lithium pre-release with a mixin disable; synthetic/mixed only, not promoted or attributable to Lithium alone. Full-pack/product baseline remains blocked. | Keep the owner-pack benchmark blocked until HYB-01 supplies exact inputs and verified Forge 36.2.42. Do not promote either JVM flag or the Lithium candidate bundle; receipt recovery is complete. Proceed to RUST-01 only with an accessible, bounded, parity-testable profile candidate. Results and limits are in `docs/BEST.md` and `docs/AGENT-MEMORY.md`. |
-| RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | TODO — refreshed profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) is valid (30/30 synthetic bots; 1,296 Server-thread samples), but its top entries again lead with Java-owned `AbstractBlockState.func_204520` and `VoxelShapeSpliterator.func_234878`; no bounded Rust kernel or code/A-B change identified. | Trace a distinct hotspot only if accessible caller/stack evidence exposes a narrow batchable kernel with an independent Java parity oracle. Do not port Java object/shape/collection operations based on CPU sample share alone. |
+| RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | IN PROGRESS — caller paths recovered for profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) by [49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920): 1,296 Server-thread samples on 30/30 synthetic bots. The top five are Java FluidState/block lookup (3.32%), VoxelShape iteration (3.16%), EntityTracker HashMap/HashSet removal (2.85%), FastUtil TicketManager long-map lookup (2.55%), and JDK HashMap lookups (2.47%). No bounded, parity-testable Rust kernel found; no port/A-B. These are CPU sample shares, not tick time or product proof. Details below. | Keep RUST-01 open; use a separate existing isolated workload only if it yields a new hotspot with accessible caller stacks. Port only a bounded primitive/batch kernel with an independent Java oracle; do not move Java object/collection/shape semantics into Rust. |
 | STUDY-22 | Complete the requested pinned-SHA audit of Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather and Oxide. | 22 cards plus a summary table record exact SHA, LICENSE text/file, last commit, AI/agent policies and public developer statements, every workflow/trigger/runner/job/script/matrix/cache, testing/parity/benchmark and work-splitting methods, build/test results when safely runnable, reusable paths and COPY/REIMPLEMENT/SKIP decision. Run URL(s) recorded. No upstream PRs/issues/comments or code without license clearance. | TODO — parallel only; never blocks HYB-01, MET-01 or RUST-01 | Continue the existing partial ledger: verify pinned identities and licenses first, then write one bounded card at a time. Record inaccessible hosts/statements as gaps, not as completed review. |
 | EXT-01 | Provide the requested Chrome continuation extension for the queue prompt. | Source/package, reproducible local checks and a manual Arena-page smoke URL/result. It must show a visible stop control and send counter, avoid reading workspace/secrets, and never claim Arena compatibility without a real page test. | TODO — supporting tool, not a server result | Check the workspace for the previously mentioned extension artifact; if none is present, implement and test it only after the higher-priority metric task. |
 
@@ -177,9 +177,47 @@ synthetic evidence is always labeled synthetic.
   pairs; it does not implement Minecraft's shape traversal/union or selection-
   context rules. The current mixin observes a sampled sweep but does not replace
   the collision result or call the Rust kernel. Do not infer a port or gain.
-- No Rust code, microbenchmark or A/B changed in this trace. Next inspect the
-  full caller/stack evidence for the next candidate, or record the raw artifact
-  limitation and choose a different isolated workload before implementing code.
+- No Rust code, microbenchmark or A/B changed in this trace. The follow-up below
+  recovered caller paths from the fresh profile; use that evidence before
+  revisiting these same Java-owned candidates.
+
+### RUST-01 follow-up — caller paths recovered; no Rust port justified
+
+- Original profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+  is at source commit `880b97a50f5d4ebf5c2007dc871e112c51739726`; its synthetic
+  workload confirmed 30/30 bots and 1,296 Server-thread samples. The raw JFR
+  artifact could not be read from this sandbox, so commit `0b2e2ef0` added a
+  bounded `rank_jfr.py --callers` receipt mode and a recovery path that reads
+  the original artifact inside Actions, without rerunning the workload. The
+  recovery [49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920)
+  passed, uploaded `recovered-profile-49847444920` (1,037 bytes), and exposed
+  five self-frame/caller summaries. `jfr print` used Temurin 21 to read the
+  original Java 11 recording; this is profile evidence only, not a new server
+  measurement.
+- Top five self frames and their strongest caller paths (all counts are from
+  those 1,296 `jdk.ExecutionSample` events on the exact `Server thread`):
+
+  | Self frame | Self samples | Caller path evidence |
+  | --- | ---: | --- |
+  | `AbstractBlock$AbstractBlockState.func_204520_s` — 3.32% | 43/1,296 | 34/43 through `ServerWorld.func_217441_a` → `ServerChunkProvider.func_241099_a_`; 8/43 through `ChunkSection`/`Chunk` block-state reads. |
+  | `VoxelShapeSpliterator.func_234878_a_` — 3.16% | 41/1,296 | 18/41 through `tryAdvance` → `Streams$ConcatSpliterator` → `ReuseableStream` → `Spliterators` adapter; 12/41 through the Java stream pipeline. |
+  | `java/util/HashMap.remove` — 2.85% | 37/1,296 | 35/37 via `HashSet.remove` → `ChunkManager$EntityTracker.func_219400_b` → `ChunkManager.func_219183_a`. |
+  | `Long2ObjectOpenHashMap.find` — 2.55% | 33/1,296 | 33/33 via `Long2ObjectOpenHashMap.computeIfAbsent` → `TicketManager.func_229848_e_` → ticket-update methods. |
+  | `java/util/HashMap.getNode` — 2.47% | 32/1,296 | Mixed Java lookup paths: `ProtocolType`, `ClassInheritanceMultiMap`/chunk entity queries, and `EntityDataManager`. |
+
+- The block-state method maps in MCPConfig snapshot `1.16.5-20210115.111550`
+  to a no-argument Java accessor returning `net/minecraft/fluid/FluidState`,
+  not a numeric kernel. Voxel-shape traversal depends on Java shape/stream and
+  selection semantics. HashMap/HashSet/FastUtil sites operate on Java object
+  references and subsystem state; moving individual lookups/removals to Rust
+  would preserve JNI crossings and object semantics rather than expose a
+  bounded batch kernel. These five candidates therefore fail the Rust-port
+  gate; sample share alone is not enough.
+- No Rust or server code, Java mixin/config change, parity suite, microbenchmark
+  or A/B was made. This is a diagnostic trace, not an optimization or gain; no
+  result is promoted, and product best remains **NOT MEASURED**. RUST-01 stays
+  **IN PROGRESS** until another accessible profile exposes a bounded kernel
+  with an independent Java oracle. The current best build is unchanged.
 
 ## PERF-01 — exploratory results; product benchmark remains blocked
 
