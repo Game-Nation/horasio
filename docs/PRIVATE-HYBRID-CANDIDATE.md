@@ -37,8 +37,14 @@ compatibility audit. Do not commit the candidate, runtime, or pack.
   after the server stopped. The generated launcher now refuses to invoke Java
   unless the operator has first read the Minecraft EULA and explicitly changed
   the file to `eula=true`. Do not bypass this check, even for diagnostics;
-  third-party engines may change that file themselves. The EULA acceptance
-  cannot be inferred from a request to create or test a server.
+  third-party engines may change that file themselves. EULA acceptance must
+  not be inferred from a generic server request. After the earlier incident,
+  the owner was directly asked to confirm acceptance for an isolated test and
+  replied `accept orice` (accept anything). This is the owner's explicit
+  acceptance in that context, not evidence they read any particular wording.
+  It does not waive the missing-input, target-engine, dedicated-user, resource
+  limit, or isolation requirements. No EULA file has been changed on the basis
+  of the new confirmation and no new game has been started.
 - The first Java 11 used for testing was a minimized runtime without `jdk.zipfs`
   and failed before discovery. A full Java 11.0.10 runtime allowed the above
   diagnostic. It was old and obtained from an npm archive for this isolated

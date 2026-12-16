@@ -47,5 +47,7 @@ A metadata check of upstream Arclight `1.16/1.0.25` reports Forge 36.2.39, not
 36.2.42; this is not proof of client or plugin compatibility. The existing
 blockers for a test remain: eight verified inputs in a private persistent
 cache, a suitable target hybrid, verified isolation from the live server and
-explicit owner EULA acceptance. See `docs/CURRENT-STATUS.md` and
+a private EULA file reflecting the owner's now-explicit acceptance. The owner
+confirmed acceptance for the isolated test after being asked directly; no EULA
+file was changed during recovery. See `docs/CURRENT-STATUS.md` and
 `docs/VPS-PLAN.md`. No game server or client was started during recovery.

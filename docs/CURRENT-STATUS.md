@@ -8,9 +8,12 @@ one-change-at-a-time tuned table. Rust/Track B and project inventories remain
 paused as main work; the owner permits a parallel study budget of at most ~20%
 for Feather, FerrumC, Pumpkin and optionally MCHPRS, never blocking the hybrid.
 Earlier sections below are historical evidence, not the active queue.
-Never accept the Minecraft EULA on the owner's behalf. Do not start or use a
-live world; a dedicated VPS user, runner, cgroup limits and isolation must be
-verified before any server launch. No valid full-pack stock/tuned table exists.
+The owner explicitly accepted the Minecraft EULA for the isolated test in
+conversation, answering the direct confirmation request. This does not prove
+they reviewed any particular text, does not authorize a live world, and does
+not establish the other test prerequisites. A dedicated VPS user, runner,
+cgroup limits and isolation must be verified before any server launch. No
+valid full-pack stock/tuned table exists.
 
 Repository visibility is **public**. On this branch, 14 tracked plugin JARs,
 89 `.live` files and 970 raw lineup logs/text outputs were removed from the Git

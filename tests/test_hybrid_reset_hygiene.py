@@ -46,6 +46,9 @@ class HybridResetTests(unittest.TestCase):
         for label in ['Stock', 'Optimizat', 'CPU', 'RAM', 'Tick p50', 'Tick p95', 'Pauze GC', 'Rulare']:
             self.assertIn(label, text)
         self.assertIn('/hibrid.html', (ROOT / 'site/index.html').read_text())
+        self.assertIn('Proprietarul a confirmat acceptarea EULA', text)
+        self.assertIn('serverul nu a fost pornit', text)
+        self.assertGreaterEqual(text.count('Nemăsurat'), 10)
 
 
 if __name__ == '__main__':

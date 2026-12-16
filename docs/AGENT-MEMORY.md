@@ -351,3 +351,14 @@ connector's download limit and uninspected. Arclight final 1.16.5 release
 metadata reports Forge 36.2.39. Study matrix now finished with Feather success,
 FerrumC/Pumpkin failures; raw logs inaccessible due network restrictions so
 causes unknown. No server progress or EULA acceptance is implied.
+
+### Owner EULA confirmation
+
+In response to a direct question whether they accept the Minecraft EULA for the
+isolated test, the owner replied `accept orice` (accept anything). Treat that as
+explicit acceptance for that isolated test, not as permission to touch live
+data, proof they read any particular text, or permission to bypass isolation.
+No EULA file changed or new server launched in response. Once a new candidate
+and verified isolation exist, the authorized operator can apply that acceptance
+to its private EULA file; retain the existing launcher guard. Eight exact mods,
+verified isolated VPS and target hybrid are still absent.

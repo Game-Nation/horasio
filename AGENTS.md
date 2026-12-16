@@ -5,8 +5,10 @@
   Rust/Track B and inventories remain paused as the main track; the owner permits
   parallel study (~20% max) of Feather, FerrumC, Pumpkin, and MCHPRS if time,
   never blocking the hybrid goal. Do not study other projects.
-  Do not accept the Minecraft EULA for the owner or use a live world. Do not
-  assume a VPS runner is isolated. Preserve private inputs outside public Git.
+  The owner explicitly accepted the Minecraft EULA for the isolated test in
+  conversation (in reply to the direct confirmation request). Do not infer any
+  wider consent, use a live world, or start before all isolation and candidate
+  prerequisites are verified. Preserve private inputs outside public Git.
 - Start with the pinned [STATUS #51](https://github.com/iZentric/horasio/issues/51),
   `docs/CURRENT-STATUS.md`, `docs/AGENT-MEMORY.md`, `docs/DAILY-LOG.md`,
   `docs/PROJECTS.md`, `docs/TRACK-B-GAPS.md`, Git status, open issues/claims

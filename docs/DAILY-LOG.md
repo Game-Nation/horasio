@@ -542,3 +542,22 @@ host, and public pages show exit 1 but not individual command results. Their
 causes and timings remain unknown, no benchmark or idle RSS is claimed. No
 EULA accepted, game started, owner client tested, isolated VPS proven, or
 full-pack stock/tuned metrics obtained.
+
+### Owner EULA confirmation and prerequisites
+
+After the assistant directly asked whether the owner accepted the Minecraft
+EULA for the isolated test, the owner replied `accept orice` (accept anything).
+That is an explicit acceptance in the context of the question; it is not proof
+that the owner read any particular terms, nor permission to touch the live
+world. No local EULA file was changed and no game was started on this basis.
+Dedicated-user/cgroup isolation, eight exact private inputs and the target
+hybrid remain prerequisites. The earlier EULA incident and old snapshots retain
+their historical meaning.
+
+The connected Drive recovery-source archive was checked by member name and
+contained no member with the eight target names. A GitHub code search located
+a same-name mapperbase JAR in a third-party repository, but its content API
+returned an LFS pointer rather than a JAR; the incomplete candidate was deleted.
+A search by name is not proof of licensing, origin, or full storage coverage.
+The generated comparison page now acknowledges the owner's confirmation while
+keeping all performance cells unmeasured. This work is not a game test.
