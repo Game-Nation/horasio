@@ -409,6 +409,16 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           for pl in "$src_plugins"/*.jar; do
             [ -f "$pl" ] && cp -f "$pl" "$dir/plugins/" && pn=$((pn+1))
           done
+          # ONE-PLUGIN A/B, LABELLED. HOLD_OMIT_PLUGINS names jars to leave out of
+          # this bench copy only (e.g. ProtocolLib.jar, which sits on the server
+          # thread's packet-send path in the 1.5 s stall dump). The receipt says
+          # which were removed; this is never the owner's configuration.
+          for omit in ${HOLD_OMIT_PLUGINS:-}; do
+            if [ -f "$dir/plugins/$omit" ]; then
+              rm -f "$dir/plugins/$omit" && pn=$((pn-1))
+              say "  OMITTED plugin for bench A/B only: $omit"
+            fi
+          done
           say "  pluginuri pe server: $pn (din $src_plugins)"
         else
           # The honest line. The local jars are gitignored, so this run measures
