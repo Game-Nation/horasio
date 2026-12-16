@@ -735,3 +735,17 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Runs with the fixed jar: [49880714621] (load-noprotocol), [49880736727] (load-diagnostic) show the JFR summary `population-coverage record is missing`; no verdict annotation. [49882418653] (load-noprotocol) reached clean shutdown with JFR coverage 1/100 (INCOMPLETE). The `server tail` annotations show only save lines, so the hold verdict remains unknown from this channel.
 - Next step for the handoff is a hosted recovery run to read the hold receipt, not a repeat of the same arm.
 
+
+## RUST-01 — root cause found in the load harness: fresh-world chunk generation and ProtocolLib (learned)
+
+- The `load-*` arms (100 bots) used a FRESH world; the gc-ab arms used a verified pre-generated fixture. The fresh-world arms collapsed (0–15 connected). The first stall dump (stall-40) was TIMED_WAITING in `ThreadTaskExecutor` park, which is chunk wait.
+- ProtocolLib on this Arclight 1.16.5 hybrid causes `DecoderException: Packet 0/0 (CConfirmTeleportPacket) was larger than I expected, found N bytes extra` (matches dmulloy2/ProtocolLib#1832, reported on Mohist). With ProtocolLib present, the load-fixture arm joined 100 and kept 0 bots. Without it, 100 joined.
+- New arms (all synthetic, 100 mineflayer bots, 4 shards, `HOLD_BENCH_FIXTURE` verified):
+  - `load-fixture` (with ProtocolLib): 49884366933 → 0 held, and `DecoderException` above; readout 49887160137.
+  - `load-fixture-noprotocol`: 49889933146 → 95 still connected at the end; shard holds 24/24/24/23; kicks: `Flying is not enabled on this server` plus `Timed out`.
+  - `load-fixture-noprotocol` + `allow-flight=true` (bench only): 49892136136 → 77 still connected; `Flying` kick gone; shard holds 19/21/23/14; `Timed out` kicks remain; keep_alive gap ~21–25 s.
+  - `load-fixture-noprotocol` + allow-flight, rerun with stall dumps: 49894483366 → 0 connected (variance is large; same config gave 77 and 95).
+- Stall stacks from 49894483366: stall-40 Server thread RUNNABLE in `VoxelShapeSpliterator` inside a `findAny` stream (collision search). stall-90 TIMED_WAITING in `ThreadTaskExecutor` (task wait). Both are CPU shares in one stack dump, not tick time.
+- Variance: same config 0–100 connected. Any single run is not a capacity result; need N≥3 per arm before any A/B claim.
+- Tooling lesson: the GitHub API exposes check-run annotations (about 10 per step visible). Artifacts and raw logs cannot be downloaded from the sandbox (blob host blocked; EOF). `tools/ci/readout_annotations.py` packs the decisive lines into ≤9 notices.
+- Next arm: `load-fixture-nomobs` (no mob/animal spawn, bench only), run in parallel twice to see variance.
