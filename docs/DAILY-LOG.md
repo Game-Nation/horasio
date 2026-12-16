@@ -700,3 +700,36 @@ this changes it into the build command for the current repository artifact:
 - No private pack, VPS, live world or player data was touched. Eight mod inputs
   and the Forge 36.2.39/36.2.42 mismatch remain the critical blockers for the
   full-pack/client target.
+
+### MET-01 — one-second process sampler and synthetic smoke
+
+- Claimed MET-01 in [STATUS #51 comment 7766576165](https://github.com/iZentric/horasio/issues/51#issuecomment-7766576165),
+  after checking open issues and searching for a duplicate `process metrics`
+  issue. The task is only the clean synthetic Arclight/OxiHybrid smoke.
+- Commit `e87a0f5b` added one-second `/proc` + optional `jstat` + unified-GC-log
+  sampling and artifact upload. Hosted [run 49768432484](https://github.com/iZentric/horasio/actions/runs/49768432484)
+  passed sampler tests/build/AFK bridge but its Arclight load step failed with
+  exit 2. The artifact upload step succeeded; direct run-log and artifact
+  download returned EOF from the signed results host, so the failure cause and
+  artifact contents could not be inspected.
+- Commit `38ef7eef` made unavailable network-namespace counters explicitly blank
+  rather than fatal, added a regression test for missing `/proc/<pid>/net/dev`,
+  and added staged failure logs and a summary annotation. Local validation:
+  process-metrics tests 10/10, resource-stats test 1/1, workflow verifier 346
+  checks, extracted workflow `bash -n`, public-tree scan and `git diff --check`.
+- Follow-up hosted [run 49770084121](https://github.com/iZentric/horasio/actions/runs/49770084121)
+  passed build, sampler, AFK bridge and the synthetic load gate. It uploaded
+  `mod-load-resources-49770084121` (30,899 bytes); its check-run annotation
+  reports 154 one-second samples over 154 seconds (idle/smoke/shutdown:
+  26/127/1), `jstat` heap data in 153 samples, and GC-log parsing in 154.
+  Final-sample values: CPU 0.67 cores / 16.75% of host, RSS 1,710,804,992 B,
+  JVM heap 705,301,504 B, 55 threads, 162 cumulative GC pauses / 2,132.85 ms,
+  and network-namespace totals 229,925,086 RX / 8,870,083 TX bytes. The CPU and
+  memory values are points, not run averages or peaks; network is namespace-wide,
+  not process-local. The raw CSV was not downloaded/re-analyzed in this sandbox.
+- MET-01 is done for this synthetic smoke only. Neither this nor the earlier
+  failure establishes full-pack compatibility, an unchanged real Forge-client
+  join, owner plugin behavior, tick p50/p95, a comparable A/B gain, doubled
+  capacity or 24-hour stability. The earlier failure cause remains unknown;
+  the successful rerun is not attributed to a proven causal fix. No private pack,
+  live world or VPS was touched.

@@ -125,6 +125,20 @@ waiting for heavy load tests. The full objective is **not achieved**.
   is not byte-for-byte reproducible: `native/Cargo.lock` is absent and archive
   timestamps/dependency hashes are not pinned. Local execution is blocked by
   missing Cargo; CI executed it.
+- **MET-01 synthetic process metrics**: hosted [run 49770084121](https://github.com/iZentric/horasio/actions/runs/49770084121)
+  passed and uploaded `mod-load-resources-49770084121` (30,899 bytes). Its
+  check-run summary reports 154 one-second samples across idle/smoke/shutdown
+  (26/127/1), `jstat` heap samples 153/154, final CPU 0.67 cores / 16.75% host,
+  RSS 1,710,804,992 bytes, heap 705,301,504 bytes, 55 threads, GC pauses
+  162 / 2,132.85 ms, and namespace RX/TX totals 229,925,086 / 8,870,083 bytes.
+  CPU and memory values are last-sample points, not averages/peaks; network is
+  namespace-wide, not process-local. The raw artifact was not locally downloaded
+  because the signed Actions-results host is outside the sandbox allowlist; the
+  summary annotation is available. This is synthetic OxiHybrid-only evidence,
+  not an owner-pack, real-client, 24-hour or performance result. The earlier
+  run [49768432484](https://github.com/iZentric/horasio/actions/runs/49768432484)
+  failed and its cause remains unknown. See `docs/NEXT.md` for the detailed
+  evidence and limitations.
 - **Architecture decision for the owner's one-week request**: retain the JVM
   Forge/Arclight host needed for original Java Forge mods and Bukkit plugins;
   use Rust only for bounded server-side components when their behavior and
@@ -136,10 +150,11 @@ waiting for heavy load tests. The full objective is **not achieved**.
 
 `docs/NEXT.md` is authoritative and contains statuses, concrete next steps and
 OWNER NEEDS. Current order: `HYB-01` is blocked by private inputs/runtime;
-`MET-01` is in progress as an isolated synthetic measurement task; `RUST-01`
-may proceed with cheap, profile-backed parity work without waiting for a heavy
-bot/soak run. The 22-project audit is explicitly non-blocking. Do not treat
-this handoff snapshot as a replacement queue.
+`MET-01` is done for the synthetic Arclight/OxiHybrid smoke only (run
+49770084121); full-pack resource measurement remains part of `PERF-01`.
+`RUST-01` may proceed with cheap, profile-backed parity work without waiting
+for a heavy bot/soak run. The 22-project audit is explicitly non-blocking. Do
+not treat this handoff snapshot as a replacement queue.
 
 ## Working rules and recovery
 
