@@ -268,6 +268,44 @@ synthetic evidence is always labeled synthetic.
   best; do not promote these broken-load results. Profile caller receipts and
   scope limits are in the recovery-run annotations above.
 
+### RUST-01 hold diagnosis — keep_alive gaps, server stall dumps and ProtocolLib
+
+Four further synthetic 100-bot diagnostics (all `BROKE at 25`; none is a valid
+steady-load, capacity or A/B result) isolated the failure mode:
+
+- [49858738170](https://github.com/iZentric/horasio/actions/runs/49858738170)
+  (6 s spacing, code `382a8af1`): bot event-loop max lag 277 ms, largest
+  keep_alive gap 28,004 ms, server CPU 0.0 cores.
+- [49860592892](https://github.com/iZentric/horasio/actions/runs/49860592892)
+  (6 s, stall dumps `9d98df32`): keep_alive gap 37,319 ms, lag 210 ms. Both
+  `Server thread` dumps (40 s, 90 s) are TIMED_WAITING in
+  `ThreadTaskExecutor.driveUntil`: the server is idle, not behind.
+- [49862515162](https://github.com/iZentric/horasio/actions/runs/49862515162)
+  (1.5 s spacing, same code): keep_alive gap 26,486 ms, lag 328 ms. Both dumps
+  are RUNNABLE: the server thread is inside `NetworkManager.func_150732_b` →
+  `com.comphenix.protocol` `EventLoopProxy.execute`. ProtocolLib 4.8.0 is in the
+  owner's 14-plugin manifest and sits on every packet-send.
+- [49864000834](https://github.com/iZentric/horasio/actions/runs/49864000834)
+  (`load-noprotocol`, same 1.5 s spacing; **ProtocolLib.jar removed from the bench
+  copy only**, labelled in the receipt): shards held 15, 14 and 14 of 25 instead
+  of 0–1; CPU 1.7 cores instead of 0.0; keep_alive gap 25,565 ms; lag 240 ms.
+  The 90 s dump is RUNNABLE in `ChunkManager$EntityTracker.func_219400_b` under
+  client `CPlayerPacket` handling: Java entity-tracker movement work, not a
+  bounded Rust kernel. Still `BROKE at 25` and `INVALID` (16.9 s longest interval).
+
+Decision points for the owner:
+
+- None of the 14 plugin.yml files (`depend`/`softdepend`) requires ProtocolLib;
+  the jars are in `bench/lineup/srv-live/plugins`. ProtocolLib is in the owner's
+  manifest, so removing or replacing it is an owner configuration change, not a
+  harness choice. It is not removed from any product build.
+- Unless the owner decides, keep ProtocolLib and continue measuring with it. This
+  A/B does not show a product gain.
+
+Next concrete step: a repeat of the same no-ProtocolLib arm to test variance, and a
+separate experiment on the EntityTracker movement update (Java) as the next
+limit. Do not port it to Rust without a bounded, parity-tested batch kernel.
+
 ## PERF-01 — exploratory results; product benchmark remains blocked
 
 - Plain G1 versus Aikar G1 completed in

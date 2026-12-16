@@ -690,3 +690,28 @@ wire it into the tick path. A previous tracker-only ABBA
 [49560202813](https://github.com/iZentric/horasio/actions/runs/49560202813)
 showed mean tick-method p95 A=15.158 ms, B=15.876 ms; no gain was demonstrated.
 These 100-bot profiles are not an A/B and did not change code or product best.
+
+## RUST-01 — keep_alive gaps, server thread dumps and ProtocolLib (learned)
+
+- A client-side `keepAliveError` means the bot saw no keep_alive for 30 s. The
+  bot's own event-loop lag (`monitorEventLoopDelay`) and largest keep_alive gap
+  are now printed in `HOLD_STATUS`; a short `CLIENT HEALTH` annotation reports
+  them per run. Lag of 200–330 ms with 25–37 s keep_alive gaps means the server
+  went silent, not that the bot process was starved.
+- Annotations are the only log channel that works. Three hosted-runner lessons:
+  an annotation printed after the long load loop disappeared in the first attempt
+  (moved it earlier); `gh api` annotation lists need `--paginate` (default 30).
+- `jcmd <pid> Thread.print` at 40 s and 90 s during a hold (`HOLD_DIAG_STALL=1`)
+  separated two states: TIMED_WAITING in `driveUntil` (idle) at 6 s spacing, and
+  RUNNABLE packet-path work at 1.5 s spacing.
+- ProtocolLib 4.8.0 on Arclight sits on the packet-send path
+  (`EventLoopProxy.execute`). The repo's own note in `.github/workflows/live.yml`
+  says ProtocolLib does not support hybrids and flags it as a suspect; that is a
+  repo note, not verified upstream. Removing it from the
+  bench copy only (`load-noprotocol`, `HOLD_OMIT_PLUGINS`) raised held
+  population from 0–1 to 14–15 of 25 per shard at the same spacing. This is one
+  labelled A/B, not product evidence; the owner's manifest still lists it.
+- The 14 plugin.yml files (`bench/lineup/srv-live/plugins`) have no `depend` or
+  `softdepend` on ProtocolLib.
+- Next limit with ProtocolLib absent: `ChunkManager$EntityTracker.func_219400_b`
+  under `CPlayerPacket` movement — Java tracker work; no bounded Rust kernel.
