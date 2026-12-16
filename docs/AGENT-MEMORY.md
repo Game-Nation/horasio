@@ -386,3 +386,11 @@ one-off test account; do not kill unrelated processes or delete user data.
 - T1: untrack 64 fișiere raw (53 log, 6 pyc, server.lzma, 6 player-data). Lecție: gitignore-ul owner-reset anterior a adăugat reguli dar nu a rulat niciodată `git rm --cached` — regulile ignorate nu afectează fișierele track-uite.
 - Clasificarea folosită: raw console/measure logs = artifacts; receipt-uri cu numere parse-ate (reason.txt, facts.json, -load.json, row.csv, hold txt cu oră, profile run-ID txt) = evidence care rămân; payload Mojang (server.lzma) și player-data (banned-ips, usercache, ops, whitelist) = niciodată în git.
 - EULA/§3.1: în viitor, orice server de test/bench pornit de agent va avea eula=true direct, fără întrebare.
+
+## 2026-12-16 — T2: o singură istorie, ci verde, lecții de merge
+- main = orphan snapshot cu 1514 fișiere + 18 workflows pe care branch-ul nu le avea; merge cu --allow-unrelated-histories -X ours (branch-ul = linia verificată). Surprizele: main a reintrodus 37 raw files (curățate imediat); sesiunea paralelă push-uiește continuu receipt-uri (hold/owner-pack) pe branch și pe main — sincronizat la fiecare push (3 push-uri rejectate).
+- shallow clone 16 commits → self-test catalog 1/4 mutații; `git fetch --unshallow` (5313 commits) → 4/4. Verificarea catalogului are nevoie de istorie completă.
+- Lecție loadbot: armarea compresiei la Login Success e fidelă DOAR pentru Arclight (fără anunț, dovedit pe rulări reale); vanilla anunță Set Compression sau nu are deloc. Fidelity = per server type, nu o regulă unică.
+- Lecție site: generatorii rivali (chart.py deține index, board.py scrie cvartetul lângă dst) — secvența de regenerare corectă: board.py site/index.html apoi chart.py își revendică index. Checker-ul verify_site_matches_csv compara cu renderer-ul pensionat (board.page) și producea failuri fantomă.
+- 403 live, numit: Actions administration:read pe GitHub App (runners + variables). Restul (push, PR, issues, run list, merge) funcționează.
+- CI: check-run annotations sunt Singura Fereastră când descărcarea log-urilor e blocată pentru integration (gh run view --log EOF). Toate checkerele trec; tables step (ne-annotat, cu git diff --exit-code) eșuează pe CI doar — nereprodus local.
