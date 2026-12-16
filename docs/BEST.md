@@ -272,3 +272,5 @@ Pairwise p95 comparison gives AUC ~0.49, so the difference is consistent with no
 
 Run [49916298592] (commit d97b011c). 100 players, 400 entities, radius 48, 600 parity ticks, 150 timing ticks in alternating blocks. Parity: 0 mismatches. Timing: Java HashSet baseline 312,679 ns/tick, Rust 69,441 ns/tick, ratio 4.5x. Caveats: the Java baseline allocates per tick; JNI pinning is included; synthetic positions. Not a server measurement; not promoted.
 
+Update, after warm-up (run [49916721562], commit 3c4082e0): Java non-allocating control 297,565 ns/tick; Java list variant 352,939 ns/tick; Rust 69,053 ns/tick; ratios 4.31x and 5.11x. Parity 0 mismatches. Still a same-function microbenchmark, not a server result.
+
