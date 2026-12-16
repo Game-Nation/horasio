@@ -272,7 +272,46 @@ jobs:
           PROFILE_STEADY: ${{ inputs.mode == 'region-scan' && '0' || '1' }}
           HOLD_WORLD_SEED: '123456'
         run: |
-          set -o pipefail
+          set -euo pipefail
+          verify_profile_preflight() {
+            local uid workspace cpus mem_kib listeners memory_limit quota period
+            [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] || { echo 'BENCH_PREFLIGHT FAILED: runner is not GitHub-hosted' >&2; return 1; }
+            [[ "${GITHUB_ACTIONS:-}" == true ]] || { echo 'BENCH_PREFLIGHT FAILED: not running in GitHub Actions' >&2; return 1; }
+            uid=$(id -u)
+            [[ "$uid" -ne 0 ]] || { echo 'BENCH_PREFLIGHT FAILED: refusing to run as root' >&2; return 1; }
+            workspace=$(realpath -e "$GITHUB_WORKSPACE")
+            [[ "$workspace" == "$GITHUB_WORKSPACE" && "$workspace" == "$HOME"/work/* ]] || { echo 'BENCH_PREFLIGHT FAILED: workspace is not the canonical hosted scratch checkout' >&2; return 1; }
+            [[ "$(stat -c '%u' "$workspace")" == "$uid" && "$(stat -c '%u' "$RUNNER_TEMP")" == "$uid" ]] || { echo 'BENCH_PREFLIGHT FAILED: scratch paths are not owned by the runner user' >&2; return 1; }
+            [[ -w "$workspace" && -w "$RUNNER_TEMP" ]] || { echo 'BENCH_PREFLIGHT FAILED: scratch paths are not writable' >&2; return 1; }
+            cpus=$(nproc)
+            [[ "$cpus" -ge 4 ]] || { echo "BENCH_PREFLIGHT FAILED: need at least four visible CPUs, got $cpus" >&2; return 1; }
+            mem_kib=$(awk '$1 == "MemTotal:" {print $2}' /proc/meminfo)
+            [[ "$mem_kib" -ge 6291456 ]] || { echo "BENCH_PREFLIGHT FAILED: need at least 6 GiB visible memory, got ${mem_kib} KiB" >&2; return 1; }
+            if [[ -r /sys/fs/cgroup/memory.max ]]; then
+              memory_limit=$(cat /sys/fs/cgroup/memory.max)
+              if [[ "$memory_limit" =~ ^[0-9]+$ && "$memory_limit" -lt $((6 * 1024 * 1024 * 1024)) ]]; then
+                echo "BENCH_PREFLIGHT FAILED: cgroup memory limit is $memory_limit bytes" >&2
+                return 1
+              fi
+            fi
+            if [[ -r /sys/fs/cgroup/cpu.max ]]; then
+              read -r quota period < /sys/fs/cgroup/cpu.max
+              if [[ "$quota" =~ ^[0-9]+$ && "$period" =~ ^[0-9]+$ && "$quota" -lt $((4 * period)) ]]; then
+                echo "BENCH_PREFLIGHT FAILED: cgroup CPU quota is $quota/$period, below four CPUs" >&2
+                return 1
+              fi
+            fi
+            command -v ss >/dev/null || { echo 'BENCH_PREFLIGHT FAILED: ss is unavailable' >&2; return 1; }
+            listeners=$(ss -H -ltn 'sport = :25565' 2>/dev/null) || { echo 'BENCH_PREFLIGHT FAILED: cannot inspect TCP listeners' >&2; return 1; }
+            [[ -z "$listeners" ]] || { echo "BENCH_PREFLIGHT FAILED: TCP/25565 already has a listener: $listeners" >&2; return 1; }
+            echo "BENCH_PREFLIGHT user=$(id -un) uid=$uid runner=$RUNNER_ENVIRONMENT cpus=$cpus MemTotalKiB=$mem_kib netns=$(readlink /proc/self/ns/net)"
+            printf 'BENCH_FILESYSTEM '; df -P "$workspace" | tail -1
+            for limit_file in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpuset.cpus.effective; do
+              if [[ -r "$limit_file" ]]; then printf 'BENCH_LIMIT %s=' "$limit_file"; cat "$limit_file"; fi
+            done
+            echo "BENCH_NETWORK no pre-existing listener on TCP/25565; netns=$(readlink /proc/self/ns/net)"
+          }
+          verify_profile_preflight | tee /tmp/profile-preflight.log
           export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; elif [[ "${{ inputs.mode }}" = region-scan ]]; then count=8; duration=40; export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.scanRegion=true"; else count=30; duration=150; fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
@@ -301,7 +340,8 @@ jobs:
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
             if [ "$MODE" = load-protocol ]; then echo 'PROTOCOL-ONLY: small synthetic position packets, no terrain, physics, actions or actual Forge mods; not comparable to Mineflayer gameplay.'; fi
             if [ "$MODE" = load-shared ]; then echo 'Server and bot CPUs overlap (0-3); not a controlled A/B with separate-core runs.'; fi
-            echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
+            echo '== hosted-runner preflight =='; cat /tmp/profile-preflight.log 2>/dev/null || echo 'NOT RUN'
+          echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
             echo '== JFR CPU-sample summary (shares, not MSPT) =='
             printf '%s\n' "$jfr_summary"
             echo '== individual tick diagnostic =='

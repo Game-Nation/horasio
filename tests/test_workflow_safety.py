@@ -128,6 +128,14 @@ class WorkflowSafetyTest(unittest.TestCase):
                     if item.get('name') == 'Run isolated temporary server and record profile')
         self.assertEqual(step['env']['HOLD_LOOPBACK_ONLY'], '1')
         self.assertIn('count=100; duration=240', step['run'])
+        for marker in ('RUNNER_ENVIRONMENT', 'GITHUB_ACTIONS', 'id -u',
+                       'realpath -e', 'stat -c', 'nproc', 'MemTotal:',
+                       'memory.max', 'cpu.max', "ss -H -ltn 'sport = :25565'",
+                       'profile-preflight.log'):
+            self.assertIn(marker, step['run'])
+        publisher = next(item for item in workflow['jobs']['profile']['steps']
+                         if item.get('name') == 'Publish short evidence, including failures')
+        self.assertIn('hosted-runner preflight', publisher['run'])
         hold = (ROOT / 'tools/ci/mf_hold.sh').read_text()
         self.assertIn("printf 'server-ip=127.0.0.1\\n'", hold)
         self.assertIn("ss -H -ltn 'sport = :25565'", hold)
