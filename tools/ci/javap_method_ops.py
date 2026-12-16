@@ -11,8 +11,8 @@ import collections
 import re
 import sys
 
-OPS = ("if_icmp", "ifle", "ifge", "iflt", "ifgt", "ifeq", "ifne", "dcmp", "dcmpg", "dcmpl",
-       "lcmp", "dsub", "dadd", "dmul", "imul", "iadd", "isub", "i2d", "d2i", "ldc2_w", "i2l", "lshl", "land")
+OPS = ("if_icmpge", "if_icmpgt", "if_icmple", "if_icmplt", "if_icmpeq", "if_icmpne", "ifle", "ifge", "iflt", "ifgt",
+       "ifeq", "ifne", "dcmpg", "dcmpl", "lcmp", "dsub", "dadd", "dmul", "ddiv", "imul", "iadd", "isub", "i2d", "d2i", "i2l", "lshl", "land", "ior", "ixor")
 
 
 def main(path, wanted):
@@ -22,6 +22,7 @@ def main(path, wanted):
         name = ""
         invokes = collections.Counter()
         ops = collections.Counter()
+        fields = collections.Counter()
         for line in text:
             if re.match(r"^  \S", line):
                 if inside:
@@ -32,12 +33,12 @@ def main(path, wanted):
                 continue
             if not inside:
                 continue
-            m = re.search(r"\s(\w+)\s", line)
-            if m:
-                op = m.group(1)
-                for o in OPS:
-                    if op == o:
-                        ops[op] += 1
+            m = re.match(r"^\s*\d+: (\w+)", line)
+            if m and m.group(1) in OPS:
+                ops[m.group(1)] += 1
+            f = re.search(r"(getfield|getstatic|putfield)\s+#\d+\s+// Field (\S+)", line)
+            if f:
+                fields[f.group(2)[:90]] += 1
             if "invoke" in line:
                 target = line.split("// ")[-1] if "// " in line else line.strip()
                 invokes[target.strip()[:140]] += 1
@@ -46,7 +47,8 @@ def main(path, wanted):
             continue
         inv = " ; ".join(f"x{n} {t}" for t, n in invokes.most_common(25))
         opsum = ",".join(f"{k}={v}" for k, v in ops.most_common())
-        msg = f"{name} || ops: {opsum} || invokes: {inv}"
+        flds = " ; ".join(f"x{n} {t}" for t, n in fields.most_common(15))
+        msg = f"{name} || ops: {opsum} || fields: {flds} || invokes: {inv}"
         print(f"::notice title=ops {want}::{msg[:3800]}")
 
 
