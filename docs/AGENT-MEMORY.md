@@ -759,3 +759,11 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Conclusion: the random-tick chunk path (`ServerWorld.func_217441_a`) is the one remaining bounded candidate. Its inner step is a block-state lookup on Java objects, so it needs a primitive table and an independent oracle before any Rust A/B.
 - Lesson: the `readout` step caps annotations at about 6 notices. Use a dedicated tail step for any content that must be seen.
 
+## RUST-01 — first tick-time numbers (30 bots), caller shares, no kernel yet (learned)
+
+- The tick-agent percentiles (`tools/ci/tick_agent/analyze.py`) were computed but never visible. Publishing them as annotations (`42dcef41`, `5ebf9bf3`) made them readable. First values: 30 bots, full population for 148 s, p50 8.6–9.2 ms, p95 27.6–30.7 ms, p99 59–66 ms, max ~670–700 ms, 19.7 ticks/s. Those are synthetic numbers, see `docs/BEST.md`.
+- The 30-bot hold now holds (run 49908207330), so shard holds are valid at 30 bots. The 100-bot holds still break.
+- New caller shares on the 1179-sample profile [49907086009] / recovery [49908015718]: `AbstractBlockState.func_204520_s` 4.41% (45/52 in the random-tick path); `HashMap.putVal` 3.73% (EntityTracker); `Arrays.binarySearch0` 3.14% (37/37 from `SortedArraySet` in `TicketManager`); `HashMap.getNode` 3.14% (EntityDataManager and chunk entity multimap); `VoxelShapeSpliterator` 2.80%.
+- Kernel check: none of these has a primitive, bounded input with an independent oracle. `binarySearch0` sorts Comparable tickets, not primitive keys, so a Rust port would need a key-extraction change to the owner's behavior. The random-tick path reads Java block-state objects. No port.
+- Next upgrade (config step 1 in the owner order, not Rust): an A/B that changes only one server setting on the same 30-bot workload. Candidates from the queue: view or simulation distance, or entity activation range. Compare p50/p95/p99 and CPU to the 2-run baseline above.
+

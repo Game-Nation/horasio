@@ -241,3 +241,17 @@ public subset do not establish production safety, full-pack behavior, capacity,
 an unchanged Forge-client join, or 24-hour stability. **Do not promote the
 Lithium bundle or record it as product best.** Product metrics and site
 `best_history` remain NOT MEASURED / empty.
+
+## Measured synthetic baseline — 30 bots, commit 5ebf9bf3 (NOT a product best)
+
+Same identity as the owner ratchet: 30 synthetic bots, 4 shards, 150 s steady hold, hosted 4-core runner, Arclight/OxiHybrid bench copy, no Forge client, no owner pack.
+
+| Run | Tick method p50 / p95 / p99 / max (ms) | Ticks per s | Median process CPU | RSS | Hold |
+| --- | --- | --- | --- | --- | --- |
+| [49907086009](https://github.com/iZentric/horasio/actions/runs/49907086009) (commit 42dcef41) | 9.214 / 30.698 / 59.448 / 696.7 | 19.72 | not in this readout | not in this readout | HELD all shards |
+| [49908207330](https://github.com/iZentric/horasio/actions/runs/49908207330) (commit 5ebf9bf3) | 8.633 / 27.587 / 65.635 / 667.3 | 19.73 | 0.5 cores (14% of 4) | 2,673 MB | HELD all 7/8 bots for 150 s |
+
+- Run-to-run spread between the two identical configs: about 10% at p50 and p95. Treat smaller changes as noise.
+- GC maximum pause: NOT MEASURED in the readout yet (`gc.log` is in the artifact only).
+- These values describe a synthetic 30-bot diagnostic, not 24-hour operation, not Forge-client compatibility, not the owner pack. No product best exists.
+
