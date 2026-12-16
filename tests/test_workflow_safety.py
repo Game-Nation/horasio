@@ -121,6 +121,18 @@ class WorkflowSafetyTest(unittest.TestCase):
         self.assertIn('summary_status', run)
         self.assertIn('GITHUB_STEP_SUMMARY', run)
 
+    def test_profile_load_server_is_loopback_only(self):
+        path = WORKFLOWS / 'steady-profile.yml'
+        workflow = yaml.safe_load(path.read_text())
+        step = next(item for item in workflow['jobs']['profile']['steps']
+                    if item.get('name') == 'Run isolated temporary server and record profile')
+        self.assertEqual(step['env']['HOLD_LOOPBACK_ONLY'], '1')
+        self.assertIn('count=100; duration=240', step['run'])
+        hold = (ROOT / 'tools/ci/mf_hold.sh').read_text()
+        self.assertIn("printf 'server-ip=127.0.0.1\\n'", hold)
+        self.assertIn("ss -H -ltn 'sport = :25565'", hold)
+        self.assertIn('NETWORK: Minecraft listener verified as loopback-only', hold)
+
     def test_jfr_recovery_publishes_server_thread_callers(self):
         path = WORKFLOWS / 'steady-profile.yml'
         workflow = yaml.safe_load(path.read_text())

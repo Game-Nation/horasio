@@ -259,6 +259,7 @@ jobs:
         env:
           JAVA_XMX: 2G
           JVM_FLAGS_SET: aikar
+          HOLD_LOOPBACK_ONLY: '1'
           MOTION: walk
           BOT_DIAG_FRAMES: '1'
           HOLD_DIAG_CLIENT: ${{ inputs.mode == 'load-protocol' && 'protocol' || 'mineflayer' }}
