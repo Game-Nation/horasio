@@ -514,6 +514,14 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
 
   # Diagnostic-only control. This changes the network protocol and workload;
   # it is not comparable as an optimization or a capacity measurement.
+  # Single-setting A/B override (one arm changes only view-distance). Printed so the receipt names it.
+  if [ -n "${HOLD_VIEW_DISTANCE:-}" ]; then
+    case "$HOLD_VIEW_DISTANCE" in
+      [0-9]|[0-9][0-9]) sed -i "s/^view-distance=.*/view-distance=$HOLD_VIEW_DISTANCE/" "$dir/server.properties"
+        say "  CONFIG A/B: view-distance=$HOLD_VIEW_DISTANCE (only setting changed; simulation-distance unchanged)" ;;
+      *) say "  INVALID CONFIG: HOLD_VIEW_DISTANCE must be an integer, got '$HOLD_VIEW_DISTANCE'"; exit 1 ;;
+    esac
+  fi
   if [ "${HOLD_DIAG_DISABLE_COMPRESSION:-0}" = "1" ]; then
     sed -i 's/^network-compression-threshold=.*/network-compression-threshold=-1/' "$dir/server.properties"
     say "  DIAGNOSTIC: network compression disabled; different workload, not an A/B performance result"
