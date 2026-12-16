@@ -722,3 +722,8 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Per packet from the server thread: `EventLoopProxy.execute` →
   `SingleThreadEventExecutor.execute` → `EpollEventLoop.wakeup` → eventfd write.
   This is the mechanism to remove, not the hold count.
+- PacketEvents 2.15.1 digest (GitHub API `digest` field) is `7574f06c…dd53`; the sandbox cannot
+  reach `release-assets.githubusercontent.com`, so verify downloads on the runner.
+- Plugin evidence: the workflow now annotates `Enabling`, `Could not load`, `Caused by` and
+  pluginuri/OMITTED lines. The EssentialsX `ClassNotFoundException` is the first root-cause
+  line visible from the API; the rest are downstream "Could not load" messages.

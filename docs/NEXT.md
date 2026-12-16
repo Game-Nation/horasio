@@ -320,6 +320,23 @@ Next concrete step: a repeat of the same no-ProtocolLib arm to test variance, an
 separate experiment on the EntityTracker movement update (Java) as the next
 limit. Do not port it to Rust without a bounded, parity-tested batch kernel.
 
+### RUST-01 — PacketEvents arm invalid; EssentialsX fails to enable in the bench copy
+
+- `load-packetevents` ([49869258717](https://github.com/iZentric/horasio/actions/runs/49869258717),
+  [49870858695](https://github.com/iZentric/horasio/actions/runs/49870858695)) replaces
+  ProtocolLib with PacketEvents 2.15.1 (digest checked, bench copy only). Shards held 0 of 25 in
+  the first run, and the second run has no shard verdict and no PacketEvents enable line. **Invalid;
+  no conclusion about PacketEvents.** Keep it as an unverified alternative.
+- Plugin-load evidence (`profile`, [49872410512](https://github.com/iZentric/horasio/actions/runs/49872410512)):
+  `NoClassDefFoundError: com/earth2me/essentials/EssentialsLogger`; the EssentialsX addon jars
+  fail with "Could not load"; EssentialsProtect fails to enable. The main
+  `EssentialsX-2.19.7.jar` is in the manifest with a GitHub URL, so its absence is not explained
+  yet. This blocks the owner's "14 plugins work" claim in this bench copy. Next: one run that
+  logs `Enabling EssentialsX` / `Loaded` lines and the main jar's load status.
+- Stall dumps for the hold stay the best diagnostic: the server thread moves between
+  `ChunkManager$EntityTracker` movement work and the ProtocolLib wakeup path depending on
+  the arm.
+
 ## PERF-01 — exploratory results; product benchmark remains blocked
 
 - Plain G1 versus Aikar G1 completed in
