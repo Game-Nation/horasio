@@ -1310,6 +1310,15 @@ jobs:
             echo "::notice title=tracker-delta tests::${escaped}"
           done || true
           exit $rc
+      - name: Chunk-rule parity (Java oracle vs Rust, 200k synthetic cases)
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/chunk-rule"; mkdir -p "$OUT/classes"
+          javac -d "$OUT/classes" tools/parity/ChunkRuleOracle.java
+          java -cp "$OUT/classes" ChunkRuleOracle "$OUT/cases.txt" "$OUT/expected.txt"
+          cargo run --release --locked --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta --example chunk_rule_check -- "$OUT/cases.txt" > "$OUT/got.txt"
+          if cmp -s "$OUT/expected.txt" "$OUT/got.txt"; then echo "PARITY ok $(wc -l < "$OUT/got.txt") cases"; else echo "PARITY FAIL"; diff "$OUT/expected.txt" "$OUT/got.txt" | head -20; exit 1; fi
       - name: Tracker-delta Java-vs-Rust parity and timing (microbenchmark)
         shell: bash
         run: |

@@ -236,7 +236,7 @@ pub mod chunk_rule {
 
     /// Floor division of a block coordinate into a chunk coordinate.
     pub fn block_to_chunk(b: f64) -> i32 {
-        b.floor().div_euclid(16.0) as i32
+        (b / 16.0).floor() as i32
     }
 
     /// Chebyshev chunk distance `max(|cx - vx|, |cz - vz|)` (`func_219232_a`).
