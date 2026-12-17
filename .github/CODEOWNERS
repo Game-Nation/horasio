@@ -1,0 +1,6 @@
+# Responsabil implicit pentru tot repo-ul
+*                       @iZentric
+# Rust kernels si JNI
+/native/                @iZentric
+# Workflow-uri CI
+/.github/workflows/     @iZentric
