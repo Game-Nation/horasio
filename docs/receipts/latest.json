@@ -1,19 +1,41 @@
 {
-  "task": "GC/CPU baseline on the owner set vs minus connectivity (synthetic harness)",
-  "base": "e4c3dc31",
-  "commits": ["413ce5aa", "f6c2d9d8"],
+  "task": "TPS and mean tick with 20 players held (minus connectivity) vs owner set, synthetic harness",
+  "base": "890629ff",
+  "commits": [
+    "9d18f9cc"
+  ],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50047647287",
-    "https://github.com/Game-Nation/horasio/actions/runs/50047659661",
-    "https://github.com/Game-Nation/horasio/actions/runs/50049356017",
-    "https://github.com/Game-Nation/horasio/actions/runs/50049369332"
+    "https://github.com/Game-Nation/horasio/actions/runs/50051389286",
+    "https://github.com/Game-Nation/horasio/actions/runs/50051420367",
+    "https://github.com/Game-Nation/horasio/actions/runs/50051405397",
+    "https://github.com/Game-Nation/horasio/actions/runs/50051437206"
   ],
   "claims": [
-    {"text": "owner set: max GC pause 66.0 ms (run 1)", "value": "\"max_pause_ms\": 66.0", "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50047647287"},
-    {"text": "owner set: CPU one core over the hold 10% (run 1)", "value": "CPU_PCT_ONE_CORE=10", "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50047647287"},
-    {"text": "owner set: 20 bots dropped during the hold (run 2)", "value": "dropped_during_hold\":20", "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50047659661"},
-    {"text": "minus connectivity: 0 bots dropped during the hold (run 1)", "value": "dropped_during_hold\":0", "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50049356017"},
-    {"text": "minus connectivity: allocation 45.23 MB/s estimated (run 1)", "value": "\"alloc_mb_s\": 45.23", "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50049356017"}
+    {
+      "text": "minus connectivity: mean tick 6.791 ms at TPS 20.000 (run 1)",
+      "value": "mean_tick_ms=6.791 tps=20.000",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50051420367"
+    },
+    {
+      "text": "minus connectivity: 0 bots dropped during the hold (run 1)",
+      "value": "dropped_during_hold\":0",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50051420367"
+    },
+    {
+      "text": "owner set: mean tick 1.015 ms at TPS 20.000 (run 1, players dropped)",
+      "value": "mean_tick_ms=1.015 tps=20.000",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50051389286"
+    },
+    {
+      "text": "owner set: 20 bots dropped during the hold (run 1)",
+      "value": "dropped_during_hold\":20",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50051389286"
+    },
+    {
+      "text": "minus connectivity: CPU 35% of one core over the hold (run 1)",
+      "value": "CPU_PCT_ONE_CORE=35",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50051420367"
+    }
   ],
   "synthetic": true
 }

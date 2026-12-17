@@ -610,3 +610,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Owner decision still needed: connectivity keeps dropping players at keepalive in this harness. Default applied: keep it in the owner set. The minus-connectivity arm is the comparison point for any GC or CPU gain.
 - Next experiment (GC): same minus-connectivity arm with an allocation fixed to the 20-player cap, then one GC change at a time (heap size, then pause target) on that arm only. Keep every run's gc.log.
 - Next experiment (Rust, time-boxed): RUST-01 full-state probe as queued above.
+
+### TPS/mean tick with 20 players held (2026-12-17, synthetic harness)
+- Source runs: owner set 50051389286, 50051405397 (players dropped, not a load result); minus connectivity 50051420367, 50051437206 (20 players held). Mean tick 6.1-7.3 ms, TPS 20.000 in the held arm. Table in `docs/AGENT-MEMORY.md`.
+- Still unmeasured: tick p99 (not reported by `forge tps`) and the player count at p99 < 50 ms. Next: a per-tick timer (a measurement-only Java agent, not shipped) to get p99 for the held arm.
+- Brief item not started: the Rust-first server with a JVM only for mods (time-boxed turn). Blocked by the connectivity decision and by p99; it is the next big task after the p99 timer.
+- Owner default still applied: connectivity stays in the set; the held arm is the comparison point.

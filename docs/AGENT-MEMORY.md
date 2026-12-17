@@ -1071,3 +1071,12 @@ Synthetic: bots are the in-repo harness, not a real client. Server max-players i
 | minus connectivity | 50049356017 | 35 | 627.0 | 85.9 | 45.23 | 0.182 | 24 | 2,927,916 | 0 |
 | minus connectivity | 50049369332 | 33 | 809.4 | 55.2 | 52.24 | 0.212 | 48 | 2,822,680 | 0 |
 Reading: the owner-set arm loses its players to keepalive drops inside the hold, so its CPU is not a load number and cannot be compared with the minus-connectivity arm, which holds players. GC pauses stay under 90 ms in all four runs, with no full GC. Allocation rate ~45-62 MB/s estimated from heap occupancy. Players held at the end of the hold: 0 (owner set), 0 drops with the join list truncated in the annotation (minus connectivity). Exact join count is not captured; the outcome annotation is cut at 400 characters.
+
+## 2026-12-17 — TPS and mean tick over RCON (`forge tps`), 32 bots requested, 240 s hold, 4-vCPU runner (synthetic harness)
+| arm | run | mean tick ms (samples 150-210 s) | TPS | players held at end | CPU % one core | max GC pause ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| owner set | 50051389286 | 1.015 / 1.026 / 1.036 | 20.000 | 0 (20 dropped) | 19 | 90.9 |
+| owner set | 50051405397 | 0.987 / 0.865 / 1.045 | 20.000 | 0 (20 dropped) | 16 | 75.3 |
+| minus connectivity | 50051420367 | 6.791 / 6.952 / 7.251 | 20.000 | 20 held | 35 | 86.1 |
+| minus connectivity | 50051437206 | 6.444 / 6.112 / 6.711 | 20.000 | 20 held | 35 | 64.7 |
+Reading: the owner-set tick is low only because its 20 players are disconnected by keepalive, so it is not a load result. With 20 players held, mean tick is 6.1-7.3 ms on this runner, far under the 50 ms p99 bar. This is a MEAN, not p99: `forge tps` does not report percentiles, so tick p99 is still unmeasured.
