@@ -158,6 +158,7 @@ jobs:
             node -e "const p=require('minecraft-protocol');p.ping({host:'127.0.0.1',port:25565,version:'1.16.5'}).then(r=>{const f=r.forgeData||null; console.log('ping forgeData='+JSON.stringify(f).slice(0,260)+' modinfo='+JSON.stringify(r.modinfo||null).slice(0,120)+' version='+(r.version&&r.version.name))}).catch(e=>console.log('ping error '+e.message))" 2>&1 | head -1 | cut -c1-200 | while IFS= read -r l; do echo "::notice title=ping::${l//'%'/'%25'}"; done || true
             : > "$RUNNER_TEMP/srv/tickprobe.csv" 2>/dev/null || true
             c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w0=$(date +%s)
+            echo "$(( w0 - $(ps -o etimes= -p $pid | tr -d ' ') )) $w0" > "$RUNNER_TEMP/clock.txt"
             (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
             timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
             wait $tps_pid || true
@@ -199,6 +200,17 @@ jobs:
           name: alloc-summary
           path: alloc.txt
           if-no-files-found: warn
+
+      - name: GC pauses on the bot clock (join-window correlation)
+        if: always()
+        run: |
+          set -uo pipefail
+          if [ -f "$RUNNER_TEMP/srv/gc.log" ] && [ -f "$RUNNER_TEMP/clock.txt" ]; then
+            python3 tools/ci/gc_join_overlap.py "$RUNNER_TEMP/srv/gc.log" "$RUNNER_TEMP/clock.txt" 50 8 > "$RUNNER_TEMP/overlap.txt" 2>&1 || true
+            while IFS= read -r l; do echo "::notice title=gc on bot clock::${l//'%'/'%25'}"; done < "$RUNNER_TEMP/overlap.txt"
+          else
+            echo "::warning title=gc on bot clock::missing gc.log or clock.txt"
+          fi
 
       - name: GC and CPU summary (owner set, from gc.log; synthetic harness)
         if: always()
