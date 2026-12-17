@@ -2,7 +2,7 @@
   "task": "RUST-01 CPU profile of the join path (synthetic, owner set minus-conn)",
   "base": "f2ed47af",
   "commits": [
-    "866e5c4e"
+    "05f7f58f"
   ],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
