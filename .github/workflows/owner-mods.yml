@@ -88,7 +88,7 @@ jobs:
           mkdir -p mods plugins
           case "${{ inputs.mods_mode }}" in
             none) echo "::notice title=mods_mode::none (control: no mods)";;
-            minus-*|only-*|no-small-deps|cgm-nodep*|cgm-A*|cgm-B*|cgm-C*)
+            minus-*|only-*|no-small-deps|cgm-nodep*|cgm-A*|cgm-B*|cgm-C*|minus-conn)
               EX=""
               case "${{ inputs.mods_mode }}" in
                 minus-cgm) EX="obfuscate-* cgm-* additional-guns-* vehicle-mod-*";;
@@ -105,6 +105,7 @@ jobs:
                 cgm-B4) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-*";;
                 cgm-C1) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-* ferritecore-*";;
                 cgm-C2) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-* connectivity-*";;
+                minus-conn) EX="connectivity-*";;
                 only-deps) EX="Modernxl* Pizzaland_* cfm-* connectivity-* ferritecore-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-*";;
                 *) echo "unknown minus group"; exit 1;;
               esac
