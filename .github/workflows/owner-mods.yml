@@ -19,6 +19,10 @@ on:
         description: "Boot wait limit"
         required: false
         default: "300"
+      mods_mode:
+        description: "owner = the 20 owner jars; none = vanilla Forge control (same bots, same hold)"
+        required: false
+        default: "owner"
 
 permissions:
   contents: read
@@ -82,7 +86,7 @@ jobs:
           set -uo pipefail
           cd "$RUNNER_TEMP/srv"
           mkdir -p mods plugins
-          cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/
+          if [ "${{ inputs.mods_mode }}" = "none" ]; then echo "::notice title=mods_mode::none (control: no mods)"; else cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/; fi
           cp -f "$RUNNER_TEMP"/plugins/*.jar plugins/ 2>/dev/null || true
           echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           echo "eula=true" > eula.txt
@@ -112,6 +116,8 @@ jobs:
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
             cd "$RUNNER_TEMP/srv"
           fi
+          st=$(grep -a "Can.t keep up" boot.log | wc -l); mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1)
+          echo "::notice title=stalls::${st} \"can't keep up\" lines in boot.log; max ${mx:-0} ms (mods_mode=${{ inputs.mods_mode }})"
           pkill -f "$RUNJAR" || true
           echo "boot.log lines: $(wc -l < boot.log)"
           {
