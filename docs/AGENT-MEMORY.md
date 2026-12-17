@@ -1016,3 +1016,9 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Idle numbers (one run, no clients, isolated bench runner): RSS 1,261,600 KiB at Done; 1,248,476 KiB after 90 s; CPU ~2% of one core over 30 s. Synthetic. Not a load test, not a product best.
 - Boot log still shows: mod update checks 403 (cfm, obfuscate); missing config/modernlife-common.toml; TOML "[maxThreads]" defined twice.
 - Not measured: client join, load, A/B, 24 h stability.
+
+## 2026-12-17 — owner set join test: bots REFUSED (negative, synthetic bots)
+- Run 50021477843 (owner set, Forge 36.2.42, Done reached): 5 mineflayer bots, 60 s, 0 joined, 5 kicked with "This server has mods that require Forge to be installed on the client".
+- Meaning: the server enforces the Forge mod list at login. Vanilla-protocol bots do not send the Forge handshake/mod list, so they are refused. This is the server working as designed for a real Forge client; it is NOT a measurement of load.
+- Earlier 30-bot holds (synthetic) used a different server without this mod set; they are not comparable to this result.
+- Next experiment (queue): give the bot the Forge mod list the client would send (FML2 handshake via minecraft-protocol-forge with the owner mod ids and versions from mods.toml), OR join with a real headless Forge 1.16.5 client. Label the result synthetic until a real client joins.
