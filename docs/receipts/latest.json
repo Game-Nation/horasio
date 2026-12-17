@@ -1,16 +1,18 @@
 {
-  "task": "LIGHT-03 javap read: LightEngine declares only its constructor in the Forge 1.16.5 server jar; declaring class of the light methods not yet found",
+  "task": "LIGHT-03 javap read: declaring classes of the light methods found; shadow-hook target chosen (LevelBasedGraph.func_215480_b); no hook built yet",
   "base": "1f75e574",
-  "commits": ["2351ece5", "686b27a2", "8604dafb"],
+  "commits": ["2351ece5", "686b27a2", "8604dafb", "a91fd2ed"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50123338718"
+    "https://github.com/Game-Nation/horasio/actions/runs/50123338718",
+    "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
   ],
   "claims": [
     {
-      "text": "LightEngine constructor is the only method line javap prints for the class in the server jar",
-      "value": "public net.minecraft.world.lighting.LightEngine",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50123338718"
+      "text": "func_227468_a_ is declared in LightEngine; func_215480_b is declared in LevelBasedGraph (abstract), overridden in SkyLightEngine, LightEngine, BlockLightEngine",
+      "value": "declaring classes listed",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
     }
   ],
+  "correction": "Run 50123338718 receipt claim that LightEngine declares only its constructor is withdrawn; run 50125280776 contradicts it",
   "synthetic": false
 }

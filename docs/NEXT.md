@@ -769,3 +769,13 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - So `func_215517_b` (holder: LightEngine.class per the constant-pool search in run 50110909132) is referenced, not declared, there. The shadow hook must target the declaring class; this is not yet identified.
 - Blockers in the diagnostic itself: annotations are capped per job; job logs are not downloadable from the sandbox. Read-only workflow `light-descriptors.yml` is the tool; its step `light classes and descriptors` still exits 1 (cause not yet found); the LightEngine steps now run regardless (`if: always()`).
 - Next: print the declaring class of each `func_*` name by listing every class in `net/minecraft/world/lighting` (one notice per class name, under 10 per step), or read the superclass chain with `javap -p` on the classes that declare `func_227468_a_`.
+
+## LIGHT-03 — declaring classes (run 50125280776, read only) — CORRECTS the previous section
+- The previous section said LightEngine declares only its constructor. That was wrong: run 50125280776 (`javap -p -s` per class in `net/minecraft/world/lighting`) shows:
+  - `LightEngine :: protected net.minecraft.block.BlockState func_227468_a_(long, MutableInt)` (declared here)
+  - `LightEngine :: protected int func_215480_b(long, long, int)` (declared here)
+  - `SkyLightEngine`, `BlockLightEngine :: protected int func_215480_b(long, long, int)` (overrides)
+  - `LevelBasedGraph :: protected abstract int func_215480_b(long, long, int)` (abstract base)
+- Shadow-hook target chosen: `func_215480_b(long,long,int)` in `LevelBasedGraph` (the propagation step both engines override), because it is the hot per-node call; `func_227468_a_` is the per-position BlockState read used inside it.
+- Not built yet: the shadow hook needs a mixin in our own code (`oxihybrid-core`) that calls the existing kernel and compares results; no comparison run exists yet.
+- Diagnostic step `light classes and descriptors` still exits 1; the rest of the workflow now runs.
