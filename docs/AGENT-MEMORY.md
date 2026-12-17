@@ -820,3 +820,8 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - TIMING (min over 600 ticks, synthetic): Java no-alloc bitset 103,429 ns/tick; Rust via JNI 70,539 ns/tick; ratio 1.47×. The Rust timing includes the JNI call and array pinning.
 - Caveat: the Java arm is a bitset control, the strongest Java baseline. The server's real path is a HashSet per entity (`HashMap.putVal` via `HashSet.add`), which is slower. That gap is NOT measured yet. Next level: add a HashSet arm to ChunkDeltaBench (same data, same ticks) to measure what the server actually pays.
 - Not wired. The viewer-spectator term is not in the kernel; Java must fall back when any viewer is a spectator.
+
+### RUST-01 — HashSet arm (server-like cost model), run 49938346281, commit 77f858ed
+- Same data and ticks: Java HashSet per entity 131,969 ns/tick; Rust batched via JNI 43,896 ns/tick; ratio 3.01×. HashSet arm parity: 0 mismatches.
+- Bitset control this run: 68,593 ns/tick (1.56×). The previous run gave 103,429 ns/tick for the same control (1.47×), so run-to-run noise on the control is large. Use the HashSet ratio as the server-like number, with that noise in mind.
+- Synthetic, 400 entities × 100 players, 600 ticks. Not a server result. Next: decide on a flagged wiring behind a switch, with the viewer-spectator fallback, and run the 30-bot A/B.
