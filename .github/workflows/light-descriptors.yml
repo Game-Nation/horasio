@@ -53,6 +53,7 @@ jobs:
           echo "::notice title=func_215517_b hit count::$(wc -l < hits_215517.txt)"
           for h in $(sed 's#\.class$##; s#/#.#g' hits_215517.txt | head -6); do javap -p -s -classpath "$jar" "$h" >> hits_sigs.txt 2>&1 || true; done
           grep -E 'func_215517_b' hits_sigs.txt | head -10 | while IFS= read -r l; do echo "::notice title=func_215517_b sig::$l"; done
+          exit 0
       - name: publish text artifact (no jars)
         if: always()
         uses: actions/upload-artifact@v4
