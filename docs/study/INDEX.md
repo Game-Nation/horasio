@@ -155,3 +155,12 @@ _Generat 2026-12-16. Documente salvate verbatim, nume `<TIP>-<proiect>.md`. List
 ## Live check and decisions — 2026-12-17 (tools/ci/study_verify.py, run 50059670688)
 Rule used: copy code only from MIT or Apache-2.0 projects, with the notice kept; reimplement the idea for AGPL, GPL, MPL, NOASSERTION or no licence; do not copy from anything not verified. Repos moved: Hyperion → hyperion-mc/hyperion, FerrumC → ferrumc-rs/ferrumc. Oxide (git.thetxt.io) cannot be reached from the sandbox or CI (host not on the allowed list); it stays UNREACHABLE until a GitHub mirror is found.
 Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the decision column is there too.
+
+## ForgeRust (AbdelrahmanKaoud007/ForgeRust, CurseForge `forgerust`) — 2026-12-17 review
+- Licence: "All Rights Reserved" (repo LICENSE; "source code is not published here"). Decision: NO COPY, NO FORK of code. The repo holds only README, issue templates and LICENSE, so there is nothing to fork for source.
+- Public description (README and CurseForge page, read only): Java adapter plus Rust native runtime; off-heap compression stores; chunk loading and singleplayer shared-copy (CoW) ideas; adaptive memory trimming. Targets NeoForge 1.21.1, not our Forge 1.16.5. Its numbers are the author's own; none of them is measured on our server.
+- What we can take: the idea only (off-heap storage of large, stable data, managed from Rust, behind a JNI boundary, with a Java fallback). Our own implementation must be written from scratch and measured with our own A/B runs.
+- Contributors: 1 (AbdelrahmanKaoud007). Stars 3, forks 0.
+
+## Forks (blocked, 2026-12-17)
+- `gh repo fork` for the 21 Rust servers (into Game-Nation) and for ForgeRust (into iZentric) returns HTTP 403 "Resource not accessible by integration" from the sandbox token. Oxide is unreachable (host not on the allowed list). Needs the owner to grant fork rights to the token, or to run the forks manually.
