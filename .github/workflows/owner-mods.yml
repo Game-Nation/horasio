@@ -37,16 +37,18 @@ jobs:
 
       - name: download the owner mods (private release, token in env only)
         env:
-          GH_TOKEN: ${{ secrets.MODS_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
           MODS_REPO: ${{ inputs.mods_repo }}
         run: |
           set -uo pipefail
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::MODS_TOKEN secret is empty or not visible to this workflow"
+            echo "::error::GH_AGENT_TOKEN (or MODS_TOKEN) secret is empty or not visible to this workflow"
             exit 3
           fi
           mkdir -p "$RUNNER_TEMP/owner-mods"
-          gh release download mods -R "$MODS_REPO" -D "$RUNNER_TEMP/owner-mods" --clobber 2>&1 | sed "s/${GH_TOKEN}/***/g" || true
+          gh release download mods -R "$MODS_REPO" -D "$RUNNER_TEMP/owner-mods" --clobber > "$RUNNER_TEMP/dl.log" 2>&1; rc=$?
+          sed "s/${GH_TOKEN}/***/g" "$RUNNER_TEMP/dl.log" | tail -5
+          echo "::notice title=download rc::$rc"
           ls "$RUNNER_TEMP/owner-mods" | wc -l | while read -r n; do echo "::notice title=download::files=$n"; done
 
       - name: verify the owner set (exact names, sizes, sha256)
