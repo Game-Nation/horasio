@@ -1,38 +1,39 @@
 {
-  "task": "STUDY-22 live licence check of all 22 projects",
-  "base": "9de2d308",
+  "task": "Steady-state tick p99 with 19 jars (connectivity removed), 32 bots held 420 s",
+  "base": "7ae7c47f",
   "commits": [
-    "5b356448"
+    "beecd292"
   ],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
+    "https://github.com/Game-Nation/horasio/actions/runs/50060459098",
+    "https://github.com/Game-Nation/horasio/actions/runs/50060473979"
   ],
   "claims": [
     {
-      "text": "Valence is MIT (live)",
-      "value": "valence-rs/valence | MIT",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
+      "text": "run 1: 0 bots dropped in 420 s hold",
+      "value": "dropped_during_hold\":0",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
     },
     {
-      "text": "Feather is Apache-2.0 (live)",
-      "value": "feather-rs/feather | Apache-2.0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
+      "text": "run 1: worst steady-state window p99 17.122 ms",
+      "value": "p99_ms=17.122",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
     },
     {
-      "text": "Calcite is AGPL-3.0 (live)",
-      "value": "tinuxongit/calcite | AGPL-3.0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
+      "text": "run 1: join window p99 221.376 ms",
+      "value": "p99_worst_ms=221.376",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
     },
     {
-      "text": "Pumpkin is GPL-3.0 (live)",
-      "value": "Pumpkin-MC/Pumpkin | GPL-3.0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
+      "text": "run 2: worst steady-state window p99 10.016 ms",
+      "value": "p99_ms=10.016",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060473979"
     },
     {
-      "text": "Horizon owner link verified: horizon-rust/horizon-server MIT",
-      "value": "horizon-rust/horizon-server | MIT",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
+      "text": "run 1: single-tick stall 583.777 ms in one window",
+      "value": "max_ms=583.777",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
     }
   ],
-  "synthetic": false
+  "synthetic": true
 }

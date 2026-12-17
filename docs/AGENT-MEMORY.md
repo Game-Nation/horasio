@@ -1090,3 +1090,11 @@ Probe: Forge ServerTickEvent START→END, 600-tick windows (30 s). tickprobe.csv
 | owner set | 50057457583 | 8 | 31.108 | 231.385 | 818.301 | no (20 dropped) | 14 |
 Earlier runs 50053980639, 50053996133, 50054009839, 50055710535, 50055723281, 50055738076 included boot-time world generation (11 windows) and are NOT used as the hold result.
 Reading: the mean of the per-window p99 sits just under 50 ms, but the worst windows are 230-300 ms and single ticks reach 0.44-0.87 s. The 50 ms bar is NOT held in every window with 20 players on this runner. Joins in the first window may explain part of the spikes; not separated here.
+
+## 2026-12-17 — server set without connectivity (default, owner decision), 32 bots, 420 s hold, per-window tick probe (synthetic harness, 4-vCPU runner)
+Runs 50060459098 and 50060473979: 0 bots dropped in both (all 32 held the whole hold). 14 windows of 600 ticks each.
+- Window 1 (contains the join): p99 206-221 ms, max tick 1.0-1.5 s. Join-time spikes, not steady state.
+- Windows 2-14 (steady state): p99 8.2-17.1 ms; p50 5.6-9.5 ms.
+- One single-tick spike per run in a mid window: max 584 ms (run 50060459098) and 417 ms (run 50060473979). Not separated (GC pauses in these runs were <= ~90 ms, so GC alone does not explain it).
+- CPU 38 and 24 percent of one core over the hold; RSS about 2.86 GB.
+Reading: with connectivity removed and 32 bots held, steady-state p99 is about 8-17 ms, well under 50 ms. The first window and the single stalls are what still break the bar.

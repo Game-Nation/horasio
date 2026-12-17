@@ -629,3 +629,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Owner's author link for Horizon: horizon-rust/horizon-server (MIT) is verified; rust-horizon/horizon does not exist.
 - Not done yet: copying any code. The reusable parts (tick scheduling, packet buffers, chunk storage) need a profile hotspot first, then a file-level read of the MIT/Apache source with its SHA recorded.
 - Next: pick one COPY-OK file tied to a measured hotspot (tick loop / packet encode) and reimplement or copy it with notice.
+
+### Server set without connectivity — steady-state p99 under 50 ms (2026-12-17, synthetic harness)
+- Decision applied (owner, 2026-12-17): `connectivity-2.4-1.16.5.jar` is not in the server set. Default `mods_mode` is now `minus-conn` (19 jars). Full 20 kept as `mods_mode=owner` for comparison only. The jar is still verified by sha256 in CI; it is simply not loaded.
+- Result, runs 50060459098 and 50060473979 (32 bots, 420 s, 0 dropped): steady-state windows p99 8.2-17.1 ms; join window p99 206-221 ms; one single-tick stall 417-584 ms per run.
+- Still failing the brief's bar: the join window and the single-tick stalls. Next: separate join stalls (bots join first, measure from the 2nd window) and find the cause of the single 0.4-0.6 s tick (correlate with gc.log timestamps and chunk loading).
+- Brief items not started: 24 h soak (needs a background workflow), the Rust-first server, and the other hybrid comparison.
