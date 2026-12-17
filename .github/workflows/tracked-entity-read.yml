@@ -64,8 +64,8 @@ jobs:
           javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager' > cm-full.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'access$500' 1 > gate500.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "access500 body" gate500.txt 3500 4
-          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'func_219219_b' 1 > holder.txt 2>&1 || true
-          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "getHolder body" holder.txt 3000 2
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'func_219215_b' 1 > gate215.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "func219215 body" gate215.txt 3500 4
       - name: ChunkManager dump diagnostics
         run: |
           cd "$RUNNER_TEMP/forge"
