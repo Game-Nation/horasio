@@ -45,6 +45,17 @@ public final class TrackerKernelState {
 
     private TrackerKernelState() {}
 
+    /** Live readout: the workflow cats this file while the server is still running. */
+    public static void writeFile() {
+        try {
+            java.nio.file.Files.write(java.nio.file.Paths.get("/tmp/tkprobe.txt"), (
+                "pairs=" + pairs + " agree=" + agree + " mismatch=" + mismatch
+                + " self=" + selfSkips + " probe_err=" + probeErr + "\n").getBytes());
+        } catch (Throwable ignored) {
+            // readout only
+        }
+    }
+
     private static void init(Object tracker, Entity entity, ServerPlayerEntity player) throws Exception {
         if (fTe != null || initFailed) {
             return;
@@ -117,6 +128,9 @@ public final class TrackerKernelState {
                 detailsLogged++;
                 System.out.println("TRACKERKERNEL-PARITY mismatch predicted=" + predicted + " tracked=" + tracked);
             }
+        }
+        if (pairs % 50 == 0) {
+            writeFile();
         }
         if (pairs % 500 == 0) {
             System.out.println("TRACKERKERNEL-PARITY pairs=" + pairs + " agree=" + agree
