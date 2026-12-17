@@ -1,15 +1,15 @@
 {
-  "task": "LIGHT-03 holder search (read only): func_215517_b is in net.minecraft.world.lighting.LightEngine in the Forge 1.16.5 server jar; text-only artifact published",
-  "base": "5a5e968a",
-  "commits": ["a03679c3"],
+  "task": "LIGHT-03 status read: LightEngine constructor signature read from the Forge 1.16.5 server jar; shadow hook not chosen",
+  "base": "50ce3da0",
+  "commits": ["91d95674"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50110909132"
+    "https://github.com/Game-Nation/horasio/actions/runs/50112256274"
   ],
   "claims": [
     {
-      "text": "holder class of func_215517_b in the server jar",
-      "value": "net/minecraft/world/lighting/LightEngine.class",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50110909132"
+      "text": "LightEngine constructor signature in the server jar",
+      "value": "public net.minecraft.world.lighting.LightEngine",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50112256274"
     }
   ],
   "synthetic": false

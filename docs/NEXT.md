@@ -758,3 +758,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Signatures so far: `LightEngine.func_227468_a_(long, MutableInt)` returns `BlockState`; `func_215480_b(long, long, int)` returns `int` (protected, abstract in one class).
 - Text-only artifact `light-signatures` uploaded by the same run (no jars).
 - Next (LIGHT-03): pick the shadow hook in `LightEngine` from the artifact's signature list; write the shadow compare that counts mismatches against `lightPropagate`; flag off for gameplay.
+
+## LIGHT-03 — status (2026-12-17, run 50112256274)
+- Artifact download from the sandbox fails (blob host unreachable); the method list is read via annotations instead.
+- Annotations show only the LightEngine constructor from `javap -p -s` on the class; the method lines did not print. Next: fix the javap class target (try `net.minecraft.world.lighting.LightEngine` through the same jar path used by the loop) and print the list again.
+- The shadow hook is NOT chosen yet. No Rust code runs in the server. ForgeRust-level integration is not done.
