@@ -1,20 +1,20 @@
 {
-  "task": "STUDY-22 slice 4: component reads for Cactus, Bamboo, MCHPRS, Feather; Oxide GAP recorded (no code copied)",
-  "base": "7dfdcfbf",
-  "commits": ["497fc9c0"],
+  "task": "STUDY-22 slice 5: Calcite, BeichenMC, Soulshale, gritmc read (no code copied); Soulshale bench rules recorded as method",
+  "base": "cd07800e",
+  "commits": ["2e52cc6d"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50103407867"
+    "https://github.com/Game-Nation/horasio/actions/runs/50104641351"
   ],
   "claims": [
     {
-      "text": "Bamboo head SHA in the live study table",
-      "value": "aa48cff6",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50103407867"
+      "text": "Soulshale head SHA in the live study table",
+      "value": "1f4a9efc",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50104641351"
     },
     {
-      "text": "Feather head SHA in the live study table",
-      "value": "4b152224",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50103407867"
+      "text": "gritmc head SHA in the live study table",
+      "value": "8b46b49c",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50104641351"
     }
   ],
   "synthetic": false
