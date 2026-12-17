@@ -6,6 +6,9 @@ name: owner mod set boot (private jars)
 # as artifacts. The token is only in the download step's environment.
 
 on:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [.github/workflows/owner-mods.yml]
   workflow_dispatch:
     inputs:
       mods_repo:
