@@ -1,7 +1,9 @@
 {
   "task": "RUST-01 view-distance repeats, join window p99 (synthetic)",
   "base": "72619ba6",
-  "commits": [],
+  "commits": [
+    "15ff021d"
+  ],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50084028123",
     "https://github.com/Game-Nation/horasio/actions/runs/50091496978",
