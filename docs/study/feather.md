@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `4b152224ca8308c331a00e70dea97e98f6cab9bd` (default branch `main`). Last push 2024-04-12: stale.
+- Licence: Apache-2.0. Copy allowed with notice; nothing copied in this read.
+- Workflows: `main.yml` (cargo fmt, clippy with commit annotation, cargo audit, build and test); `release.yml`.
+- Benchmarks: none found in the tree.
+- Decision: CI method only. Not adopted.

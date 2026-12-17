@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `f3b1e156110861a8144ece59ace7f6d4307432e1` (default branch `main`).
+- Licence: MPL-2.0 (file-level copyleft). REIMPLEMENT only, per the decision table; copy nothing.
+- Workflows: `rust.yml` (release build, `cargo test --release`), `docs.yml`.
+- Benchmarks: none in the tree.
+- Decision: REIMPLEMENT (MPL-2.0). Not adopted.

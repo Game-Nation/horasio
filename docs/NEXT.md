@@ -722,3 +722,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ## STUDY-22 — slice 3 (2026-12-17)
 - Read via GitHub API, no code copied: Coral (licence "Other": REIMPLEMENT), Spinel (Apache-2.0, no CI, pathfinding planner noted), PicoLimbo (MIT; SoulFire 1,000-bot benchmark method, claims not verified), KittyMC (no licence: REIMPLEMENT).
 - Live SHAs in the cards. Remaining unread: Cactus, Bamboo, MCHPRS, Feather, Oxide, Calcite, BeichenMC, Soulshale, gritmc (9). Horizon engine repo remains a GAP.
+
+## STUDY-22 — slice 4 (2026-12-17)
+- Read via GitHub API, no code copied: Cactus (MPL-2.0: REIMPLEMENT), Bamboo (MIT, stale 2024: criterion + pprof method), MCHPRS (MIT: CI method), Feather (Apache-2.0, stale 2024: CI method).
+- Oxide: GAP (host not on the allowlist).
+- Remaining unread: Calcite (AGPL: REIMPLEMENT), BeichenMC, Soulshale, gritmc. Horizon engine repo remains a GAP.
