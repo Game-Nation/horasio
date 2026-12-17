@@ -53,7 +53,8 @@ jobs:
 
       - name: list the downloaded assets (names, bytes, sha256)
         run: |
-          cd "$RUNNER_TEMP/owner-mods" && for f in *; do echo "::notice title=asset::$(stat -c %s "$f") $(sha256sum "$f" | cut -c1-16) $f"; done
+          cd "$RUNNER_TEMP/owner-mods" && { for f in *; do echo "$(stat -c %s "$f") $(sha256sum "$f" | cut -c1-16) $f"; done; } > "$RUNNER_TEMP/assets.txt"
+          echo "::notice title=assets (all)::$(awk '{printf "%s%%0A", $0}' "$RUNNER_TEMP/assets.txt")"
 
       - name: verify the owner set (exact names, sizes, sha256)
         run: |
