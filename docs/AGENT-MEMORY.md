@@ -836,3 +836,10 @@ These 100-bot profiles are not an A/B and did not change code or product best.
   4. For each delta, apply the same Java side effects as the vanilla pair path: add plus `TrackedEntity.func_219455_b` under its chunk/field condition, or remove plus `func_219454_a`. Order must match the kernel output order.
   5. Gate: feature flag off by default; parity test on the live tracker in the hold harness before any A/B.
 - The `func_219397_a` hook is the single batch site; state sync is the real risk. This is the next implementation step.
+
+### RUST-01 — tracked-set mutation sites (run 49943136900, commit ec063d3d)
+- `Set.add`: 1 site, inside `EntityTracker.func_219400_b(ServerPlayerEntity)` (the per-pair path).
+- `Set.remove`: 2 sites, both inside `EntityTracker.func_219399_a(ServerPlayerEntity)` (untrack).
+- `Set.clear`: 0 sites. `Set.iterator`: 1 read-only site in `func_219391_a(IPacket)` (broadcast to trackers).
+- Consequence for the state-sync design: all membership changes go through `func_219400_b` (add) and `func_219399_a` (remove). A mixin that sets or clears the kernel bit from `set.contains(player)` at the return of those two methods keeps the bitset equal to the Java set, one O(1) update per changed pair. Tracker removal drops the whole EntityTracker, so its bitset goes with it.
+- Still open before wiring: confirm the tracker is not also mutated through another path (e.g. entity removal in ChunkManager that calls these methods only), and run a server-side parity check on the live tracker.

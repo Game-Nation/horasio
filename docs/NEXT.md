@@ -496,3 +496,5 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Update 2026-12-04: HashSet arm (server-like) added. Run 49938346281 (commit 77f858ed): HashSet 131,969 ns/tick vs Rust JNI 43,896 ns/tick (3.01×, synthetic); parity 0 mismatches on all arms. Bitset control varies run to run (68,593 vs 103,429 ns/tick). Next: flagged wiring design (spectator fallback) and 30-bot A/B. Not wired.
 
 - Update 2026-12-04: per-tick hook point confirmed (run 49940850339): `EntityTracker.func_219397_a(List)` calls `func_219400_b` per player; batch there. Wiring blocked on state sync of the kernel bitset with the Java tracked set (entity add, untrack, tracker removal, clear). Spec in AGENT-MEMORY. Still not wired; no A/B until the sync design and a server-side parity check exist.
+
+- Update 2026-12-04: tracked-set mutation sites confirmed (run 49943136900): add only in `func_219400_b`; remove only in `func_219399_a`; no clear. The state-sync blocker has a concrete design: sync the kernel bit at the return of those two methods. Next: implement the flagged mixin and a live server-side parity check before any A/B. Not wired.
