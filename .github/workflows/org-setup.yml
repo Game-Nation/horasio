@@ -1,0 +1,22 @@
+name: "org setup (one-shot, GH_AGENT_TOKEN, token never printed)"
+on:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [.github/workflows/org-setup.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: set description, topics, merge rules
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::GH_AGENT_TOKEN empty"; exit 2; fi
+          r1=$(gh api -X PATCH repos/Game-Nation/horasio -f description="Minecraft 1.16.5 server: Forge client compatibility, owner mods and Bukkit plugins, Rust kernels measured against Java (synthetic evidence labelled)." 2>&1); echo "::notice title=patch rc::$?"
+          r2=$(gh api -X PUT repos/Game-Nation/horasio/topics -H "Accept: application/vnd.github+json" -f "names[]=minecraft" -f "names[]=forge" -f "names[]=minecraft-server" -f "names[]=rust" -f "names[]=performance" -f "names[]=benchmark" 2>&1); echo "::notice title=topics rc::$?"
+          echo "::notice title=state::$(gh api repos/Game-Nation/horasio --jq '.description[0:40]+" topics="+(.topics|join(","))' 2>&1 | head -c 200)"
