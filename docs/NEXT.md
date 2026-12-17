@@ -582,3 +582,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Needed to continue: (1) the exact owner/name of the private mods repo; (2) confirm the Actions secret is a repository secret named exactly MODS_TOKEN on iZentric/horasio (not environment or Dependabot scope).
 - Not done: steps 3 (baseline boot), 4 (A/B of ferritecore, lazydfu, modernfix), 5 (switch steady-profile, hold, live, soak-smoke to the owner set).
 - Plugins: fetch_plugins.py skips 7 of 14 (no GitHub release asset: LuckPerms, SkinsRestorer, Chunky, WorldEdit, WorldGuard, ClaimChunk, brand plugin). Even with the mods, the plugin set is incomplete.
+
+## RUST-01 — send-side read DONE (run 49995523887, 2026-12-04)
+- func_219455_b and func_219454_a read in full. Neither has a distance check; both are side effects. The mismatch decision is in func_219400_b.
+- Next RUST-01 step: read the predicate in func_219400_b that gates CowEntity (Entity.func_174827_a and the chunk gate, ops 1-80 and 81-160, already dumped in run 49994661077). Do not repeat the send-side read.

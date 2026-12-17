@@ -967,3 +967,9 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 
 ## 2026-12-04 — CUANTIC pack removed (owner: not ours)
 - Removed 10 tracked CUANTIC pack files from git and 2 local archives. Ignore rules block the pack from returning. Do not reference CUANTIC again.
+
+## 2026-12-04 — RUST-01 send-side read (run 49995523887, read only)
+- func_219455_b (send): sends the spawn via a consumer on the connection, calls Entity.func_184178_b(player), ServerPlayerEntity.func_184848_d(entity), then ForgeEventFactory.onStartEntityTracking. No distance check.
+- func_219454_a (remove): Entity.func_184203_c(player), ServerPlayerEntity.func_152339_d(entity), then ForgeEventFactory.onStopEntityTracking. No distance check.
+- Conclusion: the send and remove paths are side effects only. The track/untrack decision is in func_219400_b. The 1,905 CowEntity mismatches (predicted inside, tracked outside) come from that predicate, not from send or remove.
+- Earlier steady-profile read failed to show these: the 50-annotation cap per job dropped the output, and the TrackedEntity class name was wrong (net.minecraft.world.TrackedEntity; the bytecode resolves it, see the workflow). Fixed in tracked-entity-read.yml.
