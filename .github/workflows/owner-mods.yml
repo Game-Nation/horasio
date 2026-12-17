@@ -128,7 +128,7 @@ jobs:
           cp -f "$RUNNER_TEMP"/plugins/*.jar plugins/ 2>/dev/null || true
           echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           echo "eula=true" > eula.txt
-          printf 'online-mode=false\nserver-port=25565\nview-distance=6\n' > server.properties
+          RCON_PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20); printf 'online-mode=false\nserver-port=25565\nview-distance=6\nenable-rcon=true\nrcon.port=25575\nrcon.password=%s\n' "$RCON_PW" > server.properties
           RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
           [ -n "$RUNJAR" ] || { echo "::error::no Forge run jar"; exit 4; }
           (java -Xms3G -Xmx3G -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
@@ -149,7 +149,9 @@ jobs:
             cp -r "$GITHUB_WORKSPACE/tools/ci/bot" "$RUNNER_TEMP/bot" && cd "$RUNNER_TEMP/bot" && npm install --no-audit --no-fund --silent mineflayer@4.20.1 minecraft-protocol-forge@github:PrismarineJS/node-minecraft-protocol-forge > npm.log 2>&1; echo "npm rc=$?"
             node -e "const p=require('minecraft-protocol');p.ping({host:'127.0.0.1',port:25565,version:'1.16.5'}).then(r=>{const f=r.forgeData||null; console.log('ping forgeData='+JSON.stringify(f).slice(0,260)+' modinfo='+JSON.stringify(r.modinfo||null).slice(0,120)+' version='+(r.version&&r.version.name))}).catch(e=>console.log('ping error '+e.message))" 2>&1 | head -1 | cut -c1-200 | while IFS= read -r l; do echo "::notice title=ping::${l//'%'/'%25'}"; done || true
             c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w0=$(date +%s)
+            (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
             timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
+            wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
             echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
@@ -173,6 +175,7 @@ jobs:
           python3 "$GITHUB_WORKSPACE/tools/ci/gc_summary.py" gc.log > "$RUNNER_TEMP/gc.json" 2>"$RUNNER_TEMP/gc.err" || true
           echo "::notice title=gc summary::$(cat "$RUNNER_TEMP/gc.json" 2>/dev/null | cut -c1-400)"
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
+          [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
           grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
 
       - name: server stalls during the hold (from boot.log)
