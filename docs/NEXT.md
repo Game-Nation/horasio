@@ -698,3 +698,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Synthetic timing, 200 iters, 16384 cells: Java 168.4 / 184.7 ms, Rust 97.7 / 109.0 ms (about 1.7x). Not server numbers.
 - Hybrid choice (recorded): owner set of 19 jars (connectivity-2.4 removed) on Arclight-style Java, with Rust kernels for hot pure-data work (light, chunk-side math) behind a parity gate.
 - Next: no server wiring until a same-input server A/B with the join profile is measured (`alloc_profile`, `view_distance` 6 and 4).
+
+## JNI-01 — binding path check (2026-12-17)
+- `jni-wiring` was disabled in the repo (dispatch returned 422); enabled via `gh workflow enable` (repo setting, owner access granted).
+- Run `50095000613` on `3c4d3035`: `jni passed` and `every native declaration has an exported symbol` (success). The JVM can reach the existing Rust kernels; this is a binding check, not a performance result.
+- Next experiment (LIGHT-02): add a `light` kernel with `Java_ro_oxihybrid_core_*` exports behind a flag, verify it through `jni-wiring`, then run the same-input join A/B (`owner-mods`, `minus-conn`, `view_distance` 6) against baseline run `50086900408`.
