@@ -1,15 +1,15 @@
 {
-  "task": "LIGHT-03 status read: LightEngine constructor signature read from the Forge 1.16.5 server jar; shadow hook not chosen",
-  "base": "50ce3da0",
-  "commits": ["91d95674"],
+  "task": "LIGHT-03 javap read: LightEngine declares only its constructor in the Forge 1.16.5 server jar; declaring class of the light methods not yet found",
+  "base": "1f75e574",
+  "commits": ["2351ece5", "686b27a2", "8604dafb"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50112256274"
+    "https://github.com/Game-Nation/horasio/actions/runs/50123338718"
   ],
   "claims": [
     {
-      "text": "LightEngine constructor signature in the server jar",
+      "text": "LightEngine constructor is the only method line javap prints for the class in the server jar",
       "value": "public net.minecraft.world.lighting.LightEngine",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50112256274"
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50123338718"
     }
   ],
   "synthetic": false

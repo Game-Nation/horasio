@@ -763,3 +763,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Artifact download from the sandbox fails (blob host unreachable); the method list is read via annotations instead.
 - Annotations show only the LightEngine constructor from `javap -p -s` on the class; the method lines did not print. Next: fix the javap class target (try `net.minecraft.world.lighting.LightEngine` through the same jar path used by the loop) and print the list again.
 - The shadow hook is NOT chosen yet. No Rust code runs in the server. ForgeRust-level integration is not done.
+
+## LIGHT-03 — javap result (2026-12-17, run 50123338718, read only)
+- `javap -p net.minecraft.world.lighting.LightEngine` from the Forge 1.16.5-36.2.39 server jar shows only the constructor as a method line. The methods seen earlier (`func_227468_a_`, `func_215480_b`) are NOT declared in this class in the jar; they come from other classes in the package.
+- So `func_215517_b` (holder: LightEngine.class per the constant-pool search in run 50110909132) is referenced, not declared, there. The shadow hook must target the declaring class; this is not yet identified.
+- Blockers in the diagnostic itself: annotations are capped per job; job logs are not downloadable from the sandbox. Read-only workflow `light-descriptors.yml` is the tool; its step `light classes and descriptors` still exits 1 (cause not yet found); the LightEngine steps now run regardless (`if: always()`).
+- Next: print the declaring class of each `func_*` name by listing every class in `net/minecraft/world/lighting` (one notice per class name, under 10 per step), or read the superclass chain with `javap -p` on the classes that declare `func_227468_a_`.
