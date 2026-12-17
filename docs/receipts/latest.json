@@ -1,37 +1,40 @@
 {
-  "task": "RUST-01 join-window vs GC (synthetic, owner set minus-conn)",
-  "base": "24f3e1ca",
-  "commits": [
-    "f6a269d8"
-  ],
+  "task": "RUST-01 full 20-jar set vs 19-jar set (synthetic)",
+  "base": "404b99a3",
+  "commits": [],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+    "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
   ],
   "claims": [
     {
-      "text": "join window tick p99 244.694 ms",
-      "value": "p99_ms=244.694",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+      "text": "join window tick p99 186.713 ms",
+      "value": "p99_ms=186.713",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
     },
     {
-      "text": "join window tick max 610.822 ms",
-      "value": "max_ms=610.822",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+      "text": "join window tick max 643.959 ms",
+      "value": "max_ms=643.959",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
     },
     {
-      "text": "GC pauses >=50 ms: 2",
-      "value": "pauses >= 50 ms: 2",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+      "text": "20 dropped during hold",
+      "value": "dropped_during_hold\":20",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
     },
     {
-      "text": "GC pause 99.8 ms, 0 full GCs",
-      "value": "\"max_pause_ms\": 99.8",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+      "text": "GC max pause 71.3 ms",
+      "value": "\"max_pause_ms\": 71.3",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
     },
     {
-      "text": "0 dropped during hold",
-      "value": "dropped_during_hold\":0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+      "text": "GC pause share 0.305%",
+      "value": "\"gc_pause_share_pct\": 0.305",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
+    },
+    {
+      "text": "0 full GCs",
+      "value": "\"full_gcs\": 0",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
     }
   ],
   "synthetic": true

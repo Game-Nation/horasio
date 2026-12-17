@@ -659,3 +659,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - GC pauses at or above 50 ms: 2 (58.2 ms and 99.8 ms), both about 111 s BEFORE the bots started, so they do not coincide with the join. GC is not the join-window cause.
 - Next experiment: chunk loading and join-time work on the same clock (per-window max against the chunk-send events on the server log); no Rust change before that.
 - Hybrid: the repo's candidate for the Forge+Bukkit build is Arclight 1.16.5 (PR #66 check "boot Arclight"), CatServer is the runner-up. Default applied: Arclight stays the candidate until an A/B on the same host says otherwise. No A/B yet.
+
+### Full 20-jar owner set vs 19-jar set (run 50080894712, synthetic, 32 bots, 420 s, mods_mode=owner)
+- 20 of 32 bots dropped by keepAliveError during the hold (the connectivity mod, as before); 12 bots were refused with server_full.
+- Join window tick p99 186.713 ms, max 643.959 ms. Later windows fell to p99 ~1.7–3 ms only because most players were gone, so they are not comparable.
+- GC: 24 pauses, max 71.3 ms, 0 full GCs, pause share 0.305%. One pause at or above 50 ms, about 108 s before the bots.
+- Reading: the 20-jar set does not hold 32 players; the 19-jar set does (run 50060459098/50060473979 earlier, 0 dropped). The owner decision stays at 19 jars for the server; the 20-jar set remains the comparison baseline.
+- Next: the join-window spike is still unexplained (not GC); next experiment is the chunk-send correlation on the server log.
