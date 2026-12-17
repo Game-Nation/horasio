@@ -806,3 +806,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - CPU: 31% of one core (of 4 vCPU on the runner); RSS 2,889,548 KiB; heap 3072 MB.
 - Note: the GC summary label says "owner set" but the run used mods_mode=minus-conn (19 jars); the label is hardcoded in owner-mods.yml and should be fixed.
 - A/B: no server change in this run, so no A/B delta. Light probe is still not on the server (mod-jar build broken).
+
+## LIGHT-04 result: light node update cost on the real server (run 50135212492, 20 bots, 300 s, minus-conn, view-distance 6)
+- Log line (boot.log, via the probe mixin): `LIGHTPROBE shutdown calls=63679932 total_ms=3531 ns_per_call=55`.
+- 3531 ms over a 300 s hold = about 1.2% of wall-clock time spent in the vanilla light node update (includes the ~2 nanoTime calls per update, so an upper bound).
+- Same run: window p99 steady 9.2–11.0 ms, join window worst p99 181.540 ms, max 414.103 ms, dropped_during_hold 0.
+- Decision (rule: Rust port only if the share is visible): a Rust port of the light node update can save at most ~1.2% wall time. Not the first target. The join-window p99 (181 ms) is the larger problem: next experiment is chunk/join path, not light.
+- Light kernel (native/kernels/light) remains out of the build; not wired.
+- Note: owner-mods download step failed twice (runs 50134970109 and its rerun) and passed on the third dispatch (50135212492); cause not visible from the sandbox.
