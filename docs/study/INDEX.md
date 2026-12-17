@@ -164,3 +164,9 @@ Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the
 
 ## Forks (blocked, 2026-12-17)
 - `gh repo fork` for the 21 Rust servers (into Game-Nation) and for ForgeRust (into iZentric) returns HTTP 403 "Resource not accessible by integration" from the sandbox token. Oxide is unreachable (host not on the allowed list). Needs the owner to grant fork rights to the token, or to run the forks manually.
+
+## horizon-rust/horizon crates (chunks) — 2026-12-17 check
+- Repo licence: LGPL-3.0 (GitHub API; LICENSE file present; THIRD_PARTY_NOTICES.md present). Rule: copying is allowed only with LGPL-3 kept on the copied files and notices kept. Nothing copied yet.
+- `horizon-chunk-codec` (0.1.0): opt-in codec for Horizon's OWN native chunk records (format.md). Record bytes: 0x20/0x22/0x23 vanilla NBT (zstd, LZ4, raw), 0x40-0x43 native payload, XXH3-64 checksum over each record, delta records per section with a bit mask. It does NOT change Anvil saves, so it does not read our 1.16.5 world files. Use for us: only the design (checksum before decompress, delta per section, decode limit of 64 MiB). Not a drop-in.
+- `horizon-chunk-store`, `horizon-chunk-native`: opt-in SaveDir backend for Horizon's dimensions. Same limit: their format, not Anvil.
+- Decision: study only. Any code taken from these would be LGPL-3 code in our tree; that needs an owner decision first.
