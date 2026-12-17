@@ -727,3 +727,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Read via GitHub API, no code copied: Cactus (MPL-2.0: REIMPLEMENT), Bamboo (MIT, stale 2024: criterion + pprof method), MCHPRS (MIT: CI method), Feather (Apache-2.0, stale 2024: CI method).
 - Oxide: GAP (host not on the allowlist).
 - Remaining unread: Calcite (AGPL: REIMPLEMENT), BeichenMC, Soulshale, gritmc. Horizon engine repo remains a GAP.
+
+## STUDY-22 — slice 5 (2026-12-17)
+- Read via GitHub API, no code copied: Calcite (AGPL: REIMPLEMENT; in-server perf report), BeichenMC (MIT: profiler command and bench examples), Soulshale (Apache-2.0: nightly bench template with fixed cgroup, unreliable-run marking, noise thresholds), gritmc (MIT, archived: two-phase attribution sweep).
+- The owner-mods bench should take Soulshale's fixed-hardware and noise-threshold rules: recorded as a method for the next A/B, not yet applied.
+- Study coverage: 21 of 22 projects read at component level or recorded as gap; Oxide is a GAP (host not allowlisted); Horizon engine repo is a GAP (not on the study list).
