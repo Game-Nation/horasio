@@ -1,20 +1,15 @@
 {
-  "task": "LIGHT-03 descriptor read (read only): javap of net.minecraft.world.lighting from Forge 1.16.5 server jar; withdrew the func_215517_b name claim",
-  "base": "70e1f0da",
-  "commits": ["16c84f16", "94c5c59a"],
+  "task": "LIGHT-03 holder search (read only): func_215517_b is in net.minecraft.world.lighting.LightEngine in the Forge 1.16.5 server jar; text-only artifact published",
+  "base": "5a5e968a",
+  "commits": ["a03679c3"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50109058825"
+    "https://github.com/Game-Nation/horasio/actions/runs/50110909132"
   ],
   "claims": [
     {
-      "text": "LightEngine path method signature read from the server jar",
-      "value": "func_227468_a_",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50109058825"
-    },
-    {
-      "text": "SectionLightStorage path method signature read from the server jar",
-      "value": "func_215480_b",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50109058825"
+      "text": "holder class of func_215517_b in the server jar",
+      "value": "net/minecraft/world/lighting/LightEngine.class",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50110909132"
     }
   ],
   "synthetic": false
