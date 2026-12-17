@@ -115,6 +115,8 @@ jobs:
           printf '{\n  "required": false,\n  "minVersion": "0.8",\n  "package": "ro.oxihybrid.trackerkernel",\n  "compatibilityLevel": "JAVA_8",\n  "mixins": ["TrackerKernelMixin"],\n  "injectors": {"defaultRequire": 0}\n}\n' > $OUT/trackerkernel.mixins.json
           printf 'Manifest-Version: 1.0\nMixinConfigs: trackerkernel.mixins.json\n\n' > $OUT/manifest
           cp -f $OUT/trackerkernel.mixins.json $OUT/classes/
+          mkdir -p $OUT/classes/META-INF
+          printf 'modLoader="javafml"\nloaderVersion="[36,)"\nlicense="draft, bench only"\n\n[[mods]]\nmodId="trackerkerneldraft"\nversion="0.0.1"\ndisplayName="Tracker kernel draft (flag off)"\n' > $OUT/classes/META-INF/mods.toml
           jar cfm $OUT/trackerkernel-draft.jar $OUT/manifest -C $OUT/classes .
           mkdir -p build/forge-boot/mods && cp -f $OUT/trackerkernel-draft.jar build/forge-boot/mods/
           echo "draft placed in bare forge mods"
