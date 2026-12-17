@@ -49,3 +49,10 @@ jobs:
           wc -l send.txt remove.txt | while IFS= read -r l; do echo "::notice title=sizes::$l"; done
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "send body" send.txt 3500 6
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "remove body" remove.txt 3500 3
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > et-full.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" et-full.txt func_219400_b 4 > pred.txt 2>&1 || true
+          wc -l pred.txt | while IFS= read -r l; do echo "::notice title=predicate sizes::$l"; done
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "func_219400_b full" pred.txt 3500 10
+          javap -c -p -classpath "$jar" 'net.minecraft.entity.Entity' > ent.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" ent.txt func_174827_a 1 > canbeseen.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "Entity func_174827_a" canbeseen.txt 3000 2
