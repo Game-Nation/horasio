@@ -752,3 +752,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
   - `func_215480_b(long, long, int)` returns `int` (protected, SectionLightStorage path); abstract in one class and concrete in others.
 - Still open: which class holds `func_215517_b` in the profile (the profile may name a class outside the lighting package). Next: publish the full light-class signature list as a workflow artifact (no jars), then choose the shadow hook.
 - Workflow: `.github/workflows/light-descriptors.yml` (read only; push trigger added so GitHub indexes it).
+
+## LIGHT-03 — holder of func_215517_b found (2026-12-17, run 50110909132)
+- `func_215517_b` is in `net/minecraft/world/lighting/LightEngine.class` (constant-pool search over the whole Forge 1.16.5-36.2.39 server jar: one hit). The earlier "SectionLightStorage.func_215517_b" label was wrong; the profile row maps to LightEngine.
+- Signatures so far: `LightEngine.func_227468_a_(long, MutableInt)` returns `BlockState`; `func_215480_b(long, long, int)` returns `int` (protected, abstract in one class).
+- Text-only artifact `light-signatures` uploaded by the same run (no jars).
+- Next (LIGHT-03): pick the shadow hook in `LightEngine` from the artifact's signature list; write the shadow compare that counts mismatches against `lightPropagate`; flag off for gameplay.
