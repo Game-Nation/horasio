@@ -994,3 +994,8 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Workflow `gh-agent-pr.yml` (run 50001881473) confirmed the secret works: login iZentric, opened PR #64 (arena/2d96bd1f-horasio → main, progress). No token value is printed or stored.
 - Contribution graph: PRs count right away; commits count only when they reach the default branch with a matching author email. Merging to main was NOT done (large branch, needs owner decision).
 - Tokens pasted in chat (github_pat_…, ghp_…) were NOT used and NOT stored; they should be revoked.
+
+## 2026-12-17 — mod-jar failure is pre-existing (not the tracker_delta change)
+- `mod-jar.yml` job `jar` fails at step "clean-checkout build entrypoint" (`bash scripts/build.sh`, exit 101) on runs 49989826778 (commit 984d4832), 49992776497, and 50002367318 (commit 1bb93a6e). The failure predates the Rust add_gate change.
+- Logs are not readable from the sandbox; the cause inside scripts/build.sh is NOT yet isolated. Next: read scripts/build.sh and reproduce its first failing command on a runner.
+- Also failing on the same commit: hold.yml (`hold (mineflayer…)`). Not investigated yet.
