@@ -973,3 +973,12 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - func_219454_a (remove): Entity.func_184203_c(player), ServerPlayerEntity.func_152339_d(entity), then ForgeEventFactory.onStopEntityTracking. No distance check.
 - Conclusion: the send and remove paths are side effects only. The track/untrack decision is in func_219400_b. The 1,905 CowEntity mismatches (predicted inside, tracked outside) come from that predicate, not from send or remove.
 - Earlier steady-profile read failed to show these: the 50-annotation cap per job dropped the output, and the TrackedEntity class name was wrong (net.minecraft.world.TrackedEntity; the bytecode resolves it, see the workflow). Fixed in tracked-entity-read.yml.
+
+## 2026-12-17 — RUST-01 add-gate fully read (bytecode, run 49998162798, read only)
+- `ChunkManager.access$500(ChunkPos, player, boolean)` is a delegate to `func_219215_b`. The first `access$500` read (49997852988) only showed the delegate, and `func_219219_b` is a plain `Long2ObjectLinkedOpenHashMap.get`.
+- `func_219215_b(ChunkPos, player, forced)`: if forced, uses `SectionPos` of the player; else uses `floor(player.x/16)`, `floor(player.z/16)`. It returns `func_219232_a(chunkPos, px, pz)`.
+- `func_219232_a` = Chebyshev distance `max(|cx-px|, |cz-pz|)`.
+- `func_219400_b` add decision: inside && (forced || (holder != null && holder.func_219298_c() != null && chebyshev(entityChunk, playerChunk) <= access$400(viewDistance))) → add.
+- `ChunkHolder.func_219298_c()` returns the chunk only when the holder's full-chunk future (`func_219296_a`) has completed (`getNow(null)`, then `Either.left`). So a chunk that is loaded but not yet FULL is NOT a gate pass.
+- Conclusion: the V1 predicate (1,905 / 913 CowEntity mismatches) does not model the holder's FULL state. The missing condition is most likely the completed-full-chunk check, not the distance. V2 (chunk distance) and V3 (membership transition) were rejected at runtime; the next probe should test the FULL-state check. Not yet run.
+- Workflow notes: `access$500` and `func_219219_b` names were resolved against `forge-1.16.5-36.2.39-server.jar`. Use `cd "$RUNNER_TEMP/forge"` in every step. GitHub caps annotations per step at 10, so put each dump in its own step. Bash runs with `-e`, so end diagnostic groups with `|| true`.
