@@ -989,3 +989,8 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Synthetic, zero mismatches in two runs with different loads. This is parity evidence only. No gain is measured and nothing is wired into the tick path.
 - Next: a Java-oracle-tested batch path in Rust (inputs: positions, chunk, forced, FULL flag, view, range), then a same-load A/B.
 - Run 50000318534 had the hold at 32 BROKE (20 held). Its load is not the same as 49998827676, so it is a repeat, not a steady-load run.
+
+## 2026-12-17 — GH_AGENT_TOKEN used in Actions only
+- Workflow `gh-agent-pr.yml` (run 50001881473) confirmed the secret works: login iZentric, opened PR #64 (arena/2d96bd1f-horasio → main, progress). No token value is printed or stored.
+- Contribution graph: PRs count right away; commits count only when they reach the default branch with a matching author email. Merging to main was NOT done (large branch, needs owner decision).
+- Tokens pasted in chat (github_pat_…, ghp_…) were NOT used and NOT stored; they should be revoked.
