@@ -587,7 +587,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Chain: func_219400_b → access$500 → func_219215_b → func_219232_a (Chebyshev) and holder.func_219298_c() (FULL future). Details in docs/AGENT-MEMORY.md.
 - FULL-state probe V4 DONE: mismatch 0 in runs 49998827676 (9.52 M pairs) and 50000318534 (14.57 M pairs), synthetic, bench only. See docs/AGENT-MEMORY.md.
 - Rust batch path (add_gate + decide_batch) written; kernel-tests run 50005412929 PASS (tracker_delta tests on CI). Not wired into the tick path.
-- Next RUST-01 step: isolate the mod-jar build.sh failure (clippy -D warnings or cargo build), then same-load A/B.
+- mod-jar build FIXED: lint gate cleared (commits in e7659b3f); run 50006575542 jar + server load success. See docs/AGENT-MEMORY.md.
+- Next RUST-01 step: same-load A/B of the batch path behind a flag, with a Java oracle run first.
 
 ## RUST-01 — send-side read DONE (run 49995523887, 2026-12-04)
 - func_219455_b and func_219454_a read in full. Neither has a distance check; both are side effects. The mismatch decision is in func_219400_b.

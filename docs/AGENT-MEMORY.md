@@ -1004,3 +1004,9 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - kernel-tests was DISABLED in the repo (workflow 453189299). Enabled via API, then run 50005412929 on commit with add_gate + decide_batch: success (cargo test --all-targets across the workspace, including tracker_delta; clippy advisory: warnings=0 errors=0).
 - The 20k-pair grid test compares decide_batch with an independent reference (not add_gate). Parity vs the live Java probe is measured separately (V4 mismatch 0). No performance claim: no Rust-vs-Java timing on the server path yet.
 - mod-jar still fails at scripts/build.sh (exit 101). build.sh runs `cargo clippy --lib -- -D warnings` and `cargo build --release`, which kernel-tests does not run with -D warnings. The cause is still open; next step: a diagnostic workflow that runs the build.sh lines one by one.
+
+## 2026-12-17 — mod-jar build FIXED (lint gate, no behaviour change)
+- Root cause: scripts/build.sh runs `cargo clippy --lib -- -D warnings`. Existing lints in spatial_hash, tracker_delta, worldgen_noise, cramming, entity_cull, packet_zlib failed it (is_multiple_of, chunks_exact over constants, missing # Safety, deprecated fetch_update, one index loop). Pre-existing since 984d4832.
+- Fixes: is_multiple_of; as_chunks/as_chunks_mut; range loop where the chunk was unused; `# Safety` docs; `#[allow(deprecated)]` on get_seed (try_update is unstable on 1.88); one index loop kept with `#[allow(clippy::needless_range_loop)]` because its body can touch `scratch`.
+- Evidence: build-diag run 50006573439 (every step rc=0); mod-jar run 50006575542 on e7659b3f: jar success, EssentialsX bridge success, server load success.
+- Not a performance claim. Merged PR and default-branch state still pending the owner.
