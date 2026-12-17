@@ -1029,3 +1029,11 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - During the 60 s hold: 5 x "end: keepAliveError", dropped_during_hold=5. The server ran Done, RSS 1.56 GB at Done, 1.43 GB after 90 s, CPU ~2% idle.
 - Reading: not a capacity result. A keepalive timeout while idle can mean a server main-thread stall (earlier 25-player holds broke the same way on other builds) or a bot-side keepalive issue. Not yet separated.
 - Next experiment: log each bot's keepalive gap and the server's tick time (/tps or Spark-free timing from the log) during the hold; compare with the same bots on the vanilla-tuned server to split server stall from bot fault.
+
+## 2026-12-17 — A/B control: owner mods vs no mods, same bots, same 60 s hold (synthetic, n=1 each)
+- control mods_mode=none: run 50026401502 — 3 bots joined (2.7 / 3.2 / 3.3 s), dropped_during_hold=0, errors=[].
+- owner mods_mode=owner: run 50026429723 — 3 bots joined (2.4 / 3.0 / 2.9 s), dropped_during_hold=5, keepAliveError x5.
+- Reading: with the owner jars the bots lose keepalive within the 60 s hold; without them they do not. Same join path, same bots. This points at the owner mod set (or something it does on the main thread), not at the bot harness. n=1 per side, so it is a lead, not a proof.
+- Not separated yet: whether the drop is a server stall. The stall count step was moved to its own step (dcef8b2f); its annotation did not show in these runs.
+- Noise: idle CPU differs between the two runners (19% vs 1% of one core); do not rank CPU from one run.
+- Open: push-triggered owner-mods runs (50025407558, 50026394802) failed; dispatched runs passed. Not investigated.

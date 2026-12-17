@@ -593,3 +593,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ## RUST-01 — send-side read DONE (run 49995523887, 2026-12-04)
 - func_219455_b and func_219454_a read in full. Neither has a distance check; both are side effects. The mismatch decision is in func_219400_b.
 - Next RUST-01 step: read the predicate in func_219400_b that gates CowEntity (Entity.func_174827_a and the chunk gate, ops 1-80 and 81-160, already dumped in run 49994661077). Do not repeat the send-side read.
+
+### RUST-01 owner-mod set: join A/B (2026-12-17)
+- Owner set boots to Done (run 50019378917); Forge bots join with GitHub FML2 handshake (run 50023903576).
+- A/B on the same bots and hold: no mods 0 drops (50026401502); owner set 5 keepAlive drops (50026429723). n=1 each, synthetic.
+- Next: 3 runs per side to get a stable count; add a server tick measure (spark-free: "Can't keep up" lines or a tick timer) to tell stall from bot fault; then bisect the owner mods by halves (10 + 10) to find which jar causes the drops. Keep client-only mods out of the server set.
+- Open: push-triggered owner-mods runs fail intermittently; dispatch is green.
