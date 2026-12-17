@@ -924,3 +924,9 @@ The page tracks the last release of a Minecraft server written in Rust (10 days 
 - MCHPRS, 19 Jun 2020 — https://github.com/MCHPR/MCHPRS (redstone server)
 - Feather, 31 Aug 2019 — https://github.com/feather-rs/feather
 Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-count, ECS-based tracking design; read their entity-tracking code before writing any batch path. Not yet read in this session.
+
+### RUST-01 — residual check, run 49983578610 (commit 661a6a6f)
+- Walking bots (16, 60 s, MOTION=walk), probe logs lastPre/lastPost and tracker identity for mismatch cases.
+- Result: `pairs=6028250 agree=6028250 mismatch=0 probe_err=0`. The residual did not recur, so no mismatch detail was captured.
+- Running total for predictor V1 across six walking runs: 37 mismatches in ~33 M pairs (~1.1e-6). Rate is intermittent and small; the cause is still open.
+- Keep the mismatch logging in the probe; re-check with more pairs before deciding whether the predictor needs a fix or a documented tolerance. A batch path must not claim exact parity until that is settled.
