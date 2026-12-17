@@ -1,15 +1,20 @@
 {
-  "task": "STUDY-22 first slice: component reads for Hyperion, Valence, Horizon (no code copied); study-verify live SHAs",
-  "base": "9dfe82a9",
-  "commits": ["0d99c271"],
+  "task": "STUDY-22 slice 2: component reads for Pumpkin, Temper, Infrarust, SteelMC (all copyleft, REIMPLEMENT only, no code copied)",
+  "base": "59d54a7a",
+  "commits": ["cee20ed8"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50099716315"
+    "https://github.com/Game-Nation/horasio/actions/runs/50100836823"
   ],
   "claims": [
     {
-      "text": "Hyperion head SHA in the live study table",
-      "value": "85abe336",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50099716315"
+      "text": "Pumpkin head SHA in the live study table",
+      "value": "b8f6b5d9",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50100836823"
+    },
+    {
+      "text": "Temper head SHA in the live study table",
+      "value": "32a441b5",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50100836823"
     }
   ],
   "synthetic": false
