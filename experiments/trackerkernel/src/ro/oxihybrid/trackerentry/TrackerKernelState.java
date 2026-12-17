@@ -43,6 +43,14 @@ public final class TrackerKernelState {
     private static boolean lastSq;
     private static String lastEntityName = "";
     private static int mismatchLogged;
+    private static double lastPlayerX;
+    private static double lastPlayerZ;
+    private static double lastEntityX;
+    private static double lastEntityZ;
+    private static boolean lastForced;
+    private static Field fEntX;
+    private static Field fEntZ;
+    private static Field fForced;
 
     public static long pairs;
     public static long agree;
@@ -52,6 +60,14 @@ public final class TrackerKernelState {
     private static int detailsLogged;
 
     private TrackerKernelState() {}
+
+    private static int chunkDist(double px, double pz, double ex, double ez) {
+        int cx = (int) Math.floor(px) >> 4;
+        int cz = (int) Math.floor(pz) >> 4;
+        int ecx = (int) Math.floor(ex) >> 4;
+        int ecz = (int) Math.floor(ez) >> 4;
+        return Math.max(Math.abs(ecx - cx), Math.abs(ecz - cz));
+    }
 
     private static void writeMismatch(String line) {
         try {
@@ -96,6 +112,12 @@ public final class TrackerKernelState {
         Class<?> v = mPlayerPos.getReturnType();
         fPx = v.getField("field_72450_a");
         fPz = v.getField("field_72449_c");
+        fEntX = Entity.class.getDeclaredField("field_70165_t");
+        fEntX.setAccessible(true);
+        fEntZ = Entity.class.getDeclaredField("field_70161_v");
+        fEntZ.setAccessible(true);
+        fForced = Entity.class.getDeclaredField("field_98038_p");
+        fForced.setAccessible(true);
     }
 
     /** Called at HEAD of func_219400_b. */
@@ -124,6 +146,11 @@ public final class TrackerKernelState {
             lastView = view;
             lastPassenger = passenger;
             lastSq = sq;
+            lastPlayerX = fPx.getDouble(now);
+            lastPlayerZ = fPz.getDouble(now);
+            lastEntityX = fEntX.getDouble(entity);
+            lastEntityZ = fEntZ.getDouble(entity);
+            lastForced = fForced.getBoolean(entity);
             lastEntityName = entity.getClass().getSimpleName();
             predicted = sq && (Boolean) mVisible.invoke(entity, player);
             preOk = true;
@@ -153,7 +180,11 @@ public final class TrackerKernelState {
                 mismatchLogged++;
                 writeMismatch("predicted=" + predicted + " tracked=" + tracked + " sq=" + lastSq
                     + " dx=" + lastDx + " dz=" + lastDz + " range=" + lastRange + " view=" + lastView
-                    + " passenger=" + lastPassenger + " entity=" + lastEntityName);
+                    + " passenger=" + lastPassenger + " entity=" + lastEntityName
+                    + " player=(" + lastPlayerX + "," + lastPlayerZ + ")"
+                    + " ent=(" + lastEntityX + "," + lastEntityZ + ")"
+                    + " forced=" + lastForced
+                    + " chunkDist=" + chunkDist(lastPlayerX, lastPlayerZ, lastEntityX, lastEntityZ));
             }
             if (detailsLogged < 5) {
                 detailsLogged++;
