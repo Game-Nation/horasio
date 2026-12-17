@@ -1,12 +1,13 @@
 # Oxide
 
-- List date (dayssincelastrustmcserver): 26 Mar 2025
-- Source link on the list: https://git.thetxt.io/thetxt/oxide
-- GitHub repo: NOT on the list (site only). Metadata: NOT READ. License: NOT READ.
-- Rule: no code is copied from a site-only project. Read the public site/docs only if needed.
-- Actions: NOT READ. Components: NOT READ.
+- Repo: https://git.thetxt.io/thetxt/oxide (Forgejo, not GitHub)
+- License: LICENSE file exists in repo (text not read)
+- Last commit / push: 2026-12-04 (last commit on dev)
+- What it is: Rust Minecraft server, 'reimplementation from scratch'; learning project per the README. Primary source is Forgejo; GitHub has no repo.
+- Components: Read only the README and repo index page via fetch. Source files NOT READ. Not on GitHub: cannot be fetched with gh. Keep out of the RUST-01 path.
+- Rule: no code is copied from a card without a compatible license in our repo (our repo has no LICENSE file yet).
 
 ## Decision
-SKIP for now: no verified license and no source. Re-check on the next Monday list refresh.
+DESIGN-ONLY: ideas may be studied; no code copied.
 
-Generated 2026-12-17 from metadata only.
+Updated 2026-12-04 from GitHub API metadata and one file read where stated.

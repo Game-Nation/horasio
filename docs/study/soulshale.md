@@ -1,12 +1,13 @@
 # Soulshale
 
-- List date (dayssincelastrustmcserver): 24 Nov 2026
-- Source link on the list: https://soulshale.org/
-- GitHub repo: NOT on the list (site only). Metadata: NOT READ. License: NOT READ.
-- Rule: no code is copied from a site-only project. Read the public site/docs only if needed.
-- Actions: NOT READ. Components: NOT READ.
+- Repo: https://github.com/hthoene/soulshale
+- License: Apache-2.0 (GitHub API; site also says Apache 2.0)
+- Last commit / push: 2026-12-17T06:11:40Z
+- What it is: Site: Rust server with native/WASM plugins; Spigot/Paper plugins via Open Bukkit Layer (beta). Site benchmarks (Ryzen 5 5560U, 4 cores, 8 GiB; runs 2026-12-08..12) are self-reported and not verified here.
+- Components: Read metadata and file list only (crates/soulshale-command-exec/src/tracker.rs exists; not read). Components NOT READ.
+- Rule: no code is copied from a card without a compatible license in our repo (our repo has no LICENSE file yet).
 
 ## Decision
-SKIP for now: no verified license and no source. Re-check on the next Monday list refresh.
+DESIGN-ONLY: ideas may be studied; no code copied.
 
-Generated 2026-12-17 from metadata only.
+Updated 2026-12-04 from GitHub API metadata and one file read where stated.

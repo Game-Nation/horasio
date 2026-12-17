@@ -1,12 +1,13 @@
 # Horizon
 
-- List date (dayssincelastrustmcserver): 11 Oct 2026
-- Source link on the list: https://playhorizon.dev/
-- GitHub repo: NOT on the list (site only). Metadata: NOT READ. License: NOT READ.
-- Rule: no code is copied from a site-only project. Read the public site/docs only if needed.
-- Actions: NOT READ. Components: NOT READ.
+- Repo: https://github.com/horizon-rust/horizon
+- License: NOASSERTION on GitHub; site says GNU LGPL v3 or later (conflict, not resolved)
+- Last commit / push: 2026-12-17T04:08:25Z
+- What it is: Client rewrite of Minecraft Java 26.3 in Rust (not a server). Not relevant to the server tick path.
+- Components: Metadata only. Client-side; NOT READ. Excluded from the server study.
+- Rule: no code is copied from a card without a compatible license in our repo (our repo has no LICENSE file yet).
 
 ## Decision
-SKIP for now: no verified license and no source. Re-check on the next Monday list refresh.
+DESIGN-ONLY: ideas may be studied; no code copied.
 
-Generated 2026-12-17 from metadata only.
+Updated 2026-12-04 from GitHub API metadata and one file read where stated.

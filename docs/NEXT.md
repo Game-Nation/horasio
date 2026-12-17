@@ -543,3 +543,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Same route the same turn: none new yet; the next step needs the file contents.
 - Update 2026-12-04 (rustmods.rar fallback): connector download of rustmods.rar refused: "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit." HYB-01 and mod-set work stay BLOCKED until a split upload or repo link. RUST-01 continues.
 - STUDY-H1 partial: Hyperion sync_entity_state.rs read (blob 7a00de6a): change-only sync, i16 delta positions. Visibility gating not yet found; next read sync_chunks.rs (blob ea3ff1b5).
+
+## OWNER NEEDS (2026-12-04, mod ZIPs) — BLOCKED
+- BLOCKED: Drive download failed. `rustmods_part1.zip` and `rustmods_part2.zip` are NOT in the connector's Drive. `search_files` with name contains 'rustmods' returned only `rustmods.rar` (id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, 110,741,152 bytes). A second search (part/zip/mod, 25 results) also did not include them. Exact error for the rar: "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit."
+- Needed from owner (no question, a re-share): upload `rustmods_part1.zip` and `rustmods_part2.zip` to the connected Drive, each under 100 MiB, or share their Drive IDs. Until then no mod is downloaded, hashed, or loaded, and `docs/MODS-MANIFEST.md` stays a stub.
+- Route taken: RUST-01 continues on the existing tracker work; no mod jar is used.

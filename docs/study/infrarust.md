@@ -1,12 +1,13 @@
 # Infrarust
 
-- List date (dayssincelastrustmcserver): 8 Jun 2026
-- Source link on the list: https://infrarust.dev/
-- GitHub repo: NOT on the list (site only). Metadata: NOT READ. License: NOT READ.
-- Rule: no code is copied from a site-only project. Read the public site/docs only if needed.
-- Actions: NOT READ. Components: NOT READ.
+- Repo: https://github.com/Shadowner/Infrarust
+- License: AGPL-3.0 (core); plugins may be any license per site
+- Last commit / push: 2026-11-26T17:44:38Z
+- What it is: Reverse proxy in Rust (domain routing, passthrough/offline modes). Not a game server; no tick or tracking code.
+- Components: Metadata only. Components NOT READ. Proxy role does not match RUST-01.
+- Rule: no code is copied from a card without a compatible license in our repo (our repo has no LICENSE file yet).
 
 ## Decision
-SKIP for now: no verified license and no source. Re-check on the next Monday list refresh.
+DESIGN-ONLY: ideas may be studied; no code copied.
 
-Generated 2026-12-17 from metadata only.
+Updated 2026-12-04 from GitHub API metadata and one file read where stated.

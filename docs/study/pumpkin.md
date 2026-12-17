@@ -1,12 +1,13 @@
 # Pumpkin
 
-- List date (dayssincelastrustmcserver): 30 Jul 2024
-- Source link on the list: https://pumpkinmc.org/
-- GitHub repo: NOT on the list (site only). Metadata: NOT READ. License: NOT READ.
-- Rule: no code is copied from a site-only project. Read the public site/docs only if needed.
-- Actions: NOT READ. Components: NOT READ.
+- Repo: https://github.com/Pumpkin-MC/Pumpkin
+- License: GPL-3.0 (GitHub API)
+- Last commit / push: 2026-12-17T04:05:25Z
+- What it is: Rust server, single executable, Java and Bedrock players, early Bukkit/Paper plugins via PatchBukkit. Site claims about memory (about 100 MB) are unverified.
+- Components: Metadata and file list only (no tracker file identified in the grep). Components NOT READ. The site's memory and startup numbers are not measured here.
+- Rule: no code is copied from a card without a compatible license in our repo (our repo has no LICENSE file yet).
 
 ## Decision
-SKIP for now: no verified license and no source. Re-check on the next Monday list refresh.
+DESIGN-ONLY: ideas may be studied; no code copied.
 
-Generated 2026-12-17 from metadata only.
+Updated 2026-12-04 from GitHub API metadata and one file read where stated.

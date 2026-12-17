@@ -1,12 +1,13 @@
-# Steel MC
+# SteelMC
 
-- List date (dayssincelastrustmcserver): 15 Oct 2025
-- Source link on the list: https://steelmc.dev/
-- GitHub repo: NOT on the list (site only). Metadata: NOT READ. License: NOT READ.
-- Rule: no code is copied from a site-only project. Read the public site/docs only if needed.
-- Actions: NOT READ. Components: NOT READ.
+- Repo: NOT FOUND
+- License: Not found (no GitHub repo on the site; GitHub search returned none)
+- Last commit / push: -
+- What it is: Site: 'Steel', still in development; vanilla parity and performance aims. No repo link on the page.
+- Components: No source. SKIP stays until a repo link is published.
+- Rule: no code is copied from a card without a compatible license in our repo (our repo has no LICENSE file yet).
 
 ## Decision
-SKIP for now: no verified license and no source. Re-check on the next Monday list refresh.
+SKIP: no source repo.
 
-Generated 2026-12-17 from metadata only.
+Updated 2026-12-04 from GitHub API metadata and one file read where stated.
