@@ -982,3 +982,10 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - `ChunkHolder.func_219298_c()` returns the chunk only when the holder's full-chunk future (`func_219296_a`) has completed (`getNow(null)`, then `Either.left`). So a chunk that is loaded but not yet FULL is NOT a gate pass.
 - Conclusion: the V1 predicate (1,905 / 913 CowEntity mismatches) does not model the holder's FULL state. The missing condition is most likely the completed-full-chunk check, not the distance. V2 (chunk distance) and V3 (membership transition) were rejected at runtime; the next probe should test the FULL-state check. Not yet run.
 - Workflow notes: `access$500` and `func_219219_b` names were resolved against `forge-1.16.5-36.2.39-server.jar`. Use `cd "$RUNNER_TEMP/forge"` in every step. GitHub caps annotations per step at 10, so put each dump in its own step. Bash runs with `-e`, so end diagnostic groups with `|| true`.
+
+## 2026-12-17 — RUST-01 probe V4 (FULL state + correct chunk axes), bench only
+- Runs (bot-check, draft_tracker, 240 s, 32 walking bots): 49998827676 → pairs 9,522,150; V1 mismatch 25; V2 16,183; V3 74; **V4 0**. 50000318534 → pairs 14,567,200; V1 1,510; V2 9,793,374; V3 10,005; **V4 0**.
+- V4 = vanilla add gate: inside && (forced || (holder != null && holder.func_219298_c() != null && chebyshev(entity chunk, player chunk) ≤ viewDistance)). Chunk X = field_70176_ah, chunk Z = field_70164_aj (the V1–V3 probe had the axes swapped in its chunk distance).
+- Synthetic, zero mismatches in two runs with different loads. This is parity evidence only. No gain is measured and nothing is wired into the tick path.
+- Next: a Java-oracle-tested batch path in Rust (inputs: positions, chunk, forced, FULL flag, view, range), then a same-load A/B.
+- Run 50000318534 had the hold at 32 BROKE (20 held). Its load is not the same as 49998827676, so it is a repeat, not a steady-load run.
