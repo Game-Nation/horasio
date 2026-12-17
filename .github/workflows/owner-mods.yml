@@ -19,6 +19,10 @@ on:
         description: "Boot wait limit"
         required: false
         default: "300"
+      view_distance:
+        description: "server.properties view-distance (default 6 as in all earlier runs; 4 for the chunk A/B)"
+        required: false
+        default: "6"
       alloc_profile:
         description: "true = record JFR allocation samples during the bot hold and summarise top allocation classes and sites (measurement only)"
         required: false
@@ -132,7 +136,7 @@ jobs:
           cp -f "$RUNNER_TEMP"/plugins/*.jar plugins/ 2>/dev/null || true
           echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           echo "eula=true" > eula.txt
-          RCON_PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20); printf 'online-mode=false\nserver-port=25565\nview-distance=6\nenable-rcon=true\nrcon.port=25575\nrcon.password=%s\n' "$RCON_PW" > server.properties
+          RCON_PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20); printf 'online-mode=false\nserver-port=25565\nview-distance=%s\nenable-rcon=true\nrcon.port=25575\nrcon.password=%s\n' "${{ inputs.view_distance }}" "$RCON_PW" > server.properties
           RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
           CP="$(find libraries -name '*.jar' | tr '\n' ':')$RUNJAR"
           mkdir -p "$RUNNER_TEMP/probe/classes/META-INF" && javac --release 8 -nowarn -cp "$CP" -d "$RUNNER_TEMP/probe/classes" "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/bench/tickprobe/TickProbe.java" 2>"$RUNNER_TEMP/probe/javac.err" && cp "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/mods.toml" "$RUNNER_TEMP/probe/classes/META-INF/mods.toml" && (cd "$RUNNER_TEMP/probe/classes" && jar cf "$RUNNER_TEMP/srv/mods/tickprobe-bench.jar" .) && echo "::notice title=probe::bench tick probe built (measurement only, not gameplay)" || { echo "::warning title=probe::probe build failed"; head -c 300 "$RUNNER_TEMP/probe/javac.err" 2>/dev/null; }
