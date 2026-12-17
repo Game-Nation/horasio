@@ -574,3 +574,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - .gitignore now blocks bench/lineup/modpack/, CUANTIC*, *.mrpack.
 - Inactive helpers still in tree (not used for the owner set): tools/ci/pack.py, owner_pack.py, build_pack_manifest.py, fetch_server_mods.py (disabled).
 - The only mods are the 20 in docs/MODS-MANIFEST.md, checked by tools/ci/owner_mod_set.py.
+
+## OWNER MODS CI — run 49991997666 (2026-12-04): BLOCKED at download
+- Workflow: .github/workflows/owner-mods.yml (push trigger on this branch; dispatch needs the file on the default branch).
+- Result: the first step failed with exit 3, "MODS_TOKEN secret is empty or not visible to this workflow". So the secret is not visible to this run. Nothing was downloaded, verified, booted or measured.
+- Not reachable from the agent account: repo iZentric/horasio-mods (not found), and secret names (not readable). The owner's message gave the repo as "<your-user>/horasio-mods" (placeholder), so the exact owner/name is not known.
+- Needed to continue: (1) the exact owner/name of the private mods repo; (2) confirm the Actions secret is a repository secret named exactly MODS_TOKEN on iZentric/horasio (not environment or Dependabot scope).
+- Not done: steps 3 (baseline boot), 4 (A/B of ferritecore, lazydfu, modernfix), 5 (switch steady-profile, hold, live, soak-smoke to the owner set).
+- Plugins: fetch_plugins.py skips 7 of 14 (no GitHub release asset: LuckPerms, SkinsRestorer, Chunky, WorldEdit, WorldGuard, ClaimChunk, brand plugin). Even with the mods, the plugin set is incomplete.
