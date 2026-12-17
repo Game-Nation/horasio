@@ -217,6 +217,13 @@ pub extern "C" fn ohi_packet_bound(input_len: i32) -> i32 {
 }
 
 /// Standalone experimental Forge bridge, same contract as NativeLibrary.
+///
+/// # Safety
+/// `env` and both object handles must be valid for this JVM call, and both
+/// objects must be live direct `ByteBuffer`s. Their memory ranges must not
+/// overlap or be accessed concurrently; `input_len` must fit the input buffer,
+/// and the output buffer must have room for `bound(input_len)`. The JNI handles
+/// and direct-buffer storage must remain valid for the duration of the call.
 #[export_name = "Java_ro_oxihybrid_rustnet_NativeCodec_deflate"]
 pub unsafe extern "C" fn rustnet_deflate(
     env: JniEnv, clazz: JObject, input: JObject, input_len: i32, output: JObject,
@@ -261,7 +268,7 @@ pub unsafe extern "C" fn rustchunk_swap(
     catch_unwind(AssertUnwindSafe(|| {
         let source = std::slice::from_raw_parts(src, bytes);
         let target = std::slice::from_raw_parts_mut(dst, bytes);
-        for (s, d) in source.chunks_exact(8).zip(target.chunks_exact_mut(8)) {
+        for (s, d) in source.as_chunks::<8>().0.iter().zip(target.as_chunks_mut::<8>().0.iter_mut()) {
             let mut word = [0u8; 8];
             word.copy_from_slice(s);
             d.copy_from_slice(&u64::from_ne_bytes(word).to_be_bytes());

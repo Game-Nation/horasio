@@ -50,7 +50,7 @@ static SCRATCH: Mutex<Option<HashedScratch>> = Mutex::new(None);
 
 /// How many pairs fit in `out`, as a box count, or `None` on a bad layout.
 fn layout_ok(boxes_len: usize, out_len: usize) -> bool {
-    boxes_len > 0 && boxes_len % FLOATS_PER_BOX == 0 && out_len > 0
+    boxes_len > 0 && boxes_len.is_multiple_of(FLOATS_PER_BOX) && out_len > 0
 }
 
 /// FFI: brute-force pair enumeration. Used as the runtime oracle.
@@ -210,7 +210,7 @@ pub unsafe extern "C" fn ohi_suggest_cell_size(
         Ok(a) => a,
         Err(e) => return e.code(),
     };
-    if boxes.is_empty() || boxes.len() % FLOATS_PER_BOX != 0 || out3.len() < 3 {
+    if boxes.is_empty() || !boxes.len().is_multiple_of(FLOATS_PER_BOX) || out3.len() < 3 {
         return code::ERR_BOX_LAYOUT;
     }
 

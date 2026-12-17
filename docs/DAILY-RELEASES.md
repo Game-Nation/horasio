@@ -11,14 +11,19 @@ record. Record honest failures, incomplete tests and next steps before publishin
 
 - No separately attached server, modpack, world, credentials, player data, or
   plugin JARs are published by this job. Never add these to release notes.
+- Before publication, the workflow runs `tools/check_public_tree.py --all` on
+  the checked-out reporting branch. It rejects selected tracked paths and
+  sensitive/binary suffixes; three exact `tools/ci/tick_agent/test/net/minecraft/`
+  Java files are allowlisted as project-owned synthetic fixtures. The allowlist
+  does not extend to sibling files or compiled/game binaries.
 - GitHub automatically generates source archives for release tags. The repo
   already contains 14 tracked third-party plugin JARs; `.gitattributes`
   excludes JARs and certain binary/private file types from new source archives,
   without deleting or rewriting existing tracked content. `publish_daily.sh`
   downloads the actual GitHub-generated tarball for the exact commit and blocks
-  publication if its filename/type scan finds selected unsafe paths. A clean
-  scan does **not** prove a copyright, privacy or secret-content audit. Existing
-  releases, git history and the repository itself are not cleaned by this.
+  publication if its filename/type scan finds selected unsafe paths. Neither
+  filename scan proves copyright, privacy, provenance, or secret-content safety.
+  Existing releases, git history and the repository itself are not cleaned by this.
 - No version tag is reused or moved. The script creates a `daily-YYYY-MM-DD`
   ref atomically, then creates a prerelease using `--verify-tag`. If publication
   fails after ref creation, it leaves the tag for human inspection rather than
@@ -30,9 +35,13 @@ record. Record honest failures, incomplete tests and next steps before publishin
 
 `.github/workflows/daily-release.yml` schedules 06:17 UTC and also supports
 manual dispatch. **GitHub only executes scheduled workflows from the default
-branch**; this workflow exists on the current work branch, so it is not yet a
-live daily guarantee. A future authorized integration into the default branch
-is necessary. It uses `DAILY_RELEASE_REF` if set; otherwise it explicitly
+branch**. A post-change GitHub check confirmed the default branch is `main`;
+`gh workflow list` did not list this workflow and `gh run list --workflow
+daily-release.yml` returned 404. The schedule is therefore not registered on the
+default branch and is not a live daily guarantee. A future authorized integration
+into the default branch is necessary. This branch has no common Git history with
+`main`, so that needs repository-side reconciliation; do not force-merge or
+rewrite either history. It uses `DAILY_RELEASE_REF` if set; otherwise it explicitly
 snapshots the current working branch `arena/2d96bd1f-horasio`. If that branch is
 removed or no longer represents the project, publication fails or becomes stale;
 update the configured branch and verify the release commit. GitHub's schedule

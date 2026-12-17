@@ -1,0 +1,102 @@
+name: owner mod set boot (private jars)
+
+# Boots the isolated test server with the owner's 20 mods (private repo) and the
+# plugins fetched by fetch_plugins.py. Jars are downloaded with MODS_TOKEN (read-only,
+# private repo only), verified against docs/MODS-MANIFEST.md, and never uploaded
+# as artifacts. The token is only in the download step's environment.
+
+on:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [.github/workflows/owner-mods.yml]
+  workflow_dispatch:
+    inputs:
+      mods_repo:
+        description: "Private repo that holds the release 'mods' (owner/name)"
+        required: false
+        default: "iZentric/horasio-mods"
+      seconds:
+        description: "Boot wait limit"
+        required: false
+        default: "300"
+
+permissions:
+  contents: read
+
+jobs:
+  boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: download the owner mods (private release, token in env only)
+        env:
+          GH_TOKEN: ${{ secrets.MODS_TOKEN }}
+          MODS_REPO: ${{ inputs.mods_repo }}
+        run: |
+          set -uo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::MODS_TOKEN secret is empty or not visible to this workflow"
+            exit 3
+          fi
+          mkdir -p "$RUNNER_TEMP/owner-mods"
+          gh release download mods -R "$MODS_REPO" -D "$RUNNER_TEMP/owner-mods" --clobber 2>&1 | sed "s/${GH_TOKEN}/***/g" || true
+          ls "$RUNNER_TEMP/owner-mods" | wc -l | while read -r n; do echo "::notice title=download::files=$n"; done
+
+      - name: verify the owner set (exact names, sizes, sha256)
+        run: |
+          set -uo pipefail
+          python3 tools/ci/owner_mod_set.py verify "$RUNNER_TEMP/owner-mods" | tee "$RUNNER_TEMP/verify.txt"
+          rc=${PIPESTATUS[0]}
+          echo "::notice title=owner set::rc=$rc"
+          exit $rc
+
+      - name: plugins (hash-checked; skipped entries are named)
+        run: |
+          set -uo pipefail
+          python3 tools/ci/fetch_plugins.py --dir "$RUNNER_TEMP/plugins" > "$RUNNER_TEMP/plugins.txt" 2>&1 || true
+          tail -20 "$RUNNER_TEMP/plugins.txt" | while IFS= read -r l; do echo "::notice title=plugins::${l//'%'/'%25'}"; done
+          echo "jars: $(ls "$RUNNER_TEMP/plugins"/*.jar 2>/dev/null | wc -l)"
+
+      - name: install Forge 1.16.5-36.2.42 (official installer, isolated, bench only)
+        run: |
+          set -uo pipefail
+          FV=1.16.5-36.2.42
+          mkdir -p "$RUNNER_TEMP/srv" && cd "$RUNNER_TEMP/srv"
+          curl -fsSL --retry 3 -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${FV}/forge-${FV}-installer.jar"
+          timeout 900 java -jar installer.jar --installServer > install.log 2>&1 || true
+          tail -3 install.log | while IFS= read -r l; do echo "::notice title=forge install::${l//'%'/'%25'}"; done
+          ls forge-${FV}*.jar 2>/dev/null | grep -v installer | head -1
+
+      - name: place mods and plugins, boot, record
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/srv"
+          mkdir -p mods plugins
+          cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/
+          cp -f "$RUNNER_TEMP"/plugins/*.jar plugins/ 2>/dev/null || true
+          echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
+          echo "eula=true" > eula.txt
+          printf 'online-mode=false\nserver-port=25565\nview-distance=6\n' > server.properties
+          RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
+          [ -n "$RUNJAR" ] || { echo "::error::no Forge run jar"; exit 4; }
+          (java --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
+          limit=${{ inputs.seconds }}
+          for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
+          if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
+          grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -20 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
+          pid=$(pgrep -f "$RUNJAR" | head -1); [ -n "$pid" ] && echo "::notice title=rss::$(ps -o rss= -p "$pid" | tr -d ' ') KiB at boot"
+          pkill -f "$RUNJAR" || true
+          echo "boot.log lines: $(wc -l < boot.log)"
+          {
+            echo "## Owner mod set boot"
+            echo "- mods on server: $(ls mods/*.jar | wc -l) (manifest check: see owner set step)"
+            echo "- plugins on server: $(ls plugins/*.jar 2>/dev/null | wc -l) of 14 (skipped ones are named in plugins.txt)"
+            echo "- Done reached: $(grep -aq 'Done (' boot.log && echo yes || echo no)"
+          } >> "$GITHUB_STEP_SUMMARY"

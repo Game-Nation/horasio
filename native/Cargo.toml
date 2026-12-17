@@ -7,6 +7,7 @@ members = [
     "kernels/afk_idle",
     "kernels/net_stage",
     "kernels/entity_cull",
+    "kernels/tracker_delta",
     # cramming is NEW and it is the one that matters: Ferrite measured 14ms ->
     # 0.03ms on tickCramming and 60ms -> 21ms on total entity tick at 1000+
     # mobs, with zero mismatches across 10.8M oracle checks. That is the largest

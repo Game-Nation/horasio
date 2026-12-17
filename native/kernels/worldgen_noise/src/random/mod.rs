@@ -15,6 +15,7 @@ pub mod xoroshiro128;
 /// Global seed uniquifier used to generate unique seeds based on time.
 static SEED_UNIQUIFIER: AtomicU64 = AtomicU64::new(8682522807148012u64);
 
+#[allow(deprecated)] // fetch_update is the MSRV-1.88 spelling; see the note below
 pub fn get_seed() -> u64 {
     // `AtomicU64::try_update` is still unstable on the toolchain this workspace
     // pins (1.88), and a kernel that needs nightly cannot ship in a release

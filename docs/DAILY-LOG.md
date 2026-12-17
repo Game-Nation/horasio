@@ -593,3 +593,354 @@ current start lacks eight required mods and reports Forge 36.2.39. No A/B
 performance claim. Raw console snapshot retained privately in Dropbox with
 verified content hash; only a snapshot, not the complete future log or a
 public workflow artifact. See `docs/PRIVATE-HYBRID-CANDIDATE.md`.
+
+### 2026-12-04 — final reference review and release-tree guard
+
+- Reviewed the last five BeichenMC reference files (README, AGENTS,
+  ARCHITECTURE, SECURITY, THIRD_PARTY_NOTICES). Added only scoped notes on
+  exact-file provenance and bounded trust-boundary testing. BeichenMC's
+  Java 26.4 runtime extraction, architecture, policies and license summaries
+  are not Horasio requirements or blanket reuse permission.
+- Added an exact-path allowlist for the three existing project-owned synthetic
+  Java fixtures in `tools/check_public_tree.py`, without allowing new files,
+  siblings, or binary suffixes. The daily release workflow now tests that guard
+  and scans all tracked paths before publication; archive inspection remains a
+  separate gate. These filename checks are not a license, privacy, or secret
+  audit.
+- Local verification: daily-release tests 3/3, public-tree tests 4/4 and GC-flag
+  tests 3/3 passed; `python3 tools/check_public_tree.py --all` and
+  `git diff --check` passed. The broader `verify_mixin_sources.py` check reported
+  1 failure (its soak-workflow push-trigger assertion) and 1 blocked compile
+  check (`javac` unavailable); the soak workflow was not changed. This is a
+  release-safety improvement, not a server, client, or performance result.
+- Post-push GitHub check: default branch is `main`; `gh workflow list` omits
+  `Daily progress release`, and `gh run list --workflow daily-release.yml`
+  returned 404. The scheduled workflow is not registered on the default branch.
+  Its prior integration attempt is blocked by unrelated branch histories; no
+  release was published and no history was rewritten. This branch alone cannot
+  guarantee daily automation.
+
+### One-agent hybrid milestone — clean build and Rust mod smoke
+
+The owner delegated the architecture choice and requested steady progress toward
+a functioning server by next week. I chose the existing 1.16.5 JVM hybrid as
+the compatibility host for the unchanged Forge client and Java/Bukkit APIs;
+Rust remains for bounded server-side kernels/bridges that can be tested. This is
+not a promise to rewrite the Forge/Bukkit runtime in Rust or a production
+stability guarantee.
+
+- Claimed issue #8 for the clean-checkout packaging/build prerequisite; unclaimed
+  issue #50 after recording the JFR profile and switching the priority to the
+  full hybrid. The issue #8 local-script task itself is not being called done.
+- `build.yml` first passed at `e7c20478` except strict Clippy, which rejected
+  `rustnet_deflate` for missing `# Safety` documentation. Added the JNI buffer
+  contract in `native/kernels/packet_zlib/src/jni.rs`, commit `dcd31856`, then
+  reran [49762179374](https://github.com/iZentric/horasio/actions/runs/49762179374):
+  workflow success, including all Rust tests, strict Clippy, release library and
+  symbol checks, Java/JUnit, and the Arclight job. The baseline server was empty
+  of owner mods/plugins and used Arclight Forge 36.2.39. RSS annotations were
+  from that empty baseline; not a full-pack resource comparison.
+- Push-triggered [mod-jar run 49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
+  succeeded: build, load into Arclight, and the EssentialsX-to-Rust harness jobs
+  all passed. In the checked-in load script, success requires an `OxiHybrid
+  backend` marker, server `Done`, at least one synthetic bot joining, and the
+  `full` bot joining and staying connected. Only the produced OxiHybrid jar is
+  placed in the clean Arclight 1.16.5 server. I attempted both `gh run download`
+  for its load/AFK/build log artifacts and `gh run view --log`; each failed with
+  EOF from the signed Actions-results blob host, which is outside this sandbox's
+  network allowlist. Therefore the exact marker/backend choice and bot/sweep
+  counts remain unread. The script accepts native or Java fallback, and its
+  collision-hook sweep count is informational rather than a job gate: this run
+  does not establish native selection or mixin behavior. The separate AFK
+  harness compiles against EssentialsX 2.20.1 and requires the synthetic
+  bridge/JNI/Rust decision chain to pass; it is not the owner's EssentialsX
+  2.19.7 plugin running in Bukkit. These are not an unchanged Forge 36.2.42
+  client or owner-pack test.
+- This sandbox has no local Java or Cargo toolchain; hosted CI provided these
+  checks. No VPS/live world was touched. No full pack, all 14 working plugins,
+  original-client gameplay, 24-hour stability or performance gain is claimed.
+  The private candidate remains 14 matched server mods/14 plugins with eight
+  missing or hash-mismatched mod inputs and a 36.2.39 engine versus client
+  target 36.2.42. The prior hosted verify-only audit discarded its downloads.
+- Next: find a private, safe path to a complete candidate and compatible
+  hybrid runtime; boot it in a bounded isolated environment; test the unchanged
+  client and real plugin/mod behavior before any optimization or A/B.
+
+### Clean-checkout build entrypoint — Rust + OxiHybrid mod artifact
+
+Continued the bounded issue #8 packaging task after the prior CI smoke. The old
+root `scripts/build.sh` only printed stale Tenet/Farmer's Delight clone commands;
+this changes it into the build command for the current repository artifact:
+
+- On Linux, it checks for Rust 1.88+, matching JDK 11+, Python, and archive
+  tools; it does not install toolchains. It obtains only the compile-time Mixin
+  annotation jar, runs Rust workspace tests, strict Clippy and release build,
+  checks the Java/Rust ABI source contract, invokes `tools/ci/build_mod.sh` for
+  the Java 8 mod, its compression proof and jar reachability/purity checks, and
+  prints the resulting ignored local jar path and SHA-256.
+- `.github/workflows/mod-jar.yml` now runs this command on a clean runner, uses
+  the pinned local Rust toolchain action, and watches the script and its build
+  inputs. It still runs the separate Arclight-load and EssentialsX bridge jobs.
+- Local checks: `bash -n scripts/build.sh`; ABI and refmap checks; workflow
+  verifier (345 checks); public-tree scan; public-tree tests 4/4; `git diff
+  --check`. The actual local build is **blocked** because Cargo is absent.
+- Hosted [mod-jar run 49764960967](https://github.com/iZentric/horasio/actions/runs/49764960967)
+  passed the entrypoint, uploaded the artifact, and passed both Arclight-load
+  and AFK-bridge jobs. This proves the component build path and the configured
+  synthetic smoke only. Exact backend choice and bot/sweep counts are not in
+  the run summary; the checked-in script accepts Java fallback, and the hook
+  sweep is informational. No native-selection or mixin-effect claim follows.
+- This script does not download Mojang files, apply patches to a hybrid server,
+  assemble the owner's private pack, accept EULA, or start a game. It builds the
+  mod artifact only. `native/Cargo.lock` is absent, dependency hashes and ZIP
+  timestamps are not normalized, so it is not yet a byte-for-byte reproducible
+  build. The issue body’s full server-source/patch path remains unimplemented;
+  issue #8 is open and was unclaimed after recording this bounded result at
+  [comment 7766019445](https://github.com/iZentric/horasio/issues/8#issuecomment-7766019445).
+- No private pack, VPS, live world or player data was touched. Eight mod inputs
+  and the Forge 36.2.39/36.2.42 mismatch remain the critical blockers for the
+  full-pack/client target.
+
+### MET-01 — one-second process sampler and synthetic smoke
+
+- Claimed MET-01 in [STATUS #51 comment 7766576165](https://github.com/iZentric/horasio/issues/51#issuecomment-7766576165),
+  after checking open issues and searching for a duplicate `process metrics`
+  issue. The task is only the clean synthetic Arclight/OxiHybrid smoke.
+- Commit `e87a0f5b` added one-second `/proc` + optional `jstat` + unified-GC-log
+  sampling and artifact upload. Hosted [run 49768432484](https://github.com/iZentric/horasio/actions/runs/49768432484)
+  passed sampler tests/build/AFK bridge but its Arclight load step failed with
+  exit 2. The artifact upload step succeeded; direct run-log and artifact
+  download returned EOF from the signed results host, so the failure cause and
+  artifact contents could not be inspected.
+- Commit `38ef7eef` made unavailable network-namespace counters explicitly blank
+  rather than fatal, added a regression test for missing `/proc/<pid>/net/dev`,
+  and added staged failure logs and a summary annotation. Local validation:
+  process-metrics tests 10/10, resource-stats test 1/1, workflow verifier 346
+  checks, extracted workflow `bash -n`, public-tree scan and `git diff --check`.
+- Follow-up hosted [run 49770084121](https://github.com/iZentric/horasio/actions/runs/49770084121)
+  passed build, sampler, AFK bridge and the synthetic load gate. It uploaded
+  `mod-load-resources-49770084121` (30,899 bytes); its check-run annotation
+  reports 154 one-second samples over 154 seconds (idle/smoke/shutdown:
+  26/127/1), `jstat` heap data in 153 samples, and GC-log parsing in 154.
+  Final-sample values: CPU 0.67 cores / 16.75% of host, RSS 1,710,804,992 B,
+  JVM heap 705,301,504 B, 55 threads, 162 cumulative GC pauses / 2,132.85 ms,
+  and network-namespace totals 229,925,086 RX / 8,870,083 TX bytes. The CPU and
+  memory values are points, not run averages or peaks; network is namespace-wide,
+  not process-local. The raw CSV was not downloaded/re-analyzed in this sandbox.
+- MET-01 is done for this synthetic smoke only. Neither this nor the earlier
+  failure establishes full-pack compatibility, an unchanged real Forge-client
+  join, owner plugin behavior, tick p50/p95, a comparable A/B gain, doubled
+  capacity or 24-hour stability. The earlier failure cause remains unknown;
+  the successful rerun is not attributed to a proven causal fix. No private pack,
+  live world or VPS was touched.
+
+### RUST-01 — trace the selected profile candidate
+
+- Searched issue history/duplicates and open PRs; claimed the existing synthetic
+  profile issue #50 in [comment 7766823802](https://github.com/iZentric/horasio/issues/50#issuecomment-7766823802).
+- Verified [profile run 49757096630](https://github.com/iZentric/horasio/actions/runs/49757096630),
+  commit `e7c204788d4260b916dc4217b18ebccf42673528`. The hosted check annotation
+  reports a valid CPU-sampled JFR, 30/30 synthetic clients, 1,077 Server-thread
+  samples, with `AbstractBlock$AbstractBlockState.func_204520` at 3.90% self
+  samples. These are not tick-time or MSPT shares; the raw artifact is
+  inaccessible from this sandbox.
+- Traced the versioned MCPConfig `1.16.5-20210115.111550` mapping entry:
+  `AbstractBlock$AbstractBlockState.func_204520_s` has descriptor `()Lcux;`,
+  and `cux` maps to `net/minecraft/fluid/FluidState`. This is a no-argument
+  Java-owned state accessor, not a numeric kernel. Recreating modded fluid-state
+  lookup in Rust would mirror Java object/registry behavior and require a JNI
+  boundary; the top profile sample does not justify it. Rejected this candidate
+  without changing code.
+- The same profile puts `VoxelShapeSpliterator.func_234878` at 3.16%. Its
+  `tryAdvance(Consumer)Z` path iterates Java voxel shapes. Existing
+  `spatial_hash` computes pairs of AABBs and does not replace shape traversal,
+  union or selection-context behavior; the mixin only observes sampled sweeps.
+  No Rust port or optimization follows from that mismatch. The raw stack needed
+  to trace the other `ServerChunkProvider` entries is not available here.
+- No source, Rust code, microbenchmark or A/B changed. RUST-01 remains queued
+  for another profile candidate with accessible caller/stack evidence and a
+  narrow, parity-testable kernel. Unclaimed issue #50 after recording the result
+  in [comment 7766903997](https://github.com/iZentric/horasio/issues/50#issuecomment-7766903997).
+
+### Status dashboard — product best-history wiring
+
+- Added `best_history: []` to the status snapshot and connected the dashboard to
+  a product-only SVG history chart and evidence table. Rows require a kept
+  product scope, one benchmark ID, a valid UTC date, commit/run URL and all five
+  metrics; exploratory and synthetic scopes are excluded. The current empty
+  state explicitly says that no qualifying owner-pack product result exists.
+- Updated the site schema guidance and added unit/static wiring coverage. The
+  site verifier now resolves root-relative static assets under `site/`, and the
+  existing hybrid comparison page now has the required site navigation.
+- Local checks: heartbeat tests and JavaScript syntax checks passed; site
+  verifier 140/140, GC parser self-test 6/6, tick-analysis unittest 1/1,
+  public-tree scan and `git diff --check` passed. No benchmark was run in that
+  dashboard change; the product best remains NOT ESTABLISHED and the G1 matrix
+  was pending at that point.
+
+### PERF-01 — exploratory G1 matrix and collector follow-up
+
+- The plain-G1 versus Aikar-G1 matrix
+  [49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
+  completed successfully at `72781d073f901519e635d23064e1af33d4707cb6`.
+  Both the 2G and 3G jobs completed all four same-runner ABBA arms. Recovery
+  summaries from [49783744662](https://github.com/iZentric/horasio/actions/runs/49783744662)
+  and [49783744797](https://github.com/iZentric/horasio/actions/runs/49783744797)
+  reported all four arms in each stratum. All arms confirmed 30 synthetic bots
+  for roughly 118–119 seconds; each job used Temurin JDK 11.0.33.1. The 2G and
+  3G jobs captured distinct fixtures (`ee71aa7c…` and `2dd4fb94…` respectively).
+- Means below are across the two repeats per arm; max GC pause is the worst
+  complete-run GC-log pause across those two repeats. At 2G, plain G1 → Aikar:
+  CPU 13.5% → 13.5% host, RSS 2,101.5 → 2,550 MB, tick-method p50/p95
+  7.356/17.782 → 7.234/17.564 ms, and max STW GC pause 199.729 → 69.719 ms.
+  At 3G, CPU 14.5% → 13.5%, RSS 2,695 → 3,624 MB, tick-method p50/p95
+  9.029/20.165 → 8.590/19.064 ms, and max pause 184.347 → 129.230 ms.
+  Aikar lowered tick-method p95 and GC pause metrics but used substantially
+  more RSS (21.3% more at 2G; 34.5% at 3G). These two repeats on a short
+  synthetic public subset do not justify promoting Aikar or a product gain.
+- To follow the no-clear-winner rule, the next configuration test compared
+  Aikar G1 with Shenandoah at 2G in
+  [run 49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625),
+  commit `a0695e2fa5ffe035a8c33db9f2619380eea255cd`. All four ABBA arms were
+  valid. Complete GC-log metrics were recovered by
+  [49787630415](https://github.com/iZentric/horasio/actions/runs/49787630415).
+  Aikar → Shenandoah means: tick-method p50/p95 6.311/15.001 → 7.404/18.322
+  ms, CPU 12.0% → 13.5% host, RSS 2,561 → 2,553.5 MB, mean whole-run GC time
+  1,261.324 → 219.758 ms, and worst STW pause 118.849 → 48.905 ms. Shenandoah
+  reduced GC pauses but worsened tick p95 by 22.1% and CPU by 1.5 percentage
+  points; it is not retained. Neither test is a full-pack or product benchmark.
+- The generic artifact recovery now parses `gc.log` when a JSON GC summary is
+  absent, so maximum pauses are not lost to the aggregate receipt fallback.
+  Commit `493e0f36` added this narrowly scoped path and a regression test;
+  `test_recover_bench_summary.py` passed 2/2 and `gc_parse.py --self-test`
+  passed 6/6. Full numbers and interpretation are kept in `docs/BEST.md`;
+  product metrics remain NOT MEASURED and product `best_history` remains empty.
+
+## PERF-01 — valid one-flag `ParallelRefProcEnabled` ABBA
+
+- Hosted [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+  at commit `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` completed both heap
+  strata. A = plain G1/JDK 11 default `ParallelRefProcEnabled=true` with
+  `{default}` origin; B = same plain G1 plus only
+  `-XX:-ParallelRefProcEnabled`, effective `false` with `{command line}` origin.
+  Recovery [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091)
+  and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+  confirmed the per-arm evidence.
+- All eight arms passed the live-flag, loopback-only listener, clean tick-agent
+  match/close with zero drops, 4/4 `HELD all` shards, ≥90-second sampled-full-
+  population, CPU/RSS and parseable GC gates. The observed sampled intervals
+  were 118.65–119.15 s with 30 synthetic bots. Each heap job restored the same
+  captured fixture across A/B/A/B; fixture hashes differ between independent
+  2G (`9fbbc6ab…`) and 3G (`726ebd27…`) jobs, so compare only within a heap.
+- Mean A→B results at 2G: CPU 17.5→18.0% host, RSS 2,048→2,045 MB,
+  tick-method p50/p95 10.093/23.971→10.404/25.835 ms, mean pause count/GC
+  total 52 / 1,871.668→51 / 1,840.357, and worst full-run STW pause
+  233.952→173.856 ms. At 3G: CPU 18.0→18.0%, RSS 2,516→2,640 MB,
+  p50/p95 11.489/25.086→11.506/25.790 ms, mean pause count/GC total
+  43.5 / 1,648.262→44.5 / 1,699.404, and worst pause 153.401→161.434 ms.
+- Mixed result; no setting is promoted. This completes the requested
+  one-flag synthetic comparison, not the full-pack PERF-01 objective. Owner
+  mod inputs and verified Forge 36.2.42 runtime remain blocked; no real-client,
+  24-hour, capacity or product-best conclusion follows. Detailed table and
+  caveats are in `docs/BEST.md` and `docs/NEXT.md`.
+
+## PERF-01 — `G1HeapRegionSize` ABBA and fresh profile
+
+- Workflow work: `600462f1` added `G1HeapRegionSize` to JVM receipts;
+  `1cc9fbf3` made the B-arm attribution regex whitespace-tolerant;
+  `880b97a5` added and successfully exercised the single-heap selector. An
+  intermediate job-level `matrix.heap` condition in `2e87e0d2` was rejected by
+  GitHub's workflow parser with HTTP 422; matrix filtering was moved into the
+  matrix expression. Focused workflow-safety tests passed 4/4, recovery tests
+  6/6, workflow YAML parsed, extracted experiment shell and `mf_hold.sh` passed
+  `bash -n`, `git diff --check` passed, and local JDK 11 flag output matched the
+  validator.
+- Valid 2G ABBA: [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114)
+  at `880b97a50f5d4ebf5c2007dc871e112c51739726`, all four arms passed;
+  recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872).
+  Fixture manifest SHA-256 was
+  `b5b60a7756b4f2506c38cad2f695ed266132aeb5cc8f05e4f5f5cdc8ebb2e300`.
+- Valid 3G ABBA matrix job: [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933)
+  at `1cc9fbf386189f43a5a316029738ef8023cd77ab`, all four arms passed;
+  recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335).
+  The overall workflow failed because its sibling 2G job was invalid. The 3G
+  fixture manifest SHA-256 was
+  `c88141666186d0300a86ec1d5226e1f88208de0b856973237ab59ea91c7d7308`.
+- 2G A→B means across two repeats: CPU 17.5→18.5% host, RSS 2,095.5→2,035 MB,
+  tick-method p50/p95 10.312/25.016→10.608/25.184 ms, mean pause count / total
+  GC 46.5 / 1,764.664→51.5 / 2,014.097, worst full-run STW 189.638→185.740 ms.
+  3G A→B: CPU 11.5→12.0%, RSS 2,703→2,669.5 MB, p50/p95
+  7.304/13.214→7.451/13.272 ms, pauses / total 46.5 / 1,463.347→44.5 /
+  1,327.838, worst pause 116.341→203.985 ms. Both fixtures differ, so compare
+  only within heap. Results are mixed; do not promote 8 MiB or change defaults.
+- The later 3G-only retry [49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159)
+  failed validity because B arm 2 held 3/4 shards; recovery
+  [49832873142](https://github.com/iZentric/horasio/actions/runs/49832873142)
+  confirms the invalid arm. Do not interpret that retry.
+- Following the mixed flag result, fresh profile
+  [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+  passed JFR checks with 30/30 synthetic bots, 1,296 Server-thread samples and
+  a 1,481,238-byte recording. Top shares: `AbstractBlockState.func_204520`
+  3.32%, `VoxelShapeSpliterator.func_234878` 3.16%, `HashMap.remove` 2.85%,
+  `Long2ObjectOpenHashMap.find` 2.55%, `HashMap.getNode` 2.47%. CPU sample
+  shares are not MSPT. Java-owned object/shape/collection calls offer no
+  justified bounded Rust kernel; no code or A/B was made.
+- Full pack is not hash-clean (`fetched=0 already=6 failed=0 bad_hash=1`); these
+  are not product metrics, real-client proof, 24-hour evidence or capacity
+  claims. No live server/world was touched. Product best and site history stay
+  NOT MEASURED / empty. Exact blockers and next queue item are in `docs/NEXT.md`.
+
+## PERF-01 — Lithium partial-evidence reconciliation
+
+- Reviewed successful synthetic compatibility/actions run
+  [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873).
+  Its original check annotations expose only `run-1-A` and `run-2-B`: A had
+  30 bots, 5,985 ticks, tick-method p50/p95/p99 7.330/12.720/17.066 ms,
+  CPU 11% host, RSS 2,553 MB and 102 / 1,515.429 ms whole-run GC pauses;
+  B had 30 bots, 5,984 ticks, p50/p95/p99 5.235/10.001/13.001 ms, CPU 10%,
+  RSS 2,560 MB and 86 / 1,375.384 ms pauses. These are two arm-labelled
+  fragments, not the complete ABBA result or whole-tick MSPT.
+- The later recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
+  completed and its annotations say `valid arms: A=2 B=2`, but the visible
+  `run 2 arm B` lines repeat values from the original `run-1-A` annotation
+  (p50 7.330 ms; GC 102 / 1,515.429 ms) and do not expose a complete,
+  consistently associated four-arm table. Downloads of the original and
+  recovered artifacts, and local `gh run view --log`, each returned EOF.
+- Decision: keep this experiment quarantined and out of measured PERF-01
+  comparisons. Do not compute an ABBA mean or infer a Lithium effect from the
+  two visible original arms or the recovery's validity count. The experiment
+  used an unofficial Lithium Forge pre-release and has explicit instability /
+  world-damage warnings; it is synthetic and proves neither full-pack safety,
+  whole-tick MSPT, capacity, original Forge-client compatibility nor 24-hour
+  stability. Details are cross-linked in `docs/BEST.md`, `docs/NEXT.md` and
+  `docs/AGENT-MEMORY.md`.
+
+## PERF-01 — complete Lithium ABBA receipt recovered; bundle not promoted
+
+- To resolve the missing arm association, commit `7869c046` added
+  `tools/ci/summarize_lithium_receipt.py`: one check annotation per arm, strict
+  ABBA order, valid gate, CPU/RSS, tick sample, whole-run GC, action-probe and B
+  candidate/config markers. The four focused summarizer tests passed; workflow
+  safety passed 5/5 and recovery tests 6/6; YAML/shell syntax and the
+  public-tree check passed.
+- Hosted recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304)
+  completed successfully against original run
+  [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873).
+  It reported the expected 1-A / 2-B / 3-B / 4-A sequence, all four `VALID`,
+  and `valid arms: A=2 B=2`. Both B arms showed the same candidate SHA prefix
+  `dac7f49678d3`, Lithium loaded, and the entity-filtering mixin disabled. The
+  raw recovered artifact still returned EOF; values below are from these hosted
+  check annotations, not a local artifact inspection.
+- Four-arm values (A1, B1, B2, A2): tick-method p50/p95/p99 respectively
+  7.330/12.720/17.066, 5.235/10.001/13.001, 4.908/9.085/12.071,
+  7.517/12.736/16.973 ms; CPU 11/10/9/10% host; RSS 2,553/2,560/2,564/2,575
+  MB; whole-run GC pauses/time/max STW 102/1,515.429/72.607,
+  86/1,375.384/91.175, 85/1,342.448/76.919, 101/1,508.442/71.593.
+- Means A (arms 1,4)→B (arms 2,3): p50/p95/p99 7.424/12.728/17.020→
+  5.072/9.543/12.536 ms; CPU 10.5→9.5% host; RSS 2,564→2,562 MB; mean GC
+  101.5 pauses / 1,511.936→85.5 / 1,358.916 ms; worst full-run STW
+  72.607→91.175 ms. This is a mixed synthetic result: tick-method percentiles
+  and mean GC totals fell, but worst STW increased 25.6%. The B treatment is a
+  combined unofficial Lithium pre-release plus mixin disable, not Lithium-only
+  attribution. Do not promote it or treat these diagnostics as whole-tick
+  MSPT, full-pack, capacity, unchanged Forge-client or 24-hour proof.

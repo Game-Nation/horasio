@@ -67,6 +67,19 @@ sync-chunk-writes=false
 enable-command-block=false
 motd=oxihybrid hold
 PROPS
+  if [ "${HOLD_LOOPBACK_ONLY:-0}" = 1 ]; then
+    printf 'server-ip=127.0.0.1\n' >> "$1/server.properties"
+  fi
+  # Bots walking over uneven terrain trigger the vanilla "Flying is not enabled"
+  # kick. Allowing flight is a bench-only config setting for the fixture arms.
+  if [ "${HOLD_ALLOW_FLIGHT:-0}" = 1 ]; then
+    printf 'allow-flight=true\n' >> "$1/server.properties"
+  fi
+  # Bench-only config A/B: no mob or animal spawning, so entity collision work
+  # comes from the bots, not from a growing mob population.
+  if [ "${HOLD_NO_MOBS:-0}" = 1 ]; then
+    printf 'spawn-monsters=false\nspawn-animals=false\nspawn-npcs=false\n' >> "$1/server.properties"
+  fi
   if [ -n "${HOLD_WORLD_SEED:-}" ]; then
     printf 'level-seed=%s\n' "$HOLD_WORLD_SEED" >> "$1/server.properties"
   fi
@@ -406,6 +419,34 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           for pl in "$src_plugins"/*.jar; do
             [ -f "$pl" ] && cp -f "$pl" "$dir/plugins/" && pn=$((pn+1))
           done
+          # ONE-PLUGIN A/B, LABELLED. HOLD_OMIT_PLUGINS names jars to leave out of
+          # this bench copy only (e.g. ProtocolLib.jar, which sits on the server
+          # thread's packet-send path in the 1.5 s stall dump). The receipt says
+          # which were removed; this is never the owner's configuration.
+          for omit in ${HOLD_OMIT_PLUGINS:-}; do
+            if [ -f "$dir/plugins/$omit" ]; then
+              rm -f "$dir/plugins/$omit" && pn=$((pn-1))
+              say "  OMITTED plugin for bench A/B only: $omit"
+            fi
+          done
+          # ONE CONFIG KEY, LABELLED. HOLD_PROTOCOL_INJECTION sets ProtocolLib's
+          # `injection method` (valid: NETWORK_SERVER_OBJECT, NETWORK_MANAGER_OBJECT,
+          # NETWORK_HANDLER_FIELDS; read from PlayerInjectHooks in the jar). The plugin
+          # jar is unchanged; only its config in this bench copy differs.
+          if [ -n "${HOLD_PROTOCOL_INJECTION:-}" ] && [ -d "$dir/plugins" ]; then
+            mkdir -p "$dir/plugins/ProtocolLib"
+            printf 'global:\n  injection method: %s\n' "$HOLD_PROTOCOL_INJECTION" > "$dir/plugins/ProtocolLib/config.yml"
+            say "  ProtocolLib injection method set for bench A/B only: $HOLD_PROTOCOL_INJECTION"
+          fi
+          # TEST-ONLY UPSTREAM JAR. The manifest pins EssentialsX 2.19.7 at sha1
+          # e82a3ce5…; the current GitHub asset is a different build (sha1 1142297f…,
+          # same plugin.yml name/main/version). The pin is not changed. For this bench
+          # copy only, the upstream bytes replace the rejected jar, labelled in the receipt.
+          if [ -n "${HOLD_UPSTREAM_JAR:-}" ] && [ -f "$HOLD_UPSTREAM_JAR" ]; then
+            rm -f "$dir/plugins/EssentialsX-2.19.7.jar"
+            cp -f "$HOLD_UPSTREAM_JAR" "$dir/plugins/EssentialsX-2.19.7.jar" && pn=$((pn+1))
+            say "  UPSTREAM EssentialsX jar used for bench A/B only, sha1=$(sha1sum "$dir/plugins/EssentialsX-2.19.7.jar" | cut -d' ' -f1); manifest pin NOT changed"
+          fi
           say "  pluginuri pe server: $pn (din $src_plugins)"
         else
           # The honest line. The local jars are gitignored, so this run measures
@@ -473,6 +514,16 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
 
   # Diagnostic-only control. This changes the network protocol and workload;
   # it is not comparable as an optimization or a capacity measurement.
+  # Workflow-command notice: lands in the API annotations straight from the step log.
+  echo "::notice title=pre-start config::view-distance=$(grep -a '^view-distance=' "$dir/server.properties" | cut -d= -f2) simulation-distance=$(grep -a '^simulation-distance=' "$dir/server.properties" | cut -d= -f2) override=${HOLD_VIEW_DISTANCE:-none}"
+  # Single-setting A/B override (one arm changes only view-distance). Printed so the receipt names it.
+  if [ -n "${HOLD_VIEW_DISTANCE:-}" ]; then
+    case "$HOLD_VIEW_DISTANCE" in
+      [0-9]|[0-9][0-9]) sed -i "s/^view-distance=.*/view-distance=$HOLD_VIEW_DISTANCE/" "$dir/server.properties"
+        say "  CONFIG A/B: view-distance=$HOLD_VIEW_DISTANCE (only setting changed; simulation-distance unchanged)" ;;
+      *) say "  INVALID CONFIG: HOLD_VIEW_DISTANCE must be an integer, got '$HOLD_VIEW_DISTANCE'"; exit 1 ;;
+    esac
+  fi
   if [ "${HOLD_DIAG_DISABLE_COMPRESSION:-0}" = "1" ]; then
     sed -i 's/^network-compression-threshold=.*/network-compression-threshold=-1/' "$dir/server.properties"
     say "  DIAGNOSTIC: network compression disabled; different workload, not an A/B performance result"
@@ -735,6 +786,48 @@ PY
   say "  BOOT: Done în ${booted}s"
   server_affinity=$(awk '/^Cpus_allowed_list:/ {print $2}' "/proc/$pid/status" 2>/dev/null || true)
   say "  SERVER_AFFINITY actual=${server_affinity:-unavailable}"
+  if [ "${HOLD_LOOPBACK_ONLY:-0}" = 1 ]; then
+    if ! command -v ss >/dev/null 2>&1; then
+      say "  INVALID: ss is required to verify the loopback-only listener"
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      continue
+    fi
+    listeners=$(ss -H -ltn 'sport = :25565' 2>/dev/null | awk '{print $4}')
+    if [ "$listeners" != "127.0.0.1:25565" ] && [ "$listeners" != "[::ffff:127.0.0.1]:25565" ]; then
+      say "  INVALID: expected only IPv4 loopback; observed ${listeners:-no listener}"
+      kill "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      continue
+    fi
+    say "  NETWORK: Minecraft listener verified as loopback-only; observed $listeners"
+  fi
+
+  if [ "${HOLD_JVM_FLAGS_SNAPSHOT:-0}" = 1 ]; then
+    flag_file="$dir/jvm-flag.txt"
+    flag_output="$dir/jvm-flags-output.txt"
+    if ! command -v jcmd >/dev/null 2>&1; then
+      printf 'INVALID: jcmd is unavailable\n' > "$flag_file"
+    else
+      jcmd "$pid" VM.flags -all > "$flag_output" 2>&1
+      jcmd_status=$?
+      flag_line=$(grep -aE '^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=' "$flag_output" | tail -1 || true)
+      region_line=$(grep -aE '^[[:space:]]*size_t[[:space:]]+G1HeapRegionSize[[:space:]]*=' "$flag_output" | tail -1 || true)
+      if [ -n "$flag_line" ]; then
+        printf '%s\n' "$flag_line" > "$flag_file"
+        say "  JVM_FLAG: $flag_line"
+        if [ -n "$region_line" ]; then
+          printf '%s\n' "$region_line" >> "$flag_file"
+          say "  JVM_FLAG: $region_line"
+        fi
+      else
+        jcmd_detail=$(tail -5 "$flag_output" | tr '\n' ' ' | cut -c1-400)
+        printf 'INVALID: jcmd status=%s; ParallelRefProcEnabled line missing; detail=%s\n' "$jcmd_status" "${jcmd_detail:-no jcmd output}" > "$flag_file"
+        say "  INVALID: jcmd did not report ParallelRefProcEnabled (status=$jcmd_status)"
+      fi
+      rm -f "$flag_output"
+    fi
+  fi
 
   # --- hold with mineflayer ---------------------------------------------
   # The holder is a FILE IN THE REPO, not a heredoc inside a workflow. It used
@@ -857,6 +950,15 @@ PY
   if [ "${HOLD_DIAG_MCMT_ENTITY_ONLY:-0}" = 1 ]; then
     ( sleep 50; timeout 15 jcmd "$pid" Thread.print > "$dir/mcmt-threads.txt" 2>&1 || true ) &
     mcmt_dump_pid=$!
+  fi
+  # THREAD DUMPS DURING A STALL.
+  # The 6-second load run showed the server at 0% CPU while the bots reported a
+  # 28 s keep_alive gap: the server thread is waiting, not computing, and
+  # per-tick timing cannot say on what. Two dumps during the hold show the
+  # Server thread's frame when it is not in a tick. Off unless requested.
+  if [ "${HOLD_DIAG_STALL:-0}" = 1 ]; then
+    ( sleep 40; timeout 15 jcmd "$pid" Thread.print > "$dir/stall-40.txt" 2>&1 || true
+      sleep 50; timeout 15 jcmd "$pid" Thread.print > "$dir/stall-90.txt" 2>&1 || true ) &
   fi
   region_save_pid=""
   if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then

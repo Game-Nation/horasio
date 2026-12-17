@@ -6,14 +6,24 @@ on:
       mode:
         description: Profile or exploratory A/B on a copied test world
         type: choice
-        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-staggered, load-shared, load-protocol, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
+        options: [owner-input-audit, private-metadata-test, eventbus-agent-test, project-ledger-test, track-b-guard-test, hybrid-hygiene-test, bounded-project-study, study-component-test, profile, load-diagnostic, load-fixture, load-fixture-noprotocol, load-fixture-nomobs, load-fixture-idle, load-fixture-shared, load-staggered, load-shared, load-protocol, load-noprotocol, load-protocol-hook, load-packetevents, gc-ab, lithium-ab, lithium-debug, lithium-compat-debug, lithium-compat-ab, lithium-compat-actions-debug, lithium-compat-actions-ab, lithium-tracker-actions-debug, lithium-tracker-actions-ab, rustnet-debug, rustnet-ab, rustchunk-debug, rustchunk-ab, region-scan, region-rust-debug, region-rust-ab, mcmt-debug, mcmt-ab, mcmt-entity-debug, mcmt-entity-ab, mcmt-pump-debug, mcmt-pump-ab, g1-matrix, g1-refproc-ab, g1-region-ab, client-prereq, recover, track-b-build, track-b-test, kernel-compile]
         default: profile
+      g1_heap:
+        description: Heap strata for G1 matrix runs
+        type: choice
+        options: [both, 2G, 3G]
+        default: both
+      view_distance:
+        description: Optional single-setting A/B; empty keeps the baseline view-distance 8
+        required: false
+        default: ''
+        type: string
       recover_run:
         description: Numeric run ID to recover (only used in recover mode)
         required: false
         type: string
       recover_kind:
-        description: lithium-ab, lithium-debug, rustchunk-summary, g1-2g-summary or g1-3g-summary
+        description: lithium-ab, lithium-debug, jfr-profile, rustchunk-summary, g1-2g-summary, g1-3g-summary, g1-refproc-2g-summary, g1-refproc-3g-summary, g1-region-2g-summary or g1-region-3g-summary
         required: false
         default: lithium-ab
         type: string
@@ -178,7 +188,7 @@ jobs:
           "$RUNNER_TEMP/loc-disabled" | tee "$RUNNER_TEMP/loc-disabled.log"
           grep -q 'test result: ok. 0 passed;' "$RUNNER_TEMP/loc-disabled.log"
   profile:
-    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
+    if: inputs.mode != 'owner-input-audit' && inputs.mode != 'private-metadata-test' && inputs.mode != 'eventbus-agent-test' && inputs.mode != 'project-ledger-test' && inputs.mode != 'track-b-guard-test' && inputs.mode != 'hybrid-hygiene-test' && inputs.mode != 'bounded-project-study' && inputs.mode != 'study-component-test' && inputs.mode != 'recover' && inputs.mode != 'g1-matrix' && inputs.mode != 'g1-refproc-ab' && inputs.mode != 'g1-region-ab' && inputs.mode != 'client-prereq' && inputs.mode != 'track-b-build' && inputs.mode != 'track-b-test' && inputs.mode != 'kernel-compile'
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -211,7 +221,8 @@ jobs:
           npm install --no-audit --no-fund mineflayer@4.20.1
           npm install --no-audit --no-fund 'https://github.com/PrismarineJS/node-minecraft-protocol-forge/tarball/3d86a35acbb50c5a56e8e0ca5db5496230ad4362'
       - name: Fetch server mod subset
-        run: python3 tools/ci/fetch_server_mods.py
+        run: |
+          python3 tools/ci/fetch_server_mods.py || echo "::warning title=mods::fetch_server_mods disabled by owner rule; this run has NO mods (bytecode read only, not a performance result)"
       - name: Download experimental Lithium Forge candidate
         if: startsWith(inputs.mode, 'lithium-')
         run: |
@@ -248,28 +259,255 @@ jobs:
         run: |
           set -o pipefail
           bash experiments/rustchunk/build.sh 2>&1 | tee /tmp/rustchunk-build.log
+      - name: Fetch PacketEvents bench candidate (load-packetevents only)
+        if: inputs.mode == 'load-packetevents'
+        run: |
+          set -euo pipefail
+          mkdir -p bench/lineup/srv-live/plugins
+          curl -fsSL -o bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar https://github.com/retrooper/packetevents/releases/download/v2.15.1/packetevents-spigot-2.15.1.jar
+          echo '7574f06ce5bbe2fc6c342c220465eeba4bae95b1aa9765d7ae2c636f370ddd53  bench/lineup/srv-live/plugins/packetevents-spigot-2.15.1.jar' | sha256sum -c -
+      - name: Fetch upstream EssentialsX asset for bench copy (test-only; hash differs from manifest)
+        if: inputs.mode == 'profile' || startsWith(inputs.mode, 'load-')
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/essprobe"
+          curl -fsSL -o "$RUNNER_TEMP/essprobe/EssentialsX-2.19.7.jar" https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsX-2.19.7.jar || { echo '::notice title=essentials probe::download failed'; exit 0; }
+          f="$RUNNER_TEMP/essprobe/EssentialsX-2.19.7.jar"
+          sz=$(stat -c %s "$f"); sh=$(sha1sum "$f" | cut -d' ' -f1)
+          py=$(python3 -c "import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(z.read('plugin.yml').decode('utf-8','replace').replace(chr(10),' | ')[:300])" "$f" 2>&1)
+          echo "::notice title=essentials probe::bytes=$sz sha1=$sh manifest_bytes=2967617 manifest_sha1=e82a3ce565dd94c65f4e3a1b58a3885000817e48 plugin.yml: $py"
       - name: Run isolated temporary server and record profile
         if: inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         timeout-minutes: 20
         env:
           JAVA_XMX: 2G
           JVM_FLAGS_SET: aikar
-          MOTION: walk
+          HOLD_VIEW_DISTANCE: ${{ inputs.view_distance }}
+          HOLD_LOOPBACK_ONLY: '1'
+          MOTION: ${{ inputs.mode == 'load-fixture-idle' && 'idle' || 'walk' }}
           BOT_DIAG_FRAMES: '1'
           HOLD_DIAG_CLIENT: ${{ inputs.mode == 'load-protocol' && 'protocol' || 'mineflayer' }}
           BOT_DIAG_RESOURCES: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
           BOT_PROCS: '4'
-          SERVER_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
-          BOT_CPUS: ${{ inputs.mode == 'load-shared' && '0-3' || '' }}
+          HOLD_DIAG_STALL: ${{ startsWith(inputs.mode, 'load-') && '1' || '0' }}
+          HOLD_UPSTREAM_JAR: ${{ startsWith(inputs.mode, 'load-') && format('{0}/essprobe/EssentialsX-2.19.7.jar', runner.temp) || '' }}
+          HOLD_OMIT_PLUGINS: ${{ (inputs.mode == 'load-noprotocol' || inputs.mode == 'load-packetevents' || inputs.mode == 'load-fixture-noprotocol' || inputs.mode == 'load-fixture-nomobs' || inputs.mode == 'load-fixture-idle' || inputs.mode == 'load-fixture-shared') && 'ProtocolLib.jar' || '' }}
+          HOLD_PROTOCOL_INJECTION: ${{ inputs.mode == 'load-protocol-hook' && 'NETWORK_MANAGER_OBJECT' || '' }}
+          SERVER_CPUS: ${{ (inputs.mode == 'load-shared' || inputs.mode == 'load-fixture-shared') && '0-3' || '' }}
+          BOT_CPUS: ${{ (inputs.mode == 'load-shared' || inputs.mode == 'load-fixture-shared') && '0-3' || '' }}
           BOT_CONNECT_SPACING_MS: ${{ (inputs.mode == 'load-staggered' || inputs.mode == 'load-shared' || inputs.mode == 'load-protocol') && '6000' || '1500' }}
           BOT_JOIN_TIMEOUT_MS: '120000'
           PROFILE_STEADY: ${{ inputs.mode == 'region-scan' && '0' || '1' }}
           HOLD_WORLD_SEED: '123456'
+          HOLD_ALLOW_FLIGHT: ${{ (inputs.mode == 'load-fixture' || inputs.mode == 'load-fixture-noprotocol' || inputs.mode == 'load-fixture-nomobs' || inputs.mode == 'load-fixture-idle' || inputs.mode == 'load-fixture-shared') && '1' || '0' }}
+          HOLD_NO_MOBS: ${{ inputs.mode == 'load-fixture-nomobs' && '1' || '0' }}
         run: |
-          set -o pipefail
+          set -euo pipefail
+          verify_profile_preflight() {
+            local uid workspace cpus mem_kib listeners memory_limit quota period
+            [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] || { echo 'BENCH_PREFLIGHT FAILED: runner is not GitHub-hosted' >&2; return 1; }
+            [[ "${GITHUB_ACTIONS:-}" == true ]] || { echo 'BENCH_PREFLIGHT FAILED: not running in GitHub Actions' >&2; return 1; }
+            uid=$(id -u)
+            [[ "$uid" -ne 0 ]] || { echo 'BENCH_PREFLIGHT FAILED: refusing to run as root' >&2; return 1; }
+            workspace=$(realpath -e "$GITHUB_WORKSPACE")
+            [[ "$workspace" == "$GITHUB_WORKSPACE" && "$workspace" == "$HOME"/work/* ]] || { echo 'BENCH_PREFLIGHT FAILED: workspace is not the canonical hosted scratch checkout' >&2; return 1; }
+            [[ "$(stat -c '%u' "$workspace")" == "$uid" && "$(stat -c '%u' "$RUNNER_TEMP")" == "$uid" ]] || { echo 'BENCH_PREFLIGHT FAILED: scratch paths are not owned by the runner user' >&2; return 1; }
+            [[ -w "$workspace" && -w "$RUNNER_TEMP" ]] || { echo 'BENCH_PREFLIGHT FAILED: scratch paths are not writable' >&2; return 1; }
+            cpus=$(nproc)
+            [[ "$cpus" -ge 4 ]] || { echo "BENCH_PREFLIGHT FAILED: need at least four visible CPUs, got $cpus" >&2; return 1; }
+            mem_kib=$(awk '$1 == "MemTotal:" {print $2}' /proc/meminfo)
+            [[ "$mem_kib" -ge 6291456 ]] || { echo "BENCH_PREFLIGHT FAILED: need at least 6 GiB visible memory, got ${mem_kib} KiB" >&2; return 1; }
+            if [[ -r /sys/fs/cgroup/memory.max ]]; then
+              memory_limit=$(cat /sys/fs/cgroup/memory.max)
+              if [[ "$memory_limit" =~ ^[0-9]+$ && "$memory_limit" -lt $((6 * 1024 * 1024 * 1024)) ]]; then
+                echo "BENCH_PREFLIGHT FAILED: cgroup memory limit is $memory_limit bytes" >&2
+                return 1
+              fi
+            fi
+            if [[ -r /sys/fs/cgroup/cpu.max ]]; then
+              read -r quota period < /sys/fs/cgroup/cpu.max
+              if [[ "$quota" =~ ^[0-9]+$ && "$period" =~ ^[0-9]+$ && "$quota" -lt $((4 * period)) ]]; then
+                echo "BENCH_PREFLIGHT FAILED: cgroup CPU quota is $quota/$period, below four CPUs" >&2
+                return 1
+              fi
+            fi
+            command -v ss >/dev/null || { echo 'BENCH_PREFLIGHT FAILED: ss is unavailable' >&2; return 1; }
+            listeners=$(ss -H -ltn 'sport = :25565' 2>/dev/null) || { echo 'BENCH_PREFLIGHT FAILED: cannot inspect TCP listeners' >&2; return 1; }
+            [[ -z "$listeners" ]] || { echo "BENCH_PREFLIGHT FAILED: TCP/25565 already has a listener: $listeners" >&2; return 1; }
+            echo "BENCH_PREFLIGHT user=$(id -un) uid=$uid runner=$RUNNER_ENVIRONMENT cpus=$cpus MemTotalKiB=$mem_kib netns=$(readlink /proc/self/ns/net)"
+            printf 'BENCH_FILESYSTEM '; df -P "$workspace" | tail -1
+            for limit_file in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpuset.cpus.effective; do
+              if [[ -r "$limit_file" ]]; then printf 'BENCH_LIMIT %s=' "$limit_file"; cat "$limit_file"; fi
+            done
+            echo "BENCH_NETWORK no pre-existing listener on TCP/25565; netns=$(readlink /proc/self/ns/net)"
+          }
+          verify_profile_preflight | tee /tmp/profile-preflight.log
           export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf/ticks.csv"
           if [[ "${{ inputs.mode }}" == load-* ]]; then count=100; duration=240; elif [[ "${{ inputs.mode }}" = region-scan ]]; then count=8; duration=40; export JAVA_EXTRA="$JAVA_EXTRA -Doxibench.scanRegion=true"; else count=30; duration=150; fi
+          if [[ "${{ inputs.mode }}" == load-fixture || "${{ inputs.mode }}" == load-fixture-noprotocol || "${{ inputs.mode }}" == load-fixture-nomobs || "${{ inputs.mode }}" == load-fixture-idle || "${{ inputs.mode }}" == load-fixture-shared ]]; then
+            # Same 100-bot load, but the world is pre-generated and captured as a
+            # verified stopped fixture first, so the measured hold does not generate
+            # chunks while bots walk. Warm-up is not a measured arm.
+            echo '== load-fixture: warm-up 100 bots to pre-generate chunks, not measured =='
+            bash tools/ci/mf_hold.sh 100 150 arclight-mods-plugins-perf > /tmp/load-fixture-warmup.log 2>&1 || true
+            d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
+            rm -rf "$GITHUB_WORKSPACE/build/load-fixture"; mkdir -p "$GITHUB_WORKSPACE/build/load-fixture"
+            python3 tools/ci/bench_fixture.py capture "$d" "$GITHUB_WORKSPACE/build/load-fixture/fixture" || { echo 'INVALID: fixture capture failed'; exit 1; }
+            export HOLD_BENCH_FIXTURE="$GITHUB_WORKSPACE/build/load-fixture/fixture"
+            echo "load-fixture: fixture captured and verified; measured hold restores it"
+          fi
           bash tools/ci/mf_hold.sh "$count" "$duration" arclight-mods-plugins-perf | tee /tmp/hold-profile.log
+      - name: Readout for API-visible annotations (always)
+        if: always() && (startsWith(inputs.mode, 'load-') || inputs.mode == 'profile')
+        run: |
+          python3 tools/ci/readout_annotations.py srv/mf/arclight-mods-plugins-perf/stall-40.txt srv/mf/arclight-mods-plugins-perf/stall-90.txt srv/mf/RAPORT.txt srv/mf/arclight-mods-plugins-perf/hold.raw.txt /tmp/hold-profile.log /tmp/load-fixture-warmup.log || true
+      - name: Hold log tail as annotations (always)
+        if: always() && startsWith(inputs.mode, 'load-')
+        run: |
+          for f in /tmp/hold-profile.log srv/mf/arclight-mods-plugins-perf/hold.raw.txt; do
+            echo "::notice title=hold log head ${f##*/}::$(wc -l < "$f" 2>/dev/null || echo missing) lines"
+            tail -n 60 "$f" 2>/dev/null | cut -c1-240 | while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+              echo "::notice title=hold log::${escaped}"
+            done || true
+          done
+      - name: Tick analysis as annotations (always)
+        if: always() && (startsWith(inputs.mode, 'load-') || inputs.mode == 'profile')
+        run: |
+          d=srv/mf/arclight-mods-plugins-perf
+          target=30; if [[ "${{ inputs.mode }}" == load-* ]]; then target=100; fi
+          out=$(python3 tools/ci/tick_agent/analyze.py "$d/ticks.csv" "$d/hold.raw.txt" "$target" 4 2>&1 || true)
+          echo "::notice title=tick analysis ${target} bots::${out//$'\n'/ }"
+          echo "::notice title=config in effect::view-distance / simulation-distance: $(grep -a '^view-distance=\|^simulation-distance=' "$d/server.properties" 2>/dev/null | tr '\n' ' ' || echo missing) (override input: ${HOLD_VIEW_DISTANCE:-none})"
+          echo "::notice title=tick analysis input::ticks.csv $(wc -l < "$d/ticks.csv" 2>/dev/null || echo missing) rows; hold.raw.txt $(grep -c '^HOLD_STATUS ' "$d/hold.raw.txt" 2>/dev/null || echo 0) HOLD_STATUS lines"
+      - name: Range-rule bytecode (profile, not committed)
+        if: always() && inputs.mode == 'profile'
+        shell: bash
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          if [ -z "$jar" ]; then echo "::notice title=range rule::no server jar found"; exit 0; fi
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager' > "$RUNNER_TEMP/cm.txt" 2>&1 || true
+          javap -c -p -classpath "$jar" 'net.minecraft.entity.Entity' > "$RUNNER_TEMP/ent.txt" 2>&1 || true
+          python3 tools/ci/javap_method_ops.py "$RUNNER_TEMP/cm.txt" access\$400 access\$500 func_219219_b 2>&1 || true
+          python3 tools/ci/javap_method_ops.py "$RUNNER_TEMP/ent.txt" func_174827_a 2>&1 || true
+          # Every class in the jar that declares func_174827_a, and its body summary (names only in one notice).
+          unzip -Z1 "$jar" | grep -E '^net/minecraft/(entity|world)/.*[.]class$' | sed 's/[.]class$//; s#/#.#g' | head -400 > "$RUNNER_TEMP/ent-classes.txt"
+          xargs -a "$RUNNER_TEMP/ent-classes.txt" javap -c -p -classpath "$jar" > "$RUNNER_TEMP/allent.txt" 2>/dev/null || true
+          python3 tools/ci/javap_overrides.py "$RUNNER_TEMP/allent.txt" func_174827_a 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/cm.txt" func_219215_b 4 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/allent.txt" func_174827_a 2 2>&1 || true
+      - name: EntityTracker bytecode summary (profile, not committed)
+        if: always() && inputs.mode == 'profile'
+        shell: bash
+        run: |
+          set -uo pipefail
+          d=srv/mf/arclight-mods-plugins-perf
+          target_cls='net/minecraft/world/server/ChunkManager$EntityTracker.class'
+          jar=""
+          for j in $(find srv build -name '*.jar' 2>/dev/null); do
+            if unzip -l "$j" 2>/dev/null | grep -qF "$target_cls"; then jar="$j"; break; fi
+          done
+          if [ -z "$jar" ]; then echo "::notice title=EntityTracker bytecode::no jar with $target_cls found"; exit 0; fi
+          out="$RUNNER_TEMP/entitytracker-javap.txt"
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > "$out" 2>&1 || true
+          echo "::notice title=EntityTracker bytecode::jar=${jar##*/} methods=$(grep -c '^  [a-z].*(' "$out") lines=$(wc -l < "$out")"
+          # Summarise only method signatures and the invoke targets of the hot method, not the whole class.
+          # GitHub keeps at most 10 notices per step: one line with all method names.
+          names=$(grep -aE '^  [a-zA-Z].*[(]' "$out" | sed 's/^ *//; s/(.*//; s/.* //' | tr '\n' ' ')
+          echo "::notice title=EntityTracker methods::${names}"
+          python3 tools/ci/javap_tracker_summary.py "$out" func_219400_b || true
+      - name: Range-rule full bodies (profile, read only)
+        if: always() && inputs.mode == 'profile'
+        shell: bash
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          if [ -z "$jar" ]; then echo "::notice title=range bodies::no server jar"; exit 0; fi
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > "$RUNNER_TEMP/et.txt" 2>&1 || true
+          javap -c -p -classpath "$jar" 'net.minecraft.entity.player.PlayerEntity' 'net.minecraft.entity.Entity' > "$RUNNER_TEMP/pe.txt" 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" func_219400_b 4 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/pe.txt" func_174827_a 2 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" func_229843_b_ 1 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/et.txt" func_241091_a_ 1 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/cm.txt" 'access$400' 1 2>&1 || true
+          javap -c -p -classpath "$jar" 'net.minecraft.server.MinecraftServer' > "$RUNNER_TEMP/ms.txt" 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/ms.txt" func_230512_b_ 2 2>&1 || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | head -12 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=EntityTracker callers of func_219400_b::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | tail -3 | while IFS= read -r line; do echo "::notice title=callers total::${line}"; done || true
+      - name: Tracker mixin draft compile check (experiments/trackerkernel, not configured)
+        shell: bash
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          if [ -z "$jar" ]; then echo "::notice title=tracker mixin compile::no forge server jar found"; exit 0; fi
+          OUT="$RUNNER_TEMP/trackermixin"; mkdir -p "$OUT/classes"
+          if ! bash tools/ci/fetch_mixin_jar.sh '' "$OUT/mixin.jar" > "$OUT/fetch.log" 2>&1; then echo "::notice title=tracker mixin compile::mixin annotations not fetched"; exit 0; fi
+          cp=$(find srv build -name '*.jar' 2>/dev/null | tr '\n' ':')
+          if javac -proc:none -d "$OUT/classes" -cp "$cp$OUT/mixin.jar" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java experiments/trackerkernel/src/ro/oxihybrid/trackerentry/*.java > "$OUT/javac.log" 2>&1; then
+            echo "::notice title=tracker mixin compile::COMPILE ok against ${jar##*/}"
+            javac -proc:none -d "$OUT/check" -cp "$OUT/classes:$cp" experiments/trackerkernel/check/ro/oxihybrid/trackerkernel/TrackerKernelReflectCheck.java > "$OUT/check.log" 2>&1 || { grep -a error "$OUT/check.log" | head -3 | while IFS= read -r l; do echo "::notice title=tracker reflect javac::${l//'%'/'%25'}"; done; exit 1; }
+            java -cp "$OUT/check:$OUT/classes:$cp" ro.oxihybrid.trackerkernel.TrackerKernelReflectCheck > "$OUT/reflect.log" 2>&1; RC=$?
+            grep -a "^REFLECT" "$OUT/reflect.log" | head -8 | while IFS= read -r l; do echo "::notice title=tracker reflect::${l//'%'/'%25'}"; done
+            [ "$RC" = 0 ] || exit 1
+          else
+            grep -a 'error' "$OUT/javac.log" | head -8 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker mixin javac::${escaped}"; done
+            exit 1
+          fi
+      - name: func_219400_b compact body, ops 1-80 (read only)
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          [ -n "$jar" ] || { echo "::notice title=compact::no forge server jar"; exit 0; }
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > "$RUNNER_TEMP/et2.txt" 2>&1 || true
+          python3 tools/ci/javap_compact.py "$RUNNER_TEMP/et2.txt" func_219400_b > "$RUNNER_TEMP/b1.txt" || true
+          sed -n '1,80p' "$RUNNER_TEMP/b1.txt" | paste -sd ';' | fold -w 230 | head -10 | while IFS= read -r l; do echo "::notice title=func_219400_b ops 1-80::${l//'%'/'%25'}"; done || true
+
+      - name: func_219400_b compact body, ops 81-160 and OPS count (read only)
+        run: |
+          set -uo pipefail
+          sed -n '81,160p' "$RUNNER_TEMP/b1.txt" | paste -sd ';' | fold -w 230 | head -8 | while IFS= read -r l; do echo "::notice title=func_219400_b ops 81-160::${l//'%'/'%25'}"; done || true
+          tail -1 "$RUNNER_TEMP/b1.txt" | while IFS= read -r l; do echo "::notice title=func_219400_b op count::${l}"; done || true
+
+      - name: TrackedEntity send conditions (func_219455_b, func_219454_a bodies, read only)
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          if [ -z "$jar" ]; then echo "::notice title=TrackedEntity::no forge server jar"; exit 0; fi
+          TE=$(grep -o 'net/minecraft/[A-Za-z0-9/$_]*TrackedEntity' "$RUNNER_TEMP/et2.txt" | head -1 | tr '/' '.')
+          echo "::notice title=TrackedEntity class::${TE:-not found in EntityTracker bytecode}"
+          javap -c -p -classpath "$jar" "${TE:-net.minecraft.world.TrackedEntity}" > "$RUNNER_TEMP/te.txt" 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/te.txt" func_219455_b 1 > "$RUNNER_TEMP/send.txt" 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/te.txt" func_219454_a 1 > "$RUNNER_TEMP/remove.txt" 2>&1 || true
+          wc -l "$RUNNER_TEMP/send.txt" "$RUNNER_TEMP/remove.txt"
+          python3 tools/ci/annotate_chunks.py "TrackedEntity send body" "$RUNNER_TEMP/send.txt" 3500 6
+          python3 tools/ci/annotate_chunks.py "TrackedEntity remove body" "$RUNNER_TEMP/remove.txt" 3500 4
+
+      - name: Tracker entity and player fields (getfield/invoke in func_219400_b, func_219399_a)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for m in "func_219400_b" "func_219399_a"; do
+            awk -v m="$m" 'BEGIN{on=0} /^  [a-z].*\(/{on=index($0,m)>0} on && /getfield|putfield|invoke/{t=$0; gsub(/^ +/,"",t); print m" :: "substr(t,1,150)}' "$RUNNER_TEMP/et.txt" | head -9 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker fields::${escaped}"; done || true
+          done
+      - name: Tracked-set field names (getfield before Set.add/remove)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for m in "Set.add" "Set.remove"; do
+            awk -v m="$m" '{buf[NR]=$0} index($0,m) && index($0,"invokeinterface"){ s=NR-8; if(s<1)s=1; out=""; for(i=s;i<=NR;i++){ t=buf[i]; gsub(/^ +/,"",t); if(t ~ /getfield|putfield|invoke|areturn|return|astore|aload/) out=out" | "substr(t,1,120)} print "SITE " m " :: " out }' "$RUNNER_TEMP/et.txt" | head -3 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set field::${escaped}"; done || true
+          done
+      - name: Tracked-set mutation sites (EntityTracker, notice cap 10)
+        shell: bash
+        run: |
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.add 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.add::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.add 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.add total::${line}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.remove 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.remove::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.remove 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.remove total::${line}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.clear 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.clear::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.clear 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.clear total::${line}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.iterator 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.iterator::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.iterator 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.iterator total::${line}"; done || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
@@ -283,6 +521,11 @@ jobs:
           d=srv/mf/arclight-mods-plugins-perf
           mkdir -p bench/profile
           f="bench/profile/hosted-${RUN_ID}.txt"
+          if [ -s "$d/steady-profile.txt" ]; then
+            jfr_summary=$(python3 tools/ci/steady_profile_summary.py "$d/steady-profile.txt")
+          else
+            jfr_summary='INVALID JFR summary: steady-profile.txt is missing.'
+          fi
           {
             echo "Hosted diagnostic run $RUN_ID, source revision $REVISION"
             date -u; uname -a; echo "cores: $(nproc)"; java -version 2>&1
@@ -290,7 +533,10 @@ jobs:
             echo 'Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.'
             if [ "$MODE" = load-protocol ]; then echo 'PROTOCOL-ONLY: small synthetic position packets, no terrain, physics, actions or actual Forge mods; not comparable to Mineflayer gameplay.'; fi
             if [ "$MODE" = load-shared ]; then echo 'Server and bot CPUs overlap (0-3); not a controlled A/B with separate-core runs.'; fi
-            echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
+            echo '== hosted-runner preflight =='; cat /tmp/profile-preflight.log 2>/dev/null || echo 'NOT RUN'
+          echo '== agent preflight =='; cat /tmp/tick-agent-build.log 2>/dev/null || true
+            echo '== JFR CPU-sample summary (shares, not MSPT) =='
+            printf '%s\n' "$jfr_summary"
             echo '== individual tick diagnostic =='
             grep -a 'TICK_AGENT' "$d/stdout.log" 2>/dev/null || echo 'INVALID: no agent application marker'
             if grep -aq 'TICK_AGENT matched=1' "$d/stdout.log" 2>/dev/null && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$d/stdout.log" 2>/dev/null && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$d/stdout.log" 2>/dev/null; then
@@ -316,11 +562,54 @@ jobs:
             find "$d/mods" "$d/plugins" -maxdepth 1 -name '*.jar' -type f -print0 2>/dev/null | sort -z | xargs -0 -r sha256sum || true
           } > "$f"
           cat "$f"
+          if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+            printf '### JFR CPU sample summary\n\n`%s`\n\n' "$jfr_summary" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          escaped=${jfr_summary//'%'/'%25'}
+          escaped=${escaped//$'\r'/'%0D'}
+          escaped=${escaped//$'\n'/'%0A'}
+          echo "::notice title=JFR sample summary::${escaped}"
+          # SERVER TAIL. Last log lines and receipt head, when the hold produced no verdict.
+          { tail -n 12 "$d/stdout.log" 2>/dev/null; echo '--- receipt ---'; head -n 25 srv/mf/RAPORT.txt 2>/dev/null; echo '--- hold tail ---'; tail -n 6 /tmp/hold-profile.log 2>/dev/null; } | cut -c1-240 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=server tail::${escaped}"
+          done || true
+          # PLUGIN DIRECTORY, BYTES AND NAMES. Proves which jars were on disk.
+          ls -l "$d/plugins" 2>/dev/null | awk 'NR>1 {print "PLUGINDIR " $5 " " $9}' | head -20 | while IFS= read -r line; do echo "::notice title=plugin dir::${line}"; done || true
+          # PLUGIN LOAD PROOF. Which plugin jars the bench copy actually enabled, and
+          # any load error, as annotations (the stdout log is not downloadable).
+          { grep -aE 'Enabling (ProtocolLib|PacketEvents)|Could not load|Error occurred while enabling|pluginuri|OMITTED|injection method set' "$d/stdout.log" 2>/dev/null; grep -aE 'pluginuri|OMITTED|injection method set' srv/mf/RAPORT.txt 2>/dev/null; grep -aE -A3 'Error occurred while enabling Essentials|Caused by' "$d/stdout.log" 2>/dev/null | grep -aE 'Caused by|Exception|Error' | head -8; grep -aiE 'essentials' "$d/stdout.log" 2>/dev/null | grep -aviE 'Could not load|Caused by' | head -15; } | sort -u | head -45 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=plugin load::${escaped:0:400}"
+          done || true
+          for dump in "$d"/stall-40.txt "$d"/stall-90.txt; do
+            [ -s "$dump" ] || continue
+            frames=$(awk '/^"Server thread"/{on=1} on&&/^$/{exit} on' "$dump" | head -14 | cut -c1-160)
+            escaped=${frames//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}; escaped=${escaped//$'\n'/'%0A'}
+            echo "::notice title=server thread stall $(basename "$dump" .txt)::${escaped}"
+          done
+          python3 - "$d/hold.raw.txt" <<'PY' || true
+          import json, sys
+          lag, gap, n = 0, 0, 0
+          for line in open(sys.argv[1], encoding='utf-8', errors='replace'):
+              if not line.startswith('HOLD_STATUS '):
+                  continue
+              try:
+                  st = json.loads(line[len('HOLD_STATUS '):])
+              except ValueError:
+                  continue
+              n += 1
+              lag = max(lag, st.get('loop_lag_max_ms', 0) or 0)
+              gap = max(gap, st.get('keepalive_gap_max_ms', 0) or 0)
+          msg = ('CLIENT HEALTH bot-process event-loop max lag %d ms, largest keep_alive gap %d ms, %d status samples; '
+                 'keep_alive gap above 30000 ms means the server did not send one, lag above 30000 ms means the bot process was starved' % (lag, gap, n))
+          print('::notice title=client health::' + msg)
+          PY
           if [[ "$MODE" = load-* ]]; then
             while IFS= read -r line; do
               escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
               echo "::notice title=load diagnostic::${escaped}"
-            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|SERVER_AFFINITY|^BOT_AFFINITY|^PROTOCOL_DIAG' "$f" | head -25)
+            done < <(grep -aE 'SAMPLED FULL|INVALID:|ceruți|shard VERDICT|consum:|GC:|SERVER_AFFINITY|^BOT_AFFINITY|^PROTOCOL_DIAG|^HOLD_ERR|^HOLD_JSON|kicked:|end: ' "$f" | cut -c1-400 | head -60)
           fi
           echo "::notice title=profile result::Evidence is in the steady-profile artifact: $f (check for INVALID or incomplete coverage)."
       - name: Run repeated experiment on a cloned temporary world
@@ -623,14 +912,14 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   g1-matrix:
-    if: inputs.mode == 'g1-matrix'
+    if: inputs.mode == 'g1-matrix' || inputs.mode == 'g1-refproc-ab' || inputs.mode == 'g1-region-ab'
     name: G1 ${{ matrix.heap }} paired ABBA
     runs-on: ubuntu-latest
     timeout-minutes: 70
     strategy:
       fail-fast: false
       matrix:
-        heap: ['2G', '3G']
+        heap: ${{ fromJSON(inputs.g1_heap == 'both' && '["2G","3G"]' || inputs.g1_heap == '2G' && '["2G"]' || '["3G"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -650,8 +939,11 @@ jobs:
           npm install --no-audit --no-fund 'https://github.com/PrismarineJS/node-minecraft-protocol-forge/tarball/3d86a35acbb50c5a56e8e0ca5db5496230ad4362'
       - name: Fetch server mod subset
         run: python3 tools/ci/fetch_server_mods.py
-      - name: Same fixture and load, plain G1 versus Aikar G1
+      - name: Same fixture and load, matched G1 configuration ABBA
         env:
+          EXPERIMENT: ${{ inputs.mode }}
+          HOLD_LOOPBACK_ONLY: '1'
+          HOLD_JVM_FLAGS_SNAPSHOT: '1'
           JAVA_XMX: ${{ matrix.heap }}
           MOTION: walk
           BOT_MOTION_SEED: '20261204'
@@ -662,55 +954,188 @@ jobs:
           PROFILE_STEADY: '0'
         run: |
           set -euo pipefail
-          base="$GITHUB_WORKSPACE/build/g1-matrix"
+          base="$GITHUB_WORKSPACE/build/$EXPERIMENT"
           d="$GITHUB_WORKSPACE/srv/mf/arclight-mods-plugins-perf"
           mkdir -p "$base"
-          export JAVA_EXTRA="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
+          verify_bench_preflight() {
+            local uid workspace cpus mem_kib listeners memory_limit quota period
+            [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]] || { echo 'BENCH_PREFLIGHT FAILED: runner is not GitHub-hosted' >&2; return 1; }
+            [[ "${GITHUB_ACTIONS:-}" == true ]] || { echo 'BENCH_PREFLIGHT FAILED: not running in GitHub Actions' >&2; return 1; }
+            uid=$(id -u)
+            [[ "$uid" -ne 0 ]] || { echo 'BENCH_PREFLIGHT FAILED: refusing to run as root' >&2; return 1; }
+            workspace=$(realpath -e "$GITHUB_WORKSPACE")
+            [[ "$workspace" == "$GITHUB_WORKSPACE" && "$workspace" == "$HOME"/work/* ]] || { echo 'BENCH_PREFLIGHT FAILED: workspace is not the canonical hosted scratch checkout' >&2; return 1; }
+            [[ "$(stat -c '%u' "$workspace")" == "$uid" && "$(stat -c '%u' "$RUNNER_TEMP")" == "$uid" ]] || { echo 'BENCH_PREFLIGHT FAILED: scratch paths are not owned by the runner user' >&2; return 1; }
+            [[ -w "$workspace" && -w "$RUNNER_TEMP" ]] || { echo 'BENCH_PREFLIGHT FAILED: scratch paths are not writable' >&2; return 1; }
+            cpus=$(nproc)
+            [[ "$cpus" -ge 4 ]] || { echo "BENCH_PREFLIGHT FAILED: need at least four visible CPUs, got $cpus" >&2; return 1; }
+            mem_kib=$(awk '$1 == "MemTotal:" {print $2}' /proc/meminfo)
+            [[ "$mem_kib" -ge 6291456 ]] || { echo "BENCH_PREFLIGHT FAILED: need at least 6 GiB visible memory, got ${mem_kib} KiB" >&2; return 1; }
+            if [[ -r /sys/fs/cgroup/memory.max ]]; then
+              memory_limit=$(cat /sys/fs/cgroup/memory.max)
+              if [[ "$memory_limit" =~ ^[0-9]+$ && "$memory_limit" -lt $((6 * 1024 * 1024 * 1024)) ]]; then
+                echo "BENCH_PREFLIGHT FAILED: cgroup memory limit is $memory_limit bytes" >&2
+                return 1
+              fi
+            fi
+            if [[ -r /sys/fs/cgroup/cpu.max ]]; then
+              read -r quota period < /sys/fs/cgroup/cpu.max
+              if [[ "$quota" =~ ^[0-9]+$ && "$period" =~ ^[0-9]+$ && "$quota" -lt $((4 * period)) ]]; then
+                echo "BENCH_PREFLIGHT FAILED: cgroup CPU quota is $quota/$period, below four CPUs" >&2
+                return 1
+              fi
+            fi
+            command -v ss >/dev/null || { echo 'BENCH_PREFLIGHT FAILED: ss is unavailable' >&2; return 1; }
+            listeners=$(ss -H -ltn 'sport = :25565' 2>/dev/null) || { echo 'BENCH_PREFLIGHT FAILED: cannot inspect TCP listeners' >&2; return 1; }
+            [[ -z "$listeners" ]] || { echo 'BENCH_PREFLIGHT FAILED: TCP/25565 already has a listener' >&2; return 1; }
+            printf 'BENCH_PREFLIGHT user=%s uid=%s runner=%s cpus=%s MemTotalKiB=%s netns=%s\n' "$(id -un)" "$uid" "$RUNNER_ENVIRONMENT" "$cpus" "$mem_kib" "$(readlink /proc/self/ns/net)"
+            printf 'BENCH_FILESYSTEM '; df -P "$workspace" | tail -1
+            for limit_file in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max /sys/fs/cgroup/cpuset.cpus.effective; do
+              if [[ -r "$limit_file" ]]; then printf 'BENCH_LIMIT %s=' "$limit_file"; cat "$limit_file"; fi
+            done
+            printf 'BENCH_NETWORK no pre-existing listener on TCP/25565; netns=%s\n' "$(readlink /proc/self/ns/net)"
+          }
+          agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
+          export JAVA_EXTRA="$agent"
           export JVM_FLAGS_SET=plain
           java -version 2>&1 | tee "$base/java-version.txt"
+          verify_bench_preflight | tee -a "$base/preflight.txt"
           bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
           grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log"
           python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
           sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
           export HOLD_BENCH_FIXTURE="$base/fixture"
           for i in 1 2 3 4; do
-            case "$i" in 1|4) arm=A; export JVM_FLAGS_SET=plain;; 2|3) arm=B; export JVM_FLAGS_SET=aikar;; esac
+            if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
+              case "$i" in
+                1|4) arm=A; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent" ;;
+                2|3) arm=B; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent -XX:-ParallelRefProcEnabled" ;;
+              esac
+            elif [[ "$EXPERIMENT" == g1-region-ab ]]; then
+              case "$i" in
+                1|4) arm=A; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent" ;;
+                2|3) arm=B; export JVM_FLAGS_SET=plain; export JAVA_EXTRA="$agent -XX:G1HeapRegionSize=8M" ;;
+              esac
+            else
+              case "$i" in
+                1|4) arm=A; export JVM_FLAGS_SET=plain ;;
+                2|3) arm=B; export JVM_FLAGS_SET=aikar ;;
+              esac
+              export JAVA_EXTRA="$agent"
+            fi
             r="$base/run-$i-$arm"; mkdir -p "$r"
+            verify_bench_preflight | tee -a "$base/preflight.txt"
             bash tools/ci/mf_hold.sh 30 120 arclight-mods-plugins-perf > "$r/runner.log" 2>&1 || echo 'hold command failed' > "$r/failure.txt"
-            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv; do
+            for file in ticks.csv hold.raw.txt gc.log stdout.log resource.tsv jvm-flag.txt; do
               if [ -f "$d/$file" ]; then cp "$d/$file" "$r/$file"; fi
             done
             cp srv/mf/RAPORT.txt "$r/receipt.txt" || true
-            if grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" && grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" && ! grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" && [ "$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)" = 4 ]; then
-              python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
+            if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
+              flag_line=$(grep -aE '^[[:space:]]*bool[[:space:]]+ParallelRefProcEnabled[[:space:]]*=' "$r/jvm-flag.txt" 2>/dev/null | tail -1 || true)
+              if [[ "$arm" == A && "$flag_line" == *'= true '* && "$flag_line" == *'{default}'* ]]; then
+                echo 'VALID FLAG: A uses JDK 11 default (effective=true, origin=default)' > "$r/flags-check.txt"
+              elif [[ "$arm" == B && "$flag_line" == *'= false '* && "$flag_line" == *'{command line}'* ]]; then
+                echo 'VALID FLAG: B explicitly disables ParallelRefProcEnabled (effective=false, origin=command line)' > "$r/flags-check.txt"
+              else
+                printf 'INVALID FLAG: expected A default true or B command-line false; observed=%s\n' "${flag_line:-missing ParallelRefProcEnabled flag line}" > "$r/flags-check.txt"
+              fi
+            elif [[ "$EXPERIMENT" == g1-region-ab ]]; then
+              flag_line=$(grep -aE '^[[:space:]]*size_t[[:space:]]+G1HeapRegionSize[[:space:]]*=' "$r/jvm-flag.txt" 2>/dev/null | tail -1 || true)
+              if [[ "$arm" == A && "$flag_line" =~ =[[:space:]]*[0-9]+[[:space:]]+\{product\}[[:space:]]+\{ergonomic\} ]]; then
+                if [[ "$flag_line" != *'= 8388608 '* ]]; then
+                  printf 'VALID FLAG: A uses ergonomic G1HeapRegionSize, observed=%s\n' "$flag_line" > "$r/flags-check.txt"
+                else
+                  printf 'INVALID FLAG: A unexpectedly uses 8M; observed=%s\n' "$flag_line" > "$r/flags-check.txt"
+                fi
+              elif [[ "$arm" == B && "$flag_line" =~ =[[:space:]]*8388608[[:space:]]+\{product\}[[:space:]]+\{command[[:space:]]line\} ]]; then
+                printf 'VALID FLAG: B explicitly sets G1HeapRegionSize=8M, observed=%s\n' "$flag_line" > "$r/flags-check.txt"
+              else
+                printf 'INVALID FLAG: expected A ergonomic non-8M or B command-line 8M; observed=%s\n' "${flag_line:-missing G1HeapRegionSize flag line}" > "$r/flags-check.txt"
+              fi
+            fi
+            tick_match=0; tick_closed=0; tick_dropped=0
+            grep -aq 'TICK_AGENT matched=1' "$r/stdout.log" && tick_match=1 || true
+            grep -aqE 'TICK_AGENT closed samples=[0-9]+ dropped=0' "$r/stdout.log" && tick_closed=1 || true
+            grep -aqE 'TICK_AGENT (DROPPED|.*failed)' "$r/stdout.log" && tick_dropped=1 || true
+            held_count=$(grep -ac '^VERDICT .* HELD all' "$r/hold.raw.txt" || true)
+            tick_rows=0
+            if [ -s "$r/ticks.csv" ]; then tick_rows=$(( $(wc -l < "$r/ticks.csv") - 1 )); fi
+            loopback=0
+            grep -aq 'NETWORK: Minecraft listener verified as loopback-only' "$r/runner.log" && loopback=1 || true
+            hold_failed=0
+            [ -f "$r/failure.txt" ] && hold_failed=1 || true
+            printf 'TICK_AGENT_MATCHED=%s\nTICK_AGENT_CLOSED=%s\nTICK_AGENT_DROPPED=%s\nHELD_ALL_VERDICTS=%s/4\nTICK_ROWS=%s\nLOOPBACK_ONLY=%s\nHOLD_COMMAND_FAILED=%s\n' \
+              "$tick_match" "$tick_closed" "$tick_dropped" "$held_count" "$tick_rows" "$loopback" "$hold_failed" > "$r/gates.txt"
+            gate_reason=''
+            [[ "$tick_match" == 1 ]] || gate_reason+='missing TICK_AGENT matched=1; '
+            [[ "$tick_closed" == 1 ]] || gate_reason+='missing clean TICK_AGENT shutdown; '
+            [[ "$tick_dropped" == 0 ]] || gate_reason+='TICK_AGENT reported dropped/failed samples; '
+            [[ "$held_count" == 4 ]] || gate_reason+="held-all verdicts=$held_count/4; "
+            [[ "$loopback" == 1 ]] || gate_reason+='loopback-only listener receipt missing; '
+            [[ "$hold_failed" == 0 ]] || gate_reason+='hold command failed; '
+            if [[ -z "$gate_reason" ]]; then
+              if ! python3 - "$r/ticks.csv" "$r/hold.raw.txt" > "$r/analysis.txt" 2>&1 <<'PY'
           import sys
           from tools.ci.tick_agent.analyze import analyze
           print(analyze(sys.argv[1], sys.argv[2], 30, 4, min_seconds=90))
           PY
+              then echo 'INVALID: tick analysis process failed' >> "$r/analysis.txt"; fi
             else
-              echo 'INVALID: agent or population gate failed' > "$r/analysis.txt"
+              echo "INVALID: $gate_reason" > "$r/analysis.txt"
+            fi
+            if [[ "$EXPERIMENT" == g1-refproc-ab || "$EXPERIMENT" == g1-region-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then
+              echo 'INVALID: one-flag setting attribution failed' >> "$r/analysis.txt"
             fi
             python3 tools/ci/gc_parse.py "$r/gc.log" --json > "$r/gc-summary.json" 2>/dev/null || echo '{"error":"GC unavailable"}' > "$r/gc-summary.json"
           done
-          if grep -L '^SAMPLED FULL' "$base"/run-*/analysis.txt | grep -q .; then
-            echo '::error::At least one matrix arm is invalid; see individual receipts.'
+          arm_count=0
+          invalid_count=0
+          for r in "$base"/run-[1-4]-[AB]; do
+            [ -d "$r" ] || continue
+            arm_count=$((arm_count + 1))
+            if ! grep -q '^SAMPLED FULL POPULATION' "$r/analysis.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if ! grep -aq 'NETWORK: Minecraft listener verified as loopback-only' "$r/runner.log" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if ! grep -aqE '^[[:space:]]*consum: CPU ' "$r/receipt.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if [[ "$EXPERIMENT" == g1-refproc-ab || "$EXPERIMENT" == g1-region-ab ]] && ! grep -q '^VALID FLAG:' "$r/flags-check.txt" 2>/dev/null; then invalid_count=$((invalid_count + 1)); fi
+            if ! python3 - "$r/gc-summary.json" <<'PY'
+          import json, sys
+          with open(sys.argv[1], encoding='utf-8') as stream:
+              row = json.load(stream)
+          assert isinstance(row.get('pauses'), int)
+          assert isinstance(row.get('max_ms'), (int, float))
+          PY
+            then invalid_count=$((invalid_count + 1)); fi
+          done
+          if [ "$arm_count" -ne 4 ] || [ "$invalid_count" -ne 0 ]; then
+            echo "::error::Matrix validity gate failed: arms=$arm_count/4 invalid checks=$invalid_count; see per-arm diagnostics and artifacts."
             exit 1
           fi
       - name: Publish matrix evidence to checks and summary
         if: always()
         env:
+          EXPERIMENT: ${{ inputs.mode }}
           HEAP: ${{ matrix.heap }}
         run: |
           set +e
-          base=build/g1-matrix
+          base="build/$EXPERIMENT"
           {
-            echo "G1 flags ${HEAP}, JDK 11, same-runner ABBA: A=plain G1, B=Aikar G1. 30 synthetic bots, cloned fixture, not real-client/whole-tick/24h proof."
-            cat "$base/java-version.txt" "$base/fixture.sha256" 2>/dev/null
+            if [[ "$EXPERIMENT" == g1-refproc-ab ]]; then
+              echo "Single-flag G1 ABBA, ${HEAP}, JDK 11: A=plain G1 default (ParallelRefProcEnabled=true); B=plain G1 plus only -XX:-ParallelRefProcEnabled. 30 synthetic bots, same stopped fixture per heap, loopback-only, not real-client/whole-tick/24h proof."
+            elif [[ "$EXPERIMENT" == g1-region-ab ]]; then
+              echo "Single-flag G1 ABBA, ${HEAP}, JDK 11: A=plain G1 with ergonomic G1HeapRegionSize; B=plain G1 plus only -XX:G1HeapRegionSize=8M. 30 synthetic bots, same stopped fixture per heap, loopback-only, not real-client/whole-tick/24h proof."
+            else
+              echo "G1 flags ${HEAP}, JDK 11, same-runner ABBA: A=plain G1, B=Aikar G1. 30 synthetic bots, cloned fixture, not real-client/whole-tick/24h proof."
+            fi
+            cat "$base/java-version.txt" "$base/fixture.sha256" "$base/preflight.txt" 2>/dev/null
             for d in "$base"/run-[1-4]-[AB]; do
               [ -d "$d" ] || continue
               label=${d##*/}
               echo "== $label =="
+              if [ -f "$d/flags-check.txt" ]; then cat "$d/flags-check.txt"; fi
+              if [ -f "$d/jvm-flag.txt" ]; then cat "$d/jvm-flag.txt"; fi
+              if [ -f "$d/gates.txt" ]; then cat "$d/gates.txt"; fi
               cat "$d/analysis.txt" 2>/dev/null || echo 'INVALID: missing analysis'
+              grep -a 'NETWORK: Minecraft listener verified as loopback-only' "$d/runner.log" 2>/dev/null || echo 'INVALID: loopback listener receipt unavailable'
               grep -a 'consum:' "$d/receipt.txt" 2>/dev/null || echo 'CPU/RSS unavailable'
               echo "GC whole run:"; cat "$d/gc-summary.json" 2>/dev/null || echo unavailable
             done
@@ -718,24 +1143,29 @@ jobs:
           cat "$RUNNER_TEMP/g1-${HEAP}.txt" >> "$GITHUB_STEP_SUMMARY"
           while IFS= read -r line; do
             escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
-            echo "::notice title=G1-${HEAP}::${escaped}"
+            echo "::notice title=G1-${EXPERIMENT}-${HEAP}::${escaped}"
           done < "$RUNNER_TEMP/g1-${HEAP}.txt"
       - name: Upload matrix measurements
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: g1-matrix-${{ matrix.heap }}-${{ github.run_id }}
+          name: ${{ inputs.mode == 'g1-refproc-ab' && 'g1-refproc' || inputs.mode == 'g1-region-ab' && 'g1-region' || 'g1-matrix' }}-${{ matrix.heap }}-${{ github.run_id }}
           path: |
-            build/g1-matrix/run-*/ticks.csv
-            build/g1-matrix/run-*/hold.raw.txt
-            build/g1-matrix/run-*/gc.log
-            build/g1-matrix/run-*/resource.tsv
-            build/g1-matrix/run-*/analysis.txt
-            build/g1-matrix/run-*/gc-summary.json
-            build/g1-matrix/run-*/receipt.txt
-            build/g1-matrix/run-*/runner.log
-            build/g1-matrix/fixture.sha256
-            build/g1-matrix/java-version.txt
+            build/${{ inputs.mode }}/run-*/ticks.csv
+            build/${{ inputs.mode }}/run-*/hold.raw.txt
+            build/${{ inputs.mode }}/run-*/gc.log
+            build/${{ inputs.mode }}/run-*/stdout.log
+            build/${{ inputs.mode }}/run-*/resource.tsv
+            build/${{ inputs.mode }}/run-*/analysis.txt
+            build/${{ inputs.mode }}/run-*/flags-check.txt
+            build/${{ inputs.mode }}/run-*/jvm-flag.txt
+            build/${{ inputs.mode }}/run-*/gates.txt
+            build/${{ inputs.mode }}/run-*/gc-summary.json
+            build/${{ inputs.mode }}/run-*/receipt.txt
+            build/${{ inputs.mode }}/run-*/runner.log
+            build/${{ inputs.mode }}/fixture.sha256
+            build/${{ inputs.mode }}/preflight.txt
+            build/${{ inputs.mode }}/java-version.txt
           if-no-files-found: warn
           retention-days: 14
   client-prereq:
@@ -785,6 +1215,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        if: inputs.recover_kind == 'jfr-profile'
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Recover published receipt from an earlier run log
         env:
           GH_TOKEN: ${{ github.token }}
@@ -793,22 +1228,61 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
-          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary ]]
+          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = jfr-profile || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary || "$RECOVER_KIND" = g1-refproc-2g-summary || "$RECOVER_KIND" = g1-refproc-3g-summary || "$RECOVER_KIND" = g1-region-2g-summary || "$RECOVER_KIND" = g1-region-3g-summary ]]
           if [[ "$RECOVER_KIND" = *-summary ]]; then
             case "$RECOVER_KIND" in
               rustchunk-summary|tracker-summary) artifact=steady-profile ;;
               g1-2g-summary) artifact="g1-matrix-2G-${RECOVER_RUN}" ;;
               g1-3g-summary) artifact="g1-matrix-3G-${RECOVER_RUN}" ;;
+              g1-refproc-2g-summary) artifact="g1-refproc-2G-${RECOVER_RUN}" ;;
+              g1-refproc-3g-summary) artifact="g1-refproc-3G-${RECOVER_RUN}" ;;
+              g1-region-2g-summary) artifact="g1-region-2G-${RECOVER_RUN}" ;;
+              g1-region-3g-summary) artifact="g1-region-3G-${RECOVER_RUN}" ;;
             esac
             gh run download "$RECOVER_RUN" --name "$artifact" --dir /tmp/recovered
-            python3 tools/ci/recover_bench_summary.py /tmp/recovered
+            python3 tools/ci/recover_bench_summary.py /tmp/recovered "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" "$RECOVER_KIND"
           elif [ "$RECOVER_KIND" = lithium-debug ]; then
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;
             test -s "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
+          elif [ "$RECOVER_KIND" = jfr-profile ]; then
+            gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
+            jfr_file=$(find /tmp/recovered -type f -name '*.jfr' -print -quit)
+            test -n "$jfr_file" && test -s "$jfr_file"
+            receipt="bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
+            python3 tools/ci/rank_jfr.py "$jfr_file" --thread 'Server thread' --top 5 --callers --depth 4 --caller-paths 3 > "$receipt"
+            test -s "$receipt"
+            jfr_rows=$(grep -c '^JFR_CALLER ' "$receipt" || true)
+            [[ "$jfr_rows" = 5 ]]
+            while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}
+              escaped=${escaped//$'\r'/'%0D'}
+              escaped=${escaped//$'\n'/'%0A'}
+              echo "::notice title=Recovered JFR caller summary::${escaped}"
+            done < "$receipt"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              { echo '### Recovered JFR caller summary'; cat "$receipt"; } >> "$GITHUB_STEP_SUMMARY"
+            fi
           else
             gh run view "$RECOVER_RUN" --log > /tmp/recover.log
             python3 tools/ci/recover_profile_receipt.py "$RECOVER_RUN" /tmp/recover.log
+            receipt="bench/profile/lithium-ab-${RECOVER_RUN}.txt"
+            test -s "$receipt"
+            summary_status=0
+            python3 tools/ci/summarize_lithium_receipt.py "$receipt" > /tmp/lithium-summary.txt || summary_status=$?
+            while IFS= read -r line; do
+              escaped=${line//'%'/'%25'}
+              escaped=${escaped//$'\r'/'%0D'}
+              escaped=${escaped//$'\n'/'%0A'}
+              echo "::notice title=Recovered Lithium receipt::${escaped}"
+            done < /tmp/lithium-summary.txt
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              { echo '### Recovered Lithium ABBA arm summary'; cat /tmp/lithium-summary.txt; } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            if [ "$summary_status" -ne 0 ]; then
+              echo 'Lithium recovery summary is incomplete; see per-arm annotations.' >&2
+              exit "$summary_status"
+            fi
           fi
       - name: Upload recovered receipt
         uses: actions/upload-artifact@v4
@@ -901,6 +1375,65 @@ jobs:
           cargo check --manifest-path native/Cargo.toml -p oxihybrid-net-stage --example varint_probe 2>&1 | tee -a "$RUNNER_TEMP/kernel-compile.log"
           mkdir -p "$RUNNER_TEMP/oracle-classes"
           javac -d "$RUNNER_TEMP/oracle-classes" tools/parity/PacketWordsOracle.java tools/parity/VarIntOracle.java
+      - name: Tracker-delta kernel tests (parity vs naive oracle)
+        shell: bash
+        run: |
+          set -uo pipefail
+          cargo test --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta 2>&1 | tee "$RUNNER_TEMP/tracker-delta-test.log"
+          rc=${PIPESTATUS[0]}
+          grep -aE '^test |test result|panicked|error' "$RUNNER_TEMP/tracker-delta-test.log" | tail -20 | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=tracker-delta tests::${escaped}"
+          done || true
+          exit $rc
+      - name: Chunk-rule parity (Java oracle vs Rust, 200k synthetic cases)
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/chunk-rule"; mkdir -p "$OUT/classes"
+          javac -d "$OUT/classes" tools/parity/ChunkRuleOracle.java
+          java -cp "$OUT/classes" ChunkRuleOracle "$OUT/cases.txt" "$OUT/expected.txt"
+          cargo run --release --locked --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta --example chunk_rule_check -- "$OUT/cases.txt" > "$OUT/got.txt"
+          if cmp -s "$OUT/expected.txt" "$OUT/got.txt"; then echo "PARITY ok $(wc -l < "$OUT/got.txt") cases"; else echo "PARITY FAIL"; diff "$OUT/expected.txt" "$OUT/got.txt" | head -20; exit 1; fi
+      - name: Chunk-rule microbenchmark (same cases, Java vs Rust, synthetic)
+        shell: bash
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/chunk-rule"
+          javac -d "$OUT/classes" tools/parity/ChunkRuleOracle.java tools/parity/ChunkRuleBench.java
+          J=$(java -cp "$OUT/classes" ChunkRuleBench "$OUT/cases.txt")
+          R=$(cargo run --release --locked --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta --example chunk_rule_check -- "$OUT/cases.txt" --bench 2>/dev/null)
+          echo "::notice title=chunk-rule bench java::$J"; echo "::notice title=chunk-rule bench rust::$R"
+          jc=$(echo "$J" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p'); rc=$(echo "$R" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p')
+          if [ "$jc" = "$rc" ]; then echo "BENCH checksum match"; else echo "BENCH checksum MISMATCH"; exit 1; fi
+          { echo '### Chunk-rule microbenchmark (synthetic, same process not used; min of 30 reps)'; echo "$J"; echo "$R"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Batched chunk-rule Java-vs-Rust parity and timing (JNI, synthetic)
+        shell: bash
+        run: |
+          set -uo pipefail
+          cargo build --release --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta || exit 1
+          LIB=$(ls native/target/release/liboxihybrid_tracker_delta.so 2>/dev/null || true)
+          [ -n "$LIB" ] || { echo 'VERDICT INVALID: no .so'; exit 1; }
+          OUT="$RUNNER_TEMP/chunk-delta-classes"; mkdir -p "$OUT"
+          javac -d "$OUT" tools/parity/ro/oxihybrid/tracker/NativeTracker.java tools/parity/ChunkDeltaBench.java || exit 1
+          java -Doxi.lib="$PWD/$LIB" -cp "$OUT" ChunkDeltaBench 2>&1 | tee "$RUNNER_TEMP/chunk-delta.log"
+          rc=${PIPESTATUS[0]}
+          grep -aE '^(PARITY|TIMING|HASHSET|VERDICT)' "$RUNNER_TEMP/chunk-delta.log" | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=chunk-delta bench::${escaped}"
+          done || true
+          exit $rc
+      - name: Tracker-delta Java-vs-Rust parity and timing (microbenchmark)
+        shell: bash
+        run: |
+          set -uo pipefail
+          bash tools/parity/tracker_delta_bench.sh 2>&1 | tee "$RUNNER_TEMP/tracker-delta-bench.log"
+          rc=${PIPESTATUS[0]}
+          grep -aE '^(PARITY|TIMING|VERDICT)' "$RUNNER_TEMP/tracker-delta-bench.log" | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=tracker-delta bench::${escaped}"
+          done || true
+          exit $rc
       - name: Report compile result
         if: always()
         run: |

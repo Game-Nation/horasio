@@ -21,6 +21,17 @@ că registrul este complet.
 host, seed, sarcină și metodă. Un rând folosește `date`, `ours_mspt`,
 `ours_ram_mb`, `reference_name`, `reference_mspt`, `reference_ram_mb` și trebuie
 însoțit în date de sursele celor două rulări și identificatorul încărcării.
-Nu extrapola RAM-ul hostului din RSS-ul JVM. Commitul este citit din GitHub
-independent de heartbeat. Site-ul trebuie publicat pe Vercel pentru a fi vizibil;
-modificările fișierului ajung în browser doar după publicarea lor pe branch.
+Nu extrapola RAM-ul hostului din RSS-ul JVM.
+
+`best_history` alimentează graficul cu valori păstrate și începe ca listă goală.
+Acceptă doar puncte `scope: "product"`, `kept: true`, cu același
+`benchmark_id`, dată UTC validă, commit și URL GitHub de run valide și cu
+`cpu_host_pct`, `rss_mb`, `tick_p50_ms`, `tick_p95_ms` și `gc_max_ms` măsurate.
+ID-ul benchmarkului trebuie să identifice aceeași definiție de pack/manifest,
+30 de boți, lume/seed, host class, sarcină și fereastră de măsurare. Un benchmark
+cu pack incomplet sau altă metodă nu intră în seria de produs; păstrează-l
+separat în `docs/BEST.md` ca exploratoriu.
+
+Commitul este citit din GitHub independent de heartbeat. Site-ul trebuie
+publicat pe Vercel pentru a fi vizibil; modificările fișierului ajung în browser
+după publicarea lor pe branch/deploy.

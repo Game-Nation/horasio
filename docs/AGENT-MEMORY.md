@@ -1,5 +1,23 @@
 # Agent memory — current state
 
+## Latest owner update: supplied cross-project references
+
+The owner superseded the previous 20% study cap and project allowlist by asking
+that the supplied cross-project documents be used as reference guidance. The set
+includes Pumpkin, Hyperion, Bamboo, Oxide, pkmc, KittyMC, Spinel, Infrarust,
+CactusMC, MCHPRS, SteelMC, Feather, PicoLimbo, Horizon, Soulshale, BeichenMC,
+Coral, Calcite and gritmc. Transferable practices and project-specific limits are
+recorded in `docs/ATTACHED-REFERENCE-GUIDANCE.md`. The files are not one coherent
+Horasio specification and do not imply cloning or copying those projects. No
+replacement Horasio product target was specified in the attachments. The final
+BeichenMC batch (README, AGENTS, ARCHITECTURE, SECURITY, THIRD_PARTY_NOTICES) has
+now been reviewed in full. Transfer only exact-file provenance practices and
+relevant bounded parser/security testing; its Java 26.4 data extraction, EULA
+workflow, Rust/plugin architecture, dependency claims, and security policy remain
+BeichenMC-specific. See `docs/ATTACHED-REFERENCE-GUIDANCE.md`. The owner currently
+requests no follow-up questions: verify repo/source/tests, avoid guesses, and
+record an exact blocker if a subtask cannot safely proceed.
+
 - Track A: JVM hybrid with opt-in Rust experiments; no production gameplay win
   proven. CPU affinity in older 4-shard/2-bot-core runs was not enforced.
 - Track B: pinned Apache-2.0 Feather checkout plus an experimental strict
@@ -169,7 +187,7 @@ than dependence on chat, and authorizes autonomous VPS/GitHub use. See
 `docs/VPS-PLAN.md` for isolation. Runner/variables APIs returned HTTP 403, so
 runner availability and separation from live workloads are not established.
 A scheduled workflow is not active from a non-default branch. Do not claim
-that the daily automation is running until it is verified on the default branch
+that the daily automation is running until actually verified on the default
 branch. Never publish private inputs, fabricate activity, or bypass EULA.
 
 First notes-only progress prerelease:
@@ -193,7 +211,7 @@ Forge-compatible server.
 
 Hosted Feather overlay integration / four synthetic probe tests passed:
 https://github.com/iZentric/horasio/actions/runs/49631377762 (`7f021541`).
-No Java oracle, server or client ran in that job. The local watch timed out
+No Java oracle, server or client ran in that job. The local watch timed out just
 before workflow completion; the GitHub API confirmed success afterwards.
 
 ### Forge login-wrapper oracle
@@ -381,16 +399,614 @@ see `docs/PRIVATE-HYBRID-CANDIDATE.md`. This process and `/tmp` are ephemeral.
 After it stops, verify the cgroup is empty before deleting that cgroup and its
 one-off test account; do not kill unrelated processes or delete user data.
 
-## 2026-12-16 — T1 + primul push (owner rules rev.4)
-- Permisiunile §3.1 (rev.4) aplicate pentru prima dată: commit + push pe `arena/03a06c1c-horasio` (44adbc9, a8b2302, cea7bd0) — la comanda explicită din mesajul extensiei.
-- T1: untrack 64 fișiere raw (53 log, 6 pyc, server.lzma, 6 player-data). Lecție: gitignore-ul owner-reset anterior a adăugat reguli dar nu a rulat niciodată `git rm --cached` — regulile ignorate nu afectează fișierele track-uite.
-- Clasificarea folosită: raw console/measure logs = artifacts; receipt-uri cu numere parse-ate (reason.txt, facts.json, -load.json, row.csv, hold txt cu oră, profile run-ID txt) = evidence care rămân; payload Mojang (server.lzma) și player-data (banned-ips, usercache, ops, whitelist) = niciodată în git.
-- EULA/§3.1: în viitor, orice server de test/bench pornit de agent va avea eula=true direct, fără întrebare.
+## Final BeichenMC references and daily-release guard
 
-## 2026-12-16 — T2: o singură istorie, ci verde, lecții de merge
-- main = orphan snapshot cu 1514 fișiere + 18 workflows pe care branch-ul nu le avea; merge cu --allow-unrelated-histories -X ours (branch-ul = linia verificată). Surprizele: main a reintrodus 37 raw files (curățate imediat); sesiunea paralelă push-uiește continuu receipt-uri (hold/owner-pack) pe branch și pe main — sincronizat la fiecare push (3 push-uri rejectate).
-- shallow clone 16 commits → self-test catalog 1/4 mutații; `git fetch --unshallow` (5313 commits) → 4/4. Verificarea catalogului are nevoie de istorie completă.
-- Lecție loadbot: armarea compresiei la Login Success e fidelă DOAR pentru Arclight (fără anunț, dovedit pe rulări reale); vanilla anunță Set Compression sau nu are deloc. Fidelity = per server type, nu o regulă unică.
-- Lecție site: generatorii rivali (chart.py deține index, board.py scrie cvartetul lângă dst) — secvența de regenerare corectă: board.py site/index.html apoi chart.py își revendică index. Checker-ul verify_site_matches_csv compara cu renderer-ul pensionat (board.page) și producea failuri fantomă.
-- 403 live, numit: Actions administration:read pe GitHub App (runners + variables). Restul (push, PR, issues, run list, merge) funcționează.
-- CI: check-run annotations sunt Singura Fereastră când descărcarea log-urilor e blocată pentru integration (gh run view --log EOF). Toate checkerele trec; tables step (ne-annotat, cu git diff --exit-code) eșuează pe CI doar — nereprodus local.
+The five final BeichenMC uploads (README, AGENTS, ARCHITECTURE, SECURITY and
+THIRD_PARTY_NOTICES) are fully reviewed. Scoped transferable notes are in
+`docs/ATTACHED-REFERENCE-GUIDANCE.md`; no BeichenMC EULA extractor, Rust/WASM
+architecture, license summary, or security policy is adopted for Horasio.
+
+`tools/check_public_tree.py --all` now allows only the three exact project-owned
+synthetic Java test fixtures whose package path resembles `net.minecraft`; it
+still rejects siblings and binary/private suffixes. `.github/workflows/daily-release.yml`
+runs this tracked-path guard and its tests before source-archive inspection.
+Local tests: daily-release 3/3, public-tree 4/4 and GC-flag 3/3; tracked-tree
+scan passed. A broader `verify_mixin_sources.py` run reported one soak-workflow
+push-trigger assertion failure and one compile check blocked by missing `javac`;
+no soak workflow change was made. This is only a path/type safeguard. A post-push GitHub check confirmed `main`
+is the default branch, `gh workflow list` omits `Daily progress release`, and
+`gh run list --workflow daily-release.yml` returns 404. No scheduled automation
+is registered on default. The session branch has no common history with `main`,
+so repository-side reconciliation is required; do not force-merge or rewrite
+history. No new release was published.
+
+## Current owner task: functioning hybrid, with Rust where it fits
+
+The owner delegated architecture choice and asked for active progress toward a
+working server by next week. Decision: keep a JVM Forge/Arclight host for the
+unchanged Forge client, Java mods and Bukkit plugins; use Rust for bounded
+server-side kernels/bridges only when behavior is testable. Do not promise a
+full Rust rewrite or production stability by a fixed date. The agent cannot
+continue work asynchronously after a turn ends.
+
+- Commit `dcd31856` adds the missing `# Safety` contract for the RustNet JNI
+  alias. Hosted `build.yml` [49762179374](https://github.com/iZentric/horasio/actions/runs/49762179374)
+  succeeded: tests, strict Clippy, release build/symbol checks, Java/JUnit,
+  and the clean Arclight boot/RSS check. That boot has empty mods/plugins and
+  runs Forge 36.2.39, not target 36.2.42; its memory readings are not a full-pack
+  A/B.
+- `mod-jar` [49762177252](https://github.com/iZentric/horasio/actions/runs/49762177252)
+  succeeded on the same commit. Its script gates on the backend marker, server
+  readiness and a synthetic `full` bot joining/staying. The source gate accepts
+  native or Java-fallback backend; the hook-sweep count is informational, not a
+  pass condition. Artifact and job-log downloads returned EOF from the signed
+  Actions-results host, so exact backend choice and bot/sweep counts are
+  unavailable. No native-selection or mixin-effect claim is supported. Its
+  separate AFK bridge job exercises a synthetic bridge/JNI/Rust decision chain
+  against EssentialsX 2.20.1; it does not prove the owner's 2.19.7 plugin works
+  in the actual server.
+- Commit `febd0fce` adds a clean-checkout `scripts/build.sh` for Rust tests,
+  strict Clippy, release libraries, and the Java mod jar/proof; `mod-jar` run
+  [49764960967](https://github.com/iZentric/horasio/actions/runs/49764960967)
+  passed that entrypoint plus the synthetic Arclight-load and AFK-bridge jobs.
+  It builds only the mod artifact, not a Mojang/Forge server source pipeline or
+  owner pack. `native/Cargo.lock` and hash/timestamp normalization are absent,
+  so do not call it byte-for-byte reproducible. The sandbox has no Cargo, so the
+  local build could not run; issue #8 remains open and is unclaimed.
+- No VPS/live world was touched. Local private candidate metadata records 14
+  present server-mod inputs and 14 plugin JARs, with eight mod inputs
+  missing/mismatched; this is not a license or runtime verification. The engine
+  reports Forge 36.2.39 versus client target 36.2.42; the hosted verify-only
+  audit discarded downloads. Full pack, unchanged Forge client join, actual
+  functionality for all plugins, 24-hour
+  stability and any production performance win remain unproven.
+- Next: securely assemble a complete private candidate and resolve the engine
+  version; run it only in a bounded isolated scratch; verify real client
+  gameplay and plugin behavior before optimization or A/B. Public Actions must
+  not retain or upload private JARs/logs.
+
+## PERF-01 exploratory results — no product setting selected
+
+The unblocked plain-G1 versus Aikar-G1 `g1-matrix` completed in
+[49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
+at commit `72781d073f901519e635d23064e1af33d4707cb6`. Both 2G and 3G jobs
+completed four same-runner ABBA arms with 30 synthetic bots confirmed for
+roughly 118–119 seconds per arm. Per-heap recovery runs
+[49783744662](https://github.com/iZentric/horasio/actions/runs/49783744662)
+and [49783744797](https://github.com/iZentric/horasio/actions/runs/49783744797)
+reported all arms. Compare only within a heap: 2G plain→Aikar averaged
+13.5→13.5% host CPU, 2,101.5→2,550 MB RSS, tick-method p50/p95
+7.356/17.782→7.234/17.564 ms, and worst observed whole-run STW pause
+199.729→69.719 ms. At 3G those values were 14.5→13.5%, 2,695→3,624 MB,
+9.029/20.165→8.590/19.064 ms, and 184.347→129.230 ms. The lower p95/GC
+numbers are offset by materially higher RSS; only two short repeats on a public
+subset are insufficient to select a product setting. Each heap job captured a
+different fixture. `docs/BEST.md` has the full table, units and limitations.
+
+The same-turn follow-up compared Aikar G1 with Shenandoah at 2G in
+[49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625),
+commit `a0695e2fa5ffe035a8c33db9f2619380eea255cd`. Recovery run
+[49787630415](https://github.com/iZentric/horasio/actions/runs/49787630415)
+reported all four valid ABBA arms and parsed each `gc.log`. Mean tick-method
+p50/p95 was 6.311/15.001 ms for Aikar and 7.404/18.322 ms for Shenandoah;
+CPU was 12.0% vs 13.5% host, RSS 2,561 vs 2,553.5 MB, mean whole-run GC time
+1,261.324 vs 219.758 ms, and worst observed STW pause 118.849 vs 48.905 ms.
+Shenandoah cut GC pauses but raised p95 22.1% and CPU 1.5 percentage points;
+not retained. Neither run is a full owner-pack/Forge-36.2.42 benchmark or a
+product-best result. HYB-01 blockers remain; `docs/BEST.md`'s product table and
+site `best_history` stay empty.
+
+Commit `493e0f36` made `recover_bench_summary.py` fall back to parsing each
+arm's `gc.log` when `gc-summary.json` is absent, instead of losing max-pause
+evidence in the aggregate receipt. Local recovery regression tests passed 2/2;
+GC parser self-test passed 6/6. This is a bounded evidence-recovery change, not
+a runtime or performance change.
+
+### One-flag G1 follow-up — `ParallelRefProcEnabled` (no setting promoted)
+
+Hosted [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+at commit `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` completed the two matched
+four-arm ABBA strata. The only intended effective-flag difference was A:
+plain G1/JDK 11 default `ParallelRefProcEnabled=true` (`{default}`), versus B:
+the same plain G1 plus only `-XX:-ParallelRefProcEnabled` (`false`,
+`{command line}`). Per-heap recovery summaries
+[49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091) and
+[49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+confirm every arm's `jcmd VM.flags -all` line and matrix gate checks.
+
+All eight arms verified the loopback-only listener, tick-agent match and clean
+close with zero drops, 4/4 `HELD all` shard verdicts, CPU/RSS, parseable
+whole-run GC summaries, and `SAMPLED FULL POPULATION` for 118.65–119.15 s.
+Every arm confirmed 30 synthetic bots. 2G fixture SHA-256 was
+`9fbbc6ab7dec5ff0d8e13af79e52329ab8407853fb4677214f37f41fd4204378`; 3G was
+`726ebd279ad5898b8bdded5c1ed4379812bc30b9a2aa39d6da7d1cf7d97f1737`. Each
+heap job restored its own captured fixture for all four arms; the two heap
+fixtures are different and their absolute values are not cross-comparable.
+
+Means below average the two A or two B repeats. `max STW` is the largest
+full-run pause across the two logs; GC time is the arithmetic mean of the
+per-run pause totals.
+
+| Heap | A default true → B explicit false | CPU (% host) | RSS (MB) | Tick-method p50/p95 (ms) | Mean pause count / GC total (ms) | Worst full-run STW (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2G | A → B | 17.5 → 18.0 | 2,048 → 2,045 | 10.093/23.971 → 10.404/25.835 | 52 → 51 / 1,871.668 → 1,840.357 | 233.952 → 173.856 |
+| 3G | A → B | 18.0 → 18.0 | 2,516 → 2,640 | 11.489/25.086 → 11.506/25.790 | 43.5 → 44.5 / 1,648.262 → 1,699.404 | 153.401 → 161.434 |
+
+Disabling the flag worsened 2G tick p95 by 7.8% while lowering its worst
+observed pause; at 3G tick p95 worsened 2.8%, RSS rose 4.9%, and the worst
+pause was slightly higher. This is mixed evidence with only two repeats and a
+short synthetic public mod/plugin subset. Do not promote the setting, and do
+not infer full-pack, real-client, capacity, 24-hour, or product-best results.
+The requested single-flag comparison criteria are met; broader PERF-01 remains
+in progress pending the product-input/runtime blockers in HYB-01.
+
+## PERF-01 — G1HeapRegionSize ABBA and fresh profile (no setting promoted)
+
+The one-flag comparison was A = plain G1/JDK 11 with ergonomic 1 MiB
+`G1HeapRegionSize`; B = same plain G1 with only `-XX:G1HeapRegionSize=8M`.
+The workflow now captures this flag from the JVM receipt and uses a
+whitespace-tolerant effective-origin regex. Local JDK output confirmed
+`8388608 {product} {command line}`. GitHub rejects `matrix.heap` references in a
+job-level `if`; to rerun one failing heap independently, filter the job matrix
+with `fromJSON(inputs.g1_heap ...)` instead. Commit `2e87e0d2` used the invalid
+job-level condition and GitHub returned HTTP 422 before dispatch; `880b97a5`
+fixed it. The 2G selection passed at the workflow level. A prior 3G matrix job
+also passed in run 49820640933; a later 3G-only selection on the fixed matrix
+expression launched but failed a shard gate described below.
+
+Valid measurements:
+- 2G four-arm matrix [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114)
+  at `880b97a50f5d4ebf5c2007dc871e112c51739726` passed; recovery
+  [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)
+  has all four arms. Fixture manifest SHA-256:
+  `b5b60a7756b4f2506c38cad2f695ed266132aeb5cc8f05e4f5f5cdc8ebb2e300`.
+- The separate 3G matrix job in [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933)
+  at `1cc9fbf386189f43a5a316029738ef8023cd77ab` passed; overall run failed
+  because its sibling 2G job did not. Recovery
+  [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335)
+  confirms all four 3G arms. Fixture manifest SHA-256:
+  `c88141666186d0300a86ec1d5226e1f88208de0b856973237ab59ea91c7d7308`.
+- Means across two repeats per arm (compare only within each heap):
+
+| Heap | CPU (% host) | RSS (MB) | Tick p50/p95 (ms) | Mean pauses / whole-run GC total (ms) | Worst full-run STW (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 2G A→B | 17.5→18.5 | 2,095.5→2,035 | 10.312/25.016→10.608/25.184 | 46.5 / 1,764.664→51.5 / 2,014.097 | 189.638→185.740 |
+| 3G A→B | 11.5→12.0 | 2,703→2,669.5 | 7.304/13.214→7.451/13.272 | 46.5 / 1,463.347→44.5 / 1,327.838 | 116.341→203.985 |
+
+The effects are mixed: 2G has higher candidate tick p50/p95, CPU and GC total;
+3G has slightly higher p50/p95 and CPU and a much larger worst pause despite
+lower RSS and mean GC total. Two repeats are insufficient to separate small
+p95 differences from run noise. Do not promote 8 MiB or change runtime defaults.
+The repeated receipts report `fetched=0 already=6 failed=0 bad_hash=1`; this is
+the available public subset, not the owner pack. The later isolated 3G retry
+[49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159)
+failed validity because B arm 2 held 3/4 shards; its recovery is
+[49832873142](https://github.com/iZentric/horasio/actions/runs/49832873142). Do
+not use that retry's performance values.
+
+Following the mixed setting result, fresh profile
+[49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+passed JFR checks with 30/30 synthetic bots, a 1,481,238-byte recording and
+1,296 Server-thread samples. Top Server-thread self-sample shares:
+`AbstractBlockState.func_204520` 3.32%, `VoxelShapeSpliterator.func_234878`
+3.16%, `HashMap.remove` 2.85%, `Long2ObjectOpenHashMap.find` 2.55%, and
+`HashMap.getNode` 2.47%. These are CPU sample shares, not tick/MSPT. The
+leading methods repeat the prior trace: Java-owned state/shape/collection
+operations, not a bounded batchable Rust kernel. No code or A/B follows from
+this profile. Profile summary is available in the check annotation; the raw
+artifact was not locally reanalyzed.
+
+Local workflow checks passed: YAML parsing; extracted experiment shell and
+`tools/ci/mf_hold.sh` `bash -n`; workflow-safety 4/4; recovery tests 6/6;
+`git diff --check`; and local JDK 11 flag-origin match. No live server, world,
+private pack or runtime default was changed. Product best remains NOT MEASURED;
+HYB-01 remains blocked.
+
+## PERF-01 — Lithium ABBA receipt reconstructed; bundle not promoted
+
+Original synthetic run
+[49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873)
+was `lithium-compat-actions-ab`, A/B/B/A on one hosted runner, one restored
+2G fixture, 30 synthetic bots and five-minute holds. B added unofficial
+Lithium Forge 0.6.6 pre-release and disabled
+`mixin.collections.entity_filtering`; this is one combined candidate treatment,
+not attribution to Lithium alone. The workflow warns of instability and
+world-damage risk.
+
+The first recovery [49841948338](https://github.com/iZentric/horasio/actions/runs/49841948338)
+only surfaced confusing fragments. Commit `7869c046` adds
+`tools/ci/summarize_lithium_receipt.py`, which validates arm order, per-arm
+metrics/gates, B candidate markers and action summaries, then emits one concise
+annotation per arm. Tests in `tests/test_summarize_lithium_receipt.py` cover
+association, missing arms, failed gates and wrong order. Hosted recovery
+[49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304)
+passed and exposed all four correctly labelled summaries: A=2/2 and B=2/2
+valid; both B arms loaded the candidate, disabled entity filtering and shared
+candidate SHA prefix `dac7f49678d3`. This is recovery of the original run, not a
+new measurement. Artifact downloads still return EOF; data below is from its
+hosted check annotations, not a local raw artifact analysis.
+
+| Arm | Ticks / full-population interval (s) | Tick-method p50/p95/p99 (ms) | CPU (% host) | RSS (MB) | Whole-run GC pauses / total / max STW (ms) | Action probe confirmed/attempts; failed; no_target |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1-A | 5,985 / 299.25 | 7.330/12.720/17.066 | 11 | 2,553 | 102 / 1,515.429 / 72.607 | 45/52; 5; 2 |
+| 2-B | 5,984 / 299.22 | 5.235/10.001/13.001 | 10 | 2,560 | 86 / 1,375.384 / 91.175 | 51/53; 2; 2 |
+| 3-B | 5,966 / 298.30 | 4.908/9.085/12.071 | 9 | 2,564 | 85 / 1,342.448 / 76.919 | 51/53; 2; 2 |
+| 4-A | 5,967 / 298.35 | 7.517/12.736/16.973 | 10 | 2,575 | 101 / 1,508.442 / 71.593 | 51/52; 1; 3 |
+
+Two-repeat means A (runs 1,4) → B (runs 2,3): tick-method p50/p95/p99
+7.424/12.728/17.020 → 5.072/9.543/12.536 ms; CPU 10.5→9.5% host; RSS
+2,564→2,562 MB; mean whole-run GC 101.5 / 1,511.936→85.5 / 1,358.916
+pauses/ms; worst observed full-run STW 72.607→91.175 ms. B's tick-method
+percentiles and mean GC totals were lower, but the worst full-run pause rose
+25.6%. CPU/RSS are median steady resource samples; GC includes startup/join;
+tick durations are not whole-tick MSPT. Action probes are targeted natural-
+block digs, not full gameplay proof. The result belongs in the exploratory
+handoff but is not a product best or a promotion recommendation: the pre-release
+risk, bundled mixin change, two repeats, public subset and lack of original
+Forge-client/full-pack/24-hour validation remain decisive.
+
+## RUST-01 — 100-bot caller traces; no Rust-safe kernel
+
+The profile workflow was hardened at `d5c53c99` before launching two existing
+100-bot diagnostic modes: `load-diagnostic` [49849171455](https://github.com/iZentric/horasio/actions/runs/49849171455)
+and `load-staggered` [49850883188](https://github.com/iZentric/horasio/actions/runs/49850883188).
+It now checks hosted-runner identity, non-root user, owned/writable scratch
+paths, CPU/memory/cgroup limits and a free TCP/25565 before launch, and binds
+and inspects the server as loopback-only. Workflow-safety tests passed 7/7 and
+ranker tests 2/2; YAML parsing, extracted shell `bash -n`, Python compile and
+`git diff --check` passed. The two server/profile steps completed these gates.
+
+The workflows reported 100/100 joined and a `SAMPLED FULL POPULATION` interval,
+but all four 25-player shards in both runs ended `BROKE at 25`; only 0 or 1 of
+25 remained held per shard, and only one bot remained connected at the end.
+This distinction matters: a JFR population marker and valid sample summary do
+not override the load-hold gate. Treat both recordings as join/disconnect/move
+churn diagnostics, not a steady 100-player profile or capacity result.
+
+- `load-diagnostic` (1.5s connect spacing): median CPU 0.1 cores (~2% of a
+  4-core host), RSS 2,707 MB, tick-method p95 75.012 ms, GC 125 / 4,164.827 ms.
+  JFR Server-thread top: HashMap.putVal 9.20%, HashMap.remove 5.60%,
+  EntityTracker.func_219400_b 2.98%, HashMap.getNode 2.80%,
+  NetworkManager.func_150732_b 2.58%. Caller receipt recovery
+  [49850671639](https://github.com/iZentric/horasio/actions/runs/49850671639)
+  traces put/remove through `HashSet.add/remove` and EntityTracker.
+- `load-staggered` (6s spacing): median CPU 0.1 cores (~3%), RSS 2,684 MB,
+  tick-method p95 65.697 ms, GC 118 / 2,782.333 ms. JFR Server-thread top:
+  HashMap.putVal 10.60% (217/2,048), EntityTracker.func_219400_b 6.15%,
+  VoxelShapeSpliterator 2.83%, ChunkManager.func_219183_a 2.49%, and
+  Long2ObjectLinkedOpenHashMap.get 2.34%. Caller recovery
+  [49852663353](https://github.com/iZentric/horasio/actions/runs/49852663353)
+  shows 184/217 putVal samples through `HashSet.add` → EntityTracker update →
+  ChunkManager player update; 109/126 EntityTracker self samples are on
+  player-movement update paths. The same Java-object-set/map path appears in
+  both profiles, but the broken shard gates invalidate any steady-load claim.
+
+No Rust batch kernel is visible: HashSet elements are Java `ServerPlayerEntity`
+objects and the candidate path mutates Minecraft's entity-tracking state per
+movement update. Do not translate individual set/map operations across JNI.
+The nearby long-map sample is also not a Rust invitation: `bench/long_map/VERDICT.md`
+records the native map at 0.58–0.72× FastUtil despite 10/10 parity, so do not
+wire it into the tick path. A previous tracker-only ABBA
+[49560202813](https://github.com/iZentric/horasio/actions/runs/49560202813)
+showed mean tick-method p95 A=15.158 ms, B=15.876 ms; no gain was demonstrated.
+These 100-bot profiles are not an A/B and did not change code or product best.
+
+## RUST-01 — keep_alive gaps, server thread dumps and ProtocolLib (learned)
+
+- A client-side `keepAliveError` means the bot saw no keep_alive for 30 s. The
+  bot's own event-loop lag (`monitorEventLoopDelay`) and largest keep_alive gap
+  are now printed in `HOLD_STATUS`; a short `CLIENT HEALTH` annotation reports
+  them per run. Lag of 200–330 ms with 25–37 s keep_alive gaps means the server
+  went silent, not that the bot process was starved.
+- Annotations are the only log channel that works. Three hosted-runner lessons:
+  an annotation printed after the long load loop disappeared in the first attempt
+  (moved it earlier); `gh api` annotation lists need `--paginate` (default 30).
+- `jcmd <pid> Thread.print` at 40 s and 90 s during a hold (`HOLD_DIAG_STALL=1`)
+  separated two states: TIMED_WAITING in `driveUntil` (idle) at 6 s spacing, and
+  RUNNABLE packet-path work at 1.5 s spacing.
+- ProtocolLib 4.8.0 on Arclight sits on the packet-send path
+  (`EventLoopProxy.execute`). The repo's own note in `.github/workflows/live.yml`
+  says ProtocolLib does not support hybrids and flags it as a suspect; that is a
+  repo note, not verified upstream. Removing it from the
+  bench copy only (`load-noprotocol`, `HOLD_OMIT_PLUGINS`) raised held
+  population from 0–1 to 14–15 of 25 per shard at the same spacing. This is one
+  labelled A/B, not product evidence; the owner's manifest still lists it.
+- The 14 plugin.yml files (`bench/lineup/srv-live/plugins`) have no `depend` or
+  `softdepend` on ProtocolLib.
+- Next limit with ProtocolLib absent: `ChunkManager$EntityTracker.func_219400_b`
+  under `CPlayerPacket` movement — Java tracker work; no bounded Rust kernel.
+- Searched others: ProtocolLib reviews and docs recommend PacketEvents as the
+  async alternative; Arclight #596 and Paper #6769 show the same
+  `EventLoopProxy.execute` stack under load. Config-only `injection method:
+  NETWORK_MANAGER_OBJECT` did not remove the path (run 49867375343, no gain).
+- Per packet from the server thread: `EventLoopProxy.execute` →
+  `SingleThreadEventExecutor.execute` → `EpollEventLoop.wakeup` → eventfd write.
+  This is the mechanism to remove, not the hold count.
+- PacketEvents 2.15.1 digest (GitHub API `digest` field) is `7574f06c…dd53`; the sandbox cannot
+  reach `release-assets.githubusercontent.com`, so verify downloads on the runner.
+- Plugin evidence: the workflow now annotates `Enabling`, `Could not load`, `Caused by` and
+  pluginuri/OMITTED lines. The EssentialsX `ClassNotFoundException` is the first root-cause
+  line visible from the API; the rest are downstream "Could not load" messages.
+
+## RUST-01 — EssentialsX test-only jar; load arms still lack verdicts (learned)
+
+- The manifest pin for EssentialsX 2.19.7 (sha1 `e82a3ce5…`, 2,967,617 bytes) is rejected by `fetch_plugins.py`; the current upstream asset is 2,967,611 bytes, sha1 `1142297f…`, plugin.yml name Essentials, version 2.19.7. Added `HOLD_UPSTREAM_JAR` in `tools/ci/mf_hold.sh` so load bench copies (not profile) use the upstream bytes, labelled in the log. The manifest was NOT repinned; that is an owner decision.
+- Evidence step bug: the GitHub default shell is `pipefail`, so an empty `grep` in the plugin-load block aborted the step. Fixed with `|| true`. Lesson: every grep in annotation steps needs `|| true` under pipefail.
+- Runs with the fixed jar: [49880714621] (load-noprotocol), [49880736727] (load-diagnostic) show the JFR summary `population-coverage record is missing`; no verdict annotation. [49882418653] (load-noprotocol) reached clean shutdown with JFR coverage 1/100 (INCOMPLETE). The `server tail` annotations show only save lines, so the hold verdict remains unknown from this channel.
+- Next step for the handoff is a hosted recovery run to read the hold receipt, not a repeat of the same arm.
+
+
+## RUST-01 — root cause found in the load harness: fresh-world chunk generation and ProtocolLib (learned)
+
+- The `load-*` arms (100 bots) used a FRESH world; the gc-ab arms used a verified pre-generated fixture. The fresh-world arms collapsed (0–15 connected). The first stall dump (stall-40) was TIMED_WAITING in `ThreadTaskExecutor` park, which is chunk wait.
+- ProtocolLib on this Arclight 1.16.5 hybrid causes `DecoderException: Packet 0/0 (CConfirmTeleportPacket) was larger than I expected, found N bytes extra` (matches dmulloy2/ProtocolLib#1832, reported on Mohist). With ProtocolLib present, the load-fixture arm joined 100 and kept 0 bots. Without it, 100 joined.
+- New arms (all synthetic, 100 mineflayer bots, 4 shards, `HOLD_BENCH_FIXTURE` verified):
+  - `load-fixture` (with ProtocolLib): 49884366933 → 0 held, and `DecoderException` above; readout 49887160137.
+  - `load-fixture-noprotocol`: 49889933146 → 95 still connected at the end; shard holds 24/24/24/23; kicks: `Flying is not enabled on this server` plus `Timed out`.
+  - `load-fixture-noprotocol` + `allow-flight=true` (bench only): 49892136136 → 77 still connected; `Flying` kick gone; shard holds 19/21/23/14; `Timed out` kicks remain; keep_alive gap ~21–25 s.
+  - `load-fixture-noprotocol` + allow-flight, rerun with stall dumps: 49894483366 → 0 connected (variance is large; same config gave 77 and 95).
+- Stall stacks from 49894483366: stall-40 Server thread RUNNABLE in `VoxelShapeSpliterator` inside a `findAny` stream (collision search). stall-90 TIMED_WAITING in `ThreadTaskExecutor` (task wait). Both are CPU shares in one stack dump, not tick time.
+- Variance: same config 0–100 connected. Any single run is not a capacity result; need N≥3 per arm before any A/B claim.
+- Tooling lesson: the GitHub API exposes check-run annotations (about 10 per step visible). Artifacts and raw logs cannot be downloaded from the sandbox (blob host blocked; EOF). `tools/ci/readout_annotations.py` packs the decisive lines into ≤9 notices.
+- Next arm: `load-fixture-nomobs` (no mob/animal spawn, bench only), run in parallel twice to see variance.
+
+## RUST-01 — first valid 30-bot profile; caller paths; 100-bot holds still break (learned)
+
+- Hold log annotations (new "Hold log tail" step, `783710ae`) made the 100-bot results readable without artifact download. Run [49903689062]: 100 joined, 100 connected at spawn, 1 still connected at end; all four shards BROKE at 25 (`keepAliveError`, `kicked: Timed out`); keep_alive gap up to ~48.8 s; loop lag max 114 ms. Not capacity evidence.
+- The 30-bot `profile` mode is the valid one: [49905136420] reports `VALID JFR CPU sample shares; bots=30/30 confirmed`, 776 server-thread samples. Shares are CPU samples, not tick time.
+- Caller recovery [49906075212] (`recover`, `jfr-profile`): the top leaf `AbstractBlockState.func_204519_t` (5.15%) has 40/40 callers in `ServerWorld.func_217441_a` under `ServerChunkProvider.func_241099_a_`, which is the chunk loop over the Arclight redirect. `VoxelShapeSpliterator.func_234878_a_` (2.84%) is driven by Java `Stream` pipelines over shapes. `World.func_217353_a` (2.45%) comes from `ActivationRange` and `VoxelShape` lookups. `EntityTracker.func_219400_b` (2.19%) comes from `CPlayerPacket` handling.
+- The top five leaves together are about 15% of server-thread samples. Even a perfect kernel could not exceed that ceiling, and a per-sample share is not a tick-time gain. No port.
+- Conclusion: the random-tick chunk path (`ServerWorld.func_217441_a`) is the one remaining bounded candidate. Its inner step is a block-state lookup on Java objects, so it needs a primitive table and an independent oracle before any Rust A/B.
+- Lesson: the `readout` step caps annotations at about 6 notices. Use a dedicated tail step for any content that must be seen.
+
+## RUST-01 — first tick-time numbers (30 bots), caller shares, no kernel yet (learned)
+
+- The tick-agent percentiles (`tools/ci/tick_agent/analyze.py`) were computed but never visible. Publishing them as annotations (`42dcef41`, `5ebf9bf3`) made them readable. First values: 30 bots, full population for 148 s, p50 8.6–9.2 ms, p95 27.6–30.7 ms, p99 59–66 ms, max ~670–700 ms, 19.7 ticks/s. Those are synthetic numbers, see `docs/BEST.md`.
+- The 30-bot hold now holds (run 49908207330), so shard holds are valid at 30 bots. The 100-bot holds still break.
+- New caller shares on the 1179-sample profile [49907086009] / recovery [49908015718]: `AbstractBlockState.func_204520_s` 4.41% (45/52 in the random-tick path); `HashMap.putVal` 3.73% (EntityTracker); `Arrays.binarySearch0` 3.14% (37/37 from `SortedArraySet` in `TicketManager`); `HashMap.getNode` 3.14% (EntityDataManager and chunk entity multimap); `VoxelShapeSpliterator` 2.80%.
+- Kernel check: none of these has a primitive, bounded input with an independent oracle. `binarySearch0` sorts Comparable tickets, not primitive keys, so a Rust port would need a key-extraction change to the owner's behavior. The random-tick path reads Java block-state objects. No port.
+- Next upgrade (config step 1 in the owner order, not Rust): an A/B that changes only one server setting on the same 30-bot workload. Candidates from the queue: view or simulation distance, or entity activation range. Compare p50/p95/p99 and CPU to the 2-run baseline above.
+
+## RUST-01 — view-distance A/B at 30 bots: no measurable gain; baseline was already the fast tier (learned)
+
+- The `-perf` rows apply `tools/ci/perf_profile.py --tier fast` (view 6, sim 6, activation, item merge, autosave spreading, max-tick-time off). My earlier belief that the baseline was view-distance 8 was wrong. `prepare_dir` writes 8, then the perf tier overwrites it to 6. A pre-start notice (`7f425e9d`) and a post-run config notice (`9750f055`) confirmed this.
+- Override path: `HOLD_VIEW_DISTANCE` from the workflow input `view_distance` (`11b064a3`); applied with sed after the perf tier. Verified: override 4 shows `view-distance=4` in the post-run notice.
+- Runs (tick-method p50/p95/p99 ms): baseline 12 runs, p95 17.7–42.7 (median ~33.8); view 4, 8 runs, p95 20.5–43.5 (median ~26.0). Pairwise AUC for p95 ~0.49. Identical configs vary by 2x at p95, so this harness cannot resolve a 25% change with 8–12 runs. Recorded in `docs/BEST.md`.
+- Lesson: run-to-run variance is larger than the single-setting effects I can test here. Future A/B needs either a much larger N, or a deterministic workload (fixed bot seeds, fixed positions) to reduce variance first.
+- Next upgrade (not yet done): stock vs fast tier as one A/B, which needs the hard-coded `arclight-mods-plugins-perf` path parameterized in the workflow.
+
+## RUST-01 — tracker_delta kernel: parity OK, microbench 4.5x (same function), NOT on the server (learned)
+
+- Target: `ChunkManager$EntityTracker` per-tick visibility loop, the largest profiled Java path that is pure arithmetic plus set membership. Kernel `native/kernels/tracker_delta`: per-entity bitset of tracked players, returns only add/remove deltas. Pure Rust, zero dependencies, JNI surface in `jni.rs` on the repo's `jni_common.rs`.
+- Rust tests (kernel-compile run [49915985874]): 5 unit tests plus parity against an independent naive reference over 300 ticks, 131 players, 57 entities; the boundary tie goes to tracked; multi-word (>64 players) covered.
+- Java-vs-Rust bench (`tools/parity/tracker_delta_bench.sh`, run [49916298592]): PARITY 600 ticks, 40,000 pairs, 44,921 deltas, 0 mismatches against the Java HashSet baseline. TIMING java 312,679 ns/tick vs rust 69,441 ns/tick, ratio 4.5x.
+- Limits, stated plainly: (1) the Java baseline allocates a list per tick, so part of the 4.5x is allocation, not set cost; a non-allocating Java control is still required before any claim. (2) The Rust timing includes JNI pinning per call. (3) This is one function on synthetic positions. It is not the server, not a tick, not MSPT. (4) Not wired: the server still runs the Java tracker. Wiring needs a mixin on the real tracker and an A/B on the 30-bot profile; `PlayerTrackingSetMixin` exists in the repo and is NOT configured.
+- Control and order effects (learned): run [49916605026] (no warm-up) gave non-allocating Java 307,283 ns/tick and list Java 204,923 ns/tick; the variant run last looked faster, which is JIT order, not cost. Adding an untimed warm-up of every variant before timing (run [49916721562], commit 3c4082e0) gave non-allocating Java 297,565 ns/tick, list Java 352,939 ns/tick, Rust 69,053 ns/tick. Ratios 4.31x (non-allocating) and 5.11x (list). Allocation is about 19% of the Java cost; the set path is the rest. Parity 0 mismatches in every run.
+
+## RUST-01 — the vanilla tracking rule is chunk-based; the Euclidean kernel is NOT parity-equivalent (learned)
+
+- Bytecode from the profile's server jar (`forge-1.16.5-36.2.39-server.jar`, not the 36.2.42 the owner pack requires; recorded in HYB-01). Runs: [49919560818] (method list), [49921518845] and [49923429318] (invoke targets of func_219400_b), [49926105360] (ops and fields of the range helpers). Bytecode is not committed; only counts and call targets are.
+- `ChunkManager$EntityTracker.func_219400_b(ServerPlayerEntity)` is the per-player update. Its body, per player: allocates `ChunkPos` (`<init>`, `func_201841_a`), `Vector3d` subtraction, `Math.min`, `ChunkManager.func_219219_b(long)` (a `Long2ObjectLinkedOpenHashMap.get` on a chunk-holder map), `ChunkHolder.func_219298_c`, `ChunkManager.access$500(ChunkPos, player, bool)` which calls `func_219215_b`, and `Entity.func_174827_a(player)` (virtual; its base body has no ops or fields). Set work is only `Set.add` and `Set.remove` (on `TrackedEntity` calls `func_219455_b` / `func_219454_a`).
+- `ChunkManager.access$400` reads the field `field_219247_A` (int). So the rule uses chunk coordinates and a view-distance int, not a Euclidean radius on positions.
+- Consequence: `native/kernels/tracker_delta` tests a Euclidean `dx*dx + dz*dz <= r2` rule. Wiring it would change which players track which entities, which is a behaviour change, not an optimisation. It is NOT wired, and must not be until its rule matches `func_219215_b` exactly.
+- The profile's bytecode tools (`tools/ci/javap_tracker_summary.py`, `tools/ci/javap_method_ops.py`) print counts; GitHub caps notices per step at 10, so each step prints few lines. Lesson: a `grep -c` returning 1 under `-e` does not abort, but `grep -q` on a `$`-containing name does not match; use `grep -F`.
+- Next step (not done): extract `func_219215_b` and the subclass overrides of `func_174827_a` with the same tool, write the chunk-rule kernel, and test parity against a Java re-implementation of that exact rule before any wiring.
+
+
+### RUST-01 — range clamp and view-distance accessor (run 49932305105, commit 2198752a)
+- `ChunkManager.access$400(ChunkManager)` returns field `viewDistance` (`field_219247_A`), a plain getter.
+- `EntityTracker.func_241091_a_(int)` (private) loads `ChunkManager.access$300(...)` → `ServerWorld.func_73046_m()` → `MinecraftServer.func_230512_b_(int)` and returns its int. The argument is the caller's value. What `func_230512_b_` computes is not established by this dump; do not name it or claim a clamp until its body is read.
+- Consequence for the kernel: `range = min(passengerRange, (viewDistance − 1) * 16)` in the `func_219400_b` rule is still the working hypothesis. Parity must not be claimed until `func_241091_a_`'s effect on that value is confirmed.
+
+### RUST-01 — MinecraftServer.func_230512_b_ read (run 49933784040, commit 5e6c0da4)
+- `MinecraftServer.func_230512_b_(int)` body is `iload_1; ireturn`: an identity. So `EntityTracker.func_241091_a_(int)` returns its argument unchanged. The only clamp in the tracking range is `(viewDistance − 1) * 16` plus the passenger range. This corrects the earlier open question.
+- Kernel primitives added (`b741cc98`, `chunk_rule` module in `native/kernels/tracker_delta`): `effective_range`, `inside`, `block_to_chunk`, `chunk_distance`, with unit tests. Not wired; parity against Java not yet run.
+- kernel-compile run 49934603261 (commit b741cc98): success, which includes `cargo test -p oxihybrid-tracker-delta` (the chunk_rule unit tests run with the existing tests). These are unit tests of the rule primitives, not parity with the Java tracker.
+
+### RUST-01 — chunk-rule parity (run 49935509949, commit ac63e4b2)
+- `tools/parity/ChunkRuleOracle.java` (Java transcription of the bytecode rule) generates 200,000 seeded synthetic cases (boundary values included) and writes expected decisions. `native/kernels/tracker_delta/examples/chunk_rule_check.rs` computes the Rust decisions. The kernel-compile step `cmp`s them: identical, step success.
+- Scope: parity of the rule formula only (range clamp, square inside, Chebyshev chunk distance, floor-div block→chunk). The spectator term is an input boolean, not evaluated. The `PlayerEntity.func_174827_a` body is still unconfirmed. This is not a server result and not a speed result.
+- Fix made before the run: `block_to_chunk` uses `floor(b/16)` to match vanilla rather than floor-then-div_euclid.
+
+### RUST-01 — chunk-rule microbenchmark (runs 49936438135 numbers; 49936253825 same code, numbers not readable)
+- Same 200k cases, pre-parsed in memory, min of 30 reps, synthetic. Checksums identical (1919426073290940175).
+- Java `ChunkRuleBench`: 10.64 ns/case. Rust `chunk_rule_check --bench`: 13.40 ns/case. Rust is about 0.79× Java on this rule, so no speed gain for the per-entity arithmetic. Not wired. Labeled synthetic microbenchmark.
+- For contrast, the existing Euclidean batched kernel (same run, `tracker_delta_bench.sh`): Java no-alloc control 149,677 ns/tick vs Rust 37,280 ns/tick (4.0×), parity 0 mismatches over 40,000 pairs × 600 ticks. That kernel does not implement the server rule and is not wired.
+- Lesson: per-entity arithmetic is not where the time is. The profiled cost is the HashSet membership churn in EntityTracker (`HashMap.putVal` via `HashSet.add`, 10.6% of caller samples). Next level: a batched per-tick kernel that returns enter/leave deltas for the chunk rule in one JNI call, measured in the same pattern as the tracker_delta bench. Do not wire the single-decision form.
+
+### RUST-01 — batched chunk-rule step (run 49937443519, commit 18029109)
+- `chunk_step` in `native/kernels/tracker_delta` (Rust) + JNI `chunkStep` + `ChunkDeltaBench.java` (Java no-alloc reference, same state layout). Per tick: all 400 entities × 100 players, 600 ticks, same process, seeded synthetic data.
+- PARITY: 0 mismatches over 40,000 pairs and 26,949 deltas. Rust unit test `chunk_step_matches_naive_chunk_rule` also passes (kernel tests in same run).
+- TIMING (min over 600 ticks, synthetic): Java no-alloc bitset 103,429 ns/tick; Rust via JNI 70,539 ns/tick; ratio 1.47×. The Rust timing includes the JNI call and array pinning.
+- Caveat: the Java arm is a bitset control, the strongest Java baseline. The server's real path is a HashSet per entity (`HashMap.putVal` via `HashSet.add`), which is slower. That gap is NOT measured yet. Next level: add a HashSet arm to ChunkDeltaBench (same data, same ticks) to measure what the server actually pays.
+- Not wired. The viewer-spectator term is not in the kernel; Java must fall back when any viewer is a spectator.
+
+### RUST-01 — HashSet arm (server-like cost model), run 49938346281, commit 77f858ed
+- Same data and ticks: Java HashSet per entity 131,969 ns/tick; Rust batched via JNI 43,896 ns/tick; ratio 3.01×. HashSet arm parity: 0 mismatches.
+- Bitset control this run: 68,593 ns/tick (1.56×). The previous run gave 103,429 ns/tick for the same control (1.47×), so run-to-run noise on the control is large. Use the HashSet ratio as the server-like number, with that noise in mind.
+- Synthetic, 400 entities × 100 players, 600 ticks. Not a server result. Next: decide on a flagged wiring behind a switch, with the viewer-spectator fallback, and run the 30-bot A/B.
+
+### RUST-01 — per-tick hook point for the tracker kernel (run 49940850339, commit e919cdff)
+- `EntityTracker.func_219397_a(List<ServerPlayerEntity>)` (updatePlayers, per tracker per tick) loops players and calls `func_219400_b(player)` for each. This is the batch point: one kernel call covers all entities × players per tracker.
+- The earlier 3 callers (`func_219180_a`, `func_219210_a`, `func_219183_a` in `ChunkManager`) are single-pair entry points for chunk watch, entity add and player move. They must keep calling the Java path or update the kernel state.
+- Wiring spec (not implemented):
+  1. Kernel owns the tracked bitset per tracker. It must be kept in sync with the Java HashSet on every other mutation: entity add (`func_219210_a`), untrack, tracker removal, and any `clear`. Rebuilding the bitset from the Java set each tick would cost what the kernel saves.
+  2. Viewer-spectator term: if any player in the list is a spectator, use the vanilla loop for that tick.
+  3. Entity-side spectator and passenger terms are fed in as `entity_ok` and `passenger_ranges`. The passenger range needs `func_229843_b_` per entity; currently this is read-only evidence.
+  4. For each delta, apply the same Java side effects as the vanilla pair path: add plus `TrackedEntity.func_219455_b` under its chunk/field condition, or remove plus `func_219454_a`. Order must match the kernel output order.
+  5. Gate: feature flag off by default; parity test on the live tracker in the hold harness before any A/B.
+- The `func_219397_a` hook is the single batch site; state sync is the real risk. This is the next implementation step.
+
+### RUST-01 — tracked-set mutation sites (run 49943136900, commit ec063d3d)
+- `Set.add`: 1 site, inside `EntityTracker.func_219400_b(ServerPlayerEntity)` (the per-pair path).
+- `Set.remove`: 2 sites, both inside `EntityTracker.func_219399_a(ServerPlayerEntity)` (untrack).
+- `Set.clear`: 0 sites. `Set.iterator`: 1 read-only site in `func_219391_a(IPacket)` (broadcast to trackers).
+- Consequence for the state-sync design: all membership changes go through `func_219400_b` (add) and `func_219399_a` (remove). A mixin that sets or clears the kernel bit from `set.contains(player)` at the return of those two methods keeps the bitset equal to the Java set, one O(1) update per changed pair. Tracker removal drops the whole EntityTracker, so its bitset goes with it.
+- Still open before wiring: confirm the tracker is not also mutated through another path (e.g. entity removal in ChunkManager that calls these methods only), and run a server-side parity check on the live tracker.
+
+### RUST-01 — verified field names for the tracker mixin (run 49944605904, commit 00e7cc08)
+- The tracked-player set in `ChunkManager$EntityTracker` is `field_219406_f` (`Ljava/util/Set;`). Every `Set.add` / `Set.remove` reads it: `func_219400_b` (add, offset 201–206) and `func_219399_a` (remove, offsets 0–5 and 225–230).
+- `field_219402_b` is the `TrackedEntity` object (its `func_219455_b` is the send-spawn call inside the remove path).
+- The old `PlayerTrackingSetMixin` shadow `field_219403_c` is NOT the tracked set. Do not reuse that name. Use `field_219406_f` in any new @Shadow, and check it against this dump before wiring.
+
+### RUST-01 — EntityTracker field map (run 49947371039, commit faf80d48), from bytecode
+- `field_219401_a` = `ChunkManager` (outer). `field_219402_b` = `TrackedEntity`. `field_219403_c` = `Entity` (the tracked entity; read at offset 2 of `func_219400_b`). `field_219406_f` = `Set<ServerPlayerEntity>` (tracked players).
+- The earlier note that `field_219403_c` "is not the tracked set" is correct, but it is also not a set: it is the entity. Do not write a mixin that treats it as the set.
+- `func_219400_b` reads: player `func_213303_ch` (position vector), `TrackedEntity.func_219456_b` (last position), delta via `Vector3d.func_178788_d`, range via `func_229843_b_` (passenger), `ChunkManager.access$400` (viewDistance) and `Math.min`. Matches the chunk rule in the kernel.
+- `func_219399_a` (remove) reads `field_219406_f` first.
+
+### RUST-01 — draft tracker mixin compiles (run 49950903110, commit e1893d1c)
+- `experiments/trackerkernel` (draft, NOT in mixins.json, NOT in the mod build): `TrackerKernelMixin` + `TrackerKernelState`. Compiled in the profile job with `javac` against `forge-1.16.5-36.2.39-server.jar` plus every jar under srv/build and the real Mixin annotations (`fetch_mixin_jar.sh`). Result: COMPILE ok.
+- Lesson: `ChunkManager$EntityTracker` is package-private, so `@Mixin(ChunkManager.EntityTracker.class)` fails javac. Use `@Mixin(targets = "net.minecraft.world.server.ChunkManager$EntityTracker")`.
+- Compile proves the Java types and the Mixin annotations exist. It does NOT prove the shadowed fields or injected methods resolve at runtime. That check needs a server launch with the mixin configured (not done).
+- Classpath: the Forge server jar keeps libraries in nested or sibling jars under srv/build; a single-jar classpath gives `Dist` warnings and then fails.
+
+### RUST-01 — tracker boot check attempt (run 49953418543, commit d460fc7d)
+- A new `tracker-boot.yml` could not be dispatched: GitHub only dispatches workflows present on the default branch. Moved the steps into `bot-check.yml` behind a `draft_tracker` input (default false).
+- Dispatch with `draft_tracker=true`: the draft compile step FAILED. The boot step was skipped. The log-read step succeeded but had no boot log to read.
+- Likely cause (inferred, not confirmed from logs): `bench/lineup/srv-live/` is gitignored, so the bot-check job has no server jar to compile against. The profile job finds a Forge server jar under `srv/` from the owner's private assembly step, which bot-check does not run.
+- Next: either run the private assembly step in bot-check when `draft_tracker=true`, or do the boot check inside the profile job behind a flag. Do not change the default profile fixture.
+- Default bot-check (draft off) is unaffected.
+
+### RUST-01 — shadow names resolve by reflection (run 49954238023, commit 61667a04)
+- After the draft compile, a read-only Java reflection check loads `net.minecraft.world.server.ChunkManager$EntityTracker` from the forge server jar and confirms: `field_219406_f` is `java.util.Set`, `field_219403_c` is `net.minecraft.entity.Entity`, `func_219400_b(ServerPlayerEntity)` and `func_219399_a(ServerPlayerEntity)` exist as declared methods. Result: REFLECT ok.
+- This is the strongest non-boot evidence that Mixin can resolve the draft's shadows. It is NOT a Mixin apply and NOT a server boot. The boot check is still open.
+- Source: `experiments/trackerkernel/check/`. Read-only; runs in the profile job after the compile; does not change the benchmark path.
+
+### RUST-01 — draft mixin APPLIES on a bare Forge 1.16.5 server (run 49963465555, commit b7d4ea2a)
+- Method (different from the profile fixture): install a bare Forge 1.16.5 server from the official installer (`forge-1.16.5-36.2.39-installer.jar --installServer`), compile the draft against its libraries, put the draft jar in `mods/`, boot with `java -jar forge-1.16.5-36.2.39.jar nogui`. Result: `Done (17.3s)`, no mixin errors in the log.
+- Proof of apply: `TrackerKernelDraftMod` (entry, in sibling package) prints `injected_methods=2` on the transformed `ChunkManager$EntityTracker` (the two injected handlers, found by name). The shadows (`field_219406_f`, `field_219403_c`) and both injection targets resolved, since a missed target would fail with `require = 1`.
+- Traps hit, in order: (1) Forge 1.16 ignores `MixinConfigs` in the manifest for this case; use `Mixins.addConfiguration` from the entry. (2) A jar without `META-INF/mods.toml` or without a `@Mod` class is "not a valid mod file" / "constructed 0 mods". (3) A mod entry class inside the mixin's own package is rejected by Mixin. (4) Mixin renames injected handlers to `handler$...$name`; a `trackerkernel$` prefix check reads 0 falsely. (5) Forge 1.16.5 on Java 17 needs `--add-exports java.base/sun.security.util=ALL-UNNAMED` and several `--add-opens`. (6) 1.16.5 has no `unix_args.txt`; launch the root forge jar with `-jar`.
+- Caveat: the injected bodies are a no-op (state sync not written). The draft is applied in this bench jar only; it is NOT in the owner's mod and NOT active in any server path.
+
+### RUST-01 — send conditions for the tracker (run 49966297274, commit 92109b38, read only)
+- `EntityTracker.func_219400_b` has 120 ops. Order (from the compact listing): skip if `player == entity` (ops 0–5); delta = `player.func_213303_ch − TrackedEntity.func_219456_b` (8–22); range = `min(func_229843_b_, access$400 − 1 × 16)` (23–42); square inside test (43–82); then `Entity.func_174827_a(player)` (85–93), the viewer-dependent visibility term; then the chunk path: `Entity.field_98038_p` check (108–112), chunk position from the entity's chunk fields, `ChunkManager.func_219219_b` / `ChunkHolder.func_219298_c` / `access$500` (133–183); then add (`Set.add`, 201–206) and `TrackedEntity.func_219455_b` (send); remove branch: `Set.remove` (230) and `TrackedEntity.func_219454_a`.
+- Consequence for the kernel contract: `Entity.func_174827_a(viewer)` is evaluated PER PAIR. The base returns true, but `ServerPlayerEntity` overrides it with the viewer-spectator rule. So a per-entity `entity_ok` flag is only exact for non-player entities. For tracked `ServerPlayerEntity` targets, the batch path must fall back to Java or evaluate the term per pair.
+- Chunk-loaded and chunk-distance gating sits on the send side only; the kernel's inside decision does not need it. The Java side must still replicate it when applying add deltas.
+- `TrackedEntity.func_219455_b` body (send) starts with `player.field_71135_a` (the network handler) and sends a spawn packet; `func_219454_a` (remove) reads `field_219461_c` (Entity) and calls `Entity.func_184203_c`. Full bodies not yet read.
+
+### RUST-01 — live parity of the inside predicate on a bare Forge 1.16.5 server (run 49971907344, commit b3abbfa1)
+- Probe (bench only, `experiments/trackerkernel`): at HEAD of `EntityTracker.func_219400_b` it predicts the inside decision from the PRE-update state (dx/dz vs passenger range `min(func_229843_b_(), (viewDistance-1)*16)`, plus `Entity.func_174827_a(player)`); at RETURN it compares with `field_219406_f.contains(player)`. Reflection on purpose; correctness only, no speed meaning.
+- Result: `pairs=78100 agree=78100 mismatch=0 self=354 probe_err=0` with 8 mineflayer bots joined to the bare server, held 40 s, MOTION idle.
+- Limits, stated plainly: idle bots, short hold, one run. Mismatches would show mainly when players move across range edges, so this does NOT yet cover movement. Next: rerun with motion (MOTION=walk or the ladder with movement) and more bots before any claim beyond this run.
+- Lessons: (1) Mixin rejects helper classes in the mixin's own package (IllegalClassLoadError). (2) The shutdown hook is not a reliable readout under load; write the totals to a file during the run. (3) A relative path written from inside a `cd` subshell silently lands elsewhere; use `$GITHUB_WORKSPACE`.
+
+### RUST-01 — predicate parity with MOVING bots (runs 49973227303, 49973977052 build error, 49974712367, 49975461944, 49976958277, 49978434983)
+- Setup: 16 mineflayer bots, `MOTION=walk`, 60 s, bare Forge 1.16.5 with the draft probe. Idle bots (earlier run) showed 0 mismatches; they did not cross range edges.
+- Totals, predictor V1 (square test with passenger range, plus visibility): 49973227303 pairs=5,457,850 mismatch=8; 49974712367 pairs=6,722,950 mismatch=24; 49975461944 pairs=4,322,100 mismatch=5; 49976958277 pairs=4,960,100 mismatch=0; 49978434983 pairs=5,582,750 mismatch=0. Total 37 of ~27 M pairs (~1.4e-6). All 37 are of one kind: predicted inside, vanilla not in the set.
+- Mismatch detail (49974712367, Sheep): predicted=true tracked=false, dx=159.5 dz=32.5, range=160, view=11, passenger=160. (49975461944, Pig): dx=18.5 dz=158.5, range=160, view=11, entity cached chunk fields far from the player (chunkDist 17 > view 11).
+- Hypothesis V2 (add chunk gate: forced || chunkDist <= view) is REJECTED: mismatch_v2=3,642,442 of 5,582,750 in 49978434983. The chunk-field reading (`field_70164_aj`, `field_70176_ah` as chunk coords) or the gate's form is wrong. Do not use V2.
+- Open: the rare residual mismatch is not explained. Its cause could be the lastPos used by vanilla vs the probe's read at HEAD, or an add/remove order detail. Next: log the pre-update lastPos and the post-update lastPos, and the TrackedEntity identity, for the mismatch cases only.
+- Gate: a batch path must not claim exact parity at this level until the residual is explained. At ~1.4e-6 per pair it is small, but it is not zero.
+
+### Reference list: Rust Minecraft server projects (source: https://dayssincelastrustmcserver.com/, read 2026-12-04)
+The page tracks the last release of a Minecraft server written in Rust (10 days at the read; Calcite and BeichenMC released 6 Dec 2026). Each is a full server reimplementation, so none runs the owner's unchanged Forge mods or 14 Bukkit plugins. Use them as references for techniques (networking, chunk/entity tracking, world storage), not as a replacement. Listed by release date, newest first:
+- Calcite, 6 Dec 2026 — https://github.com/tinuxongit/calcite
+- BeichenMC, 6 Dec 2026 — https://github.com/beichenmc/beichenmc
+- Soulshale, 24 Nov 2026 — https://soulshale.org/
+- gritmc, 23 Oct 2026 — https://github.com/PointOfPressure/gritmc
+- Horizon, 11 Oct 2026 — https://playhorizon.dev/
+- Coral, 18 Jun 2026 — https://github.com/Rinny-Inc/Coral
+- Infrarust, 8 Jun 2026 — https://infrarust.dev/ (proxy)
+- Temper, 29 Apr 2026 — https://temper-mc.com/
+- Spinel, 1 Nov 2025 — https://github.com/Spinel-MC/Spinel
+- Steel MC, 15 Oct 2025 — https://steelmc.dev/
+- PicoLimbo, 13 May 2025 — https://github.com/Quozul/PicoLimbo (limbo, auth/login server)
+- KittyMC, 28 Mar 2025 — https://github.com/Kek5chen/kittymc
+- Oxide, 26 Mar 2025 — https://git.thetxt.io/thetxt/oxide
+- PKMC, 20 Jan 2025 — https://github.com/Vulae/pkmc
+- FerrumC, 8 Sep 2024 — https://github.com/sweattypalms/ferrumc
+- Pumpkin, 30 Jul 2024 — https://pumpkinmc.org/
+- Hyperion, 14 Mar 2024 — https://github.com/andrewgazelka/hyperion (high-player-count design)
+- Cactus, 5 Jan 2023 — https://github.com/Cactus-minecraft-server/CactusMC
+- Valence, 3 Sep 2022 — https://github.com/valence-rs/valence (Rust server framework)
+- Bamboo, 26 Jan 2022 — https://github.com/macmv/bamboo
+- MCHPRS, 19 Jun 2020 — https://github.com/MCHPR/MCHPRS (redstone server)
+- Feather, 31 Aug 2019 — https://github.com/feather-rs/feather
+Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-count, ECS-based tracking design; read their entity-tracking code before writing any batch path. Not yet read in this session.
+
+### RUST-01 — residual check, run 49983578610 (commit 661a6a6f)
+- Walking bots (16, 60 s, MOTION=walk), probe logs lastPre/lastPost and tracker identity for mismatch cases.
+- Result: `pairs=6028250 agree=6028250 mismatch=0 probe_err=0`. The residual did not recur, so no mismatch detail was captured.
+- Running total for predictor V1 across six walking runs: 37 mismatches in ~33 M pairs (~1.1e-6). Rate is intermittent and small; the cause is still open.
+- Keep the mismatch logging in the probe; re-check with more pairs before deciding whether the predictor needs a fix or a documented tolerance. A batch path must not claim exact parity until that is settled.
+
+### RUST-01 — residual at scale: run 49984528089 (32 walking bots, 120 s, commit dfdd014d)
+- Result: `pairs=15,400,450 agree=15,398,545 mismatch=1,905` (~1.2e-4). Earlier 16-bot 60 s runs gave ~1e-6; the rate is higher with more bots and longer holds, so the earlier total understated it.
+- Detail: all three logged mismatches are CowEntity. predicted=true (square test inside), tracked=false. lastPre = lastPost (the tracker's last position does not change across the update). dx=159.5 dz=142.5 vs range 160, view 11. The entity's cached chunk fields print as (-18, 3) against a player chunk far away (chunkDist 31). Note the tracker's lastPos chunk is about (3, -17), so the two printed numbers look swapped. That suggests `field_70164_aj` / `field_70176_ah` are not the chunk X/Z I assumed. This also explains why the V2 chunk-gate predictor failed.
+- Working conclusion: vanilla excludes these pairs through a gate the predictor does not model; the gate likely depends on the entity's real position or chunk, which the probe does not read correctly yet. Cause is NOT confirmed.
+- Implication for RUST-01: the Rust chunk-rule kernel, as written, would track entities that vanilla does not track, for specific entity types at far chunk distances. Do not wire a batch path until the gate is identified and a re-run shows 0 mismatches at this scale.
+- Next: read the entity's true position (confirm SRG names for posX/posZ via bytecode, not guesses) and the chunk fields' true meaning from the bytecode of `Entity` getters; re-run at the same scale.
+
+### REPO STUDY — 22 cards generated (2026-12-04)
+- Method: tools/ci/study_cards.py, GitHub REST metadata only (license SPDX, last commit SHA/date, stars, language, workflow file names, AI-agent file names in root). No source fetched or stored. Cards mark what is NOT READ.
+- Lessons: the list has 15 projects with a GitHub repo; 7 are site-only and have no verified repo here, so they are SKIP until a repo is confirmed. License classes decide COPY vs REIMPLEMENT, and unknown counts as REIMPLEMENT.
+- Next: read the Valence, Hyperion, FerrumC, PKMC and PicoLimbo component files (STUDY-V1, H1, F1, P1, L1) and update their cards with paths and SHAs.
+
+### Drive file hibiridrust.rar — blocked by size (2026-12-04)
+- get_file works (name, 115,251,574 bytes, RAR). download_file: refused, 100 MiB workspace limit. download_file with return_download_url: refused (the parameter is not in the schema; the error says not to repeat it). read_file_text: refused, 25 MB extraction cap.
+- Needed from owner: split upload under 100 MiB per part, or a direct link. Logged under OWNER NEEDS in docs/NEXT.md.
+- Valence read (STUDY-V1): chunk-indexed entity layer; visibility is chunk-based, which matches the RUST-01 finding that block distance alone is not the vanilla rule.
+
+### rustmods.rar — blocked by size; mod-set rule (2026-12-04)
+- Drive id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, 110,741,152 bytes, over the 100 MiB connector limit. Not downloaded.
+- Owner rule: only the mods in rustmods.rar may be used (gameplay plus optimization mods chosen by the agent from that set). No other mod jars.
+- Needed: split upload under 100 MiB per part, or a repo link. Logged under OWNER NEEDS.
+
+### rustmods.rar download attempt (2026-12-04)
+- download_file: refused, "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit." Recorded under OWNER NEEDS. Not retried.
+- Hyperion read (STUDY-H1): sync_entity_state.rs (change-only sync, i16 delta positions). Visibility gating not yet found.
+
+## 2026-12-04 — Owner mod set enforced
+- The owner's mod set is the 20 jars in docs/MODS-MANIFEST.md (Drive folder). Nothing else is allowed on the server.
+- Found: the repo is public (`isPrivate=false`), so jars cannot go to a GitHub release or artifact. The runner has no access to the sandbox's private folder.
+- Found: `fetch_server_mods.py` (CUANTIC pack + Modrinth) was called by steady-profile, hold, live and soak-smoke. It is now disabled (exit 2). The callers will fail closed until switched to the owner set.
+- Added `tools/ci/owner_mod_set.py verify DIR` (exact name, size and sha256 against the manifest; fails on any extra file) and `tests/test_owner_mod_set.py` (3 tests pass).
+- Correction: connectivity, emotecraft and player-animation-lib are in the owner's set, so they are kept, not excluded. Only the owner's named list is client-only.
+- A/B for ferritecore, lazydfu, modernfix: NOT RUN. No server boot: sandbox has no Java.
+
+## 2026-12-04 — CUANTIC pack removed (owner: not ours)
+- Removed 10 tracked CUANTIC pack files from git and 2 local archives. Ignore rules block the pack from returning. Do not reference CUANTIC again.
+
+## 2026-12-04 — RUST-01 send-side read (run 49995523887, read only)
+- func_219455_b (send): sends the spawn via a consumer on the connection, calls Entity.func_184178_b(player), ServerPlayerEntity.func_184848_d(entity), then ForgeEventFactory.onStartEntityTracking. No distance check.
+- func_219454_a (remove): Entity.func_184203_c(player), ServerPlayerEntity.func_152339_d(entity), then ForgeEventFactory.onStopEntityTracking. No distance check.
+- Conclusion: the send and remove paths are side effects only. The track/untrack decision is in func_219400_b. The 1,905 CowEntity mismatches (predicted inside, tracked outside) come from that predicate, not from send or remove.
+- Earlier steady-profile read failed to show these: the 50-annotation cap per job dropped the output, and the TrackedEntity class name was wrong (net.minecraft.world.TrackedEntity; the bytecode resolves it, see the workflow). Fixed in tracked-entity-read.yml.
+
+## 2026-12-17 — RUST-01 add-gate fully read (bytecode, run 49998162798, read only)
+- `ChunkManager.access$500(ChunkPos, player, boolean)` is a delegate to `func_219215_b`. The first `access$500` read (49997852988) only showed the delegate, and `func_219219_b` is a plain `Long2ObjectLinkedOpenHashMap.get`.
+- `func_219215_b(ChunkPos, player, forced)`: if forced, uses `SectionPos` of the player; else uses `floor(player.x/16)`, `floor(player.z/16)`. It returns `func_219232_a(chunkPos, px, pz)`.
+- `func_219232_a` = Chebyshev distance `max(|cx-px|, |cz-pz|)`.
+- `func_219400_b` add decision: inside && (forced || (holder != null && holder.func_219298_c() != null && chebyshev(entityChunk, playerChunk) <= access$400(viewDistance))) → add.
+- `ChunkHolder.func_219298_c()` returns the chunk only when the holder's full-chunk future (`func_219296_a`) has completed (`getNow(null)`, then `Either.left`). So a chunk that is loaded but not yet FULL is NOT a gate pass.
+- Conclusion: the V1 predicate (1,905 / 913 CowEntity mismatches) does not model the holder's FULL state. The missing condition is most likely the completed-full-chunk check, not the distance. V2 (chunk distance) and V3 (membership transition) were rejected at runtime; the next probe should test the FULL-state check. Not yet run.
+- Workflow notes: `access$500` and `func_219219_b` names were resolved against `forge-1.16.5-36.2.39-server.jar`. Use `cd "$RUNNER_TEMP/forge"` in every step. GitHub caps annotations per step at 10, so put each dump in its own step. Bash runs with `-e`, so end diagnostic groups with `|| true`.
+
+## 2026-12-17 — RUST-01 probe V4 (FULL state + correct chunk axes), bench only
+- Runs (bot-check, draft_tracker, 240 s, 32 walking bots): 49998827676 → pairs 9,522,150; V1 mismatch 25; V2 16,183; V3 74; **V4 0**. 50000318534 → pairs 14,567,200; V1 1,510; V2 9,793,374; V3 10,005; **V4 0**.
+- V4 = vanilla add gate: inside && (forced || (holder != null && holder.func_219298_c() != null && chebyshev(entity chunk, player chunk) ≤ viewDistance)). Chunk X = field_70176_ah, chunk Z = field_70164_aj (the V1–V3 probe had the axes swapped in its chunk distance).
+- Synthetic, zero mismatches in two runs with different loads. This is parity evidence only. No gain is measured and nothing is wired into the tick path.
+- Next: a Java-oracle-tested batch path in Rust (inputs: positions, chunk, forced, FULL flag, view, range), then a same-load A/B.
+- Run 50000318534 had the hold at 32 BROKE (20 held). Its load is not the same as 49998827676, so it is a repeat, not a steady-load run.
+
+## 2026-12-17 — GH_AGENT_TOKEN used in Actions only
+- Workflow `gh-agent-pr.yml` (run 50001881473) confirmed the secret works: login iZentric, opened PR #64 (arena/2d96bd1f-horasio → main, progress). No token value is printed or stored.
+- Contribution graph: PRs count right away; commits count only when they reach the default branch with a matching author email. Merging to main was NOT done (large branch, needs owner decision).
+- Tokens pasted in chat (github_pat_…, ghp_…) were NOT used and NOT stored; they should be revoked.
+
+## 2026-12-17 — mod-jar failure is pre-existing (not the tracker_delta change)
+- `mod-jar.yml` job `jar` fails at step "clean-checkout build entrypoint" (`bash scripts/build.sh`, exit 101) on runs 49989826778 (commit 984d4832), 49992776497, and 50002367318 (commit 1bb93a6e). The failure predates the Rust add_gate change.
+- Logs are not readable from the sandbox; the cause inside scripts/build.sh is NOT yet isolated. Next: read scripts/build.sh and reproduce its first failing command on a runner.
+- Also failing on the same commit: hold.yml (`hold (mineflayer…)`). Not investigated yet.
+
+## 2026-12-17 — tracker_delta add_gate tests PASS on CI
+- kernel-tests was DISABLED in the repo (workflow 453189299). Enabled via API, then run 50005412929 on commit with add_gate + decide_batch: success (cargo test --all-targets across the workspace, including tracker_delta; clippy advisory: warnings=0 errors=0).
+- The 20k-pair grid test compares decide_batch with an independent reference (not add_gate). Parity vs the live Java probe is measured separately (V4 mismatch 0). No performance claim: no Rust-vs-Java timing on the server path yet.
+- mod-jar still fails at scripts/build.sh (exit 101). build.sh runs `cargo clippy --lib -- -D warnings` and `cargo build --release`, which kernel-tests does not run with -D warnings. The cause is still open; next step: a diagnostic workflow that runs the build.sh lines one by one.
+
+## 2026-12-17 — mod-jar build FIXED (lint gate, no behaviour change)
+- Root cause: scripts/build.sh runs `cargo clippy --lib -- -D warnings`. Existing lints in spatial_hash, tracker_delta, worldgen_noise, cramming, entity_cull, packet_zlib failed it (is_multiple_of, chunks_exact over constants, missing # Safety, deprecated fetch_update, one index loop). Pre-existing since 984d4832.
+- Fixes: is_multiple_of; as_chunks/as_chunks_mut; range loop where the chunk was unused; `# Safety` docs; `#[allow(deprecated)]` on get_seed (try_update is unstable on 1.88); one index loop kept with `#[allow(clippy::needless_range_loop)]` because its body can touch `scratch`.
+- Evidence: build-diag run 50006573439 (every step rc=0); mod-jar run 50006575542 on e7659b3f: jar success, EssentialsX bridge success, server load success.
+- Not a performance claim. Merged PR and default-branch state still pending the owner.

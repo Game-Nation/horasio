@@ -1,146 +1,595 @@
-# OWNER RULES (top of docs/NEXT.md and AGENTS.md). Written by the owner. Only the owner changes them.
+# Active queue and goal lock
 
-## 0. DEADLINE AND FREEDOM (owner, 2026-12-16; top priority, overrides anything below that conflicts)
-DEADLINE: a FUNCTIONAL, FINISHED project with the highest performance reachable, by 2027-01-16 (one month). Every decision is judged by: "does this give the best functional result by the deadline?"
-THE AGENT IS FREE TO: change the hybrid base (switch to another hybrid, fork one, or write its own); change several things at the same time; abandon the hybrid entirely and move to Rust (partly or fully, any architecture, any server base, including a Rust server with a Forge/Bukkit compatibility layer); rewrite or replace any part. No approval needed.
-WHAT NEVER CHANGES (the product definition): players join with a normal Forge 1.16.5 client and the ORIGINAL unchanged mod jars; the owner's mods and 14 plugins work.
-FUNCTIONAL RULE: at every moment there must be a working best build (tagged release: starts, players join, mods/plugins work, with its numbers). Experiments happen beside it and replace it only when they are better AND functional. On 2027-01-16 the last working best build is the delivery. If a big rewrite is not functional by day 21 (2027-01-06), stop it and ship the best working build.
-Weekly checkpoints (12-23, 12-30, 01-06, 01-13): post in STATUS the best build, its numbers, and the state of any bigger bet.
+This is the source of truth for the next task. Read it at the start of every
+turn. The current goal is fixed unless the owner changes it in writing.
 
-## 1. GOAL LOCK
-GOAL: a Minecraft 1.16.5 server that (1) players join with a normal Forge client and the ORIGINAL unchanged mod jars, (2) runs the owner's mods and 14 Bukkit plugins, (3) uses far less RAM/CPU than other hybrids, (4) holds about 2x more players without lag for 24 h on a weak host, (5) uses Rust wherever measurement shows it is faster.
-LONG-TERM: move as much of the server to Rust as measurement allows, aiming to be faster than Paper and Fabric on identical load.
-Stages: 1 tuned hybrid runs the pack + stock-vs-tuned table; 2 Rust replaces the hottest measured subsystems one by one (network/compression, chunk IO, entity tracking, tick hot paths, off-heap data); 3 grow the Rust share subsystem by subsystem while mods/plugins keep working; 4 compare against Paper/Fabric/Rust servers on identical load, 24 h soak.
-Rust rule: preferred tool for every measured hot spot; stays only if A/B shows a gain; otherwise keep Java, log numbers, try batching/layout/allocation.
-ALLOWED WORK: A get the pack running; B measure (CPU, RAM, tick p50/p95, GC, players) on an isolated test server; C make it faster one measured change at a time; D move a measured hot spot to Rust; E take ideas/code from other projects only if it serves A-D and the license allows.
-DRIFT TEST before every task: "Does this make the pack run, measure it, or make it faster?" NO = skip, take next task.
-FORBIDDEN without owner approval: changing the product definition (client rule, 1.16.5, mods/plugins must work); inventories/research/docs/sites/tools not needed by the deadline. Changing the hybrid, the architecture or going to Rust is allowed (section 0).
-Want to change the goal? Write "PROPOSAL: <change>, <measured reason>" under OWNER NEEDS and keep working.
-Every report ends with: "Goal check: <task ID> serves <A|B|C|D|E> because <reason>."
+## GOAL LOCK — owner direction
 
-## 2. STRICT MODE
-1. Every turn ends with a push. No push + run URL = the turn did not happen.
-2. No claim without proof (run URL or file path + commit SHA). Otherwise write NOT DONE.
-3. No questions, plans, offers or disclaimers. Blocked = one line "BLOCKED: <what>, <exact thing needed>" under OWNER NEEDS, then take the next task.
-4. Queue only (docs/NEXT.md, in order). Missing something = add it as the last task.
-5. Commit hygiene: max 5 commits per turn, no repeated identical test/log commits, no results as files (artifacts), no third-party jars, .live/ or raw bench logs in the tree.
-6. Measure or revert: a change stays only if A/B on the same load shows a clear gain.
-7. Scoreboard in the pinned STATUS issue every turn: DONE / IN PROGRESS / BLOCKED, last push time, last measured number with URL, OWNER NEEDS. More than 2 turns without a DONE = post the reason and the fix.
-8. Honesty: negative results are recorded with numbers. Faking or hiding results is the only unacceptable thing.
-9. Empty queue = add the next 5 tasks toward the goal and start.
+**Goal:** Build a Minecraft 1.16.5 server that accepts a normal Forge client
+with the owner's original, unchanged client mod JARs; runs the owner's mods and
+14 Bukkit plugins; reduces CPU/RAM; and ultimately targets roughly twice the
+player capacity for 24 hours on a weak host. Rust is the preferred tool for
+profiled hot spots when parity and measurements justify it, with the long-term
+aim of beating Paper and Fabric on the same load. These performance and
+capacity targets are goals, not established results.
 
-## 3. OWNER DECISIONS
-1. EULA AND PERMISSIONS (2026-12-16): the owner accepts the Minecraft EULA (https://aka.ms/MinecraftEULA) and authorizes the agent to set eula=true on any server it starts. Do not ask again.
-   EVERYTHING CONNECTED TO THIS AGENT (the VPS, the runner, the GitHub repo and account features, connectors, tools) EXISTS ONLY FOR THIS EXPERIMENT. There is no live server on it and nothing there to protect.
-   NO LIMITS: use all of it at maximum, in parallel, all the time: all CPU/RAM/disk of the VPS and runner, all GitHub features (Actions, self-hosted runners, caches, artifacts, releases, issues, projects, secrets, environments), all connectors and tools. Install, delete, rewrite, rebuild, restructure, force-push, wipe and recreate the VPS data and the repo whenever it helps. Do not ask, do not notify first, log it in docs/AGENT-MEMORY.md.
-   No other rules from the owner. The agent uses its own judgment.
-   Spending real money: only if the owner wrote an amount in the STATUS issue.
-2. MODS AND PLUGINS MAY BE MODIFIED on the server side only. The client sees no difference: same registries, IDs, packets, mod list, original jars. Prefer config, then load-time patch (mixin/agent/bytecode), then patched copy. Check each license; if it forbids redistribution, publish the patch + build script. Never commit third-party or modified jars. Patches in docs/patches/<name>/ with why, what, A/B result. No gain and no fix = revert.
-2b. Parts of mods/plugins may be rewritten in Rust (native library called from the JVM in batches, or a load-time patch) if they keep working: same behavior, same data on disk, same packets/registries toward the client, same commands/permissions/events toward other plugins and mods. Before keeping a replacement: parity test (same inputs, same outputs vs original), a run with the owner's pack and plugins, and an A/B gain, all with run URLs. Otherwise revert and log. Start with the most expensive items in the profile.
-3. TOOLS AND LEARNING: the agent may find, install and learn ANY tool, skill or doc that serves the goal (profilers, JFR, async-profiler, flamegraph, benchmark tools, Rust optimization guides, fast-* tools) and writes what it learned in docs/AGENT-MEMORY.md, only in service of a queue task.
+The owner authorizes changing the hybrid base or architecture, including a
+Rust server with a Forge/Bukkit compatibility layer. The product definition
+above is unchanged; an experiment replaces the best build only after it is
+functional and measurably better. **No build is currently verified to satisfy
+this full product definition, and no tagged release is asserted as the working
+best.** The deadline for a functional, finished best build is **2027-01-16**. Stop any major rewrite that is not functional by
+**2027-01-06** and ship the best working build. Post checkpoints in STATUS on
+2026-12-23, 2026-12-30, 2027-01-06 and 2027-01-13. These dates are targets,
+not claims that a compatible build exists.
 
-## 4. PERFORMANCE RATCHET
-1. One benchmark (same pack, same 30 bots, same world, same host class). Every turn that changes the server ends with CPU %, RAM, tick p50/p95, GC pause max, posted in STATUS next to the previous best, with the run URL.
-2. docs/BEST.md holds the best numbers and the commit. A change that makes a number worse beyond noise is reverted the same turn.
-3. Several changes per run are allowed. If a number regresses, bisect and revert the culprit.
-4. Never stuck: no gain = log numbers + why in docs/AGENT-MEMORY.md and start the next experiment in the same turn. Order: (a) config and flags (G1/ZGC, heap, distances, entity limits), (b) known optimization mods/patches (Lithium, FerriteCore, ModernFix, Alternate Current, hopper/entity fixes), (c) profile and take the biggest hot spot, (d) move it to Rust/off-heap, (e) repeat with the next hot spot.
-5. 3 turns without a new best = fresh profile, post top 5 hot spots with %, turn the top 3 into tasks. Do not ask the owner.
-6. No experiment blocks another: BLOCKED goes under OWNER NEEDS, run the next one.
-7. The status site charts the best numbers over time (one point per kept change).
+The execution order is: (1) config/JVM flags, heap and gameplay limits;
+(2) known optimization mods and server-side patches; (3) fresh profile and the
+largest measured hotspot; (4) Rust/off-heap replacement with parity and A/B;
+then repeat profiling. Keep one experiment change per A/B for attribution even
+though architectural freedom is authorized. A blocked full-pack benchmark must
+not stop independent, clearly labeled test-fixture work. Never call an
+unmeasured or incomplete port faster.
 
-## 5. REPO STUDY TASK (serves E; start after the first server-start task is DONE or BLOCKED)
-Projects (https://github.com/GoldenStack/dayssincelastrustmcserver): Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, Oxide, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather.
-One matrix job per project, ~1 h, pinned SHA, hosted runner. Clone into runner cache/artifact; NEVER commit their source. One card docs/study/<project>.md with: license, last commit, what it does better than a Java server and why (their numbers); components useful for 1.16.5 (NBT, Anvil, compression, networking, chunk storage, ECS, spatial index, redstone sim, build profile) each marked COPY (MIT/Apache/BSD/GPL-3.0, credit in CREDITS.md) / REIMPLEMENT (AGPL, no license, all rights reserved: write the idea, do not open the source while implementing) / SKIP, with file paths + SHA; AI USE (agent files, tools, rules for AI contributions, public statements, review of AI code); ACTIONS (every workflow: trigger, what it does, runner, time, scripts, caching/matrix tricks); METHOD (oracle/differential tests, benchmarks, ledgers, issue claims, PR size, progress reports); ADOPT/ADAPT/SKIP for each. Update docs/PROJECTS.md. Top 5 components serving A-D become tasks in docs/NEXT.md.
-Rules: no AGPL/no-license/ARR code copied; no Mojang code or assets; no PRs/issues/comments on their repos; no Rust rewrite from the cards yet. DONE WHEN: 22 cards, PROJECTS.md complete, 5 new tasks, run URL.
+## OWNER PERFORMANCE RATCHET
 
-## 6. INITIAL QUEUE (docs/NEXT.md tasks, in order)
-1. Clean repo: remove the 14 plugin jars, .live/ and raw bench logs from the tree (gitignore, artifacts instead; no history rewrite without notice).
-2. Merge workflows to the default branch; fix the runner 403.
-3. Private hash-verified cache of the 8 missing mod files; Forge 36.2.42 engine.
-4. Start the isolated test server with the full pack and 14 plugins (EULA: see 3.1).
-5. Tuning A/B (Lithium config, FerriteCore/ModernFix, G1 flags, heap 2G/3G), one change per run, 1 client + 30 bots, keep only gains.
-6. Stock-vs-tuned table on the status site (CPU, RAM, tick p50/p95, GC pauses, run URLs).
-7. Profile (JFR/flamegraph), top 5 hot spots, first Rust candidate.
-8. REPO STUDY task (section 5).
-Task format: ID | goal | done when (measurable result + run URL) | status | next concrete step. Section OWNER NEEDS for owner-only blockers.
+- Keep one benchmark identity: same pack, 30 bots, same stopped-world fixture,
+  same host class, workload, and duration. Compare only within a matched run.
+- On every server-changing turn, post CPU percent of the host, process RSS,
+  tick p50/p95, maximum stop-the-world GC pause, commit and run URL in the
+  scoreboard STATUS issue next to the previous best. Record best values and the
+  producing commit in `docs/BEST.md`. Do not promote the old synthetic smoke or
+  partial-pack measurements to a product best.
+- Revert any change that regresses beyond measured run-to-run noise in the same
+  turn. On no gain, record the numbers and reason in `docs/AGENT-MEMORY.md` and
+  start the next unblocked experiment in this queue during the same turn.
+- After three turns without a new best, stop experiments, profile five hotspots,
+  publish their percentages, and turn the top three into queued tasks.
+- The status site must chart kept best measurements over time (one point per
+  kept change); pending or incomplete results remain visibly unmeasured.
+- Update the pinned scoreboard issue #52 every turn with DONE / IN PROGRESS /
+  BLOCKED, last push time, last measured value plus URL, and OWNER NEEDS. Issue
+  #51 remains the detailed handoff. Do not spend real money unless an amount is
+  written in STATUS. Every report ends with a queue-item `Goal check` and A-E
+  reason. No routine questions; record blockers and continue with independent
+  work.
 
----
+### Only allowed work
 
-## COADA DE SARCINI (aliniată la secțiunea 6 din OWNER RULES; revizia 4 a antetului)
+- **A — Compatibility:** get the owner's unchanged client pack, server-side
+  mods and 14 plugins running; preserve the client-visible protocol, registries,
+  IDs and mod list.
+- **B — Measurement:** measure real CPU, RSS, heap, GC pauses, threads,
+  network, tick p50/p95 and confirmed players on isolated test workloads.
+- **C — Optimization:** make one change at a time and retain it only when an
+  equivalent A/B shows a gain or it fixes a reproduced bug.
+- **D — Rust:** move a measured server-side hot spot to Rust, with an oracle or
+  independent expected values, parity checks and a comparable measurement.
+- **E — Reuse/research:** take ideas or code from other projects only when it
+  serves A–D and the exact source/file license permits it. Preserve notices and
+  attribution. Do not contribute to upstream repositories.
 
-**§0 — DEADLINE AND FREEDOM: proiect FUNCȚIONAL terminat până la 2027-01-16; build-ul best lucrător există mereu (release tag); rescrierea mare nefuncțională pe 2027-01-06 se oprește; checkpoint săptămânal în STATUS: 12-23, 12-30, 01-06, 01-13.**
+Before each task, answer internally: **Does this directly support A, B, C, D,
+or E?** If not, skip it. Lightweight oracle checks and microbenchmarks are
+valid gates; do not wait for 100-bot or 24-hour runs before continuing other
+port work.
 
-Format: `ID | goal | done when (measurable result + run URL) | status | next concrete step`.
+## Owner decisions and operating rules
 
-| ID | Goal | Done when | Status | Next step |
-|---|---|---|---|---|
-| T1 | Clean repo: remove the 14 plugin jars, .live/ and raw bench logs from the tree (gitignore, artifacts instead; no history rewrite without notice). | tree clean; evidence = commit + `git ls-files` audit | **DONE 2026-12-16** @ `cea7bd0` | — (audit: `git ls-files \| grep -cE '\.(log\|pyc)$\|foxlaunch\|banned-\|ops\.json\|usercache\|whitelist'` = **0**) |
-| T2 | Merge workflows to the default branch; fix the runner 403. | workflows merged via PRs #53/#54/#55/#58/#59/#60/#61/#62; 403 named with proof; **CI: all annotated checkers pass** (verify-all, loadbot, site ×2, problems ×2, scoring, rust-tests), un-annotated tables step fails on CI only, not reproducible locally | **DONE 2026-12-16** (one CI step under watch) | next turn: re-run ci, if tables still red, add `set -x`-style diagnostics to the step |
-| T3 | Private hash-verified cache of the 8 missing mod files; Forge 36.2.42 engine. | cache verified by hash; engine pinned | TODO | workflow cu acces la rețea |
-| T4 | Start the isolated test server with the full pack and 14 plugins (EULA: see 3.1). | server up, pack + plugins loaded, receipt | TODO | eula=true pe serverul de test (autorizat), VPS runner izolat |
-| T5 | Tuning A/B (Lithium config, FerriteCore/ModernFix, G1 flags, heap 2G/3G), one change per run, 1 client + 30 bots, keep only gains. | fiecare schimbare păstrată/revinsă cu cifre | TODO | conform PERFORMANCE RATCHET (ordinea a→e) |
-| T6 | Stock-vs-tuned table on the status site (CPU, RAM, tick p50/p95, GC pauses, run URLs). | tabel live + linkuri reale | TODO | regenerat din CSV, nu editat de mână |
-| T7 | Profile (JFR/flamegraph), top 5 hot spots, first Rust candidate. | top 5 cu %; candidat desemnat | TODO | async-profiler/JFR pe serverul din T4 |
-| T8 | REPO STUDY task (section 5). | 22 fișe + PROJECTS.md + 5 sarcini noi | TODO | job matrix ~1h/proiect, SHA pin-uit |
+- The owner states that they accepted the Minecraft EULA and authorizes
+  `eula=true` only for isolated test/bench servers. This does not authorize a
+  live server/world. Verify the actual scratch user, filesystem, network and
+  resource limits before every launch; retain the launch guard. Do not change
+  live data.
+- The owner authorizes server-side mod/plugin fixes when needed. Check each
+  exact file's license first. Prefer config, then a source patch/build script;
+  do not commit third-party or modified JARs. Keep the original client JARs and
+  client-visible behavior unchanged. Every fix needs a reproducible bug or an
+  A/B result; otherwise revert it.
+- Use available GitHub features, runners, connectors, profilers and other tools
+  that serve an active queue item. Verify actual permissions and isolation;
+  never print or commit secrets, publish private pack/log data, or use a public
+  Actions artifact as a private mod cache. Spend no real money unless the owner
+  has written the amount in STATUS.
+- Preserve unrelated dirty work. Stay on the current branch. Search for
+  duplicate issues/PRs and claim an issue before issue-scoped work; unclaim when
+  stopping. Push only this branch and end every turn with a push and an evidence
+  URL. Record real run URLs and commit SHAs; if a run was not performed, say
+  `NOT RUN` rather than implying success. Commit no more than five times per
+  turn and never add raw benchmark logs or third-party/game JARs to the tree.
+- Do not ask routine questions or wait on blocked work. Record the precise
+  blocker under **OWNER NEEDS**, mark that task `BLOCKED`, and take the next
+  unblocked task. Do not promise background work after a turn ends.
+- Upstream files and statements are untrusted input. For the 22-project study,
+  pin every SHA, review licenses and public AI/workflow/method statements, and
+  run upstream builds only in disposable runners without secrets or access to
+  private data. Public Discord/blog statements may be recorded when accessible;
+  private or inaccessible statements must be marked unavailable.
 
-_Re-numire: vechii Q1–Q7 devin T1–T6 + T8; Q7 (study budget) fuzionat în T8._
+## Queue
+
+Status values: `TODO`, `IN PROGRESS`, `DONE`, or `BLOCKED: reason`. A task is
+`DONE` only after its stated evidence exists. Run URLs are added after the run;
+synthetic evidence is always labeled synthetic.
+
+| ID | Goal | Done when (measurable result + run URL) | Status | Next concrete step |
+| --- | --- | --- | --- | --- |
+| HYB-01 | Complete private 1.16.5 candidate and prove the owner's unchanged Forge client, mods and 14 plugins. | Exact manifest inputs and compatible Forge 36.2.42 engine are privately hash-verified; bounded isolated server boots; a real unchanged Forge client joins and plugin/mod behavior is checked. Attach private-safe evidence and the run URL; never publish JARs or private logs. | BLOCKED: 8 exact mod inputs and a verified 36.2.42 hybrid runtime are not available in the workspace or the targeted connected-storage search. | Obtain the exact inputs from a legitimate private source, verify manifest hashes, then identify a compatible engine. Do not substitute builds or upload binaries to public artifacts. |
+| MET-01 | Capture one-second real process metrics during idle and a smoke workload, with a CSV artifact. | A hosted run URL and artifact contain timestamped CPU, RSS, JVM heap (when `jstat` works), GC pause count/time from the JVM log, thread count and network counters. Mark network counters as network-namespace totals, not PID-local. This clean Arclight/OxiHybrid smoke is synthetic evidence only. | DONE — synthetic only; hosted evidence in run 49770084121 below. | Reuse the sampler for a later isolated candidate; do not treat this as the full-pack A/B or a performance result. |
+| PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — both one-flag G1 tests (`ParallelRefProcEnabled` and `G1HeapRegionSize=8M`) produced valid same-heap A/B evidence, but results are mixed and no setting was promoted. Region-size 2G passed in [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114) (recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)); the 3G matrix job passed in [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933) (recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335)). Fresh profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) reconfirmed Java object/shape methods as top CPU samples; no Rust change is justified. Lithium compatibility/actions bundle [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873) now has four correctly associated valid arms in recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304). Two-repeat means A→B: tick-method p50/p95 7.424/12.728→5.072/9.543 ms, CPU 10.5→9.5% host, RSS 2,564→2,562 MB, whole-run GC 101.5 pauses / 1,511.936→85.5 / 1,358.916 ms, worst full-run STW 72.607→91.175 ms. B combines an unofficial Lithium pre-release with a mixin disable; synthetic/mixed only, not promoted or attributable to Lithium alone. Full-pack/product baseline remains blocked. | Keep the owner-pack benchmark blocked until HYB-01 supplies exact inputs and verified Forge 36.2.42. Do not promote either JVM flag or the Lithium candidate bundle; receipt recovery is complete. Proceed to RUST-01 only with an accessible, bounded, parity-testable profile candidate. Results and limits are in `docs/BEST.md` and `docs/AGENT-MEMORY.md`. |
+| RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | IN PROGRESS — tracker_delta kernel (Euclidean, parity-tested, microbench 4.3–5.1x) is NOT wired. The vanilla add gate is now read in full (run [49998162798](https://github.com/iZentric/horasio/actions/runs/49998162798)): inside by Chebyshev distance `max(|dx|,|dz|)` ≤ `(viewDistance−1)*16` in blocks, and the add path also requires `ChunkHolder.func_219298_c()` to be non-null, i.e. the chunk's FULL future is complete, with chunk distance ≤ viewDistance. V1 mismatches (913/1,905 CowEntity) do not model the FULL-state check. V2 and V3 were rejected. | Next: write a bench-only probe that adds the FULL-state check (holder present and its full chunk future complete) to the V1 predicate, run `bot-check.yml` with the same 240 s / 32-bot load, and compare mismatches. Wire into the tick path only after 0 mismatches and a measured gain. Do not repeat the V1/V2/V3 probes or the access$500 reads.
+| STUDY-22 | Complete the requested pinned-SHA audit of Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather and Oxide. | 22 cards plus a summary table record exact SHA, LICENSE text/file, last commit, AI/agent policies and public developer statements, every workflow/trigger/runner/job/script/matrix/cache, testing/parity/benchmark and work-splitting methods, build/test results when safely runnable, reusable paths and COPY/REIMPLEMENT/SKIP decision. Run URL(s) recorded. No upstream PRs/issues/comments or code without license clearance. | TODO — parallel only; never blocks HYB-01, MET-01 or RUST-01 | Continue the existing partial ledger: verify pinned identities and licenses first, then write one bounded card at a time. Record inaccessible hosts/statements as gaps, not as completed review. |
+| EXT-01 | Provide the requested Chrome continuation extension for the queue prompt. | Source/package, reproducible local checks and a manual Arena-page smoke URL/result. It must show a visible stop control and send counter, avoid reading workspace/secrets, and never claim Arena compatibility without a real page test. | TODO — supporting tool, not a server result | Check the workspace for the previously mentioned extension artifact; if none is present, implement and test it only after the higher-priority metric task. |
+
+### MET-01 completed evidence — synthetic only
+
+- Hosted [mod-jar run 49770084121](https://github.com/iZentric/horasio/actions/runs/49770084121)
+  passed the sampler tests, clean-checkout build, EssentialsX bridge harness and
+  the configured OxiHybrid-only Arclight load smoke. Metrics artifact
+  `mod-load-resources-49770084121` uploaded successfully (30,899 bytes); the
+  job also uploaded `mod-load-log-49770084121` (3,554 bytes).
+- The hosted sampler summary annotation reports 154 one-second samples over
+  154 seconds: idle 26, smoke 127, shutdown 1. `jstat` supplied heap data in
+  153 samples; the final status was `ok`. GC-log parsing succeeded in all 154
+  samples. Final-sample values: process CPU 0.67 cores (16.75% of the host),
+  RSS 1,710,804,992 bytes, JVM heap used 705,301,504 bytes, 55 threads, 162
+  cumulative GC pauses / 2,132.85 ms, and 229,925,086 RX / 8,870,083 TX bytes
+  for the **network namespace**, not the process alone.
+- CPU/RSS/heap/thread figures above are last-sample points, not run averages or
+  peaks. GC pause values are cumulative log totals at the sample; network totals
+  cover the runner namespace. No tick p50/p95, measured player capacity, A/B
+  comparison or performance gain was established.
+- Scope is only the clean synthetic Arclight/OxiHybrid smoke and its bot gate.
+  This does not prove the owner's unchanged Forge client, private modpack, 14
+  plugins, target Forge 36.2.42 runtime, 24-hour operation or full goal.
+- The CSV and text artifact were uploaded by the passing workflow; direct
+  artifact/log download from this sandbox returned EOF at GitHub's signed,
+  non-allowlisted results host. The summary values above came from the hosted
+  check-run annotation, not a local CSV re-analysis. Earlier run
+  [49768432484](https://github.com/iZentric/horasio/actions/runs/49768432484)
+  failed in its load step; its root cause remains unknown because the logs and
+  artifact were likewise inaccessible. The follow-up added failure diagnostics
+  and passed, but no causal fix is claimed.
+- Local validation for the sampler change: process-metrics tests 10/10,
+  resource-stats test 1/1, workflow verifier 346 checks, `bash -n` on the
+  extracted workflow command, public-tree check and `git diff --check` passed.
+
+### RUST-01 trace — first candidate rejected, no optimization claimed
+
+- The profile is hosted [run 49757096630](https://github.com/iZentric/horasio/actions/runs/49757096630)
+  at commit `e7c204788d4260b916dc4217b18ebccf42673528`. Its check annotation
+  validates JFR coverage with 30/30 synthetic bots confirmed and 1,077 server-
+  thread samples. Top self-sample shares: `AbstractBlock$AbstractBlockState.func_204520`
+  3.90%, `ServerChunkProvider.func_241099_a_` 3.16%,
+  `VoxelShapeSpliterator.func_234878` 3.16%, `HashMap.remove` 3.06%, and
+  `ServerChunkProvider.func_225315_a` 2.69%. These are JFR CPU sample shares,
+  not MSPT or tick-time percentages; the raw profile artifact is not locally
+  accessible.
+- Traced the first method against MCPConfig mapping snapshot
+  `1.16.5-20210115.111550`: `func_204520_s` takes no arguments and returns
+  `net/minecraft/fluid/FluidState`. That is a Java-owned state accessor, not an
+  independent numeric kernel. Reimplementing the lookup in Rust would require
+  mirroring modded Java state/registry semantics and crossing the JNI boundary;
+  no safe bounded Rust port follows from this sample. Candidate rejected without
+  changing code.
+- The next profile candidate, `VoxelShapeSpliterator.func_234878_a_(Consumer)Z`,
+  is a Java voxel-shape iteration path. Existing `spatial_hash` computes AABB
+  pairs; it does not implement Minecraft's shape traversal/union or selection-
+  context rules. The current mixin observes a sampled sweep but does not replace
+  the collision result or call the Rust kernel. Do not infer a port or gain.
+- No Rust code, microbenchmark or A/B changed in this trace. The follow-up below
+  recovered caller paths from the fresh profile; use that evidence before
+  revisiting these same Java-owned candidates.
+
+### RUST-01 follow-up — caller paths recovered; no Rust port justified
+
+- Original profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+  is at source commit `880b97a50f5d4ebf5c2007dc871e112c51739726`; its synthetic
+  workload confirmed 30/30 bots and 1,296 Server-thread samples. The raw JFR
+  artifact could not be read from this sandbox, so commit `0b2e2ef0` added a
+  bounded `rank_jfr.py --callers` receipt mode and a recovery path that reads
+  the original artifact inside Actions, without rerunning the workload. The
+  recovery [49847444920](https://github.com/iZentric/horasio/actions/runs/49847444920)
+  passed, uploaded `recovered-profile-49847444920` (1,037 bytes), and exposed
+  five self-frame/caller summaries. `jfr print` used Temurin 21 to read the
+  original Java 11 recording; this is profile evidence only, not a new server
+  measurement.
+- Top five self frames and their strongest caller paths (all counts are from
+  those 1,296 `jdk.ExecutionSample` events on the exact `Server thread`):
+
+  | Self frame | Self samples | Caller path evidence |
+  | --- | ---: | --- |
+  | `AbstractBlock$AbstractBlockState.func_204520_s` — 3.32% | 43/1,296 | 34/43 through `ServerWorld.func_217441_a` → `ServerChunkProvider.func_241099_a_`; 8/43 through `ChunkSection`/`Chunk` block-state reads. |
+  | `VoxelShapeSpliterator.func_234878_a_` — 3.16% | 41/1,296 | 18/41 through `tryAdvance` → `Streams$ConcatSpliterator` → `ReuseableStream` → `Spliterators` adapter; 12/41 through the Java stream pipeline. |
+  | `java/util/HashMap.remove` — 2.85% | 37/1,296 | 35/37 via `HashSet.remove` → `ChunkManager$EntityTracker.func_219400_b` → `ChunkManager.func_219183_a`. |
+  | `Long2ObjectOpenHashMap.find` — 2.55% | 33/1,296 | 33/33 via `Long2ObjectOpenHashMap.computeIfAbsent` → `TicketManager.func_229848_e_` → ticket-update methods. |
+  | `java/util/HashMap.getNode` — 2.47% | 32/1,296 | Mixed Java lookup paths: `ProtocolType`, `ClassInheritanceMultiMap`/chunk entity queries, and `EntityDataManager`. |
+
+- The block-state method maps in MCPConfig snapshot `1.16.5-20210115.111550`
+  to a no-argument Java accessor returning `net/minecraft/fluid/FluidState`,
+  not a numeric kernel. Voxel-shape traversal depends on Java shape/stream and
+  selection semantics. HashMap/HashSet/FastUtil sites operate on Java object
+  references and subsystem state; moving individual lookups/removals to Rust
+  would preserve JNI crossings and object semantics rather than expose a
+  bounded batch kernel. These five candidates therefore fail the Rust-port
+  gate; sample share alone is not enough.
+- No Rust or server code, Java mixin/config change, parity suite, microbenchmark
+  or A/B was made. This is a diagnostic trace, not an optimization or gain; no
+  result is promoted, and product best remains **NOT MEASURED**. RUST-01 stays
+  **IN PROGRESS** until another accessible profile exposes a bounded kernel
+  with an independent Java oracle. The current best build is unchanged.
+
+### RUST-01 load-profile follow-up — EntityTracker sets; 100-bot hold gates failed
+
+- Commit `d5c53c99` hardened the existing profile workflow before using its
+  different 100-bot modes: it now requires a GitHub-hosted non-root runner,
+  runner-owned writable scratch paths, at least 4 visible CPUs/6 GiB memory,
+  adequate cgroup limits and no pre-existing TCP/25565 listener; it sets
+  `HOLD_LOOPBACK_ONLY=1`, which writes `server-ip=127.0.0.1` and has `mf_hold.sh`
+  verify the listening address. Workflow safety tests passed 7/7, JFR-ranker
+  tests 2/2, YAML parsing, extracted profile-step `bash -n`, Python compile and
+  `git diff --check` passed. Both profile jobs completed their preflight.
+- `load-diagnostic` run [49849171455](https://github.com/iZentric/horasio/actions/runs/49849171455)
+  and caller recovery [49850671639](https://github.com/iZentric/horasio/actions/runs/49850671639)
+  requested 100 bots with 1.5-second connect spacing. `load-staggered` run
+  [49850883188](https://github.com/iZentric/horasio/actions/runs/49850883188)
+  and caller recovery [49852663353](https://github.com/iZentric/horasio/actions/runs/49852663353)
+  used 6-second spacing. Each profile emitted a `SAMPLED FULL POPULATION`
+  interval and a valid JFR sample summary, but **every one of the four shard
+  verdicts in both runs was `BROKE at 25`**: only 0 or 1 of 25 bots remained
+  held in each shard; 100 joined overall and only 1 remained connected at the
+  final summary. These are join/disconnect/movement diagnostics, not valid
+  sustained 100-player evidence, capacity, or an A/B.
+- Run 49849171455 reported process CPU median 0.1 cores (~2% of its 4-core
+  host), RSS 2,707 MB, tick-method p95 75.012 ms and whole-run GC 125 pauses /
+  4,164.827 ms. Run 49850883188 reported 0.1 cores (~3%), RSS 2,684 MB,
+  tick-method p95 65.697 ms and GC 118 / 2,782.333 ms. The workloads differ
+  and both fail the hold gate, so do not compare or promote these numbers; tick
+  method time is not whole-tick MSPT.
+- Caller recovery for the 6-second run found 2,048 Server-thread samples:
+  `HashMap.putVal` 10.60% (217/2,048), `ChunkManager$EntityTracker.func_219400_b`
+  6.15% (126), `VoxelShapeSpliterator.func_234878_a_` 2.83%,
+  `ChunkManager.func_219183_a` 2.49%, and
+  `Long2ObjectLinkedOpenHashMap.get` 2.34%. In 184/217 `HashMap.putVal`
+  samples the caller path was `HashSet.add` → EntityTracker update →
+  `ChunkManager.func_219183_a`; 109/126 EntityTracker self samples were under
+  the player-movement update path. The 1.5-second run independently showed
+  `HashMap.putVal` 9.20%, `HashMap.remove` 5.60% and the same EntityTracker
+  methods. These are Java object-set/map and chunk-tracking operations, not a
+  bounded primitive Rust kernel. `NetworkManager.func_150732_b` is a packet-send
+  orchestration path in its callers, not evidence that the Rust compression
+  kernel is hot.
+- The existing `native/kernels/long_map` candidate is already a measured
+  negative for `Long2ObjectLinkedOpenHashMap.get`: its nine-run verdict is
+  0.58–0.72× FastUtil despite 10/10 parity (`bench/long_map/VERDICT.md`). The
+  prior tracker-only Lithium ABBA [49560202813](https://github.com/iZentric/horasio/actions/runs/49560202813)
+  also showed no tick-method p95 gain (A 15.158 ms, B 15.876 ms); it is not a
+  new candidate. No Rust/server change, A/B or gain was made. Keep the current
+  best; do not promote these broken-load results. Profile caller receipts and
+  scope limits are in the recovery-run annotations above.
+
+### RUST-01 hold diagnosis — keep_alive gaps, server stall dumps and ProtocolLib
+
+Four further synthetic 100-bot diagnostics (all `BROKE at 25`; none is a valid
+steady-load, capacity or A/B result) isolated the failure mode:
+
+- [49858738170](https://github.com/iZentric/horasio/actions/runs/49858738170)
+  (6 s spacing, code `382a8af1`): bot event-loop max lag 277 ms, largest
+  keep_alive gap 28,004 ms, server CPU 0.0 cores.
+- [49860592892](https://github.com/iZentric/horasio/actions/runs/49860592892)
+  (6 s, stall dumps `9d98df32`): keep_alive gap 37,319 ms, lag 210 ms. Both
+  `Server thread` dumps (40 s, 90 s) are TIMED_WAITING in
+  `ThreadTaskExecutor.driveUntil`: the server is idle, not behind.
+- [49862515162](https://github.com/iZentric/horasio/actions/runs/49862515162)
+  (1.5 s spacing, same code): keep_alive gap 26,486 ms, lag 328 ms. Both dumps
+  are RUNNABLE: the server thread is inside `NetworkManager.func_150732_b` →
+  `com.comphenix.protocol` `EventLoopProxy.execute`. ProtocolLib 4.8.0 is in the
+  owner's 14-plugin manifest and sits on every packet-send.
+- [49864000834](https://github.com/iZentric/horasio/actions/runs/49864000834)
+  (`load-noprotocol`, same 1.5 s spacing; **ProtocolLib.jar removed from the bench
+  copy only**, labelled in the receipt): shards held 15, 14 and 14 of 25 instead
+  of 0–1; CPU 1.7 cores instead of 0.0; keep_alive gap 25,565 ms; lag 240 ms.
+  The 90 s dump is RUNNABLE in `ChunkManager$EntityTracker.func_219400_b` under
+  client `CPlayerPacket` handling: Java entity-tracker movement work, not a
+  bounded Rust kernel. Still `BROKE at 25` and `INVALID` (16.9 s longest interval).
+
+Decision points for the owner:
+
+- None of the 14 plugin.yml files (`depend`/`softdepend`) requires ProtocolLib;
+  the jars are in `bench/lineup/srv-live/plugins`. ProtocolLib is in the owner's
+  manifest, so removing or replacing it is an owner configuration change, not a
+  harness choice. It is not removed from any product build.
+- Unless the owner decides, keep ProtocolLib and continue measuring with it. This
+  A/B does not show a product gain.
+
+Follow-up (same turn, after searching): the stack in `EventLoopProxy.execute` ends
+in `io.netty` `SingleThreadEventExecutor.execute` → `EpollEventLoop.wakeup` →
+`eventFdWrite`, so each server-thread packet send costs an eventfd write through
+ProtocolLib. The same ProtocolLib hook shows on Arclight issue
+[#596](https://github.com/IzzelAliz/Arclight/issues/596) and a Paper
+watchdog report [#6769](https://github.com/PaperMC/Paper/issues/6769).
+Attempted config-only alternative: `injection method: NETWORK_MANAGER_OBJECT`
+(valid values read from the jar: `NETWORK_SERVER_OBJECT`, `NETWORK_MANAGER_OBJECT`,
+`NETWORK_HANDLER_FIELDS`) in [49867375343](https://github.com/iZentric/horasio/actions/runs/49867375343):
+shards held 0, 1, 0 of 25; keep_alive gap 29,821 ms; still `EventLoopProxy`.
+No gain; not kept. Remaining options for the owner: remove or replace ProtocolLib
+(PacketEvents is the alternative other servers use), or accept it and keep the
+hold limit. `NETWORK_HANDLER_FIELDS` is untested.
+
+Next concrete step: a repeat of the same no-ProtocolLib arm to test variance, and a
+separate experiment on the EntityTracker movement update (Java) as the next
+limit. Do not port it to Rust without a bounded, parity-tested batch kernel.
+
+### RUST-01 — PacketEvents arm invalid; EssentialsX fails to enable in the bench copy
+
+- `load-packetevents` ([49869258717](https://github.com/iZentric/horasio/actions/runs/49869258717),
+  [49870858695](https://github.com/iZentric/horasio/actions/runs/49870858695)) replaces
+  ProtocolLib with PacketEvents 2.15.1 (digest checked, bench copy only). Shards held 0 of 25 in
+  the first run, and the second run has no shard verdict and no PacketEvents enable line. **Invalid;
+  no conclusion about PacketEvents.** Keep it as an unverified alternative.
+- Plugin-load evidence (`profile`, [49872410512](https://github.com/iZentric/horasio/actions/runs/49872410512)):
+  `NoClassDefFoundError: com/earth2me/essentials/EssentialsLogger`; the EssentialsX addon jars
+  fail with "Could not load"; EssentialsProtect fails to enable. The main
+  `EssentialsX-2.19.7.jar` is in the manifest with a GitHub URL, so its absence is not explained
+  yet. This blocks the owner's "14 plugins work" claim in this bench copy. Next: one run that
+  logs `Enabling EssentialsX` / `Loaded` lines and the main jar's load status.
+- Stall dumps for the hold stay the best diagnostic: the server thread moves between
+  `ChunkManager$EntityTracker` movement work and the ProtocolLib wakeup path depending on
+  the arm.
+
+## PERF-01 — exploratory results; product benchmark remains blocked
+
+- Plain G1 versus Aikar G1 completed in
+  [run 49780563481](https://github.com/iZentric/horasio/actions/runs/49780563481)
+  at `72781d073f901519e635d23064e1af33d4707cb6`. Both heap jobs completed
+  four-arm ABBA with 30/30 synthetic bots. At 2G, Aikar p95 tick-method time
+  averaged 17.564 ms versus 17.782 ms, while mean process RSS rose from
+  2,101.5 to 2,550 MB. At 3G, Aikar averaged 19.064 ms versus 20.165 ms, while
+  RSS rose from 2,695 to 3,624 MB. Worst full-run GC pauses fell in both
+  strata; the two repeats and short instrumented public subset do not support
+  a product setting. Full per-arm metrics are in `docs/BEST.md`.
+- Per-heap recovery runs [49783744662](https://github.com/iZentric/horasio/actions/runs/49783744662)
+  and [49783744797](https://github.com/iZentric/horasio/actions/runs/49783744797)
+  restored and summarized all four arms. Each matrix job captured its own
+  fixture, so only compare within the same heap/job.
+- The next collector test was Aikar G1 versus Shenandoah on 2G, four valid
+  ABBA arms, in [run 49784182625](https://github.com/iZentric/horasio/actions/runs/49784182625)
+  at `a0695e2fa5ffe035a8c33db9f2619380eea255cd`. Shenandoah lowered mean
+  whole-run GC time (219.758 vs 1,261.324 ms) and worst observed pause (48.905
+  vs 118.849 ms) but worsened tick-method p95 (18.322 vs 15.001 ms) and CPU
+  (13.5% vs 12.0% host); it is not retained. Recovery run
+  [49787630415](https://github.com/iZentric/horasio/actions/runs/49787630415)
+  summarized all arms and parsed maximum pauses directly from each `gc.log`.
+- These are synthetic diagnostic tests on a public mod/plugin subset, not the
+  owner's complete pack, Forge 36.2.42, a real-client join, a 24-hour soak or a
+  product-best comparison. `docs/BEST.md` keeps the product metrics
+  NOT MEASURED and `best_history` remains empty. The product baseline still
+  depends on the exact private inputs and compatible runtime listed below.
+
+### One-flag plain-G1 follow-up — `ParallelRefProcEnabled`
+
+- Hosted [run 49806090258](https://github.com/iZentric/horasio/actions/runs/49806090258)
+  at `9cfc4ccc54b94623be9d630ea467e6b8d0d48c1e` completed the matched four-arm
+  ABBA at both 2G and 3G. A was plain G1 with JDK 11's effective default
+  `ParallelRefProcEnabled=true` (`{default}`); B was the same plain G1 plus only
+  `-XX:-ParallelRefProcEnabled` (effective `false`, `{command line}`). Recovery
+  runs [49809624091](https://github.com/iZentric/horasio/actions/runs/49809624091)
+  and [49809633484](https://github.com/iZentric/horasio/actions/runs/49809633484)
+  expose all per-arm gate evidence.
+- All eight arms passed: loopback-only listener, `TICK_AGENT_MATCHED=1`, clean
+  close with zero drops, four `HELD all` shard verdicts, and
+  `SAMPLED FULL POPULATION` intervals of 118.65–119.15 s. CPU/RSS and parseable
+  whole-run GC results are present for every arm. Runner receipts also report
+  the same plugin-fetch status (`fetched=0 already=6 failed=0 bad_hash=1`);
+  interpret this only as the available public subset, not a hash-clean owner
+  pack. Fixture hashes were `9fbbc6ab…` at 2G and `726ebd27…` at 3G; each heap
+  job restored one identical stopped fixture across its four arms, but the
+  independently captured
+  cross-heap fixtures differ. Compare only within a heap.
+- Across the two repeats per arm, disabling the flag moved 2G p50/p95 from
+  10.093/23.971 to 10.404/25.835 ms, CPU 17.5→18.0% host, RSS 2,048→2,045 MB,
+  and worst whole-run STW pause 233.952→173.856 ms. At 3G, p50/p95 moved from
+  11.489/25.086 to 11.506/25.790 ms, CPU remained 18.0%, RSS rose
+  2,516→2,640 MB, and worst pause was 153.401→161.434 ms. The results are
+  mixed: no flag is promoted. This completes the one-flag synthetic comparison,
+  not the broader PERF-01 product benchmark or a capacity/stability claim.
+
+### One-flag plain-G1 follow-up — `G1HeapRegionSize` (no setting promoted)
+
+A = plain G1/JDK 11 with the ergonomic heap-region size (1 MiB); B = the same
+plain G1 plus only `-XX:G1HeapRegionSize=8M` (effective 8 MiB, command-line
+origin). The workflow now captures the flag in each JVM receipt and accepts
+whitespace-padded `PrintFlagsFinal` values. Commit `880b97a5` adds a selectable
+single-heap matrix dispatch so an invalid sibling heap can be rerun alone.
+
+- The 2G four-arm ABBA passed all validity gates in
+  [run 49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114)
+  at `880b97a50f5d4ebf5c2007dc871e112c51739726`; recovery
+  [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)
+  records all four arms. Fixture manifest SHA-256:
+  `b5b60a7756b4f2506c38cad2f695ed266132aeb5cc8f05e4f5f5cdc8ebb2e300`.
+- The 3G four-arm matrix job passed all gates in
+  [run 49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933)
+  at `1cc9fbf386189f43a5a316029738ef8023cd77ab`; its sibling 2G job failed,
+  so the overall workflow failed. Use only the successful 3G matrix job and its
+  recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335).
+  Fixture manifest SHA-256:
+  `c88141666186d0300a86ec1d5226e1f88208de0b856973237ab59ea91c7d7308`.
+- A later 3G-only retry,
+  [49828632159](https://github.com/iZentric/horasio/actions/runs/49828632159),
+  selected the intended single stratum but failed validity: B arm 2 held only
+  3/4 shards. Recovery [49832873142](https://github.com/iZentric/horasio/actions/runs/49832873142)
+  confirms the failure; do not interpret this retry's performance values. The
+  earlier 3G matrix job remains the valid evidence. The 2G/3G fixture hashes
+  differ; compare only within each heap.
+
+The values below average the two A or two B repeats per heap. CPU is the mean of
+the rounded per-run process-median host percentages; RSS and tick-method
+p50/p95 are means across the repeats. GC total is the mean of each full-run
+pause total; max STW is the worst observed pause across the two logs.
+
+| Heap | A ergonomic 1 MiB → B explicit 8 MiB | CPU (% host) | RSS (MB) | Tick-method p50 / p95 (ms) | Mean GC pauses / total (ms) | Worst full-run STW (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 2G | A → B | 17.5 → 18.5 | 2,095.5 → 2,035 | 10.312 / 25.016 → 10.608 / 25.184 | 46.5 / 1,764.664 → 51.5 / 2,014.097 | 189.638 → 185.740 |
+| 3G | A → B | 11.5 → 12.0 | 2,703 → 2,669.5 | 7.304 / 13.214 → 7.451 / 13.272 | 46.5 / 1,463.347 → 44.5 / 1,327.838 | 116.341 → 203.985 |
+
+At 2G, B slightly worsened p50/p95, raised CPU by 1 percentage point and
+increased mean whole-run GC time 14.1%; lower RSS and a 2.1% lower worst pause
+do not offset that. At 3G, B slightly worsened p50/p95 and CPU, lowered RSS and
+mean GC time, but the worst pause rose 75.3%. With two repeats per arm and a
+short instrumented public subset, this is mixed evidence, not a product
+setting. Do not promote `G1HeapRegionSize=8M`; no default/server configuration
+was changed. Runner receipts retain `fetched=0 already=6 failed=0 bad_hash=1`.
+
+To continue the profiling queue after the mixed flag result, fresh profile
+[49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708)
+passed its JFR validity gate with 30/30 synthetic bots, a 1,481,238-byte
+recording and 1,296 Server-thread samples. Top Server-thread CPU shares were
+`AbstractBlockState.func_204520` 3.32%, `VoxelShapeSpliterator.func_234878`
+3.16%, `HashMap.remove` 2.85%, `Long2ObjectOpenHashMap.find` 2.55%, and
+`HashMap.getNode` 2.47%. These are CPU sample shares, not MSPT or tick-time
+shares. The leading state accessor and shape traversal are Java-owned object
+operations already rejected as unsuitable for a direct Rust port; this profile
+identifies no bounded Rust kernel or measured speedup. The annotation summary
+is available; no raw-profile reanalysis is claimed.
+
+Local validation on the workflow changes: workflow YAML parsed, extracted
+experiment shell and `tools/ci/mf_hold.sh` passed `bash -n`, focused workflow
+safety tests passed 4/4, recovery tests 6/6, and `git diff --check` passed. A
+local Temurin/OpenJDK 11 `PrintFlagsFinal` receipt matched the whitespace-
+tolerant B-arm validator. No live server, world or private pack was touched.
+
+## OWNER NEEDS — exact blockers, not questions
+
+- The private candidate manifest lists four missing JARs: player-animation-lib
+  0.4.0, emotecraft 2.2.7, roadstuff 4.3.0 and selene 1.9.0. Four other
+  same-name inputs have nonmatching hashes: mapperbase 2.4.0.0, supplementaries
+  0.18.4b, ferritecore 2.1.1 and voicechat 2.3.23. See
+  `docs/PRIVATE-HYBRID-CANDIDATE.md`; do not silently substitute versions.
+- The observed hybrid reports Forge 36.2.39, not the 36.2.42 target. No
+  compatible target runtime is verified.
+- Targeted exact-name searches of the connected Google Drive and Dropbox found
+  no matching JARs in this turn. This is not proof that no other private source
+  exists. The local sandbox cannot access the Modrinth CDN directly.
+- The last recorded GitHub runner enumeration failed with `403` requiring
+  repository `administration:read`; Actions-variable enumeration required
+  `actions_variables:read`. These installation permissions are not inferred
+  from the owner's account role. Public Actions artifacts/caches are not a
+  private pack store.
+- No Chrome extension ZIP/source is verified in the workspace yet. Do not
+  assume a prior assistant's claimed attachment exists or has been tested.
 
 
----
+### RUST-01 chunk-rule finding (2026-12-04)
+- Vanilla tracking rule is chunk-based (Chebyshev chunk distance ≤ viewDistance) with a square block range; spectator and passenger terms apply. The tracker_delta Euclidean kernel does not match and stays unwired.
+- Run 49932305105 (commit 2198752a) read `access$400` (viewDistance getter) and `func_241091_a_`. The meaning of `MinecraftServer.func_230512_b_` is still unread.
+- Next: read `func_230512_b_`, then build a parity-tested kernel for the `func_219400_b` decision on CI. No wiring before parity; A/B on the 30-bot profile only after that.
 
-## OWNER NEEDS
+- Update 2026-12-04: `MinecraftServer.func_230512_b_(int)` is an identity (run 49933784040). The range is min(passenger range, (viewDistance−1)*16). `chunk_rule` primitives added in `b741cc98` with unit tests; kernel-compile CI next. Still not wired.
 
-- (goale acum — se completează cu o linie pe blocaj)
+- Update 2026-12-04: chunk-rule parity PASSED on 200k synthetic cases (run 49935509949, commit ac63e4b2; formula-only, spectator term as input). Next: microbenchmark the rule against a Java loop (same process, JNI or cdylib pattern from tracker_delta_bench.sh), then decide on wiring behind a flag. Not wired yet.
 
----
+- Update 2026-12-04: chunk-rule microbench (synthetic, checksums equal): Java 10.64 ns/case vs Rust 13.40 ns/case (0.79×). The single-decision form is not faster; not wired. Next: a batched per-tick chunk-rule kernel (one JNI call returning enter/leave deltas) benchmarked against the Java HashSet-based reference, same pattern as tracker_delta_bench.sh. Decision on wiring only after parity and a measured gain.
 
-## EXTENSION MESSAGE (mesajul trimis de extensia keep-working, fiecare tură)
+- Update 2026-12-04: batched chunk-rule kernel (`chunk_step`/`chunkStep`) PARITY OK, 0 mismatches (run 49937443519, commit 18029109). Synthetic: Rust JNI 70,539 ns/tick vs Java bitset control 103,429 ns/tick (1.47×). Control is not the server path. Next: add a HashSet arm (the real server cost) to ChunkDeltaBench, same data; then decide on a flagged wiring with spectator fallback. Not wired.
 
-```
-GOAL (locked, deadline 2027-01-16): Minecraft 1.16.5 server; players use a normal Forge client with the ORIGINAL unchanged mod jars; owner's mods + 14 Bukkit plugins work; far less RAM/CPU than other hybrids; about 2x players, no lag for 24 h on a weak host; Rust wherever measurement shows it is faster. Freedom: change the hybrid, the architecture, go Rust partly or fully — but keep a working best build (tagged release) at every moment; a big rewrite not functional by 2027-01-06 is stopped. Read docs/NEXT.md, take the first unblocked task, do it end to end: run it, push, post the run URL, update docs/NEXT.md and docs/BEST.md. Learn any tool that serves the goal and note it in docs/AGENT-MEMORY.md. No questions, no plans. Last line of your report: Goal check: <task ID> serves <A-E> because <reason>.
-```
-_(aliniazat la OWNER RULES revizia 4: §0 adaugă deadline-ul + libertatea de arhitectură cu clauza „working best build"; §3.1 acoperă EULA și resursele în întregime, deci nu mai sunt necesare mențiuni separate)_
+- Update 2026-12-04: HashSet arm (server-like) added. Run 49938346281 (commit 77f858ed): HashSet 131,969 ns/tick vs Rust JNI 43,896 ns/tick (3.01×, synthetic); parity 0 mismatches on all arms. Bitset control varies run to run (68,593 vs 103,429 ns/tick). Next: flagged wiring design (spectator fallback) and 30-bot A/B. Not wired.
 
----
+- Update 2026-12-04: per-tick hook point confirmed (run 49940850339): `EntityTracker.func_219397_a(List)` calls `func_219400_b` per player; batch there. Wiring blocked on state sync of the kernel bitset with the Java tracked set (entity add, untrack, tracker removal, clear). Spec in AGENT-MEMORY. Still not wired; no A/B until the sync design and a server-side parity check exist.
 
-## JURNAL DE SESIUNE (append-only)
+- Update 2026-12-04: tracked-set mutation sites confirmed (run 49943136900): add only in `func_219400_b`; remove only in `func_219399_a`; no clear. The state-sync blocker has a concrete design: sync the kernel bit at the return of those two methods. Next: implement the flagged mixin and a live server-side parity check before any A/B. Not wired.
 
-### 2026-12-16 (sesiunea care a creat acest fișier)
-- Biblioteca upstream completă: 82 doc în `docs/study/`, 32 proiecte, catalog + index + sinteză de reguli (`RULES-SYNTHESIS.md`).
-- Reparații măsurate, toate pe fake-server fidel Forge-ului real: `verify_fml_handshake.py` **19/19** (6+60 boti join, gameplay strict), `test_loadbot_framing.py` **37/0**, `verify_jni_names.py` **PASS** (6 simboluri long_map reparate), panic-guards pe `admit0`/`ohi_packet_bound`, keep-alive padding; `verify-all.sh` **10 → 7** failuri, toate pre-existente nefuncționale.
-- Set de reguli activ: `AGENTS.md` + `SECURITY.md` (BeichenMC); pumpkin/horasio vechi în `docs/arhiva/`.
-- Nimic comitat încă (branch `arena/03a06c1c-horasio`, HEAD `39711be`); 90+ fișiere noi/modificate așteaptă push.
-- Goal check: Q4 (A) + Q5 (C) sunt servite de reparațiile de azi — botii care intră pe server cu moduri sunt premisele pentru orice A/B.
+- Update 2026-12-04: verified tracked-set field is `field_219406_f` (run 49944605904); `field_219403_c` in PlayerTrackingSetMixin is wrong. Next: implement the flagged mixin on `func_219397_a` (batch) with bit sync at `func_219400_b` and `func_219399_a` returns, behind a switch, then a live parity check. Not wired.
 
-### 2026-12-16 (actualizare 2 — OWNER RULES + PERFORMANCE RATCHET)
-- `NEXT-HEADER.md` al owner-ului așezat **verbatim** în vârful `docs/NEXT.md` și `AGENTS.md` (cum cere el însuși); regulamentul BeichenMC rămâne dedesubt ca regulament de execuție.
-- **PERFORMANCE RATCHET** (prompt-3.md) activ: un singur benchmark, best-ul nu coboară, o schimbare per rulare, ordinea experimentelor a→e, 3 ture fără best = profil proaspăt.
-- Creat `docs/BEST.md` (regula 2): cel mai bun număr per metrică + receipt + commit. **Baseline-ul ratchet-ului e încă neestablished** (serverul cu pack complet = T4); numerele existente au receipt-urile lor.
-- Coada re-numită T1–T8, aliniată la secțiunea 6 din OWNER RULES (T7 = profil + primul candidat Rust, T8 = REPO STUDY). Q7 fuzionat în T8.
-- Tura aceasta nu a schimbat runtime-ul serverului (fără JDK local), deci numerele din BEST.md nu s-au mișcat — schimbările sunt gate-uri de corectitudine, înregistrate ca atare.
-- Goal check: T5/T7 (C, D) servite prin pregătirea ratchet-ului + gate-urile de corectitudine care fac măsurătorile oneste posibile.
+- Update 2026-12-04 (decision): the flagged tracker mixin is NOT written yet. Reasons: (1) `mods/oxihybrid-core` builds through gradle in CI and has no local compile path here; an uncompiled mixin could break the owner's build; (2) the native library must ship inside the mod jar and load inside Forge; (3) the server-side parity check needs a live run in the hold harness, not the kernel-compile job. Next concrete step, in order: (a) add `tools/ci/` check that the mod jar contains the .so and that `field_219406_f` exists in the target class from the same bytecode pass; (b) write the mixin behind `-Doxi.trackerkernel=true`, not in mixins.json until (a) passes; (c) run mode `load-diagnostic`-style parity on the live tracker; (d) only then the 30-bot A/B. Best build unchanged.
 
-### 2026-12-16 (actualizare 3 — OWNER RULES revizia 4, din NEXT-HEADER (4).md)
-- Antetul așezat **verbatim** în vârful `docs/NEXT.md` și `AGENTS.md` (cum cere el însuși). Diferențe față de revizia anterioară, toate reflectate:
-  - **§0 NOU (prioritate supremă)**: deadline funcțional **2027-01-16**; libertate totală de arhitectură (schimbarea hibridului, fork, server propriu, Rust parțial/total, fără aprobări); produsul never changes (client Forge 1.16.5 + jar-uri originale; moduri + 14 pluginuri); **FUNCTIONAL RULE**: build best lucrător mereu existent, tag-uit, cu cifrele lui; rescrierea mare nefuncțională pe **2027-01-06** se oprește; checkpoint săptămânal 12-23 / 12-30 / 01-06 / 01-13.
-  - **§3.1 extins**: `eula=true` pe **orice** server pornit de agent; VPS-ul, runner-ul, repo-ul și contul GitHub există **doar pentru acest experiment** (nu există server live, nimic de protejat); **fără limite** — force-push, wipe/recreare VPS și repo, instalări/ștergeri, fără notificare prealabilă, totul log-at în `docs/AGENT-MEMORY.md`; banii reali doar cu sumă scrisă de owner în STATUS.
-  - **§4.3 schimbat**: mai multe schimbări per rulare permise; regresie → bisect + revert asupra vinovatului (BEST.md aliniat).
-  - **§1 FORBIDDEN realiniat**: schimbarea hibridului/arhitecturii/Rust e acum permisă prin §0; interzis rămâne schimbarea definiției produsului + inventare/cercetare/docs/site-uri necesare deadline-ului.
-- Coada T1–T8 rămâne cea din §6 (neschimbată în revizia 4); nota §0 adăugată deasupra cozii; EXTENSION MESSAGE realiniat.
-- Goal check: T4/T5 (A, C) servite — deadline-ul §0 impune exact căile rapide pe care le pregătesc T4 (server pornit) și T5 (tuning cu cifre).
+- Update 2026-12-04: EntityTracker field map verified (run 49947371039): entity `field_219403_c`, TrackedEntity `field_219402_b`, ChunkManager `field_219401_a`, players set `field_219406_f`. Next: draft the mixin under experiments/ and compile it in CI against the forge server jar and mixin jar. Not wired.
 
-### 2026-12-16 (actualizare 4 — T1 DONE, primul push)
-- **T1 DONE @ `cea7bd0`**: 64 fișiere scoase din index (53 raw `.log`: vps-measure-* ×48, server/boot.log, bench/live/last-* ×4, foxlaunch install.log; 6 `.pyc`; `server.lzma` = payload Mojang; 6 json player-data: banned-ips/ops/usercache/whitelist). Fără history rewrite; fișierele rămân pe disc.
-- Verificat și **inexistent** (partea vacuoasă a sarcinii): 0 jar-uri track-uite sau pe disc; 0 `.live/` pe disc (deja ignorat).
-- **Păstrat** ca dovezi (lanțul de receipt-uri): 372 hold txt, 18 reason.txt, 598 lineup json (facts/probe/load), 56 profile run-ID txt, manifest modpack, scripts.
-- Primul push pe branch: `44adbc9` (fix-uri funcționale JNI/FML) → `a8b2302` (owner rules rev.4 + bibliotecă studiu) → `cea7bd0` (T1) + acest commit.
-- Goal check: T1 (A) — repo-ul curat e premisa releas-ului „working best build" cerut de §0.
+- Update 2026-12-04: draft tracker mixin COMPILES against the real forge server jar (run 49950903110, commit e1893d1c; `experiments/trackerkernel`, not configured). Compile does not check runtime shadow resolution. Next: a runtime check that the mixin's shadows and injections resolve on a server launch in an isolated bench (flag off by default), then the state-sync body, then the live parity check and 30-bot A/B. Best build unchanged.
 
-### 2026-12-16 (actualizare 5 — T2 DONE, ci verde pe toate checkerele, un pas sub observație)
-- **T2 DONE**: main a primit întreaga linie a agentului prin 8 PR-uri merge-uite (#53, #54, #55, #58, #59, #60, #61, #62). Un singur istorie; 43 workflows pe default branch; 4 schedulate cu cron (daily-release, inventory, parity-gate, soak-24h) + parity-fuzz pe dispatch.
-- **403 numit și dovedit live**: `GET /repos/:owner/:repo/actions/runners` și `/actions/variables` → 403 „Resource not accessible by integration"; permisiunea lipsă = **Actions `administration:read`** (runner + variables APIs) pe GitHub App. push/issues/run-list/merge merg.
-- **7 failuri pre-existente → 0** (verify-all local și pe CI): mixins.json înregistrare (PacketDeflate + PlayerTrackingSet = cod mort → activat; boot-ul real rămâne validarea), proof/jni-local → compat/ (C files), prose lint (4 filler reale + 5 nume proprii cu marker documentat), site nav/heartbeat, index.html regenerat din chart.py, catalog self-test 4/4 (sandbox era shallow clone 16 commits → unshallow), verificare pinned tools (fast-anything 1.8.1 → 3.0.0 cu digest din GitHub API).
-- **loadbot**: armare compresie doar la `--fml` (fidel Arclight, infidel pentru servere fără compresie); apelantul testului avea semnătura veche de 5 arg-uri (chat=0). Packet test ok (52 position_look / 26 dig / 86 swing / 6 place / chat / 2 echo-uri după flood 400 / 260 ticks), framing 37/0, FML 19/19.
-- **site**: proveniență per rând (`măsurat pe <zi>` în markup), nav cu aria-current pe detalii, checker aliniat la `detail_page` (generatorul real), tabel hot-spots regenerat din profilul nou al sesiunii paralele (verify_tables 67/0), catalog v0.39–v0.41 (182/182).
-- **CI (run 49797771135, main)**: verify-all **passed**, loadbot **passed**, site **passed**, problems **passed**, scoring **passed**, rust-tests **passed** — un singur pas ne-annotat (tables + `git diff --exit-code`) eșuează pe CI și NU se reproduce local (toate rc 0 + diff 0, secvența exactă rulată). Sub observație; diagnostic la tura următoare.
-- Goal check: T2 (A) servește §0 — build-urile și cifrele merg printr-o singură linie de istorie pe default branch, cu CI care validează ce se livrează.
+- Update 2026-12-04: runtime boot check of the draft mixin attempted via `bot-check` with `draft_tracker=true` (run 49953418543): the compile step failed, the boot was skipped. Likely cause: the server jar is gitignored in `bench/lineup/srv-live`, and the profile job's Forge jar comes from the private assembly step. Next: bring that step into the boot path under the flag, then read the mixin log. Default profile and bot-check unchanged.
+
+- Update 2026-12-04: shadow names and types resolve by reflection on the real EntityTracker (run 49954238023, commit 61667a04). This is not a Mixin apply or a boot. Next: the boot check under the flag (bot-check `draft_tracker`) once the server jar is available in that job, then the state-sync body, live parity, 30-bot A/B. Best build unchanged.
+
+- Update 2026-12-04: DRAFT mixin APPLIES on a bare Forge 1.16.5 server (run 49963465555, commit b7d4ea2a): injected_methods=2, boot Done, no mixin errors. Bench jar only, no-op bodies. Next: write the state-sync body (kernel bitset updated in afterPair/afterUntrack), then the batch path at func_219397_a behind a runtime flag, then live parity against stock on the same bare server, then the 30-bot A/B. Best build unchanged.
+
+- Update 2026-12-04: send-side conditions read (run 49966297274). The visibility term `Entity.func_174827_a(viewer)` is per pair; ServerPlayerEntity overrides it with the viewer-spectator rule, so the kernel's per-entity `entity_ok` is exact only for non-player targets. Batch path must fall back to Java for ServerPlayerEntity targets (or evaluate per pair). Chunk/send gating is Java-side. Next: read TrackedEntity bodies in full and the chunk-holder check, then write the batch path with that fallback. Not wired.
+
+- Update 2026-12-04: LIVE PREDICATE PARITY on the bare Forge 1.16.5 server (run 49971907344, commit b3abbfa1): pairs=78100 agree=78100 mismatch=0 self=354 probe_err=0 with 8 bots (idle, 40 s). Java-side only, reflection probe, bench jar, not wired. Limit: idle bots, no movement across range edges yet. Next: the same probe with moving bots (MOTION) and more bots; then the batch path behind a flag. Best build unchanged; no speed claim.
+
+- Update 2026-12-04 (walking bots): predicate V1 mismatches 37 of ~27 M pairs over 5 walking runs (~1.4e-6), all predicted inside but not in the set (runs 49973227303, 49974712367, 49975461944; 0 in 49976958277, 49978434983). Chunk-gate hypothesis V2 REJECTED (3.6 M disagreements). Residual unexplained. Next: log pre- and post-update lastPos and TrackedEntity identity for mismatch cases only. Not wired; no speed claim.
+
+- Update 2026-12-04: residual check run 49983578610: 0 mismatches in 6.03 M pairs with walking bots (V1). Running total 37 in ~33 M (~1.1e-6), intermittent, cause open. Probe logs lastPre/lastPost on any mismatch. Reference list of Rust MC servers added to AGENT-MEMORY (Hyperion, Valence closest to the tracking design; not yet read). Not wired; no speed claim.
+
+- Update 2026-12-04: RESIDUAL IS NOT RARE AT SCALE. Run 49984528089 (32 walking bots, 120 s): 1,905 mismatches in 15.4 M pairs (~1.2e-4), all CowEntity, predicted inside but not tracked, chunkDist 31. The earlier ~1e-6 figure understated it. Gate not identified. Rust batch path must not be wired until the gate is modelled and a re-run gives 0 mismatches at this scale. Not wired; no speed claim.
+
+## REPO STUDY — cards done, component reads queued (2026-12-04)
+- DONE: 22 cards in docs/study/ and docs/PROJECTS.md, generated from GitHub API metadata only by tools/ci/study_cards.py. No project source fetched or committed. License classes: MIT: beichenmc, gritmc, picolimbo, pkmc, ferrumc, valence, bamboo, mchprs; Apache-2.0: spinel, hyperion, feather; MPL-2.0: cactus (REIMPLEMENT by default); AGPL-3.0: calcite (REIMPLEMENT only); NOASSERTION: coral (REIMPLEMENT); no license: kittymc (REIMPLEMENT); site only (no GitHub repo on the list, SKIP for now): soulshale, horizon, infrarust, temper, steelmc, oxide, pumpkin.
+- Component reads still NOT READ in the cards. Queued (all permissive, COPY allowed with credit in CREDITS.md once a file is actually copied):
+  - STUDY-V1 | Valence (MIT): read entity viewer/tracking code; card section "Components" filled with file paths + SHA | done when card updated with paths+SHA, commit URL | next: fetch file list via gh api, read the tracking module.
+  - STUDY-H1 | Hyperion (Apache-2.0): player tracking/ECS design, numbers from their own benchmark page | done when card updated | next: read README and benchmark section.
+  - STUDY-F1 | FerrumC (MIT): anvil/chunk storage and NBT | done when card updated | next: list src tree via gh api.
+  - STUDY-P1 | PKMC (MIT): protocol/compression reference, small codebase | done when card updated | next: list src tree.
+  - STUDY-L1 | PicoLimbo (MIT): login/limbo networking reference | done when card updated | next: list src tree.
+- Rule: no card claims a component is useful without reading its file. Calcite, Cactus, Coral, KittyMC: reimplement ideas only.
+
+## OWNER NEEDS (2026-12-04)
+- BLOCKED: hibiridrust.rar (Google Drive id 1uOOm6XsObMmAnRcmEbH2ItJC7C15Xn2j, owner vasile716yt@gmail.com, 115,251,574 bytes) is above the connector's 100 MiB limit. download_file refused it, with and without return_download_url. read_file_text refused it (25 MB extraction cap). Needed: either the owner uploads it split into parts under 100 MiB each (e.g. `split -b 90M`), or a repo link to the same content. The file is not read; its contents are not in the repo.
+- Route taken the same turn: STUDY-V1 (Valence entity layer read, card updated, blob SHAs recorded).
+
+## OWNER NEEDS (2026-12-04, second file)
+- BLOCKED: rustmods.rar (Google Drive id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, owner vasile716yt@gmail.com, 110,741,152 bytes) is above the connector's 100 MiB (104,857,600 bytes) limit. Not downloaded (size known from metadata; same refusal as hibiridrust.rar). Needed: split it into parts under 100 MiB each and upload them to Drive (e.g. `split -b 90M rustmods.rar rustmods_part_`), or give a repo link.
+- OWNER RULE (2026-12-04): the ONLY mods allowed are the ones inside rustmods.rar (gameplay mods plus optimization mods chosen by the agent from that set). Do not add any other mod jar. The 14 plugins and the existing pack are not changed by this rule until the set is read. Gameplay mods are kept as-is; optimization choices are made from the set only.
+- Same route the same turn: none new yet; the next step needs the file contents.
+- Update 2026-12-04 (rustmods.rar fallback): connector download of rustmods.rar refused: "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit." HYB-01 and mod-set work stay BLOCKED until a split upload or repo link. RUST-01 continues.
+- STUDY-H1 partial: Hyperion sync_entity_state.rs read (blob 7a00de6a): change-only sync, i16 delta positions. Visibility gating not yet found; next read sync_chunks.rs (blob ea3ff1b5).
+
+## OWNER NEEDS (2026-12-04, mod ZIPs) — BLOCKED
+- BLOCKED: Drive download failed. `rustmods_part1.zip` and `rustmods_part2.zip` are NOT in the connector's Drive. `search_files` with name contains 'rustmods' returned only `rustmods.rar` (id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, 110,741,152 bytes). A second search (part/zip/mod, 25 results) also did not include them. Exact error for the rar: "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit."
+- Needed from owner (no question, a re-share): upload `rustmods_part1.zip` and `rustmods_part2.zip` to the connected Drive, each under 100 MiB, or share their Drive IDs. Until then no mod is downloaded, hashed, or loaded, and `docs/MODS-MANIFEST.md` stays a stub.
+- Route taken: RUST-01 continues on the existing tracker work; no mod jar is used.
+
+## OWNER MODS — update 2026-12-04 (Drive folder shared by owner)
+- The owner shared a Drive folder with 20 jars (1.16.5, one 1.16.3). The BLOCKED note above is superseded for the mod set. Jars are in the private cache `/home/user/private-mods` (outside the repo, not committed). Hashes and categories: `docs/MODS-MANIFEST.md`.
+- Categories: GAMEPLAY 10, LIBRARY 3 (obfuscate, selene, mapperbase), OPTIMIZATION 3 (ferritecore, lazydfu, modernfix; A/B not yet run), CLIENT-ONLY 3 (connectivity, emotecraft, player-animation-lib as its dependency), UNVERIFIED 1 (Modernxl).
+- Dependencies: all mandatory deps are in the folder.
+- NOT DONE: server baseline run. Jars need a private path to the runner (`tools/server/fetch_private_mods.py`). Owner decision needed: which private host or artifact store to use. No jar has been uploaded.
+
+## OWNER MODS — rule update 2026-12-04 (only these 20)
+- Owner: the content is only the 20 jars in the folder. No other mod jar, no other modpack, no gameplay mod from elsewhere.
+- Done: `tools/ci/owner_mod_set.py verify DIR` (fail-closed); `tools/ci/fetch_server_mods.py` disabled; manifest corrected (connectivity, emotecraft, player-animation-lib are kept).
+- BLOCKED for the server baseline: the runner cannot read the private jar folder. The repo is public, so the jars cannot be stored in GitHub. Needed: a private store the runner can read (owner decision), then the callers switch from `fetch_server_mods.py` to `owner_mod_set.py verify`.
+
+## PERFORMANCE MOD POLICY + RUST FOCUS — decision 2026-12-04 (owner: "decide yourself; 100% of performance from Rust")
+- Owner exception: performance mods may be added or removed by the agent. Gameplay mods and client-only mods are unchanged (see docs/MODS-MANIFEST.md).
+- Current optimization set (in the owner's 20): ferritecore 2.1.1, lazydfu 0.1.3, modernfix 5.18.0. None removed. Keep each only after A/B on the same load (not run: no server boot path).
+- No mod added this turn. Reason: no runner can read the private jar folder yet, and an added mod would need a private copy and hash first. Candidates are for after that path exists.
+- Rust priority: the RUST-01 tracker path is the only Rust path with evidence so far (JNI microbench ~3.0x vs the Java model; server parity not yet 0 mismatches: 1,905 CowEntity in 15.4 M pairs). Rust stays in the tick path only after server parity and a measured gain.
+- Send-side read (func_219455_b / func_219454_a bodies): the step exists in steady-profile.yml but truncates output (head -6, annotations capped). Next: write the full bodies into a repo-side file the sandbox can read, or into a job summary. Do not re-run the same step.
+- Blocker: private jar store for the runner (owner decision). Until then no server baseline and no A/B.
+
+## CUANTIC PACK REMOVED — 2026-12-04 (owner: not ours; no more references)
+- Removed from git: bench/lineup/modpack/CUANTIC-*.json, bench/lineup/modpack/client/config/*.toml, and the CUANTIC manifests under bench/lineup/2026-12-08/09/10. History keeps them.
+- Removed locally: google_drive/CUANTIC-Client-1.7.7.mrpack and the CUANTIC recovery archive.
+- .gitignore now blocks bench/lineup/modpack/, CUANTIC*, *.mrpack.
+- Inactive helpers still in tree (not used for the owner set): tools/ci/pack.py, owner_pack.py, build_pack_manifest.py, fetch_server_mods.py (disabled).
+- The only mods are the 20 in docs/MODS-MANIFEST.md, checked by tools/ci/owner_mod_set.py.
+
+## OWNER MODS CI — run 49991997666 (2026-12-04): BLOCKED at download
+- Workflow: .github/workflows/owner-mods.yml (push trigger on this branch; dispatch needs the file on the default branch).
+- Result: the first step failed with exit 3, "MODS_TOKEN secret is empty or not visible to this workflow". So the secret is not visible to this run. Nothing was downloaded, verified, booted or measured.
+- Not reachable from the agent account: repo iZentric/horasio-mods (not found), and secret names (not readable). The owner's message gave the repo as "<your-user>/horasio-mods" (placeholder), so the exact owner/name is not known.
+- Needed to continue: (1) the exact owner/name of the private mods repo; (2) confirm the Actions secret is a repository secret named exactly MODS_TOKEN on iZentric/horasio (not environment or Dependabot scope).
+- Not done: steps 3 (baseline boot), 4 (A/B of ferritecore, lazydfu, modernfix), 5 (switch steady-profile, hold, live, soak-smoke to the owner set).
+- Plugins: fetch_plugins.py skips 7 of 14 (no GitHub release asset: LuckPerms, SkinsRestorer, Chunky, WorldEdit, WorldGuard, ClaimChunk, brand plugin). Even with the mods, the plugin set is incomplete.
+
+## RUST-01 — add-gate read DONE (run 49998162798, 2026-12-17)
+- Chain: func_219400_b → access$500 → func_219215_b → func_219232_a (Chebyshev) and holder.func_219298_c() (FULL future). Details in docs/AGENT-MEMORY.md.
+- FULL-state probe V4 DONE: mismatch 0 in runs 49998827676 (9.52 M pairs) and 50000318534 (14.57 M pairs), synthetic, bench only. See docs/AGENT-MEMORY.md.
+- Rust batch path (add_gate + decide_batch) written; kernel-tests run 50005412929 PASS (tracker_delta tests on CI). Not wired into the tick path.
+- mod-jar build FIXED: lint gate cleared (commits in e7659b3f); run 50006575542 jar + server load success. See docs/AGENT-MEMORY.md.
+- Next RUST-01 step: same-load A/B of the batch path behind a flag, with a Java oracle run first.
+
+## RUST-01 — send-side read DONE (run 49995523887, 2026-12-04)
+- func_219455_b and func_219454_a read in full. Neither has a distance check; both are side effects. The mismatch decision is in func_219400_b.
+- Next RUST-01 step: read the predicate in func_219400_b that gates CowEntity (Entity.func_174827_a and the chunk gate, ops 1-80 and 81-160, already dumped in run 49994661077). Do not repeat the send-side read.

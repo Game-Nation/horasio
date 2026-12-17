@@ -18,7 +18,7 @@ wrote it and broken to whoever reads it.
 WHAT IS CHECKED
 ---------------
   * every page in site/ parses as balanced (div/section counts equal);
-  * every href that starts with "/" points at a file that exists;
+  * every href that starts with "/" points at a file under site/;
   * every href that starts with "#" points at an id on THAT page;
   * every page carries the nav, and exactly one link in it is marked current;
   * no section id appears on two pages (content lives in one place);
@@ -88,19 +88,20 @@ def main() -> int:
         check(f"{name}: no CSS leaked outside <style>", leaked == 0,
               f"{leaked} rule-shaped blocks are being printed as text")
 
-    # 2. cross-page links
-    # The target of an absolute link is either a page (in P) or a real file
-    # on disk (site/status/heartbeat.json and friends). Checking against the
-    # files that actually exist is the honest check; a link to a missing
-    # file still fails.
-    names = set(P) | {
-        str(f.relative_to(SITE)) for f in SITE.rglob("*") if f.is_file()
-    }
+    # 2. root-relative links may point to pages or static assets. Resolve the
+    # path under site/ and reject traversal outside the published tree.
+    site_root = SITE.resolve()
     for name, html in P.items():
         for href in set(re.findall(r'href="(/[^"#?]*)"', html)):
             target = href.lstrip("/") or "index.html"
-            check(f"{name}: {href} exists", target in names,
-                  f"{target} is not in site/")
+            resolved = (SITE / target).resolve()
+            try:
+                resolved.relative_to(site_root)
+                exists = resolved.is_file()
+            except ValueError:
+                exists = False
+            check(f"{name}: {href} exists", exists,
+                  f"{target} is not a file under site/")
 
     # 3. anchors land on their own page
     for name, html in P.items():
