@@ -25,6 +25,11 @@ on:
         description: "how long to hold the connection"
         required: false
         default: "45"
+      draft_tracker:
+        description: "also place the DRAFT tracker mixin jar (flag off, bench only)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -82,6 +87,26 @@ jobs:
           cp -f "$JAR" bench/lineup/modpack/mods/
           echo "jar placed: $(ls -1 bench/lineup/modpack/mods/*.jar|wc -l) mod(s)"
 
+      - name: compile the draft tracker mixin against the server jar (flag off, bench only)
+        if: inputs.draft_tracker
+        run: |
+          set -euo pipefail
+          SRV=$(ls bench/lineup/srv-live/*server*.jar | head -1)
+          echo "server jar: $SRV"
+          mkdir -p build/tracker-draft/classes
+          bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar
+          CP="$SRV:build/mixin.jar:$(find bench/lineup/srv-live -name '*.jar' | tr '\n' ':')"
+          javac -proc:none -d build/tracker-draft/classes -cp "$CP" \
+            experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java
+          printf '{\n  "required": false,\n  "minVersion": "0.8",\n  "package": "ro.oxihybrid.trackerkernel",\n  "compatibilityLevel": "JAVA_8",\n  "mixins": ["TrackerKernelMixin"],\n  "injectors": {"defaultRequire": 0}\n}\n' > build/tracker-draft/trackerkernel.mixins.json
+          printf 'Manifest-Version: 1.0\nMixinConfigs: trackerkernel.mixins.json\n\n' > build/tracker-draft/manifest
+          cp -f build/tracker-draft/trackerkernel.mixins.json build/tracker-draft/classes/
+          jar cfm build/tracker-draft/trackerkernel-draft.jar build/tracker-draft/manifest -C build/tracker-draft/classes .
+          unzip -l build/tracker-draft/trackerkernel-draft.jar | grep -E "Mixin|State|mixins" || true
+          mkdir -p bench/lineup/modpack/mods
+          cp -f build/tracker-draft/trackerkernel-draft.jar bench/lineup/modpack/mods/
+          echo "draft placed"
+
       - name: boot the server WITH the mod, then connect a client
         run: |
           set +e
@@ -104,6 +129,12 @@ jobs:
           # shadowed by an older commit.
           ls -la .live/
           exit 0
+
+      - name: read the draft tracker mixin log (flag only)
+        if: always() && inputs.draft_tracker
+        run: |
+          grep -aiE "trackerkernel|TrackerKernel|InvalidMixin|Mixin apply|Shadow|refMap|field_219406_f|field_219403_c|func_219400_b|func_219399_a" .live/SOAK-mod-boot.log 2>/dev/null | head -20 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker draft mixin log::${escaped}"; done || true
+          echo "boot log lines: $(wc -l < .live/SOAK-mod-boot.log 2>/dev/null || echo 0)"
 
       - uses: actions/upload-artifact@v4
         if: always()
