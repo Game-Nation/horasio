@@ -738,3 +738,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Owner forks: all 22 study projects are forks in account `iZentric`; the audit uses their upstream licences.
 - Oxide gap closed via the GitHub mirror `T-x-T/oxide`: GPL-3.0, REIMPLEMENT. Study coverage is now 22 of 22 at card level; Horizon's engine repo is still a gap.
 - Owner decision needed (default applied): none yet. Default: keep Apache-2.0 for our code; no copyleft code in the repo.
+
+## LIGHT-03 — unblocked on names (2026-12-17)
+- SRG names for the light path exist from the join profile, run `50086900408`: `SectionLightStorage.func_215517_b` (3.9%), `LightEngine.func_227468_a_` (2.7%), `ServerChunkProvider.func_222872_a` (10.2%). Descriptors are not yet read.
+- Earlier note "blocked on SRG names" was wrong; the blocker is the descriptor read and a shadow-compare design, not the names.
+- Next step (LIGHT-03): shadow mixin in oxihybrid-core that, for each sampled section, computes the Rust `lightPropagate` result on a copy and counts mismatches against vanilla output, with the flag off for gameplay. Acceptance: 0 mismatches over a join run (owner-mods) and a measured CPU delta. Only then the flag may turn on.
+- Owner question (ambiguous, default applied): message says "asigurate ca al doliea"; default: no action on it, reply with the exact meaning.
