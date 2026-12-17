@@ -434,6 +434,13 @@ jobs:
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/ms.txt" func_230512_b_ 2 2>&1 || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | head -12 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=EntityTracker callers of func_219400_b::${escaped}"; done || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | tail -3 | while IFS= read -r line; do echo "::notice title=callers total::${line}"; done || true
+      - name: Tracker entity and player fields (getfield/invoke in func_219400_b, func_219399_a)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for m in "func_219400_b" "func_219399_a"; do
+            awk -v m="$m" 'BEGIN{on=0} /^  [a-z].*\(/{on=index($0,m)>0} on && /getfield|putfield|invoke/{t=$0; gsub(/^ +/,"",t); print m" :: "substr(t,1,150)}' "$RUNNER_TEMP/et.txt" | head -9 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker fields::${escaped}"; done || true
+          done
       - name: Tracked-set field names (getfield before Set.add/remove)
         shell: bash
         run: |
