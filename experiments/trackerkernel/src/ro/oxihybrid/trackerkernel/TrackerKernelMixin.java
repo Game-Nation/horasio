@@ -3,7 +3,6 @@ package ro.oxihybrid.trackerkernel;
 import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.ServerPlayerEntity;
-import net.minecraft.world.server.ChunkManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -25,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * hook that does nothing yet. It exists so the names and the injection points
  * are compiled against the real server jar. It is not in mixins.json.
  */
-@Mixin(ChunkManager.EntityTracker.class)
+@Mixin(targets = "net.minecraft.world.server.ChunkManager$EntityTracker")
 public abstract class TrackerKernelMixin {
 
     @Shadow(remap = false)
