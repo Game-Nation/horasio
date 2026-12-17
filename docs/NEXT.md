@@ -692,3 +692,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - view-distance 6, n=6 (runs 50075350870, 50078174060 [earlier], 50091549804, 50091565618, 50091583804, and 50086900408 is a different window measure): join p99 217.1, 244.7, 175.2, 323.0, 279.1 ms (plus 159.5 earlier); median about 230 ms.
 - Reading: with four to six runs per side, view-distance 4 gives a lower join p99 than 6 in every pairing. The best single vd-4 run is 52.9 ms, just above the 50 ms bar. No run reaches the bar on every try. Stalls up to about 1.1 s remain in all runs, so the view-distance setting alone is not the fix.
 - Next: the join path itself (chunk provider and light engine, per the CPU profile). A Rust light kernel still needs a Java oracle and a parity test before any code enters the server.
+
+## LIGHT-01 — light-kernel parity PASS (synthetic, 2026-12-17)
+- Runs `50093941965` and `50094135169` (`light-parity`): checksum 832114022126 identical for Java oracle and Rust kernel (`PASS`). Synthetic algorithm parity only, not vanilla light parity.
+- Synthetic timing, 200 iters, 16384 cells: Java 168.4 / 184.7 ms, Rust 97.7 / 109.0 ms (about 1.7x). Not server numbers.
+- Hybrid choice (recorded): owner set of 19 jars (connectivity-2.4 removed) on Arclight-style Java, with Rust kernels for hot pure-data work (light, chunk-side math) behind a parity gate.
+- Next: no server wiring until a same-input server A/B with the join profile is measured (`alloc_profile`, `view_distance` 6 and 4).
