@@ -1,15 +1,16 @@
 {
-  "task": "JNI-01 binding path check: jni-wiring enabled and passing on current head (binding only, not performance)",
-  "base": "3c4d3035",
-  "commits": ["3c4d3035"],
+  "task": "LIGHT-02 light kernel crate with JNI export: symbol check passes in CI (binding only, no performance claim)",
+  "base": "1515b6e6",
+  "commits": ["28f1569d", "49ca4790"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50095000613"
+    "https://github.com/Game-Nation/horasio/actions/runs/50097437924",
+    "https://github.com/Game-Nation/horasio/actions/runs/50097814232"
   ],
   "claims": [
     {
-      "text": "JNI wiring check passes; every native declaration has an exported symbol",
+      "text": "jni-wiring: every native declaration has an exported symbol, including lightPropagate",
       "value": "jni passed",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50095000613"
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50097437924"
     }
   ],
   "synthetic": true
