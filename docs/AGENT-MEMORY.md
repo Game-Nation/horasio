@@ -1010,3 +1010,9 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Fixes: is_multiple_of; as_chunks/as_chunks_mut; range loop where the chunk was unused; `# Safety` docs; `#[allow(deprecated)]` on get_seed (try_update is unstable on 1.88); one index loop kept with `#[allow(clippy::needless_range_loop)]` because its body can touch `scratch`.
 - Evidence: build-diag run 50006573439 (every step rc=0); mod-jar run 50006575542 on e7659b3f: jar success, EssentialsX bridge success, server load success.
 - Not a performance claim. Merged PR and default-branch state still pending the owner.
+
+## 2026-12-17 — owner mod set boots (idle, synthetic, no clients)
+- Run 50019378917 (owner-mods.yml on arena branch): download via GH_AGENT_TOKEN ok (20 jars); owner set verify ok (sha256 + bytes; 2 names rewritten by GitHub upload); Forge 1.16.5-36.2.42 installed; plugins: ProtocolLib, Vault fetched; boot reached "Done".
+- Idle numbers (one run, no clients, isolated bench runner): RSS 1,261,600 KiB at Done; 1,248,476 KiB after 90 s; CPU ~2% of one core over 30 s. Synthetic. Not a load test, not a product best.
+- Boot log still shows: mod update checks 403 (cfm, obfuscate); missing config/modernlife-common.toml; TOML "[maxThreads]" defined twice.
+- Not measured: client join, load, A/B, 24 h stability.
