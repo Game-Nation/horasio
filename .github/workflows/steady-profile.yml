@@ -1331,6 +1331,22 @@ jobs:
           jc=$(echo "$J" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p'); rc=$(echo "$R" | sed -n 's/.*CHECKSUM \([0-9]*\).*/\1/p')
           if [ "$jc" = "$rc" ]; then echo "BENCH checksum match"; else echo "BENCH checksum MISMATCH"; exit 1; fi
           { echo '### Chunk-rule microbenchmark (synthetic, same process not used; min of 30 reps)'; echo "$J"; echo "$R"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Batched chunk-rule Java-vs-Rust parity and timing (JNI, synthetic)
+        shell: bash
+        run: |
+          set -uo pipefail
+          cargo build --release --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta || exit 1
+          LIB=$(ls native/target/release/liboxihybrid_tracker_delta.so 2>/dev/null || true)
+          [ -n "$LIB" ] || { echo 'VERDICT INVALID: no .so'; exit 1; }
+          OUT="$RUNNER_TEMP/chunk-delta-classes"; mkdir -p "$OUT"
+          javac -d "$OUT" tools/parity/ro/oxihybrid/tracker/NativeTracker.java tools/parity/ChunkDeltaBench.java || exit 1
+          java -Doxi.lib="$PWD/$LIB" -cp "$OUT" ChunkDeltaBench 2>&1 | tee "$RUNNER_TEMP/chunk-delta.log"
+          rc=${PIPESTATUS[0]}
+          grep -aE '^(PARITY|TIMING|VERDICT)' "$RUNNER_TEMP/chunk-delta.log" | while IFS= read -r line; do
+            escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
+            echo "::notice title=chunk-delta bench::${escaped}"
+          done || true
+          exit $rc
       - name: Tracker-delta Java-vs-Rust parity and timing (microbenchmark)
         shell: bash
         run: |

@@ -96,6 +96,69 @@ pub fn step(
     Ok(out.len() - before)
 }
 
+/// Batched vanilla chunk-rule step (one call per tick, all entities x players).
+///
+/// Per entity `e`: `range = min(passenger_ranges[e], (view_distance - 1) * 16)`.
+/// Pair is inside iff `entity_ok[e] != 0 && |dx| <= range && |dz| <= range`.
+/// `entity_ok` carries the entity-side spectator term (0 = never tracked).
+/// The viewer-spectator term is NOT handled here: the Java side must fall back
+/// to its own path when any viewer is a spectator. Same delta/state contract
+/// as `step`. Parity is checked in tests and in ChunkDeltaBench.
+pub fn chunk_step(
+    players: &[f64],
+    entities: &[f64],
+    passenger_ranges: &[f64],
+    entity_ok: &[i32],
+    view_distance: i32,
+    state: &mut [u64],
+    out: &mut Vec<Delta>,
+) -> Result<usize, &'static str> {
+    if players.len() % 2 != 0 || entities.len() % 2 != 0 {
+        return Err("coordinate array must hold x,z pairs");
+    }
+    let np = players.len() / 2;
+    let ne = entities.len() / 2;
+    let words = words_for(np);
+    if state.len() != ne * words {
+        return Err("state size does not match entities * words");
+    }
+    if passenger_ranges.len() != ne || entity_ok.len() != ne {
+        return Err("per-entity arrays must match entity count");
+    }
+    if view_distance < 1 {
+        return Err("view_distance must be >= 1");
+    }
+    if passenger_ranges.iter().any(|r| !r.is_finite() || *r < 0.0) {
+        return Err("passenger ranges must be finite and non-negative");
+    }
+    let vd_range = ((view_distance - 1) * 16) as f64;
+    let before = out.len();
+    for e in 0..ne {
+        let ex = entities[2 * e];
+        let ez = entities[2 * e + 1];
+        let range = passenger_ranges[e].min(vd_range);
+        let ok = entity_ok[e] != 0;
+        let row = &mut state[e * words..(e + 1) * words];
+        for p in 0..np {
+            let dx = players[2 * p] - ex;
+            let dz = players[2 * p + 1] - ez;
+            let inside = ok && dx.abs() <= range && dz.abs() <= range;
+            let word = p >> 6;
+            let bit = 1u64 << (p & 63);
+            let was = row[word] & bit != 0;
+            if inside != was {
+                if inside {
+                    row[word] |= bit;
+                } else {
+                    row[word] &= !bit;
+                }
+                out.push(Delta { entity: e as u32, player: p as u32, tracked: inside });
+            }
+        }
+    }
+    Ok(out.len() - before)
+}
+
 /// Independent reference: one `bool` per pair, no bit tricks. Used as the
 /// oracle in tests. Kept deliberately naive so a shared bug is unlikely.
 pub fn step_naive(
@@ -160,6 +223,62 @@ mod tests {
         out.clear();
         step(&flat(&[(9.0, 0.0)]), &entities, 4.0, &mut state, &mut out).unwrap();
         assert_eq!(out, vec![Delta { entity: 0, player: 0, tracked: false }]);
+    }
+
+    #[test]
+    fn chunk_step_matches_naive_chunk_rule() {
+        let mut seed: u64 = 0x9e3779b97f4a7c15;
+        let mut rnd = || {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 11) as f64 / (1u64 << 53) as f64
+        };
+        let np = 70;
+        let ne = 33;
+        let vd = 6;
+        let mut players = Vec::new();
+        for _ in 0..np {
+            players.push(rnd() * 800.0 - 400.0);
+            players.push(rnd() * 800.0 - 400.0);
+        }
+        let mut ents = Vec::new();
+        let mut pass = Vec::new();
+        let mut ok = Vec::new();
+        for _ in 0..ne {
+            ents.push(rnd() * 800.0 - 400.0);
+            ents.push(rnd() * 800.0 - 400.0);
+            pass.push([64.0, 128.0, 256.0][(rnd() * 3.0) as usize % 3]);
+            ok.push(if rnd() < 0.9 { 1 } else { 0 });
+        }
+        let words = words_for(np);
+        let mut state = vec![0u64; ne * words];
+        let mut tracked = vec![vec![false; np]; ne];
+        let mut out = Vec::new();
+        for _tick in 0..20 {
+            for p in 0..np {
+                players[2 * p] += rnd() * 6.0 - 3.0;
+                players[2 * p + 1] += rnd() * 6.0 - 3.0;
+            }
+            let before = out.len();
+            chunk_step(&players, &ents, &pass, &ok, vd, &mut state, &mut out).unwrap();
+            let got: Vec<Delta> = out[before..].to_vec();
+            // naive oracle
+            let mut want = Vec::new();
+            for e in 0..ne {
+                let range = pass[e].min(((vd - 1) * 16) as f64);
+                for p in 0..np {
+                    let dx = players[2 * p] - ents[2 * e];
+                    let dz = players[2 * p + 1] - ents[2 * e + 1];
+                    let inside = ok[e] != 0 && dx.abs() <= range && dz.abs() <= range;
+                    if tracked[e][p] != inside {
+                        tracked[e][p] = inside;
+                        want.push(Delta { entity: e as u32, player: p as u32, tracked: inside });
+                    }
+                }
+            }
+            assert_eq!(got, want);
+        }
     }
 
     #[test]
