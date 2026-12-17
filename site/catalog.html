@@ -415,6 +415,9 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-7c7e2d7">v0.41 — clasamentul urmăreşte profilul</a></li>
+      <li><a href="#rel-62a4c8e">v0.40 — compresia, doar la hibrizi</a></li>
+      <li><a href="#rel-8987589">v0.39 — şapte failuri pre-existente, reparate</a></li>
       <li><a href="#rel-1521628">v0.38 — net_stage, mutat în produs</a></li>
       <li><a href="#rel-3dd9cdd">v0.37 — jar-ul, verificat ca produs</a></li>
       <li><a href="#rel-60ae039">v0.36 — site-ul era live, butoanele lui nu</a></li>
@@ -440,6 +443,21 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-7c7e2d7">
+        <span>v0.41</span>
+        <b>Clasamentul urmăreşte profilul</b>
+        <code>7c7e2d7</code>
+      </a>
+      <a class="cl-card" href="#rel-62a4c8e">
+        <span>v0.40</span>
+        <b>Compresia, doar la hibrizi</b>
+        <code>62a4c8e</code>
+      </a>
+      <a class="cl-card" href="#rel-8987589">
+        <span>v0.39</span>
+        <b>Şapte failuri pre-existente, reparate</b>
+        <code>8987589</code>
+      </a>
       <a class="cl-card" href="#rel-1521628">
         <span>v0.38</span>
         <b>net_stage, mutat în produs</b>
@@ -650,6 +668,49 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-7c7e2d7" data-commit="7c7e2d7" data-date="2026-12-16">
+      <div class="rel-head">
+        <span class="rel-ver">v0.41</span>
+        <h3>Clasamentul de hot spot-uri a ajuns în urma profilului propriu.</h3>
+        <code class="rel-sha">7c7e2d7</code>
+        <time>2026-12-16</time>
+      </div>
+      <h4 class="rel-group">tabloul, regenerat din datele noi</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">reparat</span>rularea de profil a sesiunii paralele a schimbat cifrele (<code>docs/HOTSPOTS.csv</code> regenerat de <code>hotspots.py</code>), iar <code>docs/TABEL-PROBLEME.md</code> mai ţinea sumele vechi: colecţii 7.40→8.70, citire de bloc 5.20→4.83, chunk 1.98→5.32, worldgen 6.26→6.33; clasa <i>lumină</i> a ieşit din profil. Tabelul re-echilibrat, rând cu rând, din CSV.</li>
+        <li><span class="tag dovedit">dovedit</span><code>verify_tables</code>: 67 verificări, 0 eşecuri; fiecare procent din CSV există în <code>bench/profile/catserver/RAPORT.txt</code>.</li>
+      </ul>
+    </div>
+    <div class="rel" id="rel-62a4c8e" data-commit="62a4c8e" data-date="2026-12-16">
+      <div class="rel-head">
+        <span class="rel-ver">v0.40</span>
+        <h3>Armare-siloz: bot-ul prefixa pachetele şi pe serverele fără compresie.</h3>
+        <code class="rel-sha">62a4c8e</code>
+        <time>2026-12-16</time>
+      </div>
+      <h4 class="rel-group">instrumentul de măsură</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">reparat</span>la Login Success, bot-ul arma compresa necondiţionat — fidel pentru Arclight (compresie pornită fără anunţ, dovedit pe rulări reale), greşit pentru un server cu pragul oprit: bot-ul prefixa fiecare pachet, iar serverul simplu citea tot fluxul deplasat cu un varint. Armarea e acum condiţionată de <code>--fml</code>; vanilla păstrează propria cale (anunţă <code>Set Compression</code> sau rămâne raw).</li>
+        <li><span class="tag fix">reparat</span>apelanţii testului de pachete mai foloseau semnătura veche cu cinci argumente poziţionale: <code>chat=0</code>, deci fereastra era dimensionată pentru un chat care nu putea porni niciodată. Steagurile sunt acum numite explicit.</li>
+        <li><span class="tag dovedit">dovedit</span>testul de pachete: 52 position_look, 26 dig, 86 swing, 6 place, chat, 2 keep-alive echo-uri după un flood de 400 pachete, 260 tick-uri; framing 37/0; FML handshake 19/19; verify-all local 0 failuri.</li>
+      </ul>
+    </div>
+    <div class="rel" id="rel-8987589" data-commit="8987589" data-date="2026-12-16">
+      <div class="rel-head">
+        <span class="rel-ver">v0.39</span>
+        <h3>Şapte failuri pre-existente ale verificărilor, reparate în aceeaşi zi.</h3>
+        <code class="rel-sha">8987589</code>
+        <time>2026-12-16</time>
+      </div>
+      <h4 class="rel-group">modul, site-ul, verificările</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">reparat</span><code>oxihybrid-core.mixins.json</code> nu numea <code>PacketDeflateMixin</code> şi <code>PlayerTrackingSetMixin</code> — mixin-urile existau în sursă, dar erau cod mort: compresia nu trecea prin kernel şi tracker-ul nu schimba layout-ul. Înregistrate; boot-ul real rămâne validarea lor.</li>
+        <li><span class="tag fix">reparat</span><code>verify_site.py</code> cerea ca orice link absolut să indice o pagină html, deci <code>/status/heartbeat.json</code> „nu exista” deşi fişierul e în repo. Linkurile absolute pot indica acum orice fişier real de pe disc; un link spre un fişier care lipseşte tot eşuează. <code>hibrid.html</code> a primit nav-ul cu <code>aria-current</code> pe sine.</li>
+        <li><span class="tag fix">reparat</span><code>proof/jni-local</code> s-a mutat în <code>compat/jni-local</code> (regula arborelui: fişierele C trăiesc în <code>bench/</code>, <code>compat/</code> sau <code>tools/ci/</code>); <code>jni_proof.sh</code> construieşte şi rulează din calea nouă.</li>
+        <li><span class="tag fix">reparat</span>lint-ul de proză: patru filler-uri reale rescrise; cinci nume proprii de proiect din listele externe, cu markerul documentat <code>caveman-lint:allow</code>.</li>
+        <li><span class="tag fix">reparat</span><code>site/index.html</code> regenerat de <code>chart.py</code> din <code>bench/lineup/2026-12-10/raw.csv</code>, dovadă byte-identică; <code>fast-anything</code> pin-uit la 3.0.0 cu digest-ul din GitHub API.</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-1521628" data-commit="1521628" data-date="2026-12-09">
       <div class="rel-head">
         <span class="rel-ver">v0.38</span>

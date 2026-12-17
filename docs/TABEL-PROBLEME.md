@@ -23,17 +23,16 @@ se scrie — și exact asta a ieșit la iveală mai jos, la coloana `shipped`.
 
 | Clasă | % din tick | Ce e | Rust ajută? |
 |---|---|---|---|
-| **colecții** (`HashMap.getNode 2.36`, `Long2IntLinkedOpenHashMap.get 1.07`, `HashBiMap.seekByValue 0.75`) | **7.40%** | hărți fastutil/Guava — **măsurat și respins** |
-| **restul** (`ImprovedNoiseGenerator.func_215458_a 2.25`, `IWorldWriter.func_180501_a 0.75`, `String.equals 0.59`) | **6.86%** | metode fără clasă proprie; fiecare sub 2.3% |
-| **worldgen** (`NoiseChunkGenerator.func_230352_b_ 2.73`, `LazyArea.func_202678_a 1.55`, `Heightmap.func_202270_a 0.75`) | **6.26%** | zgomot Perlin/simplex — **da, dar e cel mai mare port** |
-| **citire de bloc** (`AbstractBlock$AbstractBlockState.func_204520 4.07`, `IWorldReader.func_217348_a 0.59`, `AbstractBlock$AbstractBlockState.func_204519 0.54`) | **5.20%** | obiect de stare per bloc — **nu prin kernel** |
-| **JIT/ASM** (`ClassReader.readCode 3.16`, `IAreaTransformer1.func_2027 0.54`, `ClassReader.readUtf 0.48`) | **4.18%** | Forge recitește clase — **nu**, ModernFix/FerriteCore deja acolo |
-| **matematică** (`Math.min 1.98`) | **1.98%** | `Math.min` e deja o instrucțiune — **nu** |
-| **chunk** (`ServerChunkProvider.func_217233_c 0.75`, `ServerChunkProvider.lambda$tickChunks 0.75`, `ChunkPrimer.func_177436_a 0.48`) | **1.98%** | palete, secțiuni, lista de tick — **parțial** |
-| **rețea** (`GHASH.getLong 1.02`, `EntityDataManager.func_187225_a 0.54`) | **1.56%** | AES-GCM + datasync — **`net_stage` scris, nechemat** |
-| **fizică** (`VoxelShapeSpliterator.func_234878 1.02`) | **1.02%** | baleiaj AABB — **kernel scris, nechemat** |
-| **lumină** (`IForgeBlockState.getLightVa 0.96`) | **0.96%** | Starlight deja instalat |
-| **entități** (`IEntityReader.func_217366_a 0.64`) | **0.64%** | spawn — **`entityculling` e client-only** |
+| **colecții** (`HashMap.getNode 3.15`, `Long2IntLinkedOpenHashMap.get 1.11`, `HashBiMap.seekByValue 0.93`) | **8.70%** | hărți fastutil/Guava — **măsurat și respins** |
+| **worldgen** (`NoiseChunkGenerator.func_230352_b_ 3.54`, `LazyArea.func_202678_a 1.68`, `Heightmap.func_202270_a 0.58`) | **6.33%** | zgomot Perlin/simplex — **da, dar e cel mai mare port** |
+| **chunk** (`ServerTickList.func_205365_a 1.37`, `ServerChunkProvider.lambda$tickChunks 1.15`, `ServerChunkProvider.func_225315_a 0.89`) | **5.32%** | palete, secțiuni, lista de tick — **parțial** |
+| **citire de bloc** (`AbstractBlock$AbstractBlockState.func_204520 1.86`, `World.func_217353_a 0.93`, `IWorldReader.func_225526_b_ 0.49`) | **4.83%** | obiect de stare per bloc — **nu prin kernel** |
+| **restul** (`CustomTimingsHandler.startTiming 1.11`, `RegularImmutableSet.contains 0.89`, `AbstractQueuedSynchronizer.apparentlyFirstQueuedInExclusiveMode 0.66`) | **4.88%** | metode fără clasă proprie; fiecare sub 1.2% |
+| **matematică** (`Math.min 2.61`) | **2.61%** | `Math.min` e deja o instrucțiune — **nu** |
+| **fizică** (`VoxelShapeSpliterator.func_234878 1.95`) | **1.95%** | baleiaj AABB — **kernel scris, nechemat** |
+| **entități** (`WorldEntitySpawner.func_234967_a_ 0.84`, `ServerPlayerEntity.func_175149_v 0.80`, `ChunkManager$EntityTracker.func_22984 0.53`) | **2.17%** | spawn — **`entityculling` e client-only** |
+| **rețea** (`EntityDataManager.func_187225_a 0.97`, `GHASH.getLong 0.80`) | **1.77%** | AES-GCM + datasync — **`net_stage` scris, nechemat** |
+| **JIT/ASM** (`ClassReader.readCode 0.93`) | **0.93%** | Forge recitește clase — **nu**, ModernFix/FerriteCore deja acolo |
 
 Două lucruri sar în ochi, și amândouă contrazic ce credeam la început:
 

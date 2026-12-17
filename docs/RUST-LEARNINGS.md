@@ -16,7 +16,7 @@
   Its 1.16.5 code is Apache-2.0, but subcomponents and dependencies still need
   their own notices before distributing a binary.
 - Horizon separates a real Java oracle, a Rust probe and a driver, and treats
-  parity as limited to what the harness actually compares. The first proposed
+  parity as limited to what the harness compares. The first proposed
   PacketBuffer harness lives under `tools/parity/`, and is **not yet run**.
 - PicoLimbo discusses shifting suitable work to build/startup; this is a design
   option, not evidence that a particular change speeds up this server.

@@ -595,8 +595,12 @@ h2 .n{font-size:.72em}
 
 
 def bar(label, m, is_rust):
+    # PROVENANCE PER ROW, IN THE MARKUP ITSELF. The checker requires every
+    # ranked row to say which day it was measured on; a row that silently
+    # loses its day is how a page keeps its numbers and drops its evidence.
+    prov = f' title="măsurat pe {html.escape(m.get("day") or "?")}"'
     if m["total"] is None:
-        return ('  <div class="crow"><div class="cname">' + html.escape(label) + '</div>\n'
+        return ('  <div class="crow"><div class="cname"' + prov + '>' + html.escape(label) + '</div>\n'
                 '    <div class="ctrack"><div class="nobar">nemăsurat</div></div>\n'
                 '    <div class="ctot">—</div>\n  </div>')
     sw = max(0.0, (m["speed"] or 0) / 100.0)
@@ -605,7 +609,7 @@ def bar(label, m, is_rust):
     cls = "bar" + (" partial" if m["partial"] else "")
     label_total = f"{m['total']:.0f}" + ("<small>*</small>" if m["partial"] else "")
     return ('  <div class="crow' + (' rust' if is_rust else '') + '">\n'
-            '    <div class="cname">' + html.escape(label) + '</div>\n'
+            '    <div class="cname"' + prov + '>' + html.escape(label) + '</div>\n'
             '    <div class="ctrack">\n'
             f'      <div class="{cls}" style="width:{total_w:.1f}%">\n'
             f'        <span class="s" style="flex:{sw or 0.0001}"></span>'
@@ -1900,6 +1904,7 @@ def detail_page(ranked, excluded, day, src_rel, state=None) -> str:
     <a class="lnk" href="index.html">Acasă</a>
     <a class="lnk" href="clasament.html">Clasament</a>
     <a class="lnk" href="comparatie.html">Cu/fără Rust</a>
+    <a class="lnk" href="detalii.html" aria-current="page">Toate cifrele</a>
     <a class="lnk hide-sm" href="masurat.html">Măsurători</a>
     <a class="lnk hide-sm" href="rust.html">Rust</a>
     <a class="lnk hide-sm" href="catalog.html">Proiecte</a>

@@ -11,6 +11,7 @@
 mod jni_common;
 
 use self::jni_common::{JniEnv, JObject};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use crate::{admit, Limits, PROTOCOL_MAX};
 
 /// Refuse a frame before the caller allocates for it.
@@ -54,12 +55,19 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_net_PacketAdmit_admit0(
     if wire_len < 0 || declared_len < 0 || inbound_max < 0 || compressed_max < 0 || max_ratio < 0 {
         return crate::code::ERR_ARGS;
     }
-    let limits = Limits::clamped(
-        (inbound_max as usize).min(PROTOCOL_MAX),
-        (compressed_max as usize).min(PROTOCOL_MAX),
-        max_ratio as u32,
-    );
-    admit(wire_len as usize, declared_len as usize, &limits)
+    // GUARDED LIKE EVERY ENTRY POINT: `admit` and `Limits::clamped` are pure
+    // arithmetic today, but a panic here would unwind across the FFI boundary
+    // and abort the JVM. A negative answer hands the decision back to Java
+    // instead, which is the same fallback the caller already implements.
+    catch_unwind(AssertUnwindSafe(|| {
+        let limits = Limits::clamped(
+            (inbound_max as usize).min(PROTOCOL_MAX),
+            (compressed_max as usize).min(PROTOCOL_MAX),
+            max_ratio as u32,
+        );
+        admit(wire_len as usize, declared_len as usize, &limits)
+    }))
+    .unwrap_or(crate::code::ERR_PANIC)
 }
 
 /// The ABI witness. Every kernel the jar packs exports this symbol, and only

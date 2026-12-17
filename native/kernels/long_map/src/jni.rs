@@ -162,7 +162,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getManyNoop(
 /// rather than faulting. Array pointers must be valid for the lengths the JVM
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
-#[no_mangle]
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_create0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_create(
     _env: JniEnv,
     _clazz: JObject,
@@ -204,7 +204,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_create(
 /// rather than faulting. Array pointers must be valid for the lengths the JVM
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
-#[no_mangle]
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_destroy0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_destroy(
     _env: JniEnv,
     _clazz: JObject,
@@ -243,7 +243,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_destroy(
 /// rather than faulting. Array pointers must be valid for the lengths the JVM
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
-#[no_mangle]
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_put0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_put(
     _env: JniEnv,
     _clazz: JObject,
@@ -284,7 +284,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_put(
 /// rather than faulting. Array pointers must be valid for the lengths the JVM
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
-#[no_mangle]
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_get0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_get(
     _env: JniEnv,
     _clazz: JObject,
@@ -335,7 +335,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_get(
 // becomes the thing a reader can get wrong, with no compiler help across
 // the boundary. `expect` rather than `allow` so that if a future refactor
 // drops below seven, this line fails the build and gets deleted.
-#[no_mangle]
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_getMany0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getMany(
     env: JniEnv,
     _clazz: JObject,
@@ -403,7 +403,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getMany(
 /// rather than faulting. Array pointers must be valid for the lengths the JVM
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
-#[no_mangle]
+#[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_size0"]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_size(
     _env: JniEnv,
     _clazz: JObject,

@@ -125,10 +125,28 @@ class Conn:
         self.name = None
         self.pending: list[tuple[int, bytes]] = []
         self.acked = 0
+        # COMPRESSION FRAMING, ARMED WHERE THE REAL SERVER MEASURES IT.
+        # Run 49130558310: Forge 1.16.5 turns the length-prefixed framing on
+        # BEFORE the FML exchange and does not announce it with Set Compression
+        # in this phase. A faithful fake does the same: from the moment a
+        # connection proves itself Forge, every read and write carries the
+        # data_length prefix. Vanilla connections keep the raw framing.
+        self.compressed = False
+        self.threshold = 256
 
     def send(self, pid, body):
         raw = vn(pid) + body
-        self.sock.sendall(vn(len(raw)) + raw)
+        if self.compressed:
+            # The declared framing: data_length prefix, zlib at or above the
+            # threshold, 0 + raw below it. This is what the bot's outbound
+            # reader (and every vanilla decoder) expects.
+            if len(raw) >= self.threshold:
+                inner = vn(len(raw)) + zlib.compress(raw)
+            else:
+                inner = vn(0) + raw
+            self.sock.sendall(vn(len(inner)) + inner)
+        else:
+            self.sock.sendall(vn(len(raw)) + raw)
 
     def recv_exact(self, n):
         while len(self.buf) < n:
@@ -149,8 +167,23 @@ class Conn:
             if not b & 0x80:
                 break
         data = self.recv_exact(n)
-        pid, off = read_vn(data, 0)
-        return pid, data[off:]
+        if self.compressed:
+            # data_length first: 0 = stored raw, else the inflated size. The
+            # inflate is bounded by the same 2 MiB ceiling the admission
+            # kernel refuses past -- a declared size is a claim, not a fact.
+            dlen, off = read_vn(data, 0)
+            if dlen:
+                if dlen < 0 or dlen > 2 * 1024 * 1024:
+                    raise ValueError(f"declared size {dlen} past the 2 MiB ceiling")
+                payload = zlib.decompress(data[off:])
+                if len(payload) != dlen:
+                    raise ValueError(f"inflated {len(payload)}, header said {dlen}")
+            else:
+                payload = data[off:]
+        else:
+            payload = data
+        pid, off = read_vn(payload, 0)
+        return pid, payload[off:]
 
     def run(self):
         try:
@@ -196,6 +229,11 @@ class Conn:
                 return
 
             # --- S2CModList ----------------------------------------------
+            # The Forge marker was present and the connection is not a vanilla
+            # reject: arm the compression framing here, exactly where the real
+            # server's own encoder switches on (run 49130558310). Everything
+            # this connection sends and expects from now on is prefixed.
+            self.compressed = True
             b = bytearray()
             b += vn(len(self.srv.mods))
             for m in self.srv.mods:

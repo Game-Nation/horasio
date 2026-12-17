@@ -31,7 +31,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-HERE="$ROOT/proof/jni-local"
+HERE="$ROOT/compat/jni-local"
 WORK="${WORK:-$HOME/oxi-jni-proof}"
 mkdir -p "$WORK"
 

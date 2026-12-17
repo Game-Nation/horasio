@@ -47,6 +47,10 @@ import time
 import zlib
 
 PROTOCOL_1165 = 754
+# Ceiling for one inflated frame: the same 2 MiB the admission kernel
+# (packet_admit) refuses past. A varint off the wire is a claim, not a size;
+# the inflate runs with this max_length so a bomb stream cannot grow memory.
+MAX_INFLATED = 2 * 1024 * 1024
 
 
 def varint(n: int) -> bytes:
@@ -325,10 +329,15 @@ class Client:
         through the wrapper name one byte at a time. It was never ten frames.
 
         So: when `self.compression` is set, the first varint inside the frame is
-        a `data_length` and it is discarded here. A non-zero one means the bytes
-        are zlib-deflated and have to be inflated, which is `_read_packet_auto`'s
-        job -- this method is the login-phase reader and sees only uncompressed
-        ones.
+        a `data_length`. A non-zero one used to raise, and that raise is what
+        the modded login actually hits: with compression armed before the FML
+        exchange, frames inside the wrapper arrive zlib-deflated (the traced
+        `data_length=4`) and raw frames read their packet id as `data_length`
+        (`data_length=2` on Login Success). Both are real packets, not framing
+        bugs, so this reader now does what the play-phase reader does: try the
+        declared framing first, and only a frame that cannot parse that way is
+        read as raw. The decision is per packet, because this server mixes the
+        two inside one login.
         """
         length = read_varint(self.sock)
         data = b""
@@ -338,13 +347,12 @@ class Client:
                 raise EOFError("closed mid-packet")
             data += chunk
         if self.compression:
-            # data_length: 0 = the packet inside is uncompressed.
-            dlen, off2 = read_varint_bytes(data, 0)
-            if dlen != 0:
-                raise ValueError(
-                    f"login-phase frame is compressed (data_length={dlen}); "
-                    f"the uncompressed reader cannot take it")
-            data = data[off2:]
+            # Declared framing first (0 = stored raw, >0 = zlib, inflated
+            # bounded by the declared length inside _try_framed). A frame that
+            # does not parse that way is one of the measured raw ones.
+            framed = self._try_framed(data)
+            if framed is not None:
+                return framed
         # packet id is the first varint inside
         pid, off, shift = 0, 0, 0
         for i, byte in enumerate(data):
@@ -429,12 +437,21 @@ class Client:
                 # is `0d 00 05 05 72 6f 5f 52 4f ...`.
                 # From here on the connection IS compressed, whatever the
                 # server did or did not announce: the frame above proves the
-                # server expects it.
-                self.compression = True
-                if self.threshold <= 0:
-                    self.threshold = 256
+                # server expects it. THE PREMISE ONLY HOLDS FOR THE HYBRIDS.
+                # A vanilla server with compression off (threshold=-1 in
+                # server.properties) or a plain test fake announces nothing
+                # and expects nothing prefixed: arming here made a vanilla
+                # bot prefix every packet and the fake server read the whole
+                # stream one varint off. Vanilla keeps its own path: it
+                # either announces Set Compression (0x03, handled below) or
+                # stays raw end to end.
+                if self.fml:
+                    self.compression = True
+                    if self.threshold <= 0:
+                        self.threshold = 256
                 if not getattr(self, "no_settings", False):
-                    self._send_client_settings(force_threshold=self.threshold)
+                    self._send_client_settings(
+                        force_threshold=self.threshold if self.compression else None)
                 self.joined = True
                 self._start_reader()
                 if self.on_join:
@@ -580,9 +597,22 @@ class Client:
             chunk = data[off:]
             if not chunk or chunk[0] != 0x78:
                 return None
+            # BOUND THE INFLATE BEFORE IT RUNS: `dlen` is a varint off the
+            # wire, and `zlib.decompress` without a max_length would allocate
+            # whatever the stream claims. The ceiling is the same 2 MiB the
+            # admission kernel refuses past, so a bomb frame falls through to
+            # the raw reader instead of growing memory on the reader thread.
+            if dlen < 0 or dlen > MAX_INFLATED:
+                return None
             try:
-                body = zlib.decompress(chunk)
+                d = zlib.decompressobj()
+                body = d.decompress(chunk, MAX_INFLATED)
             except zlib.error:
+                return None
+            # eof is what makes this strict AND bounded: a stream truncated
+            # mid-checksum still yields every payload byte, but eof is False,
+            # so the frame is refused exactly like zlib.decompress refused it.
+            if not d.eof:
                 return None
             if len(body) != dlen:
                 return None
@@ -1135,8 +1165,9 @@ class Client:
                 # An 8-byte body is sent as those 8 bytes. Anything else is
                 # sent as zeros, which a real client sends when it has nothing
                 # to echo, and the server tolerates because it only checks the
-                # token it already sent.
-                keep_id = body[:8] if len(body) == 8 else b"\x00" * 8
+                # token it already sent. The reply is padded here, on the one
+                # line that builds it, because a reply shorter than the i64
+                # the server reads is the exact "Index 5 out of bounds" death.
                 keep_id = body[:8].ljust(8, b"\x00")
                 if keep_id == self._last_keep:
                     continue

@@ -200,13 +200,20 @@ pub extern "C" fn ohi_packet_bound(input_len: i32) -> i32 {
     if input_len < 0 {
         return ERR_LEN;
     }
-    let b = bound(input_len as usize);
-    // 2 GB is the protocol's own limit; a bound larger than i32::MAX is a
-    // number the caller cannot use as a buffer size anyway.
-    if b > i32::MAX as usize {
-        return ERR_LEN;
-    }
-    b as i32
+    // GUARDED LIKE EVERY ENTRY POINT: `bound` is integer arithmetic today, but
+    // overflow-checks make a bad future formula a panic, and a panic here
+    // aborts the JVM instead of handing the caller a negative code.
+    catch_unwind(AssertUnwindSafe(|| {
+        let b = bound(input_len as usize);
+        // 2 GB is the protocol's own limit; a bound larger than i32::MAX is a
+        // number the caller cannot use as a buffer size anyway.
+        if b > i32::MAX as usize {
+            ERR_LEN
+        } else {
+            b as i32
+        }
+    }))
+    .unwrap_or(ERR_PANIC)
 }
 
 /// Standalone experimental Forge bridge, same contract as NativeLibrary.

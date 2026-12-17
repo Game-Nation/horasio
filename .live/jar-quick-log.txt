@@ -1,0 +1,40 @@
+== jars seen
+== candidate jars on this machine (names only, first 20)
+-- /srv
+-- /home
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/A-cu-rust/forge-1.16.5-36.2.39-installer.jar	7410854
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/A-cu-rust/mods/oxihybrid-core.jar	13329846
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/A-cu-rust/server.jar	9954594
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/A-cu-rust/minecraft_server.1.16.5.jar	37962360
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/A-cu-rust/forge-1.16.5-36.2.39.jar	212574
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/B-fara-rust/forge-1.16.5-36.2.39-installer.jar	7410854
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/B-fara-rust/server.jar	9954594
+/home/mcrunner/oxi-measure-2026-12-11T10-38-39Z/B-fara-rust/minecraft_server.1.16.5.jar	37962360
+-- /opt
+-- /root
+== result
+== boot.log tail
+JVM info: Eclipse Adoptium - 17.0.21.1 - 17.0.21.1+2
+java.net.preferIPv4Stack=true
+Found java version 17.0.21.1
+Exception in thread "main" 
+java.awt.HeadlessException: 
+No X11 DISPLAY variable was set,
+or no headful library support was found,
+but this program performed an operation which requires it.
+	at java.desktop/java.awt.GraphicsEnvironment.checkHeadless(GraphicsEnvironment.java:164)
+	at java.desktop/java.awt.Window.<init>(Window.java:553)
+	at java.desktop/java.awt.Frame.<init>(Frame.java:428)
+	at java.desktop/java.awt.Frame.<init>(Frame.java:393)
+	at java.desktop/javax.swing.SwingUtilities$SharedOwnerFrame.<init>(SwingUtilities.java:1919)
+	at java.desktop/javax.swing.SwingUtilities.getSharedOwnerFrame(SwingUtilities.java:1995)
+	at java.desktop/javax.swing.JOptionPane.getRootFrame(JOptionPane.java:1695)
+	at java.desktop/javax.swing.JOptionPane.showOptionDialog(JOptionPane.java:874)
+	at java.desktop/javax.swing.JOptionPane.showMessageDialog(JOptionPane.java:676)
+	at java.desktop/javax.swing.JOptionPane.showMessageDialog(JOptionPane.java:647)
+	at net.minecraftforge.installer.SimpleInstaller.launchGui(SimpleInstaller.java:177)
+	at net.minecraftforge.installer.SimpleInstaller.main(SimpleInstaller.java:147)
+== java
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-17.0.21.1+2 (build 17.0.21.1+2)
+OpenJDK 64-Bit Server VM Temurin-17.0.21.1+2 (build 17.0.21.1+2, mixed mode, sharing)

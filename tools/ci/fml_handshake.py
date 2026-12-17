@@ -192,6 +192,15 @@ class ForgeClient:
         hs = vn(PROTOCOL) + pack_str(self.host + "\0FML2\0") + struct.pack(">H", self.port) + vn(2)
         self.send(0x00, hs)
         self.send(0x00, pack_str(self.name))
+        # ARM THE COMPRESSION FRAMING WHERE THE MEASUREMENT PUTS IT.
+        # Run 49130558310: Forge 1.16.5 switches to the length-prefixed framing
+        # BEFORE the FML exchange, without announcing it with Set Compression
+        # in this phase. From here both directions of this connection carry
+        # the prefix; a later Set Compression packet updates the threshold.
+        # The threshold value matches the one server.properties sets (256).
+        if self.threshold is None:
+            self.threshold = 256
+            self.note("compression", "armed before the FML exchange (threshold 256)")
         self.note("handshake", 'address carries \\0FML2\\0')
 
     def handle_modlist(self, body: bytes) -> None:
