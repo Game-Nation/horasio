@@ -1,15 +1,20 @@
 {
   "task": "LIGHT-03 javap read: declaring classes of the light methods found; shadow-hook target chosen (LevelBasedGraph.func_215480_b); no hook built yet",
   "base": "1f75e574",
-  "commits": ["2351ece5", "686b27a2", "8604dafb", "a91fd2ed"],
+  "commits": [
+    "2351ece5",
+    "686b27a2",
+    "8604dafb",
+    "a91fd2ed"
+  ],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50123338718",
     "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
   ],
   "claims": [
     {
-      "text": "func_227468_a_ is declared in LightEngine; func_215480_b is declared in LevelBasedGraph (abstract), overridden in SkyLightEngine, LightEngine, BlockLightEngine",
-      "value": "declaring classes listed",
+      "text": "func_215480_b(long, long, int) is declared abstract in LevelBasedGraph and overridden in SkyLightEngine, LightEngine, BlockLightEngine; func_227468_a_ is declared in LightEngine",
+      "value": "LevelBasedGraph",
       "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
     }
   ],
