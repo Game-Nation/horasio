@@ -130,6 +130,9 @@ jobs:
           echo "eula=true" > eula.txt
           RCON_PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20); printf 'online-mode=false\nserver-port=25565\nview-distance=6\nenable-rcon=true\nrcon.port=25575\nrcon.password=%s\n' "$RCON_PW" > server.properties
           RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
+          CP="$(find libraries -name '*.jar' | tr '\n' ':')$RUNJAR"
+          mkdir -p "$RUNNER_TEMP/probe/classes/META-INF" && javac --release 8 -nowarn -cp "$CP" -d "$RUNNER_TEMP/probe/classes" "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/bench/tickprobe/TickProbe.java" 2>"$RUNNER_TEMP/probe/javac.err" && cp "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/mods.toml" "$RUNNER_TEMP/probe/classes/META-INF/mods.toml" && (cd "$RUNNER_TEMP/probe/classes" && jar cf "$RUNNER_TEMP/srv/mods/tickprobe-bench.jar" .) && echo "::notice title=probe::bench tick probe built (measurement only, not gameplay)" || { echo "::warning title=probe::probe build failed"; head -c 300 "$RUNNER_TEMP/probe/javac.err" 2>/dev/null; }
+          RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
           [ -n "$RUNJAR" ] || { echo "::error::no Forge run jar"; exit 4; }
           (java -Xms3G -Xmx3G -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
           limit=${{ inputs.seconds }}
@@ -174,6 +177,7 @@ jobs:
           [ -f gc.log ] || { echo "::notice title=gc::no gc.log"; exit 0; }
           python3 "$GITHUB_WORKSPACE/tools/ci/gc_summary.py" gc.log > "$RUNNER_TEMP/gc.json" 2>"$RUNNER_TEMP/gc.err" || true
           echo "::notice title=gc summary::$(cat "$RUNNER_TEMP/gc.json" 2>/dev/null | cut -c1-400)"
+          [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f p99_worst_ms=%.3f max_ms=%.3f", n, s/n, m, mx; else print "no windows"}' tickprobe.csv)"
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
           [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
           grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
