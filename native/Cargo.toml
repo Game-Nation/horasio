@@ -5,6 +5,7 @@ members = [
     "kernels/spatial_hash",
     "kernels/stove_cook",
     "kernels/afk_idle",
+    "kernels/light",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",
