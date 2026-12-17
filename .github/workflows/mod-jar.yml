@@ -64,6 +64,17 @@ jobs:
           echo "exit=$RC" >> .live/mod-jar.txt
           exit $RC
 
+      - name: mod build diagnostic (last lines)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
+          if [ -f "$f" ]; then
+            tail -n 12 "$f" | cut -c1-240 | while IFS= read -r l; do echo "::notice title=mod build::$l"; done
+          else
+            echo "::notice title=mod build::no .live/mod-jar.txt"
+          fi
+          exit 0
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -538,6 +549,17 @@ jobs:
           fi
           echo "full bot: joined and stayed connected"
 
+      - name: light call probe (measurement only)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/srv/boot.log"
+          if [ -f "$f" ]; then
+            grep -h "LIGHTPROBE" "$f" | tail -n 3 | while IFS= read -r l; do echo "::notice title=light probe::$l"; done
+          else
+            echo "::notice title=light probe::no boot.log"
+          fi
+          exit 0
+
       - name: Upload log artifact
         uses: actions/upload-artifact@v4
         if: always()
@@ -600,25 +622,3 @@ jobs:
           path: .live/afk-bridge.txt
           include-hidden-files: true
           if-no-files-found: warn
-
-      - name: light call probe (measurement only)
-        if: always()
-        run: |
-          f="$GITHUB_WORKSPACE/srv/boot.log"
-          if [ -f "$f" ]; then
-            grep -h "LIGHTPROBE" "$f" | tail -n 3 | while IFS= read -r l; do echo "::notice title=light probe::$l"; done
-          else
-            echo "::notice title=light probe::no boot.log"
-          fi
-          exit 0
-
-      - name: mod build diagnostic (last lines)
-        if: always()
-        run: |
-          f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
-          if [ -f "$f" ]; then
-            tail -n 12 "$f" | cut -c1-240 | while IFS= read -r l; do echo "::notice title=mod build::$l"; done
-          else
-            echo "::notice title=mod build::no .live/mod-jar.txt"
-          fi
-          exit 0
