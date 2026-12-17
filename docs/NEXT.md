@@ -744,3 +744,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Earlier note "blocked on SRG names" was wrong; the blocker is the descriptor read and a shadow-compare design, not the names.
 - Next step (LIGHT-03): shadow mixin in oxihybrid-core that, for each sampled section, computes the Rust `lightPropagate` result on a copy and counts mismatches against vanilla output, with the flag off for gameplay. Acceptance: 0 mismatches over a join run (owner-mods) and a measured CPU delta. Only then the flag may turn on.
 - Owner question (ambiguous, default applied): message says "asigurate ca al doliea"; default: no action on it, reply with the exact meaning.
+
+## LIGHT-03 — descriptor read (2026-12-17, run 50109058825, read only)
+- Correction: the previous note said `SectionLightStorage.func_215517_b` was the light name. The read of `net.minecraft.world.lighting` does NOT show `func_215517_b`. The earlier "unblocked on names" claim is withdrawn.
+- Confirmed in the Forge 1.16.5-36.2.39 server jar (javap -p -s, annotations of run 50109058825):
+  - `func_227468_a_(long, MutableInt)` returns `BlockState` (protected, LightEngine path).
+  - `func_215480_b(long, long, int)` returns `int` (protected, SectionLightStorage path); abstract in one class and concrete in others.
+- Still open: which class holds `func_215517_b` in the profile (the profile may name a class outside the lighting package). Next: publish the full light-class signature list as a workflow artifact (no jars), then choose the shadow hook.
+- Workflow: `.github/workflows/light-descriptors.yml` (read only; push trigger added so GitHub indexes it).

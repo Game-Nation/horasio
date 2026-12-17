@@ -1,18 +1,21 @@
 {
-  "task": "LIGHT-03 unblocked on names: SRG names of the light path recorded from join profile run 50086900408; shadow-compare design recorded",
-  "base": "993af731",
-  "commits": [
-    "c8bb2617"
-  ],
+  "task": "LIGHT-03 descriptor read (read only): javap of net.minecraft.world.lighting from Forge 1.16.5 server jar; withdrew the func_215517_b name claim",
+  "base": "70e1f0da",
+  "commits": ["16c84f16", "94c5c59a"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+    "https://github.com/Game-Nation/horasio/actions/runs/50109058825"
   ],
   "claims": [
     {
-      "text": "SectionLightStorage SRG name in the join profile output",
-      "value": "func_215517_b",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+      "text": "LightEngine path method signature read from the server jar",
+      "value": "func_227468_a_",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50109058825"
+    },
+    {
+      "text": "SectionLightStorage path method signature read from the server jar",
+      "value": "func_215480_b",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50109058825"
     }
   ],
-  "synthetic": true
+  "synthetic": false
 }
