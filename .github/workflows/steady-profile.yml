@@ -434,6 +434,13 @@ jobs:
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/ms.txt" func_230512_b_ 2 2>&1 || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | head -12 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=EntityTracker callers of func_219400_b::${escaped}"; done || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | tail -3 | while IFS= read -r line; do echo "::notice title=callers total::${line}"; done || true
+      - name: Tracked-set field names (getfield before Set.add/remove)
+        shell: bash
+        run: |
+          set -uo pipefail
+          for m in "Set.add" "Set.remove"; do
+            awk -v m="$m" '{buf[NR]=$0} index($0,m) && index($0,"invokeinterface"){ s=NR-8; if(s<1)s=1; out=""; for(i=s;i<=NR;i++){ t=buf[i]; gsub(/^ +/,"",t); if(t ~ /getfield|putfield|invoke|areturn|return|astore|aload/) out=out" | "substr(t,1,120)} print "SITE " m " :: " out }' "$RUNNER_TEMP/et.txt" | head -3 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set field::${escaped}"; done || true
+          done
       - name: Tracked-set mutation sites (EntityTracker, notice cap 10)
         shell: bash
         run: |
