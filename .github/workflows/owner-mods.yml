@@ -94,7 +94,15 @@ jobs:
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
           grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -20 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
-          pid=$(pgrep -f "$RUNJAR" | head -1); [ -n "$pid" ] && echo "::notice title=rss::$(ps -o rss= -p "$pid" | tr -d ' ') KiB at boot"
+          pid=$(pgrep -f "$RUNJAR" | head -1)
+          if [ -n "$pid" ]; then
+            echo "::notice title=rss::$(ps -o rss= -p "$pid" | tr -d ' ') KiB at Done (idle, no clients, synthetic boot)"
+            sleep 60
+            t1=$(awk '{print $14+$15}' /proc/$pid/stat); sleep 30; t2=$(awk '{print $14+$15}' /proc/$pid/stat)
+            hz=$(getconf CLK_TCK); cpu=$(( (t2-t1)*100 / (30*hz) ))
+            echo "::notice title=idle 30s::cpu ~${cpu}% of one core (clk ticks $((t2-t1)))"
+            echo "::notice title=rss after 90s::$(ps -o rss= -p "$pid" | tr -d ' ') KiB"
+          fi
           pkill -f "$RUNJAR" || true
           echo "boot.log lines: $(wc -l < boot.log)"
           {
