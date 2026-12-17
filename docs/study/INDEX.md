@@ -163,7 +163,7 @@ Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the
 - Contributors: 1 (AbdelrahmanKaoud007). Stars 3, forks 0.
 
 ## Forks (owner forked them by hand, 2026-12-17)
-- The owner made the forks by hand; they live in the iZentric account (not Game-Nation), 33 repos at 2026-12-17, including horizon, horizon-server, valence, pumpkin, steelmc, ferrumc, hyperion, feather, bamboo, mchprs, picolimbo, temper, infrarust, cactusmc, calcite, coral, gritmc, spinel, pkmc, kittymc, beichenmc, soulshale, oxide, forgerust.
+- The owner made the forks by hand; they live in the iZentric account (not Game-Nation), 32 repos at 2026-12-17, including horizon, horizon-server, valence, pumpkin, steelmc, ferrumc, hyperion, feather, bamboo, mchprs, picolimbo, temper, infrarust, cactusmc, calcite, coral, gritmc, spinel, pkmc, kittymc, beichenmc, soulshale, oxide, forgerust.
 - Forks are for reading. Licence rules above still apply to any code taken from them.
 - The sandbox token cannot fork or create repos (403), so `tools/ci/fork_study.sh` is for the owner's account only.
 
