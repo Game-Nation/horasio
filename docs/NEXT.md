@@ -666,3 +666,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - GC: 24 pauses, max 71.3 ms, 0 full GCs, pause share 0.305%. One pause at or above 50 ms, about 108 s before the bots.
 - Reading: the 20-jar set does not hold 32 players; the 19-jar set does (run 50060459098/50060473979 earlier, 0 dropped). The owner decision stays at 19 jars for the server; the 20-jar set remains the comparison baseline.
 - Next: the join-window spike is still unexplained (not GC); next experiment is the chunk-send correlation on the server log.
+
+### Join-window spike vs chunk count — view-distance 4 vs 6 (synthetic, owner set minus-conn, 32 bots, 420 s)
+- view-distance 4 (run 50084028123): join window tick p99 108.791 ms, max 592.585 ms, 0 dropped, 3 bots joined (3.0 s, 4.3 s, 4.4 s).
+- view-distance 6 (runs 50075350870 and 50078174060, same mods, same bots): join window p99 217.052 and 244.694 ms, max 1023.5 and 610.8 ms.
+- Steady windows at view-distance 4: p99 6.4–8.2 ms (view-distance 6: 10–16 ms). GC at view-distance 4: max pause 41.2 ms, 0 pauses at or above 50 ms, 0 full GCs.
+- Reading: the join spike follows the number of chunks being sent. Halving view-distance roughly halves join p99 but does not reach the 50 ms bar. The fix has to be on the chunk-send path, not GC. Next: profile chunk send/encode during the join window (Java side first; a Rust kernel only after a measured gain and parity on the server).
+- Pending owner choice: view-distance is a server setting, so the bar needs a player-count decision (the join spike is per-join, not per-hold).
