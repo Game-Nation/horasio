@@ -64,3 +64,13 @@ jobs:
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "access500 body" gate500.txt 3500 4
           python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'func_219219_b' 1 > holder.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "getHolder body" holder.txt 3000 2
+      - name: ChunkManager dump diagnostics
+        run: |
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          echo "::notice title=diag jar::${jar}"
+          javap -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager' > cm-sig.txt 2>&1 || true
+          javap -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > et-sig.txt 2>&1 || true
+          wc -l cm-sig.txt et-sig.txt | while IFS= read -r l; do echo "::notice title=diag wc::$l"; done
+          grep -F 'access$' cm-sig.txt | head -12 | while IFS= read -r l; do echo "::notice title=diag access::$l"; done
+          grep -F '219219' cm-sig.txt | head -5 | while IFS= read -r l; do echo "::notice title=diag holder::$l"; done
+          grep -F 'access$' et-sig.txt | head -5 | while IFS= read -r l; do echo "::notice title=diag etaccess::$l"; done
