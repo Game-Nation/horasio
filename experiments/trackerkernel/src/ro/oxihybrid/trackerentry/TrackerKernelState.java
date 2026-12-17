@@ -93,7 +93,7 @@ public final class TrackerKernelState {
     public static void writeFile() {
         try {
             java.nio.file.Files.write(java.nio.file.Paths.get("/tmp/tkprobe.txt"), (
-                "pairs=" + pairs + " agree=" + agree + " mismatch=" + mismatch
+                "pairs=" + pairs + " agree=" + agree + " mismatch=" + mismatch + " mismatch_v2=" + mismatch2
                 + " self=" + selfSkips + " probe_err=" + probeErr + "\n").getBytes());
         } catch (Throwable ignored) {
             // readout only
