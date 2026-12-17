@@ -107,7 +107,7 @@ jobs:
           OUT=build/tracker-draft; mkdir -p $OUT/classes
           bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar || { echo "::notice title=tracker draft::mixin annotations not fetched"; exit 0; }
           CP="$(find build/forge-boot/libraries -name '*.jar' | tr '\n' ':')build/mixin.jar"
-          if javac -proc:none -d $OUT/classes -cp "$CP" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java > $OUT/javac.log 2>&1; then
+          if javac -proc:none -d $OUT/classes -cp "$CP" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java experiments/trackerkernel/src/ro/oxihybrid/trackerentry/*.java > $OUT/javac.log 2>&1; then
             echo "::notice title=tracker draft::COMPILE ok"
           else
             grep -a error $OUT/javac.log | head -4 | while IFS= read -r l; do echo "::notice title=tracker draft javac::${l//'%'/'%25'}"; done; exit 1

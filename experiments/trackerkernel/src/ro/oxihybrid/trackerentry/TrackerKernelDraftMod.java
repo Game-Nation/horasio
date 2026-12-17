@@ -1,4 +1,4 @@
-package ro.oxihybrid.trackerkernel;
+package ro.oxihybrid.trackerentry;
 
 /** DRAFT bench-only Forge entry point, so the draft jar is a discoverable mod. Does nothing. */
 @net.minecraftforge.fml.common.Mod("trackerkerneldraft")
