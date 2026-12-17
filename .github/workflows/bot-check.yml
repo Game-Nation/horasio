@@ -129,7 +129,7 @@ jobs:
           RUNJAR=$(ls forge-${FV}*.jar 2>/dev/null | grep -v installer | head -1)
           ls -la forge-*.jar 2>/dev/null | head -3
           [ -n "$RUNJAR" ] || { echo "::notice title=tracker boot::no forge run jar in build/forge-boot"; exit 0; }
-          (java -jar "$RUNJAR" nogui > boot.log 2>&1 &)
+          (java --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
           for i in $(seq 1 60); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           grep -aE "Done \(|Exception|Mixin|mixin" boot.log | head -15 | while IFS= read -r l; do echo "::notice title=tracker boot::${l//'%'/'%25'}"; done
           pkill -f "$RUNJAR" || true
