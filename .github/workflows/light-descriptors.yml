@@ -53,6 +53,7 @@ jobs:
           echo "::notice title=func_215517_b hit count::$(wc -l < hits_215517.txt)"
           javap -p -classpath "$jar" net.minecraft.world.lighting.LightEngine > le.txt 2>&1 || true
           echo "::notice title=LightEngine lines::$(wc -l < le.txt)"
+          head -8 le.txt | while IFS= read -r l; do echo "::notice title=LE head::$l"; done
           n=0
           while IFS= read -r l; do n=$((n+1)); echo "::notice title=LE $n::$l"; done < <(grep '(' le.txt | head -30)
           exit 0
