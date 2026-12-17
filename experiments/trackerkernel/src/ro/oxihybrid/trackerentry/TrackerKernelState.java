@@ -61,12 +61,11 @@ public final class TrackerKernelState {
 
     private TrackerKernelState() {}
 
-    private static int chunkDist(double px, double pz, double ex, double ez) {
+    /** Chebyshev distance between the player's chunk and the entity's cached chunk (field_70164_aj / field_70176_ah). */
+    private static int chunkDist(double px, double pz, double ecx, double ecz) {
         int cx = (int) Math.floor(px) >> 4;
         int cz = (int) Math.floor(pz) >> 4;
-        int ecx = (int) Math.floor(ex) >> 4;
-        int ecz = (int) Math.floor(ez) >> 4;
-        return Math.max(Math.abs(ecx - cx), Math.abs(ecz - cz));
+        return Math.max(Math.abs((int) ecx - cx), Math.abs((int) ecz - cz));
     }
 
     private static void writeError(String line) {
@@ -121,9 +120,9 @@ public final class TrackerKernelState {
         Class<?> v = mPlayerPos.getReturnType();
         fPx = v.getField("field_72450_a");
         fPz = v.getField("field_72449_c");
-        fEntX = Entity.class.getDeclaredField("field_70165_t");
+        fEntX = Entity.class.getDeclaredField("field_70164_aj");
         fEntX.setAccessible(true);
-        fEntZ = Entity.class.getDeclaredField("field_70161_v");
+        fEntZ = Entity.class.getDeclaredField("field_70176_ah");
         fEntZ.setAccessible(true);
         fForced = Entity.class.getDeclaredField("field_98038_p");
         fForced.setAccessible(true);
@@ -157,8 +156,8 @@ public final class TrackerKernelState {
             lastSq = sq;
             lastPlayerX = fPx.getDouble(now);
             lastPlayerZ = fPz.getDouble(now);
-            lastEntityX = fEntX.getDouble(entity);
-            lastEntityZ = fEntZ.getDouble(entity);
+            lastEntityX = fEntX.getInt(entity);
+            lastEntityZ = fEntZ.getInt(entity);
             lastForced = fForced.getBoolean(entity);
             lastEntityName = entity.getClass().getSimpleName();
             predicted = sq && (Boolean) mVisible.invoke(entity, player);
