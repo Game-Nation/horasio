@@ -114,3 +114,13 @@ bench/live/opt-run/
 # rules do not remove existing Git history or guarantee artifact confidentiality.
 bench/lineup/**/*-load.txt
 bench/lineup/**/server-join-lines.txt
+
+# Bench output and generated logs: NEVER in git (owner cleanup 2026-12-04; summaries live in docs/BEST.md)
+bench/lineup/**
+bench/hold/**
+bench/live/**
+vps-measure-*.log
+server/boot.log
+bench/profile/**/foxlaunch-data/install.log
+docs/PROJECT-*.json
+*.pyc

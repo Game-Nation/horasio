@@ -274,3 +274,7 @@ Run [49916298592] (commit d97b011c). 100 players, 400 entities, radius 48, 600 p
 
 Update, after warm-up (run [49916721562], commit 3c4082e0): Java non-allocating control 297,565 ns/tick; Java list variant 352,939 ns/tick; Rust 69,053 ns/tick; ratios 4.31x and 5.11x. Parity 0 mismatches. Still a same-function microbenchmark, not a server result.
 
+
+## Bench output removed from git (cleanup 2026-12-04)
+- Removed from the tree (not from history): bench/lineup/<date> outputs, bench/hold and bench/live run logs, vps-measure-*.log, server/boot.log, foxlaunch install.log, docs/PROJECT-*.json, *.pyc. Tools and manifests (plugins.json, modpack CUANTIC-1.7.7.json, *.py, *.md) are kept.
+- Summary of the removed results: 30-bot synthetic baseline p50 8.6–9.2 ms, p95 27.6–30.7 ms, RSS 2,673 MB (runs 49907086009, 49908207330; synthetic, not product best). Full numbers stay in docs/AGENT-MEMORY.md and docs/NEXT.md.
