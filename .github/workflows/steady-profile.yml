@@ -432,6 +432,8 @@ jobs:
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/cm.txt" 'access$400' 1 2>&1 || true
           javap -c -p -classpath "$jar" 'net.minecraft.server.MinecraftServer' > "$RUNNER_TEMP/ms.txt" 2>&1 || true
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/ms.txt" func_230512_b_ 2 2>&1 || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/cm.txt" func_219400_b 2>&1 | head -12 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=callers of func_219400_b::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/cm.txt" func_219400_b 2>&1 | tail -3 | while IFS= read -r line; do echo "::notice title=callers total::${line}"; done || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
