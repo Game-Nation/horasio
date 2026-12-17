@@ -1110,3 +1110,15 @@ Run 50063189871. Not server numbers.
 | sort_by_cached_key (100k names) | 80.123 | 15.769 | 5x |
 | entry or_insert_with (100k, 90% cached) | 25.996 | 5.718 | 4.6x |
 smallvec inline-4: not measured (crate not available offline).
+
+## 2026-12-17 — allocation profile (JFR ObjectAllocationSample), owner set minus-conn, 32 bots, 300 s hold, synthetic
+Run 50068959869 (sampled weight 23,100 MB). Shares of sampled bytes, top by stack frame:
+- java.lang.invoke.DirectMethodHandle.allocateInstance 10.5%
+- java.util.stream.StreamSupport.stream 9.2%
+- SkyLightEngine.func_215480_b 4.4%
+- Spliterators.spliterator 4.2%
+- ReferencePipeline.filter 4.0%
+- ForgeHooks.getEntityVisibility (LivingVisibilityEvent) 2.3%
+Top by class: ReferencePipeline$Head 9.2%, byte[] 4.8%, MutableInt 4.6%, Spliterators$IteratorSpliterator 4.4%, ReferencePipeline$2 4.0%, double[] 3.9%.
+Reading: most allocation comes from Java stream pipelines and Forge event/method-handle calls inside vanilla, Forge and mod code, not from anything Rust could take over directly. Rust can only take a site after its call path is known and its Java code is replaced by a call to Rust, which changes the mod code. Next: record the caller frame (depth 3-5) to see which mod owns the stream calls.
+Earlier run 50064810194 (same mods, 420 s): GC pauses 37, max 83.8 ms, full GCs 0, gc pause share 0.146%, alloc ~53 MB/s. GC is not the main cost; single-tick stalls of 1.6 s and window p99 up to 69.6 ms are.
