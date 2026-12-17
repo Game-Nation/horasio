@@ -1,0 +1,33 @@
+name: "build diagnostic (scripts/build.sh steps)"
+
+on:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [.github/workflows/build-diag.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: each build.sh cargo step, exit codes and tails
+        run: |
+          set +e
+          {
+            echo "rustc: $(rustc --version)"; echo "cargo: $(cargo --version)"
+            grep -n 'rust-version' native/Cargo.toml | head -2
+            cd native
+            echo "== test"; cargo test --workspace --all-targets > ../t.log 2>&1; echo "rc=$?"; grep -E "^test result|FAILED|panicked|error(\[|:)" ../t.log | head -30
+            echo "== clippy -D warnings --lib"; cargo clippy --workspace --lib -- -D warnings > ../c.log 2>&1; echo "rc=$?"; grep -E "^(error|warning)" ../c.log | sort | uniq -c | sort -rn | head -20
+            echo "== build release"; cargo build --workspace --release > ../b.log 2>&1; echo "rc=$?"; grep -E "^error" ../b.log | head -10
+          } > ../diag.txt 2>&1
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "build diag" diag.txt 3000 4
