@@ -867,3 +867,8 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Likely cause (inferred, not confirmed from logs): `bench/lineup/srv-live/` is gitignored, so the bot-check job has no server jar to compile against. The profile job finds a Forge server jar under `srv/` from the owner's private assembly step, which bot-check does not run.
 - Next: either run the private assembly step in bot-check when `draft_tracker=true`, or do the boot check inside the profile job behind a flag. Do not change the default profile fixture.
 - Default bot-check (draft off) is unaffected.
+
+### RUST-01 — shadow names resolve by reflection (run 49954238023, commit 61667a04)
+- After the draft compile, a read-only Java reflection check loads `net.minecraft.world.server.ChunkManager$EntityTracker` from the forge server jar and confirms: `field_219406_f` is `java.util.Set`, `field_219403_c` is `net.minecraft.entity.Entity`, `func_219400_b(ServerPlayerEntity)` and `func_219399_a(ServerPlayerEntity)` exist as declared methods. Result: REFLECT ok.
+- This is the strongest non-boot evidence that Mixin can resolve the draft's shadows. It is NOT a Mixin apply and NOT a server boot. The boot check is still open.
+- Source: `experiments/trackerkernel/check/`. Read-only; runs in the profile job after the compile; does not change the benchmark path.
