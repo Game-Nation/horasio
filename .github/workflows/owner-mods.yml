@@ -107,7 +107,8 @@ jobs:
             cp -r "$GITHUB_WORKSPACE/tools/ci/bot" "$RUNNER_TEMP/bot" && cd "$RUNNER_TEMP/bot" && npm install --no-audit --no-fund --silent mineflayer@4.20.1 minecraft-protocol-forge > npm.log 2>&1; echo "npm rc=$?"
             timeout 150 node hold.js 127.0.0.1 25565 5 60 owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
             echo "::notice title=bots rc::$brc (5 bots, 60 s, owner set, synthetic)"
-            grep -aiE "joined|kicked|error|stay" "$RUNNER_TEMP/bots.log" | tail -4 | while IFS= read -r l; do echo "::notice title=bots::${l:0:200}"; done || true
+            grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
+            grep -aiE "lost connection|disconnect|kick|mismatch|reason|mods" "$RUNNER_TEMP/srv/boot.log" | tail -6 | cut -c1-230 | while IFS= read -r l; do echo "::notice title=server disconnect::${l//'%'/'%25'}"; done || true
             cd "$RUNNER_TEMP/srv"
           fi
           pkill -f "$RUNJAR" || true
