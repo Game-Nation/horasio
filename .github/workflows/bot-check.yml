@@ -148,7 +148,8 @@ jobs:
             tail -4 "$GITHUB_WORKSPACE/.live/bots-draft.txt" | while IFS= read -r l; do echo "::notice title=draft bots::${l//'%'/'%25'}"; done || true
           fi
           pkill -f "$RUNJAR" || true
-          sleep 5
+          for i in $(seq 1 40); do pgrep -f "$RUNJAR" >/dev/null || break; sleep 2; done
+          sleep 2
           grep -a "TRACKERKERNEL-PARITY" boot.log | tail -8 | while IFS= read -r l; do echo "::notice title=tracker parity probe::${l//'%'/'%25'}"; done || true
           grep -aiE "trackerkernel|TrackerKernel|InvalidMixin|Mixin apply|Shadow|refMap|field_219406_f|field_219403_c|func_219400_b|func_219399_a" boot.log | head -12 | while IFS= read -r l; do echo "::notice title=tracker draft mixin log::${l//'%'/'%25'}"; done || true
           echo "boot.log lines: $(wc -l < boot.log)"
