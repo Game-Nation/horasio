@@ -363,6 +363,41 @@ pub mod chunk_rule {
         (cx - vx).abs().max((cz - vz).abs())
     }
 
+    /// Vanilla add gate (`EntityTracker.func_219400_b`, bytecode run 49998162798):
+    /// the pair is tracked iff `inside && (forced || (holder_full && chunk_distance <= view))`.
+    /// `holder_full` is `ChunkHolder.func_219298_c() != null` (the chunk's FULL future is complete).
+    pub fn add_gate(inside: bool, forced: bool, holder_full: bool, chunk_dist: i32, view: i32) -> bool {
+        inside && (forced || (holder_full && chunk_dist <= view))
+    }
+
+    /// One (tracked entity, viewer) pair in the batch form.
+    #[derive(Clone, Copy, Debug, PartialEq)]
+    pub struct PairIn {
+        pub dx: f64,
+        pub dz: f64,
+        pub passenger_range: f64,
+        pub view: i32,
+        pub spectator_ok: bool,
+        pub forced: bool,
+        pub holder_full: bool,
+        pub entity_cx: i32,
+        pub entity_cz: i32,
+        pub viewer_cx: i32,
+        pub viewer_cz: i32,
+    }
+
+    /// Batch decision: out[i] = add_gate(...) for each pair. Pure, no allocation beyond `out`.
+    pub fn decide_batch(pairs: &[PairIn], out: &mut Vec<bool>) {
+        out.clear();
+        out.reserve(pairs.len());
+        for p in pairs {
+            let range = effective_range(p.passenger_range, p.view);
+            let ins = inside(p.dx, p.dz, range, p.spectator_ok);
+            let dist = chunk_distance(p.entity_cx, p.entity_cz, p.viewer_cx, p.viewer_cz);
+            out.push(add_gate(ins, p.forced, p.holder_full, dist, p.view));
+        }
+    }
+
     #[cfg(test)]
     mod tests {
         use super::*;
@@ -392,6 +427,70 @@ pub mod chunk_rule {
             assert_eq!(block_to_chunk(-0.5), -1);
             assert_eq!(block_to_chunk(15.9), 0);
             assert_eq!(block_to_chunk(16.0), 1);
+        }
+
+        #[test]
+        fn add_gate_truth_table() {
+            // inside is required
+            assert!(!add_gate(false, true, true, 0, 10));
+            // forced bypasses the chunk gate entirely
+            assert!(add_gate(true, true, false, 99, 1));
+            // not forced: needs FULL holder AND chunk distance <= view
+            assert!(add_gate(true, false, true, 10, 10));
+            assert!(!add_gate(true, false, false, 0, 10));
+            assert!(!add_gate(true, false, true, 11, 10));
+        }
+
+        /// Independent reference, written from the bytecode description, not from add_gate.
+        fn reference(p: &PairIn) -> bool {
+            let vd_range = ((p.view - 1) * 16) as f64;
+            let range = if p.passenger_range < vd_range { p.passenger_range } else { vd_range };
+            let ins = p.spectator_ok && p.dx.abs() <= range && p.dz.abs() <= range;
+            if !ins {
+                return false;
+            }
+            if p.forced {
+                return true;
+            }
+            let d = (p.entity_cx - p.viewer_cx).abs().max((p.entity_cz - p.viewer_cz).abs());
+            p.holder_full && d <= p.view
+        }
+
+        #[test]
+        fn decide_batch_matches_reference_on_a_grid() {
+            let mut pairs = Vec::new();
+            let mut seed: u64 = 0x9E37_79B9_7F4A_7C15;
+            let mut next = || {
+                seed ^= seed << 13;
+                seed ^= seed >> 7;
+                seed ^= seed << 17;
+                seed
+            };
+            for _ in 0..20_000 {
+                let r = next();
+                pairs.push(PairIn {
+                    dx: ((r % 600) as f64) - 300.0,
+                    dz: (((r >> 10) % 600) as f64) - 300.0,
+                    passenger_range: [64.0, 80.0, 160.0, 256.0][((r >> 20) % 4) as usize],
+                    view: 1 + ((r >> 24) % 12) as i32,
+                    spectator_ok: (r >> 30) % 5 != 0,
+                    forced: (r >> 33) % 7 == 0,
+                    holder_full: (r >> 36) % 3 != 0,
+                    entity_cx: ((r >> 40) % 40) as i32 - 20,
+                    entity_cz: ((r >> 46) % 40) as i32 - 20,
+                    viewer_cx: ((r >> 52) % 40) as i32 - 20,
+                    viewer_cz: ((r >> 56) % 40) as i32 - 20,
+                });
+            }
+            let mut out = Vec::new();
+            decide_batch(&pairs, &mut out);
+            assert_eq!(out.len(), pairs.len());
+            let mut trues = 0usize;
+            for (p, got) in pairs.iter().zip(out.iter()) {
+                assert_eq!(*got, reference(p), "pair {:?}", p);
+                if *got { trues += 1; }
+            }
+            assert!(trues > 0 && trues < pairs.len(), "grid must exercise both outcomes");
         }
     }
 }
