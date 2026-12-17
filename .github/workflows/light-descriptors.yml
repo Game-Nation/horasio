@@ -1,0 +1,45 @@
+name: light descriptors (bytecode, read only)
+
+# LIGHT-03 prerequisite: reads the descriptors (javap -s) of the block-light
+# methods named in the join profile (run 50086900408), from the same Forge
+# 1.16.5-36.2.39 server jar that tracked-entity-read.yml uses. Read only:
+# nothing is committed, no mods, no server run.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: install Forge 1.16.5-36.2.39 (official installer, bytecode source only)
+        run: |
+          set -uo pipefail
+          FV=1.16.5-36.2.39
+          mkdir -p "$RUNNER_TEMP/forge" && cd "$RUNNER_TEMP/forge"
+          curl -fsSL --retry 3 -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${FV}/forge-${FV}-installer.jar"
+          timeout 900 java -jar installer.jar --installServer > install.log 2>&1 || true
+      - name: light classes and descriptors
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/forge"
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          if [ -z "$jar" ]; then echo "::error title=server jar::not found"; exit 0; fi
+          classes=$(jar tf "$jar" | grep '^net/minecraft/world/lighting/.*\.class$' | sed 's/\.class$//; s#/#.#g')
+          echo "$classes" > classes.txt
+          n=$(echo "$classes" | wc -l)
+          echo "::notice title=light classes::$n"
+          for c in $classes; do
+            javap -p -s -classpath "$jar" "$c" >> light.txt 2>&1 || true
+          done
+          grep -E 'func_215517_b|func_227468_a_|func_215480_b' light.txt | head -20 | while IFS= read -r l; do echo "::notice title=light sig::$l"; done
+          echo "::notice title=light file lines::$(wc -l < light.txt)"
