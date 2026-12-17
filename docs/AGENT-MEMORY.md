@@ -813,3 +813,10 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Java `ChunkRuleBench`: 10.64 ns/case. Rust `chunk_rule_check --bench`: 13.40 ns/case. Rust is about 0.79× Java on this rule, so no speed gain for the per-entity arithmetic. Not wired. Labeled synthetic microbenchmark.
 - For contrast, the existing Euclidean batched kernel (same run, `tracker_delta_bench.sh`): Java no-alloc control 149,677 ns/tick vs Rust 37,280 ns/tick (4.0×), parity 0 mismatches over 40,000 pairs × 600 ticks. That kernel does not implement the server rule and is not wired.
 - Lesson: per-entity arithmetic is not where the time is. The profiled cost is the HashSet membership churn in EntityTracker (`HashMap.putVal` via `HashSet.add`, 10.6% of caller samples). Next level: a batched per-tick kernel that returns enter/leave deltas for the chunk rule in one JNI call, measured in the same pattern as the tracker_delta bench. Do not wire the single-decision form.
+
+### RUST-01 — batched chunk-rule step (run 49937443519, commit 18029109)
+- `chunk_step` in `native/kernels/tracker_delta` (Rust) + JNI `chunkStep` + `ChunkDeltaBench.java` (Java no-alloc reference, same state layout). Per tick: all 400 entities × 100 players, 600 ticks, same process, seeded synthetic data.
+- PARITY: 0 mismatches over 40,000 pairs and 26,949 deltas. Rust unit test `chunk_step_matches_naive_chunk_rule` also passes (kernel tests in same run).
+- TIMING (min over 600 ticks, synthetic): Java no-alloc bitset 103,429 ns/tick; Rust via JNI 70,539 ns/tick; ratio 1.47×. The Rust timing includes the JNI call and array pinning.
+- Caveat: the Java arm is a bitset control, the strongest Java baseline. The server's real path is a HashSet per entity (`HashMap.putVal` via `HashSet.add`), which is slower. That gap is NOT measured yet. Next level: add a HashSet arm to ChunkDeltaBench (same data, same ticks) to measure what the server actually pays.
+- Not wired. The viewer-spectator term is not in the kernel; Java must fall back when any viewer is a spectator.
