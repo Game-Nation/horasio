@@ -126,12 +126,13 @@ jobs:
           FV=1.16.5-36.2.39
           cd build/forge-boot
           echo "eula=true" > eula.txt
-          ARGS="libraries/net/minecraftforge/forge/${FV}/unix_args.txt"
-          [ -f "$ARGS" ] || { echo "::notice title=tracker boot::no unix_args.txt"; exit 0; }
-          (java @$ARGS nogui > boot.log 2>&1 &) 
+          RUNJAR=$(ls forge-${FV}*.jar 2>/dev/null | grep -v installer | head -1)
+          ls -la forge-*.jar 2>/dev/null | head -3
+          [ -n "$RUNJAR" ] || { echo "::notice title=tracker boot::no forge run jar in build/forge-boot"; exit 0; }
+          (java -jar "$RUNJAR" nogui > boot.log 2>&1 &)
           for i in $(seq 1 60); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           grep -aE "Done \(|Exception|Mixin|mixin" boot.log | head -15 | while IFS= read -r l; do echo "::notice title=tracker boot::${l//'%'/'%25'}"; done
-          pkill -f "unix_args.txt" || true
+          pkill -f "$RUNJAR" || true
           sleep 5
           grep -aiE "trackerkernel|TrackerKernel|InvalidMixin|Mixin apply|Shadow|refMap|field_219406_f|field_219403_c|func_219400_b|func_219399_a" boot.log | head -12 | while IFS= read -r l; do echo "::notice title=tracker draft mixin log::${l//'%'/'%25'}"; done || true
           echo "boot.log lines: $(wc -l < boot.log)"
