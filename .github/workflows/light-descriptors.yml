@@ -46,3 +46,20 @@ jobs:
           done
           grep -E 'func_215517_b|func_227468_a_|func_215480_b' light.txt | head -20 | while IFS= read -r l; do echo "::notice title=light sig::$l"; done
           echo "::notice title=light file lines::$(wc -l < light.txt)"
+          # Which classes in the whole server jar name func_215517_b (constant pool, text only).
+          mkdir -p ex && (cd ex && jar xf "../$jar")
+          grep -rla 'func_215517_b' ex --include='*.class' | sed 's#^ex/##' > hits_215517.txt || true
+          while IFS= read -r h; do echo "::notice title=func_215517_b holder::$h"; done < hits_215517.txt
+          echo "::notice title=func_215517_b hit count::$(wc -l < hits_215517.txt)"
+          for h in $(sed 's#\.class$##; s#/#.#g' hits_215517.txt | head -6); do javap -p -s -classpath "$jar" "$h" >> hits_sigs.txt 2>&1 || true; done
+          grep -E 'func_215517_b' hits_sigs.txt | head -10 | while IFS= read -r l; do echo "::notice title=func_215517_b sig::$l"; done
+      - name: publish text artifact (no jars)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: light-signatures
+          path: |
+            ${{ runner.temp }}/forge/light.txt
+            ${{ runner.temp }}/forge/hits_215517.txt
+            ${{ runner.temp }}/forge/hits_sigs.txt
+          if-no-files-found: ignore
