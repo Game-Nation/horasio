@@ -1,65 +1,21 @@
 {
-  "task": "RUST-01 view-distance repeats, join window p99 (synthetic)",
-  "base": "72619ba6",
-  "commits": [
-    "15ff021d"
-  ],
+  "task": "LIGHT-01 light-kernel parity (synthetic): Java oracle vs Rust kernel, same generator and checksum",
+  "base": "328c6205",
+  "commits": ["5eefed13", "be2622ba"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50084028123",
-    "https://github.com/Game-Nation/horasio/actions/runs/50091496978",
-    "https://github.com/Game-Nation/horasio/actions/runs/50091516131",
-    "https://github.com/Game-Nation/horasio/actions/runs/50091533780",
-    "https://github.com/Game-Nation/horasio/actions/runs/50075350870",
-    "https://github.com/Game-Nation/horasio/actions/runs/50078174060",
-    "https://github.com/Game-Nation/horasio/actions/runs/50091549804",
-    "https://github.com/Game-Nation/horasio/actions/runs/50091565618",
-    "https://github.com/Game-Nation/horasio/actions/runs/50091583804"
+    "https://github.com/Game-Nation/horasio/actions/runs/50093941965",
+    "https://github.com/Game-Nation/horasio/actions/runs/50094135169"
   ],
   "claims": [
     {
-      "text": "vd4 join p99 108.8 ms",
-      "value": "p99_ms=108.791",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
+      "text": "Java oracle and Rust kernel produce identical checksum (parity PASS)",
+      "value": "checksum=832114022126",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50093941965"
     },
     {
-      "text": "vd4 join p99 52.9 ms",
-      "value": "p99_ms=52.916",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091496978"
-    },
-    {
-      "text": "vd4 join p99 145.1 ms",
-      "value": "p99_ms=145.103",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091516131"
-    },
-    {
-      "text": "vd4 join p99 65.7 ms",
-      "value": "p99_ms=65.720",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091533780"
-    },
-    {
-      "text": "vd6 join p99 217.1 ms",
-      "value": "p99_ms=217.052",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50075350870"
-    },
-    {
-      "text": "vd6 join p99 244.7 ms",
-      "value": "p99_ms=244.694",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
-    },
-    {
-      "text": "vd6 join p99 175.2 ms",
-      "value": "p99_ms=175.249",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091549804"
-    },
-    {
-      "text": "vd6 join p99 323.0 ms",
-      "value": "p99_ms=323.037",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091565618"
-    },
-    {
-      "text": "vd6 join p99 279.1 ms",
-      "value": "p99_ms=279.085",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091583804"
+      "text": "Rust kernel synthetic time, 200 iters, 16384 cells (second run); Java 184.702 ms in same run",
+      "value": "ms=109.003",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50094135169"
     }
   ],
   "synthetic": true
