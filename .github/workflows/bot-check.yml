@@ -87,25 +87,55 @@ jobs:
           cp -f "$JAR" bench/lineup/modpack/mods/
           echo "jar placed: $(ls -1 bench/lineup/modpack/mods/*.jar|wc -l) mod(s)"
 
-      - name: compile the draft tracker mixin against the server jar (flag off, bench only)
+      - name: install a bare Forge 1.16.5 server (official installer, bench only)
         if: inputs.draft_tracker
         run: |
-          set -euo pipefail
-          SRV=$(ls bench/lineup/srv-live/*server*.jar | head -1)
-          echo "server jar: $SRV"
-          mkdir -p build/tracker-draft/classes
-          bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar
-          CP="$SRV:build/mixin.jar:$(find bench/lineup/srv-live -name '*.jar' | tr '\n' ':')"
-          javac -proc:none -d build/tracker-draft/classes -cp "$CP" \
-            experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java
-          printf '{\n  "required": false,\n  "minVersion": "0.8",\n  "package": "ro.oxihybrid.trackerkernel",\n  "compatibilityLevel": "JAVA_8",\n  "mixins": ["TrackerKernelMixin"],\n  "injectors": {"defaultRequire": 0}\n}\n' > build/tracker-draft/trackerkernel.mixins.json
-          printf 'Manifest-Version: 1.0\nMixinConfigs: trackerkernel.mixins.json\n\n' > build/tracker-draft/manifest
-          cp -f build/tracker-draft/trackerkernel.mixins.json build/tracker-draft/classes/
-          jar cfm build/tracker-draft/trackerkernel-draft.jar build/tracker-draft/manifest -C build/tracker-draft/classes .
-          unzip -l build/tracker-draft/trackerkernel-draft.jar | grep -E "Mixin|State|mixins" || true
-          mkdir -p bench/lineup/modpack/mods
-          cp -f build/tracker-draft/trackerkernel-draft.jar bench/lineup/modpack/mods/
-          echo "draft placed"
+          set -uo pipefail
+          FV=1.16.5-36.2.39
+          mkdir -p build/forge-boot && cd build/forge-boot
+          curl -fsSL --retry 3 -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${FV}/forge-${FV}-installer.jar" || { echo "::notice title=forge install::installer download failed"; exit 0; }
+          timeout 900 java -jar installer.jar --installServer > install.log 2>&1
+          echo "install rc=$?"
+          tail -3 install.log | while IFS= read -r l; do echo "::notice title=forge install tail::${l//'%'/'%25'}"; done
+          ls libraries/net/minecraftforge/forge/${FV}/ 2>/dev/null | head -5
+
+      - name: compile the draft tracker mixin against the installed Forge (flag only)
+        if: inputs.draft_tracker
+        run: |
+          set -uo pipefail
+          FV=1.16.5-36.2.39
+          OUT=build/tracker-draft; mkdir -p $OUT/classes
+          bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar || { echo "::notice title=tracker draft::mixin annotations not fetched"; exit 0; }
+          CP="$(find build/forge-boot/libraries -name '*.jar' | tr '\n' ':')build/mixin.jar"
+          if javac -proc:none -d $OUT/classes -cp "$CP" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java > $OUT/javac.log 2>&1; then
+            echo "::notice title=tracker draft::COMPILE ok"
+          else
+            grep -a error $OUT/javac.log | head -4 | while IFS= read -r l; do echo "::notice title=tracker draft javac::${l//'%'/'%25'}"; done; exit 1
+          fi
+          printf '{\n  "required": false,\n  "minVersion": "0.8",\n  "package": "ro.oxihybrid.trackerkernel",\n  "compatibilityLevel": "JAVA_8",\n  "mixins": ["TrackerKernelMixin"],\n  "injectors": {"defaultRequire": 0}\n}\n' > $OUT/trackerkernel.mixins.json
+          printf 'Manifest-Version: 1.0\nMixinConfigs: trackerkernel.mixins.json\n\n' > $OUT/manifest
+          cp -f $OUT/trackerkernel.mixins.json $OUT/classes/
+          jar cfm $OUT/trackerkernel-draft.jar $OUT/manifest -C $OUT/classes .
+          mkdir -p build/forge-boot/mods && cp -f $OUT/trackerkernel-draft.jar build/forge-boot/mods/
+          echo "draft placed in bare forge mods"
+
+      - name: boot the bare Forge server with the draft jar and read the mixin log (flag only)
+        if: inputs.draft_tracker
+        run: |
+          set -uo pipefail
+          FV=1.16.5-36.2.39
+          cd build/forge-boot
+          echo "eula=true" > eula.txt
+          ARGS="libraries/net/minecraftforge/forge/${FV}/unix_args.txt"
+          [ -f "$ARGS" ] || { echo "::notice title=tracker boot::no unix_args.txt"; exit 0; }
+          (java @$ARGS nogui > boot.log 2>&1 &) 
+          for i in $(seq 1 60); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
+          grep -aE "Done \(|Exception|Mixin|mixin" boot.log | head -15 | while IFS= read -r l; do echo "::notice title=tracker boot::${l//'%'/'%25'}"; done
+          pkill -f "unix_args.txt" || true
+          sleep 5
+          grep -aiE "trackerkernel|TrackerKernel|InvalidMixin|Mixin apply|Shadow|refMap|field_219406_f|field_219403_c|func_219400_b|func_219399_a" boot.log | head -12 | while IFS= read -r l; do echo "::notice title=tracker draft mixin log::${l//'%'/'%25'}"; done || true
+          echo "boot.log lines: $(wc -l < boot.log)"
+          mkdir -p ../../.live && cp -f boot.log ../../.live/forge-boot.log
 
       - name: boot the server WITH the mod, then connect a client
         run: |
