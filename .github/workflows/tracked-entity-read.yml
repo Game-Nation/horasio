@@ -75,5 +75,6 @@ jobs:
             echo "--- access (cm) ---"; grep -F 'access$' cm-sig.txt | head -12;
             echo "--- 219219 (cm) ---"; grep -F '219219' cm-sig.txt | head -5;
             echo "--- access (et) ---"; grep -F 'access$' et-sig.txt | head -5;
-          } > diag.txt 2>&1
+            true;
+          } > diag.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "diag" diag.txt 3500 3
