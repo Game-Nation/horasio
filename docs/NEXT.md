@@ -732,3 +732,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Read via GitHub API, no code copied: Calcite (AGPL: REIMPLEMENT; in-server perf report), BeichenMC (MIT: profiler command and bench examples), Soulshale (Apache-2.0: nightly bench template with fixed cgroup, unreliable-run marking, noise thresholds), gritmc (MIT, archived: two-phase attribution sweep).
 - The owner-mods bench should take Soulshale's fixed-hardware and noise-threshold rules: recorded as a method for the next A/B, not yet applied.
 - Study coverage: 21 of 22 projects read at component level or recorded as gap; Oxide is a GAP (host not allowlisted); Horizon engine repo is a GAP (not on the study list).
+
+## LICENCE + STUDY-22 GAP CLOSED (2026-12-17)
+- Owner asked to copy everything and to license the project so it permits all uses. Done as far as the licence rule allows: repo licence is Apache-2.0 (LICENSE, NOTICE). Copyleft (GPL, AGPL, MPL) and unlicensed sources are NOT copied: copying them would make this project copyleft or unlicensed. Full table: `docs/study/LICENSE-AUDIT.md`.
+- Owner forks: all 22 study projects are forks in account `iZentric`; the audit uses their upstream licences.
+- Oxide gap closed via the GitHub mirror `T-x-T/oxide`: GPL-3.0, REIMPLEMENT. Study coverage is now 22 of 22 at card level; Horizon's engine repo is still a gap.
+- Owner decision needed (default applied): none yet. Default: keep Apache-2.0 for our code; no copyleft code in the repo.

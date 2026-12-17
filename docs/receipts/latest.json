@@ -1,20 +1,15 @@
 {
-  "task": "STUDY-22 slice 5: Calcite, BeichenMC, Soulshale, gritmc read (no code copied); Soulshale bench rules recorded as method",
-  "base": "cd07800e",
-  "commits": ["2e52cc6d"],
+  "task": "LICENCE: Apache-2.0 for horasio (LICENSE, NOTICE); licence audit of 22 projects; Oxide gap closed via GitHub mirror (GPL-3.0, REIMPLEMENT); no copyleft code copied",
+  "base": "537a8c06",
+  "commits": ["2ce8168c"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50104641351"
+    "https://github.com/Game-Nation/horasio/actions/runs/50106650975"
   ],
   "claims": [
     {
-      "text": "Soulshale head SHA in the live study table",
-      "value": "1f4a9efc",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50104641351"
-    },
-    {
-      "text": "gritmc head SHA in the live study table",
-      "value": "8b46b49c",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50104641351"
+      "text": "Oxide live head SHA via GitHub mirror T-x-T/oxide in the study table",
+      "value": "8e0770ea",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50106650975"
     }
   ],
   "synthetic": false
