@@ -68,3 +68,11 @@ jobs:
           javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > et-full.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" et-full.txt 'func_219400_b' 8 > pred-full.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "pred full" pred-full.txt 3300 4
+      - name: ChunkHolder chunk accessor body
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/forge"
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkHolder' > ch-full.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" ch-full.txt 'func_219298_c' 1 > ch.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "holder func219298c" ch.txt 3500 2
