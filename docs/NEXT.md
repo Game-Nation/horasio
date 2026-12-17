@@ -594,19 +594,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - func_219455_b and func_219454_a read in full. Neither has a distance check; both are side effects. The mismatch decision is in func_219400_b.
 - Next RUST-01 step: read the predicate in func_219400_b that gates CowEntity (Entity.func_174827_a and the chunk gate, ops 1-80 and 81-160, already dumped in run 49994661077). Do not repeat the send-side read.
 
-### RUST-01 owner-mod set: join A/B (2026-12-17)
-- Owner set boots to Done (run 50019378917); Forge bots join with GitHub FML2 handshake (run 50023903576).
-- A/B on the same bots and hold: no mods 0 drops (50026401502); owner set 5 keepAlive drops (50026429723). n=1 each, synthetic.
-- Next: 3 runs per side to get a stable count; add a server tick measure (spark-free: "Can't keep up" lines or a tick timer) to tell stall from bot fault; then bisect the owner mods by halves (10 + 10) to find which jar causes the drops. Keep client-only mods out of the server set.
-- Open: push-triggered owner-mods runs fail intermittently; dispatch is green.
-
-### RUST-01 owner mods: keepalive drops, next experiment (2026-12-17)
-- Evidence: 3/3 owner-set runs drop 5/5 bots within 60 s; 3/3 no-mod runs drop 0/5. Server logs no tick over 2 s in either arm.
-- Next (time budget 20 min per cycle): bisect the 20 jars into two halves of 10 (mods_mode=half-a / half-b), 1 run each, then halve the guilty half. Keep the ports and bots identical. Stop when one jar or pair reproduces the drop 3 times.
-- Keep rules minimal: this is a goal (find the jar that drops bots), with a time budget, no extra checklist steps.
-
-### RUST-01 owner mods: keepalive cause found (2026-12-17)
-- Cause: connectivity-2.4-1.16.5.jar (per-packet network stats mixins). Full set minus this jar: 0/5 dropped in 2 of 2 runs (50042790173, 50043918854). Full set with it: 5/5 in 3 of 3 runs.
-- Options for the owner (decision needed, the jar must stay original): (a) run without connectivity (19 mods, the owner's mod list changes); (b) keep it and accept that the bots drop at a 60 s hold in this harness, then check whether a real client also drops. The harness is a bot, not a real client.
-- Next experiment: a 10-minute real-length hold (600 s) with and without connectivity, to see whether the drop is only early or stays.
-- Open: minus-cgm does not boot; vehicle-mod's removal leaves a mixin pointing at vehicle classes.
+## OWNER BRIEF 2026-12-17 — scope, gate and next task
+- Days left to 2027-01-16: 30. Days to the "no big rewrites" line (2027-01-06): 20. Brief saved in `docs/BRIEF.md` (owner-only).
+- Scope the owner set in this brief: the 20 owner jars must boot and stay original; the owner needs their gameplay mods to work. Performance mods are optional and only kept after an A/B.
+- Pure Rust cannot run the Forge mods or the Bukkit plugins (they are JVM bytecode against Minecraft's Java classes). Closest thing that works: a Rust layer for networking/state in front of a JVM that holds only the owner set. Not built yet; the first measurement of it is the next task.
+- Blocker (owner decision, default applied): connectivity-2.4-1.16.5.jar causes the keepalive drops (see docs/AGENT-MEMORY.md). Default applied: keep it in the owner set and measure the drop at 600 s with a real hold before removing anything. Owner may instead accept the 19-mod set without it.
+- Turn gate: `.github/workflows/turn-verdict.yml` and `tools/ci/turn_verdict.py`, run by a push of `docs/receipts/latest.json`. First run is this turn's receipt.
+- Next task (RUST-01, from the table above): bench probe with the FULL-state check, same 240 s / 32-bot load, compare mismatches with V1 (913/1,905 CowEntity). Wire into the tick path only after 0 mismatches and a measured gain.
+- Next task (GC, from the brief): baseline GC share, max pause, and allocation MB/s on the owner set with the same bots as the 0-drop run, so a Rust move has a number to beat.
