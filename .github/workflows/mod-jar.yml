@@ -68,11 +68,16 @@ jobs:
         if: always()
         run: |
           f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
-          if [ -f "$f" ]; then
-            tail -n 12 "$f" | cut -c1-240 | while IFS= read -r l; do echo "::notice title=mod build::$l"; done
-          else
-            echo "::notice title=mod build::no .live/mod-jar.txt"
-          fi
+          {
+            echo "## mod build diagnostic (ANSI stripped)"
+            if [ -f "$f" ]; then
+              echo '```'
+              sed 's/\x1b\[[0-9;]*m//g' "$f" | grep -B2 -A14 -E '^error|error\[|could not compile' | head -120
+              echo '```'
+            else
+              echo "no .live/mod-jar.txt"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
       - uses: actions/upload-artifact@v4
