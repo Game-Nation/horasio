@@ -1,4 +1,4 @@
-package ro.oxihybrid.core.hook;
+package bench.oxiprobe;
 
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -17,6 +17,10 @@ public final class LightCallProbe {
     static final AtomicLong NANOS = new AtomicLong();
     static final ThreadLocal<long[]> START = ThreadLocal.withInitial(() -> new long[1]);
 
+    static {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> report("shutdown")));
+    }
+
     private LightCallProbe() {
     }
 
@@ -28,7 +32,7 @@ public final class LightCallProbe {
         long dt = System.nanoTime() - START.get()[0];
         NANOS.addAndGet(dt);
         long c = CALLS.incrementAndGet();
-        if (c % 100000L == 0L) {
+        if (c % 20000L == 0L) {
             report("periodic");
         }
     }

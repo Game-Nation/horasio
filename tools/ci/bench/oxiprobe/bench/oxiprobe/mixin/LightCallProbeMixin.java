@@ -1,11 +1,11 @@
-package ro.oxihybrid.core.mixin;
+package bench.oxiprobe.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import ro.oxihybrid.core.hook.LightCallProbe;
+import bench.oxiprobe.LightCallProbe;
 
 /**
  * Server-only timing probe for the vanilla light node update. Targets are given

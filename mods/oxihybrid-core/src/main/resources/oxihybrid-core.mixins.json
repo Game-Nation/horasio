@@ -12,9 +12,6 @@
     "PlayerTrackingSetMixin"
   ],
   "client": [],
-  "server": [
-    "LightCallProbeMixin"
-  ],
   "injectors": {
     "defaultRequire": 1
   }
