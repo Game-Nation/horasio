@@ -442,10 +442,11 @@ jobs:
           if [ -z "$jar" ]; then echo "::notice title=tracker mixin compile::no forge server jar found"; exit 0; fi
           OUT="$RUNNER_TEMP/trackermixin"; mkdir -p "$OUT/classes"
           if ! bash tools/ci/fetch_mixin_jar.sh '' "$OUT/mixin.jar" > "$OUT/fetch.log" 2>&1; then echo "::notice title=tracker mixin compile::mixin annotations not fetched"; exit 0; fi
-          if javac -proc:none -d "$OUT/classes" -cp "$jar:$OUT/mixin.jar" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java > "$OUT/javac.log" 2>&1; then
+          cp=$(find srv build -name '*.jar' 2>/dev/null | tr '\n' ':')
+          if javac -proc:none -d "$OUT/classes" -cp "$cp$OUT/mixin.jar" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java > "$OUT/javac.log" 2>&1; then
             echo "::notice title=tracker mixin compile::COMPILE ok against ${jar##*/}"
           else
-            head -20 "$OUT/javac.log" | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker mixin javac::${escaped}"; done
+            grep -a 'error' "$OUT/javac.log" | head -8 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker mixin javac::${escaped}"; done
             exit 1
           fi
       - name: Tracker entity and player fields (getfield/invoke in func_219400_b, func_219399_a)
