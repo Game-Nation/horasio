@@ -854,3 +854,9 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - The earlier note that `field_219403_c` "is not the tracked set" is correct, but it is also not a set: it is the entity. Do not write a mixin that treats it as the set.
 - `func_219400_b` reads: player `func_213303_ch` (position vector), `TrackedEntity.func_219456_b` (last position), delta via `Vector3d.func_178788_d`, range via `func_229843_b_` (passenger), `ChunkManager.access$400` (viewDistance) and `Math.min`. Matches the chunk rule in the kernel.
 - `func_219399_a` (remove) reads `field_219406_f` first.
+
+### RUST-01 — draft tracker mixin compiles (run 49950903110, commit e1893d1c)
+- `experiments/trackerkernel` (draft, NOT in mixins.json, NOT in the mod build): `TrackerKernelMixin` + `TrackerKernelState`. Compiled in the profile job with `javac` against `forge-1.16.5-36.2.39-server.jar` plus every jar under srv/build and the real Mixin annotations (`fetch_mixin_jar.sh`). Result: COMPILE ok.
+- Lesson: `ChunkManager$EntityTracker` is package-private, so `@Mixin(ChunkManager.EntityTracker.class)` fails javac. Use `@Mixin(targets = "net.minecraft.world.server.ChunkManager$EntityTracker")`.
+- Compile proves the Java types and the Mixin annotations exist. It does NOT prove the shadowed fields or injected methods resolve at runtime. That check needs a server launch with the mixin configured (not done).
+- Classpath: the Forge server jar keeps libraries in nested or sibling jars under srv/build; a single-jar classpath gives `Dist` warnings and then fails.
