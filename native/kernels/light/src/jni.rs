@@ -47,11 +47,12 @@ pub unsafe extern "C" fn ohi_light_propagate(
     if op.len() < n || lt.len() < n {
         return crate::ERR_LEN;
     }
-    let rc = match catch_unwind(AssertUnwindSafe(|| unsafe {
-        let o = &op.as_slice()[..n];
-        let l = &mut lt.as_slice_mut()[..n];
-        crate::propagate(o, l, dx, dy, dz)
-    })) {
+    // Slices are taken outside the closure so the borrow of `lt` ends before
+    // `commit`, and the closure only captures plain references.
+    let o: &[u8] = unsafe { op.as_slice() };
+    let l: &mut [u8] = unsafe { lt.as_slice_mut() };
+    let (o, l) = (&o[..n], &mut l[..n]);
+    let rc = match catch_unwind(AssertUnwindSafe(move || crate::propagate(o, l, dx, dy, dz))) {
         Ok(v) => v,
         Err(_) => -3,
     };
