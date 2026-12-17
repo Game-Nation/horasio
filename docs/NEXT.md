@@ -703,3 +703,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - `jni-wiring` was disabled in the repo (dispatch returned 422); enabled via `gh workflow enable` (repo setting, owner access granted).
 - Run `50095000613` on `3c4d3035`: `jni passed` and `every native declaration has an exported symbol` (success). The JVM can reach the existing Rust kernels; this is a binding check, not a performance result.
 - Next experiment (LIGHT-02): add a `light` kernel with `Java_ro_oxihybrid_core_*` exports behind a flag, verify it through `jni-wiring`, then run the same-input join A/B (`owner-mods`, `minus-conn`, `view_distance` 6) against baseline run `50086900408`.
+
+## LIGHT-02 — kernel crate with JNI export (2026-12-17, local commit, push pending)
+- `native/kernels/light` (BFS block light, same algorithm as light-bench) exports `Java_ro_oxihybrid_core_NativeLibrary_lightPropagate`; Java declaration added in `NativeLibrary.java`. Not on any tick path.
+- Not yet verified: cargo tests and clippy (CI only), jni-wiring symbol check on this commit. Push failed: GitHub TLS unreachable from the sandbox (EOF on git and API).
+- Next: push `555786c6`, dispatch `jni-wiring`, then cargo test in CI; only then a same-input server A/B.
