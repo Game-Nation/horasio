@@ -434,16 +434,17 @@ jobs:
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/ms.txt" func_230512_b_ 2 2>&1 || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | head -12 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=EntityTracker callers of func_219400_b::${escaped}"; done || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | tail -3 | while IFS= read -r line; do echo "::notice title=callers total::${line}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.add 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.add::${line}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.add 2>&1 | head -4 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.add site::${escaped}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.remove 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.remove::${line}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.remove 2>&1 | head -4 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.remove site::${escaped}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.clear 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.clear::${line}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.clear 2>&1 | head -4 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.clear site::${escaped}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.iterator 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.iterator::${line}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.iterator 2>&1 | head -4 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.iterator site::${escaped}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.contains 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.contains::${line}"; done || true
-          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.contains 2>&1 | head -4 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.contains site::${escaped}"; done || true
+      - name: Tracked-set mutation sites (EntityTracker, notice cap 10)
+        shell: bash
+        run: |
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.add 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.add::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.add 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.add total::${line}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.remove 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.remove::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.remove 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.remove total::${line}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.clear 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.clear::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.clear 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.clear total::${line}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.iterator 2>&1 | head -1 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracked-set Set.iterator::${escaped}"; done || true
+          python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" Set.iterator 2>&1 | tail -1 | while IFS= read -r line; do echo "::notice title=tracked-set Set.iterator total::${line}"; done || true
       - name: Publish short evidence, including failures
         if: always() && inputs.mode != 'gc-ab' && !startsWith(inputs.mode, 'lithium-') && !startsWith(inputs.mode, 'rustnet-') && !startsWith(inputs.mode, 'rustchunk-') && !startsWith(inputs.mode, 'region-rust-') && !startsWith(inputs.mode, 'mcmt-')
         env:
