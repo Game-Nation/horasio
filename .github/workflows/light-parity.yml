@@ -1,0 +1,54 @@
+name: light parity (synthetic)
+
+# Runs the same synthetic block-light algorithm in Rust and Java on fixed seeds
+# and requires identical checksums. Measures the algorithm, not vanilla light.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [native/light-bench/**, tools/ci/bench/lightparity/**, .github/workflows/light-parity.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: rust (release)
+        run: |
+          set -uo pipefail
+          cd native/light-bench
+          cargo run --release -q > "$RUNNER_TEMP/rust.txt" 2>&1
+          rc=$?
+          echo "rust rc=$rc"
+          tail -2 "$RUNNER_TEMP/rust.txt"
+          echo "rust_out=$(tail -1 "$RUNNER_TEMP/rust.txt")" >> "$GITHUB_ENV"
+      - name: java
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/jl"
+          javac -d "$RUNNER_TEMP/jl" tools/ci/bench/lightparity/LightParity.java
+          java -cp "$RUNNER_TEMP/jl" LightParity > "$RUNNER_TEMP/java.txt" 2>&1
+          echo "java_out=$(tail -1 "$RUNNER_TEMP/java.txt")" >> "$GITHUB_ENV"
+      - name: parity check
+        run: |
+          set -uo pipefail
+          rs=$(echo "$rust_out" | grep -o 'checksum=[0-9]*')
+          js=$(echo "$java_out" | grep -o 'checksum=[0-9]*')
+          echo "::notice title=rust::$rust_out (synthetic)"
+          echo "::notice title=java::$java_out (synthetic)"
+          if [ -n "$rs" ] && [ "$rs" = "$js" ]; then
+            echo "::notice title=parity::PASS $rs"
+          else
+            echo "::error title=parity::FAIL rust=$rs java=$js"
+            exit 1
+          fi
