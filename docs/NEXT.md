@@ -536,3 +536,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ## OWNER NEEDS (2026-12-04)
 - BLOCKED: hibiridrust.rar (Google Drive id 1uOOm6XsObMmAnRcmEbH2ItJC7C15Xn2j, owner vasile716yt@gmail.com, 115,251,574 bytes) is above the connector's 100 MiB limit. download_file refused it, with and without return_download_url. read_file_text refused it (25 MB extraction cap). Needed: either the owner uploads it split into parts under 100 MiB each (e.g. `split -b 90M`), or a repo link to the same content. The file is not read; its contents are not in the repo.
 - Route taken the same turn: STUDY-V1 (Valence entity layer read, card updated, blob SHAs recorded).
+
+## OWNER NEEDS (2026-12-04, second file)
+- BLOCKED: rustmods.rar (Google Drive id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, owner vasile716yt@gmail.com, 110,741,152 bytes) is above the connector's 100 MiB (104,857,600 bytes) limit. Not downloaded (size known from metadata; same refusal as hibiridrust.rar). Needed: split it into parts under 100 MiB each and upload them to Drive (e.g. `split -b 90M rustmods.rar rustmods_part_`), or give a repo link.
+- OWNER RULE (2026-12-04): the ONLY mods allowed are the ones inside rustmods.rar (gameplay mods plus optimization mods chosen by the agent from that set). Do not add any other mod jar. The 14 plugins and the existing pack are not changed by this rule until the set is read. Gameplay mods are kept as-is; optimization choices are made from the set only.
+- Same route the same turn: none new yet; the next step needs the file contents.

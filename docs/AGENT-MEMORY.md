@@ -947,3 +947,8 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - get_file works (name, 115,251,574 bytes, RAR). download_file: refused, 100 MiB workspace limit. download_file with return_download_url: refused (the parameter is not in the schema; the error says not to repeat it). read_file_text: refused, 25 MB extraction cap.
 - Needed from owner: split upload under 100 MiB per part, or a direct link. Logged under OWNER NEEDS in docs/NEXT.md.
 - Valence read (STUDY-V1): chunk-indexed entity layer; visibility is chunk-based, which matches the RUST-01 finding that block distance alone is not the vanilla rule.
+
+### rustmods.rar — blocked by size; mod-set rule (2026-12-04)
+- Drive id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, 110,741,152 bytes, over the 100 MiB connector limit. Not downloaded.
+- Owner rule: only the mods in rustmods.rar may be used (gameplay plus optimization mods chosen by the agent from that set). No other mod jars.
+- Needed: split upload under 100 MiB per part, or a repo link. Logged under OWNER NEEDS.
