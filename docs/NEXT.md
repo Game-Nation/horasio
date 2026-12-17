@@ -604,3 +604,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Evidence: 3/3 owner-set runs drop 5/5 bots within 60 s; 3/3 no-mod runs drop 0/5. Server logs no tick over 2 s in either arm.
 - Next (time budget 20 min per cycle): bisect the 20 jars into two halves of 10 (mods_mode=half-a / half-b), 1 run each, then halve the guilty half. Keep the ports and bots identical. Stop when one jar or pair reproduces the drop 3 times.
 - Keep rules minimal: this is a goal (find the jar that drops bots), with a time budget, no extra checklist steps.
+
+### RUST-01 owner mods: keepalive cause found (2026-12-17)
+- Cause: connectivity-2.4-1.16.5.jar (per-packet network stats mixins). Full set minus this jar: 0/5 dropped (n=1; repeat run dispatched). Full set with it: 5/5 in 3 of 3 runs.
+- Options for the owner (decision needed, the jar must stay original): (a) run without connectivity (19 mods, the owner's mod list changes); (b) keep it and accept that the bots drop at a 60 s hold in this harness, then check whether a real client also drops. The harness is a bot, not a real client.
+- Next experiment: a 10-minute real-length hold (600 s) with and without connectivity, to see whether the drop is only early or stays.
+- Open: minus-cgm does not boot; vehicle-mod's removal leaves a mixin pointing at vehicle classes.

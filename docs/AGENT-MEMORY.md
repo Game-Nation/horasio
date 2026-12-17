@@ -1044,3 +1044,20 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Stall check (after the step fix): none 50029685600 — 0 "Can't keep up" lines; owner 50029699192 — 0 "Can't keep up" lines, 5 drops. So the drops happen WITHOUT a server tick over 2 s logged. Stall (>2 s) is not the cause at that granularity. Sub-2 s stalls, keepalive path, or bot-side timing are still open.
 - Root cause of the failed stall step: GitHub's default run shell is bash -e -o pipefail; grep returns 1 on zero matches. Fix: || true (commit in the workflow history). Same cause as the earlier failing boot step.
 - RSS at Done varies between runs (1.5 to 2.4 GB) in both arms; do not rank memory from one run.
+
+## 2026-12-17 — keepalive drops: bisect result (synthetic, 5 bots, 60 s hold)
+Full owner set (20 jars): 5/5 dropped in 3 of 3 runs. No mods: 0/5 in 3 of 3.
+Bisect (dependency-closed groups; half-splits were invalid because they fail boot on missing deps):
+- minus-cgm (no obfuscate/cgm/additional-guns/vehicle): does not boot (mixin error on vehicle class). Not testable this way.
+- minus-emote / minus-road / minus-supp: 5/5 dropped each. Not the cause.
+- only-deps (the 10 dependent jars alone): boots, 0/5 dropped.
+- only-nodep (the 10 dependency-free jars alone): does not boot.
+- no-small-deps (14 jars, without emote/road/supp groups): 5/5 in 2 of 2 runs.
+- cgm-nodepB (cgm + lazydfu, modernfix, modernlife, pamhc2foodcore, voicechat): 0/5.
+- cgm-nodepA (cgm + Modernxl, Pizzaland, cfm, connectivity, ferritecore): 5/5.
+- cgm-A2 (cgm + cfm, connectivity, ferritecore): 5/5. cgm-A1 (cgm + Modernxl, Pizzaland): does not boot.
+- cgm-B3 (cgm + cfm): 0/5. cgm-B4 (cgm + connectivity, ferritecore): 5/5.
+- cgm-C2 (cgm + ferritecore): 0/5. cgm-C1 (cgm + connectivity): 5/5 in 2 of 2 runs.
+- minus-conn (full set without connectivity-2.4-1.16.5.jar): 0/5 (1 run; repeat in progress).
+Cause: connectivity-2.4-1.16.5.jar. Its mixins (NettyPacketEncoderMixin, NetworkSystemMixin) count network stats for every packet. License in mods.toml is ARR (all rights reserved), so the code is not copied. No config switch found in the jar.
+No tick over 2 s was logged in any run ("Can't keep up" count 0), so the drop is not a logged server stall.
