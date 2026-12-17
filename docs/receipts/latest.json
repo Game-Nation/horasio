@@ -1,7 +1,9 @@
 {
   "task": "RUST-01 join spike vs chunk count (view-distance 4 vs 6, synthetic)",
   "base": "0c045fe7",
-  "commits": [],
+  "commits": [
+    "70a99600"
+  ],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50084028123",
     "https://github.com/Game-Nation/horasio/actions/runs/50075350870",
