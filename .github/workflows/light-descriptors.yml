@@ -6,6 +6,9 @@ name: light descriptors (bytecode, read only)
 # nothing is committed, no mods, no server run.
 
 on:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [.github/workflows/light-descriptors.yml]
   workflow_dispatch:
 
 permissions:
