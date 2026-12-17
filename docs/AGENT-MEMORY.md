@@ -1022,3 +1022,10 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Meaning: the server enforces the Forge mod list at login. Vanilla-protocol bots do not send the Forge handshake/mod list, so they are refused. This is the server working as designed for a real Forge client; it is NOT a measurement of load.
 - Earlier 30-bot holds (synthetic) used a different server without this mod set; they are not comparable to this result.
 - Next experiment (queue): give the bot the Forge mod list the client would send (FML2 handshake via minecraft-protocol-forge with the owner mod ids and versions from mods.toml), OR join with a real headless Forge 1.16.5 client. Label the result synthetic until a real client joins.
+
+## 2026-12-17 — owner set: Forge bots JOIN, then drop on keepAlive (synthetic, 5 bots, 60 s)
+- Run 50023903576. Join fixed by using PrismarineJS node-minecraft-protocol-forge from GitHub (master has forgeHandshake2/3 for 1.16; npm 1.0.0 only does FML|HS). Test dependency only, nothing copied into the repo. The repo has no detected license for that package (GitHub API lic null): do not vendor it.
+- Join outcomes: "joined in 2.7s / 3.1s / 2.9s" (3 entries in the outcome list; per-bot join count not parsed from the truncated JSON).
+- During the 60 s hold: 5 x "end: keepAliveError", dropped_during_hold=5. The server ran Done, RSS 1.56 GB at Done, 1.43 GB after 90 s, CPU ~2% idle.
+- Reading: not a capacity result. A keepalive timeout while idle can mean a server main-thread stall (earlier 25-player holds broke the same way on other builds) or a bot-side keepalive issue. Not yet separated.
+- Next experiment: log each bot's keepalive gap and the server's tick time (/tps or Spark-free timing from the log) during the hold; compare with the same bots on the vanilla-tuned server to split server stall from bot fault.
