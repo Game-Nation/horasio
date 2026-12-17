@@ -653,3 +653,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Tick window 1 (the join window) p99 217.052 ms, max 1023.5 ms. Windows 2–14: p99 ~10–16 ms, max 42–48 ms.
 - GC: 40 pauses, max pause 116.8 ms, pause share 0.215%, full GCs 0, allocation 56 MB/s.
 - Reading: the join window is the only window over 50 ms; steady state is under the bar. Next: correlate the window-1 maximum with gc.log pause timestamps and chunk loading before any Rust change.
+
+### Join window vs GC — negative (run 50078174060, synthetic, owner set minus-conn, 32 bots, 420 s)
+- Join window tick p99 244.694 ms, max 610.822 ms; a second window had max 388.705 ms with p99 18.4 ms.
+- GC pauses at or above 50 ms: 2 (58.2 ms and 99.8 ms), both about 111 s BEFORE the bots started, so they do not coincide with the join. GC is not the join-window cause.
+- Next experiment: chunk loading and join-time work on the same clock (per-window max against the chunk-send events on the server log); no Rust change before that.
+- Hybrid: the repo's candidate for the Forge+Bukkit build is Arclight 1.16.5 (PR #66 check "boot Arclight"), CatServer is the runner-up. Default applied: Arclight stays the candidate until an A/B on the same host says otherwise. No A/B yet.
