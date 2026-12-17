@@ -145,6 +145,7 @@ jobs:
           if grep -aq "Done (" boot.log; then
             mkdir -p "$GITHUB_WORKSPACE/.live"; (cd "$GITHUB_WORKSPACE/tools/ci/bot" && MOTION=walk timeout 170 node hold.js 127.0.0.1 25565 16 60 draft-walk "16" > "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>&1); echo "bot rc=$?"
             echo "::notice title=tracker parity live readout::$(cat /tmp/tkprobe.txt 2>/dev/null || echo none)"
+            echo "::notice title=tracker probe error file::$(cat /tmp/tkprobe_error.txt 2>/dev/null || echo none)"
             head -20 /tmp/tkprobe_mismatch.txt 2>/dev/null | while IFS= read -r l; do echo "::notice title=tracker mismatch detail::${l//'%'/'%25'}"; done || true
             echo "::notice title=draft bots walk::lines=$(wc -l < "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>/dev/null) rc_hint=$(grep -ac Error "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>/dev/null)"
             tail -4 "$GITHUB_WORKSPACE/.live/bots-draft.txt" | while IFS= read -r l; do echo "::notice title=draft bots::${l//'%'/'%25'}"; done || true

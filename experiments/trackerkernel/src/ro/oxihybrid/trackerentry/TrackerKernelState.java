@@ -69,6 +69,15 @@ public final class TrackerKernelState {
         return Math.max(Math.abs(ecx - cx), Math.abs(ecz - cz));
     }
 
+    private static void writeError(String line) {
+        try {
+            java.nio.file.Files.write(java.nio.file.Paths.get("/tmp/tkprobe_error.txt"),
+                (line + "\n").getBytes());
+        } catch (Throwable ignored) {
+            // readout only
+        }
+    }
+
     private static void writeMismatch(String line) {
         try {
             java.nio.file.Files.write(java.nio.file.Paths.get("/tmp/tkprobe_mismatch.txt"),
@@ -158,6 +167,8 @@ public final class TrackerKernelState {
             probeErr++;
             if (probeErr == 1) {
                 System.out.println("TRACKERKERNEL-PARITY probe error " + t);
+                StackTraceElement[] st = t.getStackTrace();
+                writeError("probe error " + t + (st.length > 0 ? " at " + st[0] : ""));
             }
         }
     }
