@@ -88,7 +88,7 @@ jobs:
           mkdir -p mods plugins
           case "${{ inputs.mods_mode }}" in
             none) echo "::notice title=mods_mode::none (control: no mods)";;
-            minus-*|only-*)
+            minus-*|only-*|no-small-deps)
               EX=""
               case "${{ inputs.mods_mode }}" in
                 minus-cgm) EX="obfuscate-* cgm-* additional-guns-* vehicle-mod-*";;
@@ -96,6 +96,7 @@ jobs:
                 minus-road) EX="roadstuff-* mapperbase-*";;
                 minus-supp) EX="supplementaries-* selene-*";;
                 only-nodep) EX="obfuscate-* cgm-* additional-guns-* vehicle-mod-* emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-*";;
+                no-small-deps) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-*";;
                 only-deps) EX="Modernxl* Pizzaland_* cfm-* connectivity-* ferritecore-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-*";;
                 *) echo "unknown minus group"; exit 1;;
               esac
