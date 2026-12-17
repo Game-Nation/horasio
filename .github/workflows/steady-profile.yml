@@ -453,6 +453,21 @@ jobs:
             grep -a 'error' "$OUT/javac.log" | head -8 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker mixin javac::${escaped}"; done
             exit 1
           fi
+      - name: func_219400_b compact body, ops 1-80 (read only)
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          [ -n "$jar" ] || { echo "::notice title=compact::no forge server jar"; exit 0; }
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > "$RUNNER_TEMP/et2.txt" 2>&1 || true
+          python3 tools/ci/javap_compact.py "$RUNNER_TEMP/et2.txt" func_219400_b > "$RUNNER_TEMP/b1.txt" || true
+          sed -n '1,80p' "$RUNNER_TEMP/b1.txt" | paste -sd ';' | fold -w 230 | head -10 | while IFS= read -r l; do echo "::notice title=func_219400_b ops 1-80::${l//'%'/'%25'}"; done || true
+
+      - name: func_219400_b compact body, ops 81-160 and OPS count (read only)
+        run: |
+          set -uo pipefail
+          sed -n '81,160p' "$RUNNER_TEMP/b1.txt" | paste -sd ';' | fold -w 230 | head -8 | while IFS= read -r l; do echo "::notice title=func_219400_b ops 81-160::${l//'%'/'%25'}"; done || true
+          tail -1 "$RUNNER_TEMP/b1.txt" | while IFS= read -r l; do echo "::notice title=func_219400_b op count::${l}"; done || true
+
       - name: TrackedEntity send conditions (func_219455_b, func_219454_a bodies, read only)
         run: |
           set -uo pipefail
