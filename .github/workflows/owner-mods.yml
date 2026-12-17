@@ -19,6 +19,10 @@ on:
         description: "Boot wait limit"
         required: false
         default: "300"
+      alloc_profile:
+        description: "true = record JFR allocation samples during the bot hold and summarise top allocation classes and sites (measurement only)"
+        required: false
+        default: "false"
       bots:
         description: "bot count for the hold (default 5)"
         required: false
@@ -134,7 +138,8 @@ jobs:
           mkdir -p "$RUNNER_TEMP/probe/classes/META-INF" && javac --release 8 -nowarn -cp "$CP" -d "$RUNNER_TEMP/probe/classes" "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/bench/tickprobe/TickProbe.java" 2>"$RUNNER_TEMP/probe/javac.err" && cp "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/mods.toml" "$RUNNER_TEMP/probe/classes/META-INF/mods.toml" && (cd "$RUNNER_TEMP/probe/classes" && jar cf "$RUNNER_TEMP/srv/mods/tickprobe-bench.jar" .) && echo "::notice title=probe::bench tick probe built (measurement only, not gameplay)" || { echo "::warning title=probe::probe build failed"; head -c 300 "$RUNNER_TEMP/probe/javac.err" 2>/dev/null; }
           RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
           [ -n "$RUNJAR" ] || { echo "::error::no Forge run jar"; exit 4; }
-          (java -Xms3G -Xmx3G -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
+          JFR_OPT=""; [ "${{ inputs.alloc_profile }}" = "true" ] && JFR_OPT="-XX:StartFlightRecording=filename=$RUNNER_TEMP/srv/alloc.jfr,settings=profile,dumponexit=true"
+          (java -Xms3G -Xmx3G $JFR_OPT -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
           limit=${{ inputs.seconds }}
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
@@ -163,6 +168,7 @@ jobs:
             cd "$RUNNER_TEMP/srv"
           fi
           pkill -f "$RUNJAR" || true
+          sleep 8
           echo "boot.log lines: $(wc -l < boot.log)"
           {
             echo "## Owner mod set boot"
@@ -170,6 +176,17 @@ jobs:
             echo "- plugins on server: $(ls plugins/*.jar 2>/dev/null | wc -l) of 14 (skipped ones are named in plugins.txt)"
             echo "- Done reached: $(grep -aq 'Done (' boot.log && echo yes || echo no)"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: allocation profile (only when alloc_profile=true)
+        if: ${{ always() && inputs.alloc_profile == 'true' }}
+        run: |
+          set -uo pipefail
+          if [ -f "$RUNNER_TEMP/srv/alloc.jfr" ]; then
+            python3 tools/ci/alloc_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 10 > "$RUNNER_TEMP/alloc.txt" 2>&1
+            while IFS= read -r l; do echo "::notice title=alloc::${l//'%'/'%25'}"; done < "$RUNNER_TEMP/alloc.txt"
+          else
+            echo "::warning title=alloc::no alloc.jfr recorded"
+          fi
+
       - name: GC and CPU summary (owner set, from gc.log; synthetic harness)
         if: always()
         run: |
