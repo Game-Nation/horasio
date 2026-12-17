@@ -434,6 +434,20 @@ jobs:
           python3 tools/ci/javap_body.py "$RUNNER_TEMP/ms.txt" func_230512_b_ 2 2>&1 || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | head -12 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=EntityTracker callers of func_219400_b::${escaped}"; done || true
           python3 tools/ci/javap_callers.py "$RUNNER_TEMP/et.txt" func_219400_b 2>&1 | tail -3 | while IFS= read -r line; do echo "::notice title=callers total::${line}"; done || true
+      - name: Tracker mixin draft compile check (experiments/trackerkernel, not configured)
+        shell: bash
+        run: |
+          set -uo pipefail
+          jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
+          if [ -z "$jar" ]; then echo "::notice title=tracker mixin compile::no forge server jar found"; exit 0; fi
+          OUT="$RUNNER_TEMP/trackermixin"; mkdir -p "$OUT/classes"
+          if ! bash tools/ci/fetch_mixin_jar.sh '' "$OUT/mixin.jar" > "$OUT/fetch.log" 2>&1; then echo "::notice title=tracker mixin compile::mixin annotations not fetched"; exit 0; fi
+          if javac -proc:none -d "$OUT/classes" -cp "$jar:$OUT/mixin.jar" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java > "$OUT/javac.log" 2>&1; then
+            echo "::notice title=tracker mixin compile::COMPILE ok against ${jar##*/}"
+          else
+            head -20 "$OUT/javac.log" | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker mixin javac::${escaped}"; done
+            exit 1
+          fi
       - name: Tracker entity and player fields (getfield/invoke in func_219400_b, func_219399_a)
         shell: bash
         run: |
