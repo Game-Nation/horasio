@@ -1,47 +1,25 @@
 {
-  "task": "RUST-01 CPU profile of the join path (synthetic, owner set minus-conn)",
-  "base": "f2ed47af",
-  "commits": [
-    "05f7f58f"
-  ],
+  "task": "RUST-01 join-window variance vs view-distance (synthetic)",
+  "base": "ce623991",
+  "commits": [],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+    "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
   ],
   "claims": [
     {
-      "text": "ServerChunkProvider 10.2% of game frames",
-      "value": "10.2% net.minecraft.world.server.ServerChunkProvider.func_222872_a",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+      "text": "view-distance 5 join window p99 202.174 ms",
+      "value": "p99_ms=202.174",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
     },
     {
-      "text": "SectionLightStorage 3.9% of game frames",
-      "value": "3.9% net.minecraft.world.lighting.SectionLightStorage.func_215517_b",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
-    },
-    {
-      "text": "join window worst p99 159.508 ms",
-      "value": "p99_worst_ms=159.508",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
-    },
-    {
-      "text": "join window max 692.608 ms",
-      "value": "max_ms=692.608",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+      "text": "view-distance 5 join window max 600.299 ms",
+      "value": "max_ms=600.299",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
     },
     {
       "text": "0 dropped during hold",
       "value": "dropped_during_hold\":0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
-    },
-    {
-      "text": "GC max pause 71.7 ms, 0 full GCs",
-      "value": "\"max_pause_ms\": 71.7",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
-    },
-    {
-      "text": "DirectMethodHandle allocation 10.4%",
-      "value": "10.4% java.lang.invoke.DirectMethodHandle.allocateInstance(Object)",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
     }
   ],
   "synthetic": true

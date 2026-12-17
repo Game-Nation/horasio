@@ -681,3 +681,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Join window this run: p99 159.508 ms (worst of 10 windows), max 692.608 ms, 0 dropped, 3 bots joined.
 - Reading: the join path is chunk provider plus light propagation, not GC (GC max pause 71.7 ms, 0 full GCs). Candidate for a Rust port: light propagation (SectionLightStorage/LightEngine), which is bounded and testable against Java output. Parity on the server and a same-input A/B are required before any Rust code enters the server.
 - Owner decision needed: no server cut is planned from this; the next step is a bounded Rust light-kernel spec (Java oracle first).
+
+### Correction to the view-distance result — view-distance 5 (run 50089385634, synthetic, 32 bots, 300 s, minus-conn)
+- view-distance 5: join window p99 202.174 ms, max 600.299 ms, 0 dropped, 3 bots joined.
+- Across single runs the join p99 is 109 ms (vd 4, run 50084028123), 202 ms (vd 5), 159–245 ms (vd 6, three runs). The earlier reading "halving view-distance halves join p99" rests on ONE vd-4 run and is NOT established. Variance between runs is larger than the vd effect seen so far.
+- Next: repeat vd 4 and vd 6 (at least 3 runs each, same config) before any conclusion. No server setting change and no Rust change is justified by the current data.
