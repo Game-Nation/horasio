@@ -128,8 +128,8 @@ jobs:
         if: always()
         run: |
           cd "$RUNNER_TEMP/srv" 2>/dev/null || exit 0
-          st=$(grep -ac "Can.t keep up" boot.log); st=${st:-0}
-          mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1); mx=${mx:-0}
+          st=$(grep -ac "Can.t keep up" boot.log || true); st=${st:-0}
+          mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1 || true); mx=${mx:-0}
           echo "::notice title=stalls::${st} lines, max ${mx} ms behind (mods_mode=${{ inputs.mods_mode }})"
           exit 0
 
