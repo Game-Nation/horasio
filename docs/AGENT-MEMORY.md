@@ -825,3 +825,14 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Same data and ticks: Java HashSet per entity 131,969 ns/tick; Rust batched via JNI 43,896 ns/tick; ratio 3.01×. HashSet arm parity: 0 mismatches.
 - Bitset control this run: 68,593 ns/tick (1.56×). The previous run gave 103,429 ns/tick for the same control (1.47×), so run-to-run noise on the control is large. Use the HashSet ratio as the server-like number, with that noise in mind.
 - Synthetic, 400 entities × 100 players, 600 ticks. Not a server result. Next: decide on a flagged wiring behind a switch, with the viewer-spectator fallback, and run the 30-bot A/B.
+
+### RUST-01 — per-tick hook point for the tracker kernel (run 49940850339, commit e919cdff)
+- `EntityTracker.func_219397_a(List<ServerPlayerEntity>)` (updatePlayers, per tracker per tick) loops players and calls `func_219400_b(player)` for each. This is the batch point: one kernel call covers all entities × players per tracker.
+- The earlier 3 callers (`func_219180_a`, `func_219210_a`, `func_219183_a` in `ChunkManager`) are single-pair entry points for chunk watch, entity add and player move. They must keep calling the Java path or update the kernel state.
+- Wiring spec (not implemented):
+  1. Kernel owns the tracked bitset per tracker. It must be kept in sync with the Java HashSet on every other mutation: entity add (`func_219210_a`), untrack, tracker removal, and any `clear`. Rebuilding the bitset from the Java set each tick would cost what the kernel saves.
+  2. Viewer-spectator term: if any player in the list is a spectator, use the vanilla loop for that tick.
+  3. Entity-side spectator and passenger terms are fed in as `entity_ok` and `passenger_ranges`. The passenger range needs `func_229843_b_` per entity; currently this is read-only evidence.
+  4. For each delta, apply the same Java side effects as the vanilla pair path: add plus `TrackedEntity.func_219455_b` under its chunk/field condition, or remove plus `func_219454_a`. Order must match the kernel output order.
+  5. Gate: feature flag off by default; parity test on the live tracker in the hold harness before any A/B.
+- The `func_219397_a` hook is the single batch site; state sync is the real risk. This is the next implementation step.
