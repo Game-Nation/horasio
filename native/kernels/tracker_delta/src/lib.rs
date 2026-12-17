@@ -59,7 +59,7 @@ pub fn step(
     state: &mut [u64],
     out: &mut Vec<Delta>,
 ) -> Result<usize, &'static str> {
-    if players.len() % 2 != 0 || entities.len() % 2 != 0 {
+    if !players.len().is_multiple_of(2) || !entities.len().is_multiple_of(2) {
         return Err("coordinate array must hold x,z pairs");
     }
     let np = players.len() / 2;
@@ -113,7 +113,7 @@ pub fn chunk_step(
     state: &mut [u64],
     out: &mut Vec<Delta>,
 ) -> Result<usize, &'static str> {
-    if players.len() % 2 != 0 || entities.len() % 2 != 0 {
+    if !players.len().is_multiple_of(2) || !entities.len().is_multiple_of(2) {
         return Err("coordinate array must hold x,z pairs");
     }
     let np = players.len() / 2;

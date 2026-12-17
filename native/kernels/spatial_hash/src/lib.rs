@@ -146,7 +146,7 @@ pub fn brute_force_pairs(boxes: &[f64], out: &mut [i32]) -> i32 {
     // snapshot of ZERO boxes and the function returned "no pairs" with
     // `OK`. A silent zero is the worst possible answer here -- it reads as
     // "nothing collides". Refusing is the only honest outcome.
-    if boxes.len() % FLOATS_PER_BOX != 0 {
+    if !boxes.len().is_multiple_of(FLOATS_PER_BOX) {
         return code::ERR_BOX_LAYOUT;
     }
     let count = boxes.len() / FLOATS_PER_BOX;
@@ -157,7 +157,7 @@ pub fn brute_force_pairs(boxes: &[f64], out: &mut [i32]) -> i32 {
     // them in sync by construction. `chunks_exact` is what makes the stride
     // explicit: one chunk is one box, so there is no index arithmetic left to
     // get wrong.
-    for (i, _chunk) in boxes.chunks_exact(FLOATS_PER_BOX).enumerate() {
+    for i in 0..boxes.len() / FLOATS_PER_BOX {
         let Some(a) = read_box(boxes, i) else {
             return code::ERR_BOX_LAYOUT;
         };
@@ -185,7 +185,7 @@ pub fn brute_force_pairs(boxes: &[f64], out: &mut [i32]) -> i32 {
 /// points has no meaningful cell size, and the caller should not run the
 /// kernel on it.
 pub fn choose_cell_size(boxes: &[f64]) -> Option<CellSize> {
-    if boxes.len() % FLOATS_PER_BOX != 0 {
+    if !boxes.len().is_multiple_of(FLOATS_PER_BOX) {
         return None;
     }
     let mut ex = 0.0f64;
@@ -193,7 +193,7 @@ pub fn choose_cell_size(boxes: &[f64]) -> Option<CellSize> {
     let mut ez = 0.0f64;
     // No index at all here: nothing in the body needs one. Same chunks_exact
     // stride as above, for the same reason.
-    for (i, _chunk) in boxes.chunks_exact(FLOATS_PER_BOX).enumerate() {
+    for i in 0..boxes.len() / FLOATS_PER_BOX {
         let b = read_box(boxes, i)?;
         if !b.is_finite() {
             return None;
@@ -316,7 +316,7 @@ pub fn hashed_pairs(
         return code::ERR_BAD_CELL;
     }
     // Same truncation trap as `brute_force_pairs`: refuse a half box.
-    if boxes.len() % FLOATS_PER_BOX != 0 {
+    if !boxes.len().is_multiple_of(FLOATS_PER_BOX) {
         return code::ERR_BOX_LAYOUT;
     }
     let count = boxes.len() / FLOATS_PER_BOX;
@@ -328,7 +328,7 @@ pub fn hashed_pairs(
     let mut span_x = 0i64;
     let mut span_y = 0i64;
     let mut span_z = 0i64;
-    for (i, _chunk) in boxes.chunks_exact(FLOATS_PER_BOX).enumerate() {
+    for i in 0..boxes.len() / FLOATS_PER_BOX {
         let Some(b) = read_box(boxes, i) else {
             return code::ERR_BOX_LAYOUT;
         };
@@ -384,7 +384,7 @@ pub fn hashed_pairs(
     let (cell_lo, cell_hi) = scratch.ranges();
 
     let mut w = 0usize;
-    for (i, _chunk) in boxes.chunks_exact(FLOATS_PER_BOX).enumerate() {
+    for i in 0..boxes.len() / FLOATS_PER_BOX {
         let Some(a) = read_box(boxes, i) else {
             return code::ERR_BOX_LAYOUT;
         };

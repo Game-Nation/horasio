@@ -101,6 +101,10 @@ pub unsafe extern "C" fn ohi_tracker_step(
 ///   static native int chunkStep(double[] players, double[] entities, double[] passengerRanges,
 ///                               int[] entityOk, int viewDistance, long[] state, int[] out);
 /// Same `out` layout and return contract as `step`.
+///
+/// # Safety
+/// Called by the JVM with a valid `JniEnv` and array references, as for `step`;
+/// the arrays are read only within their lengths.
 #[export_name = "Java_ro_oxihybrid_tracker_NativeTracker_chunkStep"]
 pub unsafe extern "C" fn ohi_tracker_chunk_step(
     env: JniEnv,
