@@ -898,3 +898,29 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Hypothesis V2 (add chunk gate: forced || chunkDist <= view) is REJECTED: mismatch_v2=3,642,442 of 5,582,750 in 49978434983. The chunk-field reading (`field_70164_aj`, `field_70176_ah` as chunk coords) or the gate's form is wrong. Do not use V2.
 - Open: the rare residual mismatch is not explained. Its cause could be the lastPos used by vanilla vs the probe's read at HEAD, or an add/remove order detail. Next: log the pre-update lastPos and the post-update lastPos, and the TrackedEntity identity, for the mismatch cases only.
 - Gate: a batch path must not claim exact parity at this level until the residual is explained. At ~1.4e-6 per pair it is small, but it is not zero.
+
+### Reference list: Rust Minecraft server projects (source: https://dayssincelastrustmcserver.com/, read 2026-12-04)
+The page tracks the last release of a Minecraft server written in Rust (10 days at the read; Calcite and BeichenMC released 6 Dec 2026). Each is a full server reimplementation, so none runs the owner's unchanged Forge mods or 14 Bukkit plugins. Use them as references for techniques (networking, chunk/entity tracking, world storage), not as a replacement. Listed by release date, newest first:
+- Calcite, 6 Dec 2026 — https://github.com/tinuxongit/calcite
+- BeichenMC, 6 Dec 2026 — https://github.com/beichenmc/beichenmc
+- Soulshale, 24 Nov 2026 — https://soulshale.org/
+- gritmc, 23 Oct 2026 — https://github.com/PointOfPressure/gritmc
+- Horizon, 11 Oct 2026 — https://playhorizon.dev/
+- Coral, 18 Jun 2026 — https://github.com/Rinny-Inc/Coral
+- Infrarust, 8 Jun 2026 — https://infrarust.dev/ (proxy)
+- Temper, 29 Apr 2026 — https://temper-mc.com/
+- Spinel, 1 Nov 2025 — https://github.com/Spinel-MC/Spinel
+- Steel MC, 15 Oct 2025 — https://steelmc.dev/
+- PicoLimbo, 13 May 2025 — https://github.com/Quozul/PicoLimbo (limbo, auth/login server)
+- KittyMC, 28 Mar 2025 — https://github.com/Kek5chen/kittymc
+- Oxide, 26 Mar 2025 — https://git.thetxt.io/thetxt/oxide
+- PKMC, 20 Jan 2025 — https://github.com/Vulae/pkmc
+- FerrumC, 8 Sep 2024 — https://github.com/sweattypalms/ferrumc
+- Pumpkin, 30 Jul 2024 — https://pumpkinmc.org/
+- Hyperion, 14 Mar 2024 — https://github.com/andrewgazelka/hyperion (high-player-count design)
+- Cactus, 5 Jan 2023 — https://github.com/Cactus-minecraft-server/CactusMC
+- Valence, 3 Sep 2022 — https://github.com/valence-rs/valence (Rust server framework)
+- Bamboo, 26 Jan 2022 — https://github.com/macmv/bamboo
+- MCHPRS, 19 Jun 2020 — https://github.com/MCHPR/MCHPRS (redstone server)
+- Feather, 31 Aug 2019 — https://github.com/feather-rs/feather
+Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-count, ECS-based tracking design; read their entity-tracking code before writing any batch path. Not yet read in this session.
