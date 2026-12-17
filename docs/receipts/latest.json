@@ -1,38 +1,32 @@
 {
-  "task": "Steady-state tick p99 with 19 jars (connectivity removed), 32 bots held 420 s",
-  "base": "7ae7c47f",
+  "task": "Rust std-only pattern benchmarks on the runner (six patterns, parity checked); not server numbers",
+  "base": "9c3616d7",
   "commits": [
-    "beecd292"
+    "7c4ec9ad"
   ],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50060459098",
-    "https://github.com/Game-Nation/horasio/actions/runs/50060473979"
+    "https://github.com/Game-Nation/horasio/actions/runs/50063189871"
   ],
   "claims": [
     {
-      "text": "run 1: 0 bots dropped in 420 s hold",
-      "value": "dropped_during_hold\":0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
+      "text": "binary_search vs contains: 886x (parity ok)",
+      "value": "binary_search_vs_contains_1000q_1M before_ms=92.952 after_ms=0.105 speedup=886.30x",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50063189871"
     },
     {
-      "text": "run 1: worst steady-state window p99 17.122 ms",
-      "value": "p99_ms=17.122",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
+      "text": "swap_remove vs remove: 193x (parity ok)",
+      "value": "swap_remove_1000x10k before_ms=5.036 after_ms=0.026 speedup=193.01x",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50063189871"
     },
     {
-      "text": "run 1: join window p99 221.376 ms",
-      "value": "p99_worst_ms=221.376",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
+      "text": "BufWriter vs unbuffered 100k lines: 32x (parity ok)",
+      "value": "buffered_writes_100k_lines before_ms=35.536 after_ms=1.120 speedup=31.73x",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50063189871"
     },
     {
-      "text": "run 2: worst steady-state window p99 10.016 ms",
-      "value": "p99_ms=10.016",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060473979"
-    },
-    {
-      "text": "run 1: single-tick stall 583.777 ms in one window",
-      "value": "max_ms=583.777",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50060459098"
+      "text": "select_nth_unstable top-3 of 10M: 18x (parity ok)",
+      "value": "select_nth_unstable_top3_of_10M before_ms=240.035 after_ms=13.183 speedup=18.21x",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50063189871"
     }
   ],
   "synthetic": true

@@ -1098,3 +1098,15 @@ Runs 50060459098 and 50060473979: 0 bots dropped in both (all 32 held the whole 
 - One single-tick spike per run in a mid window: max 584 ms (run 50060459098) and 417 ms (run 50060473979). Not separated (GC pauses in these runs were <= ~90 ms, so GC alone does not explain it).
 - CPU 38 and 24 percent of one core over the hold; RSS about 2.86 GB.
 Reading: with connectivity removed and 32 bots held, steady-state p99 is about 8-17 ms, well under 50 ms. The first window and the single stalls are what still break the bar.
+
+## 2026-12-17 — std-only Rust patterns on the runner (synthetic micro-benchmarks, parity checked)
+Run 50063189871. Not server numbers.
+| pattern | before ms | after ms | speedup |
+| --- | --- | --- | --- |
+| binary_search vs contains (1000 q, 1M ids) | 92.952 | 0.105 | 886x |
+| swap_remove vs remove (1000 x 10k) | 5.036 | 0.026 | 193x |
+| select_nth_unstable top-3 of 10M | 240.035 | 13.183 | 18x |
+| BufWriter vs unbuffered (100k lines) | 35.536 | 1.120 | 32x |
+| sort_by_cached_key (100k names) | 80.123 | 15.769 | 5x |
+| entry or_insert_with (100k, 90% cached) | 25.996 | 5.718 | 4.6x |
+smallvec inline-4: not measured (crate not available offline).

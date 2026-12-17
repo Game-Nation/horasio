@@ -635,3 +635,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Result, runs 50060459098 and 50060473979 (32 bots, 420 s, 0 dropped): steady-state windows p99 8.2-17.1 ms; join window p99 206-221 ms; one single-tick stall 417-584 ms per run.
 - Still failing the brief's bar: the join window and the single-tick stalls. Next: separate join stalls (bots join first, measure from the 2nd window) and find the cause of the single 0.4-0.6 s tick (correlate with gc.log timestamps and chunk loading).
 - Brief items not started: 24 h soak (needs a background workflow), the Rust-first server, and the other hybrid comparison.
+
+### Rust patterns on the runner (2026-12-17, run 50063189871, synthetic micro-benchmarks)
+- `native/patterns-bench` (std only): six patterns, each old vs new with a parity check, all parity=ok. Speedups on the CI runner: binary_search vs contains 886x, swap_remove 193x, select_nth_unstable top-3 of 10M 18x, buffered writes 32x, sort_by_cached_key 5x, entry or_insert_with 4.6x. smallvec: not measured (crate not available offline).
+- These numbers are NOT server numbers. The server's hot code is Java (Forge). A pattern enters the server only after a profile shows it in a real tick and an A/B on the real server shows a gain.
+- Next: find which of these shapes a real tick uses (the tick-spike probe points to chunk/entity work, not yet profiled) and port that one with a parity test.
+- Owner decision (2026-12-17): connectivity removed from the server set; no other gameplay mod removed. Licences: copying from AGPL/GPL/MPL projects is not done without a licence clearance, even when the owner would accept it; they are reimplemented from the idea only.
