@@ -57,27 +57,14 @@ jobs:
           javap -c -p -classpath "$jar" 'net.minecraft.entity.Entity' > ent.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" ent.txt func_174827_a 1 > canbeseen.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "Entity func_174827_a" canbeseen.txt 3000 2
-      - name: ChunkManager gate and holder bodies
+      - name: ChunkManager distance and predicate bodies
         run: |
+          set -uo pipefail
           cd "$RUNNER_TEMP/forge"
           jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
           javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager' > cm-full.txt 2>&1 || true
-          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'access$500' 1 > gate500.txt 2>&1 || true
-          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "access500 body" gate500.txt 3500 4
-          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'func_219215_b' 1 > gate215.txt 2>&1 || true
-          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "func219215 body" gate215.txt 3500 4
-      - name: ChunkManager dump diagnostics
-        run: |
-          cd "$RUNNER_TEMP/forge"
-          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
-          javap -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager' > cm-sig.txt 2>&1 || true
-          javap -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > et-sig.txt 2>&1 || true
-          {
-            echo "jar=$jar"; ls -la "$jar"; echo "cm-sig lines: $(wc -l < cm-sig.txt)"; echo "et-sig lines: $(wc -l < et-sig.txt)";
-            head -c 400 cm-sig.txt; echo;
-            echo "--- access (cm) ---"; grep -F 'access$' cm-sig.txt | head -12;
-            echo "--- 219219 (cm) ---"; grep -F '219219' cm-sig.txt | head -5;
-            echo "--- access (et) ---"; grep -F 'access$' et-sig.txt | head -5;
-            true;
-          } > diag.txt 2>&1 || true
-          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "diag" diag.txt 3500 3
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'func_219232_a' 1 > dist.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "func219232 body" dist.txt 3500 2
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > et-full.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" et-full.txt 'func_219400_b' 8 > pred-full.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "pred full" pred-full.txt 3300 4
