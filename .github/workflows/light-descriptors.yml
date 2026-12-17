@@ -51,12 +51,6 @@ jobs:
           grep -rla 'func_215517_b' ex --include='*.class' | sed 's#^ex/##' > hits_215517.txt || true
           while IFS= read -r h; do echo "::notice title=func_215517_b holder::$h"; done < hits_215517.txt
           echo "::notice title=func_215517_b hit count::$(wc -l < hits_215517.txt)"
-          javap -p -classpath "$jar" net.minecraft.world.lighting.LightEngine > le.txt 2>&1 || true
-          echo "::notice title=LightEngine lines::$(wc -l < le.txt)"
-          head -8 le.txt | while IFS= read -r l; do echo "::notice title=LE head::$l"; done
-          n=0
-          while IFS= read -r l; do n=$((n+1)); echo "::notice title=LE $n::$l"; done < <(grep '(' le.txt | head -30)
-          exit 0
           for h in $(sed 's#\.class$##; s#/#.#g' hits_215517.txt | head -6); do javap -p -s -classpath "$jar" "$h" >> hits_sigs.txt 2>&1 || true; done
           grep -E 'func_215517_b' hits_sigs.txt | head -10 | while IFS= read -r l; do echo "::notice title=func_215517_b sig::$l"; done
       - name: publish text artifact (no jars)
@@ -69,3 +63,19 @@ jobs:
             ${{ runner.temp }}/forge/hits_215517.txt
             ${{ runner.temp }}/forge/hits_sigs.txt
           if-no-files-found: ignore
+      - name: LightEngine javap (dump)
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/forge"
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          javap -p -classpath "$jar" net.minecraft.world.lighting.LightEngine > le.txt 2>&1 || true
+          echo "::notice title=LE lines::$(wc -l < le.txt)"
+      - name: LightEngine methods 1-10
+        run: |
+          cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '1,10p' | while IFS= read -r l; do echo "::notice title=LE a::$l"; done
+      - name: LightEngine methods 11-20
+        run: |
+          cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '11,20p' | while IFS= read -r l; do echo "::notice title=LE b::$l"; done
+      - name: LightEngine methods 21-30
+        run: |
+          cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '21,30p' | while IFS= read -r l; do echo "::notice title=LE c::$l"; done
