@@ -24,6 +24,7 @@ public final class TrackerKernelDraftMod {
                 }
             }
             System.out.println("TRACKERKERNEL-DRAFT mixin injected_methods=" + injected);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> System.out.println("TRACKERKERNEL-PARITY final pairs=" + ro.oxihybrid.trackerkernel.TrackerKernelState.pairs + " agree=" + ro.oxihybrid.trackerkernel.TrackerKernelState.agree + " mismatch=" + ro.oxihybrid.trackerkernel.TrackerKernelState.mismatch + " self=" + ro.oxihybrid.trackerkernel.TrackerKernelState.selfSkips + " probe_err=" + ro.oxihybrid.trackerkernel.TrackerKernelState.probeErr)));
         } catch (Throwable t) {
             System.out.println("TRACKERKERNEL-DRAFT check failed " + t);
         }
