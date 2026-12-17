@@ -56,3 +56,9 @@ jobs:
           javap -c -p -classpath "$jar" 'net.minecraft.entity.Entity' > ent.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" ent.txt func_174827_a 1 > canbeseen.txt 2>&1 || true
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "Entity func_174827_a" canbeseen.txt 3000 2
+          javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager' > cm-full.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'access$500' 1 > gate500.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "access500 body" gate500.txt 3500 4
+          python3 "$GITHUB_WORKSPACE/tools/ci/javap_body.py" cm-full.txt 'func_219219_b' 1 > holder.txt 2>&1 || true
+          python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "getHolder body" holder.txt 3000 2
+
