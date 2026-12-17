@@ -64,6 +64,15 @@ jobs:
           while IFS= read -r line; do echo "::error title=owner set::${line:0:250}"; done < "$RUNNER_TEMP/verify.txt"
           exit $rc
 
+      - name: server stalls during the hold (from boot.log)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/srv" 2>/dev/null || exit 0
+          st=$(grep -ac "Can.t keep up" boot.log); st=${st:-0}
+          mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1); mx=${mx:-0}
+          echo "::notice title=stalls::${st} lines, max ${mx} ms behind (mods_mode=${{ inputs.mods_mode }})"
+          exit 0
+
       - name: plugins (hash-checked; skipped entries are named)
         run: |
           set -uo pipefail
@@ -116,8 +125,6 @@ jobs:
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
             cd "$RUNNER_TEMP/srv"
           fi
-          st=$(grep -a "Can.t keep up" boot.log | wc -l); mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1)
-          echo "::notice title=stalls::${st} \"can't keep up\" lines in boot.log; max ${mx:-0} ms (mods_mode=${{ inputs.mods_mode }})"
           pkill -f "$RUNJAR" || true
           echo "boot.log lines: $(wc -l < boot.log)"
           {
