@@ -673,3 +673,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Steady windows at view-distance 4: p99 6.4–8.2 ms (view-distance 6: 10–16 ms). GC at view-distance 4: max pause 41.2 ms, 0 pauses at or above 50 ms, 0 full GCs.
 - Reading: the join spike follows the number of chunks being sent. Halving view-distance roughly halves join p99 but does not reach the 50 ms bar. The fix has to be on the chunk-send path, not GC. Next: profile chunk send/encode during the join window (Java side first; a Rust kernel only after a measured gain and parity on the server).
 - Pending owner choice: view-distance is a server setting, so the bar needs a player-count decision (the join spike is per-join, not per-hold).
+
+### CPU profile of the join path (run 50086900408, synthetic, owner set minus-conn, 32 bots, 300 s, JFR execution samples)
+- Shares of sampled stacks over the whole run (not host CPU). Leaf frames (SRG names, from the JVM; mappings not resolved here): ServerChunkProvider.func_222872_a 10.2%; LongOpenHashSet.add 3.9%; AbstractBlockState.func_204520_s 3.7%; LightEngine.func_227468_a_ 2.7%.
+- First game frames: ServerChunkProvider 10.2%; SectionLightStorage.func_215517_b 3.9%; EntityDataManager.func_187219_c 3.2%; LightEngine 2.7%.
+- Allocation in the same run: DirectMethodHandle.allocateInstance 10.4%, StreamSupport.stream 8.4%, SkyLightEngine.func_215480_b 5.7%, ReferencePipeline.filter 4.3%.
+- Join window this run: p99 159.508 ms (worst of 10 windows), max 692.608 ms, 0 dropped, 3 bots joined.
+- Reading: the join path is chunk provider plus light propagation, not GC (GC max pause 71.7 ms, 0 full GCs). Candidate for a Rust port: light propagation (SectionLightStorage/LightEngine), which is bounded and testable against Java output. Parity on the server and a same-input A/B are required before any Rust code enters the server.
+- Owner decision needed: no server cut is planned from this; the next step is a bounded Rust light-kernel spec (Java oracle first).

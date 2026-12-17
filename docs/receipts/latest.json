@@ -1,54 +1,45 @@
 {
-  "task": "RUST-01 join spike vs chunk count (view-distance 4 vs 6, synthetic)",
-  "base": "0c045fe7",
-  "commits": [
-    "70a99600"
-  ],
+  "task": "RUST-01 CPU profile of the join path (synthetic, owner set minus-conn)",
+  "base": "f2ed47af",
+  "commits": [],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50084028123",
-    "https://github.com/Game-Nation/horasio/actions/runs/50075350870",
-    "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+    "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
   ],
   "claims": [
     {
-      "text": "view-distance 4: join window p99 108.791 ms",
-      "value": "p99_ms=108.791",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
+      "text": "ServerChunkProvider 10.2% of game frames",
+      "value": "10.2% net.minecraft.world.server.ServerChunkProvider.func_222872_a",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
     },
     {
-      "text": "view-distance 4: join window max 592.585 ms",
-      "value": "max_ms=592.585",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
+      "text": "SectionLightStorage 3.9% of game frames",
+      "value": "3.9% net.minecraft.world.lighting.SectionLightStorage.func_215517_b",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
     },
     {
-      "text": "view-distance 4: 0 dropped during hold",
+      "text": "join window worst p99 159.508 ms",
+      "value": "p99_worst_ms=159.508",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+    },
+    {
+      "text": "join window max 692.608 ms",
+      "value": "max_ms=692.608",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
+    },
+    {
+      "text": "0 dropped during hold",
       "value": "dropped_during_hold\":0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
     },
     {
-      "text": "view-distance 4: GC max pause 41.2 ms",
-      "value": "\"max_pause_ms\": 41.2",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
+      "text": "GC max pause 71.7 ms, 0 full GCs",
+      "value": "\"max_pause_ms\": 71.7",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
     },
     {
-      "text": "view-distance 4: 0 GC pauses >= 50 ms",
-      "value": "pauses >= 50 ms: 0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
-    },
-    {
-      "text": "view-distance 4: GC pause share 0.174%",
-      "value": "\"gc_pause_share_pct\": 0.174",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
-    },
-    {
-      "text": "view-distance 6: join window p99 217.052 ms",
-      "value": "p99_ms=217.052",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50075350870"
-    },
-    {
-      "text": "view-distance 6: join window p99 244.694 ms",
-      "value": "p99_ms=244.694",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+      "text": "DirectMethodHandle allocation 10.4%",
+      "value": "10.4% java.lang.invoke.DirectMethodHandle.allocateInstance(Object)",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
     }
   ],
   "synthetic": true
