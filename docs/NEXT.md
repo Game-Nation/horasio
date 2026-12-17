@@ -599,3 +599,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - A/B on the same bots and hold: no mods 0 drops (50026401502); owner set 5 keepAlive drops (50026429723). n=1 each, synthetic.
 - Next: 3 runs per side to get a stable count; add a server tick measure (spark-free: "Can't keep up" lines or a tick timer) to tell stall from bot fault; then bisect the owner mods by halves (10 + 10) to find which jar causes the drops. Keep client-only mods out of the server set.
 - Open: push-triggered owner-mods runs fail intermittently; dispatch is green.
+
+### RUST-01 owner mods: keepalive drops, next experiment (2026-12-17)
+- Evidence: 3/3 owner-set runs drop 5/5 bots within 60 s; 3/3 no-mod runs drop 0/5. Server logs no tick over 2 s in either arm.
+- Next (time budget 20 min per cycle): bisect the 20 jars into two halves of 10 (mods_mode=half-a / half-b), 1 run each, then halve the guilty half. Keep the ports and bots identical. Stop when one jar or pair reproduces the drop 3 times.
+- Keep rules minimal: this is a goal (find the jar that drops bots), with a time budget, no extra checklist steps.

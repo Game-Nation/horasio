@@ -1037,3 +1037,10 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Not separated yet: whether the drop is a server stall. The stall count step was moved to its own step (dcef8b2f); its annotation did not show in these runs.
 - Noise: idle CPU differs between the two runners (19% vs 1% of one core); do not rank CPU from one run.
 - Open: push-triggered owner-mods runs (50025407558, 50026394802) failed; dispatched runs passed. Not investigated.
+
+## 2026-12-17 — owner-mod join A/B, 3 runs per side (synthetic, 5 bots, 60 s hold)
+- none (control): 50027361061, 50027390460, 50027419687 — dropped_during_hold 0 in all three; 0 errors.
+- owner set: 50027375868, 50027404986, 50027434830 — dropped_during_hold 5 in all three (keepAliveError).
+- Stall check (after the step fix): none 50029685600 — 0 "Can't keep up" lines; owner 50029699192 — 0 "Can't keep up" lines, 5 drops. So the drops happen WITHOUT a server tick over 2 s logged. Stall (>2 s) is not the cause at that granularity. Sub-2 s stalls, keepalive path, or bot-side timing are still open.
+- Root cause of the failed stall step: GitHub's default run shell is bash -e -o pipefail; grep returns 1 on zero matches. Fix: || true (commit in the workflow history). Same cause as the earlier failing boot step.
+- RSS at Done varies between runs (1.5 to 2.4 GB) in both arms; do not rank memory from one run.
