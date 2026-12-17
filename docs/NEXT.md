@@ -792,3 +792,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Read path: `mod-jar.yml` step `light call probe` greps `srv/boot.log` and posts the last 3 LIGHTPROBE lines as annotations.
 - Decision rule: Rust port only if total_ms is a visible share of tick time on a real run; otherwise drop LIGHT-04.
 - Status: probe pushed; first run pending.
+
+## mod-jar build status (2026-12-17)
+- `mod-jar.yml` fails in the `jar` job at `scripts/build.sh` on every run since at least 50097416311 (before LIGHT-04). Runs with the light kernel out of the workspace still fail: 50131127126. The step-summary diagnostic does not render (run page error), so the exact failing line is not readable from the sandbox.
+- Consequence: the LightCallProbe (LIGHT-04 step 1) cannot reach a real server through this path yet.
+- The A/B bench that works now is `owner-mods.yml` (19 jars, verified sha256, measured runs listed earlier). Next step: run the light probe as a separate tiny server jar built with javac against the server classpath (as tickprobe is), not through scripts/build.sh.
+- Kept the jar/token hygiene check (`check_public_tree`) and the pre-commit hook: they stop jars and tokens from reaching the public repo. Gate workflows (turn-verdict, parity-gate) stay in the repo and do not block the probe run.
