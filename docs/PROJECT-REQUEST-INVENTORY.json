@@ -1,0 +1,1302 @@
+{
+  "scope": "Identifiers transcribed from the user-supplied lists; linked repository paths transcribed from the cited wiki snapshot and remain unverified until metadata/inventory succeeds. Timeline projects link to the prior pinned Markdown inventory. Labels are not evidence of license, supported version, completeness or compatibility. No upstream text or wiki table reproduced.",
+  "source_urls": [
+    "https://dayssincelastrustmcserver.com/",
+    "https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.vg_merge/Server_List"
+  ],
+  "wiki_attribution": "Minecraft Wiki contributors, Server List; CC BY-SA 3.0. Names and links are used for identification; review license before reproducing page text.",
+  "projects": [
+    {
+      "name": "Calcite",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "tinuxongit/calcite",
+      "commit": "5dd27bb8187bd4495c6b1a64ef6d08142254d2bc",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "BeichenMC",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "beichenmc/beichenmc",
+      "commit": "8f036b538acf070609b1153eb67aae0ea1097e06",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 37,
+      "markdown_files_listed": 37,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 2,
+      "workflow_files_listed": 2
+    },
+    {
+      "name": "Soulshale",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "hthoene/soulshale",
+      "commit": "f0914e99e1509e4eb594141b0d664f8052a58183",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 45,
+      "markdown_files_listed": 45,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 6,
+      "workflow_files_listed": 6
+    },
+    {
+      "name": "gritmc",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "PointOfPressure/gritmc",
+      "commit": "8b46b49c3cac26c8b524d5f9c5d0e1d70a4023f8",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 289,
+      "markdown_files_listed": 289,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Horizon",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "horizon-rust/horizon",
+      "commit": "895b6c605ad3cb4bdfc5759df3145a70cdad4465",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 442,
+      "markdown_files_listed": 442,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 34,
+      "workflow_files_listed": 34
+    },
+    {
+      "name": "Coral",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "Rinny-Inc/Coral",
+      "commit": "d158e4d4ab089a991e76d344143246a0d08cf987",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 5,
+      "markdown_files_listed": 5,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 3,
+      "workflow_files_listed": 3
+    },
+    {
+      "name": "Infrarust",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "Shadowner/Infrarust",
+      "commit": "7aa83ad410b8064ff1b12b61402fa887d035496a",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 181,
+      "markdown_files_listed": 181,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 5,
+      "workflow_files_listed": 5
+    },
+    {
+      "name": "Temper",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "temper-mc/temper",
+      "commit": "32a441b5ef59170d1384004cdcbd1f12e590e6ca",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 7,
+      "markdown_files_listed": 7,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 4,
+      "workflow_files_listed": 4
+    },
+    {
+      "name": "Spinel",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "Spinel-MC/Spinel",
+      "commit": "c0b718cae1ac9c0f47626b68af2f328986f81ca0",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Steel MC",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "Steel-Foundation/SteelMC",
+      "commit": "a681cc29575a15026e94762f61b22606155fdd10",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "wiki_name": "Steel",
+      "identity_note": "Wiki directly links Steel-Foundation/SteelMC.",
+      "markdown_files_scanned": 7,
+      "markdown_files_listed": 7,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 15,
+      "workflow_files_listed": 15
+    },
+    {
+      "name": "PicoLimbo",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "Quozul/PicoLimbo",
+      "commit": "da0cb7cd5db2b268a1415774d98794f3effbd31a",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 36,
+      "markdown_files_listed": 36,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 3,
+      "workflow_files_listed": 3
+    },
+    {
+      "name": "KittyMC",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "Kek5chen/kittymc",
+      "commit": "3e69bfabb9c0e6076b8668c43e340301a7822592",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "PKMC",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "Vulae/pkmc",
+      "commit": "7370b95df46e31773acc79ecedf402a63fc123ca",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "FerrumC",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "ferrumc-rs/ferrumc",
+      "commit": "ce74af7ce087fbb07dc0ce18d5051daa595a4b23",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 17,
+      "markdown_files_listed": 17,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 2,
+      "workflow_files_listed": 2
+    },
+    {
+      "name": "Pumpkin",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "Pumpkin-MC/Pumpkin",
+      "commit": "6e03066e62c44b1e64639b3a2c2342bc43f3b967",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 19,
+      "markdown_files_listed": 19,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 9,
+      "workflow_files_listed": 9
+    },
+    {
+      "name": "Hyperion",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "hyperion-mc/hyperion",
+      "commit": "85abe336514e507b72a38e351b5df5a641a4bf30",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 44,
+      "markdown_files_listed": 44,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 4,
+      "workflow_files_listed": 4
+    },
+    {
+      "name": "Cactus",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "Cactus-minecraft-server/CactusMC",
+      "commit": "f3b1e156110861a8144ece59ace7f6d4307432e1",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 7,
+      "markdown_files_listed": 7,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 2,
+      "workflow_files_listed": 2
+    },
+    {
+      "name": "Valence",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "valence-rs/valence",
+      "commit": "c4177cab47ae109c848a431756d5d7c0207c05ed",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 47,
+      "markdown_files_listed": 47,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 3,
+      "workflow_files_listed": 3
+    },
+    {
+      "name": "Bamboo",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "macmv/bamboo",
+      "commit": "aa48cff62a6fb4c941dbcdd7e5646cfc4c640487",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "identity_note": "Wiki links GitLab; earlier inventory uses a GitHub repository of that name. Relationship must be verified; do not assume the trees match.",
+      "markdown_files_scanned": 5,
+      "markdown_files_listed": 5,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "MCHPRS",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "MCHPR/MCHPRS",
+      "commit": "956202b484ba36ab7a5b9133c7f0c9960b678361",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 4,
+      "markdown_files_listed": 4,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 3,
+      "workflow_files_listed": 3
+    },
+    {
+      "name": "Feather",
+      "sources": [
+        "rust-timeline",
+        "wiki-list"
+      ],
+      "repo": "feather-rs/feather",
+      "commit": "4b152224ca8308c331a00e70dea97e98f6cab9bd",
+      "markdown_inventory_complete": true,
+      "semantic_review": "selected passages only",
+      "workflows": "mechanical inventory",
+      "identity_note": "Wiki links caelunshun/feather; earlier inventory uses feather-rs/feather; redirect/provenance must be verified.",
+      "markdown_files_scanned": 17,
+      "markdown_files_listed": 17,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 2,
+      "workflow_files_listed": 2
+    },
+    {
+      "name": "Oxide",
+      "sources": [
+        "rust-timeline"
+      ],
+      "repo": "git.thetxt.io/thetxt/oxide",
+      "commit": "44cdf084153d2793fafc968787b4d15749d97224",
+      "markdown_inventory_complete": false,
+      "semantic_review": "selected passages only",
+      "workflows": "incomplete",
+      "markdown_files_scanned": 0,
+      "markdown_files_listed": null,
+      "markdown_error": "README reviewed via Forgejo web page; full recursive markdown enumeration not yet completed.",
+      "workflows_inventory_complete": false,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": null,
+      "workflow_error": "Non-GitHub host or missing revision; enumeration not supported."
+    },
+    {
+      "name": "Minestom",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Minestom/Minestom",
+      "commit": "48b459835c43034c9d85b9e504b63c6e3c17ba2a",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 5,
+      "workflow_files_listed": 5
+    },
+    {
+      "name": "Jet",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Hypejet/Jet",
+      "commit": "b4cbf3f8cc598c408379a738f4e4c205342b2850",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Obsidian",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "ObsidianMC/Obsidian",
+      "commit": "67669aef84ef93b6b6ff8c9e002454d1874b1390",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 112,
+      "markdown_files_listed": 112,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 6,
+      "workflow_files_listed": 6
+    },
+    {
+      "name": "Cherryngine",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "SkolkovoLab/Cherryngine",
+      "commit": "5e47880b1e663ec9063520ecd0b02be352523c63",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 7,
+      "markdown_files_listed": 7,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Vectora Server",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Hardrivetech/VectoraServer",
+      "commit": "1000c938268bedc525f519c7f2d973ee9aa3e962",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Flux",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "CraftInScale/Flux",
+      "commit": "19948e9ec25051fad591ea513a52a946272152f7",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Sharpmine",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Spi3lot/Sharpmine",
+      "commit": "771b7bc45732829cf7e25a70d995e0f1ba3baa05",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "Bullet",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "bulletmc/bullet",
+      "commit": "3d287d57b148d59cc91f025a983e9a84a8080ff6",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "README and selected metadata; legacy workflow reviewed",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Flying-squid",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "PrismarineJS/flying-squid",
+      "commit": "fa022792d30e79f96c8c8dbf659fc61ae4177b4f",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 13,
+      "markdown_files_listed": 13,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 4,
+      "workflow_files_listed": 4
+    },
+    {
+      "name": "Cuberite",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "cuberite/cuberite",
+      "commit": "7fd3fa5c9345a3f1b949c0988c4849db00a68486",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 8,
+      "markdown_files_listed": 8,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 2,
+      "workflow_files_listed": 2
+    },
+    {
+      "name": "BetrockServer",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "OfficialPixelBrush/BetrockServer",
+      "commit": "97c8fc7e5839f0b066ebc1e1dbeec63219f39db6",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 5,
+      "markdown_files_listed": 5,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "MCpp Server",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Noeli14/MCppServer",
+      "commit": "7693adf20be6895465f02bb21ba6b65d5f503a32",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "Zeppelin",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "ZeppelinMC/Zeppelin",
+      "commit": "ed75f63fe8f4f3e61628d29a5d79ffac32b23818",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "DockyardMC",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "DockyardMC/Dockyard",
+      "commit": null,
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": false,
+      "semantic_review": "not started",
+      "workflows": "incomplete",
+      "markdown_files_scanned": 0,
+      "markdown_files_listed": null,
+      "markdown_error": "gh: Not Found (HTTP 404)",
+      "workflows_inventory_complete": false,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": null,
+      "workflow_error": "Non-GitHub host or missing revision; enumeration not supported."
+    },
+    {
+      "name": "Glowstone",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "GlowstoneMC/Glowstone",
+      "commit": "2551b5322fef99fe275864130130fef97731df5a",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 7,
+      "markdown_files_listed": 7,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 3,
+      "workflow_files_listed": 3
+    },
+    {
+      "name": "Dynamite",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "ZeppelinMC/Dynamite",
+      "commit": "54241fc643a86cb057117564b96069456d9fc3f6",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "MC++",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": null,
+      "commit": null,
+      "identity": "Wiki links a non-GitHub site; inaccessible through repository network allowlist.",
+      "markdown_inventory_complete": false,
+      "semantic_review": "not started",
+      "workflows": "not inventoried",
+      "source_link": "https://www.mcpp.dev/"
+    },
+    {
+      "name": "Composition",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "garentyler/composition",
+      "commit": "a9324e529035658d3346bcfbf4f5de054c1da7cc",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Sugarcane Go",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": null,
+      "commit": null,
+      "identity": "Wiki links a non-GitHub site; inaccessible through repository network allowlist.",
+      "markdown_inventory_complete": false,
+      "semantic_review": "not started",
+      "workflows": "not inventoried",
+      "source_link": "https://gitlab.com/macmv/sugarcane-go"
+    },
+    {
+      "name": "Starfield",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "StarfieldMC/Starfield",
+      "commit": "419eb16243ef48f0655415f27a3070a00aefb402",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "README and selected metadata",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 3,
+      "workflow_files_listed": 3
+    },
+    {
+      "name": "AVRCraft",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "cnlohr/avrcraft",
+      "commit": "02c165c836b2ee390eb64d9f9d978a8bc2505cf8",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "GoLangMc",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "GoLangMc/minecraft-server",
+      "commit": "ca992e94ba13b1e44ec8251fad59b1857e2eb980",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "MineCase",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "dotnetGame/MineCase",
+      "commit": "87863ae1ea4d90e33f799a2639ecb24872954507",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 10,
+      "markdown_files_listed": 10,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Nostalgia",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "BizarreCake/Nostalgia",
+      "commit": null,
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": false,
+      "semantic_review": "not started",
+      "workflows": "incomplete",
+      "markdown_files_scanned": 0,
+      "markdown_files_listed": null,
+      "markdown_error": "gh: Not Found (HTTP 404)",
+      "workflows_inventory_complete": false,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": null,
+      "workflow_error": "Non-GitHub host or missing revision; enumeration not supported."
+    },
+    {
+      "name": "Basin",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "basinserver/Basin",
+      "commit": "abf5ffec00e8e4bc546bdd8262fd96cce418dfe3",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Diorite",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Diorite/Diorite",
+      "commit": "cdd5dca7a2e14a0c9a527c9905242944ae1b95e7",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "McEx",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "McEx/McEx",
+      "commit": "91627b37303a0840144d2e9a374d98b89ed69617",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 2,
+      "markdown_files_listed": 2,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "SharpMC",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "kennyvv/SharpMC",
+      "commit": "3624ab1e3e36865ec6fd35d4f2a1778df1744202",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Dragonet",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "DragonetMC/Dragonet",
+      "commit": "72791a7391a847111557fc876a9efb03081f4056",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 2,
+      "markdown_files_listed": 2,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Hematite",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "PistonDevelopers/hematite_server",
+      "commit": "e7603bf246ea15b9cd81ce3903c06766c22d61fa",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 2,
+      "markdown_files_listed": 2,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "TridentSDK",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": null,
+      "commit": null,
+      "identity": "Wiki links a non-GitHub site; inaccessible through repository network allowlist.",
+      "markdown_inventory_complete": false,
+      "semantic_review": "not started",
+      "workflows": "not inventoried",
+      "source_link": "https://tridentsdk.net/"
+    },
+    {
+      "name": "Mineserver",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "fador/mineserver",
+      "commit": "0d3ed44a43545cd2d7a23a0a5f978d279f52c000",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Netherrack",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Techern/Netherrack",
+      "commit": "ad5925c4d7cf0fcbdbc57be339dc4938cdd8384c",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "QuartzPowered",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "quartz-powered/server",
+      "commit": "88b4f4bb827f60603cdafa0687473b43c694638f",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 2,
+      "markdown_files_listed": 2,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Rush",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "kangarko/Rush",
+      "commit": "7e8d8b7ce28d0a85a489972314d43f8de31f5c25",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 2,
+      "markdown_files_listed": 2,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "hCraft",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "hcraft/hCraft",
+      "commit": "c67d300d52e64ed4fea6461e2af6ce0d00b1ead8",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "TrueCraft",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "SirCmpwn/TrueCraft",
+      "commit": "cd0ed366580160dc58ff93603da158c161eb3ad6",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "BurningPig",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "JoeDoyle23/BurningPig",
+      "commit": "a29848ab3d7b921de93c28ebe590e691ef37dfdd",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "PartyCraft",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "SirCmpwn/PartyCraft",
+      "commit": "5b6d8d228a3d6be37c8f138726ccbd13970f9c35",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "NessusMS",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": null,
+      "commit": null,
+      "identity": "Wiki links a non-GitHub site; inaccessible through repository network allowlist.",
+      "markdown_inventory_complete": false,
+      "semantic_review": "not started",
+      "workflows": "not inventoried",
+      "source_link": "https://web.archive.org/web/20160414015811/http://nessus.lv/nessusms"
+    },
+    {
+      "name": "Spout",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "SpoutDev/Spout",
+      "commit": "52f0992db0acca466e192d41e790a680a0f66b72",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Bravo",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "bravoserver/bravo",
+      "commit": "7be5d792871a8447499911fa1502c6a7c1437dc3",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 0,
+      "markdown_files_listed": 0,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "C#raft",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "chraft/c-raft",
+      "commit": "bfe8f27251329c4b68d7f054ad21710c468b79e5",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "mc-erl",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "clonejo/mc-erl",
+      "commit": "cac58dcd9ec0cc9f50e4e1d20eabccab137c3ca2",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "jsmc",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "deoxxa/jsmc",
+      "commit": "e0ae86009cd386e364991313e21d03da401ebd1a",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 2,
+      "markdown_files_listed": 2,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "FastCraft",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "sprenger120/FastCraft",
+      "commit": "d3023b90533ff2eac40ae3334d007b59253694b8",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Realcraft",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "carlbennett/realcraft",
+      "commit": "4b19ccdcd40298f7c3affa7e66e6decaba23cc0f",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Mineserver 2",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Mineserver/mineserver2",
+      "commit": "c9778daa0cbe72993f54c27e264664c489df2414",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 0,
+      "markdown_files_listed": 0,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "RedstoneInside",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "xTachyon/RedstoneInside",
+      "commit": "6fabed21c0ed92c4bc605ab4a968f6e8d9f7275d",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "Krypton",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "KryptonMC/Krypton",
+      "commit": "a9eff5463328f34072cdaf37aae3e77b14fcac93",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 6,
+      "markdown_files_listed": 6,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "Lantern",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "LanternPowered/Lantern",
+      "commit": "ed947a3c58574f513e940800b0094652766a092b",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "README and selected metadata",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 1,
+      "markdown_files_listed": 1,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    },
+    {
+      "name": "MotorMC",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "garet90/MotorMC",
+      "commit": "c66b504a419c5451a02864186e0721ba92bff122",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 2,
+      "markdown_files_listed": 2,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 1,
+      "workflow_files_listed": 1
+    },
+    {
+      "name": "PyMine",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "py-mine/PyMine",
+      "commit": "07ac0c230dd05b0ad5535c259426e839416d017b",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "README and selected metadata",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 6,
+      "markdown_files_listed": 6,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 4,
+      "workflow_files_listed": 4
+    },
+    {
+      "name": "Anchor",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "AnchorMC/Anchor",
+      "commit": null,
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": false,
+      "semantic_review": "not started",
+      "workflows": "incomplete",
+      "markdown_files_scanned": 0,
+      "markdown_files_listed": null,
+      "markdown_error": "gh: Not Found (HTTP 404)",
+      "workflows_inventory_complete": false,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": null,
+      "workflow_error": "Non-GitHub host or missing revision; enumeration not supported."
+    },
+    {
+      "name": "Cobblestone Classic",
+      "sources": [
+        "wiki-list"
+      ],
+      "repo": "Patbox/Cobblestone-Classic",
+      "commit": "f665f248b163e70c8ad79dd474ab215b412ca10f",
+      "identity": "Wiki links this repository directly or in its feature/contributor link; repository availability and identity still require verification.",
+      "markdown_inventory_complete": true,
+      "semantic_review": "not started",
+      "workflows": "mechanical inventory",
+      "markdown_files_scanned": 3,
+      "markdown_files_listed": 3,
+      "workflows_inventory_complete": true,
+      "workflow_files_scanned": 0,
+      "workflow_files_listed": 0
+    }
+  ],
+  "wiki_revision_url": "https://minecraft.wiki/w/Minecraft_Wiki:Projects/wiki.vg_merge/Server_List?oldid=3926057"
+}
