@@ -1080,3 +1080,13 @@ Reading: the owner-set arm loses its players to keepalive drops inside the hold,
 | minus connectivity | 50051420367 | 6.791 / 6.952 / 7.251 | 20.000 | 20 held | 35 | 86.1 |
 | minus connectivity | 50051437206 | 6.444 / 6.112 / 6.711 | 20.000 | 20 held | 35 | 64.7 |
 Reading: the owner-set tick is low only because its 20 players are disconnected by keepalive, so it is not a load result. With 20 players held, mean tick is 6.1-7.3 ms on this runner, far under the 50 ms p99 bar. This is a MEAN, not p99: `forge tps` does not report percentiles, so tick p99 is still unmeasured.
+
+## 2026-12-17 — tick p99 with 20 players held (bench tick probe, hold only, 32 bots requested, 240 s hold, 4-vCPU runner, synthetic harness)
+Probe: Forge ServerTickEvent START→END, 600-tick windows (30 s). tickprobe.csv truncated right before the bots join, so the 8 windows cover the hold (plus the join seconds in the first window).
+| arm | run | windows | p99 mean ms (per window) | p99 worst window ms | max tick ms | 20 held | CPU % one core |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| minus connectivity | 50057429472 | 8 | 45.672 | 277.441 | 873.029 | yes (0 dropped) | 41 |
+| minus connectivity | 50057444497 | 8 | 45.628 | 304.121 | 444.077 | yes (0 dropped) | 26 |
+| owner set | 50057457583 | 8 | 31.108 | 231.385 | 818.301 | no (20 dropped) | 14 |
+Earlier runs 50053980639, 50053996133, 50054009839, 50055710535, 50055723281, 50055738076 included boot-time world generation (11 windows) and are NOT used as the hold result.
+Reading: the mean of the per-window p99 sits just under 50 ms, but the worst windows are 230-300 ms and single ticks reach 0.44-0.87 s. The 50 ms bar is NOT held in every window with 20 players on this runner. Joins in the first window may explain part of the spikes; not separated here.

@@ -616,3 +616,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Still unmeasured: tick p99 (not reported by `forge tps`) and the player count at p99 < 50 ms. Next: a per-tick timer (a measurement-only Java agent, not shipped) to get p99 for the held arm.
 - Brief item not started: the Rust-first server with a JVM only for mods (time-boxed turn). Blocked by the connectivity decision and by p99; it is the next big task after the p99 timer.
 - Owner default still applied: connectivity stays in the set; the held arm is the comparison point.
+
+### Tick p99 with 20 players held (2026-12-17, synthetic harness) — negative for the 50 ms bar
+- Source: minus connectivity 50057429472, 50057444497 (20 held); owner set 50057457583 (20 dropped). Probe built in CI from the installed Forge libraries (`tools/ci/bench/tickprobe`), not shipped.
+- Result: per-window p99 mean 45.6 ms, worst window p99 277-304 ms, worst single tick 0.44-0.87 s. The brief's "no lag" bar (p99 < 50 ms, the whole time) is not met on this runner with 20 players.
+- Not yet separated: join spikes vs steady-state spikes. Next experiment: same arm, bots join first and hold 300 s more, drop the first 60 s of windows, and record the join time per bot; then GC pause vs tick spikes correlation using gc.log timestamps.
+- Brief item not started: Rust-first server (time-boxed). Blocked by no p99 bar yet; the Rust candidate must come from the profile of these spikes.
