@@ -798,3 +798,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Consequence: the LightCallProbe (LIGHT-04 step 1) cannot reach a real server through this path yet.
 - The A/B bench that works now is `owner-mods.yml` (19 jars, verified sha256, measured runs listed earlier). Next step: run the light probe as a separate tiny server jar built with javac against the server classpath (as tickprobe is), not through scripts/build.sh.
 - Kept the jar/token hygiene check (`check_public_tree`) and the pre-commit hook: they stop jars and tokens from reaching the public repo. Gate workflows (turn-verdict, parity-gate) stay in the repo and do not block the probe run.
+
+## Baseline on current branch (run 50131532603, owner-mods, 20 bots, 300 s, minus-conn, view-distance 6)
+- Outcome: success; dropped_during_hold 0; TPS 20.000 at the sampled points (t=210/240/270 s).
+- Tick: steady-window p99 9.7–11.2 ms (windows 2–4); mean tick 6.0–7.4 ms; join window worst p99 104.150 ms, max 740.527 ms.
+- GC: 37 pauses, total 793.6 ms, max 61.9 ms, full GCs 0, allocation 63.01 MB/s, GC pause share 0.187%.
+- CPU: 31% of one core (of 4 vCPU on the runner); RSS 2,889,548 KiB; heap 3072 MB.
+- Note: the GC summary label says "owner set" but the run used mods_mode=minus-conn (19 jars); the label is hardcoded in owner-mods.yml and should be fixed.
+- A/B: no server change in this run, so no A/B delta. Light probe is still not on the server (mod-jar build broken).
