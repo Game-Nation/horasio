@@ -814,3 +814,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Decision (rule: Rust port only if the share is visible): a Rust port of the light node update can save at most ~1.2% wall time. Not the first target. The join-window p99 (181 ms) is the larger problem: next experiment is chunk/join path, not light.
 - Light kernel (native/kernels/light) remains out of the build; not wired.
 - Note: owner-mods download step failed twice (runs 50134970109 and its rerun) and passed on the third dispatch (50135212492); cause not visible from the sandbox.
+
+## Join path A/B: view-distance 4 vs 6, 20 bots, 300 s, minus-conn (current branch d2ea9c03)
+- view-distance 4: run 50140914174 — dropped_during_hold 0; join-window worst p99 52.031 ms; mean window p99 14.020 ms; max 596.279 ms; LIGHTPROBE calls=51383970, total_ms=3580, ns/call 69.
+- view-distance 6: run 50140945883 — dropped_during_hold 0; join-window worst p99 256.077 ms; mean window p99 35.960 ms; max 486.064 ms; LIGHTPROBE calls=56070062, total_ms=3846, ns/call 68.
+- Ordering: the runs were dispatched 4 then 6 on separate runners of the same type (not one host). Earlier run 50131532603 (view-distance 6) gave worst p99 104.150 ms, so the join-window p99 varies run to run; treat the 52-vs-256 ms gap as directional, not a proof.
+- Decision: view-distance 4 is the better join-window setting in both measured pairs; the default stays 6 until the owner decides. No code change; no Rust change this turn.
