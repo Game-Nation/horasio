@@ -445,6 +445,10 @@ jobs:
           cp=$(find srv build -name '*.jar' 2>/dev/null | tr '\n' ':')
           if javac -proc:none -d "$OUT/classes" -cp "$cp$OUT/mixin.jar" experiments/trackerkernel/src/ro/oxihybrid/trackerkernel/*.java > "$OUT/javac.log" 2>&1; then
             echo "::notice title=tracker mixin compile::COMPILE ok against ${jar##*/}"
+            javac -proc:none -d "$OUT/check" -cp "$OUT/classes:$cp" experiments/trackerkernel/check/ro/oxihybrid/trackerkernel/TrackerKernelReflectCheck.java > "$OUT/check.log" 2>&1 || { grep -a error "$OUT/check.log" | head -3 | while IFS= read -r l; do echo "::notice title=tracker reflect javac::${l//'%'/'%25'}"; done; exit 1; }
+            java -cp "$OUT/check:$OUT/classes:$cp" ro.oxihybrid.trackerkernel.TrackerKernelReflectCheck > "$OUT/reflect.log" 2>&1; RC=$?
+            grep -a "^REFLECT" "$OUT/reflect.log" | head -8 | while IFS= read -r l; do echo "::notice title=tracker reflect::${l//'%'/'%25'}"; done
+            [ "$RC" = 0 ] || exit 1
           else
             grep -a 'error' "$OUT/javac.log" | head -8 | while IFS= read -r line; do escaped=${line//'%'/'%25'}; echo "::notice title=tracker mixin javac::${escaped}"; done
             exit 1
