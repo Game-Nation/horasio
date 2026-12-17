@@ -548,3 +548,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - BLOCKED: Drive download failed. `rustmods_part1.zip` and `rustmods_part2.zip` are NOT in the connector's Drive. `search_files` with name contains 'rustmods' returned only `rustmods.rar` (id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, 110,741,152 bytes). A second search (part/zip/mod, 25 results) also did not include them. Exact error for the rar: "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit."
 - Needed from owner (no question, a re-share): upload `rustmods_part1.zip` and `rustmods_part2.zip` to the connected Drive, each under 100 MiB, or share their Drive IDs. Until then no mod is downloaded, hashed, or loaded, and `docs/MODS-MANIFEST.md` stays a stub.
 - Route taken: RUST-01 continues on the existing tracker work; no mod jar is used.
+
+## OWNER MODS — update 2026-12-04 (Drive folder shared by owner)
+- The owner shared a Drive folder with 20 jars (1.16.5, one 1.16.3). The BLOCKED note above is superseded for the mod set. Jars are in the private cache `/home/user/private-mods` (outside the repo, not committed). Hashes and categories: `docs/MODS-MANIFEST.md`.
+- Categories: GAMEPLAY 10, LIBRARY 3 (obfuscate, selene, mapperbase), OPTIMIZATION 3 (ferritecore, lazydfu, modernfix; A/B not yet run), CLIENT-ONLY 3 (connectivity, emotecraft, player-animation-lib as its dependency), UNVERIFIED 1 (Modernxl).
+- Dependencies: all mandatory deps are in the folder.
+- NOT DONE: server baseline run. Jars need a private path to the runner (`tools/server/fetch_private_mods.py`). Owner decision needed: which private host or artifact store to use. No jar has been uploaded.
