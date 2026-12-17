@@ -51,6 +51,8 @@ jobs:
           grep -rla 'func_215517_b' ex --include='*.class' | sed 's#^ex/##' > hits_215517.txt || true
           while IFS= read -r h; do echo "::notice title=func_215517_b holder::$h"; done < hits_215517.txt
           echo "::notice title=func_215517_b hit count::$(wc -l < hits_215517.txt)"
+          javap -p -s -classpath "$jar" net.minecraft.world.lighting.LightEngine > le.txt 2>&1 || true
+          grep -E '^  [a-z].*\(' le.txt | grep -v '^  //' | head -40 | while IFS= read -r l; do echo "::notice title=LightEngine method::$l"; done
           exit 0
           for h in $(sed 's#\.class$##; s#/#.#g' hits_215517.txt | head -6); do javap -p -s -classpath "$jar" "$h" >> hits_sigs.txt 2>&1 || true; done
           grep -E 'func_215517_b' hits_sigs.txt | head -10 | while IFS= read -r l; do echo "::notice title=func_215517_b sig::$l"; done
