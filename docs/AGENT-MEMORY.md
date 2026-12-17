@@ -956,3 +956,11 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 ### rustmods.rar download attempt (2026-12-04)
 - download_file: refused, "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit." Recorded under OWNER NEEDS. Not retried.
 - Hyperion read (STUDY-H1): sync_entity_state.rs (change-only sync, i16 delta positions). Visibility gating not yet found.
+
+## 2026-12-04 — Owner mod set enforced
+- The owner's mod set is the 20 jars in docs/MODS-MANIFEST.md (Drive folder). Nothing else is allowed on the server.
+- Found: the repo is public (`isPrivate=false`), so jars cannot go to a GitHub release or artifact. The runner has no access to the sandbox's private folder.
+- Found: `fetch_server_mods.py` (CUANTIC pack + Modrinth) was called by steady-profile, hold, live and soak-smoke. It is now disabled (exit 2). The callers will fail closed until switched to the owner set.
+- Added `tools/ci/owner_mod_set.py verify DIR` (exact name, size and sha256 against the manifest; fails on any extra file) and `tests/test_owner_mod_set.py` (3 tests pass).
+- Correction: connectivity, emotecraft and player-animation-lib are in the owner's set, so they are kept, not excluded. Only the owner's named list is client-only.
+- A/B for ferritecore, lazydfu, modernfix: NOT RUN. No server boot: sandbox has no Java.

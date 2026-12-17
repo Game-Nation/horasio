@@ -8,17 +8,17 @@ Jars are NOT in git. They are in a private cache outside the repo (`/home/user/p
 - GAMEPLAY: kept on the server (rule: gameplay mods always kept).
 - LIBRARY: kept only as a dependency of a kept gameplay mod.
 - OPTIMIZATION: kept only after A/B on the same load (not yet run).
-- CLIENT-ONLY: never loaded on the server.
+- CLIENT-ONLY: never loaded on the server. Only the owner's named list counts: Rubidium, Rubidium Extra, Oculus, Radon, EntityCulling, TextruesRubidiumOptions, out_of_sight. None is in the folder.
 - UNVERIFIED: not loaded until its function is checked.
 
 Client-only mods named by the owner (Rubidium, Rubidium Extra, Oculus, Radon, EntityCulling, TextruesRubidiumOptions, out_of_sight): none is in this folder. Nothing to exclude for those.
 
-Categories for `connectivity` and `emotecraft` are by function (visual). Their `mods.toml` says side BOTH. This is a decision, not a verified split; a load test is needed to confirm.
+Correction (2026-12-04, owner rule: the only mods are the 20 listed): connectivity, emotecraft and player-animation-lib are IN the owner set and are kept. They are not client-only under the owner's list. They must boot cleanly on the server; if one crashes, it is reported, not replaced with another mod.
 
 ## Dependency check (mods.toml, mandatory only)
 - additional-guns needs cgm, obfuscate: present.
 - cgm needs obfuscate: present. Optional controllable, backpacked (client): not needed on the server.
-- emotecraft needs playeranimator: present, but it is client-only, so it is not loaded on the server.
+- emotecraft needs playeranimator: present, and kept.
 - roadstuff needs mapperbase: present.
 - supplementaries needs selene: present. Optional computercraft, flywheel, configured: not present, not required.
 - vehicle needs obfuscate: present.
@@ -31,8 +31,8 @@ Categories for `connectivity` and `emotecraft` are by function (visual). Their `
 | additional-guns-0.7.1-1.16.5.jar | additionalguns | 0.7.1 | 884457 | `4f50b66e4a5002e66f8d9af8a8f2ec9d073a8e2235ab0310d0c8004cb3d9caa3` | GAMEPLAY | Additional Guns, needs cgm and obfuscate (both present) |
 | cfm-7.0.0pre22-1.16.3.jar | cfm | 7.0.0-pre22 | 1963331 | `145d7e6b0a14c01a3c03e9f20add18816865f612e823645ea420f3604157d8a1` | GAMEPLAY | Built for 1.16.3; function not verified from jar |
 | cgm-1.2.6-1.16.5.jar | cgm | 1.2.6 | 1582063 | `778db5dd99193c18a561c453dba0ae229f0f60ea75ad1b96de6e98ed8a65e307` | GAMEPLAY | Gun core for additional guns; optional client deps controllable and backpacked not present, not needed on server |
-| connectivity-2.4-1.16.5.jar | connectivity | ${file.jarVersion} | 53113 | `7de81a273ed46d905f5b314c48bdc653f297dc31b388dafdcf7e2c5df09126de` | CLIENT-ONLY | Connected-texture rendering (visual); mods.toml says BOTH, classed client by function |
-| emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar | emotecraft | 2.2.7-b.build.47 | 665096 | `40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e` | CLIENT-ONLY | Emote animations (visual); needs playeranimator; not loaded on server |
+| connectivity-2.4-1.16.5.jar | connectivity | ${file.jarVersion} | 53113 | `7de81a273ed46d905f5b314c48bdc653f297dc31b388dafdcf7e2c5df09126de` | VISUAL (owner set, kept) | Connected-texture rendering; mods.toml says BOTH; boot check on server required |
+| emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar | emotecraft | 2.2.7-b.build.47 | 665096 | `40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e` | VISUAL (owner set, kept) | Emote animations; needs playeranimator; boot check on server required |
 | ferritecore-2.1.1-forge.jar | ferritecore | 2.1.1 | 108557 | `9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a` | OPTIMIZATION | Memory dedup; A/B required before keep |
 | lazydfu-0.1.3.jar | lazydfu | 0.1.3 | 15258 | `895e072a0f9f0edc0f9bb3ee9c37a5896539845f1ca9bb2643517d67c1c5133f` | OPTIMIZATION | Startup DataFixer speedup; A/B required before keep |
 | mapperbase-1.16.5-2.4.0.0.jar | mapperbase | ${file.jarVersion} | 222545 | `d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b` | LIBRARY | Dependency of roadstuff |
@@ -42,12 +42,15 @@ Categories for `connectivity` and `emotecraft` are by function (visual). Their `
 | obfuscate-0.6.3-1.16.5.jar | obfuscate | 0.6.3 | 141056 | `174676ddebd65d6206db22edb152e4efc0780d94efd7b67e791283fb3b157f0f` | LIBRARY | Dependency of additional-guns, cgm, vehicle |
 | pamhc2foodcore-1.16.3-1.0.2.jar | pamhc2foodcore | ${version} | 307458 | `ab26d7b9184b0b2a251f69a8f4dae923ca253b48cb60ea37e8bb48838ee6d3cc` | GAMEPLAY | Food; built for 1.16.3 |
 | Pizzaland_v68.jar | pizzamod | 68 | 62928734 | `26359744eb027039b5da9cfdf6999eb3b50c15e12fdb826163abb2caead28d3f` | GAMEPLAY | Large content mod (63 MB); function not verified |
-| player-animation-lib-forge-0.4.0+1.16.5.jar | playeranimator | 0.4.0+1.16.5 | 161419 | `e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d` | LIBRARY (client-only dependency) | Only needed by emotecraft; not loaded on server |
+| player-animation-lib-forge-0.4.0+1.16.5.jar | playeranimator | 0.4.0+1.16.5 | 161419 | `e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d` | LIBRARY (owner set, kept) | Needed by emotecraft; boot check on server required |
 | roadstuff-1.16.5-4.3.0.jar | roadstuff | ${file.jarVersion} | 3919117 | `b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9` | GAMEPLAY | Roads; needs mapperbase |
 | selene-1.16.5-1.9.0.jar | selene | ${file.jarVersion} | 218460 | `4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307` | LIBRARY | Dependency of supplementaries |
 | supplementaries-1.16.5-0.18.4b.jar | supplementaries | 0.18.2 | 13904480 | `3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06` | GAMEPLAY | Decorations; needs selene |
 | vehicle-mod-0.45.2-1.16.5 (1).jar | vehicle | 12 | 3788647 | `705e6d36715f7be908eed757ec5702001e0a8723478068dbb38b64cbcbe8110c` | GAMEPLAY | Vehicles; needs obfuscate |
 | voicechat-forge-1.16.5-2.3.23.jar | voicechat | 1.16.5-2.3.23 | 7839781 | `257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87` | GAMEPLAY | Voice chat; server part kept, client part required by players |
+
+## Owner rule (standing, 2026-12-04)
+Only the 20 jars above. No other mod jar, no other modpack (CUANTIC pack or Modrinth jars are not used). `tools/ci/fetch_server_mods.py` is disabled. `tools/ci/owner_mod_set.py verify DIR` must pass before any server starts.
 
 ## Still open
 - Server baseline (Forge 36.2.42 + kept mods + 14 plugins) NOT RUN. The jars must reach a runner through the private-fetch path (`tools/server/fetch_private_mods.py`, hash-checked). That needs a private host decision; no jar has been uploaded anywhere.

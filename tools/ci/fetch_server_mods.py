@@ -210,6 +210,14 @@ def download_unverified(url, dest, expected_bytes):
 
 
 def main():
+    # OWNER RULE (2026-12-04): the only mods are the 20 in docs/MODS-MANIFEST.md.
+    # This fetcher pulls the CUANTIC pack and Modrinth jars, which the owner ruled out.
+    # It is disabled (fail-closed) until its callers switch to tools/ci/owner_mod_set.py.
+    print("REFUSED: fetch_server_mods.py is disabled by the owner mod rule. "
+          "Use the owner set (docs/MODS-MANIFEST.md, tools/ci/owner_mod_set.py verify).",
+          file=sys.stderr)
+    return 2
+    # (original body below is unreachable on purpose; kept for history)
     ap = argparse.ArgumentParser()
     ap.add_argument("--manifest", default=str(MANIFEST))
     ap.add_argument("--out", default=str(DEFAULT_OUT))

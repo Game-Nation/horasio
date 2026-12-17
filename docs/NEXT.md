@@ -554,3 +554,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Categories: GAMEPLAY 10, LIBRARY 3 (obfuscate, selene, mapperbase), OPTIMIZATION 3 (ferritecore, lazydfu, modernfix; A/B not yet run), CLIENT-ONLY 3 (connectivity, emotecraft, player-animation-lib as its dependency), UNVERIFIED 1 (Modernxl).
 - Dependencies: all mandatory deps are in the folder.
 - NOT DONE: server baseline run. Jars need a private path to the runner (`tools/server/fetch_private_mods.py`). Owner decision needed: which private host or artifact store to use. No jar has been uploaded.
+
+## OWNER MODS — rule update 2026-12-04 (only these 20)
+- Owner: the content is only the 20 jars in the folder. No other mod jar, no other modpack, no gameplay mod from elsewhere.
+- Done: `tools/ci/owner_mod_set.py verify DIR` (fail-closed); `tools/ci/fetch_server_mods.py` disabled; manifest corrected (connectivity, emotecraft, player-animation-lib are kept).
+- BLOCKED for the server baseline: the runner cannot read the private jar folder. The repo is public, so the jars cannot be stored in GitHub. Needed: a private store the runner can read (owner decision), then the callers switch from `fetch_server_mods.py` to `owner_mod_set.py verify`.
