@@ -64,15 +64,6 @@ jobs:
           while IFS= read -r line; do echo "::error title=owner set::${line:0:250}"; done < "$RUNNER_TEMP/verify.txt"
           exit $rc
 
-      - name: server stalls during the hold (from boot.log)
-        if: always()
-        run: |
-          cd "$RUNNER_TEMP/srv" 2>/dev/null || exit 0
-          st=$(grep -ac "Can.t keep up" boot.log); st=${st:-0}
-          mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1); mx=${mx:-0}
-          echo "::notice title=stalls::${st} lines, max ${mx} ms behind (mods_mode=${{ inputs.mods_mode }})"
-          exit 0
-
       - name: plugins (hash-checked; skipped entries are named)
         run: |
           set -uo pipefail
@@ -133,3 +124,12 @@ jobs:
             echo "- plugins on server: $(ls plugins/*.jar 2>/dev/null | wc -l) of 14 (skipped ones are named in plugins.txt)"
             echo "- Done reached: $(grep -aq 'Done (' boot.log && echo yes || echo no)"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: server stalls during the hold (from boot.log)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/srv" 2>/dev/null || exit 0
+          st=$(grep -ac "Can.t keep up" boot.log); st=${st:-0}
+          mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1); mx=${mx:-0}
+          echo "::notice title=stalls::${st} lines, max ${mx} ms behind (mods_mode=${{ inputs.mods_mode }})"
+          exit 0
+
