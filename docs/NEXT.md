@@ -559,3 +559,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Owner: the content is only the 20 jars in the folder. No other mod jar, no other modpack, no gameplay mod from elsewhere.
 - Done: `tools/ci/owner_mod_set.py verify DIR` (fail-closed); `tools/ci/fetch_server_mods.py` disabled; manifest corrected (connectivity, emotecraft, player-animation-lib are kept).
 - BLOCKED for the server baseline: the runner cannot read the private jar folder. The repo is public, so the jars cannot be stored in GitHub. Needed: a private store the runner can read (owner decision), then the callers switch from `fetch_server_mods.py` to `owner_mod_set.py verify`.
+
+## PERFORMANCE MOD POLICY + RUST FOCUS — decision 2026-12-04 (owner: "decide yourself; 100% of performance from Rust")
+- Owner exception: performance mods may be added or removed by the agent. Gameplay mods and client-only mods are unchanged (see docs/MODS-MANIFEST.md).
+- Current optimization set (in the owner's 20): ferritecore 2.1.1, lazydfu 0.1.3, modernfix 5.18.0. None removed. Keep each only after A/B on the same load (not run: no server boot path).
+- No mod added this turn. Reason: no runner can read the private jar folder yet, and an added mod would need a private copy and hash first. Candidates are for after that path exists.
+- Rust priority: the RUST-01 tracker path is the only Rust path with evidence so far (JNI microbench ~3.0x vs the Java model; server parity not yet 0 mismatches: 1,905 CowEntity in 15.4 M pairs). Rust stays in the tick path only after server parity and a measured gain.
+- Send-side read (func_219455_b / func_219454_a bodies): the step exists in steady-profile.yml but truncates output (head -6, annotations capped). Next: write the full bodies into a repo-side file the sandbox can read, or into a job summary. Do not re-run the same step.
+- Blocker: private jar store for the runner (owner decision). Until then no server baseline and no A/B.
