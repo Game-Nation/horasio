@@ -1,0 +1,27 @@
+name: study-verify
+
+# Read-only. Re-checks every project on dayssincelastrustmcserver.com (licence,
+# last push, archived flag, head SHA). Output is in the log and the step summary.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tools/ci/study_repos.tsv"
+      - "tools/ci/study_verify.py"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: live check of the 22 projects
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/ci/study_verify.py | tee study.md
+          cat study.md >> "$GITHUB_STEP_SUMMARY"
