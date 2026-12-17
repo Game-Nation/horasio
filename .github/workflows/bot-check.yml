@@ -143,9 +143,9 @@ jobs:
           for i in $(seq 1 60); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           grep -aE "Done \(|Exception|Mixin|mixin" boot.log | head -15 | while IFS= read -r l; do echo "::notice title=tracker boot::${l//'%'/'%25'}"; done
           if grep -aq "Done (" boot.log; then
-            (cd ../../tools/ci/bot && timeout 150 node hold.js 127.0.0.1 25565 8 40 draft "8" > ../../.live/bots-draft.txt 2>&1) || true
-            echo "::notice title=draft bots::lines=$(wc -l < ../../.live/bots-draft.txt 2>/dev/null) rc_hint=$(grep -ac Error ../../.live/bots-draft.txt 2>/dev/null)"
-            tail -4 ../../.live/bots-draft.txt | while IFS= read -r l; do echo "::notice title=draft bots::${l//'%'/'%25'}"; done || true
+            mkdir -p "$GITHUB_WORKSPACE/.live"; (cd "$GITHUB_WORKSPACE/tools/ci/bot" && timeout 150 node hold.js 127.0.0.1 25565 8 40 draft "8" > "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>&1); echo "bot rc=$?"
+            echo "::notice title=draft bots::lines=$(wc -l < "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>/dev/null) rc_hint=$(grep -ac Error "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>/dev/null)"
+            tail -4 "$GITHUB_WORKSPACE/.live/bots-draft.txt" | while IFS= read -r l; do echo "::notice title=draft bots::${l//'%'/'%25'}"; done || true
           fi
           pkill -f "$RUNJAR" || true
           sleep 5
