@@ -1,10 +1,23 @@
-# Feather — bounded preliminary study (not server progress)
+# Feather
 
-Pinned [4b152224ca8308c331a00e70dea97e98f6cab9bd](https://github.com/feather-rs/feather/tree/4b152224ca8308c331a00e70dea97e98f6cab9bd); root Apache-2.0 notice and subcomponent caveats in `docs/THIRD-PARTY.md`. This is a **partial** inspection, not the requested full deep study. No performance comparison established.
+- List date (dayssincelastrustmcserver): 31 Aug 2019
+- Source link on the list: https://github.com/feather-rs/feather
+- GitHub repo: https://github.com/feather-rs/feather
+- License (SPDX): Apache-2.0 -> COPY allowed with credit in CREDITS.md
+- Language: Rust; stars: 2696; archived: False
+- Default branch: main; last commit: 4b152224ca8308c331a00e70dea97e98f6cab9bd (2024-02-20T02:34:28Z)
+- Description (from GitHub): A Minecraft server implementation in Rust
+- Workflows (file names only): main.yml, release.yml
+- AI-agent files in root: none listed
+- LICENSE file in root: yes
 
-- **Network:** `feather/protocol/src/codec.rs` (blob `d38217eb32f910c17ec233e5df07348f5eb1d7c6`) keeps staging and compression buffers and encodes frames with VarInts. Buffer reuse is a hypothesis for reduced allocation, not measured speed. **COPY candidate** only after per-file/dependency review and bounded 1.16.5 wire parity.
-- **Chunk IO/NBT:** `feather/base/src/anvil/region.rs` (blob `c1901b53c8013d7ebfecea999c520261cc71fef2`) loads gzip/zlib NBT and accepts DataVersion 2586. It limits compressed record length to 1 MiB; upstream needs additional boundary/corruption review. Our separately developed sector-bound guard was tested previously in [49647591244](https://github.com/iZentric/horasio/actions/runs/49647591244), synthetic arithmetic only. **REIMPLEMENT or adapt with attribution**, never on a live world without parity.
-- **Entity, lighting, tick loop:** not yet semantically inspected; no claims.
-- **Requested component:** no new Feather codec extraction/parity test in this study; existing pinned source/overlay is not proof that the requested new component is integrated.
+## Components for 1.16.5 (COPY / REIMPLEMENT / SKIP)
+- NOT READ yet for this card. Default for this license: COPY allowed with credit in CREDITS.md.
 
-Hosted upstream release build and selected `feather-protocol` library tests: [study job](https://github.com/iZentric/horasio/actions/runs/49652740308/job/152929698082) **succeeded**; the script fails the job if either command fails. No dedicated benchmark identified. Exact duration and binary size are in the job summary; those details were not retrieved locally. No idle RSS (no server launched). No test here validates Forge, the original client, the hybrid, or plugin compatibility.
+## Benchmarks and numbers
+- Their own published numbers: NOT READ (no number is copied into this card).
+
+## Adopt / Adapt / Skip
+- Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
+
+Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.

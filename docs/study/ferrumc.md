@@ -1,10 +1,23 @@
-# FerrumC — bounded preliminary study (not server progress)
+# FerrumC
 
-Pinned [ce74af7ce087fbb07dc0ce18d5051daa595a4b23](https://github.com/ferrumc-rs/ferrumc/tree/ce74af7ce087fbb07dc0ce18d5051daa595a4b23); root MIT file/notice verified for the small location-table excerpt documented in `docs/THIRD-PARTY.md`. Other files and dependencies need their own provenance review. This is not a full deep study.
+- List date (dayssincelastrustmcserver): 8 Sep 2024
+- Source link on the list: https://github.com/sweattypalms/ferrumc
+- GitHub repo: https://github.com/sweattypalms/ferrumc
+- License (SPDX): MIT -> COPY allowed with credit in CREDITS.md
+- Language: Rust; stars: 2483; archived: False
+- Default branch: master; last commit: ce74af7ce087fbb07dc0ce18d5051daa595a4b23 (2026-11-04T15:55:15Z)
+- Description (from GitHub): A reimplementation of the minecraft server in rust.
+- Workflows (file names only): ci.yml, release.yml
+- AI-agent files in root: CLAUDE.md
+- LICENSE file in root: yes
 
-- **Chunk IO:** `src/lib/adapters/anvil/src/lib.rs` (blob `cd0a0e43469cc9887656c4adda73135f1d8bc880`) maps the region and copies its location table. Mapping could reduce copying for repeated reads; no performance measurement supports a speed claim. The upstream comment warns about concurrent writes; the sampled implementation panics for gzip and LZ4 and uses slices that require more bounds review. **REIMPLEMENT/adapt defensively**, never deploy as-is to a live world.
-- **Network:** `src/lib/net/src/lib.rs` uses Bevy ECS and a state enum including Configuration; **SKIP modern packet/state definitions** for the 1.16.5 protocol. Full networking path not reviewed.
-- **NBT, entity, lighting, tick loop:** not yet reviewed; no claims.
-- **One small COPY:** `experiments/study/ferrumc_locations.rs` feature-gates an attributed adaptation of the 1024-entry table enumeration. Known synthetic bytes and 512 generated tables are checked against an independently written big-endian conversion in debug/optimized builds. This does **not** invoke the upstream method, open or validate a region, test 1.16.5 Java parity or improve the hybrid. The function is disabled unless `ferrumc-location-study` is explicitly set; no server uses it.
+## Components for 1.16.5 (COPY / REIMPLEMENT / SKIP)
+- NOT READ yet for this card. Default for this license: COPY allowed with credit in CREDITS.md.
 
-Hosted component-only synthetic tests (debug, optimized and feature disabled): [49653979336](https://github.com/iZentric/horasio/actions/runs/49653979336), passed. Hosted upstream release build, selected tests and Anvil benchmark attempt: [study job](https://github.com/iZentric/horasio/actions/runs/49652740308/job/152929698567) **failed** in its build/test step. The reason and individual command outcomes were not retrievable locally while the overall workflow was running; inspect final logs/summary. FerrumC has no root Cargo.lock at this pinned revision, so dependency resolution is not locked. The upstream Anvil benchmark expects a particular local region path; missing fixture or timeout is a possible failure, not an established cause or a performance result. No server was launched; idle RSS not measured.
+## Benchmarks and numbers
+- Their own published numbers: NOT READ (no number is copied into this card).
+
+## Adopt / Adapt / Skip
+- Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
+
+Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
