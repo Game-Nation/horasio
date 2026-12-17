@@ -1342,7 +1342,7 @@ jobs:
           javac -d "$OUT" tools/parity/ro/oxihybrid/tracker/NativeTracker.java tools/parity/ChunkDeltaBench.java || exit 1
           java -Doxi.lib="$PWD/$LIB" -cp "$OUT" ChunkDeltaBench 2>&1 | tee "$RUNNER_TEMP/chunk-delta.log"
           rc=${PIPESTATUS[0]}
-          grep -aE '^(PARITY|TIMING|VERDICT)' "$RUNNER_TEMP/chunk-delta.log" | while IFS= read -r line; do
+          grep -aE '^(PARITY|TIMING|HASHSET|VERDICT)' "$RUNNER_TEMP/chunk-delta.log" | while IFS= read -r line; do
             escaped=${line//'%'/'%25'}; escaped=${escaped//$'\r'/'%0D'}
             echo "::notice title=chunk-delta bench::${escaped}"
           done || true

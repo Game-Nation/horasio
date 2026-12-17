@@ -41,6 +41,32 @@ public final class ChunkDeltaBench {
         return n;
     }
 
+    /** Server-like cost model: one HashSet of tracked player ids per entity, boxed probes. Same deltas/order. */
+    static int javaHashStep(double[] players, double[] ents, double[] pass, int[] ok, int vd,
+                            java.util.HashSet<Integer>[] sets, int[] out) {
+        int np = players.length / 2, ne = ents.length / 2;
+        double vdRange = (vd - 1) * 16.0;
+        int n = 0;
+        for (int e = 0; e < ne; e++) {
+            double ex = ents[2 * e], ez = ents[2 * e + 1];
+            double range = Math.min(pass[e], vdRange);
+            boolean entOk = ok[e] != 0;
+            java.util.HashSet<Integer> set = sets[e];
+            for (int p = 0; p < np; p++) {
+                double dx = players[2 * p] - ex, dz = players[2 * p + 1] - ez;
+                boolean inside = entOk && Math.abs(dx) <= range && Math.abs(dz) <= range;
+                boolean was = set.contains(p);
+                if (inside != was) {
+                    if (inside) set.add(p); else set.remove(p);
+                    out[2 * n] = e;
+                    out[2 * n + 1] = p * 2 + (inside ? 1 : 0);
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
     public static void main(String[] args) {
         String lib = System.getProperty("oxi.lib");
         if (lib == null) { System.out.println("VERDICT INVALID: -Doxi.lib not set"); System.exit(2); }
@@ -62,6 +88,11 @@ public final class ChunkDeltaBench {
         long[] rState = new long[ENTITIES * words];
         int[] jOut = new int[2 * ENTITIES * PLAYERS];
         int[] rOut = new int[2 * ENTITIES * PLAYERS];
+        int[] hOut = new int[2 * ENTITIES * PLAYERS];
+        @SuppressWarnings("unchecked")
+        java.util.HashSet<Integer>[] hSets = new java.util.HashSet[ENTITIES];
+        for (int e = 0; e < ENTITIES; e++) hSets[e] = new java.util.HashSet<>();
+        long bestH = Long.MAX_VALUE, hashMismatch = 0;
         long mismatches = 0, deltas = 0;
         long bestJ = Long.MAX_VALUE, bestR = Long.MAX_VALUE;
         long sink = 0;
@@ -70,11 +101,18 @@ public final class ChunkDeltaBench {
                 players[2 * p] += rnd.nextDouble() * 6 - 3;
                 players[2 * p + 1] += rnd.nextDouble() * 6 - 3;
             }
+            long th0 = System.nanoTime();
+            int nh = javaHashStep(players, ents, pass, ok, VIEW, hSets, hOut);
+            long th1 = System.nanoTime();
             long t0 = System.nanoTime();
             int nj = javaChunkStep(players, ents, pass, ok, VIEW, jState, jOut);
             long t1 = System.nanoTime();
             int nr = NativeTracker.chunkStep(players, ents, pass, ok, VIEW, rState, rOut);
             long t2 = System.nanoTime();
+            if (nh != nj) hashMismatch++;
+            for (int k = 0; k < Math.min(nh, nj); k++) {
+                if (hOut[2 * k] != jOut[2 * k] || hOut[2 * k + 1] != jOut[2 * k + 1]) hashMismatch++;
+            }
             if (nr < 0) { System.out.println("VERDICT INVALID: rust rc " + nr); System.exit(3); }
             if (nj != nr) mismatches++;
             for (int k = 0; k < Math.min(nj, nr); k++) {
@@ -85,10 +123,13 @@ public final class ChunkDeltaBench {
             if (tick >= 2 * ROUNDS) {
                 bestJ = Math.min(bestJ, t1 - t0);
                 bestR = Math.min(bestR, t2 - t1);
+                bestH = Math.min(bestH, th1 - th0);
             }
         }
         System.out.println("PARITY ticks=" + TICKS + " pairs=" + (long) PLAYERS * ENTITIES
                 + " deltas=" + deltas + " mismatches=" + mismatches);
+        System.out.println("HASHSET hash_mismatches=" + hashMismatch + " java_hashset_ns_per_tick=" + bestH
+                + " ratio_hashset_over_rust=" + String.format("%.3f", bestH / (double) bestR));
         System.out.println("TIMING java_ns_per_tick=" + bestJ + " rust_jni_ns_per_tick=" + bestR
                 + " ratio_java_over_rust=" + String.format("%.3f", bestJ / (double) bestR) + " sink=" + sink);
         System.out.println(mismatches == 0
