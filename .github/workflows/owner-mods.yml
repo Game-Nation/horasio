@@ -20,7 +20,7 @@ on:
         required: false
         default: "300"
       mods_mode:
-        description: "owner = the 20 owner jars; none = vanilla Forge control; minus-cgm / minus-emote / minus-road / minus-supp = owner set without one dependency-closed group (bisect)"
+        description: "owner = the 20 owner jars; none = vanilla Forge control; minus-cgm / minus-emote / minus-road / minus-supp = owner set without one dependency-closed group; only-nodep / only-deps = the 10 dependency-free jars or the 10 dependent jars alone (bisect)"
         required: false
         default: "owner"
 
@@ -88,13 +88,15 @@ jobs:
           mkdir -p mods plugins
           case "${{ inputs.mods_mode }}" in
             none) echo "::notice title=mods_mode::none (control: no mods)";;
-            minus-*)
+            minus-*|only-*)
               EX=""
               case "${{ inputs.mods_mode }}" in
                 minus-cgm) EX="obfuscate-* cgm-* additional-guns-* vehicle-mod-*";;
                 minus-emote) EX="emotecraft-* player-animation-lib-*";;
                 minus-road) EX="roadstuff-* mapperbase-*";;
                 minus-supp) EX="supplementaries-* selene-*";;
+                only-nodep) EX="obfuscate-* cgm-* additional-guns-* vehicle-mod-* emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-*";;
+                only-deps) EX="Modernxl* Pizzaland_* cfm-* connectivity-* ferritecore-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-*";;
                 *) echo "unknown minus group"; exit 1;;
               esac
               for f in "$RUNNER_TEMP"/owner-mods/*.jar; do
