@@ -930,3 +930,10 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Result: `pairs=6028250 agree=6028250 mismatch=0 probe_err=0`. The residual did not recur, so no mismatch detail was captured.
 - Running total for predictor V1 across six walking runs: 37 mismatches in ~33 M pairs (~1.1e-6). Rate is intermittent and small; the cause is still open.
 - Keep the mismatch logging in the probe; re-check with more pairs before deciding whether the predictor needs a fix or a documented tolerance. A batch path must not claim exact parity until that is settled.
+
+### RUST-01 — residual at scale: run 49984528089 (32 walking bots, 120 s, commit dfdd014d)
+- Result: `pairs=15,400,450 agree=15,398,545 mismatch=1,905` (~1.2e-4). Earlier 16-bot 60 s runs gave ~1e-6; the rate is higher with more bots and longer holds, so the earlier total understated it.
+- Detail: all three logged mismatches are CowEntity. predicted=true (square test inside), tracked=false. lastPre = lastPost (the tracker's last position does not change across the update). dx=159.5 dz=142.5 vs range 160, view 11. The entity's cached chunk fields print as (-18, 3) against a player chunk far away (chunkDist 31). Note the tracker's lastPos chunk is about (3, -17), so the two printed numbers look swapped. That suggests `field_70164_aj` / `field_70176_ah` are not the chunk X/Z I assumed. This also explains why the V2 chunk-gate predictor failed.
+- Working conclusion: vanilla excludes these pairs through a gate the predictor does not model; the gate likely depends on the entity's real position or chunk, which the probe does not read correctly yet. Cause is NOT confirmed.
+- Implication for RUST-01: the Rust chunk-rule kernel, as written, would track entities that vanilla does not track, for specific entity types at far chunk distances. Do not wire a batch path until the gate is identified and a re-run shows 0 mismatches at this scale.
+- Next: read the entity's true position (confirm SRG names for posX/posZ via bytecode, not guesses) and the chunk fields' true meaning from the bytecode of `Entity` getters; re-run at the same scale.
