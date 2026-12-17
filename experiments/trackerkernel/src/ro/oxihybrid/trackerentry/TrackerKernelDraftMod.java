@@ -19,7 +19,7 @@ public final class TrackerKernelDraftMod {
             Class<?> c = Class.forName("net.minecraft.world.server.ChunkManager$EntityTracker");
             int injected = 0;
             for (Method m : c.getDeclaredMethods()) {
-                if (m.getName().startsWith("trackerkernel$")) {
+                if (m.getName().contains("afterPair") || m.getName().contains("afterUntrack")) {
                     injected++;
                 }
             }
