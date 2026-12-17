@@ -143,7 +143,7 @@ jobs:
           for i in $(seq 1 60); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           grep -aE "Done \(|Exception|Mixin|mixin" boot.log | head -15 | while IFS= read -r l; do echo "::notice title=tracker boot::${l//'%'/'%25'}"; done
           if grep -aq "Done (" boot.log; then
-            mkdir -p "$GITHUB_WORKSPACE/.live"; (cd "$GITHUB_WORKSPACE/tools/ci/bot" && MOTION=walk timeout 170 node hold.js 127.0.0.1 25565 16 60 draft-walk "16" > "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>&1); echo "bot rc=$?"
+            mkdir -p "$GITHUB_WORKSPACE/.live"; (cd "$GITHUB_WORKSPACE/tools/ci/bot" && MOTION=walk timeout 175 node hold.js 127.0.0.1 25565 32 120 draft-walk "32" > "$GITHUB_WORKSPACE/.live/bots-draft.txt" 2>&1); echo "bot rc=$?"
             echo "::notice title=tracker parity live readout::$(cat /tmp/tkprobe.txt 2>/dev/null || echo none)"
             echo "::notice title=tracker probe error file::$(cat /tmp/tkprobe_error.txt 2>/dev/null || echo none)"
             head -20 /tmp/tkprobe_mismatch.txt 2>/dev/null | while IFS= read -r l; do echo "::notice title=tracker mismatch detail::${l//'%'/'%25'}"; done || true
