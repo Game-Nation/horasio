@@ -65,6 +65,7 @@ jobs:
             ${{ runner.temp }}/forge/hits_sigs.txt
           if-no-files-found: ignore
       - name: LightEngine javap (dump)
+        if: always()
         run: |
           set -uo pipefail
           cd "$RUNNER_TEMP/forge"
@@ -72,11 +73,14 @@ jobs:
           javap -p -classpath "$jar" net.minecraft.world.lighting.LightEngine > le.txt 2>&1 || true
           echo "::notice title=LE lines::$(wc -l < le.txt)"
       - name: LightEngine methods 1-10
+        if: always()
         run: |
           cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '1,10p' | while IFS= read -r l; do echo "::notice title=LE a::$l"; done
       - name: LightEngine methods 11-20
+        if: always()
         run: |
           cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '11,20p' | while IFS= read -r l; do echo "::notice title=LE b::$l"; done
       - name: LightEngine methods 21-30
+        if: always()
         run: |
           cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '21,30p' | while IFS= read -r l; do echo "::notice title=LE c::$l"; done
