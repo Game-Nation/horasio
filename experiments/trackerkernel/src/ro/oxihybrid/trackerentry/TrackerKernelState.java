@@ -35,6 +35,14 @@ public final class TrackerKernelState {
     private static boolean predicted;
     private static boolean skipSelf;
     private static boolean preOk;
+    private static double lastDx;
+    private static double lastDz;
+    private static int lastRange;
+    private static int lastView;
+    private static int lastPassenger;
+    private static boolean lastSq;
+    private static String lastEntityName = "";
+    private static int mismatchLogged;
 
     public static long pairs;
     public static long agree;
@@ -44,6 +52,16 @@ public final class TrackerKernelState {
     private static int detailsLogged;
 
     private TrackerKernelState() {}
+
+    private static void writeMismatch(String line) {
+        try {
+            java.nio.file.Files.write(java.nio.file.Paths.get("/tmp/tkprobe_mismatch.txt"),
+                (line + "\n").getBytes(), java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.APPEND);
+        } catch (Throwable ignored) {
+            // readout only
+        }
+    }
 
     /** Live readout: the workflow cats this file while the server is still running. */
     public static void writeFile() {
@@ -100,6 +118,13 @@ public final class TrackerKernelState {
             int passenger = (Integer) mPassengerRange.invoke(tracker);
             int range = Math.min(passenger, (view - 1) * 16);
             boolean sq = Math.abs(dx) <= range && Math.abs(dz) <= range;
+            lastDx = dx;
+            lastDz = dz;
+            lastRange = range;
+            lastView = view;
+            lastPassenger = passenger;
+            lastSq = sq;
+            lastEntityName = entity.getClass().getSimpleName() + "/" + entity.getType().getRegistryName();
             predicted = sq && (Boolean) mVisible.invoke(entity, player);
             preOk = true;
         } catch (Throwable t) {
@@ -124,6 +149,12 @@ public final class TrackerKernelState {
             agree++;
         } else {
             mismatch++;
+            if (mismatchLogged < 20) {
+                mismatchLogged++;
+                writeMismatch("predicted=" + predicted + " tracked=" + tracked + " sq=" + lastSq
+                    + " dx=" + lastDx + " dz=" + lastDz + " range=" + lastRange + " view=" + lastView
+                    + " passenger=" + lastPassenger + " entity=" + lastEntityName);
+            }
             if (detailsLogged < 5) {
                 detailsLogged++;
                 System.out.println("TRACKERKERNEL-PARITY mismatch predicted=" + predicted + " tracked=" + tracked);
