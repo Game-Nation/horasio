@@ -151,6 +151,7 @@ jobs:
           if grep -aq "Done (" boot.log; then
             cp -r "$GITHUB_WORKSPACE/tools/ci/bot" "$RUNNER_TEMP/bot" && cd "$RUNNER_TEMP/bot" && npm install --no-audit --no-fund --silent mineflayer@4.20.1 minecraft-protocol-forge@github:PrismarineJS/node-minecraft-protocol-forge > npm.log 2>&1; echo "npm rc=$?"
             node -e "const p=require('minecraft-protocol');p.ping({host:'127.0.0.1',port:25565,version:'1.16.5'}).then(r=>{const f=r.forgeData||null; console.log('ping forgeData='+JSON.stringify(f).slice(0,260)+' modinfo='+JSON.stringify(r.modinfo||null).slice(0,120)+' version='+(r.version&&r.version.name))}).catch(e=>console.log('ping error '+e.message))" 2>&1 | head -1 | cut -c1-200 | while IFS= read -r l; do echo "::notice title=ping::${l//'%'/'%25'}"; done || true
+            : > tickprobe.csv 2>/dev/null || true
             c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w0=$(date +%s)
             (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
             timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
