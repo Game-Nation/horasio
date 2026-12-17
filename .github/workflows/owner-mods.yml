@@ -181,11 +181,20 @@ jobs:
         run: |
           set -uo pipefail
           if [ -f "$RUNNER_TEMP/srv/alloc.jfr" ]; then
-            python3 tools/ci/alloc_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 10 > "$RUNNER_TEMP/alloc.txt" 2>&1
-            while IFS= read -r l; do echo "::notice title=alloc::${l//'%'/'%25'}"; done < "$RUNNER_TEMP/alloc.txt"
+            python3 tools/ci/alloc_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 15 > "$RUNNER_TEMP/alloc.txt" 2>&1
+            cat "$RUNNER_TEMP/alloc.txt" >> "$GITHUB_STEP_SUMMARY"
+            cp "$RUNNER_TEMP/alloc.txt" "$GITHUB_WORKSPACE/alloc.txt"
           else
             echo "::warning title=alloc::no alloc.jfr recorded"
           fi
+
+      - name: upload allocation summary (artifact, full list, no annotation cap)
+        if: ${{ always() && inputs.alloc_profile == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: alloc-summary
+          path: alloc.txt
+          if-no-files-found: warn
 
       - name: GC and CPU summary (owner set, from gc.log; synthetic harness)
         if: always()
