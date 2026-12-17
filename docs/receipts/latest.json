@@ -1,47 +1,38 @@
 {
-  "task": "Tick p99 with 20 players held (bench probe, hold-only windows), minus connectivity vs owner set, synthetic harness",
-  "base": "b9f437c6",
+  "task": "STUDY-22 live licence check of all 22 projects",
+  "base": "9de2d308",
   "commits": [
-    "2ea22627",
-    "b40b129f",
-    "bdb00937"
+    "5b356448"
   ],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50057429472",
-    "https://github.com/Game-Nation/horasio/actions/runs/50057444497",
-    "https://github.com/Game-Nation/horasio/actions/runs/50057457583"
+    "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
   ],
   "claims": [
     {
-      "text": "minus connectivity: per-window p99 mean 45.672 ms over 8 hold windows (run 1)",
-      "value": "p99_mean_ms=45.672",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50057429472"
+      "text": "Valence is MIT (live)",
+      "value": "valence-rs/valence | MIT",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
     },
     {
-      "text": "minus connectivity: worst window p99 277.441 ms (run 1)",
-      "value": "p99_worst_ms=277.441",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50057429472"
+      "text": "Feather is Apache-2.0 (live)",
+      "value": "feather-rs/feather | Apache-2.0",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
     },
     {
-      "text": "minus connectivity: worst window p99 304.121 ms (run 2)",
-      "value": "p99_worst_ms=304.121",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50057444497"
+      "text": "Calcite is AGPL-3.0 (live)",
+      "value": "tinuxongit/calcite | AGPL-3.0",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
     },
     {
-      "text": "minus connectivity: 0 bots dropped in the hold (run 2)",
-      "value": "dropped_during_hold\":0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50057444497"
+      "text": "Pumpkin is GPL-3.0 (live)",
+      "value": "Pumpkin-MC/Pumpkin | GPL-3.0",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
     },
     {
-      "text": "owner set: 20 bots dropped in the hold (run 3)",
-      "value": "dropped_during_hold\":20",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50057457583"
-    },
-    {
-      "text": "owner set: per-window p99 mean 31.108 ms (run 3)",
-      "value": "p99_mean_ms=31.108",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50057457583"
+      "text": "Horizon owner link verified: horizon-rust/horizon-server MIT",
+      "value": "horizon-rust/horizon-server | MIT",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50059670688"
     }
   ],
-  "synthetic": true
+  "synthetic": false
 }
