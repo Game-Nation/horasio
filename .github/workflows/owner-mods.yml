@@ -57,6 +57,7 @@ jobs:
           python3 tools/ci/owner_mod_set.py verify "$RUNNER_TEMP/owner-mods" | tee "$RUNNER_TEMP/verify.txt"
           rc=${PIPESTATUS[0]}
           echo "::notice title=owner set::rc=$rc"
+          while IFS= read -r line; do echo "::error title=owner set::${line:0:250}"; done < "$RUNNER_TEMP/verify.txt"
           exit $rc
 
       - name: plugins (hash-checked; skipped entries are named)
