@@ -1,7 +1,9 @@
 {
   "task": "RUST-01 full 20-jar set vs 19-jar set (synthetic)",
   "base": "404b99a3",
-  "commits": [],
+  "commits": [
+    "9b935c9c"
+  ],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50080894712"
   ],
