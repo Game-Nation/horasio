@@ -952,3 +952,7 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Drive id 1F3CrzVhO7b6mLy3fXiuGT5SQ5VWeUygw, 110,741,152 bytes, over the 100 MiB connector limit. Not downloaded.
 - Owner rule: only the mods in rustmods.rar may be used (gameplay plus optimization mods chosen by the agent from that set). No other mod jars.
 - Needed: split upload under 100 MiB per part, or a repo link. Logged under OWNER NEEDS.
+
+### rustmods.rar download attempt (2026-12-04)
+- download_file: refused, "Arena did not send this download. File metadata reports 110741152 bytes, more than the 100 MiB (104857600 byte) workspace file limit." Recorded under OWNER NEEDS. Not retried.
+- Hyperion read (STUDY-H1): sync_entity_state.rs (change-only sync, i16 delta positions). Visibility gating not yet found.
