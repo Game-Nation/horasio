@@ -151,3 +151,7 @@ _Generat 2026-12-16. Documente salvate verbatim, nume `<TIP>-<proiect>.md`. List
 - Documentele sunt referințe verbatim cu proveniența în nume + acest index; nu sunt cod copiat.
 - AGPL/GPL (Calcite, Temper, Infrarust, Pumpkin): doar citire — nimic nu se copiază în cod fără revizuirea obligațiilor GPL (`THIRD-PARTY.md`).
 - `README-gritmc.md`: proiect arhivat, MIT — „copy what you like".
+
+## Live check and decisions — 2026-12-17 (tools/ci/study_verify.py, run 50059670688)
+Rule used: copy code only from MIT or Apache-2.0 projects, with the notice kept; reimplement the idea for AGPL, GPL, MPL, NOASSERTION or no licence; do not copy from anything not verified. Repos moved: Hyperion → hyperion-mc/hyperion, FerrumC → ferrumc-rs/ferrumc. Oxide (git.thetxt.io) cannot be reached from the sandbox or CI (host not on the allowed list); it stays UNREACHABLE until a GitHub mirror is found.
+Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the decision column is there too.

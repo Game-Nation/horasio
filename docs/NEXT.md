@@ -622,3 +622,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Result: per-window p99 mean 45.6 ms, worst window p99 277-304 ms, worst single tick 0.44-0.87 s. The brief's "no lag" bar (p99 < 50 ms, the whole time) is not met on this runner with 20 players.
 - Not yet separated: join spikes vs steady-state spikes. Next experiment: same arm, bots join first and hold 300 s more, drop the first 60 s of windows, and record the join time per bot; then GC pause vs tick spikes correlation using gc.log timestamps.
 - Brief item not started: Rust-first server (time-boxed). Blocked by no p99 bar yet; the Rust candidate must come from the profile of these spikes.
+
+### STUDY-22 — live licence check of all 22 projects (2026-12-17, run 50059670688)
+- Done: every link on dayssincelastrustmcserver.com was checked against the GitHub API (licence, last push, archived, head SHA). 21 of 22 are on GitHub; Oxide is on git.thetxt.io and is UNREACHABLE from the allowed hosts.
+- Decision rule applied: COPY-OK with notice only for MIT/Apache-2.0 (BeichenMC, Soulshale, gritmc, Horizon, Spinel, PicoLimbo, PKMC, FerrumC, Hyperion, Valence, Bamboo, MCHPRS, Feather, Hematite). REIMPLEMENT for AGPL/GPL/MPL/NOASSERTION/no licence (Calcite, Infrarust, SteelMC, Temper, Pumpkin, Cactus, Coral, KittyMC).
+- Owner's author link for Horizon: horizon-rust/horizon-server (MIT) is verified; rust-horizon/horizon does not exist.
+- Not done yet: copying any code. The reusable parts (tick scheduling, packet buffers, chunk storage) need a profile hotspot first, then a file-level read of the MIT/Apache source with its SHA recorded.
+- Next: pick one COPY-OK file tied to a measured hotspot (tick loop / packet encode) and reimplement or copy it with notice.
