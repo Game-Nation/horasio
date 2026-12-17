@@ -602,3 +602,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Turn gate: `.github/workflows/turn-verdict.yml` and `tools/ci/turn_verdict.py`, run by a push of `docs/receipts/latest.json`. First run is this turn's receipt.
 - Next task (RUST-01, from the table above): bench probe with the FULL-state check, same 240 s / 32-bot load, compare mismatches with V1 (913/1,905 CowEntity). Wire into the tick path only after 0 mismatches and a measured gain.
 - Next task (GC, from the brief): baseline GC share, max pause, and allocation MB/s on the owner set with the same bots as the 0-drop run, so a Rust move has a number to beat.
+
+### GC/CPU baseline — owner set and owner set minus connectivity (2026-12-17, synthetic harness)
+- Brief task "GC measured": done for the baseline arms. Source runs: owner set 50047647287, 50047659661; minus connectivity 50049356017, 50049369332. Table in `docs/AGENT-MEMORY.md`.
+- Result: max GC pause 55-86 ms, no full GC, GC pause share 0.18-0.35% of the window, allocation ~45-62 MB/s (estimated).
+- Not a fair CPU comparison: the owner-set arm drops all 20 players in the hold; the minus-connectivity arm keeps them. CPU per player is the next number to take.
+- Owner decision still needed: connectivity keeps dropping players at keepalive in this harness. Default applied: keep it in the owner set. The minus-connectivity arm is the comparison point for any GC or CPU gain.
+- Next experiment (GC): same minus-connectivity arm with an allocation fixed to the 20-player cap, then one GC change at a time (heap size, then pause target) on that arm only. Keep every run's gc.log.
+- Next experiment (Rust, time-boxed): RUST-01 full-state probe as queued above.

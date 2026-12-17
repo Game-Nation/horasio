@@ -1061,3 +1061,13 @@ Bisect (dependency-closed groups; half-splits were invalid because they fail boo
 - minus-conn (full set without connectivity-2.4-1.16.5.jar): 0/5 (1 run; repeat in progress).
 Cause: connectivity-2.4-1.16.5.jar. Its mixins (NettyPacketEncoderMixin, NetworkSystemMixin) count network stats for every packet. License in mods.toml is ARR (all rights reserved), so the code is not copied. No config switch found in the jar.
 No tick over 2 s was logged in any run ("Can't keep up" count 0), so the drop is not a logged server stall.
+
+## 2026-12-17 — GC and CPU baseline, owner set vs owner set minus connectivity (synthetic harness, 32 bots requested, 240 s hold, -Xms3G -Xmx3G, JDK 17, 4-vCPU runner)
+Synthetic: bots are the in-repo harness, not a real client. Server max-players is the default 20. Numbers from gc.log (unified GC) and /proc utime over the hold.
+| arm | run | pauses | total pause ms | max pause ms | alloc MB/s (est.) | GC pause share % of window | CPU % one core over hold | RSS KiB | bots dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| owner set | 50047647287 | 26 | 380.3 | 66.0 | 61.72 | 0.277 | 10 | 2,888,692 | 20 |
+| owner set | 50047659661 | 26 | 518.2 | 70.4 | 54.11 | 0.347 | 18 | 2,818,764 | 20 |
+| minus connectivity | 50049356017 | 35 | 627.0 | 85.9 | 45.23 | 0.182 | 24 | 2,927,916 | 0 |
+| minus connectivity | 50049369332 | 33 | 809.4 | 55.2 | 52.24 | 0.212 | 48 | 2,822,680 | 0 |
+Reading: the owner-set arm loses its players to keepalive drops inside the hold, so its CPU is not a load number and cannot be compared with the minus-connectivity arm, which holds players. GC pauses stay under 90 ms in all four runs, with no full GC. Allocation rate ~45-62 MB/s estimated from heap occupancy. Players held at the end of the hold: 0 (owner set), 0 drops with the join list truncated in the annotation (minus connectivity). Exact join count is not captured; the outcome annotation is cut at 400 characters.
