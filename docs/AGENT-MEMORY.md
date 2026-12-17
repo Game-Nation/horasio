@@ -999,3 +999,8 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - `mod-jar.yml` job `jar` fails at step "clean-checkout build entrypoint" (`bash scripts/build.sh`, exit 101) on runs 49989826778 (commit 984d4832), 49992776497, and 50002367318 (commit 1bb93a6e). The failure predates the Rust add_gate change.
 - Logs are not readable from the sandbox; the cause inside scripts/build.sh is NOT yet isolated. Next: read scripts/build.sh and reproduce its first failing command on a runner.
 - Also failing on the same commit: hold.yml (`hold (mineflayer…)`). Not investigated yet.
+
+## 2026-12-17 — tracker_delta add_gate tests PASS on CI
+- kernel-tests was DISABLED in the repo (workflow 453189299). Enabled via API, then run 50005412929 on commit with add_gate + decide_batch: success (cargo test --all-targets across the workspace, including tracker_delta; clippy advisory: warnings=0 errors=0).
+- The 20k-pair grid test compares decide_batch with an independent reference (not add_gate). Parity vs the live Java probe is measured separately (V4 mismatch 0). No performance claim: no Rust-vs-Java timing on the server path yet.
+- mod-jar still fails at scripts/build.sh (exit 101). build.sh runs `cargo clippy --lib -- -D warnings` and `cargo build --release`, which kernel-tests does not run with -D warnings. The cause is still open; next step: a diagnostic workflow that runs the build.sh lines one by one.
