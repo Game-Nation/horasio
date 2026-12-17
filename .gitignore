@@ -124,3 +124,9 @@ server/boot.log
 bench/profile/**/foxlaunch-data/install.log
 docs/PROJECT-*.json
 *.pyc
+
+# Owner rule (2026-12-04): the CUANTIC pack is not ours and must not come back.
+bench/lineup/modpack/
+CUANTIC*
+*CUANTIC*.json
+*.mrpack

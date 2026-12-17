@@ -964,3 +964,6 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Added `tools/ci/owner_mod_set.py verify DIR` (exact name, size and sha256 against the manifest; fails on any extra file) and `tests/test_owner_mod_set.py` (3 tests pass).
 - Correction: connectivity, emotecraft and player-animation-lib are in the owner's set, so they are kept, not excluded. Only the owner's named list is client-only.
 - A/B for ferritecore, lazydfu, modernfix: NOT RUN. No server boot: sandbox has no Java.
+
+## 2026-12-04 — CUANTIC pack removed (owner: not ours)
+- Removed 10 tracked CUANTIC pack files from git and 2 local archives. Ignore rules block the pack from returning. Do not reference CUANTIC again.

@@ -567,3 +567,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Rust priority: the RUST-01 tracker path is the only Rust path with evidence so far (JNI microbench ~3.0x vs the Java model; server parity not yet 0 mismatches: 1,905 CowEntity in 15.4 M pairs). Rust stays in the tick path only after server parity and a measured gain.
 - Send-side read (func_219455_b / func_219454_a bodies): the step exists in steady-profile.yml but truncates output (head -6, annotations capped). Next: write the full bodies into a repo-side file the sandbox can read, or into a job summary. Do not re-run the same step.
 - Blocker: private jar store for the runner (owner decision). Until then no server baseline and no A/B.
+
+## CUANTIC PACK REMOVED — 2026-12-04 (owner: not ours; no more references)
+- Removed from git: bench/lineup/modpack/CUANTIC-*.json, bench/lineup/modpack/client/config/*.toml, and the CUANTIC manifests under bench/lineup/2026-12-08/09/10. History keeps them.
+- Removed locally: google_drive/CUANTIC-Client-1.7.7.mrpack and the CUANTIC recovery archive.
+- .gitignore now blocks bench/lineup/modpack/, CUANTIC*, *.mrpack.
+- Inactive helpers still in tree (not used for the owner set): tools/ci/pack.py, owner_pack.py, build_pack_manifest.py, fetch_server_mods.py (disabled).
+- The only mods are the 20 in docs/MODS-MANIFEST.md, checked by tools/ci/owner_mod_set.py.
