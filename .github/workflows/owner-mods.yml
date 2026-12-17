@@ -20,7 +20,7 @@ on:
         required: false
         default: "300"
       mods_mode:
-        description: "owner = the 20 owner jars; none = vanilla Forge control (same bots, same hold)"
+        description: "owner = the 20 owner jars; none = vanilla Forge control; half-a / half-b = first or second 10 jars of the sorted owner set (bisect)"
         required: false
         default: "owner"
 
@@ -86,7 +86,11 @@ jobs:
           set -uo pipefail
           cd "$RUNNER_TEMP/srv"
           mkdir -p mods plugins
-          if [ "${{ inputs.mods_mode }}" = "none" ]; then echo "::notice title=mods_mode::none (control: no mods)"; else cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/; fi
+          if [ "${{ inputs.mods_mode }}" = "none" ]; then echo "::notice title=mods_mode::none (control: no mods)"; elif [ "${{ inputs.mods_mode }}" = "half-a" ] || [ "${{ inputs.mods_mode }}" = "half-b" ]; then
+            if [ "${{ inputs.mods_mode }}" = "half-a" ]; then SEL=$(ls "$RUNNER_TEMP"/owner-mods/*.jar | sort | head -10); else SEL=$(ls "$RUNNER_TEMP"/owner-mods/*.jar | sort | tail -10); fi
+            echo "$SEL" | while read -r f; do cp -f "$f" mods/; done
+            echo "::notice title=mods_mode::${{ inputs.mods_mode }} = $(echo "$SEL" | xargs -n1 basename | tr "\n" " ")"
+          else cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/; fi
           cp -f "$RUNNER_TEMP"/plugins/*.jar plugins/ 2>/dev/null || true
           echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           echo "eula=true" > eula.txt
