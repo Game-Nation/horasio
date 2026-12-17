@@ -1,7 +1,7 @@
 {
   "task": "STUDY-22 first slice: component reads for Hyperion, Valence, Horizon (no code copied); study-verify live SHAs",
   "base": "9dfe82a9",
-  "commits": [],
+  "commits": ["0d99c271"],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50099716315"
   ],
