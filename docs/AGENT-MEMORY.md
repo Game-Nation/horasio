@@ -848,3 +848,9 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - The tracked-player set in `ChunkManager$EntityTracker` is `field_219406_f` (`Ljava/util/Set;`). Every `Set.add` / `Set.remove` reads it: `func_219400_b` (add, offset 201–206) and `func_219399_a` (remove, offsets 0–5 and 225–230).
 - `field_219402_b` is the `TrackedEntity` object (its `func_219455_b` is the send-spawn call inside the remove path).
 - The old `PlayerTrackingSetMixin` shadow `field_219403_c` is NOT the tracked set. Do not reuse that name. Use `field_219406_f` in any new @Shadow, and check it against this dump before wiring.
+
+### RUST-01 — EntityTracker field map (run 49947371039, commit faf80d48), from bytecode
+- `field_219401_a` = `ChunkManager` (outer). `field_219402_b` = `TrackedEntity`. `field_219403_c` = `Entity` (the tracked entity; read at offset 2 of `func_219400_b`). `field_219406_f` = `Set<ServerPlayerEntity>` (tracked players).
+- The earlier note that `field_219403_c` "is not the tracked set" is correct, but it is also not a set: it is the entity. Do not write a mixin that treats it as the set.
+- `func_219400_b` reads: player `func_213303_ch` (position vector), `TrackedEntity.func_219456_b` (last position), delta via `Vector3d.func_178788_d`, range via `func_229843_b_` (passenger), `ChunkManager.access$400` (viewDistance) and `Math.min`. Matches the chunk rule in the kernel.
+- `func_219399_a` (remove) reads `field_219406_f` first.
