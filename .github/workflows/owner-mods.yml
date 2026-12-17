@@ -188,6 +188,11 @@ jobs:
           if [ -f "$RUNNER_TEMP/srv/alloc.jfr" ]; then
             python3 tools/ci/alloc_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 15 > "$RUNNER_TEMP/alloc.txt" 2>&1
             cat "$RUNNER_TEMP/alloc.txt" >> "$GITHUB_STEP_SUMMARY"
+            python3 tools/ci/cpu_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 12 > "$RUNNER_TEMP/cpu.txt" 2>&1
+            cat "$RUNNER_TEMP/cpu.txt" >> "$GITHUB_STEP_SUMMARY"
+            cp "$RUNNER_TEMP/cpu.txt" "$GITHUB_WORKSPACE/cpu.txt"
+            awk '/top game/{f=1;next} f && NF{print}' "$RUNNER_TEMP/cpu.txt" | head -12 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=cpu game frames::${l//'%'/'%25'}"; done
+            awk '/top leaf/{f=1;next} /top game/{f=0} f && NF{print}' "$RUNNER_TEMP/cpu.txt" | head -12 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=cpu leaf frames::${l//'%'/'%25'}"; done
             cp "$RUNNER_TEMP/alloc.txt" "$GITHUB_WORKSPACE/alloc.txt"
             # annotations are capped at 10 per step: 7 lines, 5 items per line
             head -1 "$RUNNER_TEMP/alloc.txt" | while IFS= read -r l; do echo "::notice title=alloc total::$l"; done
