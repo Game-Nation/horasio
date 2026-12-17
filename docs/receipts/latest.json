@@ -1,7 +1,9 @@
 {
   "task": "RUST-01 join-window variance vs view-distance (synthetic)",
   "base": "ce623991",
-  "commits": [],
+  "commits": [
+    "4f2a1268"
+  ],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
   ],
