@@ -261,7 +261,7 @@ pub unsafe extern "C" fn rustchunk_swap(
     catch_unwind(AssertUnwindSafe(|| {
         let source = std::slice::from_raw_parts(src, bytes);
         let target = std::slice::from_raw_parts_mut(dst, bytes);
-        for (s, d) in source.chunks_exact(8).zip(target.chunks_exact_mut(8)) {
+        for (s, d) in source.as_chunks::<8>().0.iter().zip(target.as_chunks_mut::<8>().0.iter_mut()) {
             let mut word = [0u8; 8];
             word.copy_from_slice(s);
             d.copy_from_slice(&u64::from_ne_bytes(word).to_be_bytes());

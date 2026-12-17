@@ -371,7 +371,7 @@ pub fn cramming_tick(
     let n = boxes.len() / FLOATS_PER_BOX;
 
     // Every length checked before anything is written.
-    if boxes.len() % FLOATS_PER_BOX != 0
+    if !boxes.len().is_multiple_of(FLOATS_PER_BOX)
         || pos_x.len() != n
         || pos_z.len() != n
         || out.len() < n * FLOATS_PER_OUT
@@ -487,6 +487,9 @@ pub fn cramming_tick(
         let start = scratch.order[..n].partition_point(|&e| scratch.keys[e as usize] < lo);
         let end = scratch.order[..n].partition_point(|&e| scratch.keys[e as usize] < hi);
 
+        // Index loop kept on purpose: the body may touch `scratch` again, so an
+        // iterator borrow over `scratch.order` would conflict with that.
+        #[allow(clippy::needless_range_loop)]
         for j in start..end {
             let b_idx = scratch.order[j] as usize;
             if b_idx == a_idx {

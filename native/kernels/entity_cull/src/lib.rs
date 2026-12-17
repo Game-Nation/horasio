@@ -162,7 +162,7 @@ pub fn cull_boxes(
     planes: &[f64],
     out: &mut [u8],
 ) -> Result<usize, CullError> {
-    if boxes.len() % FLOATS_PER_BOX != 0 {
+    if !boxes.len().is_multiple_of(FLOATS_PER_BOX) {
         return Err(CullError::BadBoxLayout);
     }
     if planes.len() != PLANES * FLOATS_PER_PLANE {

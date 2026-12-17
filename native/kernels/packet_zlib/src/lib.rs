@@ -54,7 +54,7 @@ thread_local! {
 pub fn encode_words_be(words: &[i64], output: &mut [u8]) -> Option<usize> {
     let bytes = words.len().checked_mul(8)?;
     if output.len() < bytes { return None; }
-    for (word, out) in words.iter().zip(output[..bytes].chunks_exact_mut(8)) {
+    for (word, out) in words.iter().zip(output[..bytes].as_chunks_mut::<8>().0.iter_mut()) {
         out.copy_from_slice(&word.to_be_bytes());
     }
     Some(bytes)
