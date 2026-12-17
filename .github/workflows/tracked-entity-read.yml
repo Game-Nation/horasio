@@ -36,7 +36,7 @@ jobs:
         run: |
           set -uo pipefail
           cd "$RUNNER_TEMP/forge"
-          jar=$(find . -name '*.jar' -path '*1.16.5*' | grep -i 'server' | grep -iv installer | head -1)
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
           [ -n "$jar" ] || { echo "::error::no patched server jar found"; exit 2; }
           echo "::notice title=jar::${jar}"
           javap -c -p -classpath "$jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' > et.txt 2>&1 || true
