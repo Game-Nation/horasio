@@ -37,6 +37,8 @@ public final class TrackerKernelState {
     public static long mismatch2;
     private static boolean skipSelf;
     private static boolean preOk;
+    private static double lastLastX;
+    private static double lastLastZ;
     private static double lastDx;
     private static double lastDz;
     private static int lastRange;
@@ -145,6 +147,8 @@ public final class TrackerKernelState {
             Object now = mPlayerPos.invoke(player);
             double dx = fPx.getDouble(now) - fPx.getDouble(last);
             double dz = fPz.getDouble(now) - fPz.getDouble(last);
+            lastLastX = fPx.getDouble(last);
+            lastLastZ = fPz.getDouble(last);
             Object manager = fManager.get(tracker);
             int view = (Integer) mAccess400.invoke(null, manager);
             int passenger = (Integer) mPassengerRange.invoke(tracker);
@@ -177,7 +181,7 @@ public final class TrackerKernelState {
     }
 
     /** Called at RETURN of func_219400_b, with the post-update membership. */
-    public static void post(ServerPlayerEntity player, boolean tracked) {
+    public static void post(Object tracker, ServerPlayerEntity player, boolean tracked) {
         if (skipSelf) {
             selfSkips++;
             return;
@@ -195,7 +199,18 @@ public final class TrackerKernelState {
             mismatch++;
             if (mismatchLogged < 20) {
                 mismatchLogged++;
+                String postLast = "?";
+                String teId = "?";
+                try {
+                    Object te2 = fTe.get(tracker);
+                    Object lp2 = mLastPos.invoke(te2);
+                    postLast = fPx.getDouble(lp2) + "," + fPz.getDouble(lp2);
+                    teId = Integer.toHexString(System.identityHashCode(te2));
+                } catch (Throwable ignored) {
+                    // readout only
+                }
                 writeMismatch("predicted=" + predicted + " tracked=" + tracked + " sq=" + lastSq
+                    + " lastPre=(" + lastLastX + "," + lastLastZ + ") lastPost=(" + postLast + ") te=" + teId
                     + " dx=" + lastDx + " dz=" + lastDz + " range=" + lastRange + " view=" + lastView
                     + " passenger=" + lastPassenger + " entity=" + lastEntityName
                     + " player=(" + lastPlayerX + "," + lastPlayerZ + ")"

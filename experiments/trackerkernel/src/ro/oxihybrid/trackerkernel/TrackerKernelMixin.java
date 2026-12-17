@@ -34,7 +34,7 @@ public abstract class TrackerKernelMixin {
 
     @Inject(method = "func_219400_b", at = @At("RETURN"), remap = false, require = 1)
     private void trackerkernel$afterPair(ServerPlayerEntity player, CallbackInfo ci) {
-        TrackerKernelState.post(player, this.field_219406_f.contains(player));
+        TrackerKernelState.post(this, player, this.field_219406_f.contains(player));
     }
 
     @Inject(method = "func_219399_a", at = @At("RETURN"), remap = false, require = 1)
