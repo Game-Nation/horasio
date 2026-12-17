@@ -1,23 +1,16 @@
 {
-  "task": "LIGHT-03 javap read: declaring classes of the light methods found; shadow-hook target chosen (LevelBasedGraph.func_215480_b); no hook built yet",
+  "task": "LIGHT-03 shadow target check: existing light kernel is a dense-box BFS, not a per-node LevelBasedGraph update; no hook built; next is LIGHT-04 per-node port with Java oracle",
   "base": "1f75e574",
-  "commits": [
-    "2351ece5",
-    "686b27a2",
-    "8604dafb",
-    "a91fd2ed"
-  ],
+  "commits": ["2351ece5", "686b27a2", "8604dafb", "a91fd2ed"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50123338718",
     "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
   ],
   "claims": [
     {
-      "text": "func_215480_b(long, long, int) is declared abstract in LevelBasedGraph and overridden in SkyLightEngine, LightEngine, BlockLightEngine; func_227468_a_ is declared in LightEngine",
+      "text": "func_215480_b is declared abstract in LevelBasedGraph",
       "value": "LevelBasedGraph",
       "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
     }
   ],
-  "correction": "Run 50123338718 receipt claim that LightEngine declares only its constructor is withdrawn; run 50125280776 contradicts it",
   "synthetic": false
 }

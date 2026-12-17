@@ -779,3 +779,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Shadow-hook target chosen: `func_215480_b(long,long,int)` in `LevelBasedGraph` (the propagation step both engines override), because it is the hot per-node call; `func_227468_a_` is the per-position BlockState read used inside it.
 - Not built yet: the shadow hook needs a mixin in our own code (`oxihybrid-core`) that calls the existing kernel and compares results; no comparison run exists yet.
 - Diagnostic step `light classes and descriptors` still exits 1; the rest of the workflow now runs.
+
+## LIGHT-03 — shadow target check (2026-12-17, read of existing code, no run)
+- The recommended shadow on `LevelBasedGraph.func_215480_b` CANNOT use the existing kernel as it is. `native/kernels/light/src/lib.rs::propagate` is a standalone bucketed BFS over one dense box of cells with a fixed index layout (`idx = x + dx*(y + dy*z)`). Vanilla `func_215480_b(long,long,int)` works per node: it reads one queued position and level, pulls neighbours through the chunk-section queue, and returns a level. There is no dense box to hand over per call.
+- Copying a box from the world for each call would add the cost we want to measure, so a shadow comparison on that method would not be a fair test.
+- Next experiment (LIGHT-04): a per-node Rust port of the `LevelBasedGraph` update (queue in, neighbour levels out) with a Java oracle that replays the same queued calls, checksum compared in CI, before any mixin is written. Gate: 0 mismatches over the replayed calls; then a shadow mixin counter; only then a timing A/B.
+- Status: LIGHT-03 hook NOT built; no server run this turn.
