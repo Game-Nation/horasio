@@ -162,8 +162,10 @@ Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the
 - What we can take: the idea only (off-heap storage of large, stable data, managed from Rust, behind a JNI boundary, with a Java fallback). Our own implementation must be written from scratch and measured with our own A/B runs.
 - Contributors: 1 (AbdelrahmanKaoud007). Stars 3, forks 0.
 
-## Forks (blocked, 2026-12-17)
-- `gh repo fork` for the 21 Rust servers (into Game-Nation) and for ForgeRust (into iZentric) returns HTTP 403 "Resource not accessible by integration" from the sandbox token. Oxide is unreachable (host not on the allowed list). Needs the owner to grant fork rights to the token, or to run the forks manually.
+## Forks (owner forked them by hand, 2026-12-17)
+- The owner made the forks by hand; they live in the iZentric account (not Game-Nation), 33 repos at 2026-12-17, including horizon, horizon-server, valence, pumpkin, steelmc, ferrumc, hyperion, feather, bamboo, mchprs, picolimbo, temper, infrarust, cactusmc, calcite, coral, gritmc, spinel, pkmc, kittymc, beichenmc, soulshale, oxide, forgerust.
+- Forks are for reading. Licence rules above still apply to any code taken from them.
+- The sandbox token cannot fork or create repos (403), so `tools/ci/fork_study.sh` is for the owner's account only.
 
 ## horizon-rust/horizon crates (chunks) — 2026-12-17 check
 - Repo licence: LGPL-3.0 (GitHub API; LICENSE file present; THIRD_PARTY_NOTICES.md present). Rule: copying is allowed only with LGPL-3 kept on the copied files and notices kept. Nothing copied yet.
