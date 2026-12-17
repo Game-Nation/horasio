@@ -713,3 +713,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Read live via GitHub API (no code copied): Hyperion (Apache-2.0; bench.yml, architecture, own benchmark table), Valence (MIT; ci.yml, in-tree divan benches with mock clients), Horizon (horizon-server holds README/LICENSE only; engine repo is a GAP).
 - Live SHAs logged in study-verify run `50099716315` (table of 22 with head SHA): Hyperion `85abe336`, Valence and Horizon-server SHAs recorded in their cards.
 - Remaining 19 projects: component reads still TODO. Next slice: Pumpkin, Infrarust, Temper, Steel MC (license-gated first).
+
+## STUDY-22 — slice 2 (2026-12-17)
+- Read via GitHub API, no code copied: Pumpkin (GPL-3.0), Temper (GPL-3.0), Infrarust (AGPL-3.0), SteelMC (AGPL-3.0). All four are REIMPLEMENT-only; the cards record workflows, in-tree benches and perf tools by file name.
+- Live SHAs are in each card; the study-verify run after this commit logs them in its table.
+- Still open: 15 projects not yet read (Coral, Spinel, PicoLimbo, KittyMC, PKMC, FerrumC, Cactus, Bamboo, MCHPRS, Feather, Oxide, Calcite, BeichenMC, Soulshale, gritmc). Horizon engine repo is a gap.

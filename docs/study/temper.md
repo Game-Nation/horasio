@@ -11,3 +11,11 @@
 DESIGN-ONLY: ideas may be studied; no code copied.
 
 Updated 2026-12-04 from GitHub API metadata and one file read where stated.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `32a441b5ef59170d1384004cdcbd1f12e590e6ca` (default branch `dev`).
+- Licence: GPL-3.0. REIMPLEMENT only.
+- Workflows: `rust.yml` (fmt, `cargo clippy --all-targets -- -D warnings`, cargo-audit, JDK installed for a Java-side check), `nightly.yml`, `release.yml`, `test-results.yml`.
+- Benchmarks in-tree: `src/adapters/anvil/benches/anvil.rs`, `scripts/compression_bencher.py` (compression sweep script) with sample region files under `.etc/benches/`.
+- Method idea: a compression-level sweep script over real region files before choosing a codec setting. Reimplement only.
+- Decision: REIMPLEMENT (GPL-3.0). Not adopted.
