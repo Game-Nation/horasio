@@ -112,7 +112,7 @@ jobs:
           else
             grep -a error $OUT/javac.log | head -4 | while IFS= read -r l; do echo "::notice title=tracker draft javac::${l//'%'/'%25'}"; done; exit 1
           fi
-          printf '{\n  "required": false,\n  "minVersion": "0.8",\n  "package": "ro.oxihybrid.trackerkernel",\n  "compatibilityLevel": "JAVA_8",\n  "mixins": ["TrackerKernelMixin"],\n  "injectors": {"defaultRequire": 0}\n}\n' > $OUT/trackerkernel.mixins.json
+          printf '{\n  "required": true,\n  "minVersion": "0.8",\n  "package": "ro.oxihybrid.trackerkernel",\n  "compatibilityLevel": "JAVA_8",\n  "mixins": ["TrackerKernelMixin"],\n  "injectors": {"defaultRequire": 1}\n}\n' > $OUT/trackerkernel.mixins.json
           printf 'Manifest-Version: 1.0\nMixinConfigs: trackerkernel.mixins.json\n\n' > $OUT/manifest
           cp -f $OUT/trackerkernel.mixins.json $OUT/classes/
           mkdir -p $OUT/classes/META-INF

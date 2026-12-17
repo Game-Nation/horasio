@@ -34,12 +34,12 @@ public abstract class TrackerKernelMixin {
     @Shadow(remap = false)
     private Entity field_219403_c;
 
-    @Inject(method = "func_219400_b", at = @At("RETURN"), remap = false, require = 0)
+    @Inject(method = "func_219400_b", at = @At("RETURN"), remap = false, require = 1)
     private void trackerkernel$afterPair(ServerPlayerEntity player, CallbackInfo ci) {
         TrackerKernelState.onPair(this, player, this.field_219406_f.contains(player));
     }
 
-    @Inject(method = "func_219399_a", at = @At("RETURN"), remap = false, require = 0)
+    @Inject(method = "func_219399_a", at = @At("RETURN"), remap = false, require = 1)
     private void trackerkernel$afterUntrack(ServerPlayerEntity player, CallbackInfo ci) {
         TrackerKernelState.onPair(this, player, this.field_219406_f.contains(player));
     }
