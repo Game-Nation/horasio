@@ -708,3 +708,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - `native/kernels/light` (BFS block light, same algorithm as light-bench) exports `Java_ro_oxihybrid_core_NativeLibrary_lightPropagate`; Java declaration added in `NativeLibrary.java`. Not on any tick path.
 - VERIFIED in CI on head `49ca4790`: `jni-wiring` run `50097437924` = `jni passed`; `kernel-tests` run `50097814232` = `cargo test (every kernel)` success (`cargo test --all-targets` over the native workspace, including `light`).
 - Still not on any tick path. Next (LIGHT-03): same-input server A/B with the kernel behind a flag, using the `owner-mods` join profile against baseline run `50086900408`.
+
+## STUDY-22 — component reads, first slice (2026-12-17)
+- Read live via GitHub API (no code copied): Hyperion (Apache-2.0; bench.yml, architecture, own benchmark table), Valence (MIT; ci.yml, in-tree divan benches with mock clients), Horizon (horizon-server holds README/LICENSE only; engine repo is a GAP).
+- Live SHAs logged in study-verify run `50099716315` (table of 22 with head SHA): Hyperion `85abe336`, Valence and Horizon-server SHAs recorded in their cards.
+- Remaining 19 projects: component reads still TODO. Next slice: Pumpkin, Infrarust, Temper, Steel MC (license-gated first).

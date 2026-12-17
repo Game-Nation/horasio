@@ -1,17 +1,16 @@
 {
-  "task": "LIGHT-02 light kernel crate with JNI export: symbol check passes in CI (binding only, no performance claim)",
-  "base": "1515b6e6",
-  "commits": ["28f1569d", "49ca4790"],
+  "task": "STUDY-22 first slice: component reads for Hyperion, Valence, Horizon (no code copied); study-verify live SHAs",
+  "base": "9dfe82a9",
+  "commits": [],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50097437924",
-    "https://github.com/Game-Nation/horasio/actions/runs/50097814232"
+    "https://github.com/Game-Nation/horasio/actions/runs/50099716315"
   ],
   "claims": [
     {
-      "text": "jni-wiring: every native declaration has an exported symbol, including lightPropagate",
-      "value": "jni passed",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50097437924"
+      "text": "Hyperion head SHA in the live study table",
+      "value": "85abe336",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50099716315"
     }
   ],
-  "synthetic": true
+  "synthetic": false
 }
