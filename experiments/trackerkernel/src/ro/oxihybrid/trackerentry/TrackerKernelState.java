@@ -55,6 +55,10 @@ public final class TrackerKernelState {
     private static Field fEntX;
     private static Field fEntZ;
     private static Field fForced;
+    private static Field fSet;
+    private static boolean predicted3;
+    private static boolean wasTracked;
+    public static long mismatch3;
 
     public static long pairs;
     public static long agree;
@@ -95,7 +99,7 @@ public final class TrackerKernelState {
     public static void writeFile() {
         try {
             java.nio.file.Files.write(java.nio.file.Paths.get("/tmp/tkprobe.txt"), (
-                "pairs=" + pairs + " agree=" + agree + " mismatch=" + mismatch + " mismatch_v2=" + mismatch2
+                "pairs=" + pairs + " agree=" + agree + " mismatch=" + mismatch + " mismatch_v2=" + mismatch2 + " mismatch_v3=" + mismatch3
                 + " self=" + selfSkips + " probe_err=" + probeErr + "\n").getBytes());
         } catch (Throwable ignored) {
             // readout only
@@ -130,6 +134,8 @@ public final class TrackerKernelState {
         fEntZ.setAccessible(true);
         fForced = Entity.class.getDeclaredField("field_98038_p");
         fForced.setAccessible(true);
+        fSet = et.getDeclaredField("field_219406_f");
+        fSet.setAccessible(true);
     }
 
     /** Called at HEAD of func_219400_b. */
@@ -169,6 +175,11 @@ public final class TrackerKernelState {
             predicted = sq && (Boolean) mVisible.invoke(entity, player);
             // V2 adds the chunk gate seen in the 49976958277 mismatches: forced or chunk distance <= view.
             predicted2 = predicted && (lastForced || chunkDist(lastPlayerX, lastPlayerZ, lastEntityX, lastEntityZ) <= view);
+            // V3: vanilla transition. In range and already tracked: stays tracked. In range and untracked: added only through the chunk gate.
+            // Out of range: removed. Chunk gate failure with no prior membership: stays untracked.
+            java.util.Set<?> set = (java.util.Set<?>) fSet.get(tracker);
+            wasTracked = set.contains(player);
+            predicted3 = predicted && (wasTracked || lastForced || chunkDist(lastPlayerX, lastPlayerZ, lastEntityX, lastEntityZ) <= view);
             preOk = true;
         } catch (Throwable t) {
             probeErr++;
@@ -192,6 +203,9 @@ public final class TrackerKernelState {
         pairs++;
         if (predicted2 != tracked) {
             mismatch2++;
+        }
+        if (predicted3 != tracked) {
+            mismatch3++;
         }
         if (predicted == tracked) {
             agree++;
@@ -228,7 +242,7 @@ public final class TrackerKernelState {
         }
         if (pairs % 500 == 0) {
             System.out.println("TRACKERKERNEL-PARITY pairs=" + pairs + " agree=" + agree
-                + " mismatch=" + mismatch + " mismatch_v2=" + mismatch2 + " self=" + selfSkips + " probe_err=" + probeErr);
+                + " mismatch=" + mismatch + " mismatch_v2=" + mismatch2 + " mismatch_v3=" + mismatch3 + " self=" + selfSkips + " probe_err=" + probeErr);
         }
     }
 }
