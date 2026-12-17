@@ -1,20 +1,20 @@
 {
-  "task": "STUDY-22 slice 3: component reads for Coral, Spinel, PicoLimbo, KittyMC (no code copied; licence-gated decisions)",
-  "base": "2350973a",
-  "commits": ["08b274c1"],
+  "task": "STUDY-22 slice 4: component reads for Cactus, Bamboo, MCHPRS, Feather; Oxide GAP recorded (no code copied)",
+  "base": "7dfdcfbf",
+  "commits": ["497fc9c0"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50101780485"
+    "https://github.com/Game-Nation/horasio/actions/runs/50103407867"
   ],
   "claims": [
     {
-      "text": "PicoLimbo head SHA in the live study table",
-      "value": "bb1f4686",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50101780485"
+      "text": "Bamboo head SHA in the live study table",
+      "value": "aa48cff6",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50103407867"
     },
     {
-      "text": "Coral head SHA in the live study table",
-      "value": "a52659b4",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50101780485"
+      "text": "Feather head SHA in the live study table",
+      "value": "4b152224",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50103407867"
     }
   ],
   "synthetic": false
