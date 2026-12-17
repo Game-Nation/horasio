@@ -1,6 +1,7 @@
 package ro.oxihybrid.trackerkernel;
 
 import java.util.Set;
+import ro.oxihybrid.trackerentry.TrackerKernelState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.Final;

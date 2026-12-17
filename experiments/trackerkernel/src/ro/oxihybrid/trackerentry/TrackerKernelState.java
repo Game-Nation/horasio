@@ -1,4 +1,4 @@
-package ro.oxihybrid.trackerkernel;
+package ro.oxihybrid.trackerentry;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
