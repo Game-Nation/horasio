@@ -1,7 +1,9 @@
 {
   "task": "LIGHT-03 unblocked on names: SRG names of the light path recorded from join profile run 50086900408; shadow-compare design recorded",
   "base": "993af731",
-  "commits": [],
+  "commits": [
+    "c8bb2617"
+  ],
   "run_urls": [
     "https://github.com/Game-Nation/horasio/actions/runs/50086900408"
   ],
