@@ -860,3 +860,10 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - Lesson: `ChunkManager$EntityTracker` is package-private, so `@Mixin(ChunkManager.EntityTracker.class)` fails javac. Use `@Mixin(targets = "net.minecraft.world.server.ChunkManager$EntityTracker")`.
 - Compile proves the Java types and the Mixin annotations exist. It does NOT prove the shadowed fields or injected methods resolve at runtime. That check needs a server launch with the mixin configured (not done).
 - Classpath: the Forge server jar keeps libraries in nested or sibling jars under srv/build; a single-jar classpath gives `Dist` warnings and then fails.
+
+### RUST-01 — tracker boot check attempt (run 49953418543, commit d460fc7d)
+- A new `tracker-boot.yml` could not be dispatched: GitHub only dispatches workflows present on the default branch. Moved the steps into `bot-check.yml` behind a `draft_tracker` input (default false).
+- Dispatch with `draft_tracker=true`: the draft compile step FAILED. The boot step was skipped. The log-read step succeeded but had no boot log to read.
+- Likely cause (inferred, not confirmed from logs): `bench/lineup/srv-live/` is gitignored, so the bot-check job has no server jar to compile against. The profile job finds a Forge server jar under `srv/` from the owner's private assembly step, which bot-check does not run.
+- Next: either run the private assembly step in bot-check when `draft_tracker=true`, or do the boot check inside the profile job behind a flag. Do not change the default profile fixture.
+- Default bot-check (draft off) is unaffected.
