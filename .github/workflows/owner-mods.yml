@@ -184,6 +184,10 @@ jobs:
             python3 tools/ci/alloc_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 15 > "$RUNNER_TEMP/alloc.txt" 2>&1
             cat "$RUNNER_TEMP/alloc.txt" >> "$GITHUB_STEP_SUMMARY"
             cp "$RUNNER_TEMP/alloc.txt" "$GITHUB_WORKSPACE/alloc.txt"
+            # annotations are capped at 10 per step: 7 lines, 5 items per line
+            head -1 "$RUNNER_TEMP/alloc.txt" | while IFS= read -r l; do echo "::notice title=alloc total::$l"; done
+            awk '/top classes/{f=1;next} /top allocation sites/{f=2;next} f==1 && NF{print}' "$RUNNER_TEMP/alloc.txt" | head -15 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=alloc classes::${l//'%'/'%25'}"; done
+            awk '/top allocation sites/{f=1;next} f && NF{print}' "$RUNNER_TEMP/alloc.txt" | head -15 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=alloc sites::${l//'%'/'%25'}"; done
           else
             echo "::warning title=alloc::no alloc.jfr recorded"
           fi
