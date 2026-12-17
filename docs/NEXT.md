@@ -641,3 +641,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - These numbers are NOT server numbers. The server's hot code is Java (Forge). A pattern enters the server only after a profile shows it in a real tick and an A/B on the real server shows a gain.
 - Next: find which of these shapes a real tick uses (the tick-spike probe points to chunk/entity work, not yet profiled) and port that one with a parity test.
 - Owner decision (2026-12-17): connectivity removed from the server set; no other gameplay mod removed. Licences: copying from AGPL/GPL/MPL projects is not done without a licence clearance, even when the owner would accept it; they are reimplemented from the idea only.
+
+## BRIEF turn 2026-12-17 (docs/BRIEF.md saved verbatim, owner-only)
+- Days left to 2027-01-16: 29. No big rewrites after 2027-01-06.
+- First unblocked task this turn: RUST-01 (profile-backed hot spot). Profile: allocation shares by site (run 50068959869). Next experiment: the join window (p99 ~200 ms, one stall 0.4–1.6 s) traced against gc.log timestamps and chunk loading, same owner set, 32 bots, 420 s hold (run recorded in docs/receipts/latest.json).
+- Blocked on owner, default applied: PARITY_TESTING_APPROVED stays unset (parity gate on PR #66 blocked); fork rights for the sandbox token (owner forked by hand, 32 repos in iZentric).
+- Study: all projects on dayssincelastrustmcserver.com are in docs/study/INDEX.md; ForgeRust all-rights-reserved (idea only); horizon crates LGPL-3.0 (no copy).
