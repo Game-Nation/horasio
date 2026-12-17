@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `3e69bfabb9c0e6076b8668c43e340301a7822592` (default branch `master`).
+- Licence: none reported by GitHub. Unlicensed: REIMPLEMENT only, copy nothing.
+- Workflows: `rust.yml` (cargo build and cargo test only).
+- Benchmarks: none found in the tree.
+- Decision: REIMPLEMENT (no licence). Not adopted.

@@ -718,3 +718,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Read via GitHub API, no code copied: Pumpkin (GPL-3.0), Temper (GPL-3.0), Infrarust (AGPL-3.0), SteelMC (AGPL-3.0). All four are REIMPLEMENT-only; the cards record workflows, in-tree benches and perf tools by file name.
 - Live SHAs are in each card; the study-verify run after this commit logs them in its table.
 - Still open: 15 projects not yet read (Coral, Spinel, PicoLimbo, KittyMC, PKMC, FerrumC, Cactus, Bamboo, MCHPRS, Feather, Oxide, Calcite, BeichenMC, Soulshale, gritmc). Horizon engine repo is a gap.
+
+## STUDY-22 — slice 3 (2026-12-17)
+- Read via GitHub API, no code copied: Coral (licence "Other": REIMPLEMENT), Spinel (Apache-2.0, no CI, pathfinding planner noted), PicoLimbo (MIT; SoulFire 1,000-bot benchmark method, claims not verified), KittyMC (no licence: REIMPLEMENT).
+- Live SHAs in the cards. Remaining unread: Cactus, Bamboo, MCHPRS, Feather, Oxide, Calcite, BeichenMC, Soulshale, gritmc (9). Horizon engine repo remains a GAP.
