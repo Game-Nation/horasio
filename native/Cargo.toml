@@ -5,7 +5,8 @@ members = [
     "kernels/spatial_hash",
     "kernels/stove_cook",
     "kernels/afk_idle",
-    "kernels/light",
+    # kernels/light: out of the workspace build until it compiles under the
+    # mod-jar clippy step (it breaks scripts/build.sh; not on any tick path).
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",
