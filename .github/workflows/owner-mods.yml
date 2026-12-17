@@ -105,6 +105,8 @@ jobs:
           fi
           if grep -aq "Done (" boot.log; then
             cp -r "$GITHUB_WORKSPACE/tools/ci/bot" "$RUNNER_TEMP/bot" && cd "$RUNNER_TEMP/bot" && npm install --no-audit --no-fund --silent mineflayer@4.20.1 minecraft-protocol-forge > npm.log 2>&1; echo "npm rc=$?"
+            node -e "require('minecraft-protocol-forge'); console.log('forge module ok')" 2>&1 | head -2 | while IFS= read -r l; do echo "::notice title=forge module::${l:0:200}"; done || true
+            node -e "const p=require('minecraft-protocol');p.ping({host:'127.0.0.1',port:25565,version:'1.16.5'}).then(r=>{const f=r.forgeData||null; console.log('ping forgeData='+JSON.stringify(f).slice(0,260)+' modinfo='+JSON.stringify(r.modinfo||null).slice(0,120)+' version='+(r.version&&r.version.name))}).catch(e=>console.log('ping error '+e.message))" 2>&1 | head -3 | while IFS= read -r l; do echo "::notice title=ping::${l//'%'/'%25'}"; done || true
             timeout 150 node hold.js 127.0.0.1 25565 5 60 owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
             echo "::notice title=bots rc::$brc (5 bots, 60 s, owner set, synthetic)"
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
