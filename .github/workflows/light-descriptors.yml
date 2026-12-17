@@ -84,3 +84,28 @@ jobs:
         if: always()
         run: |
           cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '21,30p' | while IFS= read -r l; do echo "::notice title=LE c::$l"; done
+      - name: declaring class per light method
+        if: always()
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/forge"
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          jar tf "$jar" | grep '^net/minecraft/world/lighting/.*\.class$' | sed 's/\.class$//; s#/#.#g' > lc.txt || true
+          : > decl.txt
+          while IFS= read -r c; do
+            javap -p -s -classpath "$jar" "$c" 2>/dev/null | grep -E 'func_227468_a_|func_215517_b|func_215480_b' | sed "s#^#${c##*.} :: #" >> decl.txt || true
+          done < lc.txt
+          echo "::notice title=decl lines::$(wc -l < decl.txt)"
+          exit 0
+      - name: declaring class 1-10
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && sed -n '1,10p' decl.txt | while IFS= read -r l; do echo "::notice title=D1::$l"; done; exit 0
+      - name: declaring class 11-20
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && sed -n '11,20p' decl.txt | while IFS= read -r l; do echo "::notice title=D2::$l"; done; exit 0
+      - name: declaring class 21-30
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && sed -n '21,30p' decl.txt | while IFS= read -r l; do echo "::notice title=D3::$l"; done; exit 0
