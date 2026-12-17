@@ -1,8 +1,25 @@
 package ro.oxihybrid.trackerentry;
 
-/** DRAFT bench-only Forge entry point, so the draft jar is a discoverable mod. Does nothing. */
+import java.lang.reflect.Method;
+
+/**
+ * DRAFT bench-only Forge entry point. Does nothing to the server except print whether the
+ * draft mixin's injected methods are present on the transformed EntityTracker class.
+ */
 @net.minecraftforge.fml.common.Mod("trackerkerneldraft")
 public final class TrackerKernelDraftMod {
     public TrackerKernelDraftMod() {
+        try {
+            Class<?> c = Class.forName("net.minecraft.world.server.ChunkManager$EntityTracker");
+            int injected = 0;
+            for (Method m : c.getDeclaredMethods()) {
+                if (m.getName().startsWith("trackerkernel$")) {
+                    injected++;
+                }
+            }
+            System.out.println("TRACKERKERNEL-DRAFT mixin injected_methods=" + injected);
+        } catch (Throwable t) {
+            System.out.println("TRACKERKERNEL-DRAFT check failed " + t);
+        }
     }
 }
