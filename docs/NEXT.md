@@ -686,3 +686,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - view-distance 5: join window p99 202.174 ms, max 600.299 ms, 0 dropped, 3 bots joined.
 - Across single runs the join p99 is 109 ms (vd 4, run 50084028123), 202 ms (vd 5), 159–245 ms (vd 6, three runs). The earlier reading "halving view-distance halves join p99" rests on ONE vd-4 run and is NOT established. Variance between runs is larger than the vd effect seen so far.
 - Next: repeat vd 4 and vd 6 (at least 3 runs each, same config) before any conclusion. No server setting change and no Rust change is justified by the current data.
+
+### View-distance repeats — join window (first tick window), synthetic, owner set minus-conn, 32 bots, 300 s
+- view-distance 4, n=4 (runs 50084028123 [earlier], 50091496978, 50091516131, 50091533780): join p99 108.8, 52.9, 145.1, 65.7 ms; median about 87 ms.
+- view-distance 6, n=6 (runs 50075350870, 50078174060 [earlier], 50091549804, 50091565618, 50091583804, and 50086900408 is a different window measure): join p99 217.1, 244.7, 175.2, 323.0, 279.1 ms (plus 159.5 earlier); median about 230 ms.
+- Reading: with four to six runs per side, view-distance 4 gives a lower join p99 than 6 in every pairing. The best single vd-4 run is 52.9 ms, just above the 50 ms bar. No run reaches the bar on every try. Stalls up to about 1.1 s remain in all runs, so the view-distance setting alone is not the fix.
+- Next: the join path itself (chunk provider and light engine, per the CPU profile). A Rust light kernel still needs a Java oracle and a parity test before any code enters the server.

@@ -1,27 +1,63 @@
 {
-  "task": "RUST-01 join-window variance vs view-distance (synthetic)",
-  "base": "ce623991",
-  "commits": [
-    "4f2a1268"
-  ],
+  "task": "RUST-01 view-distance repeats, join window p99 (synthetic)",
+  "base": "72619ba6",
+  "commits": [],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
+    "https://github.com/Game-Nation/horasio/actions/runs/50084028123",
+    "https://github.com/Game-Nation/horasio/actions/runs/50091496978",
+    "https://github.com/Game-Nation/horasio/actions/runs/50091516131",
+    "https://github.com/Game-Nation/horasio/actions/runs/50091533780",
+    "https://github.com/Game-Nation/horasio/actions/runs/50075350870",
+    "https://github.com/Game-Nation/horasio/actions/runs/50078174060",
+    "https://github.com/Game-Nation/horasio/actions/runs/50091549804",
+    "https://github.com/Game-Nation/horasio/actions/runs/50091565618",
+    "https://github.com/Game-Nation/horasio/actions/runs/50091583804"
   ],
   "claims": [
     {
-      "text": "view-distance 5 join window p99 202.174 ms",
-      "value": "p99_ms=202.174",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
+      "text": "vd4 join p99 108.8 ms",
+      "value": "p99_ms=108.791",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50084028123"
     },
     {
-      "text": "view-distance 5 join window max 600.299 ms",
-      "value": "max_ms=600.299",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
+      "text": "vd4 join p99 52.9 ms",
+      "value": "p99_ms=52.916",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091496978"
     },
     {
-      "text": "0 dropped during hold",
-      "value": "dropped_during_hold\":0",
-      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50089385634"
+      "text": "vd4 join p99 145.1 ms",
+      "value": "p99_ms=145.103",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091516131"
+    },
+    {
+      "text": "vd4 join p99 65.7 ms",
+      "value": "p99_ms=65.720",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091533780"
+    },
+    {
+      "text": "vd6 join p99 217.1 ms",
+      "value": "p99_ms=217.052",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50075350870"
+    },
+    {
+      "text": "vd6 join p99 244.7 ms",
+      "value": "p99_ms=244.694",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50078174060"
+    },
+    {
+      "text": "vd6 join p99 175.2 ms",
+      "value": "p99_ms=175.249",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091549804"
+    },
+    {
+      "text": "vd6 join p99 323.0 ms",
+      "value": "p99_ms=323.037",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091565618"
+    },
+    {
+      "text": "vd6 join p99 279.1 ms",
+      "value": "p99_ms=279.085",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50091583804"
     }
   ],
   "synthetic": true
