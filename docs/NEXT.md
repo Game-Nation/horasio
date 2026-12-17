@@ -498,3 +498,5 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Update 2026-12-04: per-tick hook point confirmed (run 49940850339): `EntityTracker.func_219397_a(List)` calls `func_219400_b` per player; batch there. Wiring blocked on state sync of the kernel bitset with the Java tracked set (entity add, untrack, tracker removal, clear). Spec in AGENT-MEMORY. Still not wired; no A/B until the sync design and a server-side parity check exist.
 
 - Update 2026-12-04: tracked-set mutation sites confirmed (run 49943136900): add only in `func_219400_b`; remove only in `func_219399_a`; no clear. The state-sync blocker has a concrete design: sync the kernel bit at the return of those two methods. Next: implement the flagged mixin and a live server-side parity check before any A/B. Not wired.
+
+- Update 2026-12-04: verified tracked-set field is `field_219406_f` (run 49944605904); `field_219403_c` in PlayerTrackingSetMixin is wrong. Next: implement the flagged mixin on `func_219397_a` (batch) with bit sync at `func_219400_b` and `func_219399_a` returns, behind a switch, then a live parity check. Not wired.

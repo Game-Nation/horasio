@@ -843,3 +843,8 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - `Set.clear`: 0 sites. `Set.iterator`: 1 read-only site in `func_219391_a(IPacket)` (broadcast to trackers).
 - Consequence for the state-sync design: all membership changes go through `func_219400_b` (add) and `func_219399_a` (remove). A mixin that sets or clears the kernel bit from `set.contains(player)` at the return of those two methods keeps the bitset equal to the Java set, one O(1) update per changed pair. Tracker removal drops the whole EntityTracker, so its bitset goes with it.
 - Still open before wiring: confirm the tracker is not also mutated through another path (e.g. entity removal in ChunkManager that calls these methods only), and run a server-side parity check on the live tracker.
+
+### RUST-01 — verified field names for the tracker mixin (run 49944605904, commit 00e7cc08)
+- The tracked-player set in `ChunkManager$EntityTracker` is `field_219406_f` (`Ljava/util/Set;`). Every `Set.add` / `Set.remove` reads it: `func_219400_b` (add, offset 201–206) and `func_219399_a` (remove, offsets 0–5 and 225–230).
+- `field_219402_b` is the `TrackedEntity` object (its `func_219455_b` is the send-spawn call inside the remove path).
+- The old `PlayerTrackingSetMixin` shadow `field_219403_c` is NOT the tracked set. Do not reuse that name. Use `field_219406_f` in any new @Shadow, and check it against this dump before wiring.
