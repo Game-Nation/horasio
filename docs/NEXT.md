@@ -522,3 +522,13 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Update 2026-12-04: residual check run 49983578610: 0 mismatches in 6.03 M pairs with walking bots (V1). Running total 37 in ~33 M (~1.1e-6), intermittent, cause open. Probe logs lastPre/lastPost on any mismatch. Reference list of Rust MC servers added to AGENT-MEMORY (Hyperion, Valence closest to the tracking design; not yet read). Not wired; no speed claim.
 
 - Update 2026-12-04: RESIDUAL IS NOT RARE AT SCALE. Run 49984528089 (32 walking bots, 120 s): 1,905 mismatches in 15.4 M pairs (~1.2e-4), all CowEntity, predicted inside but not tracked, chunkDist 31. The earlier ~1e-6 figure understated it. Gate not identified. Rust batch path must not be wired until the gate is modelled and a re-run gives 0 mismatches at this scale. Not wired; no speed claim.
+
+## REPO STUDY — cards done, component reads queued (2026-12-04)
+- DONE: 22 cards in docs/study/ and docs/PROJECTS.md, generated from GitHub API metadata only by tools/ci/study_cards.py. No project source fetched or committed. License classes: MIT: beichenmc, gritmc, picolimbo, pkmc, ferrumc, valence, bamboo, mchprs; Apache-2.0: spinel, hyperion, feather; MPL-2.0: cactus (REIMPLEMENT by default); AGPL-3.0: calcite (REIMPLEMENT only); NOASSERTION: coral (REIMPLEMENT); no license: kittymc (REIMPLEMENT); site only (no GitHub repo on the list, SKIP for now): soulshale, horizon, infrarust, temper, steelmc, oxide, pumpkin.
+- Component reads still NOT READ in the cards. Queued (all permissive, COPY allowed with credit in CREDITS.md once a file is actually copied):
+  - STUDY-V1 | Valence (MIT): read entity viewer/tracking code; card section "Components" filled with file paths + SHA | done when card updated with paths+SHA, commit URL | next: fetch file list via gh api, read the tracking module.
+  - STUDY-H1 | Hyperion (Apache-2.0): player tracking/ECS design, numbers from their own benchmark page | done when card updated | next: read README and benchmark section.
+  - STUDY-F1 | FerrumC (MIT): anvil/chunk storage and NBT | done when card updated | next: list src tree via gh api.
+  - STUDY-P1 | PKMC (MIT): protocol/compression reference, small codebase | done when card updated | next: list src tree.
+  - STUDY-L1 | PicoLimbo (MIT): login/limbo networking reference | done when card updated | next: list src tree.
+- Rule: no card claims a component is useful without reading its file. Calcite, Cactus, Coral, KittyMC: reimplement ideas only.

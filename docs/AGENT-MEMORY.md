@@ -937,3 +937,8 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Working conclusion: vanilla excludes these pairs through a gate the predictor does not model; the gate likely depends on the entity's real position or chunk, which the probe does not read correctly yet. Cause is NOT confirmed.
 - Implication for RUST-01: the Rust chunk-rule kernel, as written, would track entities that vanilla does not track, for specific entity types at far chunk distances. Do not wire a batch path until the gate is identified and a re-run shows 0 mismatches at this scale.
 - Next: read the entity's true position (confirm SRG names for posX/posZ via bytecode, not guesses) and the chunk fields' true meaning from the bytecode of `Entity` getters; re-run at the same scale.
+
+### REPO STUDY — 22 cards generated (2026-12-04)
+- Method: tools/ci/study_cards.py, GitHub REST metadata only (license SPDX, last commit SHA/date, stars, language, workflow file names, AI-agent file names in root). No source fetched or stored. Cards mark what is NOT READ.
+- Lessons: the list has 15 projects with a GitHub repo; 7 are site-only and have no verified repo here, so they are SKIP until a repo is confirmed. License classes decide COPY vs REIMPLEMENT, and unknown counts as REIMPLEMENT.
+- Next: read the Valence, Hyperion, FerrumC, PKMC and PicoLimbo component files (STUDY-V1, H1, F1, P1, L1) and update their cards with paths and SHAs.
