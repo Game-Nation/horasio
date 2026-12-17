@@ -28,9 +28,9 @@ on:
         required: false
         default: "60"
       mods_mode:
-        description: "owner = the 20 owner jars; none = vanilla Forge control; minus-cgm / minus-emote / minus-road / minus-supp = owner set without one dependency-closed group; only-nodep / only-deps = the 10 dependency-free jars or the 10 dependent jars alone (bisect)"
+        description: "minus-conn (default, owner decision 2026-12-17: connectivity removed from the server set) = 19 jars; owner = the full 20 owner jars; none = vanilla Forge control; minus-cgm / minus-emote / minus-road / minus-supp = owner set without one dependency-closed group; only-nodep / only-deps = the 10 dependency-free jars or the 10 dependent jars alone (bisect)"
         required: false
-        default: "owner"
+        default: "minus-conn"
 
 permissions:
   contents: read
@@ -178,6 +178,7 @@ jobs:
           [ -f gc.log ] || { echo "::notice title=gc::no gc.log"; exit 0; }
           python3 "$GITHUB_WORKSPACE/tools/ci/gc_summary.py" gc.log > "$RUNNER_TEMP/gc.json" 2>"$RUNNER_TEMP/gc.err" || true
           echo "::notice title=gc summary::$(cat "$RUNNER_TEMP/gc.json" 2>/dev/null | cut -c1-400)"
+          [ -f tickprobe.csv ] && echo "::notice title=tick windows::$(tr '\n' ';' < tickprobe.csv)"
           [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f p99_worst_ms=%.3f max_ms=%.3f", n, s/n, m, mx; else print "no windows"}' tickprobe.csv)"
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
           [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
