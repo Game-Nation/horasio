@@ -647,3 +647,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - First unblocked task this turn: RUST-01 (profile-backed hot spot). Profile: allocation shares by site (run 50068959869). Next experiment: the join window (p99 ~200 ms, one stall 0.4–1.6 s) traced against gc.log timestamps and chunk loading, same owner set, 32 bots, 420 s hold (run recorded in docs/receipts/latest.json).
 - Blocked on owner, default applied: PARITY_TESTING_APPROVED stays unset (parity gate on PR #66 blocked); fork rights for the sandbox token (owner forked by hand, 32 repos in iZentric).
 - Study: all projects on dayssincelastrustmcserver.com are in docs/study/INDEX.md; ForgeRust all-rights-reserved (idea only); horizon crates LGPL-3.0 (no copy).
+
+### Join-window result this turn (run 50075350870, synthetic, owner set minus-conn, 32 bots, 420 s)
+- 0 dropped during hold; 3 bots joined (lines show joined in 4.0 s, 4.3 s, 6.6 s).
+- Tick window 1 (the join window) p99 217.052 ms, max 1023.5 ms. Windows 2–14: p99 ~10–16 ms, max 42–48 ms.
+- GC: 40 pauses, max pause 116.8 ms, pause share 0.215%, full GCs 0, allocation 56 MB/s.
+- Reading: the join window is the only window over 50 ms; steady state is under the bar. Next: correlate the window-1 maximum with gc.log pause timestamps and chunk loading before any Rust change.
