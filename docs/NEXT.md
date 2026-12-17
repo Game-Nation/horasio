@@ -785,3 +785,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Copying a box from the world for each call would add the cost we want to measure, so a shadow comparison on that method would not be a fair test.
 - Next experiment (LIGHT-04): a per-node Rust port of the `LevelBasedGraph` update (queue in, neighbour levels out) with a Java oracle that replays the same queued calls, checksum compared in CI, before any mixin is written. Gate: 0 mismatches over the replayed calls; then a shadow mixin counter; only then a timing A/B.
 - Status: LIGHT-03 hook NOT built; no server run this turn.
+
+## LIGHT-04 — timing probe on the real server (2026-12-17, measurement only)
+- Replaces the per-node port as the first step: before building a Rust port, measure how many times and how long the vanilla light node update (`func_215480_b`) runs on a real server.
+- `LightCallProbeMixin` (server only, by target name, no MC compile dependency) wraps `BlockLightEngine` and `SkyLightEngine` `func_215480_b`; `LightCallProbe` counts calls and nanoseconds and prints `LIGHTPROBE ...`. Result unchanged (measurement only). Timing overhead included, so the numbers are an upper bound.
+- Read path: `mod-jar.yml` step `light call probe` greps `srv/boot.log` and posts the last 3 LIGHTPROBE lines as annotations.
+- Decision rule: Rust port only if total_ms is a visible share of tick time on a real run; otherwise drop LIGHT-04.
+- Status: probe pushed; first run pending.

@@ -600,3 +600,14 @@ jobs:
           path: .live/afk-bridge.txt
           include-hidden-files: true
           if-no-files-found: warn
+
+      - name: light call probe (measurement only)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/srv/boot.log"
+          if [ -f "$f" ]; then
+            grep -h "LIGHTPROBE" "$f" | tail -n 3 | while IFS= read -r l; do echo "::notice title=light probe::$l"; done
+          else
+            echo "::notice title=light probe::no boot.log"
+          fi
+          exit 0

@@ -1,13 +1,13 @@
 {
-  "task": "LIGHT-03 shadow target check: existing light kernel is a dense-box BFS, not a per-node LevelBasedGraph update; no hook built; next is LIGHT-04 per-node port with Java oracle",
+  "task": "LIGHT-04 step 1: timing probe on vanilla light node update, server-only, measurement only; first run pending",
   "base": "1f75e574",
-  "commits": ["2351ece5", "686b27a2", "8604dafb", "a91fd2ed"],
+  "commits": ["2351ece5", "686b27a2", "8604dafb", "a91fd2ed", "7c5c3aa5"],
   "run_urls": [
-    "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
+    "https://github.com/Game-Nation/horasio/actions/runs/50127740847"
   ],
   "claims": [
     {
-      "text": "func_215480_b is declared abstract in LevelBasedGraph",
+      "text": "turn-verdict passed on the previous receipt (probe run pending)",
       "value": "LevelBasedGraph",
       "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50125280776"
     }
