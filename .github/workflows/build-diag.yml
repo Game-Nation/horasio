@@ -27,6 +27,7 @@ jobs:
             grep -n 'rust-version' native/Cargo.toml | head -2
             echo "== test"; cargo test --manifest-path native/Cargo.toml --workspace --all-targets > t.log 2>&1; echo "rc=$?"; grep -E "^test result|FAILED|panicked|error(\[|:)" t.log | head -30
             echo "== clippy -D warnings --lib"; cargo clippy --manifest-path native/Cargo.toml --workspace --lib -- -D warnings > c.log 2>&1; echo "rc=$?"; grep -E "^(error|warning)" c.log | sort | uniq -c | sort -rn | head -20
+            echo "== clippy tracker_delta only (short)"; cargo clippy --manifest-path native/Cargo.toml -p oxihybrid-tracker-delta --lib --message-format=short -- -D warnings > td.log 2>&1; echo "rc=$?"; grep -E "tracker_delta|lib.rs" td.log | head -20
             echo "== build release"; cargo build --manifest-path native/Cargo.toml --workspace --release > b.log 2>&1; echo "rc=$?"; grep -E "^error" b.log | head -10
           } > diag.txt 2>&1
           python3 "$GITHUB_WORKSPACE/tools/ci/annotate_chunks.py" "build diag" diag.txt 3000 4
