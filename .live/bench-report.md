@@ -1,9 +1,9 @@
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
 | arclight-1023 | — | — | — | — | died |
-| arclight-1025 | 96.5 | 99.47 | 2043 | 60 | measured |
-| catserver | 173.3 | 113.81 | 1999 | 64 | measured |
+| arclight-1025 | 133.6 | 130.9 | 2118 | 61 | measured |
+| catserver | 117.1 | 109.08 | 1996 | 66 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** arclight-1025 — lowest idle CPU (99.47%), 2043 MB RAM.
+**Winner:** catserver — lowest idle CPU (109.08%), 1996 MB RAM.
