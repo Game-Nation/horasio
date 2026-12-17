@@ -1,0 +1,29 @@
+name: rust-patterns
+
+# Runs native/patterns-bench on the Actions runner (release build, std only).
+# Each pattern prints before/after timings and checks parity. Synthetic, runner-local.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "native/patterns-bench/**"
+      - ".github/workflows/rust-patterns.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and run (release)
+        run: |
+          cargo run --release --manifest-path native/patterns-bench/Cargo.toml | tee patterns.txt
+      - name: report lines
+        if: always()
+        run: |
+          while IFS= read -r l; do echo "::notice title=pattern::$l"; done < patterns.txt || true
+          cat patterns.txt >> "$GITHUB_STEP_SUMMARY" || true
