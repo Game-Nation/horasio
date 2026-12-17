@@ -474,8 +474,11 @@ jobs:
           jar=$(for j in $(find srv build -name 'forge-1.16.5*server*.jar' 2>/dev/null); do echo "$j"; break; done)
           if [ -z "$jar" ]; then echo "::notice title=TrackedEntity::no forge server jar"; exit 0; fi
           javap -c -p -classpath "$jar" 'net.minecraft.world.TrackedEntity' > "$RUNNER_TEMP/te.txt" 2>&1 || true
-          python3 tools/ci/javap_body.py "$RUNNER_TEMP/te.txt" func_219455_b 1 2>&1 | head -6 | while IFS= read -r l; do echo "::notice title=TrackedEntity send body::${l//'%'/'%25'}"; done || true
-          python3 tools/ci/javap_body.py "$RUNNER_TEMP/te.txt" func_219454_a 1 2>&1 | head -4 | while IFS= read -r l; do echo "::notice title=TrackedEntity remove body::${l//'%'/'%25'}"; done || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/te.txt" func_219455_b 1 > "$RUNNER_TEMP/send.txt" 2>&1 || true
+          python3 tools/ci/javap_body.py "$RUNNER_TEMP/te.txt" func_219454_a 1 > "$RUNNER_TEMP/remove.txt" 2>&1 || true
+          wc -l "$RUNNER_TEMP/send.txt" "$RUNNER_TEMP/remove.txt"
+          python3 tools/ci/annotate_chunks.py "TrackedEntity send body" "$RUNNER_TEMP/send.txt" 3500 6
+          python3 tools/ci/annotate_chunks.py "TrackedEntity remove body" "$RUNNER_TEMP/remove.txt" 3500 4
 
       - name: Tracker entity and player fields (getfield/invoke in func_219400_b, func_219399_a)
         shell: bash
