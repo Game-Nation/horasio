@@ -33,6 +33,8 @@ public final class TrackerKernelState {
     private static String initError = "";
 
     private static boolean predicted;
+    private static boolean predicted2;
+    public static long mismatch2;
     private static boolean skipSelf;
     private static boolean preOk;
     private static double lastDx;
@@ -161,6 +163,8 @@ public final class TrackerKernelState {
             lastForced = fForced.getBoolean(entity);
             lastEntityName = entity.getClass().getSimpleName();
             predicted = sq && (Boolean) mVisible.invoke(entity, player);
+            // V2 adds the chunk gate seen in the 49976958277 mismatches: forced or chunk distance <= view.
+            predicted2 = predicted && (lastForced || chunkDist(lastPlayerX, lastPlayerZ, lastEntityX, lastEntityZ) <= view);
             preOk = true;
         } catch (Throwable t) {
             probeErr++;
@@ -182,6 +186,9 @@ public final class TrackerKernelState {
             return;
         }
         pairs++;
+        if (predicted2 != tracked) {
+            mismatch2++;
+        }
         if (predicted == tracked) {
             agree++;
         } else {
@@ -206,7 +213,7 @@ public final class TrackerKernelState {
         }
         if (pairs % 500 == 0) {
             System.out.println("TRACKERKERNEL-PARITY pairs=" + pairs + " agree=" + agree
-                + " mismatch=" + mismatch + " self=" + selfSkips + " probe_err=" + probeErr);
+                + " mismatch=" + mismatch + " mismatch_v2=" + mismatch2 + " self=" + selfSkips + " probe_err=" + probeErr);
         }
     }
 }
