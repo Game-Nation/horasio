@@ -124,7 +124,7 @@ public final class TrackerKernelState {
             lastView = view;
             lastPassenger = passenger;
             lastSq = sq;
-            lastEntityName = entity.getClass().getSimpleName() + "/" + entity.getType().getRegistryName();
+            lastEntityName = entity.getClass().getSimpleName();
             predicted = sq && (Boolean) mVisible.invoke(entity, player);
             preOk = true;
         } catch (Throwable t) {
