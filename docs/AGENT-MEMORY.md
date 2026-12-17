@@ -942,3 +942,8 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Method: tools/ci/study_cards.py, GitHub REST metadata only (license SPDX, last commit SHA/date, stars, language, workflow file names, AI-agent file names in root). No source fetched or stored. Cards mark what is NOT READ.
 - Lessons: the list has 15 projects with a GitHub repo; 7 are site-only and have no verified repo here, so they are SKIP until a repo is confirmed. License classes decide COPY vs REIMPLEMENT, and unknown counts as REIMPLEMENT.
 - Next: read the Valence, Hyperion, FerrumC, PKMC and PicoLimbo component files (STUDY-V1, H1, F1, P1, L1) and update their cards with paths and SHAs.
+
+### Drive file hibiridrust.rar — blocked by size (2026-12-04)
+- get_file works (name, 115,251,574 bytes, RAR). download_file: refused, 100 MiB workspace limit. download_file with return_download_url: refused (the parameter is not in the schema; the error says not to repeat it). read_file_text: refused, 25 MB extraction cap.
+- Needed from owner: split upload under 100 MiB per part, or a direct link. Logged under OWNER NEEDS in docs/NEXT.md.
+- Valence read (STUDY-V1): chunk-indexed entity layer; visibility is chunk-based, which matches the RUST-01 finding that block distance alone is not the vanilla rule.

@@ -532,3 +532,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
   - STUDY-P1 | PKMC (MIT): protocol/compression reference, small codebase | done when card updated | next: list src tree.
   - STUDY-L1 | PicoLimbo (MIT): login/limbo networking reference | done when card updated | next: list src tree.
 - Rule: no card claims a component is useful without reading its file. Calcite, Cactus, Coral, KittyMC: reimplement ideas only.
+
+## OWNER NEEDS (2026-12-04)
+- BLOCKED: hibiridrust.rar (Google Drive id 1uOOm6XsObMmAnRcmEbH2ItJC7C15Xn2j, owner vasile716yt@gmail.com, 115,251,574 bytes) is above the connector's 100 MiB limit. download_file refused it, with and without return_download_url. read_file_text refused it (25 MB extraction cap). Needed: either the owner uploads it split into parts under 100 MiB each (e.g. `split -b 90M`), or a repo link to the same content. The file is not read; its contents are not in the repo.
+- Route taken the same turn: STUDY-V1 (Valence entity layer read, card updated, blob SHAs recorded).
