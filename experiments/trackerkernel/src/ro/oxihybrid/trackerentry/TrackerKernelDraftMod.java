@@ -10,6 +10,12 @@ import java.lang.reflect.Method;
 public final class TrackerKernelDraftMod {
     public TrackerKernelDraftMod() {
         try {
+            org.spongepowered.asm.mixin.Mixins.addConfiguration("trackerkernel.mixins.json");
+            System.out.println("TRACKERKERNEL-DRAFT addConfiguration ok");
+        } catch (Throwable t) {
+            System.out.println("TRACKERKERNEL-DRAFT addConfiguration failed " + t);
+        }
+        try {
             Class<?> c = Class.forName("net.minecraft.world.server.ChunkManager$EntityTracker");
             int injected = 0;
             for (Method m : c.getDeclaredMethods()) {
