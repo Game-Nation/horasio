@@ -223,7 +223,14 @@ jobs:
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
           grep -aE "OxiHybrid|nativ activ|packet compress|THE MIXIN|backend|MixinTransformerError|failed injection|Redirector|InvalidInjectionException" boot.log | head -8 | while IFS= read -r l; do echo "::notice title=oxi boot::${l//'%'/'%25'}"; done || true
-          grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -2 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
+          # BROADER THAN THE OLD "Exception|Caused by" AND TAIL, NOT HEAD.
+          # Run 50409369368's boot.log held zero lines matching the old
+          # pattern while MethodProbe reported MixinTransformerError -- the
+          # wording Mixin actually uses (NoClassDefFoundError, Critical
+          # injection failure, Redirector) matched none of it, and the
+          # interesting lines are the ones from the join attempts, which are
+          # LAST. Six lines, from the end: the newest failures are the login.
+          grep -aE "MixinTransformer|NoClassDefFound|VerifyError|NoSuchMethod|InvalidInjection|Critical injection|failed injection|Redirector|ref[Rr]emap|apply failed|Exception|Caused by|disconnect|kicked|refused|missing_mods" boot.log | tail -6 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
           pid=$(pgrep -f "$RUNJAR" | head -1 || true)
           if [ -n "$pid" ]; then
             echo "::notice title=rss::$(ps -o rss= -p "$pid" | tr -d ' ') KiB at Done (idle, no clients, synthetic boot)"
@@ -320,7 +327,7 @@ jobs:
           echo "::notice title=gc summary::$(cat "$RUNNER_TEMP/gc.json" 2>/dev/null | cut -c1-400)"
           [ -f tickprobe.csv ] && echo "::notice title=tick windows::$(tr '\n' ';' < tickprobe.csv)"
           [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f p99_worst_ms=%.3f max_ms=%.3f", n, s/n, m, mx; else print "no windows"}' tickprobe.csv)"
-          grep -a "LIGHTPROBE" "$RUNNER_TEMP/srv/boot.log" 2>/dev/null | tail -2 | while IFS= read -r l; do echo "::notice title=light probe::$l"; echo "$l" >> "$GITHUB_STEP_SUMMARY"; done || true
+          grep -a "LIGHTPROBE" "$RUNNER_TEMP/srv/boot.log" 2>/dev/null | tail -1 | while IFS= read -r l; do echo "::notice title=light probe::$l"; echo "$l" >> "$GITHUB_STEP_SUMMARY"; done || true
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
           [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
           grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold\":[0-9]+|still_connected\":[0-9]+|peak_held\":[0-9]+|joined\":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
