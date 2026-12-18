@@ -15,6 +15,10 @@ import sys
 UNIT = {"K": 1 / 1024, "M": 1.0, "G": 1024.0}
 LINE = re.compile(r"\[(\d+(?:\.\d+)?)s\].*?GC\((\d+)\) Pause (.*?) (\d+)([KMG])->(\d+)([KMG])\((\d+)([KMG])\) ([0-9.]+)ms")
 PAUSE = re.compile(r"Pause.*?\s([0-9.]+)ms\s*$")
+# ZGC (JDK 17, -Xlog:gc): every "Pause ... <n>ms" line is one stop, and a cycle line
+# "Garbage Collection (<cause>) <before>M(<pct>%)->..." gives allocation and occupancy.
+ZPAUSE = re.compile(r"\[(\d+(?:\.\d+)?)s\].*?\]\s*Pause (?:Mark Start|Mark End|Relocate Start|Mark Start Generation)?.*?([0-9.]+)ms\s*$")
+ZCYCLE = re.compile(r"\[(\d+(?:\.\d+)?)s\].*?Garbage Collection \((.*?)\) (\d+)([KMG])\((\d+)%\)->(\d+)([KMG])\((\d+)%\)")
 
 
 def mb(v, u):
@@ -28,8 +32,30 @@ def main():
     first_t = last_t = None
     prev_after = None
     alloc = 0.0
+    zgc_prev_after = None
     with open(gc_path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
+            zc = ZCYCLE.search(line)
+            if zc:
+                t = float(zc.group(1))
+                before = mb(zc.group(3), zc.group(4))
+                after = mb(zc.group(6), zc.group(7))
+                pct = float(zc.group(5)) or 1.0
+                out["heap_mb"] = round(before * 100.0 / pct, 1)
+                if first_t is None:
+                    first_t = t
+                last_t = t
+                if zgc_prev_after is not None:
+                    alloc += max(0.0, before - zgc_prev_after)
+                zgc_prev_after = after
+                out["gc_flavour"] = "zgc"
+            zp = ZPAUSE.search(line)
+            if zp and "Pause" in line and "gc" in line:
+                ms = float(zp.group(2))
+                out["pauses"] += 1
+                out["total_pause_ms"] += ms
+                out["max_pause_ms"] = max(out["max_pause_ms"], ms)
+                continue
             if "Pause" in line:
                 m = PAUSE.search(line.rstrip())
                 if m:
