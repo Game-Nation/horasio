@@ -855,3 +855,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - `gh repo create Game-Nation/horasio-mods --private` returns "Resource not accessible by integration": the Actions/agent token cannot create repositories.
 - Publishing the jars as a release of the public repo `Game-Nation/horasio` is NOT allowed (owner jars must stay private).
 - Needed from owner (one step): create the private repo `Game-Nation/horasio-mods` (empty). Then the agent uploads release `mods` with the 20 jars + SHA256SUMS.txt and `owner-mods` runs again with the default `mods_repo`.
+
+## Mods repo location (2026-12-18, owner says it is in the iZentric account)
+- `gh api repos/iZentric/horasio-mods` → 404 for the agent token; `gh repo list iZentric` shows no mods repo (public repos only: horizon, horizon-server, ForgeRust, horasio-related study forks; no private repo visible).
+- Creating `iZentric/horasio-mods --private` → "iZentric does not have the correct permissions to execute CreateRepository".
+- `horizon` is a public repo (study project, not the mods): must NOT receive owner jars.
+- Needed from owner: either the exact name of the existing private mods repo under iZentric, and grant the agent token access to it, or create `iZentric/horasio-mods` (private, empty) and grant access. Then release `mods` with the 20 jars + SHA256SUMS.txt.
