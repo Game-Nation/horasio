@@ -40,3 +40,15 @@
 7 | NOTE | STUDY | iZentric forks (permissive, copy allowed with NOTICE): bamboo, beichenmc, ferrumc, fast-anything, feather, gritmc, horizon-server, hyperion, IevoUCraft, MCHPRS, PicoLimbo, pkmc, soulshale, Spinel, valence. GPL/AGPL/MPL/none: reimplement idea only (calcite, infrarust, steelmc, pumpkin, temper, oxide, cactusmc, kittymc, Coral, ForgeRust).
 8 | START | MEM | gc_summary.py parses ZGC logs (Pause lines, Garbage Collection cycle lines; synthetic sample only, checked); then 3 ZGC + 3 G1 at 48 bots, minus-conn, 300 s, dispatched in parallel
 9 | START | MEM | finish cut-off turn 8: verify gc_summary.py ZGC parse (synthetic log), then read the 6 in-flight 48-bot runs 50368629480..50368718378 (3 ZGC + 3 G1, dispatched 19:11) and decide default GC by median
+8 | DONE | MEM | kept G1 default; GC arm comparison inconclusive (runs were parallel, not alternating, and host RAM was not constrained to target). Three ZGC runs: p99_mean 71.578/51.212/50.941 ms (median 51.212), CPU 57/47/45% one core, RSS 7.86/8.24/7.90 GB; three G1 runs: p99_mean 53.512/53.164/36.952 ms (median 53.164), CPU 57/67/35%, RSS 2.90/2.92/2.95 GB. All 48/48 held, 0 dropped. ZGC medians do not beat spread; RSS anomaly invalidates target comparison. Runs: https://github.com/Game-Nation/horasio/actions/runs/50368629480 https://github.com/Game-Nation/horasio/actions/runs/50368646961 https://github.com/Game-Nation/horasio/actions/runs/50368663149 https://github.com/Game-Nation/horasio/actions/runs/50368681985 https://github.com/Game-Nation/horasio/actions/runs/50368698934 https://github.com/Game-Nation/horasio/actions/runs/50368718378
+9 | DONE | MEM | fixed ZGC pause parser (old regex expected Pause directly after log tags, but JDK17 places GC(n) first); standard-library regression test passes, 3 pauses / 7.0 ms synthetic total / 384 MB/s synthetic alloc. No server behavior claim. https://github.com/Game-Nation/horasio/actions/runs/50368629480
+
+## QUEUE
+- INFRA (top): make mod-jar rustc/build error readable in $GITHUB_STEP_SUMMARY and commit exact non-secret log tail; fix the toolchain if actionable
+- LOAD: controlled 2 vCPU / 4 GB bot ladder at 20, 28, 36, 48; report held count and tick p99 (avoid claiming host measurements)
+- HYBRID: same-host/same-load comparison against one alternative hybrid, first ensure both run under 2 vCPU / 4 GB
+- COMPAT: investigate 20-mod keepAliveError without rerunning the known minus-connectivity failure; distinguish bot artifact from server issue
+- STUDY: select a permissively licensed Rust idea from docs/study, reimplement not copy restricted code, prove parity before wiring
+
+## DATES
+- Deadline 2027-01-16; 29 days left on 2026-12-18. No big rewrites after 2027-01-06.
