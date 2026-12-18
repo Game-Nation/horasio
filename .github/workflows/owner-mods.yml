@@ -66,7 +66,7 @@ jobs:
       - name: download the owner mods (private release, token in env only)
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
-          MODS_REPO: ${{ inputs.mods_repo }}
+          MODS_REPO: ${{ inputs.mods_repo || 'iZentric/horasio-mods' }}
         run: |
           set -uo pipefail
           echo "::notice title=download start::repo=${MODS_REPO:-empty} token_set=$([ -n "${GH_TOKEN:-}" ] && echo yes || echo no)"
