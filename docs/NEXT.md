@@ -828,3 +828,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Reading: identical G1 configs differ 52 ms vs 251 ms worst p99, so the run-to-run noise (~5x) is bigger than any GC effect seen. ZGC sits inside that noise. No metric improves reliably; default stays G1; the `gc_mode` input stays (default g1) for future runs.
 - Note: a G1 rerun of 50143110938 failed at the owner-mods download step again (intermittent).
 - Next: reduce noise before any A/B (repeat ≥3 runs per arm) or change the join path itself.
+
+## Noise measurement: same config, G1, view-distance 4, 20 bots, 300 s (current branch)
+- Runs: 50338451869 (join worst p99 206.637 ms; mean p99 27.816 ms; max 469.565 ms; dropped 0), 50338477287 (160.554; 23.703; 751.028; dropped 0), 50338501609 (184.914; 29.378; 560.074; dropped 0).
+- Together with the earlier identical runs 50140914174 (52.031) and 50335984211 (251.310): five runs, join worst p99 = 52, 251, 207, 161, 185 ms; median ≈ 185 ms.
+- CORRECTION: the earlier reading "view-distance 4 is better (52 vs 256 ms)" is withdrawn. The 52 ms run was an outlier; the view-distance 4 vs 6 difference is not established by these runs.
+- Consequence: any join-path change needs ≥3 runs per arm and a median comparison before it is called a gain.
+- Runs were on separate runners of the same type, not one host.
