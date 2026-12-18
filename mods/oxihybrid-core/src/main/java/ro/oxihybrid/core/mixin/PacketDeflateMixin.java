@@ -70,6 +70,19 @@ import ro.oxihybrid.core.net.PacketCompressHook;
 /**
  * NOT IN THE CONFIG. Off since 2026-12-15, and this file is the reason register.
  *
+ * <p>Re-added to the config by 545da0c (owner pack, 2026-12-18 19:12) against
+ * this register, and removed again the same day after run 50382837636: with
+ * the entry present, arm A of the oxihybrid A/B booted ({@code nativ activ
+ * (ABI 1)}) but joined 0 of 48 bots -- {@code peak_held=0} -- while the
+ * boot log carried {@code NettyCompressionEncoder: could not read the class
+ * (MixinTransformerError)}. The default {@code require} this file insists on
+ * did exactly what its first doc block promised: it failed loudly at class
+ * load, and the class that failed is the one every login must pass through.
+ * Arm B (same commit, jar absent) joined 48/48. The transform failure names
+ * no redirector in the annotation stream, so which of the two injections on
+ * that class missed is still open -- the config entry for this file is the
+ * one the register already condemned.
+ *
  * <h2>Why it was turned off, with the two readings that decide it</h2>
  *
  * <p>This file compressed packets correctly and disconnected players, and the
