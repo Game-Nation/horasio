@@ -842,3 +842,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Result: ParallelGC median ≈211 ms, range 123–217; overlaps G1. No reliable gain. ParallelGC is NOT adopted. Default stays G1.
 - Runs on separate runners of the same type, not one host.
 - Next experiment (the only one left on this path with a real chance): a Rust kernel on a join hot path with Java-oracle parity; the GC arms are closed.
+
+## Why owner-mods fails at "download the owner mods" (2026-12-18)
+- Root cause: the private mods repo `iZentric/horasio-mods` (default `mods_repo`) no longer resolves: `gh release view mods -R iZentric/horasio-mods` and `-R Game-Nation/horasio-mods` both return "Could not resolve to a Repository". Failing run: 50346928554 (step fails in about 1 s).
+- The retry commit `aa13dbbd` was NOT the cause (reproduced without it); it is reverted by `0f44e577`.
+- The earlier successful owner-mods runs used that repo before it disappeared; nothing in this branch deletes it.
+- Needed from owner: restore `iZentric/horasio-mods` with release `mods` (the 20 original jars, names and sha256 as in docs/MODS-MANIFEST.md), or give the new repo name in `mods_repo`. Until then owner-mods cannot run; no server A/B is possible.
+- Jar files are never committed (rule unchanged).
