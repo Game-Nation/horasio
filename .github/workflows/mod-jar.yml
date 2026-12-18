@@ -102,6 +102,38 @@ jobs:
               print(f"::notice title=mod build compiler context::{line}")
           PY
 
+      # Commit the stripped log tail to the branch so the sandbox can read the
+      # exact failure with `git pull`: log endpoints and artifact downloads are
+      # not reliably reachable from there (repeated EOF), while git is.
+      - name: publish build log tail where git can read it
+        if: always()
+        run: |
+          set -eu
+          f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
+          [ -f "$f" ] || exit 0
+          python3 - "$f" "$GITHUB_WORKSPACE/.live/mod-jar-tail.txt" <<'PY'
+          import re, sys
+          from pathlib import Path
+          src, dst = sys.argv[1], sys.argv[2]
+          text = Path(src).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+          text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
+          Path(dst).write_text("\n".join(text.splitlines()[-400:]) + "\n")
+          PY
+          source tools/ci/identity.sh
+          identify ci
+          git add -f .live/mod-jar-tail.txt
+          if git diff --cached --quiet; then
+            echo "log tail unchanged"
+            exit 0
+          fi
+          bash tools/ci/commit.sh -m "mod-jar: build log tail (exit $(grep -m1 '^exit=' "$f" | cut -d= -f2 || echo unknown))"
+          for attempt in 1 2 3; do
+            git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null && break
+            sleep 4
+            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" 2>/dev/null || true
+          done
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
