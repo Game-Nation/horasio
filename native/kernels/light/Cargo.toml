@@ -1,0 +1,12 @@
+[package]
+name = "oxihybrid-light"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Block-light propagation, bucketed BFS over a dense section. Bytes in, bytes out. Synthetic parity only until compared with vanilla light data."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_light"
+
+[dependencies]

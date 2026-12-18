@@ -1010,3 +1010,115 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Fixes: is_multiple_of; as_chunks/as_chunks_mut; range loop where the chunk was unused; `# Safety` docs; `#[allow(deprecated)]` on get_seed (try_update is unstable on 1.88); one index loop kept with `#[allow(clippy::needless_range_loop)]` because its body can touch `scratch`.
 - Evidence: build-diag run 50006573439 (every step rc=0); mod-jar run 50006575542 on e7659b3f: jar success, EssentialsX bridge success, server load success.
 - Not a performance claim. Merged PR and default-branch state still pending the owner.
+
+## 2026-12-17 — owner mod set boots (idle, synthetic, no clients)
+- Run 50019378917 (owner-mods.yml on arena branch): download via GH_AGENT_TOKEN ok (20 jars); owner set verify ok (sha256 + bytes; 2 names rewritten by GitHub upload); Forge 1.16.5-36.2.42 installed; plugins: ProtocolLib, Vault fetched; boot reached "Done".
+- Idle numbers (one run, no clients, isolated bench runner): RSS 1,261,600 KiB at Done; 1,248,476 KiB after 90 s; CPU ~2% of one core over 30 s. Synthetic. Not a load test, not a product best.
+- Boot log still shows: mod update checks 403 (cfm, obfuscate); missing config/modernlife-common.toml; TOML "[maxThreads]" defined twice.
+- Not measured: client join, load, A/B, 24 h stability.
+
+## 2026-12-17 — owner set join test: bots REFUSED (negative, synthetic bots)
+- Run 50021477843 (owner set, Forge 36.2.42, Done reached): 5 mineflayer bots, 60 s, 0 joined, 5 kicked with "This server has mods that require Forge to be installed on the client".
+- Meaning: the server enforces the Forge mod list at login. Vanilla-protocol bots do not send the Forge handshake/mod list, so they are refused. This is the server working as designed for a real Forge client; it is NOT a measurement of load.
+- Earlier 30-bot holds (synthetic) used a different server without this mod set; they are not comparable to this result.
+- Next experiment (queue): give the bot the Forge mod list the client would send (FML2 handshake via minecraft-protocol-forge with the owner mod ids and versions from mods.toml), OR join with a real headless Forge 1.16.5 client. Label the result synthetic until a real client joins.
+
+## 2026-12-17 — owner set: Forge bots JOIN, then drop on keepAlive (synthetic, 5 bots, 60 s)
+- Run 50023903576. Join fixed by using PrismarineJS node-minecraft-protocol-forge from GitHub (master has forgeHandshake2/3 for 1.16; npm 1.0.0 only does FML|HS). Test dependency only, nothing copied into the repo. The repo has no detected license for that package (GitHub API lic null): do not vendor it.
+- Join outcomes: "joined in 2.7s / 3.1s / 2.9s" (3 entries in the outcome list; per-bot join count not parsed from the truncated JSON).
+- During the 60 s hold: 5 x "end: keepAliveError", dropped_during_hold=5. The server ran Done, RSS 1.56 GB at Done, 1.43 GB after 90 s, CPU ~2% idle.
+- Reading: not a capacity result. A keepalive timeout while idle can mean a server main-thread stall (earlier 25-player holds broke the same way on other builds) or a bot-side keepalive issue. Not yet separated.
+- Next experiment: log each bot's keepalive gap and the server's tick time (/tps or Spark-free timing from the log) during the hold; compare with the same bots on the vanilla-tuned server to split server stall from bot fault.
+
+## 2026-12-17 — A/B control: owner mods vs no mods, same bots, same 60 s hold (synthetic, n=1 each)
+- control mods_mode=none: run 50026401502 — 3 bots joined (2.7 / 3.2 / 3.3 s), dropped_during_hold=0, errors=[].
+- owner mods_mode=owner: run 50026429723 — 3 bots joined (2.4 / 3.0 / 2.9 s), dropped_during_hold=5, keepAliveError x5.
+- Reading: with the owner jars the bots lose keepalive within the 60 s hold; without them they do not. Same join path, same bots. This points at the owner mod set (or something it does on the main thread), not at the bot harness. n=1 per side, so it is a lead, not a proof.
+- Not separated yet: whether the drop is a server stall. The stall count step was moved to its own step (dcef8b2f); its annotation did not show in these runs.
+- Noise: idle CPU differs between the two runners (19% vs 1% of one core); do not rank CPU from one run.
+- Open: push-triggered owner-mods runs (50025407558, 50026394802) failed; dispatched runs passed. Not investigated.
+
+## 2026-12-17 — owner-mod join A/B, 3 runs per side (synthetic, 5 bots, 60 s hold)
+- none (control): 50027361061, 50027390460, 50027419687 — dropped_during_hold 0 in all three; 0 errors.
+- owner set: 50027375868, 50027404986, 50027434830 — dropped_during_hold 5 in all three (keepAliveError).
+- Stall check (after the step fix): none 50029685600 — 0 "Can't keep up" lines; owner 50029699192 — 0 "Can't keep up" lines, 5 drops. So the drops happen WITHOUT a server tick over 2 s logged. Stall (>2 s) is not the cause at that granularity. Sub-2 s stalls, keepalive path, or bot-side timing are still open.
+- Root cause of the failed stall step: GitHub's default run shell is bash -e -o pipefail; grep returns 1 on zero matches. Fix: || true (commit in the workflow history). Same cause as the earlier failing boot step.
+- RSS at Done varies between runs (1.5 to 2.4 GB) in both arms; do not rank memory from one run.
+
+## 2026-12-17 — keepalive drops: bisect result (synthetic, 5 bots, 60 s hold)
+Full owner set (20 jars): 5/5 dropped in 3 of 3 runs. No mods: 0/5 in 3 of 3.
+Bisect (dependency-closed groups; half-splits were invalid because they fail boot on missing deps):
+- minus-cgm (no obfuscate/cgm/additional-guns/vehicle): does not boot (mixin error on vehicle class). Not testable this way.
+- minus-emote / minus-road / minus-supp: 5/5 dropped each. Not the cause.
+- only-deps (the 10 dependent jars alone): boots, 0/5 dropped.
+- only-nodep (the 10 dependency-free jars alone): does not boot.
+- no-small-deps (14 jars, without emote/road/supp groups): 5/5 in 2 of 2 runs.
+- cgm-nodepB (cgm + lazydfu, modernfix, modernlife, pamhc2foodcore, voicechat): 0/5.
+- cgm-nodepA (cgm + Modernxl, Pizzaland, cfm, connectivity, ferritecore): 5/5.
+- cgm-A2 (cgm + cfm, connectivity, ferritecore): 5/5. cgm-A1 (cgm + Modernxl, Pizzaland): does not boot.
+- cgm-B3 (cgm + cfm): 0/5. cgm-B4 (cgm + connectivity, ferritecore): 5/5.
+- cgm-C2 (cgm + ferritecore): 0/5. cgm-C1 (cgm + connectivity): 5/5 in 2 of 2 runs.
+- minus-conn (full set without connectivity-2.4-1.16.5.jar): 0/5 (1 run; repeat in progress).
+Cause: connectivity-2.4-1.16.5.jar. Its mixins (NettyPacketEncoderMixin, NetworkSystemMixin) count network stats for every packet. License in mods.toml is ARR (all rights reserved), so the code is not copied. No config switch found in the jar.
+No tick over 2 s was logged in any run ("Can't keep up" count 0), so the drop is not a logged server stall.
+
+## 2026-12-17 — GC and CPU baseline, owner set vs owner set minus connectivity (synthetic harness, 32 bots requested, 240 s hold, -Xms3G -Xmx3G, JDK 17, 4-vCPU runner)
+Synthetic: bots are the in-repo harness, not a real client. Server max-players is the default 20. Numbers from gc.log (unified GC) and /proc utime over the hold.
+| arm | run | pauses | total pause ms | max pause ms | alloc MB/s (est.) | GC pause share % of window | CPU % one core over hold | RSS KiB | bots dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| owner set | 50047647287 | 26 | 380.3 | 66.0 | 61.72 | 0.277 | 10 | 2,888,692 | 20 |
+| owner set | 50047659661 | 26 | 518.2 | 70.4 | 54.11 | 0.347 | 18 | 2,818,764 | 20 |
+| minus connectivity | 50049356017 | 35 | 627.0 | 85.9 | 45.23 | 0.182 | 24 | 2,927,916 | 0 |
+| minus connectivity | 50049369332 | 33 | 809.4 | 55.2 | 52.24 | 0.212 | 48 | 2,822,680 | 0 |
+Reading: the owner-set arm loses its players to keepalive drops inside the hold, so its CPU is not a load number and cannot be compared with the minus-connectivity arm, which holds players. GC pauses stay under 90 ms in all four runs, with no full GC. Allocation rate ~45-62 MB/s estimated from heap occupancy. Players held at the end of the hold: 0 (owner set), 0 drops with the join list truncated in the annotation (minus connectivity). Exact join count is not captured; the outcome annotation is cut at 400 characters.
+
+## 2026-12-17 — TPS and mean tick over RCON (`forge tps`), 32 bots requested, 240 s hold, 4-vCPU runner (synthetic harness)
+| arm | run | mean tick ms (samples 150-210 s) | TPS | players held at end | CPU % one core | max GC pause ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| owner set | 50051389286 | 1.015 / 1.026 / 1.036 | 20.000 | 0 (20 dropped) | 19 | 90.9 |
+| owner set | 50051405397 | 0.987 / 0.865 / 1.045 | 20.000 | 0 (20 dropped) | 16 | 75.3 |
+| minus connectivity | 50051420367 | 6.791 / 6.952 / 7.251 | 20.000 | 20 held | 35 | 86.1 |
+| minus connectivity | 50051437206 | 6.444 / 6.112 / 6.711 | 20.000 | 20 held | 35 | 64.7 |
+Reading: the owner-set tick is low only because its 20 players are disconnected by keepalive, so it is not a load result. With 20 players held, mean tick is 6.1-7.3 ms on this runner, far under the 50 ms p99 bar. This is a MEAN, not p99: `forge tps` does not report percentiles, so tick p99 is still unmeasured.
+
+## 2026-12-17 — tick p99 with 20 players held (bench tick probe, hold only, 32 bots requested, 240 s hold, 4-vCPU runner, synthetic harness)
+Probe: Forge ServerTickEvent START→END, 600-tick windows (30 s). tickprobe.csv truncated right before the bots join, so the 8 windows cover the hold (plus the join seconds in the first window).
+| arm | run | windows | p99 mean ms (per window) | p99 worst window ms | max tick ms | 20 held | CPU % one core |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| minus connectivity | 50057429472 | 8 | 45.672 | 277.441 | 873.029 | yes (0 dropped) | 41 |
+| minus connectivity | 50057444497 | 8 | 45.628 | 304.121 | 444.077 | yes (0 dropped) | 26 |
+| owner set | 50057457583 | 8 | 31.108 | 231.385 | 818.301 | no (20 dropped) | 14 |
+Earlier runs 50053980639, 50053996133, 50054009839, 50055710535, 50055723281, 50055738076 included boot-time world generation (11 windows) and are NOT used as the hold result.
+Reading: the mean of the per-window p99 sits just under 50 ms, but the worst windows are 230-300 ms and single ticks reach 0.44-0.87 s. The 50 ms bar is NOT held in every window with 20 players on this runner. Joins in the first window may explain part of the spikes; not separated here.
+
+## 2026-12-17 — server set without connectivity (default, owner decision), 32 bots, 420 s hold, per-window tick probe (synthetic harness, 4-vCPU runner)
+Runs 50060459098 and 50060473979: 0 bots dropped in both (all 32 held the whole hold). 14 windows of 600 ticks each.
+- Window 1 (contains the join): p99 206-221 ms, max tick 1.0-1.5 s. Join-time spikes, not steady state.
+- Windows 2-14 (steady state): p99 8.2-17.1 ms; p50 5.6-9.5 ms.
+- One single-tick spike per run in a mid window: max 584 ms (run 50060459098) and 417 ms (run 50060473979). Not separated (GC pauses in these runs were <= ~90 ms, so GC alone does not explain it).
+- CPU 38 and 24 percent of one core over the hold; RSS about 2.86 GB.
+Reading: with connectivity removed and 32 bots held, steady-state p99 is about 8-17 ms, well under 50 ms. The first window and the single stalls are what still break the bar.
+
+## 2026-12-17 — std-only Rust patterns on the runner (synthetic micro-benchmarks, parity checked)
+Run 50063189871. Not server numbers.
+| pattern | before ms | after ms | speedup |
+| --- | --- | --- | --- |
+| binary_search vs contains (1000 q, 1M ids) | 92.952 | 0.105 | 886x |
+| swap_remove vs remove (1000 x 10k) | 5.036 | 0.026 | 193x |
+| select_nth_unstable top-3 of 10M | 240.035 | 13.183 | 18x |
+| BufWriter vs unbuffered (100k lines) | 35.536 | 1.120 | 32x |
+| sort_by_cached_key (100k names) | 80.123 | 15.769 | 5x |
+| entry or_insert_with (100k, 90% cached) | 25.996 | 5.718 | 4.6x |
+smallvec inline-4: not measured (crate not available offline).
+
+## 2026-12-17 — allocation profile (JFR ObjectAllocationSample), owner set minus-conn, 32 bots, 300 s hold, synthetic
+Run 50068959869 (sampled weight 23,100 MB). Shares of sampled bytes, top by stack frame:
+- java.lang.invoke.DirectMethodHandle.allocateInstance 10.5%
+- java.util.stream.StreamSupport.stream 9.2%
+- SkyLightEngine.func_215480_b 4.4%
+- Spliterators.spliterator 4.2%
+- ReferencePipeline.filter 4.0%
+- ForgeHooks.getEntityVisibility (LivingVisibilityEvent) 2.3%
+Top by class: ReferencePipeline$Head 9.2%, byte[] 4.8%, MutableInt 4.6%, Spliterators$IteratorSpliterator 4.4%, ReferencePipeline$2 4.0%, double[] 3.9%.
+Reading: most allocation comes from Java stream pipelines and Forge event/method-handle calls inside vanilla, Forge and mod code, not from anything Rust could take over directly. Rust can only take a site after its call path is known and its Java code is replaced by a call to Rust, which changes the mod code. Next: record the caller frame (depth 3-5) to see which mod owns the stream calls.
+Earlier run 50064810194 (same mods, 420 s): GC pauses 37, max 83.8 ms, full GCs 0, gc pause share 0.146%, alloc ~53 MB/s. GC is not the main cost; single-tick stalls of 1.6 s and window p99 up to 69.6 ms are.

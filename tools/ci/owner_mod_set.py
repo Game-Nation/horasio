@@ -42,26 +42,55 @@ def sha256_of(path):
     return h.hexdigest()
 
 
+def _release_name(name):
+    """GitHub release assets replace spaces and drop parentheses on upload."""
+    import re as _re
+    return _re.sub(r"[ ()]+", ".", name).strip(".").replace("..", ".")
+
+
 def verify(folder, manifest_path=MANIFEST):
-    """Return a list of problems. Empty list means the folder is exactly the owner set."""
+    """Return a list of problems. Empty list means the folder is exactly the owner set.
+
+    Content is the source of truth: each jar must match a manifest row by
+    sha256 AND byte size, and every row must be matched exactly once. A file
+    whose name differs from the manifest only by GitHub's upload rewriting
+    (spaces/parentheses -> dots) is accepted and reported as a name note.
+    """
     want = expected(manifest_path)
     if len(want) != 20:
         return [f"manifest lists {len(want)} jars, expected 20"]
     if not os.path.isdir(folder):
         return [f"folder missing: {folder}"]
-    have = sorted(f for f in os.listdir(folder) if not f.startswith("."))
+    have = sorted(f for f in os.listdir(folder) if not f.startswith(".") and f != "SHA256SUMS.txt")
     problems = []
-    for extra in sorted(set(have) - set(want) - {"SHA256SUMS.txt"}):
-        problems.append(f"NOT IN OWNER SET (remove it): {extra}")
-    for name, (size, digest) in sorted(want.items()):
-        path = os.path.join(folder, name)
+    by_content = {}
+    for name, (size, digest) in want.items():
+        by_content.setdefault((size, digest), []).append(name)
+    matched = {}
+    for fname in have:
+        path = os.path.join(folder, fname)
         if not os.path.isfile(path):
-            problems.append(f"missing: {name}")
             continue
-        if os.path.getsize(path) != size:
-            problems.append(f"size differs: {name} ({os.path.getsize(path)} != {size})")
-        if sha256_of(path) != digest:
-            problems.append(f"sha256 differs: {name}")
+        key = (os.path.getsize(path), sha256_of(path))
+        names = by_content.get(key)
+        if not names:
+            problems.append(f"NOT IN OWNER SET (remove it or check its hash): {fname}")
+            continue
+        if fname in names:
+            target = fname
+        elif _release_name(names[0]) == fname:
+            target = names[0]
+            print(f"note: release name {fname} is the manifest name {names[0]} (upload rewrite, same bytes and sha256)")
+        else:
+            problems.append(f"same bytes as {names[0]} but another name: {fname}")
+            continue
+        if target in matched:
+            problems.append(f"duplicate copy of {target}: {fname}")
+            continue
+        matched[target] = fname
+    for name in sorted(want):
+        if name not in matched:
+            problems.append(f"missing: {name}")
     return problems
 
 

@@ -6,9 +6,6 @@ name: owner mod set boot (private jars)
 # as artifacts. The token is only in the download step's environment.
 
 on:
-  push:
-    branches: [arena/2d96bd1f-horasio]
-    paths: [.github/workflows/owner-mods.yml]
   workflow_dispatch:
     inputs:
       mods_repo:
@@ -19,6 +16,34 @@ on:
         description: "Boot wait limit"
         required: false
         default: "300"
+      gc_mode:
+        description: "JVM GC: g1 (default), zgc or parallel (A/B on the join path)"
+        required: false
+        default: "g1"
+      heap_gb:
+        description: "JVM -Xms/-Xmx in GB (default 3; 2 = MEM lane arm for the 4 GB host budget)"
+        required: false
+        default: "3"
+      view_distance:
+        description: "server.properties view-distance (default 6 as in all earlier runs; 4 for the chunk A/B)"
+        required: false
+        default: "6"
+      alloc_profile:
+        description: "true = record JFR allocation samples during the bot hold and summarise top allocation classes and sites (measurement only)"
+        required: false
+        default: "false"
+      bots:
+        description: "bot count for the hold (default 5)"
+        required: false
+        default: "5"
+      hold:
+        description: "hold seconds for the bots (default 60)"
+        required: false
+        default: "60"
+      mods_mode:
+        description: "minus-conn (default, owner decision 2026-12-17: connectivity removed from the server set) = 19 jars; owner = the full 20 owner jars; none = vanilla Forge control; minus-cgm / minus-emote / minus-road / minus-supp = owner set without one dependency-closed group; only-nodep / only-deps = the 10 dependency-free jars or the 10 dependent jars alone (bisect)"
+        required: false
+        default: "minus-conn"
 
 permissions:
   contents: read
@@ -37,24 +62,28 @@ jobs:
 
       - name: download the owner mods (private release, token in env only)
         env:
-          GH_TOKEN: ${{ secrets.MODS_TOKEN }}
-          MODS_REPO: ${{ inputs.mods_repo }}
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
+          MODS_REPO: ${{ inputs.mods_repo || 'iZentric/horasio-mods' }}
         run: |
           set -uo pipefail
+          echo "::notice title=download start::repo=${MODS_REPO:-empty} token_set=$([ -n "${GH_TOKEN:-}" ] && echo yes || echo no)"
           if [ -z "${GH_TOKEN:-}" ]; then
-            echo "::error::MODS_TOKEN secret is empty or not visible to this workflow"
+            echo "::error::GH_AGENT_TOKEN (or MODS_TOKEN) secret is empty or not visible to this workflow"
             exit 3
           fi
           mkdir -p "$RUNNER_TEMP/owner-mods"
-          gh release download mods -R "$MODS_REPO" -D "$RUNNER_TEMP/owner-mods" --clobber 2>&1 | sed "s/${GH_TOKEN}/***/g" || true
+          gh release download mods -R "$MODS_REPO" -D "$RUNNER_TEMP/owner-mods" --clobber > "$RUNNER_TEMP/dl.log" 2>&1; rc=$?
+          sed "s/${GH_TOKEN}/***/g" "$RUNNER_TEMP/dl.log" | tail -5
+          echo "::notice title=download rc::$rc"
           ls "$RUNNER_TEMP/owner-mods" | wc -l | while read -r n; do echo "::notice title=download::files=$n"; done
 
       - name: verify the owner set (exact names, sizes, sha256)
         run: |
           set -uo pipefail
-          python3 tools/ci/owner_mod_set.py verify "$RUNNER_TEMP/owner-mods" | tee "$RUNNER_TEMP/verify.txt"
+          python3 tools/ci/owner_mod_set.py verify "$RUNNER_TEMP/owner-mods" > "$RUNNER_TEMP/verify.txt" 2>&1
           rc=${PIPESTATUS[0]}
           echo "::notice title=owner set::rc=$rc"
+          while IFS= read -r line; do echo "::error title=owner set::${line:0:250}"; done < "$RUNNER_TEMP/verify.txt"
           exit $rc
 
       - name: plugins (hash-checked; skipped entries are named)
@@ -79,20 +108,79 @@ jobs:
           set -uo pipefail
           cd "$RUNNER_TEMP/srv"
           mkdir -p mods plugins
-          cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/
+          case "${{ inputs.mods_mode }}" in
+            none) echo "::notice title=mods_mode::none (control: no mods)";;
+            minus-*|only-*|no-small-deps|cgm-nodep*|cgm-A*|cgm-B*|cgm-C*|minus-conn)
+              EX=""
+              case "${{ inputs.mods_mode }}" in
+                minus-cgm) EX="obfuscate-* cgm-* additional-guns-* vehicle-mod-*";;
+                minus-emote) EX="emotecraft-* player-animation-lib-*";;
+                minus-road) EX="roadstuff-* mapperbase-*";;
+                minus-supp) EX="supplementaries-* selene-*";;
+                only-nodep) EX="obfuscate-* cgm-* additional-guns-* vehicle-mod-* emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-*";;
+                no-small-deps) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-*";;
+                cgm-nodepA) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-*";;
+                cgm-nodepB) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* Modernxl* Pizzaland_* cfm-* connectivity-* ferritecore-*";;
+                cgm-A1) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* cfm-* connectivity-* ferritecore-*";;
+                cgm-A2) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_*";;
+                cgm-B3) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* connectivity-* ferritecore-*";;
+                cgm-B4) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-*";;
+                cgm-C1) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-* ferritecore-*";;
+                cgm-C2) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-* connectivity-*";;
+                minus-conn) EX="connectivity-*";;
+                only-deps) EX="Modernxl* Pizzaland_* cfm-* connectivity-* ferritecore-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-*";;
+                *) echo "unknown minus group"; exit 1;;
+              esac
+              for f in "$RUNNER_TEMP"/owner-mods/*.jar; do
+                b=$(basename "$f"); skip=0
+                for pat in $EX; do case "$b" in $pat) skip=1;; esac; done
+                [ "$skip" = 0 ] && cp -f "$f" mods/
+              done
+              echo "::notice title=mods_mode::${{ inputs.mods_mode }} excludes: $EX (dependency-closed group)";;
+            *) cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/;;
+          esac
           cp -f "$RUNNER_TEMP"/plugins/*.jar plugins/ 2>/dev/null || true
           echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           echo "eula=true" > eula.txt
-          printf 'online-mode=false\nserver-port=25565\nview-distance=6\n' > server.properties
+          RCON_PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20); printf 'online-mode=false\nserver-port=25565\nmax-players=%s\nview-distance=%s\nenable-rcon=true\nrcon.port=25575\nrcon.password=%s\n' "${{ inputs.bots }}" "${{ inputs.view_distance }}" "$RCON_PW" > server.properties
+          RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
+          CP="$(find libraries -name '*.jar' | tr '\n' ':')$RUNJAR"
+          mkdir -p "$RUNNER_TEMP/probe/classes/META-INF" && javac --release 8 -nowarn -cp "$CP" -d "$RUNNER_TEMP/probe/classes" "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/bench/tickprobe/TickProbe.java" "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/bench/oxiprobe/LightCallProbe.java" "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/bench/oxiprobe/mixin/LightCallProbeMixin.java" 2>"$RUNNER_TEMP/probe/javac.err" && cp "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/mods.toml" "$RUNNER_TEMP/probe/classes/META-INF/mods.toml" && cp "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/oxiprobe.mixins.json" "$RUNNER_TEMP/probe/classes/" && (cd "$RUNNER_TEMP/probe/classes" && jar cfm "$RUNNER_TEMP/srv/mods/tickprobe-bench.jar" "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/MANIFEST.MF" .) && echo "::notice title=probe::bench tick probe built (measurement only, not gameplay)" || { echo "::warning title=probe::probe build failed"; head -c 300 "$RUNNER_TEMP/probe/javac.err" 2>/dev/null; }
           RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
           [ -n "$RUNJAR" ] || { echo "::error::no Forge run jar"; exit 4; }
-          (java --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
+          GC_OPT=""; [ "${{ inputs.gc_mode }}" = "zgc" ] && GC_OPT="-XX:+UseZGC"; [ "${{ inputs.gc_mode }}" = "parallel" ] && GC_OPT="-XX:+UseParallelGC"; echo "gc_mode=${{ inputs.gc_mode }} GC_OPT=$GC_OPT" >> "$GITHUB_STEP_SUMMARY"
+          JFR_OPT=""; [ "${{ inputs.alloc_profile }}" = "true" ] && JFR_OPT="-XX:StartFlightRecording=filename=$RUNNER_TEMP/srv/alloc.jfr,settings=profile,dumponexit=true"
+          (java -Xms${{ inputs.heap_gb }}G -Xmx${{ inputs.heap_gb }}G $GC_OPT $JFR_OPT -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
           limit=${{ inputs.seconds }}
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
-          grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -20 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
-          pid=$(pgrep -f "$RUNJAR" | head -1); [ -n "$pid" ] && echo "::notice title=rss::$(ps -o rss= -p "$pid" | tr -d ' ') KiB at boot"
+          grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -2 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
+          pid=$(pgrep -f "$RUNJAR" | head -1)
+          if [ -n "$pid" ]; then
+            echo "::notice title=rss::$(ps -o rss= -p "$pid" | tr -d ' ') KiB at Done (idle, no clients, synthetic boot)"
+            sleep 60
+            t1=$(awk '{print $14+$15}' /proc/$pid/stat); sleep 30; t2=$(awk '{print $14+$15}' /proc/$pid/stat)
+            hz=$(getconf CLK_TCK); cpu=$(( (t2-t1)*100 / (30*hz) ))
+            echo "::notice title=idle 30s::cpu ~${cpu}% of one core (clk ticks $((t2-t1)))"
+            echo "::notice title=rss after 90s::$(ps -o rss= -p "$pid" | tr -d ' ') KiB"
+          fi
+          if grep -aq "Done (" boot.log; then
+            cp -r "$GITHUB_WORKSPACE/tools/ci/bot" "$RUNNER_TEMP/bot" && cd "$RUNNER_TEMP/bot" && npm install --no-audit --no-fund --silent mineflayer@4.20.1 minecraft-protocol-forge@github:PrismarineJS/node-minecraft-protocol-forge > npm.log 2>&1; echo "npm rc=$?"
+            node -e "const p=require('minecraft-protocol');p.ping({host:'127.0.0.1',port:25565,version:'1.16.5'}).then(r=>{const f=r.forgeData||null; console.log('ping forgeData='+JSON.stringify(f).slice(0,260)+' modinfo='+JSON.stringify(r.modinfo||null).slice(0,120)+' version='+(r.version&&r.version.name))}).catch(e=>console.log('ping error '+e.message))" 2>&1 | head -1 | cut -c1-200 | while IFS= read -r l; do echo "::notice title=ping::${l//'%'/'%25'}"; done || true
+            : > "$RUNNER_TEMP/srv/tickprobe.csv" 2>/dev/null || true
+            c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w0=$(date +%s)
+            echo "$(( w0 - $(ps -o etimes= -p $pid | tr -d ' ') )) $w0" > "$RUNNER_TEMP/clock.txt"
+            (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
+            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
+            wait $tps_pid || true
+            c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w1=$(date +%s); hz=$(getconf CLK_TCK)
+            if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
+            echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
+            grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
+            cd "$RUNNER_TEMP/srv"
+          fi
           pkill -f "$RUNJAR" || true
+          sleep 8
           echo "boot.log lines: $(wc -l < boot.log)"
           {
             echo "## Owner mod set boot"
@@ -100,3 +188,67 @@ jobs:
             echo "- plugins on server: $(ls plugins/*.jar 2>/dev/null | wc -l) of 14 (skipped ones are named in plugins.txt)"
             echo "- Done reached: $(grep -aq 'Done (' boot.log && echo yes || echo no)"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: allocation profile (only when alloc_profile=true)
+        if: ${{ always() && inputs.alloc_profile == 'true' }}
+        run: |
+          set -uo pipefail
+          if [ -f "$RUNNER_TEMP/srv/alloc.jfr" ]; then
+            python3 tools/ci/alloc_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 15 > "$RUNNER_TEMP/alloc.txt" 2>&1
+            cat "$RUNNER_TEMP/alloc.txt" >> "$GITHUB_STEP_SUMMARY"
+            python3 tools/ci/cpu_summary.py "$RUNNER_TEMP/srv/alloc.jfr" 12 > "$RUNNER_TEMP/cpu.txt" 2>&1
+            cat "$RUNNER_TEMP/cpu.txt" >> "$GITHUB_STEP_SUMMARY"
+            cp "$RUNNER_TEMP/cpu.txt" "$GITHUB_WORKSPACE/cpu.txt"
+            awk '/top game/{f=1;next} f && NF{print}' "$RUNNER_TEMP/cpu.txt" | head -12 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=cpu game frames::${l//'%'/'%25'}"; done
+            awk '/top leaf/{f=1;next} /top game/{f=0} f && NF{print}' "$RUNNER_TEMP/cpu.txt" | head -12 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=cpu leaf frames::${l//'%'/'%25'}"; done
+            cp "$RUNNER_TEMP/alloc.txt" "$GITHUB_WORKSPACE/alloc.txt"
+            # annotations are capped at 10 per step: 7 lines, 5 items per line
+            head -1 "$RUNNER_TEMP/alloc.txt" | while IFS= read -r l; do echo "::notice title=alloc total::$l"; done
+            awk '/top classes/{f=1;next} /top allocation sites/{f=2;next} f==1 && NF{print}' "$RUNNER_TEMP/alloc.txt" | head -15 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=alloc classes::${l//'%'/'%25'}"; done
+            awk '/top allocation sites/{f=1;next} f && NF{print}' "$RUNNER_TEMP/alloc.txt" | head -15 | paste -sd';' | sed 's/  */ /g' | fold -w 380 | head -3 | while IFS= read -r l; do echo "::notice title=alloc sites::${l//'%'/'%25'}"; done
+          else
+            echo "::warning title=alloc::no alloc.jfr recorded"
+          fi
+
+      - name: upload allocation summary (artifact, full list, no annotation cap)
+        if: ${{ always() && inputs.alloc_profile == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: alloc-summary
+          path: alloc.txt
+          if-no-files-found: warn
+
+      - name: GC pauses on the bot clock (join-window correlation)
+        if: always()
+        run: |
+          set -uo pipefail
+          if [ -f "$RUNNER_TEMP/srv/gc.log" ] && [ -f "$RUNNER_TEMP/clock.txt" ]; then
+            python3 tools/ci/gc_join_overlap.py "$RUNNER_TEMP/srv/gc.log" "$RUNNER_TEMP/clock.txt" 50 8 > "$RUNNER_TEMP/overlap.txt" 2>&1 || true
+            while IFS= read -r l; do echo "::notice title=gc on bot clock::${l//'%'/'%25'}"; done < "$RUNNER_TEMP/overlap.txt"
+          else
+            echo "::warning title=gc on bot clock::missing gc.log or clock.txt"
+          fi
+
+      - name: GC and CPU summary (owner set, from gc.log; synthetic harness)
+        if: always()
+        run: |
+          set -u
+          cd "$RUNNER_TEMP/srv" 2>/dev/null || exit 0
+          [ -f gc.log ] || { echo "::notice title=gc::no gc.log"; exit 0; }
+          python3 "$GITHUB_WORKSPACE/tools/ci/gc_summary.py" gc.log > "$RUNNER_TEMP/gc.json" 2>"$RUNNER_TEMP/gc.err" || true
+          echo "::notice title=gc summary::$(cat "$RUNNER_TEMP/gc.json" 2>/dev/null | cut -c1-400)"
+          [ -f tickprobe.csv ] && echo "::notice title=tick windows::$(tr '\n' ';' < tickprobe.csv)"
+          [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f p99_worst_ms=%.3f max_ms=%.3f", n, s/n, m, mx; else print "no windows"}' tickprobe.csv)"
+          grep -a "LIGHTPROBE" "$RUNNER_TEMP/srv/boot.log" 2>/dev/null | tail -2 | while IFS= read -r l; do echo "::notice title=light probe::$l"; echo "$l" >> "$GITHUB_STEP_SUMMARY"; done || true
+          [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
+          [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
+          grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold\":[0-9]+|still_connected\":[0-9]+|peak_held\":[0-9]+|joined\":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
+
+      - name: server stalls during the hold (from boot.log)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/srv" 2>/dev/null || exit 0
+          st=$(grep -ac "Can.t keep up" boot.log || true); st=${st:-0}
+          mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1 || true); mx=${mx:-0}
+          echo "::notice title=stalls::${st} lines, max ${mx} ms behind (mods_mode=${{ inputs.mods_mode }})"
+          exit 0
+

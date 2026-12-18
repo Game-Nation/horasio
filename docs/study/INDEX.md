@@ -151,3 +151,24 @@ _Generat 2026-12-16. Documente salvate verbatim, nume `<TIP>-<proiect>.md`. List
 - Documentele sunt referințe verbatim cu proveniența în nume + acest index; nu sunt cod copiat.
 - AGPL/GPL (Calcite, Temper, Infrarust, Pumpkin): doar citire — nimic nu se copiază în cod fără revizuirea obligațiilor GPL (`THIRD-PARTY.md`).
 - `README-gritmc.md`: proiect arhivat, MIT — „copy what you like".
+
+## Live check and decisions — 2026-12-17 (tools/ci/study_verify.py, run 50059670688)
+Rule used: copy code only from MIT or Apache-2.0 projects, with the notice kept; reimplement the idea for AGPL, GPL, MPL, NOASSERTION or no licence; do not copy from anything not verified. Repos moved: Hyperion → hyperion-mc/hyperion, FerrumC → ferrumc-rs/ferrumc. Oxide (git.thetxt.io) cannot be reached from the sandbox or CI (host not on the allowed list); it stays UNREACHABLE until a GitHub mirror is found.
+Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the decision column is there too.
+
+## ForgeRust (AbdelrahmanKaoud007/ForgeRust, CurseForge `forgerust`) — 2026-12-17 review
+- Licence: "All Rights Reserved" (repo LICENSE; "source code is not published here"). Decision: NO COPY, NO FORK of code. The repo holds only README, issue templates and LICENSE, so there is nothing to fork for source.
+- Public description (README and CurseForge page, read only): Java adapter plus Rust native runtime; off-heap compression stores; chunk loading and singleplayer shared-copy (CoW) ideas; adaptive memory trimming. Targets NeoForge 1.21.1, not our Forge 1.16.5. Its numbers are the author's own; none of them is measured on our server.
+- What we can take: the idea only (off-heap storage of large, stable data, managed from Rust, behind a JNI boundary, with a Java fallback). Our own implementation must be written from scratch and measured with our own A/B runs.
+- Contributors: 1 (AbdelrahmanKaoud007). Stars 3, forks 0.
+
+## Forks (owner forked them by hand, 2026-12-17)
+- The owner made the forks by hand; they live in the iZentric account (not Game-Nation), 32 repos at 2026-12-17, including horizon, horizon-server, valence, pumpkin, steelmc, ferrumc, hyperion, feather, bamboo, mchprs, picolimbo, temper, infrarust, cactusmc, calcite, coral, gritmc, spinel, pkmc, kittymc, beichenmc, soulshale, oxide, forgerust.
+- Forks are for reading. Licence rules above still apply to any code taken from them.
+- The sandbox token cannot fork or create repos (403), so `tools/ci/fork_study.sh` is for the owner's account only.
+
+## horizon-rust/horizon crates (chunks) — 2026-12-17 check
+- Repo licence: LGPL-3.0 (GitHub API; LICENSE file present; THIRD_PARTY_NOTICES.md present). Rule: copying is allowed only with LGPL-3 kept on the copied files and notices kept. Nothing copied yet.
+- `horizon-chunk-codec` (0.1.0): opt-in codec for Horizon's OWN native chunk records (format.md). Record bytes: 0x20/0x22/0x23 vanilla NBT (zstd, LZ4, raw), 0x40-0x43 native payload, XXH3-64 checksum over each record, delta records per section with a bit mask. It does NOT change Anvil saves, so it does not read our 1.16.5 world files. Use for us: only the design (checksum before decompress, delta per section, decode limit of 64 MiB). Not a drop-in.
+- `horizon-chunk-store`, `horizon-chunk-native`: opt-in SaveDir backend for Horizon's dimensions. Same limit: their format, not Anvil.
+- Decision: study only. Any code taken from these would be LGPL-3 code in our tree; that needs an owner decision first.

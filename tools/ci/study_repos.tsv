@@ -1,0 +1,24 @@
+# name	repo (GitHub, full name)	decision (from live licence check; see docs/study/INDEX.md)
+Calcite	tinuxongit/calcite	REIMPLEMENT (AGPL-3.0)
+BeichenMC	beichenmc/beichenmc	COPY-OK with notice (MIT)
+Soulshale	hthoene/soulshale	COPY-OK with notice (Apache-2.0)
+gritmc	PointOfPressure/gritmc	COPY-OK with notice (MIT); archived upstream
+Horizon	horizon-rust/horizon-server	COPY-OK with notice (MIT); author link from owner
+Coral	Rinny-Inc/Coral	REIMPLEMENT (licence NOASSERTION; read LICENSE first)
+Infrarust	Shadowner/infrarust	REIMPLEMENT (AGPL-3.0)
+Temper	temper-mc/temper	REIMPLEMENT (GPL-3.0)
+Spinel	Spinel-MC/Spinel	COPY-OK with notice (Apache-2.0)
+SteelMC	Steel-Foundation/SteelMC	REIMPLEMENT (AGPL-3.0)
+PicoLimbo	Quozul/PicoLimbo	COPY-OK with notice (MIT)
+KittyMC	Kek5chen/kittymc	REIMPLEMENT (no licence)
+Oxide	T-x-T/oxide	REIMPLEMENT (GPL-3.0); mirror on GitHub, read via API
+PKMC	Vulae/pkmc	COPY-OK with notice (MIT)
+FerrumC	ferrumc-rs/ferrumc	COPY-OK with notice (MIT); repo moved from sweattypalms
+Pumpkin	Pumpkin-MC/Pumpkin	REIMPLEMENT (GPL-3.0)
+Hyperion	hyperion-mc/hyperion	COPY-OK with notice (Apache-2.0); repo moved from andrewgazelka
+Cactus	Cactus-minecraft-server/CactusMC	REIMPLEMENT (MPL-2.0, file-level copyleft)
+Valence	valence-rs/valence	COPY-OK with notice (MIT)
+Bamboo	macmv/bamboo	COPY-OK with notice (MIT); last push 2024
+MCHPRS	MCHPR/MCHPRS	COPY-OK with notice (MIT)
+Feather	feather-rs/feather	COPY-OK with notice (Apache-2.0); last push 2024
+Hematite	PistonDevelopers/hematite_server	COPY-OK with notice (MIT); extra, not on the site list

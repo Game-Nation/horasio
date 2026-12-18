@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `aa48cff62a6fb4c941dbcdd7e5646cfc4c640487` (default branch `main`). Last push 2024-01-21: stale.
+- Licence: MIT. Copy allowed with notice; nothing copied in this read.
+- Workflows: none (no `.github/workflows` in the API result).
+- Benchmark method (file names): `bb_server/benches/terrain.rs` and `bb_common/benches/chunk.rs`, `fast_math.rs` use criterion with `pprof` as the profiler (flamegraph output). Method idea: criterion + pprof per hot function, which is the pattern our patterns-bench lacks.
+- Decision: method only (MIT, stale project). Not adopted.

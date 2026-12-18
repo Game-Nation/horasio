@@ -64,6 +64,22 @@ jobs:
           echo "exit=$RC" >> .live/mod-jar.txt
           exit $RC
 
+      - name: mod build diagnostic (last lines)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
+          {
+            echo "## mod build diagnostic (ANSI stripped)"
+            if [ -f "$f" ]; then
+              echo '```'
+              sed 's/\x1b\[[0-9;]*m//g' "$f" | grep -B2 -A14 -E '^error|error\[|could not compile' | head -120
+              echo '```'
+            else
+              echo "no .live/mod-jar.txt"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -537,6 +553,17 @@ jobs:
             exit 1
           fi
           echo "full bot: joined and stayed connected"
+
+      - name: light call probe (measurement only)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/srv/boot.log"
+          if [ -f "$f" ]; then
+            grep -h "LIGHTPROBE" "$f" | tail -n 3 | while IFS= read -r l; do echo "::notice title=light probe::$l"; done
+          else
+            echo "::notice title=light probe::no boot.log"
+          fi
+          exit 0
 
       - name: Upload log artifact
         uses: actions/upload-artifact@v4

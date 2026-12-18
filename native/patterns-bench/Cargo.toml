@@ -1,0 +1,12 @@
+[package]
+name = "patterns-bench"
+version = "0.1.0"
+edition = "2021"
+description = "Rust std-only micro-benchmarks of six patterns (buffered writes, swap_remove, sort_by_cached_key, select_nth_unstable, entry or_insert_with, binary_search). Each runs old and new code and checks the outputs are equal. Synthetic, runner-local numbers."
+publish = false
+
+# Own workspace root: this crate is not a member of native/Cargo.toml.
+[workspace]
+
+[profile.release]
+opt-level = 3
