@@ -1,26 +1,23 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- MEM (top): gc_summary.py parse ZGC logs (Pause lines, alloc rate), then 3 ZGC + 3 G1 at 48 bots, alternating; decide default by median
-- STUDY: port one permissive Rust idea (Hyperion/Valence, Apache/MIT) with NOTICE entry; measure on a bench, not on the server yet
-- LOAD (top): find the player count where steady p99 < 50 ms holds (ladder 20, 28, 36, 48 with ramp input), one dispatch each
-- TICK (next lane after LOAD): the join-path tick cost at 48 bots; profile with alloc_profile=true at 48 bots
-- HYBRID: second hybrid base on the same runner, same load
-- TICK (parked): stream hotspot is inside Forge event post; needs an own listener, not a rewrite
--  replace one stream in the join path with an explicit loop (find via tools/ci/bench/oxiprobe or alloc JFR), A/B alternating in one job (3 runs per arm) [top]
-- LOAD: 19-gameplay-jar hold test with 20 bots as the strict bar (owner set after connectivity removal)
-- INFRA: make mod-jar rustc error readable (tee to summary, commit tail)
-- HYBRID: second hybrid base on the same runner, same load
+- LOAD (top): controlled 2 vCPU / 4 GB bot ladder at 20, 28, 36, 48; report held count and tick p99 (avoid claiming host measurements)
+- CHUNK: wire a verified Rust kernel on a join hot path behind a flag (mod-jar now builds; parity first, then A/B >=3 runs/arm)
+- HYBRID: same-host/same-load comparison against one alternative hybrid, first ensure both run under 2 vCPU / 4 GB
+- COMPAT: investigate 20-mod keepAliveError without rerunning the known minus-connectivity failure; distinguish bot artifact from server issue
+- STUDY: select a permissively licensed Rust idea from docs/study, reimplement not copy restricted code, prove parity before wiring
+- INFRA: keep publishing CI log tails to git (mod-jar pattern) whenever a workflow fails
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
 - G1 vs ZGC vs ParallelGC; view-distance 4 vs 6 (noise, runs 50140914174..50342585207)
+- mod-jar rustc error unreadable from sandbox: resolved turn 10 by committing .live/mod-jar-tail.txt to the branch (contents:write)
 
 ## OWNER
 - 2026-12-18: GH_AGENT_TOKEN in Actions is the only token in use; the chat token is gone. Only gameplay mods are strict; connectivity-2.4 is removed now (default mods_mode=minus-conn stays). Other non-gameplay jars may be removed when they hurt. Do not try the 20-jar set again.
 
 ## STARTING FACTS
-- See docs/BRIEF.md "STARTING FACTS". OPEN (c) resolved: the owner-mods download step passes with GH_AGENT_TOKEN (run 50351453509).
+- See docs/BRIEF.md "STARTING FACTS". OPEN (c) resolved: the owner-mods download step passes with GH_AGENT_TOKEN (run 50351453509). mod-jar builds again (run 50373603298, turn 10).
 
 ## TURNS
 1 | START | LOAD | full 20-jar owner-mods run, 20 bots, to answer OPEN (b)
@@ -42,16 +39,10 @@
 9 | START | MEM | finish cut-off turn 8: verify gc_summary.py ZGC parse (synthetic log), then read the 6 in-flight 48-bot runs 50368629480..50368718378 (3 ZGC + 3 G1, dispatched 19:11) and decide default GC by median
 8 | DONE | MEM | kept G1 default; GC arm comparison inconclusive (runs were parallel, not alternating, and host RAM was not constrained to target). Three ZGC runs: p99_mean 71.578/51.212/50.941 ms (median 51.212), CPU 57/47/45% one core, RSS 7.86/8.24/7.90 GB; three G1 runs: p99_mean 53.512/53.164/36.952 ms (median 53.164), CPU 57/67/35%, RSS 2.90/2.92/2.95 GB. All 48/48 held, 0 dropped. ZGC medians do not beat spread; RSS anomaly invalidates target comparison. Runs: https://github.com/Game-Nation/horasio/actions/runs/50368629480 https://github.com/Game-Nation/horasio/actions/runs/50368646961 https://github.com/Game-Nation/horasio/actions/runs/50368663149 https://github.com/Game-Nation/horasio/actions/runs/50368681985 https://github.com/Game-Nation/horasio/actions/runs/50368698934 https://github.com/Game-Nation/horasio/actions/runs/50368718378
 9 | DONE | MEM | fixed ZGC pause parser (old regex expected Pause directly after log tags, but JDK17 places GC(n) first); standard-library regression test passes, 3 pauses / 7.0 ms synthetic total / 384 MB/s synthetic alloc. No server behavior claim. https://github.com/Game-Nation/horasio/actions/runs/50368629480
-
-## QUEUE
-- INFRA (top): make mod-jar rustc/build error readable in $GITHUB_STEP_SUMMARY and commit exact non-secret log tail; fix the toolchain if actionable
-- LOAD: controlled 2 vCPU / 4 GB bot ladder at 20, 28, 36, 48; report held count and tick p99 (avoid claiming host measurements)
-- HYBRID: same-host/same-load comparison against one alternative hybrid, first ensure both run under 2 vCPU / 4 GB
-- COMPAT: investigate 20-mod keepAliveError without rerunning the known minus-connectivity failure; distinguish bot artifact from server issue
-- STUDY: select a permissively licensed Rust idea from docs/study, reimplement not copy restricted code, prove parity before wiring
+10 | START | WILD | investigate latest real mod-jar clean-build failure from run 50370541645 artifact; fix the concrete Rust/toolchain error if actionable, then build+load workflow
+10 | DONE | WILD | kept: clippy non_snake_case allows on 7 JNI files + mod-jar log publish via git. Run 50373603298: jar/build/load ALL success, BUILD PASS exit=0, jar sha256 8da067a0f8ec5af552ede9d135b95224a066f33a5f5587a356c328f261a8770a, artifact oxihybrid-core-jar 12081132 B; server log: OxiHybrid backend nativ activ (ABI 1), afk_idle kernel called, net_stage 4-byte roundtrip OK. Root cause of exit 101: cargo clippy -D warnings rejected Java_* JNI identifiers (non_snake_case) in long_map and would have hit 6 more files. URL https://github.com/Game-Nation/horasio/actions/runs/50373603298
+9 | NOTE | MEM | added the ZGC parser regression to the existing CI workflow; dispatch it on this branch and record the run result
+9 | NOTE | MEM | CI run https://github.com/Game-Nation/horasio/actions/runs/50370680770: new ZGC parser regression passed; workflow later failed at unrelated pinned-tool freshness check. Log fetch EOF; no ZGC numbers from this CI run.
 
 ## DATES
 - Deadline 2027-01-16; 29 days left on 2026-12-18. No big rewrites after 2027-01-06.
-9 | NOTE | MEM | added the ZGC parser regression to the existing CI workflow; dispatch it on this branch and record the run result
-9 | NOTE | MEM | CI run https://github.com/Game-Nation/horasio/actions/runs/50370680770: new ZGC parser regression passed; workflow later failed at unrelated pinned-tool freshness check. Log fetch EOF; no ZGC numbers from this CI run.
-10 | START | WILD | investigate latest real mod-jar clean-build failure from run 50370541645 artifact; fix the concrete Rust/toolchain error if actionable, then build+load workflow
