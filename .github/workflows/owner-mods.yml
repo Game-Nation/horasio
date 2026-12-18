@@ -48,6 +48,10 @@ on:
         description: "true = put server+bots in a 2-CPU / 4 GB cgroup (target-host approximation for the LOAD ladder)"
         required: false
         default: "false"
+      oxihybrid:
+        description: "true = build oxihybrid-core (Rust kernels + mixins) and place it in mods/ for the A/B against the plain owner set"
+        required: false
+        default: "false"
 
 permissions:
   contents: read
@@ -63,6 +67,29 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: rust toolchain (only when oxihybrid=true)
+        if: ${{ inputs.oxihybrid == 'true' }}
+        uses: ./.github/actions/rust-toolchain
+
+      - name: build oxihybrid-core jar (Rust kernels + Java mod)
+        if: ${{ inputs.oxihybrid == 'true' }}
+        run: |
+          set -euo pipefail
+          # Lean build: mod-jar.yml already gates clippy/tests on every native/
+          # push; here we only need the .so + jar for the server A/B.
+          command -v cargo >/dev/null
+          cargo build --manifest-path native/Cargo.toml --workspace --release 2>&1 | tail -5
+          mkdir -p build
+          if [ ! -f build/mixin-annotations.jar ]; then
+            bash tools/ci/fetch_mixin_jar.sh "" "$PWD/build/mixin-annotations.jar"
+          fi
+          export MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar"
+          bash tools/ci/build_mod.sh 2>&1 | tail -20
+          J=mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
+          [ -s "$J" ] || { echo "::error::oxihybrid jar missing"; exit 1; }
+          echo "oxihybrid_jar=$(wc -c < "$J") sha=$(sha256sum "$J" | cut -c1-16)" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=oxihybrid built::$J $(wc -c < "$J") bytes"
 
       - name: target-host cgroup (2 vCPU / 4 GB) when pin=true
         if: ${{ inputs.pin == 'true' }}
@@ -156,6 +183,16 @@ jobs:
               echo "::notice title=mods_mode::${{ inputs.mods_mode }} excludes: $EX (dependency-closed group)";;
             *) cp -f "$RUNNER_TEMP"/owner-mods/*.jar mods/;;
           esac
+          if [ "${{ inputs.oxihybrid }}" = "true" ]; then
+            J="$GITHUB_WORKSPACE/mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar"
+            if [ -s "$J" ]; then
+              cp -f "$J" mods/
+              echo "::notice title=oxihybrid placed::$(basename "$J") ($(wc -c < "$J") bytes) into mods/"
+            else
+              echo "::error::oxihybrid=true but $J missing"
+              exit 1
+            fi
+          fi
           cp -f "$RUNNER_TEMP"/plugins/*.jar plugins/ 2>/dev/null || true
           echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           echo "eula=true" > eula.txt
@@ -185,6 +222,7 @@ jobs:
           limit=${{ inputs.seconds }}
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
+          grep -aE "OxiHybrid|nativ activ|packet compress|THE MIXIN|backend" boot.log | head -6 | while IFS= read -r l; do echo "::notice title=oxi boot::${l//'%'/'%25'}"; done || true
           grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -2 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
           pid=$(pgrep -f "$RUNJAR" | head -1 || true)
           if [ -n "$pid" ]; then
