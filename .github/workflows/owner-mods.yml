@@ -222,7 +222,7 @@ jobs:
           limit=${{ inputs.seconds }}
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
-          grep -aE "OxiHybrid|nativ activ|packet compress|THE MIXIN|backend" boot.log | head -6 | while IFS= read -r l; do echo "::notice title=oxi boot::${l//'%'/'%25'}"; done || true
+          grep -aE "OxiHybrid|nativ activ|packet compress|THE MIXIN|backend|MixinTransformerError|failed injection|Redirector|InvalidInjectionException" boot.log | head -8 | while IFS= read -r l; do echo "::notice title=oxi boot::${l//'%'/'%25'}"; done || true
           grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -2 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
           pid=$(pgrep -f "$RUNJAR" | head -1 || true)
           if [ -n "$pid" ]; then
@@ -299,7 +299,13 @@ jobs:
           set -uo pipefail
           if [ -f "$RUNNER_TEMP/srv/gc.log" ] && [ -f "$RUNNER_TEMP/clock.txt" ]; then
             python3 tools/ci/gc_join_overlap.py "$RUNNER_TEMP/srv/gc.log" "$RUNNER_TEMP/clock.txt" 50 8 > "$RUNNER_TEMP/overlap.txt" 2>&1 || true
-            while IFS= read -r l; do echo "::notice title=gc on bot clock::${l//'%'/'%25'}"; done < "$RUNNER_TEMP/overlap.txt"
+            # ONE annotation, not one per pause: GitHub stores at most 50
+            # annotations per check run and run 50382837636 hit the cap with
+            # 57 emitted -- the six it dropped were exactly the boot-line
+            # diagnostics (mixin errors, rss, ping). Nine pause lines is the
+            # biggest block in the job; joined they are one line and nothing
+            # else has to compete for the 50 slots.
+            tr '\n' ';' < "$RUNNER_TEMP/overlap.txt" | cut -c1-1800 | while IFS= read -r l; do echo "::notice title=gc on bot clock::${l//'%'/'%25'}"; done
           else
             echo "::warning title=gc on bot clock::missing gc.log or clock.txt"
           fi
