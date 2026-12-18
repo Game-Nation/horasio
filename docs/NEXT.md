@@ -835,3 +835,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - CORRECTION: the earlier reading "view-distance 4 is better (52 vs 256 ms)" is withdrawn. The 52 ms run was an outlier; the view-distance 4 vs 6 difference is not established by these runs.
 - Consequence: any join-path change needs ≥3 runs per arm and a median comparison before it is called a gain.
 - Runs were on separate runners of the same type, not one host.
+
+## ParallelGC arm vs G1 baseline (view-distance 4, 20 bots, 300 s, same config)
+- ParallelGC runs: 50340975086 (join worst p99 123.275 ms; mean p99 19.030 ms; max 431.544 ms; dropped 0), 50341000183 (210.985; 30.201; 440.361; dropped 0), 50342585207 (216.600; 31.512; 659.990; dropped 0). Run 50340951682 failed at the owner-mods download step (not counted).
+- G1 baseline (5 identical runs, see the noise section): join worst p99 median ≈185 ms (range 52–251).
+- Result: ParallelGC median ≈211 ms, range 123–217; overlaps G1. No reliable gain. ParallelGC is NOT adopted. Default stays G1.
+- Runs on separate runners of the same type, not one host.
+- Next experiment (the only one left on this path with a real chance): a Rust kernel on a join hot path with Java-oracle parity; the GC arms are closed.
