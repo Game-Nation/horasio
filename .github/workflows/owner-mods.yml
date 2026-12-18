@@ -243,7 +243,7 @@ jobs:
           grep -a "LIGHTPROBE" "$RUNNER_TEMP/srv/boot.log" 2>/dev/null | tail -2 | while IFS= read -r l; do echo "::notice title=light probe::$l"; echo "$l" >> "$GITHUB_STEP_SUMMARY"; done || true
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
           [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
-          grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
+          grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold\":[0-9]+|still_connected\":[0-9]+|peak_held\":[0-9]+|joined\":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
 
       - name: server stalls during the hold (from boot.log)
         if: always()
