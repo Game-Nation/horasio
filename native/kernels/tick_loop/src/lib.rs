@@ -47,6 +47,10 @@
 //! deadline and the clock, when should the next tick start, and how far behind are
 //! we. Sleeping stays in Java because a native call that parks a thread is a call
 //! that can deadlock the server in a way no Java stack trace will ever explain.
+// JNI entry points are named Java_<class>_<method> so the JVM can resolve
+// them; that identifier is not snake_case on purpose. -D warnings in
+// scripts/build.sh would otherwise fail clippy on every export.
+#![allow(non_snake_case)]
 
 /// Vanilla's overload gate, copied from Pumpkin's constants: beyond roughly two
 /// seconds of lateness the server skips ticks instead of trying to catch up.
