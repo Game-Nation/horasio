@@ -867,3 +867,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - The agent token cannot read its release `mods` ("Resource not accessible by integration").
 - Owner jars must not live in a public repo. Needed: make it private; grant the agent token access (or confirm it is the mods repo to use). Then the agent uploads release `mods` (20 jars + SHA256SUMS.txt) and runs owner-mods.
 - If the owner already put jars in this public repo, they must be removed (owner decision).
+
+## Mods download works through GH_AGENT_TOKEN in Actions (2026-12-18)
+- Run 50351453509 (owner-mods, 20 bots, 300 s, minus-conn, view-distance 6, current branch): download step success (GH_AGENT_TOKEN reads iZentric/horasio-mods); boot success; dropped_during_hold 0; join-window worst p99 167.965 ms; mean window p99 25.807 ms; max 927.218 ms; LIGHTPROBE shutdown calls=57129534 total_ms=5102 ns_per_call=89.
+- The sandbox `gh` login (token GH_TOKEN, user iZentric) has no access to iZentric/horasio-mods (404); the Actions secret does. So server runs go through Actions only.
+- Earlier "mods repo gone" diagnosis (runs 50346928554, 50345053201) is withdrawn: those were run-level failures of the download step; the same step passes now.
+- Numbers are a single run; noise across identical runs was ~5x (see the noise section), so no gain is claimed.
