@@ -873,3 +873,17 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - The sandbox `gh` login (token GH_TOKEN, user iZentric) has no access to iZentric/horasio-mods (404); the Actions secret does. So server runs go through Actions only.
 - Earlier "mods repo gone" diagnosis (runs 50346928554, 50345053201) is withdrawn: those were run-level failures of the download step; the same step passes now.
 - Numbers are a single run; noise across identical runs was ~5x (see the noise section), so no gain is claimed.
+
+## LOAD-11 — 2 CPU / 4 GB pinned bot ladder (2026-12-18, turn 11)
+
+Pin model: java alone in cgroup `horasio-target` (cpu.max 200000/100000, memory.max 4G); bots outside (remote players). Heap 3 GB, G1, minus-conn, view-distance 6, hold 300 s.
+
+| bots | run | joined | dropped | TPS samples | steady p99 median (excl join window) | CPU % of one core | RSS KiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | [50380107820](https://github.com/Game-Nation/horasio/actions/runs/50380107820) | 20 | 0 | 20.000 | ~7.1 ms | 23 | 2906680 |
+| 28 | [50380112348](https://github.com/Game-Nation/horasio/actions/runs/50380112348) | 28 | 0 | 20.000 | ~8.3 ms | 25 | 2923916 |
+| 36 | [50380117149](https://github.com/Game-Nation/horasio/actions/runs/50380117149) | 36 | 0 | 20.000 | ~10.3 ms | 30 | 2948024 |
+| 48 | [50380121331](https://github.com/Game-Nation/horasio/actions/runs/50380121331) | 48 | 0 | 20.000 | ~15.5 ms (worst steady window 17.8) | 51 | 3027452 |
+
+All steady tick p99 windows < 50 ms at every rung including 48 held players. Join-window p99 still spikes (119–528 ms). GC max pause 92.9 / 121.5 / 93.6 / 159.3 ms; 0 full GCs. Commits: `d9f1cf1` pin, `093d9fd` server-only cgroup, `0ba0334` bash -e hold fix.
+

@@ -1,12 +1,12 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- LOAD (top): controlled 2 vCPU / 4 GB bot ladder at 20, 28, 36, 48; report held count and tick p99 (avoid claiming host measurements)
-- CHUNK: wire a verified Rust kernel on a join hot path behind a flag (mod-jar now builds; parity first, then A/B >=3 runs/arm)
-- HYBRID: same-host/same-load comparison against one alternative hybrid, first ensure both run under 2 vCPU / 4 GB
-- COMPAT: investigate 20-mod keepAliveError without rerunning the known minus-connectivity failure; distinguish bot artifact from server issue
-- STUDY: select a permissively licensed Rust idea from docs/study, reimplement not copy restricted code, prove parity before wiring
-- INFRA: keep publishing CI log tails to git (mod-jar pattern) whenever a workflow fails
+- CHUNK (top): wire one verified Rust kernel on a join hot path behind a flag; parity first, then A/B >=3 runs/arm vs the turn-11 ladder baseline
+- LOAD: repeat 48-bot pinned ladder once more for a median (join-window p99 still 528 ms; steady is fine)
+- HYBRID: same-host/same-load comparison against one alternative hybrid under the same 2 CPU / 4 GB pin
+- COMPAT: investigate 20-mod keepAliveError without rerunning minus-connectivity
+- STUDY: permissive Rust idea from docs/study, reimplement, prove parity before wiring
+- INFRA: keep publishing CI log tails to git when a workflow fails
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
@@ -45,6 +45,7 @@
 9 | NOTE | MEM | CI run https://github.com/Game-Nation/horasio/actions/runs/50370680770: new ZGC parser regression passed; workflow later failed at unrelated pinned-tool freshness check. Log fetch EOF; no ZGC numbers from this CI run.
 
 11 | START | LOAD | bot ladder 20/28/36/48, minus-conn, view-distance 6, hold 300 s, heap 3 GB, server+bots pinned to 2 CPUs (taskset) as the 2 vCPU approximation; one dispatch per rung, numbers from annotations
+11 | DONE | LOAD | kept: pin=true (server in 2 CPU / 4 GB cgroup, bots outside) + bash -e hold fix. Ladder minus-conn, vd6, hold 300, heap 3 GB, G1: 20 bots run 50380107820 joined 20/20 drop 0 TPS 20.000 steady p99 win (excl join) med ~7.1 ms CPU 23% one-core RSS 2.91 GB; 28 bots 50380112348 28/28 TPS 20 med ~8.3 ms CPU 25% RSS 2.92 GB; 36 bots 50380117149 36/36 TPS 20 med ~10.3 ms CPU 30% RSS 2.95 GB; 48 bots 50380121331 48/48 TPS 20.000 med ~15.5 ms (worst steady window p99 17.8) CPU 51% RSS 3.03 GB, GC max 159.3 ms. All steady windows < 50 ms at every rung including 48. Join windows still spike (worst p99 119-528 ms). Earlier pin attempt OOM/exit 128 fixed: bots outside cgroup + || brc=$?. URLs: https://github.com/Game-Nation/horasio/actions/runs/50380107820 https://github.com/Game-Nation/horasio/actions/runs/50380112348 https://github.com/Game-Nation/horasio/actions/runs/50380117149 https://github.com/Game-Nation/horasio/actions/runs/50380121331
 
 ## DATES
 - Deadline 2027-01-16; 29 days left on 2026-12-18. No big rewrites after 2027-01-06.
