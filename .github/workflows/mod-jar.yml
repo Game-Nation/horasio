@@ -64,21 +64,43 @@ jobs:
           echo "exit=$RC" >> .live/mod-jar.txt
           exit $RC
 
-      - name: mod build diagnostic (last lines)
+      - name: mod build diagnostic (full tail + compiler annotations)
         if: always()
         run: |
+          set -eu
           f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
-          {
-            echo "## mod build diagnostic (ANSI stripped)"
-            if [ -f "$f" ]; then
-              echo '```'
-              sed 's/\x1b\[[0-9;]*m//g' "$f" | grep -B2 -A14 -E '^error|error\[|could not compile' | head -120
-              echo '```'
-            else
-              echo "no .live/mod-jar.txt"
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
-          exit 0
+          if [ ! -f "$f" ]; then
+            echo "## mod build diagnostic: no .live/mod-jar.txt was produced" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Keep the exact compiler context in the run summary (the raw Actions
+          # log/artifact endpoint is not always available to the sandbox). Strip
+          # ANSI and redact any accidental credential-shaped strings first.
+          python3 - "$f" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import re, sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+          text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
+          lines = text.splitlines()[-180:]
+          print("## mod build diagnostic: final 180 lines (credentials redacted)")
+          print("```text")
+          print("\n".join(lines))
+          print("```")
+          PY
+          # Also expose compiler failure context through check annotations, which
+          # can be read even when the signed log artifact download fails.
+          python3 - "$f" <<'PY'
+          import re, sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+          text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
+          hits = [line for line in text.splitlines() if re.search(r"(^|\s)(error|failed|could not compile|panicked|undefined reference)", line, re.I)]
+          for line in hits[-20:]:
+              line = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::notice title=mod build compiler context::{line}")
+          PY
 
       - uses: actions/upload-artifact@v4
         if: always()
