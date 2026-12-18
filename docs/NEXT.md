@@ -849,3 +849,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - The earlier successful owner-mods runs used that repo before it disappeared; nothing in this branch deletes it.
 - Needed from owner: restore `iZentric/horasio-mods` with release `mods` (the 20 original jars, names and sha256 as in docs/MODS-MANIFEST.md), or give the new repo name in `mods_repo`. Until then owner-mods cannot run; no server A/B is possible.
 - Jar files are never committed (rule unchanged).
+
+## Mods repo: blocked on repo creation (2026-12-18)
+- The 20 original jars are present locally (`/home/user/private-mods`), `sha256sum -c SHA256SUMS.txt` = all OK (0 mismatches).
+- `gh repo create Game-Nation/horasio-mods --private` returns "Resource not accessible by integration": the Actions/agent token cannot create repositories.
+- Publishing the jars as a release of the public repo `Game-Nation/horasio` is NOT allowed (owner jars must stay private).
+- Needed from owner (one step): create the private repo `Game-Nation/horasio-mods` (empty). Then the agent uploads release `mods` with the 20 jars + SHA256SUMS.txt and `owner-mods` runs again with the default `mods_repo`.
