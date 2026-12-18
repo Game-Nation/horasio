@@ -861,3 +861,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Creating `iZentric/horasio-mods --private` → "iZentric does not have the correct permissions to execute CreateRepository".
 - `horizon` is a public repo (study project, not the mods): must NOT receive owner jars.
 - Needed from owner: either the exact name of the existing private mods repo under iZentric, and grant the agent token access to it, or create `iZentric/horasio-mods` (private, empty) and grant access. Then release `mods` with the 20 jars + SHA256SUMS.txt.
+
+## iZentric/horasio-mods (2026-12-18)
+- The repo exists now: `iZentric/horasio-mods`, private=false (PUBLIC), archived=false.
+- The agent token cannot read its release `mods` ("Resource not accessible by integration").
+- Owner jars must not live in a public repo. Needed: make it private; grant the agent token access (or confirm it is the mods repo to use). Then the agent uploads release `mods` (20 jars + SHA256SUMS.txt) and runs owner-mods.
+- If the owner already put jars in this public repo, they must be removed (owner decision).
