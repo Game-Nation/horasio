@@ -186,7 +186,7 @@ jobs:
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
           grep -aE "Exception|Caused by|Mixin apply failed|Missing|requires" boot.log | head -2 | while IFS= read -r l; do echo "::notice title=boot line::${l//'%'/'%25'}"; done || true
-          pid=$(pgrep -f "$RUNJAR" | head -1)
+          pid=$(pgrep -f "$RUNJAR" | head -1 || true)
           if [ -n "$pid" ]; then
             echo "::notice title=rss::$(ps -o rss= -p "$pid" | tr -d ' ') KiB at Done (idle, no clients, synthetic boot)"
             sleep 60
@@ -196,19 +196,22 @@ jobs:
             echo "::notice title=rss after 90s::$(ps -o rss= -p "$pid" | tr -d ' ') KiB"
           fi
           if grep -aq "Done (" boot.log; then
-            cp -r "$GITHUB_WORKSPACE/tools/ci/bot" "$RUNNER_TEMP/bot" && cd "$RUNNER_TEMP/bot" && npm install --no-audit --no-fund --silent mineflayer@4.20.1 minecraft-protocol-forge@github:PrismarineJS/node-minecraft-protocol-forge > npm.log 2>&1; echo "npm rc=$?"
+            cp -r "$GITHUB_WORKSPACE/tools/ci/bot" "$RUNNER_TEMP/bot" && cd "$RUNNER_TEMP/bot" && npm install --no-audit --no-fund --silent mineflayer@4.20.1 minecraft-protocol-forge@github:PrismarineJS/node-minecraft-protocol-forge > npm.log 2>&1 || true
+            echo "npm rc=$? (install may have failed; hold still runs if deps present)"
             node -e "const p=require('minecraft-protocol');p.ping({host:'127.0.0.1',port:25565,version:'1.16.5'}).then(r=>{const f=r.forgeData||null; console.log('ping forgeData='+JSON.stringify(f).slice(0,260)+' modinfo='+JSON.stringify(r.modinfo||null).slice(0,120)+' version='+(r.version&&r.version.name))}).catch(e=>console.log('ping error '+e.message))" 2>&1 | head -1 | cut -c1-200 | while IFS= read -r l; do echo "::notice title=ping::${l//'%'/'%25'}"; done || true
             : > "$RUNNER_TEMP/srv/tickprobe.csv" 2>/dev/null || true
-            c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w0=$(date +%s)
+            c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w0=$(date +%s)
             echo "$(( w0 - $(ps -o etimes= -p $pid | tr -d ' ') )) $w0" > "$RUNNER_TEMP/clock.txt"
             (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
             # Bots stay OUTSIDE the target cgroup: on the real 2 vCPU / 4 GB host
-            # the players are remote. Putting node hold.js in the same 4 GB
-            # cgroup as a 3 GB heap OOM'd the 48-bot run (exit 128, run
-            # 50376039985). Only java is constrained by pin=true.
-            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
+            # the players are remote. Only java is constrained by pin=true.
+            # Actions runs this script with `bash -e`: a non-zero hold.js/timeout
+            # status must NOT abort the step before the metrics are recorded
+            # (that was exit 128 on the 36/48 rungs, runs 50378100326/50378104659).
+            brc=0
+            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
             wait $tps_pid || true
-            c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w1=$(date +%s); hz=$(getconf CLK_TCK)
+            c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
             echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
