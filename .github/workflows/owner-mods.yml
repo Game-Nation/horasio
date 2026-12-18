@@ -70,7 +70,13 @@ jobs:
             exit 3
           fi
           mkdir -p "$RUNNER_TEMP/owner-mods"
-          gh release download mods -R "$MODS_REPO" -D "$RUNNER_TEMP/owner-mods" --clobber > "$RUNNER_TEMP/dl.log" 2>&1; rc=$?
+          rc=1
+          for attempt in 1 2 3 4; do
+            gh release download mods -R "$MODS_REPO" -D "$RUNNER_TEMP/owner-mods" --clobber > "$RUNNER_TEMP/dl.log" 2>&1; rc=$?
+            echo "::notice title=download attempt::$attempt rc=$rc"
+            [ "$rc" -eq 0 ] && break
+            sleep $((attempt * 15))
+          done
           sed "s/${GH_TOKEN}/***/g" "$RUNNER_TEMP/dl.log" | tail -5
           echo "::notice title=download rc::$rc"
           ls "$RUNNER_TEMP/owner-mods" | wc -l | while read -r n; do echo "::notice title=download::files=$n"; done
