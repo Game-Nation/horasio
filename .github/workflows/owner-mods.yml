@@ -23,6 +23,10 @@ on:
         description: "JVM GC: g1 (default), zgc or parallel (A/B on the join path)"
         required: false
         default: "g1"
+      heap_gb:
+        description: "JVM -Xms/-Xmx in GB (default 3; 2 = MEM lane arm for the 4 GB host budget)"
+        required: false
+        default: "3"
       view_distance:
         description: "server.properties view-distance (default 6 as in all earlier runs; 4 for the chunk A/B)"
         required: false
@@ -148,7 +152,7 @@ jobs:
           [ -n "$RUNJAR" ] || { echo "::error::no Forge run jar"; exit 4; }
           GC_OPT=""; [ "${{ inputs.gc_mode }}" = "zgc" ] && GC_OPT="-XX:+UseZGC"; [ "${{ inputs.gc_mode }}" = "parallel" ] && GC_OPT="-XX:+UseParallelGC"; echo "gc_mode=${{ inputs.gc_mode }} GC_OPT=$GC_OPT" >> "$GITHUB_STEP_SUMMARY"
           JFR_OPT=""; [ "${{ inputs.alloc_profile }}" = "true" ] && JFR_OPT="-XX:StartFlightRecording=filename=$RUNNER_TEMP/srv/alloc.jfr,settings=profile,dumponexit=true"
-          (java -Xms3G -Xmx3G $GC_OPT $JFR_OPT -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
+          (java -Xms${{ inputs.heap_gb }}G -Xmx${{ inputs.heap_gb }}G $GC_OPT $JFR_OPT -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
           limit=${{ inputs.seconds }}
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
