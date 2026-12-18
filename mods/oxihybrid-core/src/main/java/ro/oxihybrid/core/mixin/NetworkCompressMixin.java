@@ -36,24 +36,37 @@ import ro.oxihybrid.core.hook.CompressLevelHook;
  * optimisation; it was deleted before it shipped. This one changes exactly one
  * argument and says so.
  */
-// BACK IN THE CONFIG, 2026-12-15, AND THE THING THAT KEPT IT OUT IS GONE.
-// ---------------------------------------------------------------------
-// This mixin was removed from mixins.json because a second mixin on the same
-// class -- PacketDeflateMixin -- failed its injection, and a failed injection
-// left NettyCompressionEncoder in a state MethodProbe could not even reflect on:
+// OUT OF THE CONFIG since run 50409369368 (2026-12-18), because the argument
+// that put it back was falsified by measurement.
+// ---------------------------------------------------------------
+// It was re-added on 2026-12-15 with the reasoning recorded below: with
+// PacketDeflateMixin out of the transformer, this file would be alone on
+// NettyCompressionEncoder, and the class-level breakage that kept it out
+// (MethodProbe: "could not read the class (MixinTransformerError)") was
+// PacketDeflate's failed injection, not this file's.
 //
-//   NettyCompressionEncoder: could not read the class (MixinTransformerError)
+// Run 50409369368 tested exactly that: PacketDeflateMixin removed from
+// mixins.json, this file alone on the class, same Forge stack, 48 bots.
+// The result: joined 0 of 48, peak_held 0, and the SAME
+// MixinTransformerError on NettyCompressionEncoder in the hook line.
+// "Alone on the class" did not make the transform succeed, so the
+// argument is dead. What is left open is which injection misses:
+// `func_179299_a` with `@At(NEW Deflater)` was argued from the mappings
+// (line 7246 names the method and says it reallocates the compressor),
+// but mappings name methods, not instructions -- no probe in this tree
+// has printed the bytecode of `func_179299_a` and shown a
+// `new Deflater` in it. The earlier `<init>(I)V` target was measured and
+// missed ("@Redirect ctor invocation was not found"); this one was
+// reasoned. Reasoned is the weaker claim, and run 50409369368 is what
+// the weaker claim cost: a valid A/B arm that could not log in.
 //
-// That class-level breakage is why this file was pulled. It was not pulled
-// because its own target was wrong: `func_179299_a` with `@At(NEW Deflater)`
-// is the correct target, and the mappings in this tree say so (line 7246:
-// `func_179299_a(I)V`, the only method on the class that takes an argument and
-// the only one that reallocates the compressor).
+// WHAT PUTS IT BACK: MethodProbe printing the instructions of
+// `func_179299_a(I)V` from a real server with a `new Deflater` visible,
+// or a round-trip that shows the "packet compression level: N
+// Deflater(s) at level 1" counter above zero. Until then the config
+// carries three mixins and the Deflater stays at level 6 -- the vanilla
+// JDK's own default, which every client reads because the JDK wrote it.
 //
-// PacketDeflateMixin is off as of 2026-12-15 for a reason recorded in its own
-// header (it broke the frame, not the class). With it out of the transformer,
-// this file is alone on NettyCompressionEncoder and the argument that kept it
-// out no longer holds.
 //
 // WHAT IT CLAIMS, AND WHAT WOULD PROVE IT WRONG.
 // It changes one constructor argument: level 6 -> level 1. The stream the JDK

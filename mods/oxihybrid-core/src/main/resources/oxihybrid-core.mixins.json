@@ -7,7 +7,6 @@
   "mixins": [
     "VoxelShapeSweepMixin",
     "ChunkListReuseMixin",
-    "NetworkCompressMixin",
     "PlayerTrackingSetMixin"
   ],
   "client": [],
