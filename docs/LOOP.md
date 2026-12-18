@@ -47,5 +47,7 @@
 11 | START | LOAD | bot ladder 20/28/36/48, minus-conn, view-distance 6, hold 300 s, heap 3 GB, server+bots pinned to 2 CPUs (taskset) as the 2 vCPU approximation; one dispatch per rung, numbers from annotations
 11 | DONE | LOAD | kept: pin=true (server in 2 CPU / 4 GB cgroup, bots outside) + bash -e hold fix. Ladder minus-conn, vd6, hold 300, heap 3 GB, G1: 20 bots run 50380107820 joined 20/20 drop 0 TPS 20.000 steady p99 win (excl join) med ~7.1 ms CPU 23% one-core RSS 2.91 GB; 28 bots 50380112348 28/28 TPS 20 med ~8.3 ms CPU 25% RSS 2.92 GB; 36 bots 50380117149 36/36 TPS 20 med ~10.3 ms CPU 30% RSS 2.95 GB; 48 bots 50380121331 48/48 TPS 20.000 med ~15.5 ms (worst steady window p99 17.8) CPU 51% RSS 3.03 GB, GC max 159.3 ms. All steady windows < 50 ms at every rung including 48. Join windows still spike (worst p99 119-528 ms). Earlier pin attempt OOM/exit 128 fixed: bots outside cgroup + || brc=$?. URLs: https://github.com/Game-Nation/horasio/actions/runs/50380107820 https://github.com/Game-Nation/horasio/actions/runs/50380112348 https://github.com/Game-Nation/horasio/actions/runs/50380117149 https://github.com/Game-Nation/horasio/actions/runs/50380121331
 
+12 | START | CHUNK | wire a verified Rust kernel on the join/compress path behind a flag (packet_zlib or long_map already parity-tested); parity in CI, then A/B pinned 48-bot arm vs turn-11 baseline 50380121331
+
 ## DATES
 - Deadline 2027-01-16; 29 days left on 2026-12-18. No big rewrites after 2027-01-06.
