@@ -69,6 +69,7 @@ jobs:
           MODS_REPO: ${{ inputs.mods_repo }}
         run: |
           set -uo pipefail
+          echo "::notice title=download start::repo=${MODS_REPO:-empty} token_set=$([ -n "${GH_TOKEN:-}" ] && echo yes || echo no)"
           if [ -z "${GH_TOKEN:-}" ]; then
             echo "::error::GH_AGENT_TOKEN (or MODS_TOKEN) secret is empty or not visible to this workflow"
             exit 3
