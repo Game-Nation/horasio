@@ -46,3 +46,4 @@
   G1 earlier 50365056563 77.472/625.840/1472.745 (not in the same block, kept as data). 4-run G1 median 53.4; 5-run ZGC median 51.2: ranges overlap, no difference.
   GC: G1 pauses 37 per run, max 77-78 ms, share 0.22-0.27%, alloc 59-68 MB/s, 0 full GC. ZGC pauses reported 0 (parser bug: ZGC pause lines carry GC(n) prefix); fixed in the next commit, so ZGC pause numbers are NOT measured. ZGC alloc 74-80 MB/s (cycle lines parsed OK).
   Decision: default stays G1. Steady p99 at 48 is ~51-53 ms median, above the 50 ms target.
+9 | START | LOAD | find bot count where steady p99 median < 50 ms: bots 32, 40, 44, two runs each, minus-conn, 300 s, dispatched in parallel
