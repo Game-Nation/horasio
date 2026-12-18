@@ -1,7 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- LOAD (top): confirm joined=40 from the owner-mods bot summary (artifact download is not possible from sandbox; add a joined-count line to $GITHUB_STEP_SUMMARY)
+- LOAD (top): find the player count where steady p99 < 50 ms holds (ladder 20, 28, 36, 48 with ramp input), one dispatch each
+- TICK (next lane after LOAD): the join-path tick cost at 48 bots; profile with alloc_profile=true at 48 bots
 - HYBRID: second hybrid base on the same runner, same load
 - TICK (parked): stream hotspot is inside Forge event post; needs an own listener, not a rewrite
 -  replace one stream in the join path with an explicit loop (find via tools/ci/bench/oxiprobe or alloc JFR), A/B alternating in one job (3 runs per arm) [top]
@@ -31,3 +32,4 @@
 6 | START | INFRA | step summary prints joined / still_connected / peak_held from HOLD_JSON (the 40-bot run could not confirm joined count); then a 48-bot run, minus-conn, 300 s, one run
 6 | DONE-PARTIAL | INFRA | runs 50362735219 (download failed, no numbers) and 50363007212 (48 bots, minus-conn, 300 s): success, but joined=20, still_connected=20, peak_held=20. Cause: server.properties had no max-players, so vanilla default 20 refused the other 28. CORRECTION: the earlier "40 bots, 0 dropped" run 50360991437 also held only 20 (its 0 dropped covers 20 joins). Fix committed: max-players = bots. Next: rerun 48 bots to get a real 48 hold.
 6 | DONE-PARTIAL | INFRA | 50364609101, 50364727390, 50364859866 were NOT dispatches: the workflow had a push trigger, so each push to the branch started a run with empty inputs (repo=empty, mods_mode empty, seconds empty). Cause removed: push trigger deleted; runs are workflow_dispatch only. Next: 48-bot dispatch, minus-conn.
+6 | DONE | INFRA | real 48-bot hold, minus-conn, view-distance 6, 300 s, dispatch: success, run 50365056563. joined 48, still_connected 48, dropped 0. Steady window p99 mean 77.472 ms, worst 625.840 ms, max 1472.745 ms (target p99 < 50 ms: not met at 48). GC 34 pauses, max 80.9 ms, 0 full GC, share 0.199%, alloc 60.04 MB/s. LIGHTPROBE 61162622 calls, 5591 ms, 91 ns/call. RSS at Done 2.61 GB. Kept: max-players fix, push-trigger removal, mods_repo fallback (all INFRA). Negative for 48: the tick budget breaks between 20 and 48 bots (20 bots steady p99 ~17-26 ms).
