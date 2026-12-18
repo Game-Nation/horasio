@@ -50,7 +50,7 @@ def main():
                 zgc_prev_after = after
                 out["gc_flavour"] = "zgc"
             zp = ZPAUSE.search(line)
-            if zp and "Pause" in line and "gc" in line:
+            if zp and "Pause" in line and "->" not in line and "(" not in line.split("Pause", 1)[1]:
                 ms = float(zp.group(2))
                 out["pauses"] += 1
                 out["total_pause_ms"] += ms

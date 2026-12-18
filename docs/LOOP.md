@@ -1,8 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- MEM (top): re-run ZGC at 48 bots once so the fixed parser reports ZGC pauses (only a replicate of an arm we keep; otherwise drop ZGC)
-- LOAD: steady p99 median 51-53 ms at 48 bots; find the bot count where median < 50 ms (ramp 32, 40, 44)
+- MEM: re-run ZGC at 48 bots once so the fixed parser reports ZGC pauses (only if ZGC is still an arm we keep)
+- LOAD (top): replicate 44 bots x2 more (confirm the bar), and 46 x2; dispatch in parallel
 - STUDY: port one permissive Rust idea (Hyperion/Valence, Apache/MIT) with NOTICE entry; measure on a bench, not on the server yet
 - LOAD (top): find the player count where steady p99 < 50 ms holds (ladder 20, 28, 36, 48 with ramp input), one dispatch each
 - TICK (next lane after LOAD): the join-path tick cost at 48 bots; profile with alloc_profile=true at 48 bots
@@ -47,3 +47,4 @@
   GC: G1 pauses 37 per run, max 77-78 ms, share 0.22-0.27%, alloc 59-68 MB/s, 0 full GC. ZGC pauses reported 0 (parser bug: ZGC pause lines carry GC(n) prefix); fixed in the next commit, so ZGC pause numbers are NOT measured. ZGC alloc 74-80 MB/s (cycle lines parsed OK).
   Decision: default stays G1. Steady p99 at 48 is ~51-53 ms median, above the 50 ms target.
 9 | START | LOAD | find bot count where steady p99 median < 50 ms: bots 32, 40, 44, two runs each, minus-conn, 300 s, dispatched in parallel
+9 | DONE | LOAD | bot sweep, minus-conn, 300 s, view-distance 6, G1, all success, 0 dropped, all joined. Steady p99 mean (run 1 / run 2, ms): 32 bots 50370503606 29.153, 50370520733 38.625; 40 bots 50370537676 24.113, 50370555588 57.022; 44 bots 50370572693 40.735, 50370589568 26.791. Medians: 32 33.9, 40 40.6, 44 33.8; 48 bots (turns 6-8) 51-53. Worst p99 windows 44: 301.0 and 167.6; max 795 and 968 ms. Caveat: alloc_mb_s null in these six runs because turn 8's gc_summary change skipped G1 lines; fixed in the next commit (checked on a synthetic G1 sample: pauses 2, alloc 48.35 MB/s). Pause counts and join numbers are unaffected. Decision: 44 bots is the working bar candidate (two runs both below 50 ms mean); 48 is above. Needs replicate before it is called a bar.
