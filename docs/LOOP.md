@@ -52,3 +52,4 @@
 
 ## DATES
 - Deadline 2027-01-16; 29 days left on 2026-12-18. No big rewrites after 2027-01-06.
+9 | NOTE | MEM | added the ZGC parser regression to the existing CI workflow; dispatch it on this branch and record the run result

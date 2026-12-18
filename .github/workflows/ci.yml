@@ -40,6 +40,9 @@ jobs:
       - name: PyYAML, for the workflow checker
         run: python3 -m pip install --quiet pyyaml
 
+      - name: JDK 17 ZGC unified-log parser regression
+        run: python3 -m unittest discover -s tests -p 'test_gc_summary.py' -v
+
       - name: are the pinned tools still the newest ones
         run: python3 bench/verify_tool_versions.py
 
