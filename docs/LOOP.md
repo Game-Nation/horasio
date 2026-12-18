@@ -1,7 +1,10 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- TICK (top, now):  replace one stream in the join path with an explicit loop (find via tools/ci/bench/oxiprobe or alloc JFR), A/B alternating in one job (3 runs per arm) [top]
+- LOAD (top): confirm joined=40 from the owner-mods bot summary (artifact download is not possible from sandbox; add a joined-count line to $GITHUB_STEP_SUMMARY)
+- HYBRID: second hybrid base on the same runner, same load
+- TICK (parked): stream hotspot is inside Forge event post; needs an own listener, not a rewrite
+-  replace one stream in the join path with an explicit loop (find via tools/ci/bench/oxiprobe or alloc JFR), A/B alternating in one job (3 runs per arm) [top]
 - LOAD: 19-gameplay-jar hold test with 20 bots as the strict bar (owner set after connectivity removal)
 - INFRA: make mod-jar rustc error readable (tee to summary, commit tail)
 - HYBRID: second hybrid base on the same runner, same load
@@ -23,3 +26,5 @@
 2 | DONE | MEM | inconclusive, no gain claimed. 6 runs minus-conn, 20 bots, 300 s, heap 2 GB (701321, 734268, 766293) vs 3 GB (718684, 750347, 781361), all success, 0 dropped. Join worst p99 median: 2 GB 190.3 ms (range 180.7-237.2), 3 GB 149.7 ms (range 101.4-182.9): ranges overlap. Max pause seen: 59 ms (2 GB, run 734268), 53 ms (3 GB, run 750347). Kept: heap_gb input only; default stays 3 GB. Next: heap 2 GB is viable on the 4 GB budget for RAM, not for join p99 at this measurement level.
 3 | START | TICK | replace one hot stream in the join path with a plain loop; A/B alternating in one job, 3 runs per arm; first find the stream via the existing alloc profile (alloc_profile=true run 50086900408 names StreamSupport.stream 8.4%)
 4 | DONE | TICK | dropped (diagnostic, act-or-drop). Hotspot StreamSupport.stream (8.4%) and MatchOps (2.1%) sit under ForgeHooks.getEntityVisibilityMultiplier (run 50086900408 annotations), i.e. inside Forge's event post path. Forge source is LGPL and not in the repo; no safe parity rewrite without it. Dropped; no code change. Next: LOAD 40-bot hold test.
+5 | START | LOAD | 40-bot hold, minus-conn, view-distance 6, 300 s (new load point; one run)
+5 | DONE | LOAD | success: run 50360991437. dropped_during_hold 0; join worst p99 166.707 ms, max 546.625 ms; steady mean p99 26.777 ms; GC 32 pauses, max 52.9 ms, 0 full GC, GC share 0.142%, alloc 52.66 MB/s, heap 3 GB. Caveat: annotations cap the per-bot join lines, so the exact joined count is not confirmed from the log. Kept: nothing (measurement). Next: confirm joined count from the bot summary artifact, then HYBRID.
