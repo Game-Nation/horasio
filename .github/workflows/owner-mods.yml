@@ -44,6 +44,10 @@ on:
         description: "minus-conn (default, owner decision 2026-12-17: connectivity removed from the server set) = 19 jars; owner = the full 20 owner jars; none = vanilla Forge control; minus-cgm / minus-emote / minus-road / minus-supp = owner set without one dependency-closed group; only-nodep / only-deps = the 10 dependency-free jars or the 10 dependent jars alone (bisect)"
         required: false
         default: "minus-conn"
+      pin:
+        description: "true = put server+bots in a 2-CPU / 4 GB cgroup (target-host approximation for the LOAD ladder)"
+        required: false
+        default: "false"
 
 permissions:
   contents: read
@@ -59,6 +63,19 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: target-host cgroup (2 vCPU / 4 GB) when pin=true
+        if: ${{ inputs.pin == 'true' }}
+        run: |
+          set -euo pipefail
+          CG=/sys/fs/cgroup/horasio-target
+          sudo mkdir -p "$CG"
+          # cgroup v2: quota 200000/100000 = 2 CPUs; memory hard cap 4 GiB.
+          echo '200000 100000' | sudo tee "$CG/cpu.max" >/dev/null
+          echo 4G | sudo tee "$CG/memory.max" >/dev/null
+          echo 0 | sudo tee "$CG/memory.swap.max" >/dev/null || true
+          echo "pin cgroup ready: cpu.max=$(cat "$CG/cpu.max") memory.max=$(cat "$CG/memory.max")" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=pin::cgroup horasio-target = 2 CPU / 4 GB (server+ bots)"
 
       - name: download the owner mods (private release, token in env only)
         env:
@@ -150,7 +167,16 @@ jobs:
           [ -n "$RUNJAR" ] || { echo "::error::no Forge run jar"; exit 4; }
           GC_OPT=""; [ "${{ inputs.gc_mode }}" = "zgc" ] && GC_OPT="-XX:+UseZGC"; [ "${{ inputs.gc_mode }}" = "parallel" ] && GC_OPT="-XX:+UseParallelGC"; echo "gc_mode=${{ inputs.gc_mode }} GC_OPT=$GC_OPT" >> "$GITHUB_STEP_SUMMARY"
           JFR_OPT=""; [ "${{ inputs.alloc_profile }}" = "true" ] && JFR_OPT="-XX:StartFlightRecording=filename=$RUNNER_TEMP/srv/alloc.jfr,settings=profile,dumponexit=true"
+          # Start java first, then move it into the 2 CPU / 4 GB cgroup (pin=true).
           (java -Xms${{ inputs.heap_gb }}G -Xmx${{ inputs.heap_gb }}G $GC_OPT $JFR_OPT -Xlog:gc:file=gc.log:uptime,level,tags --add-exports java.base/sun.security.util=ALL-UNNAMED --add-opens java.base/java.util.jar=ALL-UNNAMED --add-opens java.base/java.lang.invoke=ALL-UNNAMED --add-opens java.base/java.security=ALL-UNNAMED --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED -jar "$RUNJAR" nogui > boot.log 2>&1 &)
+          if [ "${{ inputs.pin }}" = "true" ]; then
+            sleep 1
+            for jp in $(pgrep -f "$RUNJAR" || true); do
+              echo "$jp" | sudo tee /sys/fs/cgroup/horasio-target/cgroup.procs >/dev/null || true
+            done
+            echo "pin=true moved $(pgrep -fc "$RUNJAR" || echo 0) java pids into horasio-target" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "pin=${{ inputs.pin }} heap_gb=${{ inputs.heap_gb }}" >> "$GITHUB_STEP_SUMMARY"
           limit=${{ inputs.seconds }}
           for i in $(seq 1 $((limit / 5))); do grep -q "Done (" boot.log 2>/dev/null && break; sleep 5; done
           if grep -aq "Done (" boot.log; then echo "::notice title=boot::Done reached"; else echo "::warning title=boot::no 'Done' within ${limit}s"; fi
@@ -171,7 +197,17 @@ jobs:
             c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w0=$(date +%s)
             echo "$(( w0 - $(ps -o etimes= -p $pid | tr -d ' ') )) $w0" > "$RUNNER_TEMP/clock.txt"
             (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
-            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
+            if [ "${{ inputs.pin }}" = "true" ]; then
+              timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 &
+              npid=$!
+              sleep 2
+              for bp in $(pgrep -P "$npid" || true) "$npid"; do
+                echo "$bp" | sudo tee /sys/fs/cgroup/horasio-target/cgroup.procs >/dev/null 2>&1 || true
+              done
+              wait "$npid"; brc=$?
+            else
+              timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
+            fi
             wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
