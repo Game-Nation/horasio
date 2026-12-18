@@ -17,7 +17,7 @@ LINE = re.compile(r"\[(\d+(?:\.\d+)?)s\].*?GC\((\d+)\) Pause (.*?) (\d+)([KMG])-
 PAUSE = re.compile(r"Pause.*?\s([0-9.]+)ms\s*$")
 # ZGC (JDK 17, -Xlog:gc): every "Pause ... <n>ms" line is one stop, and a cycle line
 # "Garbage Collection (<cause>) <before>M(<pct>%)->..." gives allocation and occupancy.
-ZPAUSE = re.compile(r"\[(\d+(?:\.\d+)?)s\].*?\]\s*Pause (?:Mark Start|Mark End|Relocate Start|Mark Start Generation)?.*?([0-9.]+)ms\s*$")
+ZPAUSE = re.compile(r"\[(\d+(?:\.\d+)?)s\].*?\]\s*GC\(\d+\)\s*Pause (?:Mark Start|Mark End|Relocate Start|Mark Start Generation)?.*?([0-9.]+)ms\s*$")
 ZCYCLE = re.compile(r"\[(\d+(?:\.\d+)?)s\].*?Garbage Collection \((.*?)\) (\d+)([KMG])\((\d+)%\)->(\d+)([KMG])\((\d+)%\)")
 
 

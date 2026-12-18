@@ -1,7 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- MEM (top): gc_summary.py parse ZGC logs (Pause lines, alloc rate), then 3 ZGC + 3 G1 at 48 bots, alternating; decide default by median
+- MEM (top): re-run ZGC at 48 bots once so the fixed parser reports ZGC pauses (only a replicate of an arm we keep; otherwise drop ZGC)
+- LOAD: steady p99 median 51-53 ms at 48 bots; find the bot count where median < 50 ms (ramp 32, 40, 44)
 - STUDY: port one permissive Rust idea (Hyperion/Valence, Apache/MIT) with NOTICE entry; measure on a bench, not on the server yet
 - LOAD (top): find the player count where steady p99 < 50 ms holds (ladder 20, 28, 36, 48 with ramp input), one dispatch each
 - TICK (next lane after LOAD): the join-path tick cost at 48 bots; profile with alloc_profile=true at 48 bots
@@ -39,3 +40,9 @@
 7 | DONE-PARTIAL | MEM | ZGC vs G1 at 48 bots (minus-conn, 300 s, view-distance 6). ZGC runs 50366830212 (48 joined, 0 dropped, steady p99 mean 46.815 ms, worst 353.994, max 548.846) and 50366812766 (47 joined, 0 dropped, steady p99 mean 56.567, worst 388.036, max 2065.304). G1 baseline 50365056563 (48 joined, 0 dropped, mean 77.472, worst 625.840, max 1472.745). Two ZGC runs are not a median: need >=3 per arm. GC metrics for ZGC are NOT measured: gc_summary parses only G1 log lines (pauses 0, alloc n/a). Next: fix gc_summary for ZGC, then 3 ZGC + 3 G1 replicates alternating.
 7 | NOTE | STUDY | iZentric forks (permissive, copy allowed with NOTICE): bamboo, beichenmc, ferrumc, fast-anything, feather, gritmc, horizon-server, hyperion, IevoUCraft, MCHPRS, PicoLimbo, pkmc, soulshale, Spinel, valence. GPL/AGPL/MPL/none: reimplement idea only (calcite, infrarust, steelmc, pumpkin, temper, oxide, cactusmc, kittymc, Coral, ForgeRust).
 8 | START | MEM | gc_summary.py parses ZGC logs (Pause lines, Garbage Collection cycle lines; synthetic sample only, checked); then 3 ZGC + 3 G1 at 48 bots, minus-conn, 300 s, dispatched in parallel
+8 | DONE | MEM | no gain shown. 48 bots, minus-conn, 300 s, all success, 0 dropped, all 48 joined.
+  ZGC (steady p99 mean / worst / max ms): 50368629480 71.578/546.932/1136.635; 50368646961 51.212/350.267/1166.041; 50368663149 50.941/388.367/1600.471. Medians 51.2 / 388.4 / 1166.0.
+  G1 (same): 50368681985 53.512/403.000/1251.551; 50368698934 53.164/409.895/2316.973; 50368718378 36.952/280.879/1816.004. Medians 53.2 / 403.0 / 1816.0.
+  G1 earlier 50365056563 77.472/625.840/1472.745 (not in the same block, kept as data). 4-run G1 median 53.4; 5-run ZGC median 51.2: ranges overlap, no difference.
+  GC: G1 pauses 37 per run, max 77-78 ms, share 0.22-0.27%, alloc 59-68 MB/s, 0 full GC. ZGC pauses reported 0 (parser bug: ZGC pause lines carry GC(n) prefix); fixed in the next commit, so ZGC pause numbers are NOT measured. ZGC alloc 74-80 MB/s (cycle lines parsed OK).
+  Decision: default stays G1. Steady p99 at 48 is ~51-53 ms median, above the 50 ms target.
