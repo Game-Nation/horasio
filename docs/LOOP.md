@@ -1,6 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
+- MEM (top): gc_summary.py parse ZGC logs (Pause lines, alloc rate), then 3 ZGC + 3 G1 at 48 bots, alternating; decide default by median
+- STUDY: port one permissive Rust idea (Hyperion/Valence, Apache/MIT) with NOTICE entry; measure on a bench, not on the server yet
 - LOAD (top): find the player count where steady p99 < 50 ms holds (ladder 20, 28, 36, 48 with ramp input), one dispatch each
 - TICK (next lane after LOAD): the join-path tick cost at 48 bots; profile with alloc_profile=true at 48 bots
 - HYBRID: second hybrid base on the same runner, same load
@@ -33,3 +35,6 @@
 6 | DONE-PARTIAL | INFRA | runs 50362735219 (download failed, no numbers) and 50363007212 (48 bots, minus-conn, 300 s): success, but joined=20, still_connected=20, peak_held=20. Cause: server.properties had no max-players, so vanilla default 20 refused the other 28. CORRECTION: the earlier "40 bots, 0 dropped" run 50360991437 also held only 20 (its 0 dropped covers 20 joins). Fix committed: max-players = bots. Next: rerun 48 bots to get a real 48 hold.
 6 | DONE-PARTIAL | INFRA | 50364609101, 50364727390, 50364859866 were NOT dispatches: the workflow had a push trigger, so each push to the branch started a run with empty inputs (repo=empty, mods_mode empty, seconds empty). Cause removed: push trigger deleted; runs are workflow_dispatch only. Next: 48-bot dispatch, minus-conn.
 6 | DONE | INFRA | real 48-bot hold, minus-conn, view-distance 6, 300 s, dispatch: success, run 50365056563. joined 48, still_connected 48, dropped 0. Steady window p99 mean 77.472 ms, worst 625.840 ms, max 1472.745 ms (target p99 < 50 ms: not met at 48). GC 34 pauses, max 80.9 ms, 0 full GC, share 0.199%, alloc 60.04 MB/s. LIGHTPROBE 61162622 calls, 5591 ms, 91 ns/call. RSS at Done 2.61 GB. Kept: max-players fix, push-trigger removal, mods_repo fallback (all INFRA). Negative for 48: the tick budget breaks between 20 and 48 bots (20 bots steady p99 ~17-26 ms).
+7 | START | MEM | owner chat (RO): GC invisible or Rust-like; arm = ZGC at 48 bots (G1 baseline 50365056563), 2 runs in parallel; plus inventory of iZentric Rust forks (docs/study)
+7 | DONE-PARTIAL | MEM | ZGC vs G1 at 48 bots (minus-conn, 300 s, view-distance 6). ZGC runs 50366830212 (48 joined, 0 dropped, steady p99 mean 46.815 ms, worst 353.994, max 548.846) and 50366812766 (47 joined, 0 dropped, steady p99 mean 56.567, worst 388.036, max 2065.304). G1 baseline 50365056563 (48 joined, 0 dropped, mean 77.472, worst 625.840, max 1472.745). Two ZGC runs are not a median: need >=3 per arm. GC metrics for ZGC are NOT measured: gc_summary parses only G1 log lines (pauses 0, alloc n/a). Next: fix gc_summary for ZGC, then 3 ZGC + 3 G1 replicates alternating.
+7 | NOTE | STUDY | iZentric forks (permissive, copy allowed with NOTICE): bamboo, beichenmc, ferrumc, fast-anything, feather, gritmc, horizon-server, hyperion, IevoUCraft, MCHPRS, PicoLimbo, pkmc, soulshale, Spinel, valence. GPL/AGPL/MPL/none: reimplement idea only (calcite, infrarust, steelmc, pumpkin, temper, oxide, cactusmc, kittymc, Coral, ForgeRust).
