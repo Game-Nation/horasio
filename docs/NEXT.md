@@ -820,3 +820,11 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - view-distance 6: run 50140945883 — dropped_during_hold 0; join-window worst p99 256.077 ms; mean window p99 35.960 ms; max 486.064 ms; LIGHTPROBE calls=56070062, total_ms=3846, ns/call 68.
 - Ordering: the runs were dispatched 4 then 6 on separate runners of the same type (not one host). Earlier run 50131532603 (view-distance 6) gave worst p99 104.150 ms, so the join-window p99 varies run to run; treat the 52-vs-256 ms gap as directional, not a proof.
 - Decision: view-distance 4 is the better join-window setting in both measured pairs; the default stays 6 until the owner decides. No code change; no Rust change this turn.
+
+## GC A/B on the join path (view-distance 4, 20 bots, 300 s, minus-conn): G1 vs ZGC — inconclusive, no change kept
+- G1 run 50140914174 (earlier): join worst p99 52.031 ms; mean window p99 14.020 ms; max 596.279 ms.
+- G1 run 50335984211 (same config, repeated): join worst p99 251.310 ms; mean window p99 34.677 ms; max 463.751 ms; dropped 0; LIGHTPROBE calls=51780505 total_ms=4650.
+- ZGC run 50143139099: join worst p99 118.412 ms; mean window p99 20.685 ms; max 678.342 ms; dropped 0; LIGHTPROBE calls=55598241 total_ms=4322.
+- Reading: identical G1 configs differ 52 ms vs 251 ms worst p99, so the run-to-run noise (~5x) is bigger than any GC effect seen. ZGC sits inside that noise. No metric improves reliably; default stays G1; the `gc_mode` input stays (default g1) for future runs.
+- Note: a G1 rerun of 50143110938 failed at the owner-mods download step again (intermittent).
+- Next: reduce noise before any A/B (repeat ≥3 runs per arm) or change the join path itself.
