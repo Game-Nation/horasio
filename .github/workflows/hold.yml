@@ -452,17 +452,27 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -euo pipefail
+          # Every command says its name, and ERR names the line: the control
+          # arm died here twice with only "exit code 1" to go on, and the
+          # artifact that would say more is on a host we cannot reach.
+          step() { echo "::notice title=modpack::$1"; }
+          trap 'echo "::error::modpack step failed at line $LINENO (exit $?)"' ERR
           # fetch_server_mods.py refuses by design (exit 2) until callers use
           # the owner set -- this is that switch: the same release
           # owner-mods.yml downloads, verified by the same checker.
+          step "clear"
           rm -rf bench/lineup/modpack/mods
           mkdir -p bench/lineup/modpack/mods
+          step "download owner release"
           gh release download mods -R "${MODS_REPO:-iZentric/horasio-mods}" -D bench/lineup/modpack/mods --clobber
+          step "verify owner set"
           python3 tools/ci/owner_mod_set.py verify bench/lineup/modpack/mods
+          step "verify rc ok"
           # connectivity was removed from the server set by owner decision
           # (2026-12-17): it is not part of what boots.
           rm -f bench/lineup/modpack/mods/connectivity-*.jar
           n=$(ls -1 bench/lineup/modpack/mods/*.jar | wc -l)
+          step "counted $n jars"
           echo "$n server mods from the owner release"
           ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5, "bytes"}'
           # Nine was the floor while the local jars were assumed present. They
@@ -483,6 +493,7 @@ jobs:
           # that a red run never writes. List what is actually in mods/.
           echo "== server mods, as they will boot:"
           ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5}' | sort
+          step "presence check (mods_ex='${{ inputs.mods_ex || '' }}')"
           for m in modernfix ferritecore; do
             # A bisect arm may have excluded this jar on purpose (mods_ex);
             # the requirement stands only for arms that did not.
