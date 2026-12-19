@@ -187,7 +187,7 @@ than dependence on chat, and authorizes autonomous VPS/GitHub use. See
 `docs/VPS-PLAN.md` for isolation. Runner/variables APIs returned HTTP 403, so
 runner availability and separation from live workloads are not established.
 A scheduled workflow is not active from a non-default branch. Do not claim
-that the daily automation is running until actually verified on the default
+that the daily automation is running until verified on the default
 branch. Never publish private inputs, fabricate activity, or bypass EULA.
 
 First notes-only progress prerelease:
@@ -211,7 +211,7 @@ Forge-compatible server.
 
 Hosted Feather overlay integration / four synthetic probe tests passed:
 https://github.com/iZentric/horasio/actions/runs/49631377762 (`7f021541`).
-No Java oracle, server or client ran in that job. The local watch timed out just
+No Java oracle, server or client ran in that job. The local watch timed out
 before workflow completion; the GitHub API confirmed success afterwards.
 
 ### Forge login-wrapper oracle
@@ -818,7 +818,7 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - `chunk_step` in `native/kernels/tracker_delta` (Rust) + JNI `chunkStep` + `ChunkDeltaBench.java` (Java no-alloc reference, same state layout). Per tick: all 400 entities × 100 players, 600 ticks, same process, seeded synthetic data.
 - PARITY: 0 mismatches over 40,000 pairs and 26,949 deltas. Rust unit test `chunk_step_matches_naive_chunk_rule` also passes (kernel tests in same run).
 - TIMING (min over 600 ticks, synthetic): Java no-alloc bitset 103,429 ns/tick; Rust via JNI 70,539 ns/tick; ratio 1.47×. The Rust timing includes the JNI call and array pinning.
-- Caveat: the Java arm is a bitset control, the strongest Java baseline. The server's real path is a HashSet per entity (`HashMap.putVal` via `HashSet.add`), which is slower. That gap is NOT measured yet. Next level: add a HashSet arm to ChunkDeltaBench (same data, same ticks) to measure what the server actually pays.
+- Caveat: the Java arm is a bitset control, the strongest Java baseline. The server's real path is a HashSet per entity (`HashMap.putVal` via `HashSet.add`), which is slower. That gap is NOT measured yet. Next level: add a HashSet arm to ChunkDeltaBench (same data, same ticks) to measure what the server pays.
 - Not wired. The viewer-spectator term is not in the kernel; Java must fall back when any viewer is a spectator.
 
 ### RUST-01 — HashSet arm (server-like cost model), run 49938346281, commit 77f858ed
@@ -1089,7 +1089,7 @@ Probe: Forge ServerTickEvent START→END, 600-tick windows (30 s). tickprobe.csv
 | minus connectivity | 50057444497 | 8 | 45.628 | 304.121 | 444.077 | yes (0 dropped) | 26 |
 | owner set | 50057457583 | 8 | 31.108 | 231.385 | 818.301 | no (20 dropped) | 14 |
 Earlier runs 50053980639, 50053996133, 50054009839, 50055710535, 50055723281, 50055738076 included boot-time world generation (11 windows) and are NOT used as the hold result.
-Reading: the mean of the per-window p99 sits just under 50 ms, but the worst windows are 230-300 ms and single ticks reach 0.44-0.87 s. The 50 ms bar is NOT held in every window with 20 players on this runner. Joins in the first window may explain part of the spikes; not separated here.
+Reading: the mean of the per-window p99 sits below 50 ms, but the worst windows are 230-300 ms and single ticks reach 0.44-0.87 s. The 50 ms bar is NOT held in every window with 20 players on this runner. Joins in the first window may explain part of the spikes; not separated here.
 
 ## 2026-12-17 — server set without connectivity (default, owner decision), 32 bots, 420 s hold, per-window tick probe (synthetic harness, 4-vCPU runner)
 Runs 50060459098 and 50060473979: 0 bots dropped in both (all 32 held the whole hold). 14 windows of 600 ticks each.
@@ -1147,7 +1147,7 @@ t21: wire tap v1→v4 (4 owner+control pairs, all SUCCESS): v1 gated-small → k
 t21b: owner confirmation 2026-12-18 (chat): connectivity = performance mod → removal FINAL, mechanism study cancelled; ABSOLUTE RULE recorded in docs/NEXT.md "Owner decisions and operating rules": any blocker → remove instantly (optional/performance things) or switch method, never stall; only GAMEPLAY mods + the 14 Bukkit plugins are untouchable. Stale "owner decision still needed" lines in NEXT.md resolved (GC baseline now runs on minus-conn as THE owner set).
 t22: pair attempt-4 GREEN (50468261423, all 4 jobs) after 5 protocol attempts. ROOT CAUSE of the whole failure ladder = our login_plugin_response BODY shape: server reads vanilla packet_login_plugin_response {messageId varint, data option(restBuffer)}; we sent channel-first (attempt-5 IOOBE index 1 length 102 = 'f' of "fml:loginwrapper" consumed as a byte[] length). Shape pinned from TWO independent sources: minecraft-data pc/1.16/protocol.json (toClient request = messageId+string+restBuffer; toServer response = messageId+option(restBuffer)) and PrismarineJS/node-minecraft-protocol-forge@3d86a35 (the client production bots run: forgeHandshake3.js writes {messageId, data: createPacketBuffer(LOGINWRAPPER, {channel, data})}). Correct response = varint(messageId) + 0x01 + string("fml:handshake") + varint(len) + [varint(discriminator)+payload]; request parse was ALSO missing the loginwrapper.data buffer varint (msg was read as hsLen); Acknowledgement payload = void (fml2/fml3 handshake switch "void"). CRITICAL LESSON: fake_fml_server+probe+Liar were self-consistent with the OLD channel-first shape — local gates CANNOT catch a shared-wrong format; always re-pin from protocol.json + a known-good client (nmp) before blaming the server. All four sides moved in one commit (6e9f862): loadbot parse+reply, fake _fml+response/ack parse, probe parse+send, Liar reply; gates 19/19+21/21+37/37. RESULT: stock cell MEASURED on real CatServer+mods (level 100, tps 20.000, tick p50 0.238 ms p95 3.018, 0 overruns, rtt p50 0.04, GC 141/1850/max 74.5 ms). rust cell 0 joins EOFError — server still in its 16-32 KB/s download crawl at bot start (boot-readiness gap, same as turn 17) = the only remaining pair blocker. Attempts: 50461747641 (preflight pid 0x04), 50464327031 (IOOBE), 50468261423 (GREEN). NEXT queue: (1) pair rust-cell boot readiness (wait for Done/download before bots); (2) STUDY permissive Rust (ledger docs/study/RUST-MC-LEDGER.md); (3) WILD rung-3 offload (must offload, forwarding doesn't pay).
 
-t25: interleaved A/B for rung-3 compression termination = first KEEP of the offload lane. Design: D-T-D-T, matched config (48 bots walk 60s minus-conn oxihybrid pin heap3 g1), arms differ ONLY in proxy_compress (server threshold 256 vs -1 + front zlib-rs). Server-only CPU from /proc/pid/stat: D 96/93 vs T 65/50 - medians 94.5 vs 57.5, no overlap even at n=2; PROXY_CPU 26/16; RSS parity ~2.9-3.0 GB; steady tick sub-ms both arms (T p99 actually tighter: 1.8-5.4 vs 6.2); all four runs joined+held 48/48 dropped 0. Reading: the JVM loses ~39% of its hold-window CPU to the front's Rust compressor, net system -17%, and the37 freed points sit exactly where the 2x-players goal needs them (Server/Netty threads). Chunk-storm windows (W2) noisy at n=2 (T1 48.6 outlier) - not claimed; only CPU delta claimed. Harvest lessons: annotations are one line with semicolon windows (grep -oE per match); CPU_PCT_ONE_CORE = java pid utime+stime (server-only, NOT whole cgroup - the offload arithmetic only works because of this); dispatch after pull so the run picks the publish commit of the previous run. Runs: 50475341533, 50475939033, 50476581718, 50477086020 (all success).
+t25: interleaved A/B for rung-3 compression termination = first KEEP of the offload lane. Design: D-T-D-T, matched config (48 bots walk 60s minus-conn oxihybrid pin heap3 g1), arms differ ONLY in proxy_compress (server threshold 256 vs -1 + front zlib-rs). Server-only CPU from /proc/pid/stat: D 96/93 vs T 65/50 - medians 94.5 vs 57.5, no overlap even at n=2; PROXY_CPU 26/16; RSS parity ~2.9-3.0 GB; steady tick sub-ms both arms (T p99 tighter: 1.8-5.4 vs 6.2); all four runs joined+held 48/48 dropped 0. Reading: the JVM loses ~39% of its hold-window CPU to the front's Rust compressor, net system -17%, and the37 freed points sit exactly where the 2x-players goal needs them (Server/Netty threads). Chunk-storm windows (W2) noisy at n=2 (T1 48.6 outlier) - not claimed; only CPU delta claimed. Harvest lessons: annotations are one line with semicolon windows (grep -oE per match); CPU_PCT_ONE_CORE = java pid utime+stime (server-only, NOT whole cgroup - the offload arithmetic only works because of this); dispatch after pull so the run picks the publish commit of the previous run. Runs: 50475341533, 50475939033, 50476581718, 50477086020 (all success).
 
 ## t26 (2026-12-19) - promotion shipped, GREEN pair at 100 bots, two silent-failure bugs killed
 - Promotion: lineup.sh `PROXY_COMPRESS=1` (server threshold -1 + terminating mc-proxy on

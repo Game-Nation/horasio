@@ -580,7 +580,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 
 ## REPO STUDY — cards done, component reads queued (2026-12-04)
 - DONE: 22 cards in docs/study/ and docs/PROJECTS.md, generated from GitHub API metadata only by tools/ci/study_cards.py. No project source fetched or committed. License classes: MIT: beichenmc, gritmc, picolimbo, pkmc, ferrumc, valence, bamboo, mchprs; Apache-2.0: spinel, hyperion, feather; MPL-2.0: cactus (REIMPLEMENT by default); AGPL-3.0: calcite (REIMPLEMENT only); NOASSERTION: coral (REIMPLEMENT); no license: kittymc (REIMPLEMENT); site only (no GitHub repo on the list, SKIP for now): soulshale, horizon, infrarust, temper, steelmc, oxide, pumpkin.
-- Component reads still NOT READ in the cards. Queued (all permissive, COPY allowed with credit in CREDITS.md once a file is actually copied):
+- Component reads still NOT READ in the cards. Queued (all permissive, COPY allowed with credit in CREDITS.md once a file is copied):
   - STUDY-V1 | Valence (MIT): read entity viewer/tracking code; card section "Components" filled with file paths + SHA | done when card updated with paths+SHA, commit URL | next: fetch file list via gh api, read the tracking module.
   - STUDY-H1 | Hyperion (Apache-2.0): player tracking/ECS design, numbers from their own benchmark page | done when card updated | next: read README and benchmark section.
   - STUDY-F1 | FerrumC (MIT): anvil/chunk storage and NBT | done when card updated | next: list src tree via gh api.
@@ -686,7 +686,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Next: pick one COPY-OK file tied to a measured hotspot (tick loop / packet encode) and reimplement or copy it with notice.
 
 ### Server set without connectivity — steady-state p99 under 50 ms (2026-12-17, synthetic harness)
-- Decision applied (owner, 2026-12-17): `connectivity-2.4-1.16.5.jar` is not in the server set. Default `mods_mode` is now `minus-conn` (19 jars). Full 20 kept as `mods_mode=owner` for comparison only. The jar is still verified by sha256 in CI; it is simply not loaded.
+- Decision applied (owner, 2026-12-17): `connectivity-2.4-1.16.5.jar` is not in the server set. Default `mods_mode` is now `minus-conn` (19 jars). Full 20 kept as `mods_mode=owner` for comparison only. The jar is still verified by sha256 in CI; it is not loaded.
 - Result, runs 50060459098 and 50060473979 (32 bots, 420 s, 0 dropped): steady-state windows p99 8.2-17.1 ms; join window p99 206-221 ms; one single-tick stall 417-584 ms per run.
 - Still failing the brief's bar: the join window and the single-tick stalls. Next: separate join stalls (bots join first, measure from the 2nd window) and find the cause of the single 0.4-0.6 s tick (correlate with gc.log timestamps and chunk loading).
 - Brief items not started: 24 h soak (needs a background workflow), the Rust-first server, and the other hybrid comparison.
@@ -745,7 +745,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ### View-distance repeats — join window (first tick window), synthetic, owner set minus-conn, 32 bots, 300 s
 - view-distance 4, n=4 (runs 50084028123 [earlier], 50091496978, 50091516131, 50091533780): join p99 108.8, 52.9, 145.1, 65.7 ms; median about 87 ms.
 - view-distance 6, n=6 (runs 50075350870, 50078174060 [earlier], 50091549804, 50091565618, 50091583804, and 50086900408 is a different window measure): join p99 217.1, 244.7, 175.2, 323.0, 279.1 ms (plus 159.5 earlier); median about 230 ms.
-- Reading: with four to six runs per side, view-distance 4 gives a lower join p99 than 6 in every pairing. The best single vd-4 run is 52.9 ms, just above the 50 ms bar. No run reaches the bar on every try. Stalls up to about 1.1 s remain in all runs, so the view-distance setting alone is not the fix.
+- Reading: with four to six runs per side, view-distance 4 gives a lower join p99 than 6 in every pairing. The best single vd-4 run is 52.9 ms, above the 50 ms bar. No run reaches the bar on every try. Stalls up to about 1.1 s remain in all runs, so the view-distance setting alone is not the fix.
 - Next: the join path itself (chunk provider and light engine, per the CPU profile). A Rust light kernel still needs a Java oracle and a parity test before any code enters the server.
 
 ## LIGHT-01 — light-kernel parity PASS (synthetic, 2026-12-17)
@@ -1220,7 +1220,7 @@ origin/arena/3d03ff18-horasio` restored full history from the remote tip
      download crawl; no handshake data at all.
 
 **Verdict on the pair lane:** the handshake sits on the 3-strikes line —
-a 4th dispatch without a bot-protocol fix would just repeat it. The
+a 4th dispatch without a bot-protocol fix would repeat it. The
 login/keepalive family moves to COMPAT (already queued); pair waits for
 that fix. The idle numbers it did measure (2.1% CPU, 1450 MB at 0 players)
 stay as context, not results.

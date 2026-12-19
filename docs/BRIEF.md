@@ -72,7 +72,7 @@ packet cache) | ENTITY (tracker, cramming, collisions) | TICK (scheduler, event 
 hot spots in streams/method handles) | MEM (heap, off-heap, RSS, GC flags) | HYBRID (same host +
 same load vs >= 1 other hybrid: GC share of CPU, p99/max pause, alloc rate, heap, RAM, CPU, TPS,
 tick p99, players held) | LOAD (FML2 bots; max players at the bar on 2 vCPU / 4 GB; 24 h soak) |
-COMPAT (the 14 plugins + 20 mods really work) | STUDY (Rust servers in docs/study: port one
+COMPAT (the 14 plugins + 20 mods work) | STUDY (Rust servers in docs/study: port one
 concrete thing) | INFRA (only when it blocks something).
 
 EVIDENCE (protects you from fooling yourself; never a gate)

@@ -415,6 +415,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-7b91cae">v0.42 — compresia standard, FML2 pe trei surse</a></li>
       <li><a href="#rel-7c7e2d7">v0.41 — clasamentul urmăreşte profilul</a></li>
       <li><a href="#rel-62a4c8e">v0.40 — compresia, doar la hibrizi</a></li>
       <li><a href="#rel-8987589">v0.39 — şapte failuri pre-existente, reparate</a></li>
@@ -443,6 +444,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-7b91cae">
+        <span>v0.42</span>
+        <b>Compresia standard, FML2 pe trei surse</b>
+        <code>7b91cae</code>
+      </a>
       <a class="cl-card" href="#rel-7c7e2d7">
         <span>v0.41</span>
         <b>Clasamentul urmăreşte profilul</b>
@@ -668,6 +674,21 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-7b91cae" data-commit="7b91cae" data-date="2026-12-19">
+      <div class="rel-head">
+        <span class="rel-ver">v0.42</span>
+        <h3>Compresia a devenit standardul, iar FML2 vorbe&#537;te pe trei surse.</h3>
+        <code class="rel-sha">7b91cae</code>
+        <time>2026-12-19</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">ad&#259;ugat</span>compresia terminat&#259; (zlib-rs &#238;n fa&#539;&#259;, serverul f&#259;r&#259;) e default-ul rul&#259;rilor; perechea verde la 100 bots: modul &#8722;50% tick p50, &#8722;16% CPU load, boot 26 s</li>
+        <li><span class="tag fix">reparat</span>merge-ul nu mai m&#259;n&#259;nc&#259; r&#259;ndul proasp&#259;t al celulei rust (overlay per-variant&#259;), iar m&#259;sura propag&#259; e&#537;ecul: reason.txt ajunge &#238;n repo</li>
+        <li><span class="tag dovedit">dovedit</span><code>verify_fml_bytes</code> 10/10 + <code>verify_fml_handshake</code> 19/19: formatul FML2 e triplu-surs&#259; (traces, fml2.json, stevenarella)</li>
+        <li><span class="tag add">ad&#259;ugat</span>fast-anything 3.1.0 (verificatorul de unelte era ro&#537;u)</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-7c7e2d7" data-commit="7c7e2d7" data-date="2026-12-16">
       <div class="rel-head">
         <span class="rel-ver">v0.41</span>

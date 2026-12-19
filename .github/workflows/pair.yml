@@ -275,6 +275,11 @@ jobs:
           # extracts alphabetically (rust then stock), so stock's archive
           # overwrote rust's FRESH row three runs in a row - a green rust cell
           # (measure exit 0 = 100/100 held) published as "never reached Done".
+          # board.py leaves __pycache__ behind and `git add -f` swept it
+          # into the tree on three merges; verify-all now fails on tracked
+          # .pyc. Delete the generated caches before staging anything.
+          find bench -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          find bench -name '*.pyc' -delete 2>/dev/null || true
           # Re-overlay each variant's own files from the artifact that
           # produced them; merge_rows then rebuilds raw.csv from the truth.
           for d in artifacts/*/; do
