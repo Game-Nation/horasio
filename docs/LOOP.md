@@ -1,6 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
+- LOAD (top, turn 16): read 46-bot runs 50522423254, 50522432864 (resume START 16)
+- MEM: a memory-only check of the palette idea (RSS per section) before any Rust port; only if the speed case is closed
+- HYBRID: owner set at 44 bots for a 24 h soak start (needs owner ok on the run length)
 - LOAD (top, turn 15): 46 bots x2 to find where the median crosses 50 ms; dispatch in parallel
 - STUDY: port one permissive idea (valence/ferrumc MIT) to native/ with NOTICE entry; bench number only
 - TICK: sky-light caller SkyLightEngine.func_215480_b (5.1% alloc) study only, no hook yet
@@ -75,3 +78,6 @@
 14 | DONE | LOAD | bar replicate, 44 bots, minus-conn, view 6, G1, 300 s, two runs, both success. 50521283586: joined 44, still 44, dropped 0, steady p99 mean 44.028 ms (worst window 280.873, max 1575.940); GC 37 pauses, max 104.4 ms, 0 full GC, share 0.211%, alloc 59.88 MB/s; CPU 62% of one core, RSS 3.02 GB. 50521293496: joined 44, still 44, dropped 0, steady p99 mean 45.946 ms (worst 344.751, max 968.749); GC 37 pauses, max 115.2 ms, share 0.218%, alloc 67.36 MB/s; CPU 42%, RSS 2.98 GB. Earlier 44-bot runs 50370572693 (40.735) and 50370589568 (26.791). Four 44-bot runs: median 42.4 ms, range 26.8-45.9; all below 50 ms. Numbers read from check-run annotations (log API returns EOF). Kept: nothing (measurement). Reading: 44 bots holds steady p99 under 50 ms on the median; 48 bots (median 51-53) does not; the bar is 44, not yet confirmed as stable on a 24 h soak.
 14 | NOTE | ROUTE | owner chat pasted a token-like secret name (AGENT_TOKEN_MIKEY); not used. Only the Actions secret GH_AGENT_TOKEN is used, inside workflows.
 15 | START | STUDY | port one idea from valence (MIT): 4-bit indirect palette for a 16x16x16 section (valence_server paletted_container.rs), reimplemented in native/patterns-bench/src/palette.rs as pattern 7 (synthetic read/write bench, parity-checked). Not a server claim. 46-bot LOAD replicate moved to the next turn (LOAD ran last turn)
+15 | DONE | STUDY | negative, measured. rust-patterns run 50522367558 (success, parity ok, synthetic runner-local): palette_read_section_x2000 before 3.988 ms, after 6.866 ms (0.58x); palette_write_section_x2000 3.133 vs 14.104 ms (0.22x). The 4-bit palette is SLOWER in cache for a 4096-entry section; its benefit would be memory (8 KB u16 vs 2 KB + palette), which is not measured here. Kept: the bench entry only; no server change. DEAD END for speed: indirect palette on the read/write path. Other patterns in the same run unchanged: binary_search 739.5x, swap_remove 45.6x, select_nth 26.5x, buffered writes 49.2x, sort_by_cached_key 4.6x, entry_or_insert_with 6.7x.
+15 | NOTE | ROUTE | next experiment started in the same turn: 46 bots x2 (LOAD bar), runs 50522423254, 50522432864, minus-conn, view 6, G1, 300 s. Read in turn 16.
+16 | START | LOAD | resume: read 46-bot runs 50522423254 and 50522432864 from annotations (joined, dropped, steady p99 mean), compare with 44 (median 42.4) and 48 (51-53).
