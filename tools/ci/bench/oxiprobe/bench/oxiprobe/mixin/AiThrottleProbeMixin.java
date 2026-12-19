@@ -11,13 +11,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * BENCH-ONLY A/B arm (not gameplay, off unless -Doxi.aithrottle=true).
  * Idea: skip most living-entity ticks when no player is within 32 blocks, so the
  * cost of mob AI far from players is measured. Entities with a player near them
- * are never touched. Targets are SRG names (as in LightCallProbeMixin); require=0
+ * are never touched. Target is Entity tick func_70071_h_ as declared on LivingEntity (seen in the lithium debug stack); require=0
  * so a missing name is a no-op, and the run notice shows whether it applied.
  */
 @Mixin(LivingEntity.class)
 public abstract class AiThrottleProbeMixin {
 
-    @Inject(method = "func_70636_d", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "func_70071_h_", at = @At("HEAD"), cancellable = true, require = 0)
     private void oxi$throttle(CallbackInfo ci) {
         if (!Boolean.getBoolean("oxi.aithrottle")) {
             return;
