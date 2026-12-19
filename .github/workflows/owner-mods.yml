@@ -318,7 +318,18 @@ jobs:
             # SERVER sent keep_alives during the silence window (turn 19).
             python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary" > "$RUNNER_TEMP/conn-pk-before.txt" 2>&1 || true
             MOTION="${{ inputs.motion }}" timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
-            python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary" > "$RUNNER_TEMP/conn-pk-after.txt" 2>&1 || true
+            # Sweep EVERY page: the summary is rate-sorted, 5 rows per page,
+            # paged by `packetsSummary <minutes> <startIndex>` (the "next --->"
+            # click event). keep_alive is tiny by rate and sits on a deep page -
+            # one call showed only chunk/light. The count over the 5-minute
+            # window answers whether the SERVER sent keep_alives during the
+            # silence window (0 during hold = sender broken; ~20 = wire broken).
+            {
+              for idx in 0 5 10 15 20 25 30 35 40 45 50 55; do
+                echo "--- startIndex=$idx"
+                python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary 5 $idx" 2>&1 | head -25
+              done
+            } > "$RUNNER_TEMP/conn-pk-after.txt" || true
             wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
