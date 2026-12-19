@@ -518,13 +518,19 @@ jobs:
           } > "$GITHUB_WORKSPACE/.live/conn-study.txt" 2>&1 || true
           source tools/ci/identity.sh
           identify ci
-          # Sync WITHOUT touching the generated files: fetch + soft reset makes
-          # every subsequent push a fast-forward. The old pull --rebase could
-          # conflict on .live/bots-tail.txt, and run 50444049001's publish
-          # succeeded without landing a commit (cause unknown), so this step
-          # now emits its exact state as a notice on every run.
+          # Save generated files, reset --hard to the REMOTE tip (index and
+          # worktree = exactly what other runs pushed), restore our files, then
+          # add/commit/push. The earlier reset --soft kept the OLD index and
+          # 6f9f14a ended up reverting .live/mod-jar-tail.txt and
+          # .live/bench-fetch.txt; a plain pull --rebase conflicted on
+          # bots-tail.txt between parallel runs (50444049001 lost its publish).
+          pubtmp=$(mktemp -d)
+          cp -f "$GITHUB_WORKSPACE/.live/bots-tail.txt" "$pubtmp/" 2>/dev/null || true
+          cp -f "$GITHUB_WORKSPACE/.live/conn-study.txt" "$pubtmp/" 2>/dev/null || true
           git fetch origin "$GITHUB_REF_NAME" || true
-          git reset --soft "origin/$GITHUB_REF_NAME" || true
+          git reset --hard "origin/$GITHUB_REF_NAME" || true
+          cp -f "$pubtmp/"* "$GITHUB_WORKSPACE/.live/" 2>/dev/null || true
+          rm -rf "$pubtmp"
           git add -f .live/bots-tail.txt .live/conn-study.txt
           staged=$(git diff --cached --name-only | wc -l | tr -d ' ')
           cbytes=$(wc -c < "$GITHUB_WORKSPACE/.live/conn-study.txt" 2>/dev/null || echo 0)
@@ -536,14 +542,19 @@ jobs:
           fi
           bash tools/ci/commit.sh -m "live: bots.log tail + conn-study (run ${{ github.run_id }}, ${{ inputs.bots }} bots, ${{ inputs.hold }} s, ${{ inputs.mods_mode }})"
           pushed=0
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4 5; do
             if git push origin "HEAD:$GITHUB_REF_NAME"; then
               pushed=1
               break
             fi
             sleep 4
+            pubtmp=$(mktemp -d)
+            cp -f "$GITHUB_WORKSPACE/.live/bots-tail.txt" "$pubtmp/" 2>/dev/null || true
+            cp -f "$GITHUB_WORKSPACE/.live/conn-study.txt" "$pubtmp/" 2>/dev/null || true
             git fetch origin "$GITHUB_REF_NAME" || true
-            git reset --soft "origin/$GITHUB_REF_NAME" || true
+            git reset --hard "origin/$GITHUB_REF_NAME" || true
+            cp -f "$pubtmp/"* "$GITHUB_WORKSPACE/.live/" 2>/dev/null || true
+            rm -rf "$pubtmp"
             git add -f .live/bots-tail.txt .live/conn-study.txt || true
             if git diff --cached --quiet; then
               pushed=1
@@ -552,7 +563,7 @@ jobs:
             bash tools/ci/commit.sh -m "live: bots.log tail + conn-study (run ${{ github.run_id }}, ${{ inputs.bots }} bots, ${{ inputs.hold }} s, ${{ inputs.mods_mode }})" || true
           done
           if [ "$pushed" -ne 1 ]; then
-            echo "::error title=bots log publish::could not push .live/bots-tail.txt after 3 attempts"
+            echo "::error title=bots log publish::could not push .live/bots-tail.txt after 5 attempts"
             exit 1
           fi
           echo "::notice title=bots publish::pushed head=$(git rev-parse --short HEAD)"

@@ -38,11 +38,23 @@ def recv(sock):
 
 
 def command(sock, text, rid):
+    """Send a command and drain EVERY response packet for this request id.
+
+    Long replies (connectivity packetsSummary lists all packet types across
+    several RCON responses) arrive as multiple non-empty packets followed by
+    an empty one - returning at the first packet (what rcon_tps.py does)
+    truncated the summary at 'next --->' and hid keep_alive.
+    """
     send(sock, rid, 2, text)
-    while True:  # Minecraft may send an empty response first
+    parts = []
+    while True:
         r, _, body = recv(sock)
-        if r == rid and body:
-            return body
+        if r != rid:
+            continue
+        if not body:
+            break
+        parts.append(body)
+    return "".join(parts)
 
 
 def main():
