@@ -873,3 +873,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - The sandbox `gh` login (token GH_TOKEN, user iZentric) has no access to iZentric/horasio-mods (404); the Actions secret does. So server runs go through Actions only.
 - Earlier "mods repo gone" diagnosis (runs 50346928554, 50345053201) is withdrawn: those were run-level failures of the download step; the same step passes now.
 - Numbers are a single run; noise across identical runs was ~5x (see the noise section), so no gain is claimed.
+
+## Turn 14 update (LOAD)
+- Bar: 44 bots, steady p99 median 42.4 ms over four runs (50370572693, 50370589568, 50521283586, 50521293496), 0 dropped. 48 bots is above 50 ms. Next: 46 bots x2. Not a 24 h soak yet.
+- Percent to playable: about 30% (own estimate, unmeasured).
