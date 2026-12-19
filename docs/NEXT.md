@@ -1027,3 +1027,52 @@ probe-normalized p99; keep the thread windows — two annotations, and they
 are what would name the next A3. Queued next: LOAD repeat-48 median with
 that pairing rule; then HYBRID same-pin vs alternative hybrid, COMPAT
 keepAliveError, STUDY permissive Rust idea, INFRA `contents: write`.
+
+## LOAD-15 — repeat-48 medians + condition-matched pairs, and the WILD front (2026-12-19, turn 15)
+
+**Batch (3 interleaved A/B pairs, 48 bots / 300 s / G1 3g / pin / minus-conn;
+A = 4-mixin oxihybrid, B = no mod; all 48/48, counter 48 on every A,
+STEAL_PCT=0 on all six):**
+
+| pair | run A | A p99 med | A CPU/probe | run B | B p99 med | B CPU/probe |
+|---|---|---|---|---|---|---|
+| 1 | 50426133238 | 11.753 | 38 / 91 | 50426143134 | 10.063 | 39 / 73 |
+| 2 | 50426152745 | 20.444 | 68 / 91 | 50426163756 | 13.080 | 41 / 106 |
+| 3 | 50426175417 | 12.799 | 44 / 94 | 50426186797 | 13.430 | 43 / 127 |
+
+Steady = windows 2..visible p99 median; GC max 95–173 ms, 0 full GCs.
+
+**LOAD repeat-48 (the queue item), pooled over every 48-bot run kept so far:**
+- Best build (A, 4-mixin): n=9 → median **12.80 ms** (range 11.69–20.44),
+  CPU median 41%.
+- No mod (B): n=10 → median **13.36 ms** (range 10.06–21.03), CPU median 45.5%.
+- Bands overlap completely → parity; no gain claimed, no regression.
+
+**Condition-matched pairs (LIGHTPROBE within ~10%, unique runs, pooled):**
+A 69v B 73 → +3.77 ms; A 105 v B 106 → −0.59; A 121 v B 117 → −3.37.
+Median delta −0.59 ms ≈ zero: with the host held roughly constant the mod
+effect disappears into ±4 ms of residual noise. The pairing rule works as a
+discipline (it forced the CPU-matched pair 3, Δ −0.63) but n=3 matched
+pairs still cannot resolve a sub-4 ms effect.
+
+**ATTRIB follow-through:** A2t15 burned 68% CPU at probe 91 (breaking the
+turn-14 probe↔CPU correlation) and the thread windows named the anatomy:
+Server 22.6→26.8%, C2 4.7→14.6% (second window), 4× Netty ~8–9%, GC <0.2%
+— no burner; C2/JIT is the largest non-Server consumer during hold.
+
+**WILD (turn 15 = 5th-turn WILD):** `experiments/mc-proxy` — zero-dependency
+transparent TCP front (BRIEF's own first WILD example), rung 1 = prototype +
+oracle. Gate green: run [50426723742](https://github.com/Game-Nation/horasio/actions/runs/50426723742),
+test rc=0 / build rc=0, 2/2 e2e (byte-for-byte echo, counters agree with
+client AND backend, backend-down → client EOF). SYNTHETIC loopback: 64 KiB
+roundtrip 629 µs = 4.8 ns/byte. NOT on any live path; no perf claim.
+
+**Standing task done:** all 22 projects from dayssincelastrustmcserver.com
+recorded in `docs/study/RUST-MC-LEDGER.md` (names/links/dates only; study
+files exist for BeichenMC, Horizon, Infrarust, Steel MC, PicoLimbo, FerrumC).
+
+**QUEUE next:** HYBRID same-pin vs alternative hybrid (pair.yml lane) —
+COMPAT keepAliveError — STUDY permissive Rust idea, now with the 22-project
+ledger (Pumpkin/Hyperion tick-loop reading first) — WILD rung 2: load-gate
+mc-proxy overhead under 48-bot traffic before any path decision — INFRA
+`contents: write` log tails.
