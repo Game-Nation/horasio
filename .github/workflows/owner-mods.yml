@@ -253,6 +253,15 @@ jobs:
             # Actions runs this script with `bash -e`: a non-zero hold.js/timeout
             # status must NOT abort the step before the metrics are recorded
             # (that was exit 128 on the 36/48 rungs, runs 50378100326/50378104659).
+            # ATTRIB windows: two per-thread CPU deltas across the hold, started
+            # now so they cover 0-90 s and 90-180 s (the join and the GC cluster
+            # A3 showed at +117..152 s). Run 50412379662 burned 98% of a core
+            # on this exact config while its siblings ran 41%; if it recurs,
+            # these files name the threads. Emitted after the hold below.
+            if [ -n "$pid" ]; then
+              ( python3 "$GITHUB_WORKSPACE/tools/ci/thread_cpu.py" "$pid" "$RUNNER_TEMP/thread_w1.txt" 90 12 || true
+                python3 "$GITHUB_WORKSPACE/tools/ci/thread_cpu.py" "$pid" "$RUNNER_TEMP/thread_w2.txt" 90 12 || true ) >/dev/null 2>&1 &
+            fi
             brc=0
             timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
             wait $tps_pid || true
@@ -354,6 +363,14 @@ jobs:
           [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f p99_worst_ms=%.3f max_ms=%.3f", n, s/n, m, mx; else print "no windows"}' tickprobe.csv)"
           grep -a "LIGHTPROBE" "$RUNNER_TEMP/srv/boot.log" 2>/dev/null | tail -1 | while IFS= read -r l; do echo "::notice title=light probe::$l"; echo "$l" >> "$GITHUB_STEP_SUMMARY"; done || true
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
+          # ATTRIB: the two per-thread CPU windows the boot step started next
+          # to the hold. One line each: sum (cross-checks CPU_PCT_ONE_CORE)
+          # and the top 12 threads by ticks burned.
+          for f in "$RUNNER_TEMP/thread_w1.txt" "$RUNNER_TEMP/thread_w2.txt"; do
+            if [ -f "$f" ]; then
+              while IFS= read -r l; do echo "::notice title=thread cpu::${l//'%'/'%25'}"; done < "$f"
+            fi
+          done
           [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
           grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold\":[0-9]+|still_connected\":[0-9]+|peak_held\":[0-9]+|joined\":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
 
