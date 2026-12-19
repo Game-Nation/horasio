@@ -428,10 +428,11 @@ jobs:
           # GitHub, while the plain echo after them did. This step annotates
           # reliably (thread/cpu/tps/p99 all land), so the log -- complete
           # now, the proxy is killed -- gets its size, first and last line.
+          # ONE annotation, not three: runs sit at the 50-annotation ceiling
+          # (turn-16 V7 stored 48 and lost the hold-step join/bots lines), so
+          # the proxy pays for its voice with a single merged line.
           if [ -f "$RUNNER_TEMP/proxy.log" ]; then
-            echo "::notice title=mc-proxy file::size=$(wc -c < "$RUNNER_TEMP/proxy.log") first=$(head -c 90 "$RUNNER_TEMP/proxy.log" | tr '\n' '|' | cut -c1-90)"
-            head -1 "$RUNNER_TEMP/proxy.log" | cut -c1-200 | while IFS= read -r l; do echo "::notice title=mc-proxy::${l//'%'/'%25'}"; done || true
-            tail -1 "$RUNNER_TEMP/proxy.log" | cut -c1-300 | while IFS= read -r l; do echo "::notice title=mc-proxy stats::${l//'%'/'%25'}"; done || true
+            echo "::notice title=mc-proxy::size=$(wc -c < "$RUNNER_TEMP/proxy.log")B last=$(tail -1 "$RUNNER_TEMP/proxy.log" | cut -c1-220)"
           fi
           # ATTRIB: the two per-thread CPU windows the boot step started next
           # to the hold. One line each: sum (cross-checks CPU_PCT_ONE_CORE)
