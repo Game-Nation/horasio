@@ -77,6 +77,14 @@ import ro.oxihybrid.core.hook.CompressLevelHook;
 // a non-zero "packet compression level: N Deflater(s) at level 1" at
 // shutdown is the round-trip that keeps this file in the config.
 //
+// PROVEN IN THE VERY NEXT RUN (50419470652): joined 48/48 with the class
+// readable and `handler$zcn000$oxi$levelOneTail` visible in the probe's
+// method list, and the shutdown line reads "48 Deflater(s) at level 1,
+// 0 left at the requested level" -- one per connection, none missed.
+// The same javap dump also settled the old handler's fate: vanilla calls
+// `new Deflater()` with NO arguments, so the previous (int, boolean)
+// redirect could never have matched this jar in any method.
+//
 //
 // WHAT IT CLAIMS, AND WHAT WOULD PROVE IT WRONG.
 // It changes one constructor argument: level 6 -> level 1. The stream the JDK

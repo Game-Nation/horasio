@@ -934,3 +934,41 @@ diagnostics) — gc pauses now join into one annotation, the boot-line grep
 matches Mixin's actual wording (`NoClassDefFound`, `Redirector`,
 `Critical injection`) and takes the last six lines, light probe keeps one line.
 
+
+---
+
+## COMPRESS-13 — NetworkCompressMixin returns on bytecode evidence (2026-12-18, turn 13)
+
+The register asked one question of the real jar: does `func_179299_a(I)V`
+contain `new Deflater`? The workflow now javap's the exact jar `RUNJAR`
+launches and answers it as an annotation. Run
+[50417438319](https://github.com/Game-Nation/horasio/actions/runs/50417438319):
+
+- `new Deflater sites=1 in: public net.minecraft.network.NettyCompressionEncoder(int)`
+- `func_179299_a: aload_0; iload_1; putfield field_179301_c; return` — a
+  threshold setter that never reallocates the compressor.
+- The constructor body shows `new #27 // class java/util/zip/Deflater` followed
+  by `Deflater."<init>":()V` — **vanilla constructs it with no arguments**, so
+  the previous `oxi$levelOne(int, boolean)` redirect could not have matched this
+  jar in any method. That is the full cause of run `50409369368` (0/48 joined,
+  `MixinTransformerError`): `defaultRequire: 1`, zero targets.
+
+The injection moved to `<init>(I)V` `RETURN` and calls
+`CompressLevelHook.onEncoderBuilt`, which does `setLevel(1)` on the object
+vanilla already built (`field_179300_b`, verified `private final`) — no
+constructor-argument descriptor to guess. Commits `540e809` (java) and
+`cc1e4e7` (ci: ctor body in the bytecode annotation + shutdown-counter grep).
+
+Proof, both arms 48/48 joined, dropped 0:
+
+| arm | run | steady p99 median | p50 median | CPU % | register conditions |
+| --- | --- | --- | --- | --- | --- |
+| A (4 mixins, level 1) | [50419470652](https://github.com/Game-Nation/horasio/actions/runs/50419470652) | 14.064 ms | 9.135 ms | 53 | class readable (`handler$zcn000$oxi$levelOneTail` in probe list); shutdown `packet compression level: 48 Deflater(s) at level 1, 0 left at the requested level` |
+| B (no mod) | [50419479860](https://github.com/Game-Nation/horasio/actions/runs/50419479860) | 13.102 ms | 8.081 ms | 46 | — |
+
+48 Deflaters at level 1 = one per joined connection, zero passthrough: the
+round-trip half of the register is met, so the mixin stays in the config.
+Level-1 cost sits inside the turn-12 noise band (11.3–16.0 ms across six
+arms); no gain claimed and no regression. `PacketDeflateMixin` stays out on
+its own whole-frame register. Queued: ATTRIB (the A3 outlier) and LEVEL1
+(isolate level-1's own cost with 3 runs per arm).
