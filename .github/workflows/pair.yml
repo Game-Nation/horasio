@@ -135,6 +135,43 @@ jobs:
           curl -fsSL --retry 3 --max-time 600 -o "jars/${{ matrix.name }}.jar" "${{ matrix.jar }}"
           ls -la jars/
 
+      # The launcher's first act on a fresh dir is a 36 MB download from
+      # catserver.moe mirrors - the rust cell stalled at 16 KB/s twice and
+      # never reached Done while stock finished the same download at 4 MB/s
+      # in the same run. Seed once per job: vanilla server jar straight from
+      # Mojang (manifest gives URL + sha1), then let the launcher pull the
+      # remaining small libraries with the full job budget; BOTH cells copy
+      # the seed and boot from identical pre-downloaded state.
+      - name: seed the CatServer runtime (kills the mirror lottery)
+        run: |
+          set -euo pipefail
+          mkdir -p catseed
+          cp "jars/${{ matrix.name }}.jar" catseed/server.jar
+          printf 'eula=true\n' > catseed/eula.txt
+          mkdir -p catseed/foxlaunch-data
+          python3 - <<'PY'
+          import hashlib, json, urllib.request, pathlib
+          m = json.load(urllib.request.urlopen("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json", timeout=60))
+          v = [x for x in m["versions"] if x["id"] == "1.16.5"][0]
+          d = json.load(urllib.request.urlopen(v["url"], timeout=60))
+          s = d["downloads"]["server"]
+          p = pathlib.Path("catseed/foxlaunch-data/minecraft_server.1.16.5.jar")
+          urllib.request.urlretrieve(s["url"], p)
+          got = hashlib.sha1(p.read_bytes()).hexdigest()
+          assert got == s["sha1"], (got, s["sha1"])
+          print("seeded vanilla server jar:", p.stat().st_size, "bytes, sha1 ok")
+          PY
+          (cd catseed && tail -f /dev/null | timeout 1500 java -Xms1G -Xmx1G -jar server.jar nogui > seed.log 2>&1) &
+          SPID=$!
+          for i in $(seq 1 300); do
+            grep -q "Done (" catseed/seed.log 2>/dev/null && break
+            kill -0 "$SPID" 2>/dev/null || { echo "seed exited early:"; tail -20 catseed/seed.log; exit 1; }
+            sleep 5
+          done
+          grep -q "Done (" catseed/seed.log || { echo "seed never reached Done:"; tail -30 catseed/seed.log; exit 1; }
+          kill "$SPID" 2>/dev/null || true
+          echo "seed ready: $(du -sh catseed | cut -f1)"
+
       - name: measure one cell
         id: cell
         env:
@@ -144,7 +181,7 @@ jobs:
           MOD=$(ls "$MODJAR"/*.jar | head -1)
           echo "mod jar: $MOD"
           LEVEL="${{ github.event.inputs.level || '100' }}" RUN_SECONDS=240 \
-            VERSIONS=mods PROXY_COMPRESS=1 \
+            VERSIONS=mods PROXY_COMPRESS=1 PRESEED_DIR="$PWD/catseed" \
             bash tools/ci/lineup.sh "jars/${{ matrix.name }}.jar" "${{ matrix.name }}" \
               "${{ matrix.variant }}" "${{ matrix.rep }}" "${{ matrix.port }}" "$MOD" 2>&1 \
             | tee "cell-${{ matrix.name }}-${{ matrix.variant }}.log"

@@ -157,6 +157,15 @@ if [ "$VARIANT" = "rust" ]; then
   cp "$MODJAR" "$DIR/mods/"
 fi
 
+# PRESEED_DIR (pair job): a fully-downloaded + installed CatServer runtime
+# (libraries/, foxlaunch-data/, installHASH, seed world). Without it the
+# launcher re-downloads 36 MB from catserver.moe mirrors on every boot, and
+# the rust cell stalled at 16 KB/s twice - "never reached Done" (attempt-5
+# and 50478385399) while stock did the same download at 4 MB/s the same day.
+if [ -n "${PRESEED_DIR:-}" ] && [ -d "$PRESEED_DIR" ]; then
+  cp -r "$PRESEED_DIR"/. "$DIR/"
+  echo "preseed: runtime state copied from $PRESEED_DIR"
+fi
 printf 'eula=true\n' > "$DIR/eula.txt"
 SRV_THRESHOLD=256
 if [ "$PROXY_COMPRESS" = "1" ]; then SRV_THRESHOLD=-1; fi
