@@ -1148,3 +1148,27 @@ t21b: owner confirmation 2026-12-18 (chat): connectivity = performance mod → r
 t22: pair attempt-4 GREEN (50468261423, all 4 jobs) after 5 protocol attempts. ROOT CAUSE of the whole failure ladder = our login_plugin_response BODY shape: server reads vanilla packet_login_plugin_response {messageId varint, data option(restBuffer)}; we sent channel-first (attempt-5 IOOBE index 1 length 102 = 'f' of "fml:loginwrapper" consumed as a byte[] length). Shape pinned from TWO independent sources: minecraft-data pc/1.16/protocol.json (toClient request = messageId+string+restBuffer; toServer response = messageId+option(restBuffer)) and PrismarineJS/node-minecraft-protocol-forge@3d86a35 (the client production bots run: forgeHandshake3.js writes {messageId, data: createPacketBuffer(LOGINWRAPPER, {channel, data})}). Correct response = varint(messageId) + 0x01 + string("fml:handshake") + varint(len) + [varint(discriminator)+payload]; request parse was ALSO missing the loginwrapper.data buffer varint (msg was read as hsLen); Acknowledgement payload = void (fml2/fml3 handshake switch "void"). CRITICAL LESSON: fake_fml_server+probe+Liar were self-consistent with the OLD channel-first shape — local gates CANNOT catch a shared-wrong format; always re-pin from protocol.json + a known-good client (nmp) before blaming the server. All four sides moved in one commit (6e9f862): loadbot parse+reply, fake _fml+response/ack parse, probe parse+send, Liar reply; gates 19/19+21/21+37/37. RESULT: stock cell MEASURED on real CatServer+mods (level 100, tps 20.000, tick p50 0.238 ms p95 3.018, 0 overruns, rtt p50 0.04, GC 141/1850/max 74.5 ms). rust cell 0 joins EOFError — server still in its 16-32 KB/s download crawl at bot start (boot-readiness gap, same as turn 17) = the only remaining pair blocker. Attempts: 50461747641 (preflight pid 0x04), 50464327031 (IOOBE), 50468261423 (GREEN). NEXT queue: (1) pair rust-cell boot readiness (wait for Done/download before bots); (2) STUDY permissive Rust (ledger docs/study/RUST-MC-LEDGER.md); (3) WILD rung-3 offload (must offload, forwarding doesn't pay).
 
 t25: interleaved A/B for rung-3 compression termination = first KEEP of the offload lane. Design: D-T-D-T, matched config (48 bots walk 60s minus-conn oxihybrid pin heap3 g1), arms differ ONLY in proxy_compress (server threshold 256 vs -1 + front zlib-rs). Server-only CPU from /proc/pid/stat: D 96/93 vs T 65/50 - medians 94.5 vs 57.5, no overlap even at n=2; PROXY_CPU 26/16; RSS parity ~2.9-3.0 GB; steady tick sub-ms both arms (T p99 actually tighter: 1.8-5.4 vs 6.2); all four runs joined+held 48/48 dropped 0. Reading: the JVM loses ~39% of its hold-window CPU to the front's Rust compressor, net system -17%, and the37 freed points sit exactly where the 2x-players goal needs them (Server/Netty threads). Chunk-storm windows (W2) noisy at n=2 (T1 48.6 outlier) - not claimed; only CPU delta claimed. Harvest lessons: annotations are one line with semicolon windows (grep -oE per match); CPU_PCT_ONE_CORE = java pid utime+stime (server-only, NOT whole cgroup - the offload arithmetic only works because of this); dispatch after pull so the run picks the publish commit of the previous run. Runs: 50475341533, 50475939033, 50476581718, 50477086020 (all success).
+
+## t26 (2026-12-19) - promotion shipped, GREEN pair at 100 bots, two silent-failure bugs killed
+- Promotion: lineup.sh `PROXY_COMPRESS=1` (server threshold -1 + terminating mc-proxy on
+  PORT+1000, bots through the front; default 0 keeps lineup.yml unchanged), pair.yml builds
+  mc-proxy + runs BOTH cells with it, owner-mods `proxy_compress` default false -> true
+  (direct arms pass `-f proxy_compress=false`).
+- GREEN PAIR 50489938059 (attempt after fixes): rust(mod) boot 26 s tps20 p50 0.929 /
+  p95 4.224 ms loadCPU 15.80% kernel apelat vs stock boot 38 s p50 1.874 / p95 5.282 ms
+  loadCPU 18.70%; both 100/100 joined, 240 s held, bad_packets 0, fml_mods_known 12 vs 11,
+  RSS 1627 vs 1628 MB. Mod wins everything; keep promoted config.
+- Rust cell died 3x first, each cause different: (a) CatServer 36 MB mirror crawl at 16 KB/s
+  (stock did 4 MB/s same day) -> seed step: Mojang manifest URL+sha1 vanilla jar, launcher
+  pulls the rest with full job budget, cells PRESEED_DIR-copy it; (b) possible re-check/
+  orphan race -> `-Dcatserver.skipCheckLibraries=true` over complete seed + seed
+  process-tree kill (`pkill -f 'server\.jar nogui'`) + port-25565-free proof;
+  (c) THE ROWS WERE FINE BUT INVISIBLE: measure step's `echo rc=$?` recorded tee's status
+  (always 0) so the failure step never fired (fixed: PIPESTATUS[0] + exit), and the merge's
+  blanket `cp -r artifacts/*/...` extracted stock's archive LAST, overwriting rust's FRESH
+  row with the stale checkout copy - 3 runs of green rust published as "never reached Done"
+  (fixed: overlay each variant's own files from its own artifact before merge_rows).
+- reason.txt (now landing) showed the intermediate failure: all bots kicked with
+  "Packet 2/0 (CLoginStartPacket) ... 30 bytes extra" under the seed/orphan race - gone
+  after the kill fix.
+- Freshness: iZentric/ForgeRust + ForgeRust forks still 2026-11-27, nothing new to take.

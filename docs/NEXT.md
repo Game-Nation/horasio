@@ -74,17 +74,30 @@ or E?** If not, skip it. Lightweight oracle checks and microbenchmarks are
 valid gates; do not wait for 100-bot or 24-hour runs before continuing other
 port work.
 
-## QUEUE (refreshed 2026-12-19, turn 25)
+## QUEUE (refreshed 2026-12-19, turn 26)
 
 1. DONE (t25): rung-3 compression-termination A/B - KEEP. Server CPU 94.5 -> 57.5 median
    (-39%, no overlap at n=2), proxy +21, net -17%, tick/RSS parity, 48/48 x4.
    Runs 50475341533 / 50475939033 / 50476581718 / 50477086020.
-2. NEXT: promote `proxy_compress=true` to the default load-run configuration and carry
-   it into the pair cells (stock vs rust with termination on both), then re-check at
-   100 bots. Keep or re-tune by those numbers.
-3. Then: pair rust-cell boot-readiness (server download crawl at bot start), stevenarella
-   FML2 byte-diff vs loadbot (triple-source the wire format), STUDY ledger, WILD offload
-   continuation (Infrarust = ideas only, AGPL).
+2. DONE (t26): promotion SHIPPED as the default (lineup `PROXY_COMPRESS` env-gated,
+   both pair cells, owner-mods `proxy_compress` default true - pass false for direct
+   arms) + GREEN PAIR at 100 bots under it, run 50489938059: both arms 100/100 joined,
+   240 s held, bad_packets 0, FML complete. rust(mod): boot 26 s, tps 20.000,
+   tick p50 0.929 / p95 4.224 ms, load CPU 15.80%, kernel apelat. stock: boot 38 s,
+   p50 1.874 / p95 5.282 ms, load CPU 18.70%. Mod wins tick p50 -50%, p95 -20%,
+   CPU -16%, boot -32%, RSS parity (1627 vs 1628 MB). Keep.
+   Supporting infra this turn (all pushed): seed step (Mojang sha1 vanilla + launcher
+   rest, full job budget) killed the 36 MB CatServer mirror stall that ate 3 rust
+   cells; `-Dcatserver.skipCheckLibraries=true` over a complete seed; seed
+   process-tree kill + port-25565-free proof; PIPESTATUS fix so the failure step
+   finally fires (reason.txt in repo); merge-overwrite fix (stock's archive was
+   eating rust's fresh row 3 runs straight - overlay each variant's own files).
+3. NEXT: stevenarella FML2 byte-diff vs loadbot (triple-source the wire format -
+   loadbot /tmp/mpf3 authority / stevenarella). Pair rust-cell boot-readiness is
+   RESOLVED (seed+skip+kill; boot 26 s) - do not re-litigate it.
+4. Then: owner-mods endurance run at the promoted default (proxy_compress=true,
+   24 h no-lag evidence for the goal), STUDY ledger, WILD offload continuation
+   (Infrarust = ideas only, AGPL).
 
 ## Owner decisions and operating rules
 
