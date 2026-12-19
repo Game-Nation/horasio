@@ -37,6 +37,10 @@ pub struct Handle {
 const BUF: usize = 16 * 384;
 
 /// Read `src` to EOF, writing every byte to `dst`; return bytes moved.
+///
+/// The counter is incremented PER CHUNK, not at EOF: rung 2 harvested
+/// `up=1392` while 48 connections were still alive, because a pump that
+/// only counts on close reports nothing for the traffic that matters.
 fn pump(mut src: TcpStream, mut dst: TcpStream, counter: &AtomicU64) -> u64 {
     let mut buf = [0u8; BUF];
     let mut total: u64 = 0;
@@ -48,6 +52,7 @@ fn pump(mut src: TcpStream, mut dst: TcpStream, counter: &AtomicU64) -> u64 {
                     break;
                 }
                 total += n as u64;
+                counter.fetch_add(n as u64, Ordering::Relaxed);
             }
             Err(_) => break,
         }
@@ -55,7 +60,6 @@ fn pump(mut src: TcpStream, mut dst: TcpStream, counter: &AtomicU64) -> u64 {
     // Half-close the destination so the peer sees EOF, matching what a
     // direct connection would see when one side stops writing.
     let _ = dst.shutdown(Shutdown::Write);
-    counter.fetch_add(total, Ordering::Relaxed);
     total
 }
 

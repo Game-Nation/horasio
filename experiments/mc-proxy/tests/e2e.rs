@@ -67,6 +67,23 @@ fn proxy_roundtrip_byte_for_byte_and_counters() {
     c.write_all(&payload[..1000]).unwrap();
     c.write_all(&payload[1000..40_000]).unwrap();
     c.write_all(&payload[40_000..]).unwrap();
+    // Rung-2 regression: with EOF-only counting, `up` stayed 0 while this
+    // connection was alive (harvest showed up=1392 for 48 active bots).
+    // Poll instead of sleeping once: the bytes must become visible BEFORE
+    // the client closes, or the test fails the way the harvest did.
+    let mut live_up = 0u64;
+    for _ in 0..100 {
+        live_up = handle.stats.up.load(Ordering::Relaxed);
+        if live_up >= 1000 {
+            break;
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    assert!(
+        live_up >= 1000,
+        "live connection bytes must be counted before EOF, got {}",
+        live_up
+    );
     c.shutdown(std::net::Shutdown::Write).unwrap();
     let mut back = Vec::new();
     c.read_to_end(&mut back).unwrap();
