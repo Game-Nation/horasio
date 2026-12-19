@@ -14,6 +14,7 @@ modlist: 11 new file(s)
 mods installed: 9
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 boot: 113s
 =======
 boot: 122s
@@ -24,10 +25,20 @@ level: 100 players, 240 s of play
 loadbot flags: --fml
 gc: pauses=131 total=1607.489ms worst=63.307ms
 server said: tps=20.000 tick_p50=0.032ms tick_p95=0.176 overruns=0 windows=40
+=======
+boot: 96s
+settling 90s
+idle: cpu=1.17% rss=1383MB
+level: 100 players, 240 s of play
+loadbot flags: --fml
+gc: pauses=134 total=1359.299ms worst=51.751ms
+server said: tps=20.000 tick_p50=0.028ms tick_p95=0.069 overruns=0 windows=40
+>>>>>>> a16b92c (failure: catserver stock -- reason)
 FAILED: asked for 100 players and the bot report says 0 joined -- the report is missing or the run never held a bot. Not writing a row that would read as a server limit.
 
 === boot.log (tail)
 --- srv-lineup/catserver-stock-1/boot.log
+<<<<<<< HEAD
 [06:24:36] [User Authenticator #81/INFO]: UUID of player OxiBot80 is dd499d33-bbae-37bf-90cf-3b3f43f5887f
 [06:24:36] [Server thread/INFO]: com.mojang.authlib.GameProfile@2fdf23af[id=dd499d33-bbae-37bf-90cf-3b3f43f5887f,name=OxiBot80,properties={},legacy=false] (/127.0.0.1:57858) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
 [06:24:36] [User Authenticator #82/INFO]: UUID of player OxiBot81 is c9ccc3a7-27ff-3430-a1bf-01a72c837ac8
@@ -236,3 +247,99 @@ drwxr-xr-x 13 runner runner     4096 Dec 19 06:22 ..
 -rw-r--r--  1 runner runner 13904480 Dec 19 06:20 supplementaries-1.16.5-0.18.4b.jar
 -rw-r--r--  1 runner runner  7839781 Dec 19 06:20 voicechat-forge-1.16.5-2.3.23.jar
 >>>>>>> e6c3951 (failure: catserver stock -- reason)
+=======
+[06:31:45] [User Authenticator #81/INFO]: UUID of player OxiBot80 is dd499d33-bbae-37bf-90cf-3b3f43f5887f
+[06:31:45] [Server thread/INFO]: com.mojang.authlib.GameProfile@151fa278[id=dd499d33-bbae-37bf-90cf-3b3f43f5887f,name=OxiBot80,properties={},legacy=false] (/127.0.0.1:38344) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:46] [User Authenticator #82/INFO]: UUID of player OxiBot81 is c9ccc3a7-27ff-3430-a1bf-01a72c837ac8
+[06:31:46] [Server thread/INFO]: com.mojang.authlib.GameProfile@138b9e30[id=c9ccc3a7-27ff-3430-a1bf-01a72c837ac8,name=OxiBot81,properties={},legacy=false] (/127.0.0.1:38346) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:46] [User Authenticator #83/INFO]: UUID of player OxiBot82 is c2bb279b-4fa5-3e24-aec3-9ba83082989b
+[06:31:46] [Server thread/INFO]: com.mojang.authlib.GameProfile@29cad7f8[id=c2bb279b-4fa5-3e24-aec3-9ba83082989b,name=OxiBot82,properties={},legacy=false] (/127.0.0.1:38352) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:46] [User Authenticator #84/INFO]: UUID of player OxiBot83 is 5e210a27-24f3-3446-80fa-464b99e68931
+[06:31:46] [Server thread/INFO]: com.mojang.authlib.GameProfile@33011860[id=5e210a27-24f3-3446-80fa-464b99e68931,name=OxiBot83,properties={},legacy=false] (/127.0.0.1:38364) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:46] [User Authenticator #85/INFO]: UUID of player OxiBot84 is f70259df-ce99-3be5-9751-f34da0c3cb25
+[06:31:47] [Server thread/INFO]: com.mojang.authlib.GameProfile@5be5601a[id=f70259df-ce99-3be5-9751-f34da0c3cb25,name=OxiBot84,properties={},legacy=false] (/127.0.0.1:38368) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:47] [User Authenticator #86/INFO]: UUID of player OxiBot85 is 89219bda-c9bd-33e7-ac99-0c51dafe9ae3
+[06:31:47] [Server thread/INFO]: com.mojang.authlib.GameProfile@14d00f48[id=89219bda-c9bd-33e7-ac99-0c51dafe9ae3,name=OxiBot85,properties={},legacy=false] (/127.0.0.1:38372) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:47] [User Authenticator #87/INFO]: UUID of player OxiBot86 is b960336b-fa0a-3fdb-9a6e-77684a83ec2b
+[06:31:47] [Server thread/INFO]: com.mojang.authlib.GameProfile@6b5a6f3d[id=b960336b-fa0a-3fdb-9a6e-77684a83ec2b,name=OxiBot86,properties={},legacy=false] (/127.0.0.1:38380) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:47] [User Authenticator #88/INFO]: UUID of player OxiBot87 is 4672e820-48de-3551-ad67-e6633ec5b375
+[06:31:47] [Server thread/INFO]: com.mojang.authlib.GameProfile@5023a82e[id=4672e820-48de-3551-ad67-e6633ec5b375,name=OxiBot87,properties={},legacy=false] (/127.0.0.1:38388) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:48] [User Authenticator #89/INFO]: UUID of player OxiBot88 is 2fb4f350-d6d3-3b23-838c-c5a2e20c4e50
+[06:31:48] [Server thread/INFO]: com.mojang.authlib.GameProfile@20b6f780[id=2fb4f350-d6d3-3b23-838c-c5a2e20c4e50,name=OxiBot88,properties={},legacy=false] (/127.0.0.1:38400) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:48] [User Authenticator #90/INFO]: UUID of player OxiBot89 is a4291d14-a2e0-3884-80f2-cd9c19dc426b
+[06:31:48] [Server thread/INFO]: com.mojang.authlib.GameProfile@34881691[id=a4291d14-a2e0-3884-80f2-cd9c19dc426b,name=OxiBot89,properties={},legacy=false] (/127.0.0.1:38408) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:48] [User Authenticator #91/INFO]: UUID of player OxiBot90 is 4bc45122-62cc-336a-9448-f6e844975999
+[06:31:48] [Server thread/INFO]: com.mojang.authlib.GameProfile@c93a4ba[id=4bc45122-62cc-336a-9448-f6e844975999,name=OxiBot90,properties={},legacy=false] (/127.0.0.1:38420) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:49] [User Authenticator #92/INFO]: UUID of player OxiBot91 is ce40af30-bc66-32d2-8c18-76e943f5e36c
+[06:31:49] [Server thread/INFO]: com.mojang.authlib.GameProfile@41bc0fde[id=ce40af30-bc66-32d2-8c18-76e943f5e36c,name=OxiBot91,properties={},legacy=false] (/127.0.0.1:38434) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:49] [User Authenticator #93/INFO]: UUID of player OxiBot92 is 89a880a9-b5dc-38c0-b7d4-f27d6b2def46
+[06:31:49] [Server thread/INFO]: com.mojang.authlib.GameProfile@5621ea9e[id=89a880a9-b5dc-38c0-b7d4-f27d6b2def46,name=OxiBot92,properties={},legacy=false] (/127.0.0.1:38450) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:49] [User Authenticator #94/INFO]: UUID of player OxiBot93 is 7dc1b248-04c4-3448-bd5d-3904af63dcf5
+[06:31:49] [Server thread/INFO]: com.mojang.authlib.GameProfile@22e94255[id=7dc1b248-04c4-3448-bd5d-3904af63dcf5,name=OxiBot93,properties={},legacy=false] (/127.0.0.1:38456) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:50] [User Authenticator #95/INFO]: UUID of player OxiBot94 is eb67c329-0105-34fc-b362-6c693e36ee2b
+[06:31:50] [Server thread/INFO]: com.mojang.authlib.GameProfile@334e94c6[id=eb67c329-0105-34fc-b362-6c693e36ee2b,name=OxiBot94,properties={},legacy=false] (/127.0.0.1:38472) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:50] [User Authenticator #96/INFO]: UUID of player OxiBot95 is bed87aea-0537-35db-8cd7-812da3b7940f
+[06:31:50] [Server thread/INFO]: com.mojang.authlib.GameProfile@12adbf8e[id=bed87aea-0537-35db-8cd7-812da3b7940f,name=OxiBot95,properties={},legacy=false] (/127.0.0.1:38474) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:50] [User Authenticator #97/INFO]: UUID of player OxiBot96 is 545f92db-3f29-3e1f-8481-2700a0ce9290
+[06:31:50] [Server thread/INFO]: com.mojang.authlib.GameProfile@4b81c25f[id=545f92db-3f29-3e1f-8481-2700a0ce9290,name=OxiBot96,properties={},legacy=false] (/127.0.0.1:38476) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:50] [User Authenticator #98/INFO]: UUID of player OxiBot97 is e8a2203c-7897-3d52-b764-02ab68a4160c
+[06:31:50] [Server thread/INFO]: com.mojang.authlib.GameProfile@2392ca90[id=e8a2203c-7897-3d52-b764-02ab68a4160c,name=OxiBot97,properties={},legacy=false] (/127.0.0.1:38488) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:51] [User Authenticator #99/INFO]: UUID of player OxiBot98 is 2d13eeae-4f9a-3ef4-958a-93a6077edbb4
+[06:31:51] [Server thread/INFO]: com.mojang.authlib.GameProfile@64bd8280[id=2d13eeae-4f9a-3ef4-958a-93a6077edbb4,name=OxiBot98,properties={},legacy=false] (/127.0.0.1:38490) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:51] [User Authenticator #100/INFO]: UUID of player OxiBot99 is e9ea65c1-db59-340f-a2cf-c003abab3ce3
+[06:31:51] [Server thread/INFO]: com.mojang.authlib.GameProfile@1b130056[id=e9ea65c1-db59-340f-a2cf-c003abab3ce3,name=OxiBot99,properties={},legacy=false] (/127.0.0.1:38504) lost connection: Internal Exception: io.netty.handler.codec.DecoderException: java.io.IOException: Packet 2/0 (CLoginStartPacket) was larger than I expected, found 30 bytes extra whilst reading packet 0
+[06:31:51] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.063 ms. Mean TPS: 20.000
+[06:31:51] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:31:51] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:31:51] [Server thread/INFO]: Overall: Mean tick time: 0.092 ms. Mean TPS: 20.000
+[06:31:56] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.058 ms. Mean TPS: 20.000
+[06:31:56] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:31:56] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:31:56] [Server thread/INFO]: Overall: Mean tick time: 0.085 ms. Mean TPS: 20.000
+[06:32:01] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.059 ms. Mean TPS: 20.000
+[06:32:01] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:01] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:01] [Server thread/INFO]: Overall: Mean tick time: 0.069 ms. Mean TPS: 20.000
+[06:32:06] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.056 ms. Mean TPS: 20.000
+[06:32:06] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:06] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.000 ms. Mean TPS: 20.000
+[06:32:06] [Server thread/INFO]: Overall: Mean tick time: 0.065 ms. Mean TPS: 20.000
+[06:32:11] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.058 ms. Mean TPS: 20.000
+[06:32:11] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:11] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:11] [Server thread/INFO]: Overall: Mean tick time: 0.066 ms. Mean TPS: 20.000
+[06:32:16] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.057 ms. Mean TPS: 20.000
+[06:32:16] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:16] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.000 ms. Mean TPS: 20.000
+[06:32:16] [Server thread/INFO]: Overall: Mean tick time: 0.067 ms. Mean TPS: 20.000
+[06:32:21] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.056 ms. Mean TPS: 20.000
+[06:32:21] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:21] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.000 ms. Mean TPS: 20.000
+[06:32:21] [Server thread/INFO]: Overall: Mean tick time: 0.065 ms. Mean TPS: 20.000
+[06:32:26] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.058 ms. Mean TPS: 20.000
+[06:32:26] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:26] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:26] [Server thread/INFO]: Overall: Mean tick time: 0.066 ms. Mean TPS: 20.000
+[06:32:31] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.058 ms. Mean TPS: 20.000
+[06:32:31] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:31] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.000 ms. Mean TPS: 20.000
+[06:32:31] [Server thread/INFO]: Overall: Mean tick time: 0.066 ms. Mean TPS: 20.000
+[06:32:36] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.055 ms. Mean TPS: 20.000
+[06:32:36] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.001 ms. Mean TPS: 20.000
+[06:32:36] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.000 ms. Mean TPS: 20.000
+[06:32:36] [Server thread/INFO]: Overall: Mean tick time: 0.063 ms. Mean TPS: 20.000
+
+=== mods that were installed
+total 27280
+drwxr-xr-x  2 runner runner     4096 Dec 19 06:27 .
+drwxr-xr-x 13 runner runner     4096 Dec 19 06:29 ..
+-rw-r--r--  1 runner runner   665096 Dec 19 06:27 emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+-rw-r--r--  1 runner runner   108557 Dec 19 06:27 ferritecore-2.1.1-forge.jar
+-rw-r--r--  1 runner runner   222545 Dec 19 06:27 mapperbase-1.16.5-2.4.0.0.jar
+-rw-r--r--  1 runner runner   867079 Dec 19 06:27 modernfix-forge-5.18.0+mc1.16.5.jar
+-rw-r--r--  1 runner runner   161419 Dec 19 06:27 player-animation-lib-forge-0.4.0+1.16.5.jar
+-rw-r--r--  1 runner runner  3919117 Dec 19 06:27 roadstuff-1.16.5-4.3.0.jar
+-rw-r--r--  1 runner runner   218460 Dec 19 06:27 selene-1.16.5-1.9.0.jar
+-rw-r--r--  1 runner runner 13904480 Dec 19 06:27 supplementaries-1.16.5-0.18.4b.jar
+-rw-r--r--  1 runner runner  7839781 Dec 19 06:27 voicechat-forge-1.16.5-2.3.23.jar
+>>>>>>> a16b92c (failure: catserver stock -- reason)
