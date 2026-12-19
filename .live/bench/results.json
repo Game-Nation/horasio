@@ -17,11 +17,11 @@
     "name": "arclight-1025",
     "port": 25701,
     "state": "measured",
-    "boot_seconds": 134.7,
-    "rss_mb": 2091,
-    "threads": 64,
-    "idle_cpu_pct": 185.99,
-    "cpu_seconds_per_min": 111.6
+    "boot_seconds": 135.9,
+    "rss_mb": 2157,
+    "threads": 63,
+    "idle_cpu_pct": 201.91,
+    "cpu_seconds_per_min": 121.14
   },
   {
     "name": "catserver",
@@ -29,12 +29,12 @@
     "state": "not-started",
     "boot_seconds": null,
     "tail": [
-      "> 343.30762 KB  (208.0 KB/S)",
-      "> 567.3076 KB  (224.0 KB/S)",
-      "The libraries file download completed, if an error occurs only need re-run the server",
-      "[FoxLaunch] Initializing MCP data..",
-      "[FoxLaunch] Splitting server jar..",
-      "[FoxLaunch] Remapping server jar.."
+      "[11:31:22] [main/INFO]: [org.slf4j.helpers.Util:report:128]: SLF4J: See http://www.slf4j.org/codes.html#StaticLoggerBinder for further details.",
+      "[11:31:44] [modloading-worker-2/INFO]: Forge mod loading, version 36.2.39, for MC 1.16.5 with MCP 20210115.111550",
+      "[11:31:44] [modloading-worker-2/INFO]: MinecraftForge v36.2.39 Initialized",
+      "[11:31:45] [main/WARN]: Configuration file /opt/actions-runner-horasio/_work/horasio/horasio/.live/bench/catserver/config/forge-common.toml is not correct. Corr",
+      "[11:31:45] [main/WARN]: Incorrect key general was corrected from null to its default, SimpleCommentedConfig:{}.",
+      "[11:31:45] [main/WARN]: Incorrect key general.defaultWorldType was corrected from null to its default, default."
     ]
   }
 ]
