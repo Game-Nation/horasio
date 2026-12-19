@@ -15,10 +15,6 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
-  {
-    modId: 'connectivity',
-    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
-  },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -49,10 +45,37 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
+  { modId: 'forge', modmarker: 'ANY' },
+  { modId: 'supplementaries', modmarker: '0.18.2' },
+  { modId: 'pamhc2foodcore', modmarker: 'version' },
+  { modId: 'roadstuff', modmarker: '1.16.5-4.3.0' },
+  { modId: 'pizzamod', modmarker: '68' },
+  { modId: 'emotecraft', modmarker: '2.2.7-b.build.47' },
+  { modId: 'selene', modmarker: '1.16.5-1.0' },
+  { modId: 'modernlife', modmarker: '1.16.5-1.15' },
   {
-    modId: 'connectivity',
+    modId: 'modernfix',
+    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
+  }
+]
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+Using forgeMods: [
+  { modId: 'minecraft', modmarker: '1.16.5' },
+  { modId: 'minecraftmodernxl', modmarker: '1.0.0' },
+  { modId: 'additionalguns', modmarker: '0.7.1' },
+  { modId: 'voicechat', modmarker: '15' },
+  { modId: 'obfuscate', modmarker: '0.6.3' },
+  { modId: 'cgm', modmarker: '1.2.6' },
+  { modId: 'lazydfu', modmarker: '0.1.3' },
+  { modId: 'cfm', modmarker: '7.0.0-pre22' },
+  { modId: 'playeranimator', modmarker: '0.4.0+1.16.5' },
+  { modId: 'mapperbase', modmarker: '1.16.5-2.4.0.0' },
+  {
+    modId: 'ferritecore',
     modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
   },
+  { modId: 'vehicle', modmarker: '12' },
+  { modId: 'tickprobe', modmarker: '1.0' },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -83,10 +106,6 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
-  {
-    modId: 'connectivity',
-    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
-  },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -117,10 +136,6 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
-  {
-    modId: 'connectivity',
-    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
-  },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -134,69 +149,32 @@ Using forgeMods: [
     modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
   }
 ]
-Using forgeMods: [
-  { modId: 'minecraft', modmarker: '1.16.5' },
-  { modId: 'minecraftmodernxl', modmarker: '1.0.0' },
-  { modId: 'additionalguns', modmarker: '0.7.1' },
-  { modId: 'voicechat', modmarker: '15' },
-  { modId: 'obfuscate', modmarker: '0.6.3' },
-  { modId: 'cgm', modmarker: '1.2.6' },
-  { modId: 'lazydfu', modmarker: '0.1.3' },
-  { modId: 'cfm', modmarker: '7.0.0-pre22' },
-  { modId: 'playeranimator', modmarker: '0.4.0+1.16.5' },
-  { modId: 'mapperbase', modmarker: '1.16.5-2.4.0.0' },
-  {
-    modId: 'ferritecore',
-    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
-  },
-  { modId: 'vehicle', modmarker: '12' },
-  { modId: 'tickprobe', modmarker: '1.0' },
-  {
-    modId: 'connectivity',
-    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
-  },
-  { modId: 'forge', modmarker: 'ANY' },
-  { modId: 'supplementaries', modmarker: '0.18.2' },
-  { modId: 'pamhc2foodcore', modmarker: 'version' },
-  { modId: 'roadstuff', modmarker: '1.16.5-4.3.0' },
-  { modId: 'pizzamod', modmarker: '68' },
-  { modId: 'emotecraft', modmarker: '2.2.7-b.build.47' },
-  { modId: 'selene', modmarker: '1.16.5-1.0' },
-  { modId: 'modernlife', modmarker: '1.16.5-1.15' },
-  {
-    modId: 'modernfix',
-    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
-  }
-]
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 HOLD_INFO version=1.16.5 fml=applied
-HOLD_STATUS {"label":"owner-set","at":1797654003932,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":898}
-MOTION walk on 5 bots
-HOLD_STATUS {"label":"owner-set","at":1797654008933,"target":5,"alive":5,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":5899}
-HOLD_STATUS {"label":"owner-set","at":1797654013933,"target":5,"alive":5,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":10899}
-HOLD_STATUS {"label":"owner-set","at":1797654018933,"target":5,"alive":5,"loop_lag_max_ms":29,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":15899}
-HOLD_STATUS {"label":"owner-set","at":1797654023934,"target":5,"alive":5,"loop_lag_max_ms":29,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":20900}
-HOLD_STATUS {"label":"owner-set","at":1797654028934,"target":5,"alive":5,"loop_lag_max_ms":29,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":25900}
-HOLD_STATUS {"label":"owner-set","at":1797654033934,"target":5,"alive":0,"loop_lag_max_ms":29,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":30900}
-HOLD_STATUS {"label":"owner-set","at":1797654038934,"target":5,"alive":0,"loop_lag_max_ms":29,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":35900}
-HOLD_STATUS {"label":"owner-set","at":1797654043935,"target":5,"alive":0,"loop_lag_max_ms":37,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":40901}
-HOLD_STATUS {"label":"owner-set","at":1797654048934,"target":5,"alive":0,"loop_lag_max_ms":37,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":45900}
-HOLD_STATUS {"label":"owner-set","at":1797654053934,"target":5,"alive":0,"loop_lag_max_ms":37,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":50901}
-HOLD_STATUS {"label":"owner-set","at":1797654058935,"target":5,"alive":0,"loop_lag_max_ms":37,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":55901}
-HOLD_STATUS {"label":"owner-set","at":1797654063935,"target":5,"alive":0,"loop_lag_max_ms":37,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":60901}
-HOLD_STATUS {"label":"owner-set","at":1797654063951,"target":5,"alive":0,"loop_lag_max_ms":37,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":60917}
-RUNG owner-set target=5 alive=0 lost=5
-RUNG-STOP owner-set first break at 5 (5 gone)
-HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":0,"peak_held":0,"broke_at":5,"rungs":[{"target":5,"joined_now":5,"alive":0,"lost":5,"join_ms":[2700,3400,3300,2600,2800],"join_outcomes":["joined in 2.7s","joined in 3.4s","joined in 3.3s"]}],"hold_seconds":"60","dropped_during_hold":5,"rtt_median_ms":null,"errors":["end: keepAliveError"],"error_counts":{"end: keepAliveError":5}}
-HOLD_DEATHS [{"bot":"OxiBot00","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":29},{"bot":"OxiBot03","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":29},{"bot":"OxiBot04","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":30},{"bot":"OxiBot02","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":30},{"bot":"OxiBot01","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":30}]
-VERDICT owner-set: BROKE at 5 -- held 0 of 5
-HOLD_ERR end: keepAliveError
+HOLD_STATUS {"label":"owner-set","at":1797654851744,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":903}
+HOLD_STATUS {"label":"owner-set","at":1797654856745,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":5904}
+HOLD_STATUS {"label":"owner-set","at":1797654861746,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":10905}
+HOLD_STATUS {"label":"owner-set","at":1797654866745,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14662,"keepalive_silence_max_ms":1490}
+HOLD_STATUS {"label":"owner-set","at":1797654871745,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14662,"keepalive_silence_max_ms":6490}
+HOLD_STATUS {"label":"owner-set","at":1797654876746,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14662,"keepalive_silence_max_ms":11491}
+HOLD_STATUS {"label":"owner-set","at":1797654881745,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15000,"keepalive_silence_max_ms":1490}
+HOLD_STATUS {"label":"owner-set","at":1797654886745,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15000,"keepalive_silence_max_ms":6491}
+HOLD_STATUS {"label":"owner-set","at":1797654891746,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15000,"keepalive_silence_max_ms":11491}
+HOLD_STATUS {"label":"owner-set","at":1797654896745,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":1442}
+HOLD_STATUS {"label":"owner-set","at":1797654901747,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":6443}
+HOLD_STATUS {"label":"owner-set","at":1797654906747,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":11443}
+HOLD_STATUS {"label":"owner-set","at":1797654911747,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":1392}
+HOLD_STATUS {"label":"owner-set","at":1797654911758,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":1403}
+RUNG owner-set target=5 alive=5 lost=0
+HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":5,"peak_held":5,"broke_at":null,"rungs":[{"target":5,"joined_now":5,"alive":5,"lost":0,"join_ms":[2800,2800,3300,3200,3300],"join_outcomes":["joined in 2.8s","joined in 2.8s","joined in 3.3s"]}],"hold_seconds":"60","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
+HOLD_DEATHS []
+VERDICT owner-set: HELD all 5 for 60s
+HOLD_ERR (none recorded -- the bots never reached the server)
