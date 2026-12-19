@@ -100,6 +100,7 @@ Using forgeMods: [
     modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
   }
 ]
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 Using forgeMods: [
   { modId: 'minecraft', modmarker: '1.16.5' },
   { modId: 'minecraftmodernxl', modmarker: '1.0.0' },
@@ -168,34 +169,33 @@ Using forgeMods: [
     modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
   }
 ]
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 HOLD_INFO version=1.16.5 fml=applied
-HOLD_STATUS {"label":"owner-set","at":1797658091584,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":843}
-HOLD_STATUS {"label":"owner-set","at":1797658096585,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":5844}
-HOLD_STATUS {"label":"owner-set","at":1797658101585,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":10844}
-HOLD_STATUS {"label":"owner-set","at":1797658106585,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":15844}
-HOLD_STATUS {"label":"owner-set","at":1797658111585,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":20844}
-HOLD_STATUS {"label":"owner-set","at":1797658116585,"target":5,"alive":5,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":25844}
-HOLD_STATUS {"label":"owner-set","at":1797658121585,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":30844}
-HOLD_STATUS {"label":"owner-set","at":1797658126585,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":35844}
-HOLD_STATUS {"label":"owner-set","at":1797658131585,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":40844}
-HOLD_STATUS {"label":"owner-set","at":1797658136585,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":45844}
-HOLD_STATUS {"label":"owner-set","at":1797658141585,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":50844}
-HOLD_STATUS {"label":"owner-set","at":1797658146586,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":55845}
-HOLD_STATUS {"label":"owner-set","at":1797658151586,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":60845}
-HOLD_STATUS {"label":"owner-set","at":1797658151600,"target":5,"alive":0,"loop_lag_max_ms":25,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":60859}
+HOLD_STATUS {"label":"owner-set","at":1797658526294,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":1244}
+HOLD_STATUS {"label":"owner-set","at":1797658531294,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":6244}
+HOLD_STATUS {"label":"owner-set","at":1797658536295,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":11245}
+HOLD_STATUS {"label":"owner-set","at":1797658541294,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":16244}
+HOLD_STATUS {"label":"owner-set","at":1797658546295,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":21245}
+HOLD_STATUS {"label":"owner-set","at":1797658551294,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":26244}
+HOLD_STATUS {"label":"owner-set","at":1797658556294,"target":5,"alive":0,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":31244}
+HOLD_STATUS {"label":"owner-set","at":1797658561295,"target":5,"alive":0,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":36245}
+HOLD_STATUS {"label":"owner-set","at":1797658566295,"target":5,"alive":0,"loop_lag_max_ms":36,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":41245}
+HOLD_STATUS {"label":"owner-set","at":1797658571296,"target":5,"alive":0,"loop_lag_max_ms":36,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":46246}
+HOLD_STATUS {"label":"owner-set","at":1797658576297,"target":5,"alive":0,"loop_lag_max_ms":36,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":51247}
+HOLD_STATUS {"label":"owner-set","at":1797658581296,"target":5,"alive":0,"loop_lag_max_ms":36,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":56246}
+HOLD_STATUS {"label":"owner-set","at":1797658586298,"target":5,"alive":0,"loop_lag_max_ms":36,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":61248}
+HOLD_STATUS {"label":"owner-set","at":1797658586340,"target":5,"alive":0,"loop_lag_max_ms":36,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":61290}
 RUNG owner-set target=5 alive=0 lost=5
 RUNG-STOP owner-set first break at 5 (5 gone)
-HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":0,"peak_held":0,"broke_at":5,"rungs":[{"target":5,"joined_now":5,"alive":0,"lost":5,"join_ms":[2400,3000,2600,2000,2800],"join_outcomes":["joined in 2.4s","joined in 3.0s","joined in 2.6s"]}],"hold_seconds":"60","dropped_during_hold":5,"rtt_median_ms":null,"errors":["end: keepAliveError"],"error_counts":{"end: keepAliveError":5}}
-HOLD_DEATHS [{"bot":"OxiBot03","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":29},{"bot":"OxiBot00","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":29},{"bot":"OxiBot02","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":30},{"bot":"OxiBot04","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":30},{"bot":"OxiBot01","reason":"keepAliveError","ka_age_ms":29999,"hold_t_s":30}]
+HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":0,"peak_held":0,"broke_at":5,"rungs":[{"target":5,"joined_now":5,"alive":0,"lost":5,"join_ms":[2400,3200,3400,2700,2600],"join_outcomes":["joined in 2.4s","joined in 3.2s","joined in 3.4s"]}],"hold_seconds":"60","dropped_during_hold":5,"rtt_median_ms":null,"errors":["end: keepAliveError"],"error_counts":{"end: keepAliveError":5}}
+HOLD_DEATHS [{"bot":"OxiBot00","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":29},{"bot":"OxiBot04","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":29},{"bot":"OxiBot03","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":29},{"bot":"OxiBot01","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":30},{"bot":"OxiBot02","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":30}]
 VERDICT owner-set: BROKE at 5 -- held 0 of 5
 HOLD_ERR end: keepAliveError

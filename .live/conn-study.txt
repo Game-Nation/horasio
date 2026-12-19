@@ -146,7 +146,6 @@ versionCheck = true
 # does the splashscreen run
 splashscreen = true
 defaultConfigPath = "defaultconfigs"
-# max threads for parallel loading : -1 uses Runtime#availableProcessors
 maxThreads = -1
 
 
@@ -550,68 +549,6 @@ playTimeout
 Network packet summary of last 5 minutes.
 Total kb:0 total rate:0
 
-
-== conn-pk-after.txt
---- startIndex=0
-Network packet summary of last 5 minutes.
-Total kb:29707.36 total rate:123.78
-49.49% SChunkDataPacket r: 61.26kb/s count:1125 maxSize: 18.2kb
-33.68% SUpdateLightPacket r: 41.69kb/s count:1125 maxSize: 16.41kb
-9.14% SCustomPayloadLoginPacket r: 11.31kb/s count:125 maxSize: 218.94kb
-4.26% SUpdateRecipesPacket r: 5.27kb/s count:5 maxSize: 253.11kb
-0.52% SJoinGamePacket r: 0.65kb/s count:5 maxSize: 31.18kb
-next --->
-
---- startIndex=5
-Network packet summary of last 5 minutes.
-Total kb:29707.36 total rate:123.78
-0.44% STagsListPacket r: 0.55kb/s count:5 maxSize: 26.35kb
-0.29% RelativeMovePacket r: 0.35kb/s count:8721 maxSize: 0.01kb
-0.28% MovePacket r: 0.35kb/s count:6987 maxSize: 0.01kb
-0.28% SEntityHeadLookPacket r: 0.35kb/s count:22578 maxSize: 0kb
-0.25% SEntityVelocityPacket r: 0.31kb/s count:8371 maxSize: 0.01kb
-next --->
-
---- startIndex=10
-Network packet summary of last 5 minutes.
-Total kb:29707.36 total rate:123.78
-0.24% SyncConfigsPacket r: 0.3kb/s count:5 maxSize: 14.19kb
-0.22% SEntityPropertiesPacket r: 0.27kb/s count:768 maxSize: 0.19kb
-0.19% SRecipeBookPacket r: 0.24kb/s count:10 maxSize: 11.46kb
-0.16% SEntityTeleportPacket r: 0.19kb/s count:1550 maxSize: 0.03kb
-0.15% SEntityMetadataPacket r: 0.19kb/s count:928 maxSize: 0.08kb
-next --->
-
---- startIndex=20
-Network packet summary of last 5 minutes.
-Total kb:29707.36 total rate:123.78
-0.02% SEntityEquipmentPacket r: 0.02kb/s count:182 maxSize: 0.03kb
-0.01% SChatPacket r: 0.02kb/s count:10 maxSize: 0.37kb
-0.01% SCustomPayloadPlayPacket r: 0.01kb/s count:10 maxSize: 0.62kb
-0.01% SSpawnObjectPacket r: 0.01kb/s count:49 maxSize: 0.06kb
-0.01% SUpdateTimePacket r: 0.01kb/s count:108 maxSize: 0.02kb
-next --->
-
---- startIndex=30
-Network packet summary of last 5 minutes.
-Total kb:29707.36 total rate:123.78
-0% bZ r: 0kb/s count:20 maxSize: 0.04kb
-0% d r: 0kb/s count:5 maxSize: 0.13kb
-0% MessageSyncHeldVehicle r: 0kb/s count:25 maxSize: 0.02kb
-0% SChangeBlockPacket r: 0kb/s count:45 maxSize: 0.01kb
-0% SyncCustomTagTypes r: 0kb/s count:5 maxSize: 0.08kb
-next --->
-
---- startIndex=40
-Network packet summary of last 5 minutes.
-Total kb:29707.36 total rate:123.78
-0% hc r: 0kb/s count:5 maxSize: 0.03kb
-0% SendLoginMessagePacket r: 0kb/s count:5 maxSize: 0.03kb
-0% SLoginSuccessPacket r: 0kb/s count:5 maxSize: 0.03kb
-0% SPlaySoundEventPacket r: 0kb/s count:7 maxSize: 0.02kb
-0% SDestroyEntitiesPacket r: 0kb/s count:28 maxSize: 0.01kb
-next --->
-
 --- player startIndex=0
 Player not found
 
@@ -624,20 +561,94 @@ Player not found
 --- player startIndex=15
 Player not found
 
---- printpacket I
-Incorrect argument for command
-...nectivity printpacket I<--[HERE]
 
---- printpacket bZ
-Incorrect argument for command
-...nectivity printpacket bZ<--[HERE]
+== conn-pk-after.txt
+--- startIndex=0
+Network packet summary of last 5 minutes.
+Total kb:27641.82 total rate:115.17
+50.14% SChunkDataPacket r: 57.75kb/s count:1125 maxSize: 20.76kb
+32.86% SUpdateLightPacket r: 37.85kb/s count:1125 maxSize: 20.51kb
+9.82% SCustomPayloadLoginPacket r: 11.31kb/s count:125 maxSize: 218.94kb
+4.58% SUpdateRecipesPacket r: 5.27kb/s count:5 maxSize: 253.11kb
+0.56% SJoinGamePacket r: 0.65kb/s count:5 maxSize: 31.18kb
+next --->
 
---- printpacket bQ
-Incorrect argument for command
-...nectivity printpacket bQ<--[HERE]
+--- startIndex=5
+Network packet summary of last 5 minutes.
+Total kb:27641.82 total rate:115.17
+0.48% STagsListPacket r: 0.55kb/s count:5 maxSize: 26.35kb
+0.26% SyncConfigsPacket r: 0.3kb/s count:5 maxSize: 14.19kb
+0.21% SRecipeBookPacket r: 0.24kb/s count:10 maxSize: 11.46kb
+0.17% SEntityPropertiesPacket r: 0.2kb/s count:589 maxSize: 0.19kb
+0.12% SEntityMetadataPacket r: 0.14kb/s count:591 maxSize: 0.08kb
+next --->
 
---- printpacket d
+--- startIndex=10
+Network packet summary of last 5 minutes.
+Total kb:28026 total rate:116.77
+0.22% SEntityTeleportPacket r: 0.25kb/s count:2021 maxSize: 0.03kb
+0.21% SEntityVelocityPacket r: 0.25kb/s count:6737 maxSize: 0.01kb
+0.2% SRecipeBookPacket r: 0.24kb/s count:10 maxSize: 11.46kb
+0.18% SEntityPropertiesPacket r: 0.22kb/s count:643 maxSize: 0.19kb
+0.13% SEntityMetadataPacket r: 0.15kb/s count:719 maxSize: 0.08kb
+next --->
+
+--- startIndex=20
+Network packet summary of last 5 minutes.
+Total kb:28026 total rate:116.77
+0.02% SEntityEquipmentPacket r: 0.03kb/s count:242 maxSize: 0.03kb
+0.02% SyncGlobeDataPacket r: 0.02kb/s count:5 maxSize: 1.06kb
+0.01% SCustomPayloadPlayPacket r: 0.01kb/s count:10 maxSize: 0.62kb
+0.01% SUpdateTimePacket r: 0.01kb/s count:160 maxSize: 0.02kb
+0.01% SPlayerListItemPacket r: 0.01kb/s count:59 maxSize: 0.09kb
+next --->
+
+--- startIndex=30
+Network packet summary of last 5 minutes.
+Total kb:28026 total rate:116.77
+0% SSpawnPlayerPacket r: 0kb/s count:20 maxSize: 0.04kb
+0% I r: 0kb/s count:20 maxSize: 0.04kb
+0% bZ r: 0kb/s count:20 maxSize: 0.04kb
+0% d r: 0kb/s count:5 maxSize: 0.13kb
+0% MessageSyncHeldVehicle r: 0kb/s count:25 maxSize: 0.02kb
+next --->
+
+--- startIndex=40
+Network packet summary of last 5 minutes.
+Total kb:28026 total rate:116.77
+0% SWorldBorderPacket r: 0kb/s count:5 maxSize: 0.04kb
+0% SPlayerPositionLookPacket r: 0kb/s count:5 maxSize: 0.04kb
+0% hc r: 0kb/s count:5 maxSize: 0.03kb
+0% SendLoginMessagePacket r: 0kb/s count:5 maxSize: 0.03kb
+0% SLoginSuccessPacket r: 0kb/s count:5 maxSize: 0.03kb
+next --->
+
+--- printpacket SKeepAlive
 Incorrect argument for command
-...nectivity printpacket d<--[HERE]
+...nectivity printpacket SKeepAlive<--[HERE]
+
+--- printpacket KeepAlive
+Incorrect argument for command
+...nectivity printpacket KeepAlive<--[HERE]
+
+--- printpacket keepalive
+Incorrect argument for command
+...nectivity printpacket keepalive<--[HERE]
+
+--- printpacket I 5
+Incorrect argument for command
+...nectivity printpacket I 5<--[HERE]
+
+--- printpacket I 0
+Incorrect argument for command
+...nectivity printpacket I 0<--[HERE]
+
+--- printpacket bZ 5
+Incorrect argument for command
+...nectivity printpacket bZ 5<--[HERE]
+
+--- printpacket d 5
+Incorrect argument for command
+...nectivity printpacket d 5<--[HERE]
 
 
