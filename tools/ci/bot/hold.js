@@ -100,7 +100,32 @@ let holdStartedAt = 0
 // keep_alive-shaped chunks arrived pre-hold vs during the hold.
 const tap = { preChunks: 0, holdChunks: 0, len9Pre: 0, len9Hold: 0,
   kaShapePre: 0, kaShapeHold: 0, kaShapeId: null,
-  len9Ids: {}, len9Lines: 0, sampleLines: 0 }
+  len9Ids: {}, len9Lines: 0, sampleLines: 0,
+  midApre: 0, midAhold: 0, midBpre: 0, midBhold: 0, midCpre: 0, midChold: 0,
+  midLines: 0 }
+// v4: keep_alive frames COALESCED MID-CHUNK never start a TCP segment, so
+// the start-of-chunk checks (v2/v3) miss them. Scan every byte of every
+// chunk for the 7-byte keep_alive shape under all three candidate id bytes:
+// 0x00 (what the len9 packets actually show), 0x20 (minecraft-data 754),
+// 0x10 (serverbound echo).
+const MID_SHAPE_A = Buffer.from([0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
+const MID_SHAPE_B = Buffer.from([0x09, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00])
+const MID_SHAPE_C = Buffer.from([0x09, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00])
+
+function countAll (buf, shape) {
+  let n = 0
+  let idx = buf.indexOf(shape)
+  while (idx >= 0 && n < 1000) {
+    n++
+    if (tap.midLines < 10) {
+      tap.midLines++
+      console.log('TAPMID ' + (holding && holdStartedAt && Date.now() >= holdStartedAt ? 'hold' : 'pre') +
+                  ' off=' + idx + ' hex=' + buf.slice(idx, idx + 12).toString('hex'))
+    }
+    idx = buf.indexOf(shape, idx + 1)
+  }
+  return n
+}
 const TAP_LEN9_LINES = 300 // len9 lines get their own budget: v2's single
 // cap was burned by hold-sample lines and the KA lines never got logged
 const TAP_SAMPLE_LINES = 50
@@ -109,6 +134,12 @@ function tapOnData (tag) {
   return (buf) => {
     const inHold = holding && holdStartedAt && Date.now() >= holdStartedAt
     if (inHold) tap.holdChunks++; else tap.preChunks++
+    const nA = countAll(buf, MID_SHAPE_A)
+    const nB = countAll(buf, MID_SHAPE_B)
+    const nC = countAll(buf, MID_SHAPE_C)
+    if (nA) { if (inHold) tap.midAhold += nA; else tap.midApre += nA }
+    if (nB) { if (inHold) tap.midBhold += nB; else tap.midBpre += nB }
+    if (nC) { if (inHold) tap.midChold += nC; else tap.midCpre += nC }
     if (buf.length <= 64 && buf[0] === 0x09) {
       const idb = buf[1]
       const key = 'x' + idb
