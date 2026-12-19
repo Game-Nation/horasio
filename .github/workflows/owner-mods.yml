@@ -21,9 +21,9 @@ on:
         required: false
         default: "g1"
       heap_gb:
-        description: "JVM -Xms/-Xmx in GB (default 3; 2 = MEM lane arm for the 4 GB host budget)"
+        description: "JVM -Xms/-Xmx in GB (default 2 since turn 21; 3 = previous default)"
         required: false
-        default: "3"
+        default: "2"
       view_distance:
         description: "server.properties view-distance (default 6 as in all earlier runs; 4 for the chunk A/B)"
         required: false

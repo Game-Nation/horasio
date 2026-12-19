@@ -1,8 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- MEM (top, turn 21): heap 2 vs 3 GB at 48 bots: 2 more runs per arm (runs so far 50525821244, 50525830234)
-- HYBRID or TICK (turn 22): pick the lane touched longest ago
+- HYBRID (top, turn 22): heap 2 GB is now the default; next HYBRID check: 24 h soak plan at 45 bots with heap 2 GB (ask owner for run length only if needed; default 2 h)
+- TICK: sky-light caller still not in repo; study the vanilla path only
+- STUDY: one port from ferrumc (MIT) with NOTICE; bench number only
 - LOAD: 45 bots x2 to place the bar between 44 (42.4) and 46 (49.5)
 - MEM: a memory-only check of the palette idea (RSS per section) before any Rust port; only if the speed case is closed
 - HYBRID: owner set at 44 bots for a 24 h soak start (needs owner ok on the run length)
@@ -98,3 +99,5 @@
 20 | NOTE | MEM | 48 bots, one run per arm, both success, 48/48 joined, 0 dropped: heap 2 GB 50525821244 steady p99 56.588 ms, RSS 2.33 GB, GC share 0.145%; heap 3 GB 50525830234 51.027 ms, RSS 2.97 GB, GC share 0.221%. Not a median (one run per arm); needs 2 more per arm (turn 21).
 21 | START | MEM | 48 bots, heap 2 GB vs 3 GB, two more runs per arm (on top of 50525821244 and 50525830234), minus-conn, view 6, G1, 300 s, dispatched in parallel
 21 | NOTE | MEM | dispatched 48 bots: heap 2 GB runs 50527109035, 50527127772; heap 3 GB runs 50527118594, 50527137217. With 50525821244 (heap 2) and 50525830234 (heap 3) this makes 3 runs per arm at 48 bots, the 4th pair to read here
+21 | DONE | MEM | 48 bots, minus-conn, view 6, G1, 300 s, 3 runs per heap arm, all success, 48/48 joined, 0 dropped in all six. Heap 2 GB: 50525821244 56.588, 50527109035 42.772, 50527127772 30.705; median 42.8 ms; RSS 2.33-2.42 GB; GC share 0.145-0.232%. Heap 3 GB: 50525830234 51.027, 50527118594 43.919, 50527137217 42.107; median 43.9 ms; RSS 2.87-2.97 GB; GC share 0.196-0.221%. Reading: medians differ by 1.1 ms (overlapping spreads), so p99 is not worse at heap 2 GB, and RSS is about 0.5 GB lower at both 46 and 48 bots (46 bots: turn 19, 4 runs per arm). KEPT (default change): owner-mods.yml heap_gb default 3 -> 2 (commit message carries the RSS and p99 numbers). Caveat: no 24 h soak yet; full GC count was 0 in all runs. Earlier 20-bot test (turn 2) had 2 GB slower; not repeated.
+21 | NOTE | ROUTE | next lane for turn 22 is TICK or HYBRID (MEM ran in turns 17, 19, 21 and LOAD in 20).

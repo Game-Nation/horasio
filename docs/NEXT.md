@@ -897,3 +897,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - 45 bots heap 3 GB: median 47.4 ms (runs 50525802905 53.327, 50525812019 41.545); 45/45, 0 dropped. Bar = 45 bots at heap 3 GB; 46 bots median 52.7 ms on 4 runs.
 - 48 bots, one run per arm: heap 2 GB 50525821244 (56.588 ms, RSS 2.33 GB), heap 3 GB 50525830234 (51.027 ms, RSS 2.97 GB). Needs 2 more per arm.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 21 update (MEM, 48 bots, 3 runs per arm)
+- Heap 2 GB: median 42.8 ms (50525821244, 50527109035, 50527127772), RSS 2.33-2.42 GB.
+- Heap 3 GB: median 43.9 ms (50525830234, 50527118594, 50527137217), RSS 2.87-2.97 GB.
+- Kept: heap_gb default 2 in owner-mods.yml (RSS -0.5 GB, p99 not worse). Next: HYBRID soak plan at 45 bots.
+- Percent to playable: about 30% (own estimate, unmeasured).
