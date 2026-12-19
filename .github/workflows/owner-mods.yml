@@ -329,12 +329,12 @@ jobs:
             fi
             echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
-            # COMPAT: the last HOLD_STATUS is the whole-hold maximum (gap and
-            # loop lag only reset at hold start) and HOLD_DEATHS says how old
-            # each dead bot's last keep_alive was when it died -- the split
-            # between server stall, delivery path, and bot event loop.
-            grep -a "HOLD_STATUS" "$RUNNER_TEMP/bots.log" | tail -1 | sed 's/^HOLD_STATUS //' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=hold status::${l//'%'/'%25'}"; done || true
-            grep -a "HOLD_DEATHS" "$RUNNER_TEMP/bots.log" | tail -1 | sed 's/^HOLD_DEATHS //' | cut -c1-400 | while IFS= read -r l; do echo "::notice title=hold deaths::${l//'%'/'%25'}"; done || true
+            # COMPAT: ONE annotation carrying counts + data, because run
+            # 50439610985 emitted none of the separate hold-status/deaths
+            # lines and the counts say whether hold.js wrote them at all.
+            # last status = whole-hold maximum (counters reset at hold start);
+            # deaths = per-bot keep_alive age at death.
+            echo "::notice title=hold health::status_lines=$(grep -ac HOLD_STATUS "$RUNNER_TEMP/bots.log" || true) deaths_lines=$(grep -ac HOLD_DEATHS "$RUNNER_TEMP/bots.log" || true) last_status=$(grep -a HOLD_STATUS "$RUNNER_TEMP/bots.log" | tail -1 | sed 's/^HOLD_STATUS //' | cut -c1-240) deaths=$(grep -a HOLD_DEATHS "$RUNNER_TEMP/bots.log" | tail -1 | sed 's/^HOLD_DEATHS //' | cut -c1-300)"
             cd "$RUNNER_TEMP/srv"
           fi
           pkill -f "$RUNJAR" || true
