@@ -240,7 +240,7 @@ jobs:
           python3 "$GITHUB_WORKSPACE/tools/ci/gc_summary.py" gc.log > "$RUNNER_TEMP/gc.json" 2>"$RUNNER_TEMP/gc.err" || true
           echo "::notice title=gc summary::$(cat "$RUNNER_TEMP/gc.json" 2>/dev/null | cut -c1-400)"
           [ -f tickprobe.csv ] && echo "::notice title=tick windows::$(tr '\n' ';' < tickprobe.csv)"
-          [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f p99_worst_ms=%.3f max_ms=%.3f", n, s/n, m, mx; else print "no windows"}' tickprobe.csv)"
+          [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(n>1){st+=a[2]; sn++}; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f steady_mean_ms=%.3f (excl first window = join) p99_worst_ms=%.3f max_ms=%.3f", n, s/n, (sn>0?st/sn:0), m, mx; else print "no windows"}' tickprobe.csv)"
           grep -a "LIGHTPROBE" "$RUNNER_TEMP/srv/boot.log" 2>/dev/null | tail -2 | while IFS= read -r l; do echo "::notice title=light probe::$l"; echo "$l" >> "$GITHUB_STEP_SUMMARY"; done || true
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
           [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"

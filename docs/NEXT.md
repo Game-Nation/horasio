@@ -903,3 +903,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Heap 3 GB: median 43.9 ms (50525830234, 50527118594, 50527137217), RSS 2.87-2.97 GB.
 - Kept: heap_gb default 2 in owner-mods.yml (RSS -0.5 GB, p99 not worse). Next: HYBRID soak plan at 45 bots.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 22 update (HYBRID soak-lite, metric fix)
+- 45 bots, heap 2 GB, 25 min: 50528465103 and 50528473905; 0 dropped; per-window p99 8-16 ms after join; no drift.
+- Metric bug found: the printed p99 mean includes the join window. Steady mean is about 10-16 ms, not 40-50 ms. Fixed in owner-mods.yml (steady_mean_ms). Old 40-55 ms numbers are join-inflated.
+- Percent to playable: about 30% (own estimate, unmeasured).

@@ -1,35 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- HYBRID (top, turn 22): heap 2 GB is now the default; next HYBRID check: 24 h soak plan at 45 bots with heap 2 GB (ask owner for run length only if needed; default 2 h)
-- TICK: sky-light caller still not in repo; study the vanilla path only
+- INFRA (top, turn 23): re-score the existing 10-window runs from their per-window p99 list (join window excluded) into a table; the join window (200-500 ms) is the next target
+- TICK: join-window spike: find which path runs at join (ServerChunkProvider, lighting, stream); measure only
 - STUDY: one port from ferrumc (MIT) with NOTICE; bench number only
-- LOAD: 45 bots x2 to place the bar between 44 (42.4) and 46 (49.5)
-- MEM: a memory-only check of the palette idea (RSS per section) before any Rust port; only if the speed case is closed
-- HYBRID: owner set at 44 bots for a 24 h soak start (needs owner ok on the run length)
-- LOAD (top, turn 15): 46 bots x2 to find where the median crosses 50 ms; dispatch in parallel
-- STUDY: port one permissive idea (valence/ferrumc MIT) to native/ with NOTICE entry; bench number only
-- TICK: sky-light caller SkyLightEngine.func_215480_b (5.1% alloc) study only, no hook yet
-- TICK (top, turn 14): confirm joined / dropped for 50520203559 from its artifact; then find the callers of SkyLightEngine.func_215480_b in the repo and decide if a hook is in scope (no code without a parity check)
-- LOAD: replicate 44 bots x2 (bar confirmation) once TICK confirms joined counts
-- TICK (top): profile the 48-bot join window with alloc_profile=true (JFR) on the minus-conn set; name the top 3 Java call sites and try one Rust or plain-loop replacement behind a flag
-- STUDY: first port from valence/ferrumc (MIT), NOTICE entry, bench number
-- HYBRID: which mod group costs ~27 ms steady p99 (only after the drop cause is known; minus-cgm is a dead end)
-- STUDY: first port from valence/ferrumc (MIT), NOTICE entry, bench number
-- STUDY (top): pick one idea from valence or ferrumc (MIT) for chunk/packet send; reimplement in native/ with NOTICE; A/B alternating on the 44-bot setup
-- LOAD: replicate 44 bots x2 and 46 x2 (bar confirmation), dispatch in parallel
-- MEM: ZGC pause replicate only if ZGC stays an arm
-- MEM: re-run ZGC at 48 bots once so the fixed parser reports ZGC pauses (only if ZGC is still an arm we keep)
-- LOAD (top): replicate 44 bots x2 more (confirm the bar), and 46 x2; dispatch in parallel
-- STUDY: port one permissive Rust idea (Hyperion/Valence, Apache/MIT) with NOTICE entry; measure on a bench, not on the server yet
-- LOAD (top): find the player count where steady p99 < 50 ms holds (ladder 20, 28, 36, 48 with ramp input), one dispatch each
-- TICK (next lane after LOAD): the join-path tick cost at 48 bots; profile with alloc_profile=true at 48 bots
-- HYBRID: second hybrid base on the same runner, same load
-- TICK (parked): stream hotspot is inside Forge event post; needs an own listener, not a rewrite
--  replace one stream in the join path with an explicit loop (find via tools/ci/bench/oxiprobe or alloc JFR), A/B alternating in one job (3 runs per arm) [top]
-- LOAD: 19-gameplay-jar hold test with 20 bots as the strict bar (owner set after connectivity removal)
-- INFRA: make mod-jar rustc error readable (tee to summary, commit tail)
-- HYBRID: second hybrid base on the same runner, same load
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
@@ -103,3 +77,6 @@
 21 | NOTE | ROUTE | next lane for turn 22 is TICK or HYBRID (MEM ran in turns 17, 19, 21 and LOAD in 20).
 22 | START | HYBRID | soak-lite: 45 bots, heap 2 GB (new default), minus-conn, view 6, G1, hold 1500 s (25 min; the job cap is 45 min, so a 24 h soak cannot run in one job; a chained 24 h soak needs ~58 chained jobs, not started). Two runs in parallel; drift = first vs last window p99 and RSS trend
 22 | NOTE | HYBRID | dispatched soak-lite 45 bots heap 2 GB hold 1500 s: runs 50528465103, 50528473905; read in turn 23
+22 | DONE | HYBRID | soak-lite, 45 bots, minus-conn, view 6, G1, heap 2 GB, hold 1500 s (25 min), two runs, both success, 45/45 joined, 0 dropped. 50528465103: 50 windows, p99 mean 19.778 ms incl. the join window (461.233 ms); RSS 2.30 GB; GC 86 pauses, max 82.5 ms, 0 full GC, share 0.074%. 50528473905: p99 mean 16.130 ms incl. join window (239.818); RSS 2.44 GB; GC 144 pauses, max 57.0 ms, 0 full GC, share 0.056%. Per-window p99 after the join window (49 windows each) runs 8-16 ms, with no upward drift over 25 min (first 10 vs last 10 windows about equal).
+22 | FINDING | INFRA | METRIC FIX. The "p99_mean_ms" printed by owner-mods.yml includes the first (join) window. With 10 windows, that one window (often 200-500 ms) dominates the mean: 50528465103 mean 19.778 includes 461.2; excluding it, the mean is about 10.8 ms. So every earlier "steady p99 mean" in this ledger (turns 6-21, 40-55 ms at 44-48 bots) is inflated by the join window and is NOT a steady-state number. The 50 ms target question therefore changes: steady p99 is about 10-16 ms at 45 bots in these runs (soak-lite, heap 2 GB); the join window is a separate, one-off spike. Fix in this turn: owner-mods.yml now prints steady_mean_ms (excl the first window) next to p99_mean_ms. Earlier runs are not re-scored (only annotations are available).
+22 | NOTE | ROUTE | next lane for turn 23 is INFRA or TICK or STUDY (HYBRID ran in turn 22); the join-window spike is the next target (join p99 300-500 ms).
