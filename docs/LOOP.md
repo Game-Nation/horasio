@@ -1,7 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- HYBRID (top): mod-group bisect on the connectivity-free base: minus-conn-emote, minus-conn-road, minus-conn-supp at 48 bots, one run each (dispatched in parallel)
+- TICK (top): profile the 48-bot join window with alloc_profile=true (JFR) on the minus-conn set; name the top 3 Java call sites and try one Rust or plain-loop replacement behind a flag
+- STUDY: first port from valence/ferrumc (MIT), NOTICE entry, bench number
 - HYBRID: which mod group costs ~27 ms steady p99 (only after the drop cause is known; minus-cgm is a dead end)
 - STUDY: first port from valence/ferrumc (MIT), NOTICE entry, bench number
 - STUDY (top): pick one idea from valence or ferrumc (MIT) for chunk/packet send; reimplement in native/ with NOTICE; A/B alternating on the 44-bot setup
@@ -61,3 +62,4 @@
 11 | DONE-2 | HYBRID | mod-group bisect at 48 bots (G1, view 6, 300 s): minus-cgm 50516961296 failure (no Done in 300 s; mixin error: vehicle classes missing; known dead end, do not retry). minus-emote 50516970465, minus-road 50516979995, minus-supp 50516989009: all success, but joined 48 and still_connected 0, dropped_during_hold 48 (every bot lost during the hold). Their windows (p99 mean 47.5 / 28.1 / 33.7 ms) are therefore NOT valid load numbers. Cause not visible: the summary step does not print HOLD_JSON errors. Action: add errors and error_counts to the summary step (INFRA), then re-run one arm (minus-emote) to read the cause.
 12 | START | INFRA | print HOLD_JSON errors and error_counts in the step summary and notice; re-run minus-emote 48 bots (the arm that dropped 48/48 in run 50516970465) to read the cause
 12 | DONE | INFRA | cause found for the 48/48 drops. minus-emote 50517971770 (success, 48 joined, 0 still connected, 48 dropped, errors keepAliveError x48). The three minus-emote/road/supp arms were not connectivity-free: they keep connectivity-2.4, the mod that breaks keepalive (turn 1, runs 50026429723 etc). So their windows are invalid. Also a mixin warning: AbstractServerEmotePlay class missing. Fix: new modes minus-conn-emote, minus-conn-road, minus-conn-supp (connectivity removed plus one group). Kept: error printing in the summary (commit before this one).
+12 | DONE-2 | HYBRID | connectivity-free bisect at 48 bots (G1, view 6, 300 s), all success, 48/48 joined, 0 dropped: minus-conn-emote 50518850347 steady p99 mean 44.326 ms (worst 364.0, max 857.0); minus-conn-road 50518859644 59.468 (424.3, 1772.9); minus-conn-supp 50518868834 47.026 (335.8, 1771.8). Baseline minus-conn at 48 (G1): 50365056563 77.5, 50368681985 53.5, 50368698934 53.2, 50368718378 37.0. Vanilla control 24.8. Reading: removing one group does not give a clear culprit; all three sit inside the baseline spread (37-78). Kept: nothing. Next: no further group bisect on n=1; the ~27 ms vanilla-to-mods gap is spread across the set.
