@@ -1,0 +1,563 @@
+== generated configs after boot
+-- config/cfm-common.toml
+
+#Mail configuration settings
+[mail]
+	#The maximum amount of mail that can be in a player's mail queue.
+	#Range: > 1
+	maxMailQueue = 20
+	#The interval in ticks for mail boxes to pull mail from the player's queue
+	#Range: > 1
+	pullMailInterval = 20
+
+
+-- config/cgm-common.toml
+
+[common]
+
+	#Properties relating to gameplay
+	[common.gameplay]
+		#If enable, allows guns to shoot out glass and remove blocks on explosions
+		enableGunGriefing = true
+		#The extra amount to expand an entity's bounding box when checking for projectile collision. Setting this value higher will make it easier to hit entities
+		#Range: 0.0 ~ 1.0
+		growBoundingBoxAmount = 0.3
+		#Enables the check for head shots for players. Projectiles that hit the head of a player will have increased damage.
+		enableHeadShots = true
+		#The value to multiply the damage by if projectile hit the players head
+		#Range: 1.0 ~ 1.7976931348623157E308
+		headShotDamageMultiplier = 1.25
+		#The value to multiply the damage by if projectile is a critical hit
+		#Range: 1.0 ~ 1.7976931348623157E308
+		criticalDamageMultiplier = 1.5
+		#If true, projectiles will ignore leaves when checking for collision
+		ignoreLeaves = true
+		#If true, projectiles will cause knockback when an entity is hit. By default this is set to true to match the behaviour of Minecraft.
+		enableKnockback = true
+		#Sets the strengthof knockback when shot by a bullet projectile. Knockback must be enabled for this to take effect. If value is equal to zero, knockback will use default minecraft value
+		#Range: 0.0 ~ 1.0
+		knockbackStrength = 0.15
+		#If true, improves the accuracy of weapons by considering the ping of the player. This has no affect on singleplayer. This will add a little overhead if enabled.
+		improvedHitboxes = false
+
+	#Properties relating to network
+	[common.network]
+		#The distance players need to be within to be able to track new projectiles trails. Higher values means you can see projectiles from that start from further away.
+		#Range: 1.0 ~ 1.7976931348623157E308
+		projectileTrackingRange = 200.0
+
+	#Properties relating to mob aggression
+	[common.aggro_mobs]
+		#If true, nearby mobs are angered and/or scared by the firing of guns.
+		enabled = true
+		#If true, in addition to causing peaceful mobs to panic, firing a gun will also cause nearby hostile mobs to target the shooter.
+		angerHostileMobs = true
+		#Any mobs within a sphere of this radius will aggro on the shooter of an unsilenced gun.
+		#Range: 0.0 ~ 1.7976931348623157E308
+		unsilencedRange = 20.0
+		#Any mobs of defined will not aggro on shooters
+		exemptMobs = []
+
+	#Properties relating to missiles
+	[common.missiles]
+		#The max distance which the explosion is effective to
+		#Range: 0.0 ~ 1.7976931348623157E308
+		explosionRadius = 5.0
+
+	#Properties relating to grenades
+	[common.grenades]
+		#The max distance which the explosion is effective to
+		#Range: 0.0 ~ 1.7976931348623157E308
+		explosionRadius = 5.0
+
+	#Properties relating to stun grenades
+	[common.stun_grenades]
+
+		#Blinding properties of stun grenades
+		[common.stun_grenades.blind]
+			#If true, hostile mobs will be unable to target entities while they are blinded by a stun grenade.
+			blindMobs = true
+
+			[common.stun_grenades.blind.effect_criteria]
+				#Grenade must be no more than this many meters away to have an effect.
+				#Range: 0.0 ~ 1.7976931348623157E308
+				radius = 15.0
+				#Effect will have this duration (in ticks) if the grenade is directly at the player's eyes while looking directly at it.
+				#Range: > 0
+				durationMax = 220
+				#Effect will have this duration (in ticks) if the grenade is the maximum distance from the player's eyes while looking directly at it.
+				#Range: > 0
+				durationMin = 10
+				#Angle between the eye/looking direction and the eye/grenade direction must be no more than half this many degrees to have an effect.
+				#Range: 0.0 ~ 360.0
+				angleEffect = 170.0
+				#After duration is attenuated by distance, it will be further attenuated depending on the angle (in degrees) between the eye/looking direction and the eye/grenade direction. This is done by multiplying it by 1 (no attenuation) if the angle is 0; and by this value if the angle is the maximum within the angle of effect.
+				#Range: 0.0 ~ 1.0
+				angleAttenuationMax = 0.75
+
+-- config/connectivity-common.toml
+
+["Connectivity settings"]
+	#Should login packet size limits be disabled? Error:(IOException("Payload may not be larger than 1048576 bytes")) default:true
+	disableLoginLimits = true
+	#Should play packet size limits be disabled? Error:(Badly compressed packet) default:true
+	disablePacketLimits = true
+	#If enabled all packets exceeding normal limits will be printed to log. default:false
+	debugPrintMessages = false
+	#Set the max login timeout in ticks. 20 ticks = 1 sec, default = 120 seconds
+	#Range: 600 ~ 20000
+	logintimeout = 2400
+	#Set the ingame disconnect timeout for disconnecting players. Default = 60sec
+	#Range: 15 ~ 400
+	disconnectTimeout = 60
+	#Set the amount of minutes for which network packet history data is saved. Default = 5 minutes
+	#Range: 1 ~ 400
+	packetHistoryMinutes = 5
+	#Enable to see the full log output for all resource location exceptions. Default = false
+	showFullResourceLocationException = false
+
+
+-- config/ferritecore-mixin.toml
+#Use a slightly more compact, but also slightly slower representation for block states
+compactFastMap = false
+#Cache the predicate instances used in multipart models
+cacheMultipartPredicates = true
+#Do not create a new MultipartBakedModel instance for each block state using the same multipartmodel. Requires cacheMultipartPredicates to be enabled
+multipartDeduplication = true
+#Deduplicate cached data for blockstates, most importantly collision and render shapes
+blockstateCacheDeduplication = true
+#Avoid creation of new strings when creating ModelResourceLocations
+modelResourceLocations = true
+#Do not keep already-parsed NBT data for partially loaded chunks in memory
+reducedChunkNBT = true
+#Replace the blockstate neighbor table
+replaceNeighborLookup = true
+#Populate the neighbor table used by vanilla. Enabling this slightly increases memory usage, but can help with issues in the rare case where mods access it directly.
+populateNeighborTable = false
+#Do not store the properties of a state explicitly and read themfrom the replace neighbor table instead. Requires replaceNeighborLookup to be enabled
+replacePropertyMap = true
+#Deduplicate vertex data of baked quads in the basic model implementations
+bakedQuadDeduplication = true
+
+
+-- config/fml.toml
+# Enable forge global version checking
+versionCheck = true
+# does the splashscreen run
+splashscreen = true
+defaultConfigPath = "defaultconfigs"
+maxThreads = -1
+
+
+-- config/forge-common.toml
+
+#General configuration settings
+[general]
+	#Defines a default world type to use. The vanilla default world type is represented by 'default'.
+	#The modded world types are registry names which should include the registry namespace, such as 'examplemod:example_world_type'.
+	defaultWorldType = "default"
+
+
+-- config/mapperbase-common.toml
+
+#Bitumen Generation
+[bitumen]
+	#Generate bitumen in the world [true / false]
+	bitumenGeneration = true
+	#Size of bitumen pockets [1-100, default: 24]
+	#Range: 1 ~ 100
+	bitumenSize = 24
+	#Amount of bitumen pocket being generated per chunk [1-100, default: 1]
+	#Range: 1 ~ 100
+	bitumenChance = 1
+	#Minimal height for bitumen pocket generation, [1-254, default: 60]
+	#Range: 1 ~ 254
+	bitumenMinHeight = 60
+	#Maximal height for bitumen pocket generation, must be higher than minimal height [1-255, default: 68]
+	#Range: 1 ~ 255
+	bitumenMaxHeight = 68
+
+#Biome Blacklist: list here the biomes you do not want bitumen ore to be generated in (syntax: "modid:biome". Examples: "minecraft:plains", "biomesoplenty:meadow"...). Note: you can replace the default values.
+[blacklist]
+	#Set to true to switch bitumen ore blacklist to whitelist mode [true / false, default: false]
+	bitumenWhitelist = false
+	#List of blacklisted biomes for bitumen ore generation
+	bitumenBiomeBlacklist = ["minecraft:mountains", "minecraft:wooded_mountains", "minecraft:modified_gravelly_mountains", "minecraft:snowy_taiga_mountains", "minecraft:gravelly_mountains", "minecraft:shattered_savanna_plateau", "minecraft:shattered_savanna", "minecraft:badlands_plateau", "minecraft:modified_badlands_plateau", "minecraft:wooded_badlands_plateau", "minecraft:modified_wooded_badlands_plateau", "minecraft:nether_wastes", "minecraft:soul_sand_valley", "minecraft:basalt_deltas", "minecraft:crimson_forest", "minecraft:warped_forest", "minecraft:the_end", "minecraft:end_barrens", "minecraft:end_midlands", "minecraft:end_highlands", "minecraft:small_end_islands", "minecraft:the_void"]
+
+
+-- config/modernfix-common.toml
+#These JEI plugins will be loaded on the main thread
+blacklist_async_jei_plugins = ["jepb:jei_plugin"]
+
+
+-- config/modernlife-common.toml
+
+[common]
+
+	[common.crafting]
+		#Enables crafting for Chainsaw
+		enableChainsaw = true
+		#Enables crafting for Flashlight
+		enableFlashlight = true
+		#Enables crafting for Bicycle
+		enableBicycle = true
+		#Enables crafting for Speedometer
+		enableSpeedometer = true
+		#Enables crafting for Camera
+		enableCamera = true
+		#Enables crafting for Canvas
+		enableCanvas = true
+		#Enables crafting for Easel
+		enableEasel = true
+		#Enables crafting for Guitar
+		enableGuitar = true
+		#Enables crafting for Guitar Amplifier
+		enableGuitarAmplifier = true
+		#Enables crafting for Chess Board
+		enableChessBoard = true
+		#Enables crafting for Paved Road/Paved Road Ramp
+		enablePavedRoad = true
+		#Enables crafting for Road Marker
+		enableRoadMarker = true
+		#Enables crafting for Refrigerator
+		enableRefrigerator = true
+		#Enables crafting for Trash Can
+		enableTrashCan = true
+		#Enables crafting for Seed Spreader
+		enableSeedSpreader = true
+		#Enables crafting for Deluxe Bed
+		enableDeluxeBed = true
+		#Enables crafting for Extractor
+		enableExtractor = true
+		#Enables crafting for Metal Grate
+		enableGrate = true
+		#Enables crafting for Microwave
+		enableMicrowave = true
+		#Enables crafting for Stove
+		enableStove = true
+		#Enables crafting for Turntable
+		enableTurntable = true
+		#Enables crafting for Toilet
+		enableToilet = true
+		#Enables crafting for Radiator
+		enableRadiator = true
+		#Enables crafting for Power Transmitter
+		enablePowerTransmitter = true
+		#Enables crafting for Power Receiver
+		enablePowerReceiver = true
+		#Enables crafting for Mirror
+		enableMirror = true
+		#Enables crafting for CCTV Screen
+		enableCctvScreen = true
+		#Enables crafting for CCTV Camera
+		enableCctvCamera = true
+		#Enables crafting for Alarm Clock
+		enableAlarmClock = true
+		#Enables crafting for Wall Shelf
+		enableWallShelf = true
+		#Enables crafting for Handgun
+		enableHandgun = false
+
+	[common.camera]
+		#Resolution (in pixels) of pictures taken by the camera
+		cameraResolution = 512
+
+	[common.guitar]
+		#Guitar volume multiplier
+		guitarVolumeBoost = 1.0
+
+	[common.flashlight]
+		#Flashlight light level
+		#Range: 0 ~ 15
+		flashlightLightLevel = 11
+		#How long the flashlight lasts on a full charge (minutes)
+		flashlightFullChargeDuration = 20
+
+
+-- config/supplementaries-common.toml
+
+#Server side blocks configs
+[blocks]
+
+	[blocks.globe]
+		#how many globe trades to give to the wandering trader. This will effectively increase the chance of him having a globe trader. Increase this if you have other mods that add stuff to that trader
+		#Range: 0 ~ 50
+		chance = 2
+
+	[blocks.speaker_block]
+		#Maximum block range
+		#Range: 0 ~ 100000000
+		range = 64
+		#Enable/disable speaker block narrator mode
+		narrator_enabled = true
+
+	[blocks.bellows]
+		#bellows pushes air following this equation: 
+		#air=(sin(2PI*ticks/period)<0), with period = base_period-(redstone_power-1)*power_scaling 
+		#represents base period at 1 power
+		#Range: 1 ~ 512
+		base_period = 78
+		#entities with velocity greated than this won't be pushed
+		#Range: 0.0 ~ 16.0
+		power_scaling = 2.0
+		#velocity increase uses this equation: 
+		#vel = base_vel*((range-entity_distance)/range) with base_vel = base_velocity_scaling/period 
+		#note that the block will push further the faster it's pulsing
+		#Range: 0.0 ~ 64.0
+		base_velocity_scaling = 5.0
+		#sets velocity changed flag when pushing entities +
+		#causes pushing animation to be smooth client side but also restricts player movement when being pushed
+		velocity_changed_flag = true
+		#note that it will still only keep alive the two fire blocks closer to it
+		#Range: 0 ~ 16
+		range = 5
+
+	[blocks.spring_launcher]
+		#spring launcher launch speed
+		#Range: 0.0 ~ 16.0
+		velocity = 1.5
+		#fall distance needed to trigger the automatic spring launch
+		#Range: 0 ~ 512
+		fall_height_required = 5
+
+	[blocks.turn_table]
+		#can rotate entities standing on it?
+		rotate_entities = true
+		#blocks that can't be rotated. Some special ones like chests, beds and pistons are already hardcoded
+		blacklist = ["minecraft:end_portal_frame"]
+
+	[blocks.jar]
+		#Jar liquid capacity: leave at 12 for pixel accuracy
+		#Range: 0 ~ 1024
+		capacity = 12
+		#Allow right click to instantly eat or drink food or potions inside a placed jar.
+		#Disable if you think this ability is op (honey for example). Cookies are excluded
+		drink_from_jar = false
+		#Allows the player to directly drink from jar items
+		drink_from_jar_item = false
+		#Dynamically allows all small mobs inside jars depending on their hitbox size. Tinted jars can accept hostile mbos too
+		jar_auto_detect = false
+
+	[blocks.cage]
+		#Allows all entities to be captured by cages and jars. Not meant for survival
+		allow_all_mobs = false
+		#Allows all baby mobs to be captured by cages
+		cage_allow_all_babies = false
+		#Dynamically allows all small mobs inside cages depending on their hitbox size
+		cage_auto_detect = false
+		#Health percentage under which mobs will be allowed to be captured by cages and jars. Leave at 100 to accept any health level
+		#Range: 1 ~ 100
+		health_threshold = 100
+
+	[blocks.notice_board]
+		#Allows notice boards to accept and display any item, not just maps and books
+		allow_any_item = false
+
+	[blocks.sack]
+		#Penalize the player with slowness effect when carrying too many sacks
+		sack_penalty = true
+		#Maximum number of sacks after which the slowness effect will be applied. each multiple of this number will further slow the player down
+		#Range: 0 ~ 50
+		sack_increment = 2
+		#How many slots should a sack have
+		#Range: 1 ~ 27
+		slots = 9
+
+	[blocks.safe]
+		#Makes safes only breakable by their owner or by a player in creative
+		prevent_breaking = false
+		#Make safes simpler so they do not require keys:
+		#they will be bound to the first person that opens one and only that person will be able to interact with them
+		simple_safes = false
+
+	[blocks.blackboard]
+		#Enable to draw directly on a blackboard using any dye. Gui still only works in black and white
+		colored_blackboard = false
+
+	[blocks.candle_holder]
+		#Candle holder light level
+		#Range: 1 ~ 15
+		light_level = 12
+
+	[blocks.timber_frame]
+		#Replace a timber frame with wattle and daub block when daub is placed in it
+		replace_daub = true
+		#Allow placing a timber frame directly on a block by holding shift
+		swap
+-- config/supplementaries-registry.toml
+
+#Here are configs that need reloading to take effect
+[initialization]
+
+	[initialization.general]
+		#Enable Creative Tab
+		creative_tab = false
+		#Enables custom Configured config screen
+		custom_configured_screen = true
+		#Set to false to disable custom dispenser behaviors (i.e: filling jars) if for some reason they are causing trouble
+		dispensers = true
+		#Creates a creative tab full of filled jars
+		jar_tab = false
+
+	[initialization.entities]
+		firefly = true
+
+	[initialization.blocks]
+		clock_block = true
+		speaker_block = true
+		sack = true
+		#WIP
+		laser_block = false
+		bellows = true
+		hanging_sign = true
+		bomb = true
+		#WIP
+		amethyst_arrow = false
+		cage = true
+		stone_tile = true
+		blaze_rod = true
+		bamboo_spikes = true
+		hourglass = true
+		raked_gravel = true
+		jar = true
+		stick = true
+		rope_arrow = true
+		checker_block = true
+		slingshot = true
+		wattle_and_daub = true
+		stone_lamp = true
+		cog_block = true
+		crank = true
+		copper_lantern = true
+		pancake = true
+		statue = true
+		iron_gate = true
+		bamboo_spikes_tipped = true
+		netherite_trapdoor = true
+		wrench = true
+		fodder = true
+		end_stone_lamp = true
+		globe = true
+		sconce = true
+		candelabra = true
+		timber_frame = true
+		spring_launcher = true
+		safe = true
+		sconce_lever = true
+		#WIP
+		present = true
+		sign_post = true
+		pedestal = true
+		blackboard = true
+		netherite_door = true
+		candle_holder = true
+		flag = true
+		flint_block = true
+		candy = true
+		rope = true
+		notice_board = true
+		redstone_illuminator = true
+		crimson_lantern = true
+		lock_block = true
+		flax = true
+		planter = true
+		wind_vane = true
+		item_shelf = true
+		turn_table = true
+		faucet = true
+		blackstone_lamp = true
+		daub = true
+		gold_trapdoor = true
+		feather_block = true
+		deepslate_lamp = true
+		magma_cream_block = true
+		goblet = true
+		sconce_green = false
+		flute = true
+		pulley_block = true
+		gold_door = true
+		shulker_shell = true
+
+
+== connectivity jar: connectivity-2.4-1.16.5.jar
+        0  2021-10-31 12:54   com/connectivity/config/
+     2655  2021-10-31 12:54   com/connectivity/config/CommonConfiguration.class
+     2410  2021-10-31 12:54   com/connectivity/config/Configuration.class
+     1558  2021-10-31 12:54   com/connectivity/config/ConfigValues.class
+        0  2021-10-31 12:54   com/connectivity/mixin/
+     3045  2021-10-31 12:54   com/connectivity/mixin/CCustomPayloadLoginPacketMixin.class
+     2589  2021-10-31 12:54   com/connectivity/mixin/MixinConfig.class
+     4316  2021-10-31 12:54   com/connectivity/mixin/NettyCompressionDecoderMixin.class
+     2304  2021-10-31 12:54   com/connectivity/mixin/NetworkRegistryMixin.class
+        0  2021-10-31 12:54   com/connectivity/mixin/networkstats/
+      932  2021-10-31 12:54   com/connectivity/mixin/networkstats/CCustomPayloadLoginPacketNameMixin.class
+      911  2021-10-31 12:54   com/connectivity/mixin/networkstats/CCustomPayloadPacketNameMixin.class
+     2514  2021-10-31 12:54   com/connectivity/mixin/networkstats/NettyPacketEncoderMixin.class
+      932  2021-10-31 12:54   com/connectivity/mixin/networkstats/SCustomPayloadLoginPacketNameMixin.class
+      927  2021-10-31 12:54   com/connectivity/mixin/networkstats/SCustomPayloadPlayPacketNameMixin.class
+     1554  2021-10-31 12:54   com/connectivity/mixin/NetworkSystemMixin.class
+     2027  2021-10-31 12:54   com/connectivity/mixin/ResourceLocationExceptionMixin.class
+     3186  2021-10-31 12:54   com/connectivity/mixin/SCustomPayloadLoginPacketMixin.class
+     3181  2021-10-31 12:54   com/connectivity/mixin/SCustomPayloadPlayPacketMixin.class
+     1469  2021-10-31 12:54   com/connectivity/mixin/ServerLoginNetHandlerMixin.class
+     1489  2021-10-31 12:54   com/connectivity/mixin/ServerPlayNetHandlerMixin.class
+     4016  2021-10-31 12:54   com/connectivity/mixin/SimpleChannelMixin.class
+     1723  2021-10-31 12:54   com/connectivity/mixin/SMultiBlockChangePacketMixin.class
+      950  2021-10-31 12:54   connectivity.mixins.json
+== mixin json
+{
+  "required": false,
+  "package": "com.connectivity.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "connectivity.refmap.json",
+  "plugin": "com.connectivity.mixin.MixinConfig",
+  "mixins": [
+    "ResourceLocationExceptionMixin",
+    "CCustomPayloadLoginPacketMixin",
+    "NettyCompressionDecoderMixin",
+    "NetworkRegistryMixin",
+    "NetworkSystemMixin",
+    "SCustomPayloadLoginPacketMixin",
+    "SCustomPayloadPlayPacketMixin",
+    "ServerLoginNetHandlerMixin",
+    "ServerPlayNetHandlerMixin",
+    "SMultiBlockChangePacketMixin",
+    "networkstats.NettyPacketEncoderMixin",
+    "networkstats.CCustomPayloadLoginPacketNameMixin",
+    "networkstats.CCustomPayloadPacketNameMixin",
+    "networkstats.SCustomPayloadLoginPacketNameMixin",
+    "networkstats.SCustomPayloadPlayPacketNameMixin",
+    "SimpleChannelMixin"
+  ],
+  "client": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "minVersion": "0.8"
+}
+== class strings matching keepalive/timeout/disconnect
++io/netty/handler/timeout/ReadTimeoutHandler
+0(I)Lio/netty/handler/timeout/ReadTimeoutHandler;
+KSet the max login timeout in ticks. 20 ticks = 1 sec, default = 120 seconds
+LSet the ingame disconnect timeout for disconnecting players. Default = 60sec
+disconnectTimeout
+loginTimeout
+logintimeout
+playTimeout
+== conn-pk-before.txt
+Network packet summary of last 5 minutes.
+Total kb:0 total rate:0
+
+
+== conn-pk-after.txt
+Network packet summary of last 5 minutes.
+Total kb:27277.08 total rate:113.65
+48.29% SChunkDataPacket r: 54.88kb/s count:1125 maxSize: 16.18kb
+33.09% SUpdateLightPacket r: 37.61kb/s count:1125 maxSize: 16.41kb
+9.95% SCustomPayloadLoginPacket r: 11.31kb/s count:125 maxSize: 218.94kb
+4.64% SUpdateRecipesPacket r: 5.27kb/s count:5 maxSize: 253.11kb
+0.57% SJoinGamePacket r: 0.65kb/s count:5 maxSize: 31.18kb
+next --->
+
+
