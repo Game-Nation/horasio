@@ -8,6 +8,7 @@ use std::io::{BufWriter, Write};
 use std::time::Instant;
 
 mod palette;
+mod varint;
 
 struct Lcg(u64);
 impl Lcg {
@@ -30,6 +31,7 @@ fn ms(t: Instant) -> f64 {
 
 fn main() {
     palette::run(report);
+    varint::run(report);
     // 1. buffered writes: 100k log lines, unbuffered vs BufWriter
     {
         let lines: Vec<String> = (0..100_000).map(|i| format!("request {i} ok\n")).collect();
