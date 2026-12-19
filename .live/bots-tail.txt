@@ -15,6 +15,10 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
+  {
+    modId: 'connectivity',
+    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
+  },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -45,6 +49,10 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
+  {
+    modId: 'connectivity',
+    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
+  },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -75,38 +83,10 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
-  { modId: 'forge', modmarker: 'ANY' },
-  { modId: 'supplementaries', modmarker: '0.18.2' },
-  { modId: 'pamhc2foodcore', modmarker: 'version' },
-  { modId: 'roadstuff', modmarker: '1.16.5-4.3.0' },
-  { modId: 'pizzamod', modmarker: '68' },
-  { modId: 'emotecraft', modmarker: '2.2.7-b.build.47' },
-  { modId: 'selene', modmarker: '1.16.5-1.0' },
-  { modId: 'modernlife', modmarker: '1.16.5-1.15' },
   {
-    modId: 'modernfix',
-    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
-  }
-]
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-Using forgeMods: [
-  { modId: 'minecraft', modmarker: '1.16.5' },
-  { modId: 'minecraftmodernxl', modmarker: '1.0.0' },
-  { modId: 'additionalguns', modmarker: '0.7.1' },
-  { modId: 'voicechat', modmarker: '15' },
-  { modId: 'obfuscate', modmarker: '0.6.3' },
-  { modId: 'cgm', modmarker: '1.2.6' },
-  { modId: 'lazydfu', modmarker: '0.1.3' },
-  { modId: 'cfm', modmarker: '7.0.0-pre22' },
-  { modId: 'playeranimator', modmarker: '0.4.0+1.16.5' },
-  { modId: 'mapperbase', modmarker: '1.16.5-2.4.0.0' },
-  {
-    modId: 'ferritecore',
+    modId: 'connectivity',
     modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
   },
-  { modId: 'vehicle', modmarker: '12' },
-  { modId: 'tickprobe', modmarker: '1.0' },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -137,6 +117,44 @@ Using forgeMods: [
   },
   { modId: 'vehicle', modmarker: '12' },
   { modId: 'tickprobe', modmarker: '1.0' },
+  {
+    modId: 'connectivity',
+    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
+  },
+  { modId: 'forge', modmarker: 'ANY' },
+  { modId: 'supplementaries', modmarker: '0.18.2' },
+  { modId: 'pamhc2foodcore', modmarker: 'version' },
+  { modId: 'roadstuff', modmarker: '1.16.5-4.3.0' },
+  { modId: 'pizzamod', modmarker: '68' },
+  { modId: 'emotecraft', modmarker: '2.2.7-b.build.47' },
+  { modId: 'selene', modmarker: '1.16.5-1.0' },
+  { modId: 'modernlife', modmarker: '1.16.5-1.15' },
+  {
+    modId: 'modernfix',
+    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
+  }
+]
+Using forgeMods: [
+  { modId: 'minecraft', modmarker: '1.16.5' },
+  { modId: 'minecraftmodernxl', modmarker: '1.0.0' },
+  { modId: 'additionalguns', modmarker: '0.7.1' },
+  { modId: 'voicechat', modmarker: '15' },
+  { modId: 'obfuscate', modmarker: '0.6.3' },
+  { modId: 'cgm', modmarker: '1.2.6' },
+  { modId: 'lazydfu', modmarker: '0.1.3' },
+  { modId: 'cfm', modmarker: '7.0.0-pre22' },
+  { modId: 'playeranimator', modmarker: '0.4.0+1.16.5' },
+  { modId: 'mapperbase', modmarker: '1.16.5-2.4.0.0' },
+  {
+    modId: 'ferritecore',
+    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
+  },
+  { modId: 'vehicle', modmarker: '12' },
+  { modId: 'tickprobe', modmarker: '1.0' },
+  {
+    modId: 'connectivity',
+    modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
+  },
   { modId: 'forge', modmarker: 'ANY' },
   { modId: 'supplementaries', modmarker: '0.18.2' },
   { modId: 'pamhc2foodcore', modmarker: 'version' },
@@ -157,49 +175,32 @@ other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 HOLD_INFO version=1.16.5 fml=applied
-KA_RX bot=OxiBot00 id=186603
-KA_RX bot=OxiBot03 id=187028
-KA_RX bot=OxiBot02 id=187349
-KA_RX bot=OxiBot04 id=187135
-KA_RX bot=OxiBot01 id=187499
-HOLD_STATUS {"label":"owner-set","at":1797660589870,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":1140}
-HOLD_STATUS {"label":"owner-set","at":1797660594870,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":6139}
-HOLD_STATUS {"label":"owner-set","at":1797660599872,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":11141}
-KA_RX bot=OxiBot00 id=201646
-KA_RX bot=OxiBot03 id=202046
-KA_RX bot=OxiBot04 id=202146
-KA_RX bot=OxiBot02 id=202397
-KA_RX bot=OxiBot01 id=202548
-HOLD_STATUS {"label":"owner-set","at":1797660604872,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14795,"keepalive_silence_max_ms":1375}
-HOLD_STATUS {"label":"owner-set","at":1797660609873,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14795,"keepalive_silence_max_ms":6376}
-HOLD_STATUS {"label":"owner-set","at":1797660614872,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14795,"keepalive_silence_max_ms":11375}
-KA_RX bot=OxiBot00 id=216696
-KA_RX bot=OxiBot03 id=217097
-KA_RX bot=OxiBot04 id=217146
-KA_RX bot=OxiBot02 id=217397
-KA_RX bot=OxiBot01 id=217596
-HOLD_STATUS {"label":"owner-set","at":1797660619872,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":1324}
-HOLD_STATUS {"label":"owner-set","at":1797660624874,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":6326}
-HOLD_STATUS {"label":"owner-set","at":1797660629873,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":11325}
-KA_RX bot=OxiBot00 id=231696
-KA_RX bot=OxiBot03 id=232145
-KA_RX bot=OxiBot04 id=232197
-KA_RX bot=OxiBot02 id=232399
-KA_RX bot=OxiBot01 id=232597
-HOLD_STATUS {"label":"owner-set","at":1797660634875,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":1327}
-HOLD_STATUS {"label":"owner-set","at":1797660639875,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":6327}
-HOLD_STATUS {"label":"owner-set","at":1797660644875,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":11327}
-KA_RX bot=OxiBot00 id=246696
-KA_RX bot=OxiBot03 id=247145
-KA_RX bot=OxiBot04 id=247244
-KA_RX bot=OxiBot02 id=247445
-KA_RX bot=OxiBot01 id=247645
-HOLD_STATUS {"label":"owner-set","at":1797660649876,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":1328}
-HOLD_STATUS {"label":"owner-set","at":1797660649895,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15051,"keepalive_silence_max_ms":1347}
-RUNG owner-set target=5 alive=5 lost=0
-HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":5,"peak_held":5,"broke_at":null,"rungs":[{"target":5,"joined_now":5,"alive":5,"lost":0,"join_ms":[2400,3400,3000,2500,2900],"join_outcomes":["joined in 2.4s","joined in 3.4s","joined in 3.0s"]}],"hold_seconds":"60","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
-HOLD_DEATHS []
-VERDICT owner-set: HELD all 5 for 60s
-HOLD_ERR (none recorded -- the bots never reached the server)
+KA_RX bot=OxiBot00 id=191758
+KA_RX bot=OxiBot04 id=192019
+KA_RX bot=OxiBot03 id=192162
+KA_RX bot=OxiBot01 id=192351
+KA_RX bot=OxiBot02 id=192484
+HOLD_STATUS {"label":"owner-set","at":1797660593169,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":943}
+HOLD_STATUS {"label":"owner-set","at":1797660598170,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":5943}
+HOLD_STATUS {"label":"owner-set","at":1797660603170,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":10943}
+HOLD_STATUS {"label":"owner-set","at":1797660608170,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":15943}
+HOLD_STATUS {"label":"owner-set","at":1797660613170,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":20943}
+HOLD_STATUS {"label":"owner-set","at":1797660618170,"target":5,"alive":5,"loop_lag_max_ms":24,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":25943}
+HOLD_STATUS {"label":"owner-set","at":1797660623170,"target":5,"alive":0,"loop_lag_max_ms":24,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":30943}
+HOLD_STATUS {"label":"owner-set","at":1797660628170,"target":5,"alive":0,"loop_lag_max_ms":24,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":35943}
+HOLD_STATUS {"label":"owner-set","at":1797660633170,"target":5,"alive":0,"loop_lag_max_ms":38,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":40943}
+HOLD_STATUS {"label":"owner-set","at":1797660638170,"target":5,"alive":0,"loop_lag_max_ms":38,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":45943}
+HOLD_STATUS {"label":"owner-set","at":1797660643169,"target":5,"alive":0,"loop_lag_max_ms":38,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":50942}
+HOLD_STATUS {"label":"owner-set","at":1797660648170,"target":5,"alive":0,"loop_lag_max_ms":38,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":55943}
+HOLD_STATUS {"label":"owner-set","at":1797660653170,"target":5,"alive":0,"loop_lag_max_ms":38,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":60943}
+HOLD_STATUS {"label":"owner-set","at":1797660653182,"target":5,"alive":0,"loop_lag_max_ms":38,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":60955}
+RUNG owner-set target=5 alive=0 lost=5
+RUNG-STOP owner-set first break at 5 (5 gone)
+HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":0,"peak_held":0,"broke_at":5,"rungs":[{"target":5,"joined_now":5,"alive":0,"lost":5,"join_ms":[2500,3100,3200,2800,2500],"join_outcomes":["joined in 2.5s","joined in 3.1s","joined in 3.2s"]}],"hold_seconds":"60","dropped_during_hold":5,"rtt_median_ms":null,"errors":["end: keepAliveError"],"error_counts":{"end: keepAliveError":5}}
+HOLD_DEATHS [{"bot":"OxiBot00","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":29},{"bot":"OxiBot04","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":29},{"bot":"OxiBot03","reason":"keepAliveError","ka_age_ms":30001,"hold_t_s":30},{"bot":"OxiBot01","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":30},{"bot":"OxiBot02","reason":"keepAliveError","ka_age_ms":30000,"hold_t_s":30}]
+VERDICT owner-set: BROKE at 5 -- held 0 of 5
+HOLD_ERR end: keepAliveError
