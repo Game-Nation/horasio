@@ -68,6 +68,15 @@ jobs:
           set -euo pipefail
           ( cd native && cargo build --release --workspace 2>&1 | tail -3 )
           ls -lh native/target/release/*.so
+          # build_mod.sh REFUSES to pack the mixins without a mixin jar on
+          # this repo (run 50435888378 failed exactly there, exit 1 in this
+          # step): fetch it and export MIXIN_SERVER_JAR exactly as
+          # owner-mods does on every green oxihybrid=true run.
+          mkdir -p build
+          if [ ! -f build/mixin-annotations.jar ]; then
+            bash tools/ci/fetch_mixin_jar.sh "" "$PWD/build/mixin-annotations.jar"
+          fi
+          export MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar"
           bash tools/ci/build_mod.sh
           ls -la mods/oxihybrid-core/build/libs/
           unzip -l mods/oxihybrid-core/build/libs/*.jar | grep -E 'natives/|mods.toml'
