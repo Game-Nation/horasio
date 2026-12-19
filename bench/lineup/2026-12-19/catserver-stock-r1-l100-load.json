@@ -1,25 +1,25 @@
 {
   "requested": 100,
-  "joined": 0,
-  "join_seconds": 30.18,
+  "joined": 100,
+  "join_seconds": 130.57,
   "seconds_held": 240.0,
   "play": "full",
-  "ticks_sent": 0,
-  "ticks_expected": 0,
-  "still_connected": 0,
-  "teleports_confirmed": 0,
-  "bots_with_server_position": 0,
-  "reader_started_at_login": 0,
+  "ticks_sent": 4792,
+  "ticks_expected": 480000,
+  "still_connected": 1,
+  "teleports_confirmed": 1,
+  "bots_with_server_position": 1,
+  "reader_started_at_login": 100,
   "bad_packets": 0,
   "fml": true,
-  "fml_mods_known": 0,
-  "fml_registries_acked": 0,
+  "fml_mods_known": 11,
+  "fml_registries_acked": 1600,
   "errors": [
-    "EOFError: connection closed",
-    "EOFError: connection closed",
-    "EOFError: connection closed",
-    "EOFError: connection closed",
-    "EOFError: connection closed"
+    "kicked after join: b'\\xb8\\x01{\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.lang.IndexOutOfBoundsException: Index 5 out'",
+    "kicked after join: b'\\xb8\\x01{\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.lang.IndexOutOfBoundsException: Index 5 out'",
+    "kicked after join: b'\\xb8\\x01{\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.lang.IndexOutOfBoundsException: Index 5 out'",
+    "kicked after join: b'\\xb8\\x01{\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.lang.IndexOutOfBoundsException: Index 5 out'",
+    "kicked after join: b'\\xb8\\x01{\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.lang.IndexOutOfBoundsException: Index 5 out'"
   ],
   "threshold": 256,
   "sent_frames": [
@@ -37,14 +37,128 @@
     ],
     [
       2,
-      36,
-      "23022110666d6c3a",
+      942,
+      "ac070200010d666d",
       null
+    ],
+    [
+      2,
+      20,
+      "130201010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130202010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130203010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130204010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130205010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130206010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130207010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130208010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130209010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "13020a010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "13020b010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "13020c010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "13020d010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "13020e010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "13020f010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130210010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130211010d666d6c",
+      null
+    ],
+    [
+      2,
+      20,
+      "130212010d666d6c",
+      null
+    ],
+    [
+      5,
+      14,
+      "0d000505726f5f52",
+      256
     ]
   ],
-  "framing": null,
+  "framing": "compressed",
   "framing_note": null,
-  "rtt_samples": 0,
-  "rtt_p50_ms": null,
-  "rtt_p95_ms": null
+  "rtt_samples": 14,
+  "rtt_p50_ms": 0.04,
+  "rtt_p95_ms": 0.05
 }
