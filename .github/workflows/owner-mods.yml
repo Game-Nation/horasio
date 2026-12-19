@@ -321,31 +321,33 @@ jobs:
             # are no bots yet and post-hold all 5 are dead ("Player not found",
             # runs 50448741829/50449357694) - so probe at hold+22 s from a
             # background job: joins finish ~15 s in, deaths at +29..30.
+            # printpacket DROPPED (3 arg shapes all "Incorrect argument",
+            # marker always at the end). The wire does not lie: capture
+            # clientbound keep_alive frames on lo (1.16.5 play id 0x1F, under
+            # the 256 B compression threshold so they are plaintext) for the
+            # whole hold - N=0 proves the sender never fires, N~=5 proves it
+            # fires once per bot then stalls, N~=20 puts the loss elsewhere.
             (
               sleep 22
-              for pg in 0 5 10 15; do
+              for pg in 0 5 10 15 20 25 30; do
                 echo "--- player startIndex=$pg"
                 python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsPlayer OxiBot00 5 $pg" 2>&1 | head -25
               done
             ) > "$RUNNER_TEMP/conn-pk-mid.txt" 2>&1 &
             mid_pid=$!
+            ( sudo timeout $(( ${{ inputs.hold }} + 10 )) tcpdump -i lo -nn -s 128 'port 25565 and tcp[((tcp[12:1] & 0xf0) >> 2)] < 0x10 and tcp[((tcp[12:1] & 0xf0) >> 2) + 1] = 0x1f' > "$RUNNER_TEMP/ka-frames.txt" 2>&1 ) &
+            ka_pid=$!
             MOTION="${{ inputs.motion }}" timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
             wait $mid_pid || true
+            wait $ka_pid || true
+            ka_n=$(grep -c "length" "$RUNNER_TEMP/ka-frames.txt" 2>/dev/null || echo 0)
+            echo "::notice title=ka frames on lo::clientbound id=0x1f small frames during hold = $ka_n"
             # Sweep summary pages (rate-sorted, 5 rows, `packetsSummary
-            # <minutes> <startIndex>`), then printpacket. Every 1- and 2-arg
-            # shape failed with "Incorrect argument" and the brigadier marker
-            # sat at the END each time (runs 50448741829/50449357694) = the
-            # command wants one MORE argument than we gave: 2.4's shape is
-            # (name, minutes, index), mirroring packetsPlayer's working 3-arg
-            # form.
+            # <minutes> <startIndex>`).
             {
               for idx in 0 5 10 20 30 40; do
                 echo "--- startIndex=$idx"
                 python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary 5 $idx" 2>&1 | head -25
-              done
-              for c in "printpacket SKeepAlive 5 0" "printpacket KeepAlive 5 0" "printpacket I 5 0" "printpacket bZ 5 0" "printpacket d 5 0" "printpacket bQ 5 0"; do
-                echo "--- $c"
-                python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity $c" 2>&1 | head -12
               done
             } > "$RUNNER_TEMP/conn-pk-after.txt" || true
             wait $tps_pid || true
@@ -538,7 +540,7 @@ jobs:
             else
               echo "== no connectivity jar in this run (mods_mode=${{ inputs.mods_mode }})"
             fi
-            for pk in "$RUNNER_TEMP/conn-pk-before.txt" "$RUNNER_TEMP/conn-pk-mid.txt" "$RUNNER_TEMP/conn-pk-after.txt"; do
+            for pk in "$RUNNER_TEMP/conn-pk-before.txt" "$RUNNER_TEMP/conn-pk-mid.txt" "$RUNNER_TEMP/conn-pk-after.txt" "$RUNNER_TEMP/ka-frames.txt"; do
               [ -f "$pk" ] || continue
               echo "== ${pk##*/}"
               # the after-file now holds summary pages + packetsPlayer pages +
@@ -546,9 +548,9 @@ jobs:
               head -c 24000 "$pk"
               echo
             done
-            if [ -f "$RUNNER_TEMP/srv/latest.log" ]; then
-              echo "== latest.log tail (printpacket writes the dump here)"
-              tail -c 8000 "$RUNNER_TEMP/srv/latest.log"
+            if [ -f "$RUNNER_TEMP/srv/logs/latest.log" ]; then
+              echo "== logs/latest.log tail"
+              tail -c 8000 "$RUNNER_TEMP/srv/logs/latest.log"
               echo
             fi
           } > "$GITHUB_WORKSPACE/.live/conn-study.txt" 2>&1 || true
