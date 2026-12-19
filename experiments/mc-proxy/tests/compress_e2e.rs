@@ -235,9 +235,9 @@ fn status_connection_stays_raw_no_injection() {
     client.send_payload(&handshake(1));
     client.send_payload(&[0x00]);
 
-    // Both echoes come back RAW -- no set_compression may be injected.
-    let echo_hs = client.next_payload().expect("handshake echo");
-    assert_eq!(echo_hs, handshake(1), "handshake echoed raw");
+    // The backend (like a real server) never echoes the handshake; the only
+    // reply is the status request echo, and it must come back RAW -- no
+    // set_compression may be injected on a status connection.
     let echo_req = client.next_payload().expect("status echo");
     assert_eq!(echo_req, vec![0x00], "status echo is the raw request");
     let seen = backend_seen.lock().unwrap().clone();
