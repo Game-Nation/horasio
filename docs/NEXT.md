@@ -908,3 +908,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - 45 bots, heap 2 GB, 25 min: 50528465103 and 50528473905; 0 dropped; per-window p99 8-16 ms after join; no drift.
 - Metric bug found: the printed p99 mean includes the join window. Steady mean is about 10-16 ms, not 40-50 ms. Fixed in owner-mods.yml (steady_mean_ms). Old 40-55 ms numbers are join-inflated.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 23 update (INFRA re-score)
+- 19 runs re-scored (docs/PERF-RESCORE.md): steady p99 8-18 ms in every configuration; join window 167-464 ms in all runs.
+- Next: separate the join spike (staggered vs simultaneous joins at 45 bots).
+- Percent to playable: about 30% (own estimate, unmeasured).

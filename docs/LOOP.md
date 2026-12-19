@@ -1,8 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- INFRA (top, turn 23): re-score the existing 10-window runs from their per-window p99 list (join window excluded) into a table; the join window (200-500 ms) is the next target
-- TICK: join-window spike: find which path runs at join (ServerChunkProvider, lighting, stream); measure only
+- LOAD/INFRA (top, turn 24): join-spike cause: staggered joins (RAMP) vs simultaneous at 45 bots, read join window p99
+- TICK: if the join spike is server-side, find the path at join (ServerChunkProvider, lighting, stream)
 - STUDY: one port from ferrumc (MIT) with NOTICE; bench number only
 
 ## DEAD ENDS
@@ -80,3 +80,6 @@
 22 | DONE | HYBRID | soak-lite, 45 bots, minus-conn, view 6, G1, heap 2 GB, hold 1500 s (25 min), two runs, both success, 45/45 joined, 0 dropped. 50528465103: 50 windows, p99 mean 19.778 ms incl. the join window (461.233 ms); RSS 2.30 GB; GC 86 pauses, max 82.5 ms, 0 full GC, share 0.074%. 50528473905: p99 mean 16.130 ms incl. join window (239.818); RSS 2.44 GB; GC 144 pauses, max 57.0 ms, 0 full GC, share 0.056%. Per-window p99 after the join window (49 windows each) runs 8-16 ms, with no upward drift over 25 min (first 10 vs last 10 windows about equal).
 22 | FINDING | INFRA | METRIC FIX. The "p99_mean_ms" printed by owner-mods.yml includes the first (join) window. With 10 windows, that one window (often 200-500 ms) dominates the mean: 50528465103 mean 19.778 includes 461.2; excluding it, the mean is about 10.8 ms. So every earlier "steady p99 mean" in this ledger (turns 6-21, 40-55 ms at 44-48 bots) is inflated by the join window and is NOT a steady-state number. The 50 ms target question therefore changes: steady p99 is about 10-16 ms at 45 bots in these runs (soak-lite, heap 2 GB); the join window is a separate, one-off spike. Fix in this turn: owner-mods.yml now prints steady_mean_ms (excl the first window) next to p99_mean_ms. Earlier runs are not re-scored (only annotations are available).
 22 | NOTE | ROUTE | next lane for turn 23 is INFRA or TICK or STUDY (HYBRID ran in turn 22); the join-window spike is the next target (join p99 300-500 ms).
+23 | START | INFRA | re-score every owner-mods run with annotations (join window separated from steady windows), table in docs/PERF-RESCORE.md
+23 | DONE | INFRA | 19 runs re-scored from per-window p99 (annotations, no new runs): steady mean p99 (windows 2-10) is 8.2-17.7 ms in every configuration (44 bots median 11.8; 45 bots 13.2; 46 bots heap 2 GB 13.0; 46 heap 3 GB 13.9; 48 heap 2 GB 11.3; 48 heap 3 GB 14.3). Join window p99 is 167-464 ms in all 19 runs. So the earlier 40-55 ms "steady" figures were join-inflated. Kept: docs/PERF-RESCORE.md, docs/PERF-RESCORE-INPUT.txt, tools/ci/rescore_annotations.sh (commit message carries the numbers). Caveat: the join spike may be caused by the bots joining at the same time on the same runner; not yet separated.
+23 | NOTE | ROUTE | next experiment: separate join spike cause: stagger bot joins (RAMP input in hold.js) at 45 bots, one run staggered vs one simultaneous; read join window p99. Dispatched in this turn: see next line.
