@@ -1,6 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
+- HYBRID (top): which mod group costs ~27 ms steady p99 at 48 bots: minus-cgm, minus-emote, minus-road, minus-supp, one run each, dispatched in parallel (compare with the 51-53 ms median)
+- STUDY: first port from valence/ferrumc (MIT), NOTICE entry, bench number
 - STUDY (top): pick one idea from valence or ferrumc (MIT) for chunk/packet send; reimplement in native/ with NOTICE; A/B alternating on the 44-bot setup
 - LOAD: replicate 44 bots x2 and 46 x2 (bar confirmation), dispatch in parallel
 - MEM: ZGC pause replicate only if ZGC stays an arm
@@ -54,3 +56,4 @@
 10 | START | STUDY | search GitHub for Minecraft+Rust projects (incl. ForgeRust, Forge/NeoForge/Fabric); record licence and the one idea to port next into docs/study/MC-RUST-SEARCH.md
 10 | DONE | STUDY | research only, measured nothing. Search gave 8 Minecraft-Rust repos; 6 are no-licence (not copyable), 2 unrelated. Permissive Rust MC projects already in docs/study (horizon-server, feather, ferrumc, valence, hyperion, pkmc, picolimbo, spinel, bamboo, mchprs, gritmc, beichenmc). Written to docs/study/MC-RUST-SEARCH.md. Next: first port of an idea from a permissive project, with a bench number.
 11 | START | HYBRID | control: what the owner mod set costs. mods_mode=none (vanilla Forge, no mods) at 48 bots, minus-conn 48 bots baseline already 3 G1 runs (51-53 ms median); 2 runs of none dispatched in parallel
+11 | DONE | HYBRID | control found the mod set's cost. 48 bots, view-distance 6, 300 s, G1, vanilla Forge (mods_mode=none): 50516000497 and 50516011631, both success, 48/48 joined, 0 dropped. Steady p99 mean 25.314 and 24.375 ms (median 24.8); worst window 109.1 and 125.6 ms; max 1954 and 1412 ms. GC 68-70 pauses, max 75-95 ms, 0 full GC, GC share 0.384-0.385%, alloc 180-198 MB/s, heap 3 GB. Mod set (minus-conn, same settings, turns 6-8): median steady p99 51-53 ms. So the 19 mods roughly double steady p99 at 48 bots (about +27 ms). Caveat: control has no mods, so alloc and GC are not comparable to the mod arm. Kept: nothing (measurement). Next: find which mod group costs the 27 ms (minus-cgm, minus-emote, minus-road, minus-supp, one run each at 48 bots).
