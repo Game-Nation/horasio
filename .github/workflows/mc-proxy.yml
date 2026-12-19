@@ -5,7 +5,9 @@
 # client, counters must agree with both) plus a backend-down EOF case.
 # Loopback timings print as SYNTHETIC and are never claimed as a gain.
 #
-# ZERO DEPENDENCIES like rust-server: cargo test needs no crates.io.
+# ONE DEPENDENCY since rung 3 (turn 24): flate2/zlib-rs for compression
+# termination -- the same harvested crate packet_zlib ships. cargo test
+# fetches it from crates.io (CI has network; the deployed binary needs none).
 permissions:
   contents: read
   actions: read

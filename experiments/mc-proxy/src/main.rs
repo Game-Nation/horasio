@@ -1,10 +1,14 @@
-//! mc-proxy -- transparent TCP front for the Minecraft server port.
+//! mc-proxy -- TCP front for the Minecraft server port.
 //!
 //! Usage:
 //!   mc-proxy [--listen HOST:PORT] [--backend HOST:PORT]
+//!            [--compress-threshold N]
 //! Env (flags win):
-//!   MC_PROXY_LISTEN   default 127.0.0.1:25566
-//!   MC_PROXY_BACKEND  default 127.0.0.1:25565
+//!   MC_PROXY_LISTEN              default 127.0.0.1:25566
+//!   MC_PROXY_BACKEND             default 127.0.0.1:25565
+//!   MC_PROXY_COMPRESS_THRESHOLD  unset = transparent mode; N = rung-3
+//!                                compression termination (backend must run
+//!                                network-compression-threshold=-1)
 //!
 //! Not on any live path: this binary is behind a parity gate (tests/) and
 //! is not started by any deployment workflow.
@@ -36,9 +40,21 @@ fn arg(flag: &str, envvar: &str, default: &str) -> String {
 fn main() {
     let listen = arg("--listen", "MC_PROXY_LISTEN", "127.0.0.1:25566");
     let backend = arg("--backend", "MC_PROXY_BACKEND", "127.0.0.1:25565");
-    match mc_proxy::serve(&listen, &backend) {
+    let ct = arg("--compress-threshold", "MC_PROXY_COMPRESS_THRESHOLD", "");
+    let threshold: Option<u32> = ct.parse::<u32>().ok().filter(|t| *t > 0);
+    let bound = match threshold {
+        Some(t) => mc_proxy::serve_terminating(&listen, &backend, t),
+        None => mc_proxy::serve(&listen, &backend),
+    };
+    match bound {
         Ok(h) => {
-            say(&format!("mc-proxy listening on {} -> {}", h.local, backend));
+            match threshold {
+                Some(t) => say(&format!(
+                    "mc-proxy listening on {} -> {} (compression termination, threshold {})",
+                    h.local, backend, t
+                )),
+                None => say(&format!("mc-proxy listening on {} -> {}", h.local, backend)),
+            }
             // Keep the process alive; counters are reported per connection
             // by the library only through Stats, so poll-print a heartbeat
             // every 30 s for humans reading a journal.

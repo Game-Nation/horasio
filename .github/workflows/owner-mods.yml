@@ -60,6 +60,10 @@ on:
         description: "true = build experiments/mc-proxy and route the bots through it on 127.0.0.1:25566 (rung-2 load gate: does the Rust front hold 48 bots, what does it cost)"
         required: false
         default: "false"
+      proxy_compress:
+        description: "true = rung-3 OFFLOAD: mc-proxy terminates the compression layer (--compress-threshold 256, injects set_compression, zlib-rs) and the backend runs network-compression-threshold=-1 so the JVM stops compressing; routes bots through 25566 like proxy=true"
+        required: false
+        default: "false"
 
 permissions:
   # contents: write so the bots.log tail can be published to .live/ -- the
@@ -80,8 +84,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: rust toolchain (only when oxihybrid=true or proxy=true)
-        if: ${{ inputs.oxihybrid == 'true' || inputs.proxy == 'true' }}
+      - name: rust toolchain (only when oxihybrid=true or proxy=true or proxy_compress=true)
+        if: ${{ inputs.oxihybrid == 'true' || inputs.proxy == 'true' || inputs.proxy_compress == 'true' }}
         uses: ./.github/actions/rust-toolchain
 
       - name: build oxihybrid-core jar (Rust kernels + Java mod)
@@ -103,8 +107,8 @@ jobs:
           echo "oxihybrid_jar=$(wc -c < "$J") sha=$(sha256sum "$J" | cut -c1-16)" >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=oxihybrid built::$J $(wc -c < "$J") bytes"
 
-      - name: build mc-proxy (Rust front, rung-2 load gate)
-        if: ${{ inputs.proxy == 'true' }}
+      - name: build mc-proxy (Rust front, rung-2/3 gate)
+        if: ${{ inputs.proxy == 'true' || inputs.proxy_compress == 'true' }}
         run: |
           set -euo pipefail
           # Zero-dependency crate: no crates.io, no network. This binary is
@@ -225,6 +229,12 @@ jobs:
           echo "mods=$(ls mods/*.jar | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           echo "eula=true" > eula.txt
           RCON_PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 20); printf 'online-mode=false\nserver-port=25565\nmax-players=%s\nview-distance=%s\nenable-rcon=true\nrcon.port=25575\nrcon.password=%s\n' "${{ inputs.bots }}" "${{ inputs.view_distance }}" "$RCON_PW" > server.properties
+          # rung-3 OFFLOAD: with proxy_compress the FRONT owns compression, so
+          # the backend must not compress at all (double-compression would
+          # corrupt every packet). The threshold is the proxy's to choose.
+          if [ "${{ inputs.proxy_compress }}" = "true" ]; then
+            printf 'network-compression-threshold=-1\n' >> server.properties
+          fi
           RUNJAR=$(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer | head -1)
           CP="$(find libraries -name '*.jar' | tr '\n' ':')$RUNJAR"
           mkdir -p "$RUNNER_TEMP/probe/classes/META-INF" && javac --release 8 -nowarn -cp "$CP" -d "$RUNNER_TEMP/probe/classes" "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/bench/tickprobe/TickProbe.java" "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/bench/oxiprobe/LightCallProbe.java" "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/bench/oxiprobe/mixin/LightCallProbeMixin.java" 2>"$RUNNER_TEMP/probe/javac.err" && cp "$GITHUB_WORKSPACE/tools/ci/bench/tickprobe/mods.toml" "$RUNNER_TEMP/probe/classes/META-INF/mods.toml" && cp "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/oxiprobe.mixins.json" "$RUNNER_TEMP/probe/classes/" && (cd "$RUNNER_TEMP/probe/classes" && jar cfm "$RUNNER_TEMP/srv/mods/tickprobe-bench.jar" "$GITHUB_WORKSPACE/tools/ci/bench/oxiprobe/MANIFEST.MF" .) && echo "::notice title=probe::bench tick probe built (measurement only, not gameplay)" || { echo "::warning title=probe::probe build failed"; head -c 300 "$RUNNER_TEMP/probe/javac.err" 2>/dev/null; }
@@ -302,9 +312,13 @@ jobs:
             # when pin=true -- on the real weak host it would share the budget.
             bport=25565
             proxy_pid=""
-            if [ "${{ inputs.proxy }}" = "true" ]; then
+            if [ "${{ inputs.proxy }}" = "true" ] || [ "${{ inputs.proxy_compress }}" = "true" ]; then
               bport=25566
-              "$GITHUB_WORKSPACE/experiments/mc-proxy/target/release/mc-proxy" --listen 127.0.0.1:25566 --backend 127.0.0.1:25565 > "$RUNNER_TEMP/proxy.log" 2>&1 &
+              ct_flag=""
+              if [ "${{ inputs.proxy_compress }}" = "true" ]; then
+                ct_flag="--compress-threshold 256"
+              fi
+              "$GITHUB_WORKSPACE/experiments/mc-proxy/target/release/mc-proxy" --listen 127.0.0.1:25566 --backend 127.0.0.1:25565 $ct_flag > "$RUNNER_TEMP/proxy.log" 2>&1 &
               proxy_pid=$!
               if [ "${{ inputs.pin }}" = "true" ]; then
                 echo "$proxy_pid" | sudo tee /sys/fs/cgroup/horasio-target/cgroup.procs >/dev/null 2>&1 || true
