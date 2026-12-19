@@ -1,8 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- MEM (top, turn 20): heap 2 vs 3 GB at 48 bots, 3 runs per arm (only if MEM is not the last lane; else LOAD)
-- LOAD (top, turn 20 if MEM is skipped): 45 bots x2
+- MEM (top, turn 21): heap 2 vs 3 GB at 48 bots: 2 more runs per arm (runs so far 50525821244, 50525830234)
+- HYBRID or TICK (turn 22): pick the lane touched longest ago
 - LOAD: 45 bots x2 to place the bar between 44 (42.4) and 46 (49.5)
 - MEM: a memory-only check of the palette idea (RSS per section) before any Rust port; only if the speed case is closed
 - HYBRID: owner set at 44 bots for a 24 h soak start (needs owner ok on the run length)
@@ -94,3 +94,5 @@
 20 | START | LOAD | bar placement: 45 bots x2 (minus-conn, view 6, G1, heap 3 GB, 300 s), dispatched in parallel. Ladder so far: 44 bots median 42.4 (4 runs), 46 bots 49.5 (2 runs); 45 fills the gap. The MEM 48-bot heap test is started in the same turn for turn 21 (MEM ran in turns 17 and 19)
 20 | NOTE | LOAD+MEM | dispatched: 45 bots heap 3 GB runs 50525802905, 50525812019 (LOAD, read this turn); 48 bots heap 2 GB run 50525821244 and heap 3 GB run 50525830234 (MEM, read in turn 21, one run per arm so far)
 21 | START | MEM | resume: read 50525821244 vs 50525830234 (48 bots, heap 2 vs 3 GB); add 2 more runs per arm before any default change
+20 | DONE | LOAD | 45 bots, minus-conn, view 6, G1, heap 3 GB, 300 s, two runs, both success, 45/45 joined, 0 dropped. 50525802905: steady p99 mean 53.327 ms, RSS 2.88 GB, GC share 0.183%. 50525812019: 41.545 ms, RSS 2.98 GB, GC share 0.184%. Median 47.4 ms. Ladder at heap 3 GB (steady p99 median): 44 bots 42.4 (4 runs), 45 bots 47.4 (2 runs), 46 bots 52.7 (4 runs, heap-3 arm of turn 19), 48 bots 51-53 (5 runs, turns 6-8). Reading: the bar is 45 bots at heap 3 GB, not 46 (46 is above 50 on the 4-run median). Kept: nothing (measurement). Reading the 46-bot 2-run median of 49.5 (turn 16) is superseded by the 4-run median.
+20 | NOTE | MEM | 48 bots, one run per arm, both success, 48/48 joined, 0 dropped: heap 2 GB 50525821244 steady p99 56.588 ms, RSS 2.33 GB, GC share 0.145%; heap 3 GB 50525830234 51.027 ms, RSS 2.97 GB, GC share 0.221%. Not a median (one run per arm); needs 2 more per arm (turn 21).
