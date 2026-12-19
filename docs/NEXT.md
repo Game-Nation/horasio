@@ -887,3 +887,50 @@ Pin model: java alone in cgroup `horasio-target` (cpu.max 200000/100000, memory.
 
 All steady tick p99 windows < 50 ms at every rung including 48 held players. Join-window p99 still spikes (119–528 ms). GC max pause 92.9 / 121.5 / 93.6 / 159.3 ms; 0 full GCs. Commits: `d9f1cf1` pin, `093d9fd` server-only cgroup, `0ba0334` bash -e hold fix.
 
+---
+
+## CHUNK-12 — oxihybrid flag A/B at 48 bots (2026-12-18, turn 12)
+
+The `oxihybrid` input (commit `d1f746c`) builds `oxihybrid-core`, places the jar
+in `mods/`, and boots with it; `oxihybrid=false` is the same stack without the
+jar. The first two A-arm attempts joined **0 of 48** because a mixin poisoned
+`NettyCompressionEncoder` (`MixinTransformerError` in the probe line):
+
+- `50382837636` (5-mixin config): 0/48. `fe0dbc1` removed `PacketDeflateMixin`
+  — its own register has said "NOT IN THE CONFIG" since 2026-12-15 and the
+  owner pack `545da0c` re-added it against that register.
+- `50409369368` (`PacketDeflateMixin` out, `NetworkCompressMixin` alone on the
+  class): still 0/48, same error — the header's "alone, therefore fine"
+  argument was falsified; `32d0516` removed it too.
+
+Valid A/B after the fix — 48 bots, minus-conn, view-distance 6, hold 300 s,
+heap 3 GB, G1, pin=true, all six runs 48/48 joined, dropped 0:
+
+| arm | run | steady p99 median (excl join) | CPU % one core | notes |
+| --- | --- | --- | --- | --- |
+| A (mod) | [50412379662](https://github.com/Game-Nation/horasio/actions/runs/50412379662) | 51.2 ms | 98 | A3 outlier: stalls 3 lines max 6759 ms — queued as ATTRIB |
+| A (mod) | [50413972855](https://github.com/Game-Nation/horasio/actions/runs/50413972855) | 12.1 ms | 41 | |
+| A (mod) | [50413992466](https://github.com/Game-Nation/horasio/actions/runs/50413992466) | 11.3 ms | 41 | |
+| B (no mod) | [50412390284](https://github.com/Game-Nation/horasio/actions/runs/50412390284) | 13.3 ms | 33 | |
+| B (no mod) | [50413982615](https://github.com/Game-Nation/horasio/actions/runs/50413982615) | 16.0 ms | 58 | |
+| B (no mod) | [50414002574](https://github.com/Game-Nation/horasio/actions/runs/50414002574) | 13.6 ms | 46 | |
+
+Arm medians: A 12.1 ms / 41% CPU, B 13.6 ms / 46% CPU; turn-11 baseline
+(`50380121331`, no mod) was ~15.5 ms / 51%. **Verdict: parity within the
+measured run-to-run noise — no gain claimed, no regression.** The A3 outlier
+(one run at 51 ms / 98% CPU with a 6.8 s stall on identical config) is not
+explained; do not quote the mod's median until ATTRIB runs.
+
+Kernels active under the flag: `afk_idle` JNI (one call per tick, confirmed in
+the hook line), `long_map` reachable via `NativeLongMap` callers;
+`packet_zlib` stays out — its register requires a whole-frame hook plus a
+round-trip test, and on this JDK the probe reports "packet input NOT readable"
+so the kernel would decline anyway. `NetworkCompressMixin` returns only after
+MethodProbe prints `func_179299_a(I)V` bytecode containing `new Deflater`.
+
+Infra kept: GitHub stores at most 50 annotations per check run (run
+`50382837636` emitted 57; the six dropped were exactly the boot-line
+diagnostics) — gc pauses now join into one annotation, the boot-line grep
+matches Mixin's actual wording (`NoClassDefFound`, `Redirector`,
+`Critical injection`) and takes the last six lines, light probe keeps one line.
+

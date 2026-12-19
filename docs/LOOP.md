@@ -1,15 +1,17 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- CHUNK (top): wire one verified Rust kernel on a join hot path behind a flag; parity first, then A/B >=3 runs/arm vs the turn-11 ladder baseline
+- COMPRESS (top): NetworkCompressMixin returns to mixins.json only when MethodProbe prints func_179299_a(I)V bytecode with a visible `new Deflater` (its own register); PacketDeflateMixin stays out until whole-frame hook + round-trip test
+- ATTRIB: A3 (50412379662) ran CPU 98% / steady p99 51 ms / stall 6759 ms while A4/A5 same config ran 41% / 11-12 ms -- find what that run did differently before quoting the mod's median
 - LOAD: repeat 48-bot pinned ladder once more for a median (join-window p99 still 528 ms; steady is fine)
 - HYBRID: same-host/same-load comparison against one alternative hybrid under the same 2 CPU / 4 GB pin
 - COMPAT: investigate 20-mod keepAliveError without rerunning minus-connectivity
 - STUDY: permissive Rust idea from docs/study, reimplement, prove parity before wiring
-- INFRA: keep publishing CI log tails to git when a workflow fails
+- INFRA: owner-mods boot.log tail publish (needs contents:write); the 50-annotation cap per run is documented and worked around
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
+- Mixins on NettyCompressionEncoder on the Forge owner stack: both PacketDeflateMixin and NetworkCompressMixin individually poison the class (MixinTransformerError, 0/48 joined, runs 50382837636 and 50409369368); back only via their register conditions
 - G1 vs ZGC vs ParallelGC; view-distance 4 vs 6 (noise, runs 50140914174..50342585207)
 - mod-jar rustc error unreadable from sandbox: resolved turn 10 by committing .live/mod-jar-tail.txt to the branch (contents:write)
 
@@ -48,6 +50,8 @@
 11 | DONE | LOAD | kept: pin=true (server in 2 CPU / 4 GB cgroup, bots outside) + bash -e hold fix. Ladder minus-conn, vd6, hold 300, heap 3 GB, G1: 20 bots run 50380107820 joined 20/20 drop 0 TPS 20.000 steady p99 win (excl join) med ~7.1 ms CPU 23% one-core RSS 2.91 GB; 28 bots 50380112348 28/28 TPS 20 med ~8.3 ms CPU 25% RSS 2.92 GB; 36 bots 50380117149 36/36 TPS 20 med ~10.3 ms CPU 30% RSS 2.95 GB; 48 bots 50380121331 48/48 TPS 20.000 med ~15.5 ms (worst steady window p99 17.8) CPU 51% RSS 3.03 GB, GC max 159.3 ms. All steady windows < 50 ms at every rung including 48. Join windows still spike (worst p99 119-528 ms). Earlier pin attempt OOM/exit 128 fixed: bots outside cgroup + || brc=$?. URLs: https://github.com/Game-Nation/horasio/actions/runs/50380107820 https://github.com/Game-Nation/horasio/actions/runs/50380112348 https://github.com/Game-Nation/horasio/actions/runs/50380117149 https://github.com/Game-Nation/horasio/actions/runs/50380121331
 
 12 | START | CHUNK | wire a verified Rust kernel on the join/compress path behind a flag (packet_zlib or long_map already parity-tested); parity in CI, then A/B pinned 48-bot arm vs turn-11 baseline 50380121331
+
+12 | DONE | CHUNK | kept: 3-mixin config (VoxelShapeSweep/ChunkListReuse/PlayerTrackingSet), oxihybrid flag builds+places the jar every run, honest deflater-level-1=off hook string, boot-line grep broadened (tail-6, Mixin's real wording), gc pauses joined into one annotation (GitHub stores 50/check-run; run 50382837636 emitted 57 and the dropped six were the diagnostics). Join fix path: A run 50382837636 (5 mixins) joined 0/48 with MixinTransformerError on NettyCompressionEncoder -> fe0dbc1 removed PacketDeflateMixin (its register said out) -> A2 50409369368 still 0/48, same error, so NetworkCompressMixin poisoned the class alone -> 32d0516 removed it too. Valid A/B, 48 bots, minus-conn, vd6, hold 300, heap 3 G, G1, pin: arm A (mod) 50412379662/50413972855/50413992466 all joined 48/48 drop 0, steady p99 median per run 51.2/12.1/11.3 ms (arm median 12.1), CPU 98/41/41%; arm B (no mod) 50412390284/50413982615/50414002574 48/48, p99 med 13.3/16.0/13.6 (median 13.6), CPU 33/58/46%. vs turn-11 baseline 50380121331 (~15.5 ms, 51%): parity within noise, no gain claimed, no regression; A3 outlier queued as ATTRIB. Kernels confirmed under flag: afk_idle JNI per tick; packet_zlib stays out by register (declined: packet input unreadable on this JDK). CI parity: mod-jar 50373603298 green + jar builds in every run. URLs: https://github.com/Game-Nation/horasio/actions/runs/50412379662 https://github.com/Game-Nation/horasio/actions/runs/50412390284 https://github.com/Game-Nation/horasio/actions/runs/50413972855 https://github.com/Game-Nation/horasio/actions/runs/50413982615 https://github.com/Game-Nation/horasio/actions/runs/50413992466 https://github.com/Game-Nation/horasio/actions/runs/50414002574
 
 ## DATES
 - Deadline 2027-01-16; 29 days left on 2026-12-18. No big rewrites after 2027-01-06.
