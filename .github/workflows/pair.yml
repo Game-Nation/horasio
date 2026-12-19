@@ -199,7 +199,12 @@ jobs:
             bash tools/ci/lineup.sh "jars/${{ matrix.name }}.jar" "${{ matrix.name }}" \
               "${{ matrix.variant }}" "${{ matrix.rep }}" "${{ matrix.port }}" "$MOD" 2>&1 \
             | tee "cell-${{ matrix.name }}-${{ matrix.variant }}.log"
-          echo "rc=$?" >> .cell_rc
+          # PIPESTATUS, not $?: the pipeline's own status is tee's (always 0),
+          # which swallowed lineup's failure for four runs straight - the
+          # failure step below never fired and the rust cell left no trace.
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> .cell_rc
+          exit "$rc"
 
       # A failure whose reason lives only in an artifact cannot be read from the
       # place the project is worked in. This writes the reason into the repo,

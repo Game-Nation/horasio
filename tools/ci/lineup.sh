@@ -241,9 +241,11 @@ JPID=$!
 exec 9> "$DIR/cmd"
 
 boot_start=$(date +%s)
-for _ in $(seq 1 240); do
+for bi in $(seq 1 240); do
   grep -q 'Done (' "$DIR/boot.log" 2>/dev/null && break
   kill -0 "$JPID" 2>/dev/null || fail "died during boot"
+  # every 60 iters (2 min) shout into the cell log: reason.txt tails it
+  [ $(( bi % 60 )) -eq 0 ] && echo "boot wait: $((bi*2))s elapsed, no Done yet"
   sleep 2
 done
 grep -q 'Done (' "$DIR/boot.log" || fail "never reached Done"
