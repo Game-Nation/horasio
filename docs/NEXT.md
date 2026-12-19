@@ -82,6 +82,22 @@ port work.
   Bukkit plugins are untouchable. connectivity is a performance mod: its
   removal is FINAL (confirmed 2026-12-18, no mechanism study needed).
 
+- OWNER DIRECTIVES (owner, 2026-12-19, chat): (1) NON-PREMIUM server - never
+  spend time on premium/Mojang login or auth; offline-mode is the target.
+  (2) NOT vanilla - the product must reach Paper/Fabric-class performance with
+  the owner's mods + the 14 Bukkit plugins. (3) Performance mods are fully
+  disposable: remove/replace any of them without asking; after a few tries if
+  something does not work, decide like a sensible person and move on. (4)
+  HYBRIDS ARE SWITCHABLE - if one hybrid holds us back with poor performance,
+  switch to another; run multiple hybrids in parallel to go faster. (5)
+  FORGE-IN-RUST: study every project the owner linked (and his forks), take
+  everything usable - survey + verdicts in docs/study/FORGE-IN-RUST.md;
+  ForgeRust itself is NOT installable (NeoForge 1.21.1, closed source vs our
+  Forge 1.16.5) - patterns only, per the absolute rule. (6) MULTI-AGENT: another
+  agent works this repo from branch arena/2d96bd1f-horasio (iZentric) - post
+  everything (commits to this branch, scoreboard issue #52 comments, PRs) so
+  both agents see each other's work. gh authenticates as MikeyRo96.
+
 - The owner states that they accepted the Minecraft EULA and authorizes
   `eula=true` only for isolated test/bench servers. This does not authorize a
   live server/world. Verify the actual scratch user, filesystem, network and
