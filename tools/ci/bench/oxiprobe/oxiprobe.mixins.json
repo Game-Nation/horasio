@@ -4,7 +4,12 @@
   "package": "bench.oxiprobe.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [],
-  "server": ["LightCallProbeMixin"],
+  "server": [
+    "LightCallProbeMixin",
+    "AiThrottleProbeMixin"
+  ],
   "client": [],
-  "injectors": { "defaultRequire": 0 }
+  "injectors": {
+    "defaultRequire": 0
+  }
 }
