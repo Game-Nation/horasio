@@ -95,28 +95,6 @@
 				#Range: 0.0 ~ 1.0
 				angleAttenuationMax = 0.75
 
--- config/connectivity-common.toml
-
-["Connectivity settings"]
-	#Should login packet size limits be disabled? Error:(IOException("Payload may not be larger than 1048576 bytes")) default:true
-	disableLoginLimits = true
-	#Should play packet size limits be disabled? Error:(Badly compressed packet) default:true
-	disablePacketLimits = true
-	#If enabled all packets exceeding normal limits will be printed to log. default:false
-	debugPrintMessages = false
-	#Set the max login timeout in ticks. 20 ticks = 1 sec, default = 120 seconds
-	#Range: 600 ~ 20000
-	logintimeout = 2400
-	#Set the ingame disconnect timeout for disconnecting players. Default = 60sec
-	#Range: 15 ~ 400
-	disconnectTimeout = 60
-	#Set the amount of minutes for which network packet history data is saved. Default = 5 minutes
-	#Range: 1 ~ 400
-	packetHistoryMinutes = 5
-	#Enable to see the full log output for all resource location exceptions. Default = false
-	showFullResourceLocationException = false
-
-
 -- config/ferritecore-mixin.toml
 #Use a slightly more compact, but also slightly slower representation for block states
 compactFastMap = false
@@ -146,7 +124,6 @@ versionCheck = true
 # does the splashscreen run
 splashscreen = true
 defaultConfigPath = "defaultconfigs"
-# max threads for parallel loading : -1 uses Runtime#availableProcessors
 maxThreads = -1
 
 
@@ -547,121 +524,64 @@ loginTimeout
 logintimeout
 playTimeout
 == conn-pk-before.txt
-Network packet summary of last 5 minutes.
-Total kb:0 total rate:0
+Unknown or incomplete command, see below for error
+connectivity packetsSummary<--[HERE]
 
 
 == conn-pk-mid.txt
 --- player startIndex=0
-Network packet summary for OxiBot00 of last 5 minutes.
-Total kb:6159.41 total rate:25.66
-50.36% SChunkDataPacket r: 12.93kb/s count:225 maxSize: 18.27kb
-33.83% SUpdateLightPacket r: 8.68kb/s count:225 maxSize: 18.46kb
-8.81% SCustomPayloadLoginPacket r: 2.26kb/s count:25 maxSize: 218.94kb
-4.11% SUpdateRecipesPacket r: 1.05kb/s count:1 maxSize: 253.11kb
-0.51% SJoinGamePacket r: 0.13kb/s count:1 maxSize: 31.18kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsPlayer OxiBot00 5 0<--[HERE]
 
 --- player startIndex=5
-Network packet summary for OxiBot00 of last 5 minutes.
-Total kb:6159.41 total rate:25.66
-0.43% STagsListPacket r: 0.11kb/s count:1 maxSize: 26.35kb
-0.27% SEntityVelocityPacket r: 0.07kb/s count:1869 maxSize: 0.01kb
-0.26% RelativeMovePacket r: 0.07kb/s count:1615 maxSize: 0.01kb
-0.23% SyncConfigsPacket r: 0.06kb/s count:1 maxSize: 14.19kb
-0.19% SRecipeBookPacket r: 0.05kb/s count:2 maxSize: 11.46kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsPlayer OxiBot00 5 5<--[HERE]
 
 --- player startIndex=10
-Network packet summary for OxiBot00 of last 5 minutes.
-Total kb:6159.41 total rate:25.66
-0.16% MovePacket r: 0.04kb/s count:846 maxSize: 0.01kb
-0.15% SEntityHeadLookPacket r: 0.04kb/s count:2558 maxSize: 0kb
-0.15% SEntityTeleportPacket r: 0.04kb/s count:301 maxSize: 0.03kb
-0.14% SEntityPropertiesPacket r: 0.04kb/s count:106 maxSize: 0.12kb
-0.11% SEntityMetadataPacket r: 0.03kb/s count:129 maxSize: 0.08kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsPlayer OxiBot00 5 10<--[HERE]
 
 --- player startIndex=15
-Network packet summary for OxiBot00 of last 5 minutes.
-Total kb:6159.41 total rate:25.66
-0.08% SSpawnMobPacket r: 0.02kb/s count:99 maxSize: 0.05kb
-0.07% EntityIDSyncPacket r: 0.02kb/s count:1 maxSize: 4.59kb
-0.02% SChatPacket r: 0.01kb/s count:4 maxSize: 0.37kb
-0.02% SCommandListPacket r: 0.01kb/s count:1 maxSize: 1.23kb
-0.02% SyncGlobeDataPacket r: 0kb/s count:1 maxSize: 1.06kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsPlayer OxiBot00 5 15<--[HERE]
 
 --- player startIndex=20
-Player not found
+Unknown or incomplete command, see below for error
+connectivity packetsPlayer OxiBot00 5 20<--[HERE]
 
 --- player startIndex=25
-Player not found
+Unknown or incomplete command, see below for error
+connectivity packetsPlayer OxiBot00 5 25<--[HERE]
 
 --- player startIndex=30
-Player not found
+Unknown or incomplete command, see below for error
+connectivity packetsPlayer OxiBot00 5 30<--[HERE]
 
 
 == conn-pk-after.txt
 --- startIndex=0
-Network packet summary of last 5 minutes.
-Total kb:31005.96 total rate:129.19
-50.05% SChunkDataPacket r: 64.66kb/s count:1125 maxSize: 18.31kb
-34.13% SUpdateLightPacket r: 44.09kb/s count:1125 maxSize: 18.46kb
-8.74% SCustomPayloadLoginPacket r: 11.29kb/s count:124 maxSize: 218.94kb
-4.08% SUpdateRecipesPacket r: 5.27kb/s count:5 maxSize: 253.11kb
-0.5% SJoinGamePacket r: 0.65kb/s count:5 maxSize: 31.18kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsSummary 5 0<--[HERE]
 
 --- startIndex=5
-Network packet summary of last 5 minutes.
-Total kb:31005.96 total rate:129.19
-0.42% STagsListPacket r: 0.55kb/s count:5 maxSize: 26.35kb
-0.29% SEntityVelocityPacket r: 0.38kb/s count:10161 maxSize: 0.01kb
-0.27% RelativeMovePacket r: 0.35kb/s count:8457 maxSize: 0.01kb
-0.23% SyncConfigsPacket r: 0.3kb/s count:5 maxSize: 14.19kb
-0.18% SRecipeBookPacket r: 0.24kb/s count:10 maxSize: 11.46kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsSummary 5 5<--[HERE]
 
 --- startIndex=10
-Network packet summary of last 5 minutes.
-Total kb:31005.96 total rate:129.19
-0.18% MovePacket r: 0.24kb/s count:4796 maxSize: 0.01kb
-0.16% SEntityHeadLookPacket r: 0.2kb/s count:13286 maxSize: 0kb
-0.15% SEntityTeleportPacket r: 0.2kb/s count:1574 maxSize: 0.03kb
-0.15% SEntityPropertiesPacket r: 0.19kb/s count:564 maxSize: 0.12kb
-0.11% SEntityMetadataPacket r: 0.14kb/s count:637 maxSize: 0.08kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsSummary 5 10<--[HERE]
 
 --- startIndex=20
-Network packet summary of last 5 minutes.
-Total kb:31005.96 total rate:129.19
-0.01% SEntityEquipmentPacket r: 0.02kb/s count:182 maxSize: 0.03kb
-0.01% SChatPacket r: 0.02kb/s count:10 maxSize: 0.37kb
-0.01% SCustomPayloadPlayPacket r: 0.01kb/s count:10 maxSize: 0.62kb
-0.01% SSpawnObjectPacket r: 0.01kb/s count:43 maxSize: 0.06kb
-0.01% SChangeBlockPacket r: 0.01kb/s count:191 maxSize: 0.01kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsSummary 5 20<--[HERE]
 
 --- startIndex=30
-Network packet summary of last 5 minutes.
-Total kb:31157.08 total rate:129.82
-0% SSpawnPlayerPacket r: 0kb/s count:20 maxSize: 0.04kb
-0% I r: 0kb/s count:20 maxSize: 0.04kb
-0% bZ r: 0kb/s count:20 maxSize: 0.04kb
-0% d r: 0kb/s count:5 maxSize: 0.13kb
-0% MessageSyncHeldVehicle r: 0kb/s count:25 maxSize: 0.02kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsSummary 5 30<--[HERE]
 
 --- startIndex=40
-Network packet summary of last 5 minutes.
-Total kb:31157.08 total rate:129.82
-0% SPlayerPositionLookPacket r: 0kb/s count:5 maxSize: 0.04kb
-0% SEntityStatusPacket r: 0kb/s count:25 maxSize: 0.01kb
-0% hc r: 0kb/s count:5 maxSize: 0.03kb
-0% SendLoginMessagePacket r: 0kb/s count:5 maxSize: 0.03kb
-0% SLoginSuccessPacket r: 0kb/s count:5 maxSize: 0.03kb
-next --->
+Unknown or incomplete command, see below for error
+connectivity packetsSummary 5 40<--[HERE]
 
 
 == ka-frames.txt
@@ -674,66 +594,66 @@ listening on lo, link-type EN10MB (Ethernet), snapshot length 128 bytes
 0 packets dropped by kernel
 
 == logs/latest.log tail
-necraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:50:30.036] [RCON Client /127.0.0.1 #5/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:50:30.067] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:50:33.072] [RCON Client /127.0.0.1 #6/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:50:33.101] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:50:35.401] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot00 lost connection: Disconnected
-[19Dec2026 05:50:35.402] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot00 left the game
-[19Dec2026 05:50:35.403] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot00
-[19Dec2026 05:50:36.050] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot01 lost connection: Disconnected
-[19Dec2026 05:50:36.050] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot01 left the game
-[19Dec2026 05:50:36.050] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot01
-[19Dec2026 05:50:36.106] [RCON Client /127.0.0.1 #7/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:50:36.131] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:50:36.131] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: [Rcon: Player not found]
-[19Dec2026 05:50:36.696] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot04 lost connection: Disconnected
-[19Dec2026 05:50:36.696] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot04 left the game
-[19Dec2026 05:50:36.696] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot04
-[19Dec2026 05:50:36.750] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot03 lost connection: Disconnected
-[19Dec2026 05:50:36.750] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot03 left the game
-[19Dec2026 05:50:36.751] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot03
-[19Dec2026 05:50:36.997] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot02 lost connection: Disconnected
-[19Dec2026 05:50:36.998] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot02 left the game
-[19Dec2026 05:50:36.998] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot02
-[19Dec2026 05:50:39.135] [RCON Client /127.0.0.1 #8/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:50:39.165] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:50:39.166] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: [Rcon: Player not found]
-[19Dec2026 05:50:42.169] [RCON Client /127.0.0.1 #9/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:50:42.194] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:50:42.197] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: [Rcon: Player not found]
-[19Dec2026 05:50:45.199] [RCON Client /127.0.0.1 #10/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:50:51.500] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=63280000 total_ms=5868 ns_per_call=92
-[19Dec2026 05:50:58.986] [RCON Client /127.0.0.1 #2/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:51:00.395] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=63300000 total_ms=5870 ns_per_call=92
-[19Dec2026 05:51:12.043] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:51:15.047] [RCON Client /127.0.0.1 #11/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:51:15.072] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:51:18.076] [RCON Client /127.0.0.1 #12/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:51:18.100] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:51:21.104] [RCON Client /127.0.0.1 #13/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:51:21.129] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:51:24.132] [RCON Client /127.0.0.1 #14/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:51:24.156] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:51:27.161] [RCON Client /127.0.0.1 #15/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:51:27.185] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 05:51:30.189] [RCON Client /127.0.0.1 #16/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 05:51:30.255] [Thread-8/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE shutdown calls=63309590 total_ms=5870 ns_per_call=92
-[19Dec2026 05:51:30.290] [Server thread/INFO] [LicensePlates/]: Saved 0 license plates
-[19Dec2026 05:51:30.290] [Server thread/INFO] [ModernFix/]: Shutting down locating executor service
-[19Dec2026 05:51:30.290] [Server thread/INFO] [Garage/]: CarClear: 0 | true
-[19Dec2026 05:51:30.292] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
-[19Dec2026 05:51:30.293] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
-[19Dec2026 05:51:30.293] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
-[19Dec2026 05:51:30.293] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[19Dec2026 05:51:31.205] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[19Dec2026 05:51:31.205] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[19Dec2026 05:51:31.206] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[19Dec2026 05:51:31.206] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[19Dec2026 05:51:31.207] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[19Dec2026 05:51:31.245] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[19Dec2026 05:51:31.249] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[19Dec2026 05:51:31.249] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[19Dec2026 05:51:31.253] [Server thread/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Listener stopped
+5013-8eb5-38bb-8ecc-f9b5ca048233)
+[19Dec2026 05:55:23.878] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:55:26.885] [RCON Client /127.0.0.1 #4/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:55:26.902] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:55:29.905] [RCON Client /127.0.0.1 #5/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:55:29.922] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:55:32.926] [RCON Client /127.0.0.1 #6/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:55:32.943] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:55:35.947] [RCON Client /127.0.0.1 #7/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:55:35.965] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:55:38.968] [RCON Client /127.0.0.1 #8/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:55:38.987] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:55:41.785] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=62880000 total_ms=3227 ns_per_call=51
+[19Dec2026 05:55:41.991] [RCON Client /127.0.0.1 #9/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:55:42.008] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:55:43.734] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=62900000 total_ms=3228 ns_per_call=51
+[19Dec2026 05:55:45.009] [RCON Client /127.0.0.1 #10/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:55:58.850] [RCON Client /127.0.0.1 #2/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:56:04.834] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot00 lost connection: Disconnected
+[19Dec2026 05:56:04.834] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot00 left the game
+[19Dec2026 05:56:04.835] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot00
+[19Dec2026 05:56:04.842] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot01 lost connection: Disconnected
+[19Dec2026 05:56:04.842] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot01 left the game
+[19Dec2026 05:56:04.842] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot01
+[19Dec2026 05:56:04.844] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot02 lost connection: Disconnected
+[19Dec2026 05:56:04.844] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot02 left the game
+[19Dec2026 05:56:04.844] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot02
+[19Dec2026 05:56:04.846] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot03 lost connection: Disconnected
+[19Dec2026 05:56:04.846] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot03 left the game
+[19Dec2026 05:56:04.846] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot03
+[19Dec2026 05:56:04.848] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot04 lost connection: Disconnected
+[19Dec2026 05:56:04.848] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot04 left the game
+[19Dec2026 05:56:04.848] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot04
+[19Dec2026 05:56:11.932] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:56:14.937] [RCON Client /127.0.0.1 #11/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:56:14.955] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:56:17.959] [RCON Client /127.0.0.1 #12/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:56:17.976] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:56:20.980] [RCON Client /127.0.0.1 #13/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:56:20.998] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:56:24.000] [RCON Client /127.0.0.1 #14/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:56:24.017] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:56:27.021] [RCON Client /127.0.0.1 #15/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:56:27.039] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 05:56:30.041] [RCON Client /127.0.0.1 #16/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 05:56:30.090] [Thread-10/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE shutdown calls=62904017 total_ms=3228 ns_per_call=51
+[19Dec2026 05:56:30.129] [Server thread/INFO] [LicensePlates/]: Saved 0 license plates
+[19Dec2026 05:56:30.129] [Server thread/INFO] [ModernFix/]: Shutting down locating executor service
+[19Dec2026 05:56:30.129] [Server thread/INFO] [Garage/]: CarClear: 0 | true
+[19Dec2026 05:56:30.131] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[19Dec2026 05:56:30.131] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[19Dec2026 05:56:30.131] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[19Dec2026 05:56:30.131] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[19Dec2026 05:56:30.796] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19Dec2026 05:56:30.796] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[19Dec2026 05:56:30.797] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19Dec2026 05:56:30.797] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[19Dec2026 05:56:30.797] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19Dec2026 05:56:30.825] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19Dec2026 05:56:30.832] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19Dec2026 05:56:30.832] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19Dec2026 05:56:30.834] [Server thread/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Listener stopped
 
