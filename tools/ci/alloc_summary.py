@@ -24,7 +24,7 @@ def main():
     top = int(sys.argv[2]) if len(sys.argv) > 2 else 10
     out = subprocess.run(["jfr", "print", "--events", "jdk.ObjectAllocationSample", path],
                          capture_output=True, text=True).stdout
-    by_class, by_frame, total = Counter(), Counter(), 0.0
+    by_class, by_frame, by_app, total = Counter(), Counter(), Counter(), 0.0
     for block in out.split("\njdk.ObjectAllocationSample")[1:]:
         cls = re.search(r"objectClass = (\S+)", block)
         w = re.search(r"weight = (.+)", block)
@@ -36,6 +36,15 @@ def main():
         frame = re.search(r"stackTrace = \[\s*\n\s*(.+?)\s*line:", block)
         if frame:
             by_frame[frame.group(1).strip()] += wb
+        # first frame outside the JDK: the caller that asked for the allocation
+        app = None
+        for fm in re.finditer(r"^\s*([\w$.<>]+)\(.*?line:", block, re.M):
+            name = fm.group(1)
+            if not name.startswith(("java.", "jdk.", "sun.", "com.sun.")):
+                app = name
+                break
+        if app:
+            by_app[app] += wb
     if total == 0:
         print("no ObjectAllocationSample events found")
         return
@@ -45,6 +54,9 @@ def main():
         print(f"  {100*wb/total:5.1f}%  {c}")
     print("top allocation sites:")
     for f, wb in by_frame.most_common(top):
+        print(f"  {100*wb/total:5.1f}%  {f}")
+    print("top first non-JDK caller (who asked for the allocation):")
+    for f, wb in by_app.most_common(top):
         print(f"  {100*wb/total:5.1f}%  {f}")
 
 
