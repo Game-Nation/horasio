@@ -1826,9 +1826,22 @@ def check_gc_arm_exists():
 
 
 def main() -> int:
+    # The hook and net classes also import our own Minecraft-free classes
+    # (NativeLibrary, NativeProbe, NativePerf, the jni bindings). build_mod.sh
+    # compiles those in its FIRST javac pass and puts them on the second one's
+    # classpath; this checker has a single pass, so they join `sources` here.
+    # Without them javac answers "package ro.oxihybrid.jni does not exist" and
+    # "cannot find symbol: NativeLibrary" -- run 50514920595, 8 diagnostics.
+    own = (ROOT / "mods/oxihybrid-core/src/main/java/ro/oxihybrid")
     sources = (sorted(MIXIN_DIR.glob("*.java"))
                + sorted(HOOK_DIR.glob("*.java"))
-               + sorted(NET_DIR.glob("*.java")))
+               + sorted(NET_DIR.glob("*.java"))
+               + [own / "core/NativeLibrary.java",
+                  own / "core/NativePerf.java",
+                  own / "core/NativeProbe.java",
+                  own / "core/backend/Backend.java",
+                  own / "core/backend/BackendSelector.java"]
+               + sorted((own / "jni").glob("*.java")))
     ok(bool(sources), f"{len(sources)} source file(s) to compile")
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="mixincheck-"))
