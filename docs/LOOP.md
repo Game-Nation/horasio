@@ -1,6 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
+- STUDY (top): pick one idea from valence or ferrumc (MIT) for chunk/packet send; reimplement in native/ with NOTICE; A/B alternating on the 44-bot setup
+- LOAD: replicate 44 bots x2 and 46 x2 (bar confirmation), dispatch in parallel
+- MEM: ZGC pause replicate only if ZGC stays an arm
 - MEM: re-run ZGC at 48 bots once so the fixed parser reports ZGC pauses (only if ZGC is still an arm we keep)
 - LOAD (top): replicate 44 bots x2 more (confirm the bar), and 46 x2; dispatch in parallel
 - STUDY: port one permissive Rust idea (Hyperion/Valence, Apache/MIT) with NOTICE entry; measure on a bench, not on the server yet
@@ -49,3 +52,4 @@
 9 | START | LOAD | find bot count where steady p99 median < 50 ms: bots 32, 40, 44, two runs each, minus-conn, 300 s, dispatched in parallel
 9 | DONE | LOAD | bot sweep, minus-conn, 300 s, view-distance 6, G1, all success, 0 dropped, all joined. Steady p99 mean (run 1 / run 2, ms): 32 bots 50370503606 29.153, 50370520733 38.625; 40 bots 50370537676 24.113, 50370555588 57.022; 44 bots 50370572693 40.735, 50370589568 26.791. Medians: 32 33.9, 40 40.6, 44 33.8; 48 bots (turns 6-8) 51-53. Worst p99 windows 44: 301.0 and 167.6; max 795 and 968 ms. Caveat: alloc_mb_s null in these six runs because turn 8's gc_summary change skipped G1 lines; fixed in the next commit (checked on a synthetic G1 sample: pauses 2, alloc 48.35 MB/s). Pause counts and join numbers are unaffected. Decision: 44 bots is the working bar candidate (two runs both below 50 ms mean); 48 is above. Needs replicate before it is called a bar.
 10 | START | STUDY | search GitHub for Minecraft+Rust projects (incl. ForgeRust, Forge/NeoForge/Fabric); record licence and the one idea to port next into docs/study/MC-RUST-SEARCH.md
+10 | DONE | STUDY | research only, measured nothing. Search gave 8 Minecraft-Rust repos; 6 are no-licence (not copyable), 2 unrelated. Permissive Rust MC projects already in docs/study (horizon-server, feather, ferrumc, valence, hyperion, pkmc, picolimbo, spinel, bamboo, mchprs, gritmc, beichenmc). Written to docs/study/MC-RUST-SEARCH.md. Next: first port of an idea from a permissive project, with a bench number.
