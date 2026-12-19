@@ -88,6 +88,46 @@ let errors = []
 // stall nor this Node process is the cause -- the packets stopped arriving.
 const deaths = []
 let holdStartedAt = 0
+// THE SOCKET TAP, BECAUSE THE PCAP WAS SYSTEMATICALLY BLIND (turn 20).
+//
+// tcpdump + a full-pcap scanner + a BPF filter all read ZERO keep_alive
+// frames even on the healthy minus-conn control, while KA_RX proved the
+// client was receiving them. Either the wire form is not `09 20 <epoch>`
+// (compression wrapping, id mismatch) or nothing was being sent - and
+// those two mean opposite fixes. This taps the raw TCP socket the client
+// actually reads: every chunk is counted, small/keep_alive-shaped chunks
+// are logged with their first bytes, and TAPSUM reports how many
+// keep_alive-shaped chunks arrived pre-hold vs during the hold.
+const tap = { total: 0, kaPre: 0, kaHold: 0, echoPre: 0, echoHold: 0 }
+const TAP_MAX_LINES = 200
+const KA_CB_BYTES = Buffer.from([0x09, 0x20]) // len 9, clientbound keep_alive
+const KA_SB_BYTES = Buffer.from([0x09, 0x10]) // len 9, serverbound echo
+
+function attachTap (bot, tag) {
+  const sock = bot._client && bot._client.socket
+  if (!sock || typeof sock.on !== 'function' || sock.__oxiTapped) return false
+  sock.__oxiTapped = true
+  sock.on('data', (buf) => {
+    const inHold = holding && holdStartedAt && Date.now() >= holdStartedAt
+    // keep_alive frames are tiny (10-11 B raw, still small when compressed);
+    // only small chunks can be one - a random `09 20` inside a 300 KB chunk
+    // is chunk data, not a control packet.
+    const small = buf.length <= 64
+    const kaAt = small ? buf.indexOf(KA_CB_BYTES) : -1
+    const echoAt = small ? buf.indexOf(KA_SB_BYTES) : -1
+    if (kaAt >= 0) { if (inHold) tap.kaHold++; else tap.kaPre++ }
+    if (echoAt >= 0) { if (inHold) tap.echoHold++; else tap.echoPre++ }
+    if (tap.total >= TAP_MAX_LINES) return
+    if (kaAt >= 0 || echoAt >= 0 || small || tap.total < 30) {
+      tap.total++
+      const head = buf.slice(0, 24).toString('hex')
+      console.log('TAP ' + (inHold ? 'hold' : 'pre') + ' ' + tag +
+                  ' len=' + buf.length + ' ka=' + kaAt + ' echo=' + echoAt +
+                  ' hex=' + head)
+    }
+  })
+  return true
+}
 function recordDeath (bot, i, reason) {
   deaths.push({
     bot: typeof nameOf === 'function' ? nameOf(i) : String(i),
@@ -141,6 +181,13 @@ function spawnOne(i) {
     if (bot._client && typeof bot._client.prependListener === 'function') {
       installVelocityCompatibility(bot._client)
     }
+    // Attach before login so the tap sees the compression setup and every
+    // play-state byte; retry because the socket is created asynchronously.
+    attachTap(bot, nameOf(i))
+    let tapTries = 0
+    const tapTimer = setInterval(() => {
+      if (attachTap(bot, nameOf(i)) || ++tapTries > 20) clearInterval(tapTimer)
+    }, 500)
     if (bot._client && typeof bot._client.on === 'function') {
       bot._client.on('keep_alive', (packet) => {
         const now = Date.now()
@@ -455,6 +502,9 @@ function stopMotion () {
   }
   console.log('HOLD_JSON ' + JSON.stringify(out))
   console.log('HOLD_DEATHS ' + JSON.stringify(deaths))
+  // The wire question in one line: how many keep_alive-shaped chunks did
+  // the raw socket deliver, before vs during the hold?
+  console.log('TAPSUM ' + JSON.stringify(tap))
 
   // THE VERDICT NAMES WHO FAILED.
   let verdict
