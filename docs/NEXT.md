@@ -74,7 +74,7 @@ or E?** If not, skip it. Lightweight oracle checks and microbenchmarks are
 valid gates; do not wait for 100-bot or 24-hour runs before continuing other
 port work.
 
-## QUEUE (refreshed 2026-12-19, turn 27)
+## QUEUE (refreshed 2026-12-19, turn 28 — CI GREEN 50518134183, first ever)
 
 1. DONE (t25): rung-3 compression-termination A/B - KEEP. Server CPU 94.5 -> 57.5 median
    (-39%, no overlap at n=2), proxy +21, net -17%, tick/RSS parity, 48/48 x4.
@@ -103,6 +103,10 @@ port work.
    Pair rust-cell boot-readiness RESOLVED (t26, boot 26 s) - do not
    re-litigate it.
 4. NEXT: owner-mods endurance run at the promoted default
+   (milestone 2026-12-19: ci.yml run 50518134183 SUCCESS — the first green
+   proofs run in the repo's history; every verify-all gate, the mixin stub
+   compile, site/chart/PROBLEMS/HOTSPOTS regeneration and the 2-behind
+   catalog rule are now enforced on every push.)
    (proxy_compress=true, 24 h no-lag evidence for the goal), then STUDY
    ledger, WILD offload continuation (Infrarust = ideas only, AGPL).
 

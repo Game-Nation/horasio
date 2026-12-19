@@ -1193,3 +1193,21 @@ t25: interleaved A/B for rung-3 compression termination = first KEEP of the offl
   vs builders AND the real _handle_fml_loginwrapper capture path - 10/10;
   wired into scripts/verify-all.sh. Local proofs: verify_fml_handshake
   19/19 (60 bots), verify_loadbot_packets ok.
+
+## t28 (2026-12-19): prima rulare CI verde din istoria repo-ului
+
+Run 50518134183 (ci.yml, head 499d5ab7) = **success** — proofs job, toate
+etapele. Lanțul de reparații (9 runde roșii): pin fast-anything 3.1.0;
+pyc urmărit + sweep-ul din pair-merge + mixinul mort +13 linii de umplutură
++ catalog v0.42; rebase peste reparațiile agentului paralel (358dfde1);
+regenerări site/detalii+chart la fiecare sync; STUBS completa (Shadow,
+Redirect, CallbackInfo, Final, Mutable + memberi At/Inject — numiți de
+annotările run-50512691329); sursele de compilecuprind NativeLibrary/Probe/
+Perf+backend+jni (8 diagnostice, run-50514920595); pasul15 prin annotate.py
+(logul pe blob e inaccesibil, annotările + GITHUB_STEP_SUMMARY sunt ochii);
+pair.yml regenerează PROBLEMS.csv cu randurile lui; catalogul re-pointat la
+cel mai recent shipping <2 înainte de fiecare dispatch (href de 7 caractere).
+Mecanici noi: cardurile cer exact 7 hex în href; id-ul de 8 = link mort;
+`git checkout --theirs` în rebase = versiunea UPSTREAM nu a mea (am învățat
+de două ori); două commit-uri identice = push reject → pull --rebase mereu
+înainte de dispatch; dispatch-ul pe sha greșit se anulează imediat.
