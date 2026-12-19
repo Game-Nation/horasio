@@ -246,6 +246,12 @@ jobs:
             node -e "const p=require('minecraft-protocol');p.ping({host:'127.0.0.1',port:25565,version:'1.16.5'}).then(r=>{const f=r.forgeData||null; console.log('ping forgeData='+JSON.stringify(f).slice(0,260)+' modinfo='+JSON.stringify(r.modinfo||null).slice(0,120)+' version='+(r.version&&r.version.name))}).catch(e=>console.log('ping error '+e.message))" 2>&1 | head -1 | cut -c1-200 | while IFS= read -r l; do echo "::notice title=ping::${l//'%'/'%25'}"; done || true
             : > "$RUNNER_TEMP/srv/tickprobe.csv" 2>/dev/null || true
             c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w0=$(date +%s)
+            # ATTRIB covariate: host steal over the same window. Every aggregate
+            # in this batch (LIGHTPROBE 69..126 ns/call, p99 11..22 ms) moved
+            # with the runner, not with the mod; steal is the field that says
+            # how much of the window the hypervisor denied the vCPU.
+            st0=$(awk '/^cpu /{print $9}' /proc/stat 2>/dev/null || true)
+            to0=$(awk '/^cpu /{s=0;for(i=2;i<=9;i++)s+=$i;print s}' /proc/stat 2>/dev/null || true)
             echo "$(( w0 - $(ps -o etimes= -p $pid | tr -d ' ') )) $w0" > "$RUNNER_TEMP/clock.txt"
             (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
             # Bots stay OUTSIDE the target cgroup: on the real 2 vCPU / 4 GB host
@@ -267,6 +273,11 @@ jobs:
             wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
+            st1=$(awk '/^cpu /{print $9}' /proc/stat 2>/dev/null || true)
+            to1=$(awk '/^cpu /{s=0;for(i=2;i<=9;i++)s+=$i;print s}' /proc/stat 2>/dev/null || true)
+            if [ -n "$st0" ] && [ -n "$st1" ] && [ -n "$to0" ] && [ -n "$to1" ] && [ "$to1" -gt "$to0" ] && [ "$((st1-st0))" -ge 0 ]; then
+              echo "STEAL_PCT=$(( (st1-st0)*100 / (to1-to0) ))" >> "$RUNNER_TEMP/bench.env"
+            fi
             echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
             cd "$RUNNER_TEMP/srv"
