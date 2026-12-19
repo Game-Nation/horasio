@@ -313,7 +313,12 @@ jobs:
             fi
             if [ -n "$proxy_pid" ]; then pc0=$(awk '{print $14+$15}' /proc/$proxy_pid/stat 2>/dev/null || true); else pc0=""; fi
             brc=0
+            # connectivity packetsSummary delta probe: totals right before and
+            # right after the hold - the keep_alive count delta says whether the
+            # SERVER sent keep_alives during the silence window (turn 19).
+            python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary" > "$RUNNER_TEMP/conn-pk-before.txt" 2>&1 || true
             MOTION="${{ inputs.motion }}" timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
+            python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary" > "$RUNNER_TEMP/conn-pk-after.txt" 2>&1 || true
             wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
@@ -504,6 +509,12 @@ jobs:
             else
               echo "== no connectivity jar in this run (mods_mode=${{ inputs.mods_mode }})"
             fi
+            for pk in "$RUNNER_TEMP/conn-pk-before.txt" "$RUNNER_TEMP/conn-pk-after.txt"; do
+              [ -f "$pk" ] || continue
+              echo "== ${pk##*/}"
+              head -c 4000 "$pk"
+              echo
+            done
           } > "$GITHUB_WORKSPACE/.live/conn-study.txt" 2>&1 || true
           source tools/ci/identity.sh
           identify ci
