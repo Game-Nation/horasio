@@ -1,7 +1,7 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- LOAD (top, turn 16): read 46-bot runs 50522423254, 50522432864 (resume START 16)
+- LOAD (top, turn 17): 45 bots x2 to place the bar between 44 (42.4) and 46 (49.5); dispatch in parallel
 - MEM: a memory-only check of the palette idea (RSS per section) before any Rust port; only if the speed case is closed
 - HYBRID: owner set at 44 bots for a 24 h soak start (needs owner ok on the run length)
 - LOAD (top, turn 15): 46 bots x2 to find where the median crosses 50 ms; dispatch in parallel
@@ -81,3 +81,4 @@
 15 | DONE | STUDY | negative, measured. rust-patterns run 50522367558 (success, parity ok, synthetic runner-local): palette_read_section_x2000 before 3.988 ms, after 6.866 ms (0.58x); palette_write_section_x2000 3.133 vs 14.104 ms (0.22x). The 4-bit palette is SLOWER in cache for a 4096-entry section; its benefit would be memory (8 KB u16 vs 2 KB + palette), which is not measured here. Kept: the bench entry only; no server change. DEAD END for speed: indirect palette on the read/write path. Other patterns in the same run unchanged: binary_search 739.5x, swap_remove 45.6x, select_nth 26.5x, buffered writes 49.2x, sort_by_cached_key 4.6x, entry_or_insert_with 6.7x.
 15 | NOTE | ROUTE | next experiment started in the same turn: 46 bots x2 (LOAD bar), runs 50522423254, 50522432864, minus-conn, view 6, G1, 300 s. Read in turn 16.
 16 | START | LOAD | resume: read 46-bot runs 50522423254 and 50522432864 from annotations (joined, dropped, steady p99 mean), compare with 44 (median 42.4) and 48 (51-53).
+16 | DONE | LOAD | 46 bots, minus-conn, view 6, G1, 300 s, two runs, both success, 46/46 joined, 0 dropped. 50522423254: steady p99 mean 51.982 ms (worst 387.440, max 1284.880); GC 37 pauses, max 89.2 ms, share 0.196%; CPU 48%, RSS 2.83 GB. 50522432864: 46.960 ms (worst 352.227, max 871.868); GC 33 pauses, max 95.3 ms, share 0.188%; CPU 38%, RSS 2.92 GB. Median 49.5 ms over two runs: right at the bar. Ladder so far (steady p99 median, ms): 44 bots 42.4 (4 runs), 46 bots 49.5 (2 runs), 48 bots 51-53 (5 runs). Kept: nothing (measurement). Reading: the bar sits at about 45-46 bots, not 48; the 2x target (about 40 players per the owner's 2x of other hybrids) is not yet confirmed as a playable count.

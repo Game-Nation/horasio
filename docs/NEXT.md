@@ -877,3 +877,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ## Turn 14 update (LOAD)
 - Bar: 44 bots, steady p99 median 42.4 ms over four runs (50370572693, 50370589568, 50521283586, 50521293496), 0 dropped. 48 bots is above 50 ms. Next: 46 bots x2. Not a 24 h soak yet.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 15-16 update
+- Palette in Rust (valence-idea, 4-bit section): slower in cache (0.58x read, 0.22x write), run 50522367558. Dead end for speed.
+- Ladder, steady p99 median: 44 bots 42.4 ms (4 runs); 46 bots 49.5 ms (runs 50522423254, 50522432864); 48 bots 51-53 ms. Bar is about 45 bots. Next: 45 bots x2.
+- Percent to playable: about 30% (own estimate, unmeasured).
