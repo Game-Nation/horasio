@@ -127,6 +127,9 @@ jobs:
                 cgm-B4) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-*";;
                 cgm-C1) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-* ferritecore-*";;
                 cgm-C2) EX="emotecraft-* player-animation-lib-* roadstuff-* mapperbase-* supplementaries-* selene-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-* Modernxl* Pizzaland_* cfm-* connectivity-*";;
+                minus-conn-emote) EX="connectivity-* emotecraft-* player-animation-lib-*";;
+                minus-conn-road) EX="connectivity-* roadstuff-* mapperbase-*";;
+                minus-conn-supp) EX="connectivity-* supplementaries-* selene-*";;
                 minus-conn) EX="connectivity-*";;
                 only-deps) EX="Modernxl* Pizzaland_* cfm-* connectivity-* ferritecore-* lazydfu-* modernfix-* modernlife-* pamhc2foodcore-* voicechat-*";;
                 *) echo "unknown minus group"; exit 1;;
