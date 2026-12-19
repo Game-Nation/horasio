@@ -10,7 +10,18 @@
 //! is not started by any deployment workflow.
 
 use std::env;
+use std::io::Write;
 use std::time::Duration;
+
+/// Print AND flush. Turn-16's rung-2 gate proved the unflushed version
+/// loses every line: proxy.log was empty at harvest (PROXY_CPU_PCT still
+/// landed, because /proc does not buffer), so the stats annotation never
+/// emitted. stdout to a file is block-buffered; println! alone is not enough.
+fn say(line: &str) {
+    let mut out = std::io::stdout();
+    let _ = writeln!(out, "{}", line);
+    let _ = out.flush();
+}
 
 fn arg(flag: &str, envvar: &str, default: &str) -> String {
     let args: Vec<String> = env::args().collect();
@@ -27,19 +38,19 @@ fn main() {
     let backend = arg("--backend", "MC_PROXY_BACKEND", "127.0.0.1:25565");
     match mc_proxy::serve(&listen, &backend) {
         Ok(h) => {
-            println!("mc-proxy listening on {} -> {}", h.local, backend);
+            say(&format!("mc-proxy listening on {} -> {}", h.local, backend));
             // Keep the process alive; counters are reported per connection
             // by the library only through Stats, so poll-print a heartbeat
             // every 30 s for humans reading a journal.
             loop {
                 std::thread::sleep(Duration::from_secs(30));
-                println!(
+                say(&format!(
                     "mc-proxy stats conns={} active={} up={} down={}",
                     h.stats.conns.load(std::sync::atomic::Ordering::Relaxed),
                     h.stats.active.load(std::sync::atomic::Ordering::Relaxed),
                     h.stats.up.load(std::sync::atomic::Ordering::Relaxed),
                     h.stats.down.load(std::sync::atomic::Ordering::Relaxed)
-                );
+                ));
             }
         }
         Err(e) => {
