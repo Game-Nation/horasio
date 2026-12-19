@@ -1,0 +1,46 @@
+# WILD (turn 15): a Rust proxy in front -- the BRIEF's own example of a
+# WILD experiment. Prototype + oracle parity, nothing on a live path.
+#
+# THE GATE: tests/e2e.rs is byte-for-byte parity (echo backend, pattern
+# client, counters must agree with both) plus a backend-down EOF case.
+# Loopback timings print as SYNTHETIC and are never claimed as a gain.
+#
+# ZERO DEPENDENCIES like rust-server: cargo test needs no crates.io.
+permissions:
+  contents: read
+  actions: read
+name: mc-proxy (WILD Rust front, parity gate)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'experiments/mc-proxy/**'
+      - '.github/workflows/mc-proxy.yml'
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: cargo test (oracle parity) and release build
+        run: |
+          set -euo pipefail
+          for c in "$HOME/.cargo/bin" "$HOME/.oxi-tools/cargo/bin"; do
+            [ -x "$c/cargo" ] && { export PATH="$c:$PATH"; break; }
+          done
+          if ! command -v cargo >/dev/null; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+          fi
+          { echo '```'; cargo --version; rustc --version; } >> "$GITHUB_STEP_SUMMARY"
+          trc=0; brc=0
+          cargo test --release --manifest-path experiments/mc-proxy/Cargo.toml -- --nocapture 2>&1 | tee t.log | tail -40 || trc=$?
+          grep -E "test result|SYNTHETIC|panicked|error\[|^error" t.log | head -20 | while IFS= read -r l; do echo "::notice title=mc-proxy::${l//'%'/'%25'}"; done || true
+          echo "test rc=$trc" >> "$GITHUB_STEP_SUMMARY"
+          cargo build --release --manifest-path experiments/mc-proxy/Cargo.toml 2>&1 | tail -5 | tee -a "$GITHUB_STEP_SUMMARY" || brc=$?
+          ls -la experiments/mc-proxy/target/release/mc-proxy 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=mc-proxy::test rc=$trc build rc=$brc"
+          exit $(( trc + brc ))
