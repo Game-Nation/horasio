@@ -319,29 +319,79 @@ jobs:
             python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary" > "$RUNNER_TEMP/conn-pk-before.txt" 2>&1 || true
             # packetsPlayer only works while a bot is CONNECTED: pre-hold there
             # are no bots yet and post-hold all 5 are dead ("Player not found",
-            # runs 50448741829/50449357694) - so probe at hold+22 s from a
-            # background job: joins finish ~15 s in, deaths at +29..30.
+            # runs 50448741829/50449357694) - so probe early in the hold from
+            # a background job: joins finish ~15 s in (OxiBot00 first, +3 s),
+            # deaths at wall +43..45 (hold_t 28..30), pages run +16..+30.
             # printpacket DROPPED (3 arg shapes all "Incorrect argument",
-            # marker always at the end). The wire does not lie: capture
-            # clientbound keep_alive frames on lo (1.16.5 play id 0x1F, under
-            # the 256 B compression threshold so they are plaintext) for the
-            # whole hold - N=0 proves the sender never fires, N~=5 proves it
+            # marker always at the end). The wire does not lie: the pcap scan
+            # below counts actual keep_alive frames (id 0x20 per minecraft-data
+            # protocol 754; under the 256 B compression threshold so they are
+            # plaintext) - N=0 proves the sender never fires, N~=5 proves it
             # fires once per bot then stalls, N~=20 puts the loss elsewhere.
             (
-              sleep 22
+              sleep 16
               for pg in 0 5 10 15 20 25 30; do
                 echo "--- player startIndex=$pg"
                 python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsPlayer OxiBot00 5 $pg" 2>&1 | head -25
               done
             ) > "$RUNNER_TEMP/conn-pk-mid.txt" 2>&1 &
             mid_pid=$!
-            ( sudo timeout $(( ${{ inputs.hold }} + 10 )) tcpdump -i lo -nn -s 128 'port 25565 and tcp[((tcp[12:1] & 0xf0) >> 2)] < 0x10 and tcp[((tcp[12:1] & 0xf0) >> 2) + 1] = 0x1f' > "$RUNNER_TEMP/ka-frames.txt" 2>&1 ) &
+            ( sudo timeout $(( ${{ inputs.hold }} + 10 )) tcpdump -i lo -nn -s 0 -w "$RUNNER_TEMP/lo.pcap" 'port 25565' > /dev/null 2>&1 ) &
             ka_pid=$!
             MOTION="${{ inputs.motion }}" timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
             wait $mid_pid || true
             wait $ka_pid || true
-            ka_n=$(grep -c "length" "$RUNNER_TEMP/ka-frames.txt" 2>/dev/null || echo 0)
-            echo "::notice title=ka frames on lo::clientbound id=0x1f small frames during hold = $ka_n"
+            # Scan the capture for keep_alive frames. First attempt used BPF
+            # with id 0x1F and captured NOTHING even on the healthy minus-conn
+            # control (50451170899) - minecraft-data says 1.16/754 clientbound
+            # keep_alive = 0x20, serverbound echo = 0x10. Frame = varint len 9
+            # + id + long id; vanilla keepAliveID = Util.getMillis() (epoch ms,
+            # starts 00 00 01) which the client-side KA_RX lines in bots.log
+            # confirm. Pattern 09 20 00 00 01 is ~5 bytes: no false positives.
+            python3 - "$RUNNER_TEMP/lo.pcap" > "$RUNNER_TEMP/ka-frames.txt" 2>&1 <<'PYSCAN' || true
+            import struct, sys
+            try:
+                data = open(sys.argv[1], 'rb').read()
+            except Exception as e:
+                print('pcap missing:', e); sys.exit(0)
+            if data[:4] == b'\xd4\xc3\xb2\xa1':
+                endian, off = '<', 24
+            elif data[:4] == b'\xa1\xb2\xc3\xd4':
+                endian, off = '>', 24
+            else:
+                print('unknown pcap magic', data[:4].hex()); sys.exit(0)
+            cb = sb = 0
+            samples = []
+            while off + 16 <= len(data):
+                _, _, incl, _ = struct.unpack(endian + 'IIII', data[off:off+16])
+                off += 16
+                pkt = data[off:off+incl]; off += incl
+                if len(pkt) < 34 or pkt[12:14] != b'\x08\x00':
+                    continue
+                ihl = (pkt[14] & 0xF) * 4
+                if pkt[23] != 6:
+                    continue
+                t = 14 + ihl
+                if t + 13 >= len(pkt):
+                    continue
+                doff = (pkt[t+12] >> 4) * 4
+                payload = pkt[t+doff:]
+                for i in range(max(0, len(payload) - 12)):
+                    if payload[i] == 0x09 and payload[i+1] == 0x20 and payload[i+2:i+5] == b'\x00\x00\x01':
+                        cb += 1
+                        if len(samples) < 6:
+                            samples.append(payload[i:i+9].hex())
+                        break
+                    if payload[i] == 0x09 and payload[i+1] == 0x10 and payload[i+2:i+5] == b'\x00\x00\x01':
+                        sb += 1
+                        break
+            print('clientbound keep_alive frames:', cb)
+            print('serverbound keep_alive echoes:', sb)
+            for s in samples:
+                print('sample', s)
+            PYSCAN
+            ka_n=$(grep -m1 -oE '[0-9]+$' "$RUNNER_TEMP/ka-frames.txt" 2>/dev/null || echo 0)
+            echo "::notice title=ka wire::clientbound keep_alive frames on lo = $ka_n (serverbound echoes in ka-frames.txt)"
             # Sweep summary pages (rate-sorted, 5 rows, `packetsSummary
             # <minutes> <startIndex>`).
             {

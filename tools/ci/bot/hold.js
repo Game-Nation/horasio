@@ -142,10 +142,15 @@ function spawnOne(i) {
       installVelocityCompatibility(bot._client)
     }
     if (bot._client && typeof bot._client.on === 'function') {
-      bot._client.on('keep_alive', () => {
+      bot._client.on('keep_alive', (packet) => {
         const now = Date.now()
         if (bot.lastKeepAliveAt) kaGapMaxMs = Math.max(kaGapMaxMs, now - bot.lastKeepAliveAt)
         bot.lastKeepAliveAt = now
+        // The id VALUE tells the wire probe exactly what to look for: vanilla
+        // 1.16 keepAliveID = Util.getMillis() (epoch ms, 0x000001.. prefix),
+        // so a tcpdump pattern of `09 20 00 00 01` is only valid if that is
+        // what actually arrives (turn 20).
+        console.log('KA_RX bot=' + nameOf(i) + ' id=' + packet.keepAliveId)
       })
     }
     const frameDiagnostic = process.env.BOT_DIAG_FRAMES === '1'
