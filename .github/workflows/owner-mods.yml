@@ -335,7 +335,7 @@ jobs:
               # the largest instance of each candidate to latest.log.
               for pg in 0 5 10 15; do
                 echo "--- player startIndex=$pg"
-                python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsPlayer OxiBot005 5 $pg" 2>&1 | head -25
+                python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsPlayer OxiBot00 5 $pg" 2>&1 | head -25
               done
               for t in I bZ bQ d; do
                 echo "--- printpacket $t"
