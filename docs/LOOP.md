@@ -1,7 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- MEM (top, turn 18): heap 2 vs 3 GB at 46 bots, 2 more runs per arm (decide RSS-vs-p99 with 4 runs each)
+- MEM (top, turn 20): heap 2 vs 3 GB at 48 bots, 3 runs per arm (only if MEM is not the last lane; else LOAD)
+- LOAD (top, turn 20 if MEM is skipped): 45 bots x2
 - LOAD: 45 bots x2 to place the bar between 44 (42.4) and 46 (49.5)
 - MEM: a memory-only check of the palette idea (RSS per section) before any Rust port; only if the speed case is closed
 - HYBRID: owner set at 44 bots for a 24 h soak start (needs owner ok on the run length)
@@ -89,3 +90,4 @@
 18 | DONE-PARTIAL | TICK | joined / dropped for 50520203559 NOT confirmed: the check-run annotations for that run hold the windows and GC lines only (steady p99 mean 48.620 ms, GC max 88.3 ms, share 0.196%), no joined line. No new claim. Sky-light hot call: no caller in the repo's Java mods (mods/oxihybrid-core has no lighting code); the only hits are native/kernels/light (Rust light kernel, not on the live path), tools/ci/bench/oxiprobe (probe mixin, measurement only) and tools/ci/fetch_server_mods.py. So the call is vanilla lighting; a hook would need a Forge/vanilla mixin target, not a rewrite. Kept: nothing.
 18 | NOTE | MEM | 4-run replicate dispatched in the same turn, 46 bots, minus-conn, view 6, G1, 300 s: heap 2 GB runs 50524745185, 50524763070; heap 3 GB runs 50524754208, 50524771874. Read in turn 19 (annotations). Decide with 4 runs per arm, median and spread.
 19 | START | MEM | resume: read the four runs above; median p99 per arm, RSS, and whether heap 2 GB keeps p99 inside the 3 GB spread
+19 | DONE | MEM | 46 bots, minus-conn, view 6, G1, 300 s, 4 runs per heap arm, all success, 46/46 joined, 0 dropped in all eight runs. Heap 2 GB: 50523730362 48.485, 50523739372 45.575, 50524745185 46.734, 50524763070 28.744; median 46.2 ms, RSS 2.36-2.50 GB, GC share 0.160-0.208%. Heap 3 GB: 50522423254 51.982, 50522432864 46.960, 50524754208 60.560, 50524771874 53.484; median 52.7 ms, RSS 2.83-2.98 GB, GC share 0.188-0.222%. Reading: heap 2 GB has the lower median (6.5 ms) and about 0.5 GB less RSS; the spreads overlap (heap 2 29-49, heap 3 47-61). The rule (median beats the spread) is not clearly met, so the default stays 3 GB. Kept: nothing. Next: heap 2 vs 3 at 48 bots (the bar is 45-46) with 3 runs per arm, to see whether heap 2 keeps the 48-bot tick budget.

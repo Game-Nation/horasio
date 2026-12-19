@@ -886,3 +886,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ## Turn 17 update (MEM)
 - 46 bots, heap 2 GB: 50523730362 (48.485 ms), 50523739372 (45.575 ms); 46/46, 0 dropped; RSS 2.39-2.50 GB vs 2.83-2.92 GB at 3 GB. p99 overlaps. Default stays 3 GB until 4 runs per arm.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 18-19 update (MEM, 4 runs per arm at 46 bots)
+- Heap 2 GB: median 46.2 ms (runs 50523730362, 50523739372, 50524745185, 50524763070); RSS 2.36-2.50 GB.
+- Heap 3 GB: median 52.7 ms (runs 50522423254, 50522432864, 50524754208, 50524771874); RSS 2.83-2.98 GB.
+- Spreads overlap; default stays 3 GB. Next: 48 bots, 3 runs per heap arm.
+- Percent to playable: about 30% (own estimate, unmeasured).
