@@ -270,6 +270,19 @@ jobs:
           DAY=$(date -u +%Y-%m-%d)
           mkdir -p "bench/lineup/$DAY"
           cp -r artifacts/*/bench/lineup/*/. "bench/lineup/$DAY/" 2>/dev/null || true
+          # Every artifact holds the WHOLE checkout of its job's branch state,
+          # including the OTHER variant's stale files. The blanket cp above
+          # extracts alphabetically (rust then stock), so stock's archive
+          # overwrote rust's FRESH row three runs in a row - a green rust cell
+          # (measure exit 0 = 100/100 held) published as "never reached Done".
+          # Re-overlay each variant's own files from the artifact that
+          # produced them; merge_rows then rebuilds raw.csv from the truth.
+          for d in artifacts/*/; do
+            v=$(basename "$d"); v=${v##*-}
+            for f in "$d"bench/lineup/$DAY/*"$v"*; do
+              [ -e "$f" ] && cp -f "$f" "bench/lineup/$DAY/"
+            done
+          done
           python3 bench/lineup/merge_rows.py "bench/lineup/$DAY" || true
           test "$(wc -l < "bench/lineup/$DAY/raw.csv" 2>/dev/null || echo 0)" -gt 1 \
             || { echo "::error::no rows merged -- nothing to publish"; exit 1; }
