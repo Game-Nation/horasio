@@ -17,20 +17,24 @@
     "name": "arclight-1025",
     "port": 25701,
     "state": "measured",
-    "boot_seconds": 106.8,
-    "rss_mb": 2036,
-    "threads": 58,
-    "idle_cpu_pct": 135.86,
-    "cpu_seconds_per_min": 81.51
+    "boot_seconds": 134.7,
+    "rss_mb": 2091,
+    "threads": 64,
+    "idle_cpu_pct": 185.99,
+    "cpu_seconds_per_min": 111.6
   },
   {
     "name": "catserver",
     "port": 25702,
-    "state": "measured",
-    "boot_seconds": 194.7,
-    "rss_mb": 2079,
-    "threads": 65,
-    "idle_cpu_pct": 113.74,
-    "cpu_seconds_per_min": 68.24
+    "state": "not-started",
+    "boot_seconds": null,
+    "tail": [
+      "> 343.30762 KB  (208.0 KB/S)",
+      "> 567.3076 KB  (224.0 KB/S)",
+      "The libraries file download completed, if an error occurs only need re-run the server",
+      "[FoxLaunch] Initializing MCP data..",
+      "[FoxLaunch] Splitting server jar..",
+      "[FoxLaunch] Remapping server jar.."
+    ]
   }
 ]
