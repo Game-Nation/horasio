@@ -1,15 +1,15 @@
 == arclight-1023
    {"name": "arclight-1023", "port": 25700, "state": "died", "boot_seconds": null, "tail": ["at io.izzel.arclight.forgeinstaller.ForgeInstaller.classpath(ForgeInstaller.java:185)", "at io.izzel.arclight.forgeinstaller.ForgeInstaller.install(ForgeInstaller.java:87)", "at io.izzel.arclight.server.Main_Forge$1.afterSetup(Main_Forge.java:14)", "at io.izzel.arclight.common.ArclightMain.run(ArclightMain.java:33)", "at io.izzel.arclight.server.Main_Forge.main(Main_Forge.java:16)", "at io.izzel.arclight.server.Launcher.main(Launcher.java:16)"]}
 == arclight-1025
-   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 90.4, "rss_mb": 2010, "threads": 61, "idle_cpu_pct": 106.94, "cpu_seconds_per_min": 64.16}
+   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 90.3, "rss_mb": 2074, "threads": 58, "idle_cpu_pct": 96.26, "cpu_seconds_per_min": 57.76}
 == catserver
-   {"name": "catserver", "port": 25702, "state": "measured", "boot_seconds": 176.8, "rss_mb": 2035, "threads": 64, "idle_cpu_pct": 132.5, "cpu_seconds_per_min": 79.5}
+   {"name": "catserver", "port": 25702, "state": "measured", "boot_seconds": 142.5, "rss_mb": 1986, "threads": 64, "idle_cpu_pct": 135.79, "cpu_seconds_per_min": 81.48}
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
 | arclight-1023 | — | — | — | — | died |
-| arclight-1025 | 90.4 | 106.94 | 2010 | 61 | measured |
-| catserver | 176.8 | 132.5 | 2035 | 64 | measured |
+| arclight-1025 | 90.3 | 96.26 | 2074 | 58 | measured |
+| catserver | 142.5 | 135.79 | 1986 | 64 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** arclight-1025 — lowest idle CPU (106.94%), 2010 MB RAM.
+**Winner:** arclight-1025 — lowest idle CPU (96.26%), 2074 MB RAM.
