@@ -98,38 +98,38 @@ let holdStartedAt = 0
 // actually reads: every chunk is counted, small/keep_alive-shaped chunks
 // are logged with their first bytes, and TAPSUM reports how many
 // keep_alive-shaped chunks arrived pre-hold vs during the hold.
-const tap = { preChunks: 0, holdChunks: 0, kaAnyPre: 0, kaAnyHold: 0,
-  len9Pre: 0, len9Hold: 0, zlib9Pre: 0, zlib9Hold: 0, lines: 0 }
-const TAP_MAX_LINES = 400
-const KA_CB_BYTES = Buffer.from([0x09, 0x20]) // len 9, clientbound keep_alive
-const KA_SB_BYTES = Buffer.from([0x09, 0x10]) // len 9, serverbound echo
+const tap = { preChunks: 0, holdChunks: 0, len9Pre: 0, len9Hold: 0,
+  kaShapePre: 0, kaShapeHold: 0, kaShapeId: null,
+  len9Ids: {}, len9Lines: 0, sampleLines: 0 }
+const TAP_LEN9_LINES = 300 // len9 lines get their own budget: v2's single
+// cap was burned by hold-sample lines and the KA lines never got logged
+const TAP_SAMPLE_LINES = 50
 
 function tapOnData (tag) {
   return (buf) => {
     const inHold = holding && holdStartedAt && Date.now() >= holdStartedAt
     if (inHold) tap.holdChunks++; else tap.preChunks++
-    // UNGATED counts: a keep_alive coalesced into a big chunk must still be
-    // counted (the pcap scanner's blind spot), and first-byte-09 small chunks
-    // show the real wire form (raw 09 20 vs compressed 09 78 9c ...).
-    const kaAny = buf.indexOf(KA_CB_BYTES)
-    const echoAny = buf.indexOf(KA_SB_BYTES)
-    if (kaAny >= 0) { if (inHold) tap.kaAnyHold++; else tap.kaAnyPre++ }
-    if (echoAny >= 0 && buf.length <= 64) { if (inHold) tap.kaAnyHold++; else tap.kaAnyPre++ }
     if (buf.length <= 64 && buf[0] === 0x09) {
+      const idb = buf[1]
+      const key = 'x' + idb
+      tap.len9Ids[key] = (tap.len9Ids[key] || 0) + 1
       if (inHold) tap.len9Hold++; else tap.len9Pre++
-      if (buf[1] === 0x78 || buf[1] === 0x9c || buf[1] === 0xda) {
-        if (inHold) tap.zlib9Hold++; else tap.zlib9Pre++
+      // keep_alive SHAPE with any id byte: len 9 + id + long whose top
+      // 5 bytes are zero (ids are ~8.4e5 = uptime ms, so 00 00 00 00 00).
+      const shape = buf.length >= 7 && buf[2] === 0 && buf[3] === 0 &&
+                    buf[4] === 0 && buf[5] === 0 && buf[6] === 0
+      if (shape) {
+        if (inHold) { tap.kaShapeHold++; tap.kaShapeId = idb } else tap.kaShapePre++
       }
-      if (tap.lines < TAP_MAX_LINES) {
-        tap.lines++
+      if (tap.len9Lines < TAP_LEN9_LINES) {
+        tap.len9Lines++
         console.log('TAP ' + (inHold ? 'hold' : 'pre') + ' ' + tag +
-                    ' len9 len=' + buf.length + ' hex=' +
+                    ' len9 id=' + idb + ' shape=' + shape +
+                    ' len=' + buf.length + ' hex=' +
                     buf.slice(0, 24).toString('hex'))
       }
-    } else if (inHold && tap.lines < TAP_MAX_LINES) {
-      // A sample of ordinary hold-phase chunks: proves the tap is alive
-      // during the hold at all (the v1 cap was burned by the FML login).
-      tap.lines++
+    } else if (inHold && tap.sampleLines < TAP_SAMPLE_LINES) {
+      tap.sampleLines++
       console.log('TAP hold ' + tag + ' chunk len=' + buf.length +
                   ' hex=' + buf.slice(0, 16).toString('hex'))
     }
