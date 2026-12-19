@@ -1,1 +1,1 @@
-2026-12-19,catserver,stock,1,51,G1-jdk11,100,100,0,130.32,2.97,15.90,0.13,1420,1579,20.000,20.000,0.870,4.262,0,100,measured,tick_p50=0.870ms p95=4.262ms din 40 ferestre de 5s; 0 overruns; tps=20.000; rtt_p50=0.03ms; nivel=100; nativ neconfirmat; gc_pauze=161 total=2514.192ms max=78.229ms,
+2026-12-19,catserver,stock,1,31,G1-jdk11,100,100,0,130.28,4.37,17.80,0.13,1419,1625,20.000,20.000,0.999,3.661,0,100,measured,tick_p50=0.999ms p95=3.661ms din 40 ferestre de 5s; 0 overruns; tps=20.000; rtt_p50=-ms; nivel=100; nativ neconfirmat; gc_pauze=144 total=1923.387ms max=73.466ms,
