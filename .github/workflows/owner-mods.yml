@@ -320,13 +320,11 @@ jobs:
                 echo "PROXY_CPU_PCT=$(( (pc1-pc0)*100 / ((w1-w0)*hz) ))" >> "$RUNNER_TEMP/bench.env"
               fi
               echo "proxy_pid=$proxy_pid bport=$bport" >> "$GITHUB_STEP_SUMMARY"
-              # Diagnostic for the missing stats annotation (turn 16): five
-              # runs emitted PROXY_CPU from this block but no log lines --
-              # print what head/tail would have seen, as one annotation, so
-              # the next run answers "empty file" vs "emitted but dropped".
-              echo "::notice title=mc-proxy file::size=$(wc -c < "$RUNNER_TEMP/proxy.log" 2>/dev/null || echo missing) alive=$(kill -0 "$proxy_pid" 2>/dev/null && echo yes || echo no) first=$(head -c 90 "$RUNNER_TEMP/proxy.log" 2>/dev/null | tr '\n' '|' | cut -c1-90)"
-              head -1 "$RUNNER_TEMP/proxy.log" 2>/dev/null | cut -c1-200 | while IFS= read -r l; do echo "::notice title=mc-proxy::${l//'%'/'%25'}"; done || true
-              tail -1 "$RUNNER_TEMP/proxy.log" 2>/dev/null | cut -c1-300 | while IFS= read -r l; do echo "::notice title=mc-proxy stats::${l//'%'/'%25'}"; done || true
+              # The proxy log is NOT annotated here: six runs emitted
+              # PROXY_CPU from this exact block but no ::notice lines from
+              # it reached GitHub, while "bots rc" two lines later did.
+              # The emit moved to the GC-summary step (known-good annotator);
+              # see the proxy block there.
               kill "$proxy_pid" 2>/dev/null || true
             fi
             echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
@@ -425,6 +423,16 @@ jobs:
           [ -f tickprobe.csv ] && echo "::notice title=tick p99::$(awk '{for(i=1;i<=NF;i++){split($i,a,"="); if(a[1]=="p99_ms"){n++; s+=a[2]; if(a[2]+0>m)m=a[2]+0} if(a[1]=="max_ms"&&a[2]+0>mx)mx=a[2]+0}} END{if(n>0) printf "windows=%d p99_mean_ms=%.3f p99_worst_ms=%.3f max_ms=%.3f", n, s/n, m, mx; else print "no windows"}' tickprobe.csv)"
           grep -a "LIGHTPROBE" "$RUNNER_TEMP/srv/boot.log" 2>/dev/null | tail -1 | while IFS= read -r l; do echo "::notice title=light probe::$l"; echo "$l" >> "$GITHUB_STEP_SUMMARY"; done || true
           [ -f "$RUNNER_TEMP/bench.env" ] && echo "::notice title=cpu and rss::$(tr '\n' ' ' < "$RUNNER_TEMP/bench.env")"
+          # mc-proxy log emit lives HERE, not in the hold block: six runs
+          # produced PROXY_CPU there but none of its ::notice lines reached
+          # GitHub, while the plain echo after them did. This step annotates
+          # reliably (thread/cpu/tps/p99 all land), so the log -- complete
+          # now, the proxy is killed -- gets its size, first and last line.
+          if [ -f "$RUNNER_TEMP/proxy.log" ]; then
+            echo "::notice title=mc-proxy file::size=$(wc -c < "$RUNNER_TEMP/proxy.log") first=$(head -c 90 "$RUNNER_TEMP/proxy.log" | tr '\n' '|' | cut -c1-90)"
+            head -1 "$RUNNER_TEMP/proxy.log" | cut -c1-200 | while IFS= read -r l; do echo "::notice title=mc-proxy::${l//'%'/'%25'}"; done || true
+            tail -1 "$RUNNER_TEMP/proxy.log" | cut -c1-300 | while IFS= read -r l; do echo "::notice title=mc-proxy stats::${l//'%'/'%25'}"; done || true
+          fi
           # ATTRIB: the two per-thread CPU windows the boot step started next
           # to the hold. One line each: sum (cross-checks CPU_PCT_ONE_CORE)
           # and the top 12 threads by ticks burned.
