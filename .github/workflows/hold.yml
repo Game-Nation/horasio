@@ -96,6 +96,14 @@ on:
         description: "comma list: arclight-pack,arclight-mods-plugins,oxihybrid,forge,catserver"
         type: string
         default: "arclight-pack,arclight-mods-plugins"
+      mods_ex:
+        # The owner asked which mod made Arclight refuse to boot. The pack is
+        # copied jar by jar, so a glob list here removes exactly those jars
+        # from every arm of this run: run it once empty (control) and once
+        # with "ferritecore-* modernfix-*" and the receipts answer.
+        description: "space-separated glob patterns of pack jars to EXCLUDE (e.g. ferritecore-* modernfix-*)"
+        type: string
+        default: ""
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.
@@ -542,6 +550,7 @@ jobs:
           # asked for and no receipt appeared. A green hold with no evidence is
           # worse than a red one, because it gets quoted.
           set +e
+          export MODS_EX="${{ inputs.mods_ex || '' }}"
           bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a srv/mf/hold-run.txt
           rc=${PIPESTATUS[0]}
           echo "== mf_hold exit=$rc"

@@ -393,9 +393,17 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
       pack="bench/lineup/modpack/mods"
       n=0
       if [ -d "$pack" ]; then
-        for m in "$pack"/*.jar; do [ -f "$m" ] && cp -f "$m" "$dir/mods/" && n=$((n+1)); done
+        # MODS_EX removes named jars from this arm -- the bisect knob for
+        # "which mod refuses to boot". Patterns are globs matched against the
+        # file name, same shape as owner-mods.yml's exclude groups.
+        for m in "$pack"/*.jar; do
+          [ -f "$m" ] || continue
+          b=$(basename "$m"); skip=0
+          for pat in ${MODS_EX:-}; do case "$b" in $pat) skip=1;; esac; done
+          if [ "$skip" = 1 ]; then say "  exclus: $b (MODS_EX)"; else cp -f "$m" "$dir/mods/" && n=$((n+1)); fi
+        done
       fi
-      say "  moduri pe server: $n (din $pack)"
+      say "  moduri pe server: $n (din $pack)${MODS_EX:+, MODS_EX=$MODS_EX}"
 
       # PLUGINS, AND THE PROOF THAT THEY LOADED RATHER THAN LANDED.
       # ---------------------------------------------------------
