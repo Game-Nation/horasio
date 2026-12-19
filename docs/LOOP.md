@@ -1,9 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- TICK (top, turn 27): read 50534340444 (staggered join alloc profile): name the top 3 sites on the join window; decide the next Rust candidate from them only
-- STUDY: only if the profile names a chunk or entity path (valence/horizon MIT) with a bench
-- INFRA: nothing pending
+- TICK (top, turn 28): move the caller section to the first annotation (cap 10) so the caller split is readable; then one caller-split run
+- STUDY: only if the caller split names a chunk or entity path (valence/horizon MIT) with a bench
+- INFRA: fix the window count note (11 vs 10 windows) in the workflow summary
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
@@ -98,3 +98,5 @@
 27 | START | TICK | split the join-window allocations by caller: alloc_summary.py now prints the first non-JDK frame (who asked for the allocation). Fresh staggered alloc run (45 bots, heap 2 GB, spacing 400 ms, alloc_profile=true, 300 s), one run; the earlier alloc run 50534340444 has no caller split
 27 | NOTE | TICK | dispatched caller-split alloc run 50535663218 (staggered, 45 bots, heap 2 GB, alloc_profile=true); read in turn 28
 27 | NOTE | TICK | 50535663218 read: the caller split was hidden by the 10-annotation cap (the sites line showed frames). Fixed: the sites annotation now prints the non-JDK callers. Re-run dispatched: 50536524284 (same settings); read in turn 28
+27 | DONE-PARTIAL | TICK | caller split NOT read. Run 50536524284 (staggered 45 bots, heap 2 GB, alloc_profile=true, success; joined 45, dropped 0): the step summary has the full alloc.txt, but (a) the annotation cap (10 per step) does not show the caller section, and (b) the artifact alloc-summary (exists: total_count 1) cannot be downloaded from the sandbox (blob host returns EOF). Top classes/frames of this run: DirectMethodHandle.allocateInstance 10.8%, StreamSupport.stream 7.8%, ForgeHooks.getEntityVisibilityMultiplier 4.4%, SkyLightEngine.func_215480_b 4.2%, Spliterators.spliterator 3.8%; sampled weight 34736 MB. Steady mean 26.6 ms in this run (11 windows, includes window 2 at 59.5 ms) with p99 worst 213.8 ms (join). Heap 2 GB GC max 67.1 ms, share 0.269%. Not a steady-state claim: the window set is 11, not 10. Kept: tools/ci/alloc_summary.py caller section (code only, prints in the step summary).
+27 | NOTE | ROUTE | blocker with default: artifact download blocked from the sandbox (EOF on blob host); default: read the step summary via the owner's Actions UI or move the caller section into an annotation that is printed first (next turn).

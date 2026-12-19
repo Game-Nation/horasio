@@ -928,3 +928,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - VarInt encode bench (ferrumc idea, MIT): 1.00x, no gain. Palette bench again slower (0.08-0.22x write).
 - Staggered alloc profile dispatched: 50534340444; read next turn.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 27 update (TICK caller split, partial)
+- Staggered alloc runs 50535663218 and 50536524284 (success, 45/45, 0 dropped): top sites unchanged (method handles ~11%, streams ~8%, Forge visibility ~4%, sky-light ~4%).
+- Caller split not readable yet (annotation cap; artifact download EOF from the sandbox). Next: move the caller section to the first annotation.
+- Percent to playable: about 30% (own estimate, unmeasured).
