@@ -478,14 +478,41 @@ jobs:
           text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
           Path(dst).write_text("\n".join(text.splitlines()[-400:]) + "\n")
           PY
+          # Fix-lane study for the keepAliveError (turn 19): publish the
+          # generated mod configs (which keys does connectivity actually
+          # expose?) plus a mixin/keepalive inventory of the connectivity
+          # jar. Facts only - the jar itself stays in the private release.
+          {
+            echo "== generated configs after boot"
+            for cf in "$RUNNER_TEMP"/srv/config/*.toml "$RUNNER_TEMP"/srv/config/*/*.toml; do
+              [ -f "$cf" ] || continue
+              echo "-- ${cf#"$RUNNER_TEMP/srv/"}"
+              head -c 4000 "$cf"
+              echo
+            done
+            cjar=$(ls "$RUNNER_TEMP"/owner-mods/connectivity-*.jar 2>/dev/null | head -1 || true)
+            if [ -n "$cjar" ]; then
+              echo "== connectivity jar: ${cjar##*/}"
+              unzip -l "$cjar" | grep -iE "mixin|keepalive|timeout|config" || true
+              echo "== mixin json"
+              unzip -p "$cjar" '*.mixins.json' 2>/dev/null | head -c 3000 || true
+              echo
+              rm -rf /tmp/connx && mkdir -p /tmp/connx
+              unzip -o -q "$cjar" -d /tmp/connx || true
+              echo "== class strings matching keepalive/timeout/disconnect"
+              find /tmp/connx -name '*.class' -print0 2>/dev/null | xargs -0 strings 2>/dev/null | grep -iE "keepalive|disconnecttimeout|logintimeout|keep.?alive|timeout" | sort -u | head -60 || true
+            else
+              echo "== no connectivity jar in this run (mods_mode=${{ inputs.mods_mode }})"
+            fi
+          } > "$GITHUB_WORKSPACE/.live/conn-study.txt" 2>&1 || true
           source tools/ci/identity.sh
           identify ci
-          git add -f .live/bots-tail.txt
+          git add -f .live/bots-tail.txt .live/conn-study.txt
           if git diff --cached --quiet; then
             echo "bots tail unchanged"
             exit 0
           fi
-          bash tools/ci/commit.sh -m "live: bots.log tail (run ${{ github.run_id }}, ${{ inputs.bots }} bots, ${{ inputs.hold }} s, ${{ inputs.mods_mode }})"
+          bash tools/ci/commit.sh -m "live: bots.log tail + conn-study (run ${{ github.run_id }}, ${{ inputs.bots }} bots, ${{ inputs.hold }} s, ${{ inputs.mods_mode }})"
           pushed=0
           for attempt in 1 2 3; do
             if git push origin "HEAD:$GITHUB_REF_NAME"; then
