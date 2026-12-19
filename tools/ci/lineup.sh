@@ -162,9 +162,19 @@ fi
 # launcher re-downloads 36 MB from catserver.moe mirrors on every boot, and
 # the rust cell stalled at 16 KB/s twice - "never reached Done" (attempt-5
 # and 50478385399) while stock did the same download at 4 MB/s the same day.
-if [ -n "${PRESEED_DIR:-}" ] && [ -d "$PRESEED_DIR" ]; then
-  cp -r "$PRESEED_DIR"/. "$DIR/"
-  echo "preseed: runtime state copied from $PRESEED_DIR"
+SKIPJAR=""
+if [ -n "${PRESEED_DIR:-}" ]; then
+  [ -d "$PRESEED_DIR" ] || fail "PRESEED_DIR missing: $PRESEED_DIR"
+  cp -r "$PRESEED_DIR"/. "$DIR/" || fail "preseed copy failed"
+  [ -f "$DIR/foxlaunch-data/minecraft_server.1.16.5.jar" ] \
+    || fail "preseed vanilla jar missing after copy (ls: $(ls "$DIR" 2>&1 | tr '\n' ' '))"
+  # The launcher's own hint (its boot log says it): with a complete seed the
+  # library check is pure risk - the rust cell re-downloaded 36 MB at 16 KB/s
+  # even with the seed in place (run 50481224358) while stock did not, and a
+  # re-download means a 20-minute stall instead of a boot. Skip the check;
+  # InstallTool still validates its four files and throws FAST if incomplete.
+  SKIPJAR="-Dcatserver.skipCheckLibraries=true"
+  echo "preseed: runtime state copied from $PRESEED_DIR (library check skipped)"
 fi
 printf 'eula=true\n' > "$DIR/eula.txt"
 SRV_THRESHOLD=256
@@ -221,10 +231,10 @@ case "$DIR" in
 esac
 GCLOG="-Xlog:gc*:file=$DIRABS/gc.log:time,uptime,level,tags"
 if [ -n "${FORGE_HOME:-}" ]; then
-  ( cd "$DIR" && exec java -Xms1024M -Xmx1024M -XX:+UseG1GC $GCLOG -jar "$LAUNCH" nogui \
+  ( cd "$DIR" && exec java -Xms1024M -Xmx1024M -XX:+UseG1GC $GCLOG $SKIPJAR -jar "$LAUNCH" nogui \
       < cmd > boot.log 2>&1 ) &
 else
-  ( cd "$DIR" && exec java -Xms1024M -Xmx1024M -XX:+UseG1GC $GCLOG -jar server.jar nogui \
+  ( cd "$DIR" && exec java -Xms1024M -Xmx1024M -XX:+UseG1GC $GCLOG $SKIPJAR -jar server.jar nogui \
       < cmd > boot.log 2>&1 ) &
 fi
 JPID=$!

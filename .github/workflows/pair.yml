@@ -169,7 +169,21 @@ jobs:
             sleep 5
           done
           grep -q "Done (" catseed/seed.log || { echo "seed never reached Done:"; tail -30 catseed/seed.log; exit 1; }
+          # Kill the WHOLE seed process tree: killing only the wrapper orphans
+          # the java child, which then holds port 25565 and can race the cell's
+          # preseed copy. Then prove the port is free before measuring.
+          pkill -f 'server\.jar nogui' 2>/dev/null || true
           kill "$SPID" 2>/dev/null || true
+          sleep 3
+          pkill -9 -f 'server\.jar nogui' 2>/dev/null || true
+          for i in $(seq 1 30); do
+            ss -ltn 2>/dev/null | grep -q ':25565 ' || break
+            sleep 1
+          done
+          if ss -ltn 2>/dev/null | grep -q ':25565 '; then
+            echo "port 25565 still held after seed kill"; exit 1
+          fi
+          test -f catseed/foxlaunch-data/minecraft_server.1.16.5.jar
           echo "seed ready: $(du -sh catseed | cut -f1)"
 
       - name: measure one cell
