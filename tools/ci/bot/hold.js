@@ -81,6 +81,21 @@ const joinTimeoutMs = Math.max(1, Number(process.env.BOT_JOIN_TIMEOUT_MS) || 450
 let holding = false
 let joined = 0
 let errors = []
+// COMPAT turn 18: one record per bot that dies DURING the hold, with the
+// age of its last received keep_alive at the moment of death. The bisect
+// named connectivity-2.4 as the cause; this splits the mechanism: if every
+// death shows ka_age ~= 30 s and the loop lag is flat, neither the server
+// stall nor this Node process is the cause -- the packets stopped arriving.
+const deaths = []
+let holdStartedAt = 0
+function recordDeath (bot, i, reason) {
+  deaths.push({
+    bot: typeof nameOf === 'function' ? nameOf(i) : String(i),
+    reason,
+    ka_age_ms: bot.lastKeepAliveAt ? Date.now() - bot.lastKeepAliveAt : null,
+    hold_t_s: holdStartedAt ? Math.round((Date.now() - holdStartedAt) / 1000) : null,
+  })
+}
 const errorCounts = new Map()
 function recordError (value) {
   const message = String(value).slice(0, 512)
@@ -229,6 +244,7 @@ function spawnOne(i) {
     })
     bot.on('end', (reason) => {
       if (reason && reason !== 'quit') recordError('end: ' + String(reason).slice(0, 120))
+      if (reason) bot.endReason = String(reason).slice(0, 80)
     })
     bot.on('kicked', (r) => {
       const why = typeof r === 'string' ? r : JSON.stringify(r)
@@ -237,12 +253,18 @@ function spawnOne(i) {
         frameDiagnosticReported = true
         console.log('HOLD_FRAME_DIAG ' + JSON.stringify({ bot: nameOf(i), frames: frameDiagnostic() }))
       }
-      if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
+      if (holding && bot.oxiSpawned && !bot.endedEarly) {
+        bot.disconnectedDuringHold = true
+        recordDeath(bot, i, 'kicked: ' + why.slice(0, 80))
+      }
       bot.endedEarly = true
       finish('kicked')
     })
     bot.on('end', () => {
-      if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
+      if (holding && bot.oxiSpawned && !bot.endedEarly) {
+        bot.disconnectedDuringHold = true
+        recordDeath(bot, i, bot.endReason || 'ended')
+      }
       bot.endedEarly = true
       if (!done) finish('ended before spawn')
     })
@@ -360,6 +382,7 @@ function stopMotion () {
     // behaviour, because the old behaviour is a valid control: the difference
     // between the two runs is the cost of people actually playing.
     holding = true
+    holdStartedAt = Date.now()
     const reportStatus = () => console.log('HOLD_STATUS ' + JSON.stringify({
       label, at: Date.now(), target,
       alive: bots.filter(b => b.oxiSpawned && !b.endedEarly).length,
@@ -421,6 +444,7 @@ function stopMotion () {
     error_counts: Object.fromEntries(errorCounts),
   }
   console.log('HOLD_JSON ' + JSON.stringify(out))
+  console.log('HOLD_DEATHS ' + JSON.stringify(deaths))
 
   // THE VERDICT NAMES WHO FAILED.
   let verdict

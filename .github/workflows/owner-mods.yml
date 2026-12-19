@@ -329,6 +329,12 @@ jobs:
             fi
             echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
+            # COMPAT: the last HOLD_STATUS is the whole-hold maximum (gap and
+            # loop lag only reset at hold start) and HOLD_DEATHS says how old
+            # each dead bot's last keep_alive was when it died -- the split
+            # between server stall, delivery path, and bot event loop.
+            grep -a "HOLD_STATUS" "$RUNNER_TEMP/bots.log" | tail -1 | sed 's/^HOLD_STATUS //' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=hold status::${l//'%'/'%25'}"; done || true
+            grep -a "HOLD_DEATHS" "$RUNNER_TEMP/bots.log" | tail -1 | sed 's/^HOLD_DEATHS //' | cut -c1-400 | while IFS= read -r l; do echo "::notice title=hold deaths::${l//'%'/'%25'}"; done || true
             cd "$RUNNER_TEMP/srv"
           fi
           pkill -f "$RUNJAR" || true
