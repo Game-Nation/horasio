@@ -58,7 +58,11 @@ on:
         default: "false"
 
 permissions:
-  contents: read
+  # contents: write so the bots.log tail can be published to .live/ -- the
+  # hold step's ::notice lines demonstrably do not reach GitHub (turn-18:
+  # three repro runs, same four lines missing, 41 stored every time), and
+  # the log is the only source of truth for HOLD_STATUS/HOLD_DEATHS.
+  contents: write
 
 jobs:
   boot:
@@ -450,6 +454,47 @@ jobs:
           done
           [ -f "$RUNNER_TEMP/tps.log" ] && echo "::notice title=tps samples::$(grep -c mean_tick "$RUNNER_TEMP/tps.log") with data; $(grep mean_tick "$RUNNER_TEMP/tps.log" | tail -3 | tr '\n' ' ' | cut -c1-260)"
           grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold\":[0-9]+|still_connected\":[0-9]+|peak_held\":[0-9]+|joined\":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
+
+      - name: publish bots.log tail (the hold-step annotations do not arrive)
+        if: always()
+        run: |
+          set -euo pipefail
+          f="$RUNNER_TEMP/bots.log"
+          if [ ! -f "$f" ]; then
+            echo "no bots.log to publish"
+            exit 0
+          fi
+          mkdir -p "$GITHUB_WORKSPACE/.live"
+          python3 - "$f" "$GITHUB_WORKSPACE/.live/bots-tail.txt" <<'PY'
+          import re, sys
+          from pathlib import Path
+          src, dst = sys.argv[1], sys.argv[2]
+          text = Path(src).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+          text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
+          Path(dst).write_text("\n".join(text.splitlines()[-400:]) + "\n")
+          PY
+          source tools/ci/identity.sh
+          identify ci
+          git add -f .live/bots-tail.txt
+          if git diff --cached --quiet; then
+            echo "bots tail unchanged"
+            exit 0
+          fi
+          bash tools/ci/commit.sh -m "live: bots.log tail (run ${{ github.run_id }}, ${{ inputs.bots }} bots, ${{ inputs.hold }} s, ${{ inputs.mods_mode }})"
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              pushed=1
+              break
+            fi
+            sleep 4
+            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" || true
+          done
+          if [ "$pushed" -ne 1 ]; then
+            echo "::error title=bots log publish::could not push .live/bots-tail.txt after 3 attempts"
+            exit 1
+          fi
 
       - name: server stalls during the hold (from boot.log)
         if: always()
