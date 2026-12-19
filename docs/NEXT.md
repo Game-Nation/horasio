@@ -944,3 +944,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Mob AI looks like most of the steady cost at 45 bots. Joined counts not confirmed in these three runs (annotation cap).
 - Next: confirm joined counts; then test a distance-based AI throttle (idea reimplemented) vs on.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 30 update (ENTITY lane, AI throttle)
+- Throttle A/B not measured: the bench mixin did not compile (SRG names from memory). Dropped for now. Six runs (50540216785 ... 50542625947) produced no throttle result.
+- Mob A/B from turn 29 stands: mobs=off steady 3.1-4.1 ms vs on 12.8-19.7 ms (45 bots).
+- Next: take SRG names from a mapping file, then retry the throttle arm once.
+- Percent to playable: about 30% (own estimate, unmeasured).
