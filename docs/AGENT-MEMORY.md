@@ -1172,3 +1172,24 @@ t25: interleaved A/B for rung-3 compression termination = first KEEP of the offl
   "Packet 2/0 (CLoginStartPacket) ... 30 bytes extra" under the seed/orphan race - gone
   after the kill fix.
 - Freshness: iZentric/ForgeRust + ForgeRust forks still 2026-11-27, nothing new to take.
+
+## t27 (2026-12-19) - COMPAT: stevenarella FML2 byte-diff = triple-sourced, golden bytes pinned
+- Read iceiix/stevenarella (Apache-2.0) forge.rs fml2 module + mpf3
+  (fml2.json, forgeHandshake3.js) + turn-22 traces vs loadbot. AGREE:
+  loginwrapper string+buffer[varint], disc varint 1/2/3/4/99, ModList
+  mods+channels[{name,marker}]+registries[{name}], Ack void, response
+  messageId+0x01+rest, reply re-wraps on fml:handshake, serverbound 0x02.
+- Divergences: (1) ModListReply registries: loadbot=0, mpf3 echoes
+  {name,marker:'1.0'}, stevenarella echoes {name}-only - references
+  disagree with EACH OTHER, empty decodes under both, CatServer-green
+  since t22 -> KEEP, pinned. (2) stevenarella Registry::write omits the
+  marker its own json reply codec requires (do not copy that). (3) direct
+  fml:handshake login-plugin path: mpf3 ignores, stevenarella panics,
+  loadbot answers bare disc+payload -> ours, pinned.
+- Refactor: loadbot.py pure builders build_login_plugin_response /
+  build_loginwrapper_response / build_direct_handshake_response; Client
+  methods now call them (no behavior change).
+- New bench/verify_fml_bytes.py: independent naive encoder + literal goldens
+  vs builders AND the real _handle_fml_loginwrapper capture path - 10/10;
+  wired into scripts/verify-all.sh. Local proofs: verify_fml_handshake
+  19/19 (60 bots), verify_loadbot_packets ok.

@@ -157,6 +157,30 @@ rule** (blocker → move on) and only its ideas are harvested.
   If they agree, the format pin is triple-sourced (protocol.json + nmp-forge +
   stevenarella).
 
+#### B4 verdict after the byte-diff (turn 27) — TRIPLE-SOURCED, one pinned deviation
+Read `iceiix/stevenarella` `protocol/src/protocol/forge.rs` (fml2 module +
+write_fml2_handshake_plugin_message) against loadbot and the mpf3 authority
+(fml2.json + forgeHandshake3.js). **AGREE on all of it:** loginwrapper frame
+= `string(channel) + buffer[varint]`; discriminator varint set
+1/2/3/4/99; ModList = mods[] + channels[{name,marker}] + registries[{name}];
+Acknowledgement = void; login_plugin_response = messageId + 0x01 + raw rest
+(serverbound 0x02 on 754); reply re-wraps on `fml:handshake`.
+**Divergences found and handled:** (1) ModListReply registries — loadbot sends
+count 0 while mpf3 echoes {name,marker:'1.0'} and stevenarella echoes
+{name}-only (the two references disagree with each other); empty is decodable
+under BOTH shapes and green on CatServer since turn-22 → kept, now pinned.
+(2) stevenarella's Registry::write omits marker in the reply, i.e. it would
+break fml2.json's own reply codec — note for anyone copying it. (3) request
+arriving ON fml:handshake directly: mpf3 ignores, stevenarella panics,
+loadbot answers bare disc+payload (CatServer-accepted) → pinned as our own.
+**Deliverable:** `bench/verify_fml_bytes.py` (10/10) pins both the pure
+builders (extracted as `build_login_plugin_response` /
+`build_loginwrapper_response` / `build_direct_handshake_response` in
+loadbot.py) and the real `_handle_fml_loginwrapper` path against golden
+bytes from an independent naive encoder, wired into `scripts/verify-all.sh`.
+Full fake-Forge proof still green: `bench/verify_fml_handshake.py` 19/19
+(60 bots), `bench/verify_loadbot_packets.py` ok.
+
 ### B5. RustCraft — `RustCraftMC/RustCraft-Public`
 - 1.8.9 **client** with Vulkan/D3D12 renderers. Nothing server/Forge-side.
   TEST: EXISTS + DOCS. TAKE: nothing.

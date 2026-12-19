@@ -121,6 +121,56 @@ def pack_string(s: str) -> bytes:
     return varint(len(raw)) + raw
 
 
+# ---------------------------------------------------------------------------
+# PURE FML REPLY BUILDERS -- extracted so bench/verify_fml_bytes.py can pin
+# them byte-for-byte against the three independent sources that settled this
+# format (turn-22 live traces, minecraft-data fml2.json via PrismarineJS
+# node-minecraft-protocol-forge, and iceiix/stevenarella forge.rs, Apache-2.0).
+# Nothing here touches a socket; the Client methods below only send these.
+FML_HS_CHANNEL = "fml:handshake"
+
+
+def build_login_plugin_response(message_id: int, data: bytes) -> bytes:
+    """Body of login_plugin_response, serverbound 0x02 on protocol 754.
+
+    minecraft-data pc/1.16: {messageId: varint, data: option(restBuffer)}
+    -> messageId, 0x01 (present), then the data bytes with NO length prefix
+    of their own. stevenarella writes the same three fields
+    (LoginPluginResponse {message_id, successful: bool, data}).
+    """
+    return varint(message_id) + b"\x01" + data
+
+
+def build_loginwrapper_response(message_id: int, msg: int, payload: bytes,
+                                channel: str = FML_HS_CHANNEL) -> bytes:
+    """Reply to a LoginPluginRequest that arrived on fml:loginwrapper.
+
+    data = fml_loginwrapper {channel: string, data: buffer[varint]} per
+    fml2.json; forgeHandshake3.js builds exactly that with
+    createPacketBuffer(LOGINWRAPPER, {channel, data}); stevenarella writes
+    String + VarInt(len) + inner in write_fml2_handshake_plugin_message.
+    Inner handshake message = varint(discriminator) + payload, discriminator
+    set 1 ModList / 2 ModListReply / 3 ServerRegistry / 4 ConfigurationData
+    / 99 Acknowledgement (fml2.json mapper == stevenarella forge.rs ==
+    Forge NetworkInitialization ids cited in the Client FML block).
+    """
+    hs = varint(msg) + payload
+    inner = pack_string(channel) + varint(len(hs)) + hs
+    return build_login_plugin_response(message_id, inner)
+
+
+def build_direct_handshake_response(message_id: int, msg: int,
+                                    payload: bytes) -> bytes:
+    """Reply to a LoginPluginRequest that arrived ON fml:handshake itself.
+
+    Neither reference implements this path -- mpf3 logs "other channel" and
+    ignores it, stevenarella panics -- so this bare varint(discriminator)
+    + payload shape is loadbot's own, accepted by CatServer since turn-22.
+    verify_fml_bytes pins it so any drift is visible.
+    """
+    return build_login_plugin_response(message_id, varint(msg) + payload)
+
+
 def packet(pid: int, payload: bytes, threshold: int | None = None) -> bytes:
     """Frame one packet, compressing it if the connection has compression on.
 
@@ -1034,24 +1084,12 @@ class Client:
         The reply must have the same shape as the question: a server that sent a
         length-prefixed byte array reads a length-prefixed byte array back.
         """
-        # packet_login_plugin_response (minecraft-data 1.16):
-        #   messageId(VarInt), data = option(restBuffer) = 0x01 + bytes
-        # data bytes = fml_loginwrapper { channel: fml:handshake,
-        #   data: buffer[varint] = handshake msg }
-        hs = varint(msg) + payload
-        inner = bytearray()
-        inner += pack_string(self.FML_CHANNEL)
-        inner += varint(len(hs))
-        inner += hs
-        body = bytearray()
-        body += varint(index)
-        body += b"\x01"
-        body += inner
         # 0x02, not 0x04: 1.16 login.toServer = login_start 0x00,
         # encryption_begin 0x01, login_plugin_response 0x02 (minecraft-data
         # pc/1.16). 0x04 is the CLIENTBOUND request id; answering with it
         # was an unknown packet on every strict server.
-        self._send(0x02, bytes(body))
+        self._send(0x02, build_loginwrapper_response(index, msg, payload,
+                                                     self.FML_CHANNEL))
 
     def _handle_fml_login(self, body: bytes) -> None:
         i = 0
@@ -1105,11 +1143,10 @@ class Client:
         for k, v in self.fml_channels.items():
             out += pack_string(k) + pack_string(v)
         out += varint(0)
-        # packet_login_plugin_response: messageId, option present, handshake msg
-        self._send(0x02, varint(idx) + b"\x01" + varint(2) + bytes(out))  # login_plugin_response=0x02
+        self._send(0x02, build_direct_handshake_response(idx, 2, bytes(out)))
 
     def _fml_ack(self, idx: int) -> None:
-        self._send(0x02, varint(idx) + b"\x01" + varint(99))  # login_plugin_response=0x02; Ack=void
+        self._send(0x02, build_direct_handshake_response(idx, 99, b""))  # Ack=void
         self.fml_acked += 1
 
     def _send_client_settings(self, force_threshold: int | None = None) -> None:
