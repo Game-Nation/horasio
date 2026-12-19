@@ -1,15 +1,15 @@
 == arclight-1023
    {"name": "arclight-1023", "port": 25700, "state": "died", "boot_seconds": null, "tail": ["at io.izzel.arclight.forgeinstaller.ForgeInstaller.classpath(ForgeInstaller.java:185)", "at io.izzel.arclight.forgeinstaller.ForgeInstaller.install(ForgeInstaller.java:87)", "at io.izzel.arclight.server.Main_Forge$1.afterSetup(Main_Forge.java:14)", "at io.izzel.arclight.common.ArclightMain.run(ArclightMain.java:33)", "at io.izzel.arclight.server.Main_Forge.main(Main_Forge.java:16)", "at io.izzel.arclight.server.Launcher.main(Launcher.java:16)"]}
 == arclight-1025
-   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 114.7, "rss_mb": 1968, "threads": 65, "idle_cpu_pct": 144.24, "cpu_seconds_per_min": 86.54}
+   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 151.3, "rss_mb": 2105, "threads": 63, "idle_cpu_pct": 146.86, "cpu_seconds_per_min": 88.11}
 == catserver
-   {"name": "catserver", "port": 25702, "state": "not-started", "boot_seconds": null, "tail": ["> 1.9133768 MB  (224.0 KB/S)", "> 2.1796875 MB  (272.70215 KB/S)", "Downloading guava-25.1-jre.jar Size: 2.6076689 MB", "> 247.29785 KB  (247.29785 KB/S)", "> 519.29785 KB  (272.0 KB/S)", "> 807.29785 KB  (288.0 KB/S)"]}
+   {"name": "catserver", "port": 25702, "state": "measured", "boot_seconds": 175.7, "rss_mb": 2053, "threads": 68, "idle_cpu_pct": 171.67, "cpu_seconds_per_min": 103.0}
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
 | arclight-1023 | — | — | — | — | died |
-| arclight-1025 | 114.7 | 144.24 | 1968 | 65 | measured |
-| catserver | — | — | — | — | not-started |
+| arclight-1025 | 151.3 | 146.86 | 2105 | 63 | measured |
+| catserver | 175.7 | 171.67 | 2053 | 68 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** arclight-1025 — lowest idle CPU (144.24%), 1968 MB RAM.
+**Winner:** arclight-1025 — lowest idle CPU (146.86%), 2105 MB RAM.
