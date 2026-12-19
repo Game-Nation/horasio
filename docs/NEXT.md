@@ -938,3 +938,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Run 50537877358 (staggered 45 bots, heap 2 GB): the top allocation callers are vanilla mob AI (GoalSelector, SRG names) and Forge's visibility check (5.8%). Steady 12.8 ms; join window 74.4 ms; 0 dropped.
 - Next: A/B mob spawn off vs on (measurement only).
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 29 update (mob A/B, measurement only)
+- mobs=off: steady 3.1 and 4.1 ms (50538784596, 50538793449). mobs=on: steady 19.7 ms (50538801810), 12.8 ms in the earlier run 50537877358.
+- Mob AI looks like most of the steady cost at 45 bots. Joined counts not confirmed in these three runs (annotation cap).
+- Next: confirm joined counts; then test a distance-based AI throttle (idea reimplemented) vs on.
+- Percent to playable: about 30% (own estimate, unmeasured).

@@ -1,9 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- TICK (top, turn 29): A/B mob spawn (spawn-monsters/spawn-animals off vs on) at 45 bots, staggered, heap 2 GB: measure goal-selector share and join window; needs a workflow input (measurement only)
-- STUDY: only if the mob AI path has a permissive reference (valence/horizon MIT) with a bench
-- INFRA: none pending
+- TICK (top, turn 30): confirm joined/dropped for 50538784596, 50538793449, 50538801810 (annotations or a re-read); then decide the mob-AI candidate (distance-based AI throttle, reimplemented idea; A/B on vs on+throttle at 45 bots)
+- INFRA: add joined/dropped to the caller/alloc notice so it is never cut by the cap
+- STUDY: permissive reference for entity activation-range idea only if MIT/Apache (check licence first)
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
@@ -106,3 +106,5 @@
 28 | NOTE | TICK | next candidate experiment: mob goal selection cost (measurement only): spawn-monsters/animals off vs on at 45 bots (A/B), to see how much of the steady and join cost is mob AI. Not a gameplay change; a test arm only.
 29 | START | TICK | A/B mob spawn: mobs=off (spawn-monsters=false, spawn-animals=false) vs mobs=on at 45 bots, staggered 400 ms, heap 2 GB, alloc_profile=true, 300 s. Measurement arm only (not a gameplay change; default on). Two runs off, two runs on (on-arm = the 50537877358 settings already measured; so one new on-run for pairing)
 29 | NOTE | TICK | dispatched: mobs=off runs 50538784596, 50538793449; mobs=on run 50538801810 (same settings: 45 bots, staggered 400 ms, heap 2 GB, alloc_profile=true, 300 s). Read in turn 30
+29 | DONE | TICK | mob A/B at 45 bots (staggered 400 ms, heap 2 GB, alloc_profile=true, 300 s), all success. mobs=off: 50538784596 steady mean 3.058 ms (11 windows, join worst 115.066), 50538793449 steady 4.144 ms (10 windows, join worst 42.913). mobs=on: 50538801810 steady 19.734 ms (11 windows, join worst 216.224); earlier mobs=on 50537877358 steady 12.798. Sampled allocation weight: off 12.7 and 14.0 GB, on 27.8 GB (about half). GoalSelector callers still top in the on arm (about 4% each). Reading: at 45 bots, mob AI is most of the steady tick cost in these runs (roughly 75-85% of steady mean); the join spike is not removed by mobs off. Caveat: joined / dropped counts are NOT in these three annotation sets (cap), so the 45/45 claim is not confirmed for this turn. Measurement arm only: mobs=off is not a playable setting.
+29 | NOTE | TICK | the mob cost is the lever. Gameplay change needs owner approval; a measurement-only candidate: distance-based AI throttling (entity activation range idea, reimplemented, not copied) in a mod, A/B vs on.
