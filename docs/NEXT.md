@@ -1199,3 +1199,13 @@ WILD rung 3 offload design — INFRA `contents: write`.
 **Infra closed this turn:** `contents: write` granted + `.live/bots-tail.txt` publish step (mod-jar pattern) — the hold step's ::notice channel is dead (3 repros = exactly 41 stored annotations, stable missing set); logs now flow to the repo on every run. `motion` input added (idle|walk).
 
 **Runs:** https://github.com/Game-Nation/horasio/actions/runs/50441348808 (idle, deaths) · https://github.com/Game-Nation/horasio/actions/runs/50442335830 (walk, discriminator) · earlier repros 50438202021 / 50439610985 / 50440277876 (5/5 ×3)
+
+## COMPAT-19 — fix lanes closed, the last unknown is the packet name (2026-12-19, turn 19)
+
+**Done:** metric validated on minus-conn (silence oscillates 0.9→14.9 s, KA cadence ≈14.7 s, 5/5 held, deaths []); config lane closed (no keep-alive key in connectivity-common.toml — disconnectTimeout=60 is its own kick); upgrade lane closed (2.4-1.16.5 = last 1.16.5 build, CF 3510357); mixin inventory + full packetsSummary census published to `.live/conn-study.txt`; 5 more owner repros all 5/5 at ka_age 30000-30003 ms.
+
+**Next (queue head):** name the server-side `I`/`bZ` count=20 candidates — `connectivity packetsPlayer OxiBot005 5 0` and/or `connectivity printpacket I` (lands in latest.log → publish it) — then: count=20 are play keep_alives → ENCODER/handler drops them → own-KA-pinger cannot help → production fix = drop connectivity (bench already on minus-conn, measured healthy) or a from-scratch tiny KA+login-limits mod; count absent → SENDER never fires → our own KA pinger (reimplemented from Purpur's public alt-keepalive description, 1/s, no code copied) inside oxihybrid-core is viable and becomes the A/B.
+
+**Infra closed:** publish = save → reset --hard → restore only ours (the soft-reset reverted two other workflows' tails once; restored); rcon_cmd.py + page sweep in CI; `contents: write` was granted turn 18.
+
+**Runs:** 50443705503 (minus-conn validation) · 50447112813 (latest owner repro + 12-page sweep) · 50444049001/50445278822/50445942461/50446457805 (owner repros + probes)
