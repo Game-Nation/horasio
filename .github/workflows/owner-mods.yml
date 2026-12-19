@@ -325,9 +325,21 @@ jobs:
             # window answers whether the SERVER sent keep_alives during the
             # silence window (0 during hold = sender broken; ~20 = wire broken).
             {
-              for idx in 0 5 10 15 20 25 30 35 40 45 50 55; do
+              for idx in 0 5 10 20 30 40; do
                 echo "--- startIndex=$idx"
                 python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsSummary 5 $idx" 2>&1 | head -25
+              done
+              # Name the count=20 candidates (turn 19): per-bot type list
+              # (packetsPlayer = (name, minutes, startIndex)) - a keep_alive
+              # shows ~4-5 per bot over the window - then printpacket dumps
+              # the largest instance of each candidate to latest.log.
+              for pg in 0 5 10 15; do
+                echo "--- player startIndex=$pg"
+                python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity packetsPlayer OxiBot005 5 $pg" 2>&1 | head -25
+              done
+              for t in I bZ bQ d; do
+                echo "--- printpacket $t"
+                python3 "$GITHUB_WORKSPACE/tools/ci/rcon_cmd.py" 25575 "$RCON_PW" "connectivity printpacket $t" 2>&1 | head -10
               done
             } > "$RUNNER_TEMP/conn-pk-after.txt" || true
             wait $tps_pid || true
@@ -523,9 +535,16 @@ jobs:
             for pk in "$RUNNER_TEMP/conn-pk-before.txt" "$RUNNER_TEMP/conn-pk-after.txt"; do
               [ -f "$pk" ] || continue
               echo "== ${pk##*/}"
-              head -c 4000 "$pk"
+              # the after-file now holds summary pages + packetsPlayer pages +
+              # printpacket replies - 4000 bytes cut it off (turn 19)
+              head -c 24000 "$pk"
               echo
             done
+            if [ -f "$RUNNER_TEMP/srv/latest.log" ]; then
+              echo "== latest.log tail (printpacket writes the dump here)"
+              tail -c 8000 "$RUNNER_TEMP/srv/latest.log"
+              echo
+            fi
           } > "$GITHUB_WORKSPACE/.live/conn-study.txt" 2>&1 || true
           source tools/ci/identity.sh
           identify ci
