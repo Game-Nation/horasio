@@ -61,3 +61,4 @@
 
 ## DATES
 - Deadline 2027-01-16; 29 days left on 2026-12-18. No big rewrites after 2027-01-06.
+15 | START | WILD | LOAD repeat-48 as condition-matched A/B pairs (the turn-14 next step): 3 fresh interleaved pairs at 48 bots, match on LIGHTPROBE ns/call within ~10%, medians over the pooled 48-bot corpus; while they fly, build the WILD item BRIEF names first — a Rust proxy in front (mc-proxy crate, local end-to-end parity gate)
