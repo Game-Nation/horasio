@@ -1,5 +1,5 @@
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -38,9 +38,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -79,9 +78,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -120,9 +118,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -161,9 +158,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -202,9 +198,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -243,9 +238,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -284,9 +278,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -325,9 +318,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -366,9 +358,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -407,9 +398,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -448,9 +438,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -489,9 +478,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -530,9 +518,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -571,9 +558,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -612,9 +598,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -653,9 +638,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -694,9 +678,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -735,9 +718,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -776,9 +758,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -817,9 +798,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -858,9 +838,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -899,9 +878,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -940,9 +918,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -981,9 +958,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1022,9 +998,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1063,9 +1038,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1104,9 +1078,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1145,9 +1118,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1186,9 +1158,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1227,9 +1198,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1268,9 +1238,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1309,9 +1278,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1350,9 +1318,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1391,9 +1358,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1432,9 +1398,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1473,9 +1438,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1514,9 +1478,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1555,9 +1518,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1596,9 +1558,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1637,9 +1598,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1678,9 +1638,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1719,9 +1678,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1760,9 +1718,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1801,9 +1758,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1842,9 +1798,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1883,9 +1838,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1924,9 +1878,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -1965,9 +1918,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2006,9 +1958,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2047,9 +1998,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2088,9 +2038,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2129,9 +2078,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2170,9 +2118,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2211,9 +2158,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2252,9 +2198,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2293,9 +2238,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2334,9 +2278,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2375,9 +2318,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2416,9 +2358,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2457,9 +2398,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2498,9 +2438,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2539,9 +2478,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2580,9 +2518,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2621,9 +2558,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2662,9 +2598,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2703,9 +2638,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2744,9 +2678,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2785,9 +2718,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2826,9 +2758,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2867,9 +2798,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2908,9 +2838,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2949,9 +2878,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -2990,9 +2918,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3031,9 +2958,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3072,9 +2998,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3113,9 +3038,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3154,9 +3078,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3195,9 +3118,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3236,9 +3158,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3277,9 +3198,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3318,9 +3238,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3359,9 +3278,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3400,9 +3318,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3441,9 +3358,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3482,9 +3398,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3523,9 +3438,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3564,9 +3478,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3605,9 +3518,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3646,9 +3558,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3687,9 +3598,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3728,9 +3638,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3769,9 +3678,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3810,9 +3718,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3851,9 +3758,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3892,9 +3798,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3933,9 +3838,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -3974,9 +3878,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -4015,9 +3918,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -4056,9 +3958,8 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
 [login] compression ON before the FML exchange (threshold=256)
-[login] frame id=0x04 body=0010666d6c3a6c6f67696e7772617070 (1295B, compression=True)
+[login] frame id=0x03 body=8002 (2B, compression=True)
 [fml] index=0 inner='fml:handshake' msg=1 payload=1260B
 [fml] MOD_LIST 11 mods, 24 channels, 16 registries
 [fml] index=1 inner='fml:handshake' msg=3 payload=1037B
@@ -4097,19 +3998,18 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-[login] frame id=0x03 body=8002 (2B, compression=True)
-connected 100/100 in 130.6s
+connected 100/100 in 130.3s
 {
   "requested": 100,
   "joined": 100,
-  "join_seconds": 130.57,
+  "join_seconds": 130.26,
   "seconds_held": 240.0,
   "play": "full",
-  "ticks_sent": 4792,
+  "ticks_sent": 9584,
   "ticks_expected": 480000,
-  "still_connected": 1,
-  "teleports_confirmed": 1,
-  "bots_with_server_position": 1,
+  "still_connected": 2,
+  "teleports_confirmed": 2,
+  "bots_with_server_position": 2,
   "reader_started_at_login": 100,
   "bad_packets": 0,
   "fml": true,
@@ -4138,117 +4038,117 @@ connected 100/100 in 130.6s
     ],
     [
       2,
-      942,
-      "ac070200010d666d",
-      null
+      384,
+      "fe02ac07789c9553",
+      256
     ],
     [
       2,
-      20,
-      "130201010d666d6c",
-      null
+      21,
+      "14000201010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130202010d666d6c",
-      null
+      21,
+      "14000202010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130203010d666d6c",
-      null
+      21,
+      "14000203010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130204010d666d6c",
-      null
+      21,
+      "14000204010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130205010d666d6c",
-      null
+      21,
+      "14000205010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130206010d666d6c",
-      null
+      21,
+      "14000206010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130207010d666d6c",
-      null
+      21,
+      "14000207010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130208010d666d6c",
-      null
+      21,
+      "14000208010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130209010d666d6c",
-      null
+      21,
+      "14000209010d666d",
+      256
     ],
     [
       2,
-      20,
-      "13020a010d666d6c",
-      null
+      21,
+      "1400020a010d666d",
+      256
     ],
     [
       2,
-      20,
-      "13020b010d666d6c",
-      null
+      21,
+      "1400020b010d666d",
+      256
     ],
     [
       2,
-      20,
-      "13020c010d666d6c",
-      null
+      21,
+      "1400020c010d666d",
+      256
     ],
     [
       2,
-      20,
-      "13020d010d666d6c",
-      null
+      21,
+      "1400020d010d666d",
+      256
     ],
     [
       2,
-      20,
-      "13020e010d666d6c",
-      null
+      21,
+      "1400020e010d666d",
+      256
     ],
     [
       2,
-      20,
-      "13020f010d666d6c",
-      null
+      21,
+      "1400020f010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130210010d666d6c",
-      null
+      21,
+      "14000210010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130211010d666d6c",
-      null
+      21,
+      "14000211010d666d",
+      256
     ],
     [
       2,
-      20,
-      "130212010d666d6c",
-      null
+      21,
+      "14000212010d666d",
+      256
     ],
     [
       5,
@@ -4259,7 +4159,7 @@ connected 100/100 in 130.6s
   ],
   "framing": "compressed",
   "framing_note": null,
-  "rtt_samples": 14,
+  "rtt_samples": 28,
   "rtt_p50_ms": 0.04,
   "rtt_p95_ms": 0.05
 }
