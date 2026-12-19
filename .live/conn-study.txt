@@ -146,6 +146,7 @@ versionCheck = true
 # does the splashscreen run
 splashscreen = true
 defaultConfigPath = "defaultconfigs"
+# max threads for parallel loading : -1 uses Runtime#availableProcessors
 maxThreads = -1
 
 
@@ -546,36 +547,18 @@ loginTimeout
 logintimeout
 playTimeout
 == conn-pk-before.txt
-Traceback (most recent call last):
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 77, in <module>
-    sys.exit(main())
-             ~~~~^^
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 71, in main
-    reply = command(sock, cmd, 10)
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 51, in command
-    r, _, body = recv(sock)
-                 ~~~~^^^^^^
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 34, in recv
-    ln = struct.unpack("<i", read(4))[0]
-                             ~~~~^^^
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 29, in read
-    chunk = sock.recv(n - len(buf))
-TimeoutError: timed out
+Network packet summary of last 5 minutes.
+Total kb:0 total rate:0
+
 
 == conn-pk-after.txt
-Traceback (most recent call last):
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 77, in <module>
-    sys.exit(main())
-             ~~~~^^
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 71, in main
-    reply = command(sock, cmd, 10)
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 51, in command
-    r, _, body = recv(sock)
-                 ~~~~^^^^^^
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 34, in recv
-    ln = struct.unpack("<i", read(4))[0]
-                             ~~~~^^^
-  File "/home/runner/work/horasio/horasio/tools/ci/rcon_cmd.py", line 29, in read
-    chunk = sock.recv(n - len(buf))
-TimeoutError: timed out
+Network packet summary of last 5 minutes.
+Total kb:26711.84 total rate:111.3
+49.01% SChunkDataPacket r: 54.55kb/s count:1125 maxSize: 14.78kb
+30.9% SUpdateLightPacket r: 34.39kb/s count:1139 maxSize: 14.36kb
+10.16% SCustomPayloadLoginPacket r: 11.31kb/s count:125 maxSize: 218.94kb
+4.74% SUpdateRecipesPacket r: 5.27kb/s count:5 maxSize: 253.11kb
+0.87% RelativeMovePacket r: 0.96kb/s count:23190 maxSize: 0.01kb
+next --->
+
 
