@@ -1076,3 +1076,63 @@ COMPAT keepAliveError — STUDY permissive Rust idea, now with the 22-project
 ledger (Pumpkin/Hyperion tick-loop reading first) — WILD rung 2: load-gate
 mc-proxy overhead under 48-bot traffic before any path decision — INFRA
 `contents: write` log tails.
+
+## NET-16 — mc-proxy rung 2: the front under real 48-bot traffic (2026-12-19, turn 16)
+
+**Harness** (5487ede, 37a95c5, e7aa16a, 2c07d97, 4113731): `proxy` input in
+owner-mods — mc-proxy built in-job (zero deps), started
+`127.0.0.1:25566 -> 127.0.0.1:25565`; bots take 25566 while java, RCON,
+ping and tickprobe stay on 25565 (the server itself is measured directly);
+the front joins `horasio-target` when pin=true, so it shares the 2-CPU
+budget; `PROXY_CPU_PCT` over the hold window rides bench.env. Two harness
+findings on the way: (a) `::notice` lines emitted from the hold block never
+reached GitHub — six runs produced PROXY_CPU from the same block while the
+plain echo two lines later did — so the log emit moved to the GC-summary
+step, which annotates reliably; (b) three separate proxy lines then pushed
+runs into the 50-annotation ceiling (V7 stored 48 and lost its hold-step
+join/bots lines), so the proxy now pays for one merged line.
+
+**Batch: 7 via-proxy + 5 direct runs, 48 bots / 300 s / G1 / 3g / pin /
+minus-conn / oxihybrid=true, STEAL_PCT=0 everywhere:**
+
+| pair | direct run | D p99 | D probe/CPU | via run | V p99 | V probe/CPU/proxy |
+|---|---|---|---|---|---|---|
+| 1 | 50428360443 | 14.119 | 92/49 | 50428369526 | 15.038 | 119/43/9 |
+| 2 | 50428378329 | 11.624 | 94/39 | 50428387941 | 15.256 | 91/41/10 |
+| 3 | 50428397842 | 11.844 | 108/41 | 50428407563 | 11.067 | 98/36/7 |
+| 4 | 50429855966 | 11.654 | 91/40 | 50429867061 | 38.522 | 177/80/27 |
+| 5 | 50429878598 | 9.831 | 67/33 | 50429889646 | 32.275 | 138/64/19 |
+| — | — | — | — | 50431422103 | 19.118 | 78/51/17 |
+| — | — | — | — | 50432891434 | 18.003 | 70/44/14 |
+
+**Rung-2 answers:**
+1. **The front holds: 7/7 via runs 48/48 joined, drop 0, compression
+   counter 48** — real Forge handshake and play traffic through the Rust
+   pump; last stats line `conns=96 active=48` (48 live at kill; the 96
+   accepts = two connections per bot, login then play).
+2. **Cost: PROXY_CPU median 14% of one core** (7/9/10/14/17/19/27 — the
+   hot runs pay more), sitting next to java's 33–80% inside the pin.
+3. **Tick p99 — matched pairs only** (probe within 10%: 94v91, 108v98):
+   +3.63 / −0.78 ms → **median +1.43 ms, not resolved from zero (n=2)**.
+   Arm medians D n=5 = 11.654 vs V n=7 = 18.003 are confounded: batch 2's
+   via runs drew the hot host window (probe 138/177) while their direct
+   partners ran cool (67/91).
+4. Known counter flaw for rung 3: `up`/`down` add only at pump EOF, so
+   `up=1392 down=169344` covers the 48 short-lived first connections, not
+   the 48 active ones — count per chunk next.
+
+**Gate verdict:** functional PASS; overhead ≈ +1.4 ms p99 (unresolved)
+and ~14% of a core. Pure forwarding does not pay for itself — rung 3 must
+give the front something to OFFLOAD (status pings, connection limiting,
+keepAlive termination) before any path decision. Still not on a live path.
+
+**Also this turn:** pair.yml was DISABLED — the old comment misdiagnosed
+the API 422 ("does not have workflow_dispatch") as a GitHub-side mismatch;
+`PUT .../workflows/445232098/enable` fixed it and pair run 5 (catserver
+stock vs rust, 100 bots) dispatched as 50428908382, queued for a runner —
+harvest next turn. mc-proxy's own gate re-ran green on the flush fix
+(50429857027).
+
+**QUEUE next:** harvest pair 50428908382 (HYBRID) — COMPAT keepAliveError —
+STUDY permissive Rust (22-project ledger, Pumpkin/Hyperion first) — WILD
+rung 3 (offload design + per-chunk counters) — INFRA `contents: write`.
