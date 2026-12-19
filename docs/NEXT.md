@@ -1184,3 +1184,18 @@ reads which threads and ticks coincide with the drops.
 **QUEUE next:** COMPAT keepAliveError (repro 50438202021 in flight) — pair
 4th attempt only after a loadbot protocol fix — STUDY permissive Rust —
 WILD rung 3 offload design — INFRA `contents: write`.
+
+## COMPAT-18 — keepAliveError split complete: connectivity kills idle players at 30 s (2026-12-19, turn 18)
+
+**Answer (2 runs, .live/bots-tail.txt is the source of truth):** the server stops sending keep_alive the moment the hold starts; every bot dies on nmp's 30 s client timeout with `ka_age_ms` 30000-30002 while BOTH ends are healthy — bot loop_lag max 34-37 ms (idle and walk), server GC max 77.5 ms / no full GC / probe 84 ns. Walk traffic does not help (repro 50442335830: silence 898→60,917 ms monotonic, same deaths) → the sender is broken, not starved. Bisect standing: connectivity-2.4 required (minus-conn 0/5, cgm-C1 5/5 ×2, cgm-C2 0/5).
+
+**This is a real-player bug:** any idle player on the owner's release server gets kicked at 30 s.
+
+**Next COMPAT item (queue):**
+1. Decide the fix lane: (a) owner/upstream report to connectivity (per-packet encoder mixins break the KA send path; ARR — no code copy), (b) CatServer/Forge keepalive config if one exists (study), (c) nmp `keepAliveTimeout` raise as a client stopgap (documented as hiding the bug, not fixing it).
+2. Metric-validation run: minus-conn control with `keepalive_silence_max_ms` should oscillate ~15 s instead of climbing — proves the metric on the known-good config (one owner-mods dispatch, default mods_mode).
+3. Thread-window correlation is closed: not needed for this split (both ends measured healthy directly). If a future stall-type drop appears, shorten thread_cpu windows to ≤30 s so files complete inside a 60 s hold.
+
+**Infra closed this turn:** `contents: write` granted + `.live/bots-tail.txt` publish step (mod-jar pattern) — the hold step's ::notice channel is dead (3 repros = exactly 41 stored annotations, stable missing set); logs now flow to the repo on every run. `motion` input added (idle|walk).
+
+**Runs:** https://github.com/Game-Nation/horasio/actions/runs/50441348808 (idle, deaths) · https://github.com/Game-Nation/horasio/actions/runs/50442335830 (walk, discriminator) · earlier repros 50438202021 / 50439610985 / 50440277876 (5/5 ×3)
