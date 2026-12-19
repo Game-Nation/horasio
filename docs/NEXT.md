@@ -972,3 +972,58 @@ Level-1 cost sits inside the turn-12 noise band (11.3–16.0 ms across six
 arms); no gain claimed and no regression. `PacketDeflateMixin` stays out on
 its own whole-frame register. Queued: ATTRIB (the A3 outlier) and LEVEL1
 (isolate level-1's own cost with 3 runs per arm).
+
+## ATTRIB-14 — who burns the core, and can LEVEL1 be seen at all? (2026-12-19, turn 14)
+
+**What shipped** (`c3ff7ae` + `7e665ef`): `tools/ci/thread_cpu.py` — two 90 s
+`utime+stime` deltas over `/proc/<pid>/task` during the hold, one annotation
+per window: `sum` as percent of one core (cross-checks `CPU_PCT_ONE_CORE`)
+plus the top 12 threads. Local gate: sampled a busy-loop process ->
+`300t = 100.0% of one core` in 3 s. Plus `STEAL_PCT` (host /proc/stat steal
+over the hold window) riding the `cpu and rss` annotation; validated on run
+`50423652906` -> `STEAL_PCT=0`.
+
+**The batch (7 runs, 48 bots / 300 s / G1 3g / pin / minus-conn; A = 4-mixin
+oxihybrid, B = no mod):**
+
+| run | arm | CPU% | probe ns/call | p99 steady med ms | GC pauses/max ms | thread-sum w1/w2 % | joined |
+|---|---|---|---|---|---|---|---|
+| 50422026604 | A1 | 38 | 69 | 13.83 | 37 / 104.3 | 35.8 / 35.5 | 48/48 |
+| 50422043249 | A2 | 65 | 121 | 17.66 | 42 / 122.8 | 56.4 / 52.1 | 48/48 |
+| 50422060246 | A3 | 35 | 87 | 11.69 | 41 / 125.2 | 26.9 / 38.1 | 48/48 |
+| 50423652906 | A4 | 39 | 105 | 12.49 | 42 / 161.6 | 31.7 / 39.7 | 48/48 |
+| 50422034910 | B1 | 67 | 126 | 20.93 | 41 / 97.4 | 57.9 / 59.5 | 48/48 |
+| 50422051556 | B2 | 66 | 117 | 21.03 | 48 / 156.2 | 53.9 / 61.8 | 48/48 |
+| 50422068639 | B3 | 45 | 117 | 11.01 | 41 / 181.0 | 35.6 / 39.8 | 48/48 |
+
+Steady = windows 2..visible p99 median (window 1 carries the join). All 7:
+drop 0/48; every A run `packet compression level: 48 Deflater(s) at level
+1, 0 left at the requested level`.
+
+**ATTRIB findings:**
+1. **No burner thread anywhere.** Even the hottest run (B1, 67%) is a
+   spread: Server thread 26-29%, 4x Netty Epoll 7-11% each, C2 15-18% in
+   the second window, GC threads <0.2% each, VoiceChat ~0.2%. Sums
+   cross-check CPU_PCT (35.8 vs 38, 57.9 vs 67, ...).
+2. **A3's 98% did not recur in 7 tries.** Its signature (probe, GC, join,
+   ticks inflated together) plus the no-burner pattern in every run
+   bounds it as a runner/host event, not an in-JVM thread run amok.
+   STEAL_PCT=0 on the validation run says it is not scheduling denial
+   either — remaining axis is co-tenant cache/frequency, for which
+   LIGHTPROBE ns/call is the practical per-run speed covariate.
+3. **Runner condition confounds A/B at n=3.** probe 69..126 ns/call and
+   CPU 35..67% move across BOTH arms and track p99 (11..21 ms). Arm
+   medians A 13.16 (n=4) vs B 20.93 (n=3) are NOT a mod verdict — A
+   drew the cooler runner (CPU med 38.5 vs 66). Probe-normalized p99:
+   A 0.119..0.200 vs B 0.094..0.180 — overlapping, no signal.
+4. **LEVEL1 (the 4-mixin arm's second job):** 13.16 ms median vs
+   turn-12's 3-mixin 12.13 — bands overlap (turn-12 B was 13.64);
+   neutral: no gain, no regression beyond noise. NetworkCompress stays
+   registered on its parity proof (counter 48 in 4 runs).
+
+**Method for the next batches:** dispatch A/B interleaved, then compare
+only condition-matched pairs (LIGHTPROBE ns/call within ~10%) or report
+probe-normalized p99; keep the thread windows — two annotations, and they
+are what would name the next A3. Queued next: LOAD repeat-48 median with
+that pairing rule; then HYBRID same-pin vs alternative hybrid, COMPAT
+keepAliveError, STUDY permissive Rust idea, INFRA `contents: write`.
