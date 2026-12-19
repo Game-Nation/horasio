@@ -321,8 +321,9 @@ jobs:
           # declaring methods of every NEW site, and the method body itself.
           NEWN=$(grep -c "new .*Deflater" "$RUNNER_TEMP/nce.javap" || true)
           SITES=$(awk '/^  [a-zA-Z].*\(.*\);/{m=$0} /new .*Deflater/{gsub(/^ +/,"",m); print m}' "$RUNNER_TEMP/nce.javap" | sort -u | paste -sd';')
-          BODY=$(awk '/func_179299_a/{f=1} f{print; n++; if(n>70) exit} f && /^$/{exit}' "$RUNNER_TEMP/nce.javap" | tr '\n' ' ' | sed 's/  */ /g' | cut -c1-640)
-          echo "::notice title=bytecode::jar=$JAR new Deflater sites=${NEWN:-0} in: ${SITES:-none} | func_179299_a: ${BODY:-<empty>}"
+          FIELD=$(grep "field_179300_b" "$RUNNER_TEMP/nce.javap" | head -1 | sed 's/^ *//' | cut -c1-120)
+          CTOR=$(awk '/public net.minecraft.network.NettyCompressionEncoder\(int\)/{f=1} f{print; n++; if(n>60) exit} f && /^$/{exit}' "$RUNNER_TEMP/nce.javap" | tr '\n' ' ' | sed 's/  */ /g' | cut -c1-520)
+          echo "::notice title=bytecode::jar=$JAR new Deflater sites=${NEWN:-0} in: ${SITES:-none} | field: ${FIELD:-?} | ctor: ${CTOR:-<empty>}"
 
       - name: GC pauses on the bot clock (join-window correlation)
         if: always()
@@ -363,5 +364,10 @@ jobs:
           st=$(grep -ac "Can.t keep up" boot.log || true); st=${st:-0}
           mx=$(grep -aoE "Running [0-9]+ms" boot.log | grep -oE "[0-9]+" | sort -n | tail -1 || true); mx=${mx:-0}
           echo "::notice title=stalls::${st} lines, max ${mx} ms behind (mods_mode=${{ inputs.mods_mode }})"
+          # The level-1 round-trip: CompressLevelHook.summary() prints from the
+          # JVM shutdown hook, i.e. after every other grep has already run.
+          # Non-zero "Deflater(s) at level 1" is the register's second
+          # condition for keeping NetworkCompressMixin in the config.
+          grep -a "packet compression level" boot.log 2>/dev/null | tail -1 | while IFS= read -r l; do echo "::notice title=compress level::${l//'%'/'%25'}"; done || true
           exit 0
 
