@@ -38,22 +38,32 @@ def recv(sock):
 
 
 def command(sock, text, rid):
-    """Send a command and drain EVERY response packet for this request id.
+    """Send a command and drain the response packets for this request id.
 
-    Long replies (connectivity packetsSummary lists all packet types across
-    several RCON responses) arrive as multiple non-empty packets followed by
-    an empty one - returning at the first packet (what rcon_tps.py does)
-    truncated the summary at 'next --->' and hid keep_alive.
+    Long replies (connectivity packetsSummary lists packet types across
+    several RCON responses) arrive as multiple non-empty packets. Vanilla
+    does NOT reliably send a terminal empty packet - waiting for one made
+    run 50445942461 time out on both probes - so: 20 s for the first
+    packet, then a short 3 s window between continuations; a pause means
+    the reply is done. Returning at the first packet (rcon_tps.py) truncated
+    the summary at 'next --->' and hid keep_alive.
     """
     send(sock, rid, 2, text)
     parts = []
+    first = True
     while True:
-        r, _, body = recv(sock)
+        try:
+            r, _, body = recv(sock)
+        except socket.timeout:
+            break
         if r != rid:
             continue
         if not body:
             break
         parts.append(body)
+        if first:
+            sock.settimeout(3.0)
+            first = False
     return "".join(parts)
 
 
