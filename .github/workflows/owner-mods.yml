@@ -52,6 +52,10 @@ on:
         description: "true = build oxihybrid-core (Rust kernels + mixins) and place it in mods/ for the A/B against the plain owner set"
         required: false
         default: "false"
+      proxy:
+        description: "true = build experiments/mc-proxy and route the bots through it on 127.0.0.1:25566 (rung-2 load gate: does the Rust front hold 48 bots, what does it cost)"
+        required: false
+        default: "false"
 
 permissions:
   contents: read
@@ -68,8 +72,8 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: rust toolchain (only when oxihybrid=true)
-        if: ${{ inputs.oxihybrid == 'true' }}
+      - name: rust toolchain (only when oxihybrid=true or proxy=true)
+        if: ${{ inputs.oxihybrid == 'true' || inputs.proxy == 'true' }}
         uses: ./.github/actions/rust-toolchain
 
       - name: build oxihybrid-core jar (Rust kernels + Java mod)
@@ -90,6 +94,22 @@ jobs:
           [ -s "$J" ] || { echo "::error::oxihybrid jar missing"; exit 1; }
           echo "oxihybrid_jar=$(wc -c < "$J") sha=$(sha256sum "$J" | cut -c1-16)" >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=oxihybrid built::$J $(wc -c < "$J") bytes"
+
+      - name: build mc-proxy (Rust front, rung-2 load gate)
+        if: ${{ inputs.proxy == 'true' }}
+        run: |
+          set -euo pipefail
+          # Zero-dependency crate: no crates.io, no network. This binary is
+          # what the bots will connect through below; direct runs skip it.
+          for c in "$HOME/.cargo/bin" "$HOME/.oxi-tools/cargo/bin"; do
+            [ -x "$c/cargo" ] && { export PATH="$c:$PATH"; break; }
+          done
+          command -v cargo >/dev/null
+          cargo build --release --manifest-path experiments/mc-proxy/Cargo.toml 2>&1 | tail -3
+          P=experiments/mc-proxy/target/release/mc-proxy
+          [ -x "$P" ] || { echo "::error::mc-proxy binary missing"; exit 1; }
+          echo "mc_proxy=$(wc -c < "$P") bytes" >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=mc-proxy built::$P $(wc -c < "$P") bytes"
 
       - name: target-host cgroup (2 vCPU / 4 GB) when pin=true
         if: ${{ inputs.pin == 'true' }}
@@ -268,8 +288,24 @@ jobs:
               ( python3 "$GITHUB_WORKSPACE/tools/ci/thread_cpu.py" "$pid" "$RUNNER_TEMP/thread_w1.txt" 90 12 || true
                 python3 "$GITHUB_WORKSPACE/tools/ci/thread_cpu.py" "$pid" "$RUNNER_TEMP/thread_w2.txt" 90 12 || true ) >/dev/null 2>&1 &
             fi
+            # RUNG-2 GATE: proxy=true sends the bots through experiments/mc-proxy
+            # on 25566 while java stays on 25565 (RCON/ping/tickprobe unchanged,
+            # they measure the server itself). The front joins the pin cgroup
+            # when pin=true -- on the real weak host it would share the budget.
+            bport=25565
+            proxy_pid=""
+            if [ "${{ inputs.proxy }}" = "true" ]; then
+              bport=25566
+              "$GITHUB_WORKSPACE/experiments/mc-proxy/target/release/mc-proxy" --listen 127.0.0.1:25566 --backend 127.0.0.1:25565 > "$RUNNER_TEMP/proxy.log" 2>&1 &
+              proxy_pid=$!
+              if [ "${{ inputs.pin }}" = "true" ]; then
+                echo "$proxy_pid" | sudo tee /sys/fs/cgroup/horasio-target/cgroup.procs >/dev/null 2>&1 || true
+              fi
+              sleep 1
+            fi
+            if [ -n "$proxy_pid" ]; then pc0=$(awk '{print $14+$15}' /proc/$proxy_pid/stat 2>/dev/null || true); else pc0=""; fi
             brc=0
-            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
+            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
             wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
@@ -277,6 +313,16 @@ jobs:
             to1=$(awk '/^cpu /{s=0;for(i=2;i<=9;i++)s+=$i;print s}' /proc/stat 2>/dev/null || true)
             if [ -n "$st0" ] && [ -n "$st1" ] && [ -n "$to0" ] && [ -n "$to1" ] && [ "$to1" -gt "$to0" ] && [ "$((st1-st0))" -ge 0 ]; then
               echo "STEAL_PCT=$(( (st1-st0)*100 / (to1-to0) ))" >> "$RUNNER_TEMP/bench.env"
+            fi
+            if [ -n "$proxy_pid" ]; then
+              pc1=$(awk '{print $14+$15}' /proc/$proxy_pid/stat 2>/dev/null || true)
+              if [ -n "$pc0" ] && [ -n "$pc1" ] && [ -n "$w1" ] && [ -n "$w0" ] && [ "$w1" -gt "$w0" ]; then
+                echo "PROXY_CPU_PCT=$(( (pc1-pc0)*100 / ((w1-w0)*hz) ))" >> "$RUNNER_TEMP/bench.env"
+              fi
+              echo "proxy_pid=$proxy_pid bport=$bport" >> "$GITHUB_STEP_SUMMARY"
+              head -1 "$RUNNER_TEMP/proxy.log" 2>/dev/null | cut -c1-200 | while IFS= read -r l; do echo "::notice title=mc-proxy::${l//'%'/'%25'}"; done || true
+              tail -1 "$RUNNER_TEMP/proxy.log" 2>/dev/null | cut -c1-300 | while IFS= read -r l; do echo "::notice title=mc-proxy stats::${l//'%'/'%25'}"; done || true
+              kill "$proxy_pid" 2>/dev/null || true
             fi
             echo "::notice title=bots rc::$brc (${{ inputs.bots }} bots, ${{ inputs.hold }} s, owner set, synthetic) lines=$(wc -l < "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0) hold_json=$(grep -ac HOLD_JSON "$RUNNER_TEMP/bots.log" 2>/dev/null || echo 0)"
             grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" | tail -1 | sed "s/.*join_outcomes/join_outcomes/" | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bots outcomes::${l//'%'/'%25'}"; done || true
