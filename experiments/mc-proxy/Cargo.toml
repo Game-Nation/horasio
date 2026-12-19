@@ -1,0 +1,23 @@
+[package]
+name = "mc-proxy"
+version = "0.1.0"
+edition = "2021"
+
+# ZERO DEPENDENCIES, ON PURPOSE.
+# =============================
+# Same rule as rust-server: this sits in front of a game server on a machine
+# that may have no network. std only -- TcpListener, threads, atomics. The
+# proxy is a transparent byte pump; it must not parse the Minecraft protocol,
+# so it needs no codec and no crate.
+
+[[bin]]
+name = "mc-proxy"
+path = "src/main.rs"
+
+[lib]
+name = "mc_proxy"
+path = "src/lib.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1
