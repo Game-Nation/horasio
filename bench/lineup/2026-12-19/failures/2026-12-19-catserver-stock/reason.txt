@@ -12,6 +12,7 @@ got EssentialsX-2.20.1.jar (3070345 bytes)
 got EssentialsXChat-2.20.1.jar (17829 bytes)
 modlist: 11 new file(s)
 mods installed: 9
+<<<<<<< HEAD
 boot: 113s
 settling 90s
 idle: cpu=1.53% rss=1450MB
@@ -117,3 +118,103 @@ drwxr-xr-x 13 runner runner     4096 Dec 19 06:09 ..
 -rw-r--r--  1 runner runner   218460 Dec 19 06:08 selene-1.16.5-1.9.0.jar
 -rw-r--r--  1 runner runner 13904480 Dec 19 06:08 supplementaries-1.16.5-0.18.4b.jar
 -rw-r--r--  1 runner runner  7839781 Dec 19 06:08 voicechat-forge-1.16.5-2.3.23.jar
+=======
+FAILED: died during boot
+
+=== boot.log (tail)
+--- srv-lineup/catserver-stock-1/boot.log
+> 956.8574 KB  (103.46875 KB/S)
+> 1.0415936 MB  (109.734375 KB/S)
+> 1.1528301 MB  (113.90625 KB/S)
+> 1.2693768 MB  (119.34375 KB/S)
+> 1.367033 MB  (100.0 KB/S)
+> 1.4674053 MB  (102.78125 KB/S)
+> 1.6044445 MB  (140.32812 KB/S)
+> 1.7219677 MB  (120.34375 KB/S)
+> 1.8311138 MB  (111.765625 KB/S)
+> 1.9422283 MB  (113.78125 KB/S)
+> 2.0506268 MB  (111.0 KB/S)
+> 2.1769238 MB  (129.32812 KB/S)
+> 2.2946606 MB  (120.5625 KB/S)
+> 2.4279156 MB  (136.45312 KB/S)
+> 2.5392742 MB  (114.03125 KB/S)
+> 2.7010632 MB  (165.67188 KB/S)
+> 2.825819 MB  (127.75 KB/S)
+> 2.9711285 MB  (148.79688 KB/S)
+> 3.1096478 MB  (141.84375 KB/S)
+> 3.2237225 MB  (116.8125 KB/S)
+> 3.3663158 MB  (146.01562 KB/S)
+> 3.5102673 MB  (147.40625 KB/S)
+> 3.6633892 MB  (156.79688 KB/S)
+> 3.794096 MB  (133.84375 KB/S)
+> 3.9081707 MB  (116.8125 KB/S)
+> 4.059767 MB  (155.23438 KB/S)
+> 4.1919994 MB  (135.40625 KB/S)
+> 4.3318768 MB  (143.23438 KB/S)
+> 4.478544 MB  (150.1875 KB/S)
+> 4.591261 MB  (115.421875 KB/S)
+> 4.755598 MB  (168.28125 KB/S)
+> 4.8750896 MB  (122.359375 KB/S)
+> 5.020399 MB  (148.79688 KB/S)
+> 5.1616344 MB  (144.625 KB/S)
+> 5.275709 MB  (116.8125 KB/S)
+> 5.4300213 MB  (158.01562 KB/S)
+> 5.539564 MB  (112.171875 KB/S)
+> 5.616331 MB  (78.609375 KB/S)
+> 5.7489758 MB  (135.82812 KB/S)
+> 5.8592205 MB  (112.890625 KB/S)
+> 5.9568768 MB  (100.0 KB/S)
+> 6.057249 MB  (102.78125 KB/S)
+> 6.1671276 MB  (112.515625 KB/S)
+> 6.2675 MB  (102.78125 KB/S)
+> 6.3896008 MB  (125.03125 KB/S)
+> 6.488615 MB  (101.390625 KB/S)
+> 6.5983257 MB  (112.34375 KB/S)
+> 6.7381268 MB  (143.15625 KB/S)
+> 6.838499 MB  (102.78125 KB/S)
+Downloading snakeyaml-1.27.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/snakeyaml-1.27.jar
+Downloading snakeyaml-1.27.jar Size: 302.83594 KB
+> 130.43652 KB  (130.43652 KB/S)
+> 238.90527 KB  (108.46875 KB/S)
+Downloading trove-1.0.2.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/trove-1.0.2.jar
+Downloading trove-1.0.2.jar Size: 352.69043 KB
+> 144.1709 KB  (144.1709 KB/S)
+> 262.24902 KB  (118.078125 KB/S)
+> 341.68652 KB  (79.4375 KB/S)
+Downloading mcp_config-1.16.5-20210115.111550-mappings.packed Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/mappings-data/mcp_config-1.16.5-20210115.111550-mappings.packed
+Downloading mcp_config-1.16.5-20210115.111550-mappings.packed Size: 385.45508 KB
+> 102.62402 KB  (102.62402 KB/S)
+> 248.63965 KB  (146.01562 KB/S)
+> 362.6709 KB  (114.03125 KB/S)
+Downloading mcp_config-1.16.5-20210115.111550.zip Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/mappings-data/mcp_config-1.16.5-20210115.111550.zip
+Downloading mcp_config-1.16.5-20210115.111550.zip Size: 759.4258 KB
+> 102.62402 KB  (102.62402 KB/S)
+> 240.2959 KB  (137.67188 KB/S)
+> 345.9834 KB  (105.6875 KB/S)
+> 451.6709 KB  (105.6875 KB/S)
+> 555.4678 KB  (103.796875 KB/S)
+> 669.374 KB  (113.90625 KB/S)
+The libraries file download completed, if an error occurs only need re-run the server
+Exception in thread "main" java.lang.RuntimeException: Missing /home/runner/work/horasio/horasio/srv-lineup/catserver-stock-1/foxlaunch-data/minecraft_server.1.16.5.jar File!
+	at foxlaunch.legacy.InstallTool.install(InstallTool.java:109)
+	at foxlaunch.FoxServerLauncher.main(FoxServerLauncher.java:23)
+	at catserver.server.CatServerLaunch.main(CatServerLaunch.java:8)
+
+=== mods that were installed
+total 27280
+drwxr-xr-x 2 runner runner     4096 Dec 19 06:13 .
+drwxr-xr-x 7 runner runner     4096 Dec 19 06:13 ..
+-rw-r--r-- 1 runner runner   665096 Dec 19 06:13 emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+-rw-r--r-- 1 runner runner   108557 Dec 19 06:13 ferritecore-2.1.1-forge.jar
+-rw-r--r-- 1 runner runner   222545 Dec 19 06:13 mapperbase-1.16.5-2.4.0.0.jar
+-rw-r--r-- 1 runner runner   867079 Dec 19 06:13 modernfix-forge-5.18.0+mc1.16.5.jar
+-rw-r--r-- 1 runner runner   161419 Dec 19 06:13 player-animation-lib-forge-0.4.0+1.16.5.jar
+-rw-r--r-- 1 runner runner  3919117 Dec 19 06:13 roadstuff-1.16.5-4.3.0.jar
+-rw-r--r-- 1 runner runner   218460 Dec 19 06:13 selene-1.16.5-1.9.0.jar
+-rw-r--r-- 1 runner runner 13904480 Dec 19 06:13 supplementaries-1.16.5-0.18.4b.jar
+-rw-r--r-- 1 runner runner  7839781 Dec 19 06:13 voicechat-forge-1.16.5-2.3.23.jar
+>>>>>>> 158d72a (failure: catserver stock -- reason)

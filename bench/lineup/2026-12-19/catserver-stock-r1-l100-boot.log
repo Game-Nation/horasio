@@ -1,0 +1,396 @@
+Loading libraries, please wait...
+Missing libraries file, downloading.. (Add -Dcatserver.skipCheckLibraries=true to the jvm flag to skip it)
+Downloading minecraft_server.1.16.5.jar Size: -1 B
+Download source not available(URL: https://cdn.bbsmc.net/ytonidc/CatServerRes/dl/minecraft_server.1.16.5.jar | HTTP Status: java.net.SocketTimeoutException: connect timed out), switched to another download source
+Downloading minecraft_server.1.16.5.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/minecraft_server.1.16.5.jar
+Downloading minecraft_server.1.16.5.jar Size: 90 B
+File download failed(HTTP Status: java.io.IOException: Server returned HTTP response code: 499 for URL: https://raw.codehub.cn/p/CatServerRes/d/CatServerRes/git/raw/master/dl/minecraft_server.1.16.5.jar?token=jFtW2GBSs70WI2Zc1zQ2xLOhdS68p1ffiz1Ro3ZJZr), URL: https://luohuayu.coding.net/p/CatServerRes/d/CatServerRes/git/raw/master/dl/minecraft_server.1.16.5.jar
+Downloading core-3.6.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/core-3.6.3.jar
+Downloading core-3.6.3.jar Size: 194.4248 KB
+> 120.51465 KB  (120.51465 KB/S)
+Downloading toml-3.6.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/toml-3.6.3.jar
+Downloading toml-3.6.3.jar Size: 30.554688 KB
+Downloading lzma-java-1.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/lzma-java-1.3.jar
+Downloading lzma-java-1.3.jar Size: 49.844727 KB
+Downloading jsr305-3.0.2.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/jsr305-3.0.2.jar
+Downloading jsr305-3.0.2.jar Size: 19.46875 KB
+Downloading gson-2.8.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/gson-2.8.0.jar
+Downloading gson-2.8.0.jar Size: 226.51562 KB
+> 113.70215 KB  (113.70215 KB/S)
+Downloading error_prone_annotations-2.1.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/error_prone_annotations-2.1.3.jar
+Downloading error_prone_annotations-2.1.3.jar Size: 13.3828125 KB
+Downloading guava-20.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/guava-20.0.jar
+Downloading guava-20.0.jar Size: 2.3294687 MB
+> 119.0918 KB  (119.0918 KB/S)
+> 263.88867 KB  (144.79688 KB/S)
+> 402.62305 KB  (138.73438 KB/S)
+> 550.0293 KB  (147.40625 KB/S)
+> 697.43555 KB  (147.40625 KB/S)
+> 843.4512 KB  (146.01562 KB/S)
+> 974.93555 KB  (131.48438 KB/S)
+> 1.1340618 MB  (186.34375 KB/S)
+> 1.2844677 MB  (154.01562 KB/S)
+> 1.4095745 MB  (128.10938 KB/S)
+> 1.5088787 MB  (101.6875 KB/S)
+> 1.6586618 MB  (153.37793 KB/S)
+> 1.8460703 MB  (191.90625 KB/S)
+> 2.0103922 MB  (168.26562 KB/S)
+> 2.127183 MB  (119.59375 KB/S)
+> 2.2517862 MB  (127.59375 KB/S)
+Downloading guava-25.1-jre.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/guava-25.1-jre.jar
+Downloading guava-25.1-jre.jar Size: 2.6076689 MB
+> 110.95117 KB  (110.95117 KB/S)
+> 234.20117 KB  (123.25 KB/S)
+> 340.4043 KB  (106.203125 KB/S)
+> 479.4668 KB  (139.0625 KB/S)
+> 602.8887 KB  (123.421875 KB/S)
+> 714.4824 KB  (111.59375 KB/S)
+> 821.56055 KB  (107.078125 KB/S)
+> 927.24805 KB  (105.6875 KB/S)
+> 1.0087261 MB  (105.6875 KB/S)
+> 1.1267071 MB  (120.8125 KB/S)
+> 1.2423077 MB  (118.375 KB/S)
+> 1.3590984 MB  (119.59375 KB/S)
+> 1.4758892 MB  (119.59375 KB/S)
+> 1.59268 MB  (119.59375 KB/S)
+> 1.7081127 MB  (118.203125 KB/S)
+> 1.8262615 MB  (120.984375 KB/S)
+> 1.9430523 MB  (119.59375 KB/S)
+> 2.059843 MB  (119.59375 KB/S)
+> 2.1752758 MB  (118.203125 KB/S)
+> 2.2934246 MB  (120.984375 KB/S)
+> 2.4114056 MB  (120.8125 KB/S)
+> 2.5270061 MB  (118.375 KB/S)
+Downloading j2objc-annotations-1.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/j2objc-annotations-1.1.jar
+Downloading j2objc-annotations-1.1.jar Size: 8.576172 KB
+Downloading json-simple-1.1.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/json-simple-1.1.1.jar
+Downloading json-simple-1.1.1.jar Size: 23.370117 KB
+Downloading javaxdelta-2.0.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/javaxdelta-2.0.1.jar
+Downloading javaxdelta-2.0.1.jar Size: 38.081055 KB
+Downloading commons-io-2.4.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/commons-io-2.4.jar
+Downloading commons-io-2.4.jar Size: 180.80078 KB
+> 115.09277 KB  (115.09277 KB/S)
+Downloading commons-lang-2.6.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/commons-lang-2.6.jar
+Downloading commons-lang-2.6.jar Size: 277.5586 KB
+> 122.0459 KB  (122.0459 KB/S)
+> 268.06152 KB  (146.01562 KB/S)
+Downloading grossjava9hacks-1.3.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/grossjava9hacks-1.3.3.jar
+Downloading grossjava9hacks-1.3.3.jar Size: 2.0634766 KB
+Downloading modlauncher-8.1.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/modlauncher-8.1.3.jar
+Downloading modlauncher-8.1.3.jar Size: 123.77637 KB
+> 120.65527 KB  (120.65527 KB/S)
+Downloading fastcsv-1.0.2.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/fastcsv-1.0.2.jar
+Downloading fastcsv-1.0.2.jar Size: 15.754883 KB
+Downloading javax.inject-1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/javax.inject-1.jar
+Downloading javax.inject-1.jar Size: 2.4384766 KB
+Downloading jline-2.14.6.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/jline-2.14.6.jar
+Downloading jline-2.14.6.jar Size: 262.48047 KB
+> 112.31152 KB  (112.31152 KB/S)
+> 238.34277 KB  (126.03125 KB/S)
+Downloading mysql-connector-java-8.0.28.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/mysql-connector-java-8.0.28.jar
+Downloading mysql-connector-java-8.0.28.jar Size: 2.3617554 MB
+> 116.48242 KB  (116.48242 KB/S)
+> 255.54492 KB  (139.0625 KB/S)
+> 395.99805 KB  (140.45312 KB/S)
+> 535.06055 KB  (139.0625 KB/S)
+> 672.1543 KB  (137.09375 KB/S)
+> 801.2324 KB  (129.07812 KB/S)
+> 958.0293 KB  (156.79688 KB/S)
+> 1.0409222 MB  (107.875 KB/S)
+> 1.1452007 MB  (106.78125 KB/S)
+> 1.2403088 MB  (97.390625 KB/S)
+> 1.367033 MB  (129.76562 KB/S)
+> 1.4646893 MB  (100.0 KB/S)
+> 1.5623455 MB  (100.0 KB/S)
+> 1.6433239 MB  (82.921875 KB/S)
+> 1.7506542 MB  (109.90625 KB/S)
+> 1.8566723 MB  (108.5625 KB/S)
+> 1.9692669 MB  (115.296875 KB/S)
+> 2.0669231 MB  (100.0 KB/S)
+> 2.177824 MB  (113.5625 KB/S)
+> 2.306715 MB  (131.98438 KB/S)
+Downloading typetools-0.8.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/typetools-0.8.3.jar
+Downloading typetools-0.8.3.jar Size: 15.063477 KB
+Downloading SpecialSource-1.8.5.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/SpecialSource-1.8.5.jar
+Downloading SpecialSource-1.8.5.jar Size: 79.27637 KB
+Downloading bungeecord-chat-1.16-R0.4.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/bungeecord-chat-1.16-R0.4.jar
+Downloading bungeecord-chat-1.16-R0.4.jar Size: 145.46973 KB
+> 122.06152 KB  (122.06152 KB/S)
+Downloading accesstransformers-3.0.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/accesstransformers-3.0.1.jar
+Downloading accesstransformers-3.0.1.jar Size: 74.791016 KB
+Downloading binarypatcher-1.0.12.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/binarypatcher-1.0.12.jar
+Downloading binarypatcher-1.0.12.jar Size: 16.104492 KB
+Downloading coremods-4.0.6.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/coremods-4.0.6.jar
+Downloading coremods-4.0.6.jar Size: 24.856445 KB
+Downloading eventbus-4.0.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/eventbus-4.0.0.jar
+Downloading eventbus-4.0.0.jar Size: 41.868164 KB
+Downloading forgespi-3.2.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/forgespi-3.2.0.jar
+Downloading forgespi-3.2.0.jar Size: 19.699219 KB
+Downloading installertools-1.1.11.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/installertools-1.1.11.jar
+Downloading installertools-1.1.11.jar Size: 53.030273 KB
+Downloading jarsplitter-1.1.2.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/jarsplitter-1.1.2.jar
+Downloading jarsplitter-1.1.2.jar Size: 7.7939453 KB
+Downloading nashorn-core-compat-15.1.1.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/nashorn-core-compat-15.1.1.1.jar
+Downloading nashorn-core-compat-15.1.1.1.jar Size: 2.0924158 MB
+> 112.31055 KB  (112.31055 KB/S)
+> 247.12305 KB  (134.8125 KB/S)
+> 386.18555 KB  (139.0625 KB/S)
+> 522.4668 KB  (136.28125 KB/S)
+> 660.1387 KB  (137.67188 KB/S)
+> 798.5762 KB  (138.4375 KB/S)
+> 890.06055 KB  (91.484375 KB/S)
+> 999.8418 KB  (109.78125 KB/S)
+> 1.0803051 MB  (106.390625 KB/S)
+> 1.1744366 MB  (96.390625 KB/S)
+> 1.3143139 MB  (143.23438 KB/S)
+> 1.4403667 MB  (129.07812 KB/S)
+> 1.5637035 MB  (126.296875 KB/S)
+> 1.7062969 MB  (146.01562 KB/S)
+> 1.8296337 MB  (126.296875 KB/S)
+> 1.9543285 MB  (127.6875 KB/S)
+Downloading unsafe-0.2.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/unsafe-0.2.0.jar
+Downloading unsafe-0.2.0.jar Size: 2.7675781 KB
+Downloading terminalconsoleappender-1.2.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/terminalconsoleappender-1.2.0.jar
+Downloading terminalconsoleappender-1.2.0.jar Size: 15.602539 KB
+Downloading jopt-simple-5.0.4.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/jopt-simple-5.0.4.jar
+Downloading jopt-simple-5.0.4.jar Size: 76.31445 KB
+Downloading opencsv-2.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/opencsv-2.3.jar
+Downloading opencsv-2.3.jar Size: 19.362305 KB
+Downloading antlr4-runtime-4.9.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/antlr4-runtime-4.9.1.jar
+Downloading antlr4-runtime-4.9.1.jar Size: 329.94922 KB
+> 120.65527 KB  (120.65527 KB/S)
+> 266.6709 KB  (146.01562 KB/S)
+Downloading log4j-api-2.17.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/log4j-api-2.17.0.jar
+Downloading log4j-api-2.17.0.jar Size: 294.70312 KB
+> 119.26465 KB  (119.26465 KB/S)
+> 263.88965 KB  (144.625 KB/S)
+Downloading log4j-core-2.17.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/log4j-core-2.17.0.jar
+Downloading log4j-core-2.17.0.jar Size: 1.7064466 MB
+> 120.48242 KB  (120.48242 KB/S)
+> 265.2793 KB  (144.79688 KB/S)
+> 394.0918 KB  (128.8125 KB/S)
+> 507.24805 KB  (113.15625 KB/S)
+> 649.0918 KB  (141.84375 KB/S)
+> 764.5137 KB  (115.421875 KB/S)
+> 877.1543 KB  (112.640625 KB/S)
+> 998.1387 KB  (120.984375 KB/S)
+> 1.1051159 MB  (133.5 KB/S)
+> 1.2422771 MB  (140.45312 KB/S)
+> 1.3767223 MB  (137.67188 KB/S)
+> 1.5152416 MB  (141.84375 KB/S)
+> 1.6590252 MB  (147.23438 KB/S)
+Downloading log4j-iostreams-2.17.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/log4j-iostreams-2.17.0.jar
+Downloading log4j-iostreams-2.17.0.jar Size: 48.28711 KB
+Downloading log4j-slf4j18-impl-2.17.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/log4j-slf4j18-impl-2.17.0.jar
+Downloading log4j-slf4j18-impl-2.17.0.jar Size: 20.746094 KB
+Downloading maven-artifact-3.6.3.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/maven-artifact-3.6.3.jar
+Downloading maven-artifact-3.6.3.jar Size: 56.46875 KB
+Downloading maven-resolver-provider-3.8.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/maven-resolver-provider-3.8.1.jar
+Downloading maven-resolver-provider-3.8.1.jar Size: 64.68262 KB
+Downloading maven-resolver-connector-basic-1.6.2.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/maven-resolver-connector-basic-1.6.2.jar
+Downloading maven-resolver-connector-basic-1.6.2.jar Size: 44.652344 KB
+Downloading maven-resolver-transport-http-1.6.2.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/maven-resolver-transport-http-1.6.2.jar
+Downloading maven-resolver-transport-http-1.6.2.jar Size: 42.594727 KB
+Downloading checker-qual-2.0.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/checker-qual-2.0.0.jar
+Downloading checker-qual-2.0.0.jar Size: 335.17773 KB
+> 119.09277 KB  (119.09277 KB/S)
+> 243.03027 KB  (123.9375 KB/S)
+Downloading animal-sniffer-annotations-1.14.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/animal-sniffer-annotations-1.14.jar
+Downloading animal-sniffer-annotations-1.14.jar Size: 3.4003906 KB
+Downloading org.eclipse.sisu.inject-0.3.4.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/org.eclipse.sisu.inject-0.3.4.jar
+Downloading org.eclipse.sisu.inject-0.3.4.jar Size: 370.30957 KB
+> 116.4834 KB  (116.4834 KB/S)
+> 252.76465 KB  (136.28125 KB/S)
+> 359.84277 KB  (107.078125 KB/S)
+Downloading jansi-1.18.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/jansi-1.18.jar
+Downloading jansi-1.18.jar Size: 280.6172 KB
+> 116.4834 KB  (116.4834 KB/S)
+> 261.1084 KB  (144.625 KB/S)
+Downloading jline-3.12.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/jline-3.12.1.jar
+Downloading jline-3.12.1.jar Size: 715.74805 KB
+> 130.43652 KB  (130.43652 KB/S)
+> 240.2959 KB  (109.859375 KB/S)
+> 376.57715 KB  (136.28125 KB/S)
+> 499.84277 KB  (123.265625 KB/S)
+> 602.624 KB  (102.78125 KB/S)
+Downloading asm-analysis-6.1.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-analysis-6.1.1.jar
+Downloading asm-analysis-6.1.1.jar Size: 31.229492 KB
+Downloading asm-analysis-9.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-analysis-9.1.jar
+Downloading asm-analysis-9.1.jar Size: 33.4541 KB
+Downloading asm-commons-6.1.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-commons-6.1.1.jar
+Downloading asm-commons-6.1.1.jar Size: 75.92285 KB
+Downloading asm-commons-9.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-commons-9.1.jar
+Downloading asm-commons-9.1.jar Size: 70.93848 KB
+Downloading asm-tree-6.1.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-tree-6.1.1.jar
+Downloading asm-tree-6.1.1.jar Size: 48.876953 KB
+Downloading asm-tree-9.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-tree-9.1.jar
+Downloading asm-tree-9.1.jar Size: 51.427734 KB
+Downloading asm-util-9.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-util-9.1.jar
+Downloading asm-util-9.1.jar Size: 82.694336 KB
+Downloading asm-6.1.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-6.1.1.jar
+Downloading asm-6.1.1.jar Size: 105.71484 KB
+Downloading asm-9.1.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/asm-9.1.jar
+Downloading asm-9.1.jar Size: 118.93555 KB
+> 113.70215 KB  (113.70215 KB/S)
+Downloading slf4j-api-1.7.30.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/slf4j-api-1.7.30.jar
+Downloading slf4j-api-1.7.30.jar Size: 40.5 KB
+Downloading mixin-0.8.4.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/mixin-0.8.4.jar
+Downloading mixin-0.8.4.jar Size: 970.2549 KB
+> 114.9209 KB  (114.9209 KB/S)
+> 247.20215 KB  (132.28125 KB/S)
+> 343.15527 KB  (95.953125 KB/S)
+> 479.43652 KB  (136.28125 KB/S)
+> 618.499 KB  (139.0625 KB/S)
+> 726.9678 KB  (108.46875 KB/S)
+> 839.4365 KB  (112.46875 KB/S)
+> 948.07715 KB  (108.640625 KB/S)
+Downloading sqlite-jdbc-3.34.0.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/sqlite-jdbc-3.34.0.jar
+Downloading sqlite-jdbc-3.34.0.jar Size: 6.9583216 MB
+> 116.35742 KB  (116.35742 KB/S)
+> 249.68555 KB  (133.32812 KB/S)
+> 381.62305 KB  (131.9375 KB/S)
+> 491.82617 KB  (110.203125 KB/S)
+> 636.4512 KB  (144.625 KB/S)
+> 740.74805 KB  (104.296875 KB/S)
+> 853.3887 KB  (112.640625 KB/S)
+> 956.8574 KB  (103.46875 KB/S)
+> 1.0415936 MB  (109.734375 KB/S)
+> 1.1528301 MB  (113.90625 KB/S)
+> 1.2693768 MB  (119.34375 KB/S)
+> 1.367033 MB  (100.0 KB/S)
+> 1.4674053 MB  (102.78125 KB/S)
+> 1.6044445 MB  (140.32812 KB/S)
+> 1.7219677 MB  (120.34375 KB/S)
+> 1.8311138 MB  (111.765625 KB/S)
+> 1.9422283 MB  (113.78125 KB/S)
+> 2.0506268 MB  (111.0 KB/S)
+> 2.1769238 MB  (129.32812 KB/S)
+> 2.2946606 MB  (120.5625 KB/S)
+> 2.4279156 MB  (136.45312 KB/S)
+> 2.5392742 MB  (114.03125 KB/S)
+> 2.7010632 MB  (165.67188 KB/S)
+> 2.825819 MB  (127.75 KB/S)
+> 2.9711285 MB  (148.79688 KB/S)
+> 3.1096478 MB  (141.84375 KB/S)
+> 3.2237225 MB  (116.8125 KB/S)
+> 3.3663158 MB  (146.01562 KB/S)
+> 3.5102673 MB  (147.40625 KB/S)
+> 3.6633892 MB  (156.79688 KB/S)
+> 3.794096 MB  (133.84375 KB/S)
+> 3.9081707 MB  (116.8125 KB/S)
+> 4.059767 MB  (155.23438 KB/S)
+> 4.1919994 MB  (135.40625 KB/S)
+> 4.3318768 MB  (143.23438 KB/S)
+> 4.478544 MB  (150.1875 KB/S)
+> 4.591261 MB  (115.421875 KB/S)
+> 4.755598 MB  (168.28125 KB/S)
+> 4.8750896 MB  (122.359375 KB/S)
+> 5.020399 MB  (148.79688 KB/S)
+> 5.1616344 MB  (144.625 KB/S)
+> 5.275709 MB  (116.8125 KB/S)
+> 5.4300213 MB  (158.01562 KB/S)
+> 5.539564 MB  (112.171875 KB/S)
+> 5.616331 MB  (78.609375 KB/S)
+> 5.7489758 MB  (135.82812 KB/S)
+> 5.8592205 MB  (112.890625 KB/S)
+> 5.9568768 MB  (100.0 KB/S)
+> 6.057249 MB  (102.78125 KB/S)
+> 6.1671276 MB  (112.515625 KB/S)
+> 6.2675 MB  (102.78125 KB/S)
+> 6.3896008 MB  (125.03125 KB/S)
+> 6.488615 MB  (101.390625 KB/S)
+> 6.5983257 MB  (112.34375 KB/S)
+> 6.7381268 MB  (143.15625 KB/S)
+> 6.838499 MB  (102.78125 KB/S)
+Downloading snakeyaml-1.27.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/snakeyaml-1.27.jar
+Downloading snakeyaml-1.27.jar Size: 302.83594 KB
+> 130.43652 KB  (130.43652 KB/S)
+> 238.90527 KB  (108.46875 KB/S)
+Downloading trove-1.0.2.jar Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/trove-1.0.2.jar
+Downloading trove-1.0.2.jar Size: 352.69043 KB
+> 144.1709 KB  (144.1709 KB/S)
+> 262.24902 KB  (118.078125 KB/S)
+> 341.68652 KB  (79.4375 KB/S)
+Downloading mcp_config-1.16.5-20210115.111550-mappings.packed Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/mappings-data/mcp_config-1.16.5-20210115.111550-mappings.packed
+Downloading mcp_config-1.16.5-20210115.111550-mappings.packed Size: 385.45508 KB
+> 102.62402 KB  (102.62402 KB/S)
+> 248.63965 KB  (146.01562 KB/S)
+> 362.6709 KB  (114.03125 KB/S)
+Downloading mcp_config-1.16.5-20210115.111550.zip Size: -1 B
+File download failed(HTTP Status: javax.net.ssl.SSLHandshakeException: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target), URL: https://catserverdl.ytonidc.com:8002/dl/mappings-data/mcp_config-1.16.5-20210115.111550.zip
+Downloading mcp_config-1.16.5-20210115.111550.zip Size: 759.4258 KB
+> 102.62402 KB  (102.62402 KB/S)
+> 240.2959 KB  (137.67188 KB/S)
+> 345.9834 KB  (105.6875 KB/S)
+> 451.6709 KB  (105.6875 KB/S)
+> 555.4678 KB  (103.796875 KB/S)
+> 669.374 KB  (113.90625 KB/S)
+The libraries file download completed, if an error occurs only need re-run the server
+Exception in thread "main" java.lang.RuntimeException: Missing /home/runner/work/horasio/horasio/srv-lineup/catserver-stock-1/foxlaunch-data/minecraft_server.1.16.5.jar File!
+	at foxlaunch.legacy.InstallTool.install(InstallTool.java:109)
+	at foxlaunch.FoxServerLauncher.main(FoxServerLauncher.java:23)
+	at catserver.server.CatServerLaunch.main(CatServerLaunch.java:8)
