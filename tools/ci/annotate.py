@@ -40,7 +40,10 @@ PATTERNS = [
     (re.compile(r"^\s*FAILED\b"), 8),
     # a test name followed by its own failure line: "  - release v0.2: commit exists"
     (re.compile(r"^- \S.*$"), 8),   # lines are stripped before matching
-    (re.compile(r"\bFAIL\b"), 7),
+    # `FAIL` glued to a label that overflowed printf's 52-column pad
+    # ("...renderers stay offFAIL") has no word boundary on the left; the
+    # line below matches either side so a long label cannot hide a failure.
+    (re.compile(r"FAIL\b"), 7),
     (re.compile(r"panicked at"), 8),
     (re.compile(r"cannot find|not found|No such file", re.I), 7),
     (re.compile(r"\bwarning: unused"), 1),
