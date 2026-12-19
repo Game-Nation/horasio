@@ -300,6 +300,30 @@ jobs:
           path: alloc.txt
           if-no-files-found: warn
 
+      - name: bytecode of NettyCompressionEncoder (NetworkCompressMixin register)
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/srv" 2>/dev/null || { echo "::notice title=bytecode::no srv dir"; exit 0; }
+          JAR=""
+          for j in $(ls forge-1.16.5-36.2.42*.jar 2>/dev/null | grep -v installer) libraries/net/minecraftforge/forge/*/*.jar $(find . -name '*.jar' 2>/dev/null); do
+            [ -f "$j" ] || continue
+            case "$j" in *installer*) continue ;; esac
+            if unzip -l "$j" 2>/dev/null | grep -q "net/minecraft/network/NettyCompressionEncoder.class"; then JAR="$j"; break; fi
+          done
+          if [ -z "$JAR" ]; then echo "::notice title=bytecode::no jar carries NettyCompressionEncoder"; exit 0; fi
+          javap -c -p -cp "$JAR" net.minecraft.network.NettyCompressionEncoder > "$RUNNER_TEMP/nce.javap" 2>&1 || true
+          if ! grep -q "func_179299_a" "$RUNNER_TEMP/nce.javap"; then
+            echo "::notice title=bytecode::javap on $JAR failed: $(head -2 "$RUNNER_TEMP/nce.javap" | tr '\n' ' ' | cut -c1-180)"
+            exit 0
+          fi
+          # The register asks one question: does func_179299_a(I)V contain
+          # `new Deflater`? Two compact lines answer it -- the count plus the
+          # declaring methods of every NEW site, and the method body itself.
+          NEWN=$(grep -c "new .*Deflater" "$RUNNER_TEMP/nce.javap" || true)
+          SITES=$(awk '/^  [a-zA-Z].*\(.*\);/{m=$0} /new .*Deflater/{gsub(/^ +/,"",m); print m}' "$RUNNER_TEMP/nce.javap" | sort -u | paste -sd';')
+          BODY=$(awk '/func_179299_a/{f=1} f{print; n++; if(n>70) exit} f && /^$/{exit}' "$RUNNER_TEMP/nce.javap" | tr '\n' ' ' | sed 's/  */ /g' | cut -c1-640)
+          echo "::notice title=bytecode::jar=$JAR new Deflater sites=${NEWN:-0} in: ${SITES:-none} | func_179299_a: ${BODY:-<empty>}"
+
       - name: GC pauses on the bot clock (join-window correlation)
         if: always()
         run: |
