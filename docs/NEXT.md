@@ -74,6 +74,18 @@ or E?** If not, skip it. Lightweight oracle checks and microbenchmarks are
 valid gates; do not wait for 100-bot or 24-hour runs before continuing other
 port work.
 
+## QUEUE (refreshed 2026-12-19, turn 25)
+
+1. DONE (t25): rung-3 compression-termination A/B - KEEP. Server CPU 94.5 -> 57.5 median
+   (-39%, no overlap at n=2), proxy +21, net -17%, tick/RSS parity, 48/48 x4.
+   Runs 50475341533 / 50475939033 / 50476581718 / 50477086020.
+2. NEXT: promote `proxy_compress=true` to the default load-run configuration and carry
+   it into the pair cells (stock vs rust with termination on both), then re-check at
+   100 bots. Keep or re-tune by those numbers.
+3. Then: pair rust-cell boot-readiness (server download crawl at bot start), stevenarella
+   FML2 byte-diff vs loadbot (triple-source the wire format), STUDY ledger, WILD offload
+   continuation (Infrarust = ideas only, AGPL).
+
 ## Owner decisions and operating rules
 
 - ABSOLUTE RULE (owner, 2026-12-18): if anything blocks progress - a mod, a
