@@ -108,6 +108,16 @@ jobs:
         with:
           python-version: "3.11"
 
+      # rung-3 PROMOTION (turn 26): both cells run behind a terminating
+      # mc-proxy (compression offloaded to zlib-rs, t25 A/B kept).
+      - name: rust toolchain (mc-proxy)
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: build mc-proxy (terminating front)
+        run: |
+          set -euo pipefail
+          cargo build --release --manifest-path experiments/mc-proxy/Cargo.toml 2>&1 | tail -3
+          test -x experiments/mc-proxy/target/release/mc-proxy
+
       - uses: actions/download-artifact@v4
         with:
           name: pair-modjar
@@ -134,7 +144,7 @@ jobs:
           MOD=$(ls "$MODJAR"/*.jar | head -1)
           echo "mod jar: $MOD"
           LEVEL="${{ github.event.inputs.level || '100' }}" RUN_SECONDS=240 \
-            VERSIONS=mods \
+            VERSIONS=mods PROXY_COMPRESS=1 \
             bash tools/ci/lineup.sh "jars/${{ matrix.name }}.jar" "${{ matrix.name }}" \
               "${{ matrix.variant }}" "${{ matrix.rep }}" "${{ matrix.port }}" "$MOD" 2>&1 \
             | tee "cell-${{ matrix.name }}-${{ matrix.variant }}.log"

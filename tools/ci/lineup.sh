@@ -67,6 +67,12 @@ load_modlist() {
 
 JAR="${1:?jar}"; NAME="${2:?name}"; VARIANT="${3:?variant}"; REP="${4:?rep}"; PORT="${5:?port}"
 MODJAR="${6:-}"
+# rung-3 PROMOTION (turn 26): PROXY_COMPRESS=1 means the FRONT owns the
+# compression layer - a terminating mc-proxy on PORT+1000 (zlib-rs, injects
+# set_compression) - and this server writes network-compression-threshold=-1.
+# The t25 A/B earned it: server CPU 94.5 -> 57.5 median (-39%), net -17%,
+# tick/RSS parity, 48/48 x4. Default 0 keeps lineup.yml's 18 cells unchanged.
+PROXY_COMPRESS="${PROXY_COMPRESS:-0}"
 # VERSIONS names the mod set: "base" (nothing installed, the historical run) or
 # "mods" (the user's list: Farmer's Delight + EssentialsX + our mod). A separate
 # column, not a silent change, because the numbers are not comparable across it.
@@ -152,6 +158,8 @@ if [ "$VARIANT" = "rust" ]; then
 fi
 
 printf 'eula=true\n' > "$DIR/eula.txt"
+SRV_THRESHOLD=256
+if [ "$PROXY_COMPRESS" = "1" ]; then SRV_THRESHOLD=-1; fi
 cat > "$DIR/server.properties" <<EOF
 server-port=$PORT
 server-ip=
@@ -162,7 +170,7 @@ view-distance=8
 max-players=400
 spawn-protection=0
 allow-nether=false
-network-compression-threshold=256
+network-compression-threshold=$SRV_THRESHOLD
 enable-command-block=false
 EOF
 
@@ -262,7 +270,23 @@ echo "level: $LEVEL players, $RUN_SECONDS s of play"
 FMLFLAG=""
 if [ "$VERSIONS" = "mods" ]; then FMLFLAG="--fml"; fi
 echo "loadbot flags: $FMLFLAG"
-python3 tools/ci/loadbot.py --port "$PORT" --count "$BOTS" --seconds "$RUN_SECONDS" \
+# Terminating front (PROXY_COMPRESS=1): start it only after the server has
+# reached Done (we are past the boot wait above), point the bots at it, and
+# keep the raw port for RCON/tick sampling - those measure the server itself.
+BOTS_PORT="$PORT"
+PROXY_PID=""
+if [ "$PROXY_COMPRESS" = "1" ]; then
+  P="$PWD/experiments/mc-proxy/target/release/mc-proxy"
+  [ -x "$P" ] || fail "mc-proxy binary missing (cargo build experiments/mc-proxy first)"
+  PP=$((PORT + 1000))
+  "$P" --listen "127.0.0.1:$PP" --backend "127.0.0.1:$PORT" --compress-threshold 256 > "$DIR/proxy.log" 2>&1 &
+  PROXY_PID=$!
+  BOTS_PORT="$PP"
+  sleep 1
+  kill -0 "$PROXY_PID" 2>/dev/null || fail "terminating front died at start"
+  echo "proxy: terminating front 127.0.0.1:$PP -> :$PORT (server threshold -1)"
+fi
+python3 tools/ci/loadbot.py --port "$BOTS_PORT" --count "$BOTS" --seconds "$RUN_SECONDS" \
   --play full --warmup 20 $FMLFLAG \
   --report "$OUT/$NAME-$VARIANT-r$REP-l$LEVEL-load.json" \
   > "$OUT/$NAME-$VARIANT-r$REP-l$LEVEL-load.txt" 2>&1 &
@@ -395,6 +419,7 @@ if awk -v p="${PER:-0}" 'BEGIN{exit !(p+0 < 0)}'; then
   echo "WARNING: loaded CPU below idle CPU; window contaminated"
 fi
 
+[ -n "$PROXY_PID" ] && kill "$PROXY_PID" 2>/dev/null || true
 kill "$JPID" 2>/dev/null; sleep 4; kill -9 "$JPID" 2>/dev/null
 exec 9>&- 2>/dev/null || true
 

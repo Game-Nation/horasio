@@ -61,9 +61,9 @@ on:
         required: false
         default: "false"
       proxy_compress:
-        description: "true = rung-3 OFFLOAD: mc-proxy terminates the compression layer (--compress-threshold 256, injects set_compression, zlib-rs) and the backend runs network-compression-threshold=-1 so the JVM stops compressing; routes bots through 25566 like proxy=true"
+        description: "true (DEFAULT since turn 26 - the t25 A/B earned it: server CPU 94.5->57.5, net -17%, tick/RSS parity) = rung-3 OFFLOAD: mc-proxy terminates the compression layer and the backend runs network-compression-threshold=-1; pass false for a direct arm"
         required: false
-        default: "false"
+        default: "true"
 
 permissions:
   # contents: write so the bots.log tail can be published to .live/ -- the
