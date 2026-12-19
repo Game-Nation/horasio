@@ -1,15 +1,14 @@
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running unittests src/lib.rs (native/target/debug/deps/oxihybrid_stove_cook-c25f952e7593e087)
 
 running 6 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
-test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+[OxiHybrid/native] test: first
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+test jni::jni_common::tests::once_log_flips_only_once ... ok
+test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -26,14 +25,14 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 10 tests
 test tests::a_bad_mask_is_refused ... ok
-test tests::bit_layout_is_exactly_upstreams ... ok
 test tests::batch_advances_once_per_section ... ok
 test tests::batch_returns_the_state_the_caller_must_store ... ok
 test tests::empty_batch_returns_the_state_unchanged ... ok
+test tests::bit_layout_is_exactly_upstreams ... ok
+test tests::x_and_z_never_exceed_fifteen ... ok
+test tests::short_output_is_refused_not_truncated ... ok
 test tests::the_lcg_matches_java_int_overflow ... ok
 test tests::y_is_masked_by_the_section_height ... ok
-test tests::short_output_is_refused_not_truncated ... ok
-test tests::x_and_z_never_exceed_fifteen ... ok
 test tests::zero_state_still_advances ... ok
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -43,15 +42,15 @@ test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 11 tests
 test tests::a_long_overrun_triggers_the_vanilla_skip_gate ... ok
 test tests::a_zero_or_negative_rate_cannot_divide_by_zero ... ok
-test tests::an_on_time_tick_does_not_skip ... ok
 test tests::early_finish_parks_for_the_remainder ... ok
+test tests::an_on_time_tick_does_not_skip ... ok
 test tests::park_is_never_negative ... ok
 test tests::sprint_mode_resets_instead_of_accumulating ... ok
 test tests::the_warning_is_rate_limited ... ok
 test tests::the_jni_entry_refuses_a_short_buffer ... ok
+test tests::work_that_overruns_does_not_compound ... ok
 test tests::the_jni_entry_reports_no_skip_as_minus_one ... ok
 test tests::twenty_ticks_of_clean_running_advance_exactly_one_second ... ok
-test tests::work_that_overruns_does_not_compound ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -60,25 +59,25 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 18 tests
 test chunk_rule::tests::add_gate_truth_table ... ok
 test chunk_rule::tests::block_to_chunk_floors_negatives ... ok
+test chunk_rule::tests::range_is_clamped_by_view_distance ... ok
 test chunk_rule::tests::chunk_distance_is_chebyshev ... ok
 test chunk_rule::tests::inside_is_square_and_respects_spectator_term ... ok
-test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-test chunk_rule::tests::range_is_clamped_by_view_distance ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+[OxiHybrid/native] test: first
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::boundary_is_tracked_and_just_outside_is_not ... ok
 test tests::leaving_range_emits_remove ... ok
-test chunk_rule::tests::decide_batch_matches_reference_on_a_grid ... ok
 test tests::no_change_means_no_deltas ... ok
+test chunk_rule::tests::decide_batch_matches_reference_on_a_grid ... ok
 test tests::rejects_bad_shapes ... ok
 test tests::chunk_step_matches_naive_chunk_rule ... ok
 test tests::matches_naive_reference_over_moving_population ... ok
 
-test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
      Running unittests examples/chunk_rule_check.rs (native/target/debug/examples/chunk_rule_check-7548f5281e88108d)
 
@@ -92,41 +91,41 @@ running 36 tests
 test math::tests::floor_to_i32_matches_javas_cast ... ok
 test random::legacy_rand::test::next_bool ... ok
 test random::legacy_rand::test::next_f32 ... ok
-test random::legacy_rand::test::next_bounded_i32 ... ok
+test random::legacy_rand::test::next_f64 ... ok
+test random::legacy_rand::test::next_gaussian ... ok
 test random::legacy_rand::test::next_i32 ... ok
-test random::legacy_rand::test::next_i64 ... ok
 test random::legacy_rand::test::next_inbetween_exclusive_i32 ... ok
+test random::legacy_rand::test::next_bounded_i32 ... ok
 test random::legacy_rand::test::next_inbetween_i32 ... ok
 test random::legacy_rand::test::next_triangular ... ok
 test random::legacy_rand::test::split ... ok
-test random::tests::block_position_hash ... ok
+test random::legacy_rand::test::next_i64 ... ok
 test random::tests::region_seed ... ok
+test random::tests::block_position_hash ... ok
 test random::worldgen_random::tests::decoration_seed_matches_vanilla ... ok
-test random::legacy_rand::test::next_f64 ... ok
-test random::legacy_rand::test::next_gaussian ... ok
 test random::worldgen_random::tests::dry_grass_modifier_draws_match_vanilla ... ok
 test random::xoroshiro128::tests::intersection ... ok
 test random::xoroshiro128::tests::mix_stafford_13_test ... ok
 test random::xoroshiro128::tests::next_between_i32 ... ok
 test random::xoroshiro128::tests::next_bool ... ok
 test random::xoroshiro128::tests::next_bounded_i32 ... ok
-test random::xoroshiro128::tests::next_f32 ... ok
 test random::xoroshiro128::tests::next_f64 ... ok
 test random::xoroshiro128::tests::next_gaussian ... ok
+test random::xoroshiro128::tests::next_f32 ... ok
 test random::xoroshiro128::tests::next_i32 ... ok
-test random::xoroshiro128::tests::next_inbetween_exclusive ... ok
 test random::xoroshiro128::tests::next_i64 ... ok
+test random::xoroshiro128::tests::next_inbetween_exclusive ... ok
 test random::xoroshiro128::tests::next_triangular ... ok
 test random::xoroshiro128::tests::split ... ok
 test simplex::octave_simplex_noise_sampler_test::new ... ok
+test simplex::simplex_noise_sampler_test::create ... ok
 test simplex::octave_simplex_noise_sampler_test::sample ... ok
 test simplex::simplex_noise_sampler_test::sample_2d ... ok
-test simplex::simplex_noise_sampler_test::create ... ok
 test simplex::simplex_noise_sampler_test::sample_3d ... ok
 test tests::the_ported_noise_runs ... ok
 test perlin::band_parity_test::bands_are_bit_identical_to_the_serial_loop ... ok
 
-test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running unittests benches/noise.rs (native/target/debug/deps/noise_bench-70eddc76c32b0ce0)
 
@@ -138,10 +137,10 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 5 tests
 test octave_stack_is_sum_of_its_octaves ... ok
-test different_seeds_give_different_worlds ... ok
 test same_seed_same_point_same_bits ... ok
-test distribution_is_normalised_not_flat ... ok
+test different_seeds_give_different_worlds ... ok
 test single_octave_stays_inside_the_declared_band ... ok
+test distribution_is_normalised_not_flat ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -154,37 +153,33 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 warning: /home/runner/work/horasio/horasio/native/kernels/worldgen_noise/Cargo.toml: file `/home/runner/work/horasio/horasio/native/kernels/worldgen_noise/benches/noise.rs` found to be present in multiple build targets:
   * `bin` target `noise_bench`
   * `bench` target `noise`
-    Checking oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
     Checking oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
-    Checking oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
     Checking oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
     Checking oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
-    Checking oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
-    Checking oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
+    Checking oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
     Checking oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
-    Checking oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+    Checking oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
+    Checking oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
+    Checking oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
     Checking oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
     Checking oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
-    Checking oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
-    Checking oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
     Checking oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
-    Checking oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.58s
+    Checking oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+    Checking oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
+    Checking oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
+    Checking oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
 warning: /home/runner/work/horasio/horasio/native/kernels/worldgen_noise/Cargo.toml: file `/home/runner/work/horasio/horasio/native/kernels/worldgen_noise/benches/noise.rs` found to be present in multiple build targets:
   * `bin` target `noise_bench`
   * `bench` target `noise`
-   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
    Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
    Compiling oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
    Compiling oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
-   Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
-   Compiling oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
-   Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
-   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
-   Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
+   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+   Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
    Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
-   Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
-   Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
+   Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
 warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
   --> kernels/worldgen_noise/benches/noise.rs:13:5
    |
@@ -193,11 +188,15 @@ warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
    |
    = note: `#[warn(unused_imports)]` on by default
 
-   Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
-   Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
+   Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
+   Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
+   Compiling oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
    Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
+   Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
+   Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
+   Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
 warning: `oxihybrid-worldgen-noise` (bin "noise_bench") generated 1 warning (run `cargo fix --bin "noise_bench"` to apply 1 suggestion)
-    Finished `release` profile [optimized] target(s) in 4.57s
+    Finished `release` profile [optimized] target(s) in 3.97s
 PASS  ABI_VERSION consistent: Rust=1, Java=1
 PASS  exportul 'ohi_abi_version' exista in Rust si e declarat in Java
 
@@ -274,72 +273,72 @@ packed the refmap the config names: oxihybrid-core.refmap.json
 jar will contain 59 entries, all named
 ok   the jar contains no net/minecraft, net/minecraftforge or com/mojang class
 ok   manifest names the mixin config: MixinConfigs: oxihybrid-core.mixins.json
-== built mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar (12096856 bytes)
+== built mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar (12097075 bytes)
 Archive:  mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
   Length      Date    Time    Name
 ---------  ---------- -----   ----
-     5790  2026-12-18 23:42   ro/oxihybrid/jni/NativeLoader.class
-      604  2026-12-18 23:42   ro/oxihybrid/jni/NativeBindings.class
-     4746  2026-12-18 23:42   ro/oxihybrid/entity/NativeCull.class
-     1732  2026-12-18 23:42   ro/oxihybrid/entity/CullHook.class
-     3087  2026-12-18 23:42   ro/oxihybrid/parity/ParityOracle.class
-     2189  2026-12-18 23:42   ro/oxihybrid/parity/PairSeam.class
-     2477  2026-12-18 23:42   ro/oxihybrid/parity/CollisionKernel.class
-     1111  2026-12-18 23:42   ro/oxihybrid/parity/CollisionKernel$Codes.class
-     2247  2026-12-18 23:42   ro/oxihybrid/core/essentials/EssentialsAfkProvider$Handler.class
-      269  2026-12-18 23:42   ro/oxihybrid/core/essentials/EssentialsAfkProvider$1.class
-     1205  2026-12-18 23:42   ro/oxihybrid/core/essentials/EssentialsAfkProvider.class
-     1610  2026-12-18 23:42   ro/oxihybrid/core/NativePerf.class
-     1390  2026-12-18 23:42   ro/oxihybrid/core/net/PacketAdmit.class
-      615  2026-12-18 23:42   ro/oxihybrid/core/net/PacketCompressHook$1.class
-     9393  2026-12-18 23:42   ro/oxihybrid/core/net/PacketCompressHook.class
-     3325  2026-12-18 23:42   ro/oxihybrid/core/net/DeflaterInput.class
-     1997  2026-12-18 23:42   ro/oxihybrid/core/net/PacketBuffers.class
-     4988  2026-12-18 23:42   ro/oxihybrid/core/net/PacketCompressProof.class
-      446  2026-12-18 23:42   ro/oxihybrid/core/net/DeflaterInput$Recovered.class
-     4470  2026-12-18 23:42   ro/oxihybrid/core/net/MethodProbe.class
-     3149  2026-12-18 23:42   ro/oxihybrid/core/backend/BackendSelector.class
-     1146  2026-12-18 23:42   ro/oxihybrid/core/backend/Backend.class
-     1899  2026-12-18 23:42   ro/oxihybrid/core/backend/BackendSelector$Probe.class
-     4098  2026-12-18 23:42   ro/oxihybrid/core/NativeSelfTest.class
-     9683  2026-12-18 23:42   ro/oxihybrid/core/OxiHybridCore.class
-     1860  2026-12-18 23:42   ro/oxihybrid/core/NativeLibrary.class
-     1292  2026-12-18 23:42   ro/oxihybrid/core/hook/EntityBoxHook.class
-     4499  2026-12-18 23:42   ro/oxihybrid/core/hook/SweepKernelHook.class
-     3766  2026-12-18 23:42   ro/oxihybrid/core/hook/CallEconomy.class
-     1636  2026-12-18 23:42   ro/oxihybrid/core/hook/CallEconomy$Profile.class
-     1778  2026-12-18 23:42   ro/oxihybrid/core/hook/CompressLevelHook.class
-      982  2026-12-18 23:42   ro/oxihybrid/core/BackendState.class
-     7777  2026-12-18 23:42   ro/oxihybrid/core/NativeProbe.class
-      607  2026-12-18 23:42   ro/oxihybrid/core/NativeSelfTest$Report.class
-     1382  2026-12-18 23:43   ro/oxihybrid/core/mixin/PlayerTrackingSetMixin.class
-      873  2026-12-18 23:43   ro/oxihybrid/core/mixin/NetworkCompressMixin.class
-     1687  2026-12-18 23:43   ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class
-     1931  2026-12-18 23:43   ro/oxihybrid/core/mixin/ChunkListReuseMixin.class
-     1422  2026-12-18 23:43   ro/oxihybrid/core/mixin/PacketDeflateMixin.class
-     2382  2026-12-18 23:42   ro/oxihybrid/longmap/NativeLongMap.class
-     4179  2026-12-18 23:43   META-INF/mods.toml
-      425  2026-12-18 23:43   pack.mcmeta
-      328  2026-12-18 23:43   oxihybrid-core.mixins.json
-     1206  2026-12-18 23:43   oxihybrid-native.properties
-     4904  2026-12-18 23:43   oxihybrid-core.refmap.json
-  3656592  2026-12-18 23:43   natives/liboxihybrid_net_stage.so
-  3290920  2026-12-18 23:43   natives/liboxihybrid_worldgen_noise.so
-  3660240  2026-12-18 23:43   natives/liboxihybrid_long_map.so
-  3263672  2026-12-18 23:43   natives/liboxihybrid_tick_budget.so
-  3650648  2026-12-18 23:43   natives/liboxihybrid_afk_idle.so
-  3645472  2026-12-18 23:43   natives/liboxihybrid_clumps_xp.so
-  3813776  2026-12-18 23:43   natives/liboxihybrid_packet_zlib.so
-  3267912  2026-12-18 23:43   natives/liboxihybrid_cramming.so
-  3263712  2026-12-18 23:43   natives/liboxihybrid_packet_admit.so
-  3263952  2026-12-18 23:43   natives/liboxihybrid_tick_loop.so
-  3650720  2026-12-18 23:43   natives/liboxihybrid_entity_cull.so
-  3660576  2026-12-18 23:43   natives/liboxihybrid_spatial_hash.so
-  3659800  2026-12-18 23:43   natives/liboxihybrid_tracker_delta.so
-  3650728  2026-12-18 23:43   natives/liboxihybrid_stove_cook.so
-      130  2026-12-18 23:43   META-INF/MANIFEST.MF
+     1732  2026-12-19 00:38   ro/oxihybrid/entity/CullHook.class
+     4746  2026-12-19 00:38   ro/oxihybrid/entity/NativeCull.class
+     9393  2026-12-19 00:38   ro/oxihybrid/core/net/PacketCompressHook.class
+     3325  2026-12-19 00:38   ro/oxihybrid/core/net/DeflaterInput.class
+     4470  2026-12-19 00:38   ro/oxihybrid/core/net/MethodProbe.class
+     4988  2026-12-19 00:38   ro/oxihybrid/core/net/PacketCompressProof.class
+      446  2026-12-19 00:38   ro/oxihybrid/core/net/DeflaterInput$Recovered.class
+     1997  2026-12-19 00:38   ro/oxihybrid/core/net/PacketBuffers.class
+     1390  2026-12-19 00:38   ro/oxihybrid/core/net/PacketAdmit.class
+      615  2026-12-19 00:38   ro/oxihybrid/core/net/PacketCompressHook$1.class
+      607  2026-12-19 00:38   ro/oxihybrid/core/NativeSelfTest$Report.class
+     2013  2026-12-19 00:38   ro/oxihybrid/core/hook/CompressLevelHook.class
+     3766  2026-12-19 00:38   ro/oxihybrid/core/hook/CallEconomy.class
+     1636  2026-12-19 00:38   ro/oxihybrid/core/hook/CallEconomy$Profile.class
+     4499  2026-12-19 00:38   ro/oxihybrid/core/hook/SweepKernelHook.class
+     1292  2026-12-19 00:38   ro/oxihybrid/core/hook/EntityBoxHook.class
+     3149  2026-12-19 00:38   ro/oxihybrid/core/backend/BackendSelector.class
+     1146  2026-12-19 00:38   ro/oxihybrid/core/backend/Backend.class
+     1899  2026-12-19 00:38   ro/oxihybrid/core/backend/BackendSelector$Probe.class
+      982  2026-12-19 00:38   ro/oxihybrid/core/BackendState.class
+     2247  2026-12-19 00:38   ro/oxihybrid/core/essentials/EssentialsAfkProvider$Handler.class
+      269  2026-12-19 00:38   ro/oxihybrid/core/essentials/EssentialsAfkProvider$1.class
+     1205  2026-12-19 00:38   ro/oxihybrid/core/essentials/EssentialsAfkProvider.class
+     9749  2026-12-19 00:38   ro/oxihybrid/core/OxiHybridCore.class
+     7777  2026-12-19 00:38   ro/oxihybrid/core/NativeProbe.class
+     1860  2026-12-19 00:38   ro/oxihybrid/core/NativeLibrary.class
+     1687  2026-12-19 00:38   ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class
+     1382  2026-12-19 00:38   ro/oxihybrid/core/mixin/PlayerTrackingSetMixin.class
+     1003  2026-12-19 00:38   ro/oxihybrid/core/mixin/NetworkCompressMixin.class
+     1422  2026-12-19 00:38   ro/oxihybrid/core/mixin/PacketDeflateMixin.class
+     1931  2026-12-19 00:38   ro/oxihybrid/core/mixin/ChunkListReuseMixin.class
+     4098  2026-12-19 00:38   ro/oxihybrid/core/NativeSelfTest.class
+     1610  2026-12-19 00:38   ro/oxihybrid/core/NativePerf.class
+     2477  2026-12-19 00:38   ro/oxihybrid/parity/CollisionKernel.class
+     1111  2026-12-19 00:38   ro/oxihybrid/parity/CollisionKernel$Codes.class
+     3087  2026-12-19 00:38   ro/oxihybrid/parity/ParityOracle.class
+     2189  2026-12-19 00:38   ro/oxihybrid/parity/PairSeam.class
+     5790  2026-12-19 00:38   ro/oxihybrid/jni/NativeLoader.class
+      604  2026-12-19 00:38   ro/oxihybrid/jni/NativeBindings.class
+     2382  2026-12-19 00:38   ro/oxihybrid/longmap/NativeLongMap.class
+     4179  2026-12-19 00:39   META-INF/mods.toml
+      425  2026-12-19 00:39   pack.mcmeta
+      356  2026-12-19 00:39   oxihybrid-core.mixins.json
+     1206  2026-12-19 00:39   oxihybrid-native.properties
+     4904  2026-12-19 00:39   oxihybrid-core.refmap.json
+  3660576  2026-12-19 00:38   natives/liboxihybrid_spatial_hash.so
+  3290920  2026-12-19 00:38   natives/liboxihybrid_worldgen_noise.so
+  3267912  2026-12-19 00:38   natives/liboxihybrid_cramming.so
+  3650728  2026-12-19 00:38   natives/liboxihybrid_stove_cook.so
+  3659800  2026-12-19 00:38   natives/liboxihybrid_tracker_delta.so
+  3650648  2026-12-19 00:38   natives/liboxihybrid_afk_idle.so
+  3656592  2026-12-19 00:38   natives/liboxihybrid_net_stage.so
+  3813776  2026-12-19 00:38   natives/liboxihybrid_packet_zlib.so
+  3660240  2026-12-19 00:38   natives/liboxihybrid_long_map.so
+  3645472  2026-12-19 00:38   natives/liboxihybrid_clumps_xp.so
+  3263672  2026-12-19 00:38   natives/liboxihybrid_tick_budget.so
+  3263712  2026-12-19 00:38   natives/liboxihybrid_packet_admit.so
+  3263952  2026-12-19 00:38   natives/liboxihybrid_tick_loop.so
+  3650720  2026-12-19 00:38   natives/liboxihybrid_entity_cull.so
+      130  2026-12-19 00:39   META-INF/MANIFEST.MF
 ---------                     -------
- 49517432                     60 files
+ 49517891                     60 files
 == checks
 ok   META-INF/mods.toml
 ok   pack.mcmeta
@@ -348,6 +347,7 @@ ok   ro/oxihybrid/core/OxiHybridCore.class
 ok   oxihybrid-core.mixins.json
 ok   ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class
 ok   ro/oxihybrid/core/mixin/ChunkListReuseMixin.class
+ok   ro/oxihybrid/core/mixin/NetworkCompressMixin.class
 ok   ro/oxihybrid/core/mixin/PlayerTrackingSetMixin.class
 ok   ro/oxihybrid/core/hook/EntityBoxHook.class
 ok   oxihybrid-core.refmap.json
@@ -369,20 +369,20 @@ all required entries present
 == mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
   14 native libraries packed
   7 class file(s) mention `native`; 7 declare a symbol the packed .so exports
-    ro/oxihybrid/jni/NativeBindings.class  ->  Java_ro_oxihybrid_jni_NativeBindings_*
     ro/oxihybrid/entity/NativeCull.class  ->  Java_ro_oxihybrid_entity_NativeCull_*
-    ro/oxihybrid/core/NativePerf.class  ->  Java_ro_oxihybrid_core_NativePerf_*
     ro/oxihybrid/core/net/PacketAdmit.class  ->  Java_ro_oxihybrid_core_net_PacketAdmit_*
-    ro/oxihybrid/core/NativeLibrary.class  ->  Java_ro_oxihybrid_core_NativeLibrary_*
     ro/oxihybrid/core/NativeProbe.class  ->  Java_ro_oxihybrid_core_NativeProbe_*
+    ro/oxihybrid/core/NativeLibrary.class  ->  Java_ro_oxihybrid_core_NativeLibrary_*
+    ro/oxihybrid/core/NativePerf.class  ->  Java_ro_oxihybrid_core_NativePerf_*
+    ro/oxihybrid/jni/NativeBindings.class  ->  Java_ro_oxihybrid_jni_NativeBindings_*
     ro/oxihybrid/longmap/NativeLongMap.class  ->  Java_ro_oxihybrid_longmap_NativeLongMap_*
-    called from: ro/oxihybrid/core/NativeSelfTest.class, ro/oxihybrid/core/hook/SweepKernelHook.class, ro/oxihybrid/jni/NativeLoader.class, ro/oxihybrid/parity/PairSeam.class ...
     called from: ro/oxihybrid/core/OxiHybridCore.class, ro/oxihybrid/entity/CullHook.class
-    called from: ro/oxihybrid/core/hook/CallEconomy.class
     UNWIRED (declared debt): ro/oxihybrid/core/net/PacketAdmit.class
       the admission decision (book-ban and chunk-ban frames refused before Netty allocates) has a working JNI surface and 11 golden vectors, and no inbound packet path calls it; the caller has to run in Netty's decoder, before the frame is copied, and that is a mixin on the packet reader, not a method on a class in this jar
-    called from: ro/oxihybrid/core/NativePerf.class, ro/oxihybrid/core/NativeProbe.class, ro/oxihybrid/core/NativeSelfTest.class, ro/oxihybrid/core/essentials/EssentialsAfkProvider$Handler.class ...
     called from: ro/oxihybrid/core/OxiHybridCore.class, ro/oxihybrid/core/hook/CallEconomy.class
+    called from: ro/oxihybrid/core/NativePerf.class, ro/oxihybrid/core/NativeProbe.class, ro/oxihybrid/core/NativeSelfTest.class, ro/oxihybrid/core/essentials/EssentialsAfkProvider$Handler.class ...
+    called from: ro/oxihybrid/core/hook/CallEconomy.class
+    called from: ro/oxihybrid/core/NativeSelfTest.class, ro/oxihybrid/core/hook/SweepKernelHook.class, ro/oxihybrid/jni/NativeLoader.class, ro/oxihybrid/parity/PairSeam.class ...
     UNWIRED (declared debt): ro/oxihybrid/longmap/NativeLongMap.class
       measured nine times at 0.58-0.72x of fastutil's Long2ObjectLinkedOpenHashMap (bench/long_map/VERDICT.md): fastutil stores 32-bit values, so it fits twice as many entries per cache line, and the Rust map loses on the lookup the profile ranks first; it is in the jar because the parity harness uses it, and it must NOT get a caller on a tick path until a measurement says otherwise
     3 unwired class(es) on the debt register, each with a reason
@@ -390,8 +390,8 @@ all required entries present
 
 == local artifact ==
 path:   /home/runner/work/horasio/horasio/mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
-size:   12096856 bytes
-sha256: adce9d988b967b4ab7f7aaf09d44a8ee3f7f4c35116320f5fae74b5649f2cda6
+size:   12097075 bytes
+sha256: 969122171872becd7d8959165f3094f17d31d2c88cf9e24d974841355d67aaef
 
 BUILD PASS: Rust kernels and OxiHybrid mod jar built and inspected.
 NOT TESTED: a full hybrid server, private owner pack, real Forge client,
