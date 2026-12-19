@@ -923,3 +923,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Heap 3 GB gave 276-434 ms, so the heap is not the cause. Staggered joins remove most of it (64-66 ms). The burst is the cause.
 - Next: profile the staggered join window (alloc_profile) and name the top sites.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 26 update (STUDY negative + TICK profile dispatched)
+- VarInt encode bench (ferrumc idea, MIT): 1.00x, no gain. Palette bench again slower (0.08-0.22x write).
+- Staggered alloc profile dispatched: 50534340444; read next turn.
+- Percent to playable: about 30% (own estimate, unmeasured).

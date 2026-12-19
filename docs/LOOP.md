@@ -1,9 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- TICK (top, turn 26): what the 64-66 ms staggered join window is made of: per-player join work (chunk send, entity spawn); read the join-window profile (alloc_profile=true, staggered 400 ms, 45 bots) and name the top 3 sites
-- STUDY: one port from ferrumc (MIT) with NOTICE; bench number only
-- MEM: heap default 2 GB stays; soak-lite re-run at 45 bots only if needed
+- TICK (top, turn 27): read 50534340444 (staggered join alloc profile): name the top 3 sites on the join window; decide the next Rust candidate from them only
+- STUDY: only if the profile names a chunk or entity path (valence/horizon MIT) with a bench
+- INFRA: nothing pending
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
@@ -92,3 +92,5 @@
 25 | NOTE | TICK | the join spike is a burst effect, not heap or GC. Next TICK target: the 64-66 ms staggered join window.
 26 | START | STUDY | ferrumc (MIT): pick one join-path idea (packet/chunk send or varint encode) for a Rust bench in native/patterns-bench; licence recorded; bench number only. The staggered TICK alloc profile (join window) is dispatched in the same turn and read in turn 27
 26 | NOTE | TICK | staggered join-window alloc profile dispatched: 45 bots, heap 2 GB, connect_spacing_ms=400, alloc_profile=true, 300 s: run 50534340444; read in turn 27 (the TICK lane for turn 27)
+26 | DONE | STUDY | negative, measured (synthetic, runner-local). rust-patterns run 50534378446 (success, parity ok): varint_encode_1M_x20 before 75.932 ms, after 76.200 ms (1.00x): reserving the output up front gives no gain. Dead end for speed. Palette re-run in the same job: write 4.267 vs 56.832 ms (0.08x; the earlier run 50522367558 gave 0.22x) and read 4.277 vs 9.696 ms (0.44x; earlier 0.58x): the palette is slower again, and the run-to-run spread is large. Kept: pattern 8 as a bench entry only. Licence: ferrumc-rs/ferrumc is MIT (recorded here; idea reimplemented, not copied).
+26 | NOTE | ROUTE | ferrumc join-path ideas checked: packet VarInt encode gives no gain on this bench. Next STUDY candidate: a permissive chunk-section or entity-spawn path (valence MIT, horizon MIT) with a bench, only if the TICK profile names it.
