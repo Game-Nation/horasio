@@ -58,7 +58,11 @@ import time
 import zlib
 
 PROTOCOL = 754
-LOGIN_CUSTOM_PAYLOAD = 0x04
+LOGIN_CUSTOM_PAYLOAD = 0x04        # clientbound login_plugin_request (what the SERVER sends)
+LOGIN_PLUGIN_RESPONSE = 0x02       # serverbound login_plugin_response (what WE send) -
+                                    # minecraft-data pc/1.16 login.toServer; the fake
+                                    # server used to demand 0x04 here, mirroring this
+                                    # file's old bug (turn 22, pair attempt-4)
 LOGIN_SUCCESS = 0x02
 LOGIN_DISCONNECT = 0x00
 LOGIN_SET_COMPRESSION = 0x03
@@ -242,7 +246,7 @@ class ForgeClient:
         # This file sent the payload without them at first, and the server read
         # the first field of our mod list as a message id ("msg 5"). The index is
         # the index of the S2CModList we are answering (0 for the first one).
-        self.send(LOGIN_CUSTOM_PAYLOAD,
+        self.send(LOGIN_PLUGIN_RESPONSE,
                   pack_str(FML_CHANNEL) + vn(0) + vn(2) + bytes(body))
         self.note("C2SModListReply",
                   f"echoed {len(self.server_mods)} mods and {len(self.server_channels)} channel versions")
@@ -250,7 +254,7 @@ class ForgeClient:
     def acknowledge(self, index: int) -> None:
         # C2SAcknowledge has an empty body; the login-indexed wrapper adds the index.
         # C2SAcknowledge is message id 99 on this channel (NetworkInitialization).
-        self.send(LOGIN_CUSTOM_PAYLOAD, pack_str(FML_CHANNEL) + vn(index) + vn(99) + vn(index))
+        self.send(LOGIN_PLUGIN_RESPONSE, pack_str(FML_CHANNEL) + vn(index) + vn(99) + vn(index))
         self.note("C2SAcknowledge", f"index {index}")
 
     def run(self, seconds: float = 45) -> dict:

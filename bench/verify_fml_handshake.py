@@ -134,7 +134,7 @@ def main() -> int:
             for k in self.server_channels:
                 body += fh.pack_str(k) + fh.pack_str("999")   # wrong on purpose
             body += fh.vn(0)
-            self.send(fh.LOGIN_CUSTOM_PAYLOAD,
+            self.send(fh.LOGIN_PLUGIN_RESPONSE,
                       fh.pack_str(fh.FML_CHANNEL) + fh.vn(0) + fh.vn(2) + bytes(body))
 
     srv, rep = start_server(25903, seconds=20)

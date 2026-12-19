@@ -249,8 +249,11 @@ class Conn:
 
             # wait for the client's reply
             pid, body = self.read_packet()
-            if pid != 0x04:
-                self.srv.log("bad", f"expected custom payload, got 0x{pid:02x}")
+            # serverbound login_plugin_response = 0x02 (minecraft-data 1.16);
+            # 0x04 is the CLIENTBOUND request id and demanding it here mirrored
+            # an old loadbot bug (turn 22: pair attempt-4 died on this).
+            if pid != 0x02:
+                self.srv.log("bad", f"expected login plugin response 0x02, got 0x{pid:02x}")
                 return
             r = Reader(body)
             chan = r.string(0x8000)
