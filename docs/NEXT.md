@@ -1136,3 +1136,51 @@ harvest next turn. mc-proxy's own gate re-ran green on the flush fix
 **QUEUE next:** harvest pair 50428908382 (HYBRID) — COMPAT keepAliveError —
 STUDY permissive Rust (22-project ledger, Pumpkin/Hyperion first) — WILD
 rung 3 (offload design + per-chunk counters) — INFRA `contents: write`.
+
+## HYBRID-17 — pair run 5: mixin fix, handshake wall, and the logs that prove it (2026-12-19, turn 17)
+
+**Sandbox incident (recovered first):** between turns the workspace `.git`
+was re-cloned to the branch base (545da0c) while the working tree kept the
+session's files — `git fetch` + `reset --hard
+origin/arena/3d03ff18-horasio` restored full history from the remote tip
+(9bebf9f); the tree was a strict subset of the remote, zero content lost.
+
+**pair.yml unblocked twice:**
+1. Run 50428908382 sat `queued` with 0 jobs for 2 h while later runs
+   completed → superseded by re-dispatch 50435888378.
+2. 50435888378 `mod` job failed exit 1: `build_mod.sh` refuses to pack the
+   mixins when `MIXIN_SERVER_JAR` is unset, and pair.yml never set it →
+   fixed with the exact owner-mods recipe (fetch_mixin_jar + export) in
+   `c6db3d1`; **mod green after the fix** (50436146826).
+3. Cells of 50436146826 both failed — the failure-commit pattern delivered
+   the logs into the repo (`bench/lineup/2026-12-19/failures/*/reason.txt`,
+   commits f46d34f / e139989):
+   - **stock**: server boots fine (84 s, idle 2.1% CPU / 1450 MB,
+     tps 20.000, tick p50 0.065 ms) but **0/100 bots joined** — every bot:
+     `DecoderException: CLoginStartPacket ... found 30 bytes extra`.
+     The FML2 marker path is already in loadbot.py, the strict-server
+     pre-flight passes, and the Dec-10 pair runs failed the same way →
+     third failure of this cell across history.
+   - **rust**: **never reached Done** — boot.log ends in a 32 KB/s
+     download crawl; no handshake data at all.
+
+**Verdict on the pair lane:** the handshake sits on the 3-strikes line —
+a 4th dispatch without a bot-protocol fix would just repeat it. The
+login/keepalive family moves to COMPAT (already queued); pair waits for
+that fix. The idle numbers it did measure (2.1% CPU, 1450 MB at 0 players)
+stay as context, not results.
+
+**NET carry-over shipped:** per-chunk byte counters (`f43b638`) — EOF-only
+counting hid the 48 active connections (`up=1392` while `active=48`); e2e
+now polls for live bytes before the client closes; gate green
+[50436023546](https://github.com/Game-Nation/horasio/actions/runs/50436023546)
+(2/2 tests, SYNTHETIC loopback 78.7 ns/byte).
+
+**COMPAT started:** repro run 50438202021 — `mods_mode=owner` (20 jars),
+5 bots, 60 s, unpinned (the historical keepAliveError configuration) on
+today's instrumented harness (thread windows, steal, GC) — next turn
+reads which threads and ticks coincide with the drops.
+
+**QUEUE next:** COMPAT keepAliveError (repro 50438202021 in flight) — pair
+4th attempt only after a loadbot protocol fix — STUDY permissive Rust —
+WILD rung 3 offload design — INFRA `contents: write`.
