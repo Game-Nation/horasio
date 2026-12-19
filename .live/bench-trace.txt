@@ -1,15 +1,15 @@
 == arclight-1023
    {"name": "arclight-1023", "port": 25700, "state": "died", "boot_seconds": null, "tail": ["at io.izzel.arclight.forgeinstaller.ForgeInstaller.classpath(ForgeInstaller.java:185)", "at io.izzel.arclight.forgeinstaller.ForgeInstaller.install(ForgeInstaller.java:87)", "at io.izzel.arclight.server.Main_Forge$1.afterSetup(Main_Forge.java:14)", "at io.izzel.arclight.common.ArclightMain.run(ArclightMain.java:33)", "at io.izzel.arclight.server.Main_Forge.main(Main_Forge.java:16)", "at io.izzel.arclight.server.Launcher.main(Launcher.java:16)"]}
 == arclight-1025
-   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 117.5, "rss_mb": 2105, "threads": 66, "idle_cpu_pct": 206.35, "cpu_seconds_per_min": 123.81}
+   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 112.9, "rss_mb": 2083, "threads": 61, "idle_cpu_pct": 184.12, "cpu_seconds_per_min": 110.47}
 == catserver
-   {"name": "catserver", "port": 25702, "state": "not-started", "boot_seconds": null, "tail": ["WARNING: Use --illegal-access=warn to enable warnings of further illegal reflective access operations", "WARNING: All illegal access operations will be denied in a future release", "[12:36:33] [main/INFO]: Added Lets Encrypt root certificates as additional trust", "[12:36:33] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.4 Source=file:/opt/actions-runner-horasio/_work/horasio/horasio/.live/bench/catserver/librarie", "[12:36:33] [main/WARN]: Configuration file /opt/actions-runner-horasio/_work/horasio/horasio/.live/bench/catserver/config/fml.toml is not correct. Correcting", "[12:36:33] [main/WARN]: Incorrect key [defaultConfigPath] was corrected from null to defaultconfigs"]}
+   {"name": "catserver", "port": 25702, "state": "measured", "boot_seconds": 151.9, "rss_mb": 2020, "threads": 63, "idle_cpu_pct": 137.39, "cpu_seconds_per_min": 82.43}
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
 | arclight-1023 | — | — | — | — | died |
-| arclight-1025 | 117.5 | 206.35 | 2105 | 66 | measured |
-| catserver | — | — | — | — | not-started |
+| arclight-1025 | 112.9 | 184.12 | 2083 | 61 | measured |
+| catserver | 151.9 | 137.39 | 2020 | 63 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** arclight-1025 — lowest idle CPU (206.35%), 2105 MB RAM.
+**Winner:** catserver — lowest idle CPU (137.39%), 2020 MB RAM.
