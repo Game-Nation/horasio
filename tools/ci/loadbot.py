@@ -954,8 +954,15 @@ class Client:
             if not inner_name:
                 i = save
 
-            msg, i = read_varint_bytes(body, i)
-            payload = body[i:]
+            # fml_loginwrapper.data = buffer[varint]: varint(len) + handshake msg
+            # (fml2/fml3.json: data type = ["buffer", {countType: varint}])
+            hsl, i = read_varint_bytes(body, i)
+            hs = body[i:i + hsl]
+            if not hs:
+                return False
+            i += hsl
+            msg, j = read_varint_bytes(hs, 0)
+            payload = hs[j:]
 
             print(f"[fml] index={index} inner={inner_name!r} msg={msg} "
                   f"payload={len(payload)}B", flush=True)
@@ -1003,6 +1010,7 @@ class Client:
             if msg == 3:                   # REGISTRY: acknowledge and go on
                 print(f"[fml] REGISTRY acked ({len(payload)}B)", flush=True)
                 self._send_wrapper(prefix, index, 99, b"")
+                self.fml_acked += 1
                 return True
 
             if msg == 99:                  # ACK from the server: nothing to do
@@ -1026,15 +1034,18 @@ class Client:
         The reply must have the same shape as the question: a server that sent a
         length-prefixed byte array reads a length-prefixed byte array back.
         """
+        # packet_login_plugin_response (minecraft-data 1.16):
+        #   messageId(VarInt), data = option(restBuffer) = 0x01 + bytes
+        # data bytes = fml_loginwrapper { channel: fml:handshake,
+        #   data: buffer[varint] = handshake msg }
+        hs = varint(msg) + payload
         inner = bytearray()
-        inner += pack_string(self.FML_LOGINWRAPPER)
-        inner += varint(index)
         inner += pack_string(self.FML_CHANNEL)
-        inner += varint(msg)
-        inner += payload
+        inner += varint(len(hs))
+        inner += hs
         body = bytearray()
-        if prefix:                          # same kind of prefix, same meaning
-            body += varint(len(inner))
+        body += varint(index)
+        body += b"\x01"
         body += inner
         # 0x02, not 0x04: 1.16 login.toServer = login_start 0x00,
         # encryption_begin 0x01, login_plugin_response 0x02 (minecraft-data
@@ -1094,11 +1105,11 @@ class Client:
         for k, v in self.fml_channels.items():
             out += pack_string(k) + pack_string(v)
         out += varint(0)
-        # envelope: channel, index, message id 2, payload
-        self._send(0x02, pack_string(self.FML_CHANNEL) + varint(idx) + varint(2) + bytes(out))  # login_plugin_response=0x02
+        # packet_login_plugin_response: messageId, option present, handshake msg
+        self._send(0x02, varint(idx) + b"\x01" + varint(2) + bytes(out))  # login_plugin_response=0x02
 
     def _fml_ack(self, idx: int) -> None:
-        self._send(0x02, pack_string(self.FML_CHANNEL) + varint(idx) + varint(99) + varint(idx))  # login_plugin_response=0x02
+        self._send(0x02, varint(idx) + b"\x01" + varint(99))  # login_plugin_response=0x02; Ack=void
         self.fml_acked += 1
 
     def _send_client_settings(self, force_threshold: int | None = None) -> None:
