@@ -1,8 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- LOAD/INFRA (top, turn 24): join-spike cause: staggered joins (RAMP) vs simultaneous at 45 bots, read join window p99
-- TICK: if the join spike is server-side, find the path at join (ServerChunkProvider, lighting, stream)
+- INFRA (top, turn 25): simultaneous 45-bot pair at heap 2 GB (removes the heap confound vs the staggered pair)
+- TICK: the remaining 64-66 ms staggered join window: find the path (chunk send, lighting, entity spawn at join)
 - STUDY: one port from ferrumc (MIT) with NOTICE; bench number only
 
 ## DEAD ENDS
@@ -85,3 +85,4 @@
 23 | NOTE | ROUTE | next experiment: separate join spike cause: stagger bot joins (RAMP input in hold.js) at 45 bots, one run staggered vs one simultaneous; read join window p99. Dispatched in this turn: see next line.
 23 | NOTE | INFRA | dispatched join-spike test: 45 bots, heap 2 GB, connect_spacing_ms=400 (staggered over ~18 s), minus-conn, view 6, G1, 300 s: runs 50531897742, 50531906596. Compare with simultaneous 45-bot joins 50525802905 (join 434.0), 50525812019 (join 276.3); caveat: those were heap 3 GB. Read in turn 24.
 24 | START | INFRA | resume: read the two staggered runs (join window p99 and steady mean) and compare with the simultaneous pair
+24 | DONE | INFRA | join-spike cause (partly): staggered joins at 45 bots (connect_spacing_ms=400, heap 2 GB, 300 s), two runs, both success, 45/45 joined, 0 dropped. 50531897742: join window p99 64.281 ms (vs 434.0 and 276.3 ms for simultaneous 45-bot joins 50525802905, 50525812019, heap 3 GB); steady mean 9.5 ms. 50531906596: join window 66.090 ms; steady mean 8.9 ms. Reading: most of the 170-460 ms join spike comes from the bots connecting at the same time, not from steady load. The staggered join window is still above 50 ms (64-66 ms), so a smaller join cost remains. Heap was 2 GB in the staggered arm and 3 GB in the simultaneous arm: a confound, noted. Kept: connect_spacing_ms input (default 0, unchanged). Next: a simultaneous 45-bot pair at heap 2 GB to remove the confound.

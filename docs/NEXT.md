@@ -913,3 +913,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - 19 runs re-scored (docs/PERF-RESCORE.md): steady p99 8-18 ms in every configuration; join window 167-464 ms in all runs.
 - Next: separate the join spike (staggered vs simultaneous joins at 45 bots).
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 24 update (join spike)
+- Staggered joins (400 ms, 45 bots, heap 2): join window 64.3 and 66.1 ms (50531897742, 50531906596); steady ~9 ms. Simultaneous joins: 276-434 ms. Most of the spike is the connect burst. Confound: heap 2 vs 3. Next: simultaneous pair at heap 2.
+- Percent to playable: about 30% (own estimate, unmeasured).
