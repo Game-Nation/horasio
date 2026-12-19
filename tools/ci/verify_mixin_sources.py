@@ -686,6 +686,12 @@ def check_every_kernel_proves_no_allocation() -> list[str]:
         "clumps_xp": "runs on XP orb merges, not every tick; not wired yet",
         "tick_loop": "replaces the tick loop; not wired yet",
         "tick_budget": "admission control; not wired yet",
+        "light": "not on the tick path -- its own module doc says do not "
+                 "enable until the LIGHT-02 server A/B, and propagate() "
+                 "allocates its 16 level buckets per call by design",
+        "tracker_delta": "written and parity-tested, zero call sites in the "
+                         "Java tree -- a no_alloc test would prove a kernel "
+                         "nothing calls",
     }
 
     problems = []
