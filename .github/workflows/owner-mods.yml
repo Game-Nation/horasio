@@ -24,6 +24,10 @@ on:
         description: "JVM -Xms/-Xmx in GB (default 2 since turn 21; 3 = previous default)"
         required: false
         default: "2"
+      connect_spacing_ms:
+        description: "ms between bot connects (0 = simultaneous, the old behaviour)"
+        required: false
+        default: "0"
       view_distance:
         description: "server.properties view-distance (default 6 as in all earlier runs; 4 for the chunk A/B)"
         required: false
@@ -174,7 +178,7 @@ jobs:
             c0=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w0=$(date +%s)
             echo "$(( w0 - $(ps -o etimes= -p $pid | tr -d ' ') )) $w0" > "$RUNNER_TEMP/clock.txt"
             (python3 "$GITHUB_WORKSPACE/tools/ci/rcon_tps.py" 25575 "$RCON_PW" ${{ inputs.hold }} 30 > "$RUNNER_TEMP/tps.log" 2>&1) & tps_pid=$!
-            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
+            BOT_CONNECT_SPACING_MS=${{ inputs.connect_spacing_ms }} timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 25565 ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1; brc=$?
             wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi
