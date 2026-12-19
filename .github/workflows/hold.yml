@@ -574,6 +574,22 @@ jobs:
             echo "::error::mf_hold.sh exited $rc and wrote no receipt -- no server booted, and this run measures nothing"
             exit 1
           fi
+          # THE RECEIPT MUST BE READABLE WITHOUT THE ARTIFACT.
+          # The artifact lives on a blob host this project cannot reach, so a
+          # green hold used to be unquotable: the numbers existed and nobody
+          # could see them. The summary is readable through the API.
+          {
+            echo "### hold RAPORT"
+            echo '```'
+            tail -n 80 srv/mf/RAPORT.txt
+            echo '```'
+            echo '### hold-run (last 40)'
+            echo '```'
+            tail -n 40 srv/mf/hold-run.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          grep -E "intra|iși|conectați|boot|Hold|ținuți|joined|held" srv/mf/RAPORT.txt | head -8 \
+            | while IFS= read -r l; do echo "::notice title=hold::$l"; done
           exit "$rc"
 
       # THE A/B THAT MAKES THE FLAG SET A MEASUREMENT INSTEAD OF A BELIEF.
