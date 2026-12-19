@@ -1,10 +1,10 @@
 {
   "requested": 100,
   "joined": 100,
-  "join_seconds": 130.18,
+  "join_seconds": 130.27,
   "seconds_held": 240.0,
   "play": "full",
-  "ticks_sent": 4791,
+  "ticks_sent": 4792,
   "ticks_expected": 480000,
   "still_connected": 1,
   "teleports_confirmed": 1,
@@ -159,6 +159,6 @@
   "framing": "compressed",
   "framing_note": null,
   "rtt_samples": 16,
-  "rtt_p50_ms": 0.03,
-  "rtt_p95_ms": 0.04
+  "rtt_p50_ms": 0.05,
+  "rtt_p95_ms": 0.06
 }
