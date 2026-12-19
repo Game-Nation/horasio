@@ -498,11 +498,11 @@
 [fml] index=0 inner='fml:handshake' msg=1261 payload=1261B
 [fml] msg=1261 len=1261 -- acked
 [login] frame id=0x19 body=ed017b227472616e736c617465223a22 (239B, compression=True)
-connected 0/100 in 30.3s
+connected 0/100 in 30.2s
 {
   "requested": 100,
   "joined": 0,
-  "join_seconds": 30.31,
+  "join_seconds": 30.16,
   "seconds_held": 240.0,
   "play": "full",
   "ticks_sent": 0,
