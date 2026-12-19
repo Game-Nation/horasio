@@ -448,12 +448,22 @@ jobs:
       # measured.
       - name: rebuild the server modpack from the manifest, hashes checked
         timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -euo pipefail
+          # fetch_server_mods.py refuses by design (exit 2) until callers use
+          # the owner set -- this is that switch: the same release
+          # owner-mods.yml downloads, verified by the same checker.
           rm -rf bench/lineup/modpack/mods
-          python3 tools/ci/fetch_server_mods.py
+          mkdir -p bench/lineup/modpack/mods
+          gh release download mods -R "${MODS_REPO:-iZentric/horasio-mods}" -D bench/lineup/modpack/mods --clobber
+          python3 tools/ci/owner_mod_set.py verify bench/lineup/modpack/mods
+          # connectivity was removed from the server set by owner decision
+          # (2026-12-17): it is not part of what boots.
+          rm -f bench/lineup/modpack/mods/connectivity-*.jar
           n=$(ls -1 bench/lineup/modpack/mods/*.jar | wc -l)
-          echo "$n server mods from the manifest"
+          echo "$n server mods from the owner release"
           ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5, "bytes"}'
           # Nine was the floor while the local jars were assumed present. They
           # are not: fourteen of the owner's twenty-nine are kind="local", are
@@ -474,6 +484,9 @@ jobs:
           echo "== server mods, as they will boot:"
           ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5}' | sort
           for m in modernfix ferritecore; do
+            # A bisect arm may have excluded this jar on purpose (mods_ex);
+            # the requirement stands only for arms that did not.
+            case " ${{ inputs.mods_ex || '' }} " in *" $m-"*|*" $m_*"*) echo "::notice::$m excluded by mods_ex, presence check skipped"; continue;; esac
             ls bench/lineup/modpack/mods/ | grep -qi "$m" || { echo "::error::$m is server=required in the pack and it is not on the server"; exit 1; }
           done
 
