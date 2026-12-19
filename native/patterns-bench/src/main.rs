@@ -7,6 +7,8 @@ use std::hint::black_box;
 use std::io::{BufWriter, Write};
 use std::time::Instant;
 
+mod palette;
+
 struct Lcg(u64);
 impl Lcg {
     fn next(&mut self) -> u64 {
@@ -27,6 +29,7 @@ fn ms(t: Instant) -> f64 {
 }
 
 fn main() {
+    palette::run(report);
     // 1. buffered writes: 100k log lines, unbuffered vs BufWriter
     {
         let lines: Vec<String> = (0..100_000).map(|i| format!("request {i} ok\n")).collect();
