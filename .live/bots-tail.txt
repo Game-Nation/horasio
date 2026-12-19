@@ -58,6 +58,10 @@ Using forgeMods: [
     modmarker: 'OHNOES😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱😱'
   }
 ]
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 Using forgeMods: [
   { modId: 'minecraft', modmarker: '1.16.5' },
   { modId: 'minecraftmodernxl', modmarker: '1.0.0' },
@@ -149,57 +153,53 @@ Using forgeMods: [
   }
 ]
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 HOLD_INFO version=1.16.5 fml=applied
-KA_RX bot=OxiBot00 id=270449
-KA_RX bot=OxiBot03 id=270779
-KA_RX bot=OxiBot04 id=270911
-KA_RX bot=OxiBot02 id=271070
-KA_RX bot=OxiBot01 id=271166
-HOLD_STATUS {"label":"owner-set","at":1797661029578,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":773}
-HOLD_STATUS {"label":"owner-set","at":1797661034579,"target":5,"alive":5,"loop_lag_max_ms":23,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":5774}
-HOLD_STATUS {"label":"owner-set","at":1797661039580,"target":5,"alive":5,"loop_lag_max_ms":23,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":10775}
-KA_RX bot=OxiBot00 id=285458
-KA_RX bot=OxiBot03 id=285809
-KA_RX bot=OxiBot04 id=285957
-KA_RX bot=OxiBot02 id=286109
-KA_RX bot=OxiBot01 id=286210
-HOLD_STATUS {"label":"owner-set","at":1797661044580,"target":5,"alive":5,"loop_lag_max_ms":23,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14740,"keepalive_silence_max_ms":1035}
-HOLD_STATUS {"label":"owner-set","at":1797661049579,"target":5,"alive":5,"loop_lag_max_ms":23,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14740,"keepalive_silence_max_ms":6034}
-HOLD_STATUS {"label":"owner-set","at":1797661054580,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14740,"keepalive_silence_max_ms":11035}
-KA_RX bot=OxiBot00 id=300508
-KA_RX bot=OxiBot03 id=300858
-KA_RX bot=OxiBot04 id=300958
-KA_RX bot=OxiBot02 id=301109
-KA_RX bot=OxiBot01 id=301257
-HOLD_STATUS {"label":"owner-set","at":1797661059580,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":985}
-HOLD_STATUS {"label":"owner-set","at":1797661064581,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":5986}
-HOLD_STATUS {"label":"owner-set","at":1797661069582,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":10987}
-KA_RX bot=OxiBot00 id=315508
-KA_RX bot=OxiBot03 id=315908
-KA_RX bot=OxiBot04 id=316007
-KA_RX bot=OxiBot02 id=316158
-KA_RX bot=OxiBot01 id=316258
-HOLD_STATUS {"label":"owner-set","at":1797661074582,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":987}
-HOLD_STATUS {"label":"owner-set","at":1797661079581,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":5986}
-HOLD_STATUS {"label":"owner-set","at":1797661084582,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":10987}
-KA_RX bot=OxiBot00 id=330558
-KA_RX bot=OxiBot03 id=330957
-KA_RX bot=OxiBot04 id=331009
-KA_RX bot=OxiBot02 id=331207
-KA_RX bot=OxiBot01 id=331307
-HOLD_STATUS {"label":"owner-set","at":1797661089582,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":937}
-HOLD_STATUS {"label":"owner-set","at":1797661089598,"target":5,"alive":5,"loop_lag_max_ms":28,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15050,"keepalive_silence_max_ms":953}
+KA_RX bot=OxiBot00 id=182624
+KA_RX bot=OxiBot04 id=182893
+KA_RX bot=OxiBot01 id=183043
+KA_RX bot=OxiBot03 id=183413
+KA_RX bot=OxiBot02 id=183218
+HOLD_STATUS {"label":"owner-set","at":1797661462893,"target":5,"alive":5,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":834}
+HOLD_STATUS {"label":"owner-set","at":1797661467893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":24,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":5834}
+HOLD_STATUS {"label":"owner-set","at":1797661472893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":10834}
+KA_RX bot=OxiBot00 id=197629
+KA_RX bot=OxiBot04 id=197930
+KA_RX bot=OxiBot01 id=198080
+KA_RX bot=OxiBot02 id=198229
+KA_RX bot=OxiBot03 id=198431
+HOLD_STATUS {"label":"owner-set","at":1797661477893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14756,"keepalive_silence_max_ms":1091}
+HOLD_STATUS {"label":"owner-set","at":1797661482893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14756,"keepalive_silence_max_ms":6091}
+HOLD_STATUS {"label":"owner-set","at":1797661487893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":14756,"keepalive_silence_max_ms":11091}
+KA_RX bot=OxiBot00 id=212632
+KA_RX bot=OxiBot04 id=212930
+KA_RX bot=OxiBot01 id=213081
+KA_RX bot=OxiBot02 id=213229
+KA_RX bot=OxiBot03 id=213480
+HOLD_STATUS {"label":"owner-set","at":1797661492893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15048,"keepalive_silence_max_ms":1088}
+HOLD_STATUS {"label":"owner-set","at":1797661497892,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15048,"keepalive_silence_max_ms":6087}
+HOLD_STATUS {"label":"owner-set","at":1797661502893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15048,"keepalive_silence_max_ms":11088}
+KA_RX bot=OxiBot00 id=227680
+KA_RX bot=OxiBot04 id=227979
+KA_RX bot=OxiBot01 id=228128
+KA_RX bot=OxiBot02 id=228229
+KA_RX bot=OxiBot03 id=228480
+HOLD_STATUS {"label":"owner-set","at":1797661507893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15049,"keepalive_silence_max_ms":1040}
+HOLD_STATUS {"label":"owner-set","at":1797661512893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":22,"keepalive_gap_max_ms":15049,"keepalive_silence_max_ms":6040}
+HOLD_STATUS {"label":"owner-set","at":1797661517894,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":15049,"keepalive_silence_max_ms":11041}
+KA_RX bot=OxiBot00 id=242729
+KA_RX bot=OxiBot04 id=243028
+KA_RX bot=OxiBot01 id=243129
+KA_RX bot=OxiBot02 id=243229
+KA_RX bot=OxiBot03 id=243529
+HOLD_STATUS {"label":"owner-set","at":1797661522893,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":15049,"keepalive_silence_max_ms":991}
+HOLD_STATUS {"label":"owner-set","at":1797661522914,"target":5,"alive":5,"loop_lag_max_ms":27,"loop_lag_p99_ms":21,"keepalive_gap_max_ms":15049,"keepalive_silence_max_ms":1012}
 RUNG owner-set target=5 alive=5 lost=0
-HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":5,"peak_held":5,"broke_at":null,"rungs":[{"target":5,"joined_now":5,"alive":5,"lost":0,"join_ms":[2300,3000,2800,2500,2700],"join_outcomes":["joined in 2.3s","joined in 3.0s","joined in 2.8s"]}],"hold_seconds":"60","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
+HOLD_JSON {"label":"owner-set","requested":5,"joined":5,"still_connected":5,"peak_held":5,"broke_at":null,"rungs":[{"target":5,"joined_now":5,"alive":5,"lost":0,"join_ms":[2300,2700,2900,2800,2300],"join_outcomes":["joined in 2.3s","joined in 2.7s","joined in 2.9s"]}],"hold_seconds":"60","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
 HOLD_DEATHS []
 VERDICT owner-set: HELD all 5 for 60s
 HOLD_ERR (none recorded -- the bots never reached the server)

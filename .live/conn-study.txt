@@ -124,6 +124,7 @@ versionCheck = true
 # does the splashscreen run
 splashscreen = true
 defaultConfigPath = "defaultconfigs"
+# max threads for parallel loading : -1 uses Runtime#availableProcessors
 maxThreads = -1
 
 
@@ -587,67 +588,91 @@ connectivity packetsSummary 5 40<--[HERE]
 == ka-frames.txt
 clientbound keep_alive frames: 0
 serverbound keep_alive echoes: 0
+records: 152709 tcp payloads: 143055 payload bytes: 8804690
+loose 09 20 occurrences: 121
+payload head 10008706093132372e302e302e3163dd
+payload head 0100
+payload head 10008706093132372e302e302e3163dd
+payload head 0100
+payload head 10008706093132372e302e302e3163dd
+payload head 0100
+payload head 10008706093132372e302e302e3163dd
+payload head 0100
+
+== ka-bpf.txt
+libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), snapshot length 128 bytes
+
+0 packets captured
+0 packets received by filter
+0 packets dropped by kernel
+
+== tcpdump-pcap.log
+libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
+tcpdump: listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+152709 packets captured
+305418 packets received by filter
+0 packets dropped by kernel
 
 == logs/latest.log tail
-NFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:17:28.153] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:17:31.156] [RCON Client /127.0.0.1 #6/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:17:31.175] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:17:34.176] [RCON Client /127.0.0.1 #7/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:17:34.196] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:17:37.198] [RCON Client /127.0.0.1 #8/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:17:37.217] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:17:40.220] [RCON Client /127.0.0.1 #9/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:17:40.240] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:17:42.198] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=45980000 total_ms=3234 ns_per_call=70
-[19Dec2026 06:17:43.251] [RCON Client /127.0.0.1 #10/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:03.085] [RCON Client /127.0.0.1 #3/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:03.297] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=46000000 total_ms=3236 ns_per_call=70
-[19Dec2026 06:18:09.645] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot00 lost connection: Disconnected
-[19Dec2026 06:18:09.645] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot00 left the game
-[19Dec2026 06:18:09.647] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot00
-[19Dec2026 06:18:09.654] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot01 lost connection: Disconnected
-[19Dec2026 06:18:09.654] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot01 left the game
-[19Dec2026 06:18:09.654] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot01
-[19Dec2026 06:18:09.657] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot02 lost connection: Disconnected
-[19Dec2026 06:18:09.657] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot02 left the game
-[19Dec2026 06:18:09.657] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot02
-[19Dec2026 06:18:09.659] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot03 lost connection: Disconnected
-[19Dec2026 06:18:09.659] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot03 left the game
-[19Dec2026 06:18:09.659] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot03
-[19Dec2026 06:18:09.661] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot04 lost connection: Disconnected
-[19Dec2026 06:18:09.661] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot04 left the game
-[19Dec2026 06:18:09.661] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot04
-[19Dec2026 06:18:13.397] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=46020000 total_ms=3237 ns_per_call=70
-[19Dec2026 06:18:16.888] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:18:18.994] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=46040000 total_ms=3238 ns_per_call=70
-[19Dec2026 06:18:19.890] [RCON Client /127.0.0.1 #11/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:19.910] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:18:22.914] [RCON Client /127.0.0.1 #12/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:22.933] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:18:25.937] [RCON Client /127.0.0.1 #13/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:25.956] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:18:28.960] [RCON Client /127.0.0.1 #14/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:28.979] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:18:29.394] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=46060000 total_ms=3240 ns_per_call=70
-[19Dec2026 06:18:31.983] [RCON Client /127.0.0.1 #15/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:32.002] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 06:18:35.006] [RCON Client /127.0.0.1 #16/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 06:18:35.049] [Thread-9/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE shutdown calls=46075420 total_ms=3241 ns_per_call=70
-[19Dec2026 06:18:35.091] [Server thread/INFO] [LicensePlates/]: Saved 0 license plates
-[19Dec2026 06:18:35.091] [Server thread/INFO] [ModernFix/]: Shutting down locating executor service
-[19Dec2026 06:18:35.092] [Server thread/INFO] [Garage/]: CarClear: 0 | true
-[19Dec2026 06:18:35.093] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
-[19Dec2026 06:18:35.094] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
-[19Dec2026 06:18:35.094] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
-[19Dec2026 06:18:35.094] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[19Dec2026 06:18:35.712] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[19Dec2026 06:18:35.712] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[19Dec2026 06:18:35.712] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[19Dec2026 06:18:35.712] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[19Dec2026 06:18:35.712] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[19Dec2026 06:18:35.741] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[19Dec2026 06:18:35.743] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[19Dec2026 06:18:35.743] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[19Dec2026 06:18:35.746] [Server thread/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Listener stopped
+026 06:25:11.808] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59140000 total_ms=4215 ns_per_call=71
+[19Dec2026 06:25:11.810] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59160000 total_ms=4216 ns_per_call=71
+[19Dec2026 06:25:14.103] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59180000 total_ms=4217 ns_per_call=71
+[19Dec2026 06:25:14.105] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59200000 total_ms=4218 ns_per_call=71
+[19Dec2026 06:25:16.265] [RCON Client /127.0.0.1 #2/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 06:25:16.555] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59220000 total_ms=4220 ns_per_call=71
+[19Dec2026 06:25:16.653] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59240000 total_ms=4220 ns_per_call=71
+[19Dec2026 06:25:19.555] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59260000 total_ms=4222 ns_per_call=71
+[19Dec2026 06:25:19.557] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59280000 total_ms=4223 ns_per_call=71
+[19Dec2026 06:25:19.559] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59300000 total_ms=4224 ns_per_call=71
+[19Dec2026 06:25:21.403] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59320000 total_ms=4225 ns_per_call=71
+[19Dec2026 06:25:22.953] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot00 lost connection: Disconnected
+[19Dec2026 06:25:22.953] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot00 left the game
+[19Dec2026 06:25:22.954] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot00
+[19Dec2026 06:25:22.961] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot01 lost connection: Disconnected
+[19Dec2026 06:25:22.961] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot01 left the game
+[19Dec2026 06:25:22.961] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot01
+[19Dec2026 06:25:22.963] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot02 lost connection: Disconnected
+[19Dec2026 06:25:22.963] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot02 left the game
+[19Dec2026 06:25:22.963] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot02
+[19Dec2026 06:25:22.965] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot03 lost connection: Disconnected
+[19Dec2026 06:25:22.965] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot03 left the game
+[19Dec2026 06:25:22.965] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot03
+[19Dec2026 06:25:22.967] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot04 lost connection: Disconnected
+[19Dec2026 06:25:22.967] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot04 left the game
+[19Dec2026 06:25:22.967] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot04
+[19Dec2026 06:25:27.603] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59340000 total_ms=4226 ns_per_call=71
+[19Dec2026 06:25:30.155] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59360000 total_ms=4227 ns_per_call=71
+[19Dec2026 06:25:30.464] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 06:25:33.468] [RCON Client /127.0.0.1 #11/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 06:25:33.489] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 06:25:36.492] [RCON Client /127.0.0.1 #12/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 06:25:36.513] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 06:25:37.553] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59380000 total_ms=4228 ns_per_call=71
+[19Dec2026 06:25:39.516] [RCON Client /127.0.0.1 #13/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 06:25:39.537] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 06:25:42.541] [RCON Client /127.0.0.1 #14/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 06:25:42.561] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 06:25:45.199] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=59400000 total_ms=4229 ns_per_call=71
+[19Dec2026 06:25:45.565] [RCON Client /127.0.0.1 #15/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 06:25:45.585] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 06:25:48.589] [RCON Client /127.0.0.1 #16/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 06:25:48.643] [Thread-9/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE shutdown calls=59400147 total_ms=4229 ns_per_call=71
+[19Dec2026 06:25:48.647] [Server thread/INFO] [LicensePlates/]: Saved 0 license plates
+[19Dec2026 06:25:48.647] [Server thread/INFO] [ModernFix/]: Shutting down locating executor service
+[19Dec2026 06:25:48.648] [Server thread/INFO] [Garage/]: CarClear: 0 | true
+[19Dec2026 06:25:48.649] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[19Dec2026 06:25:48.649] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[19Dec2026 06:25:48.649] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[19Dec2026 06:25:48.649] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[19Dec2026 06:25:49.404] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19Dec2026 06:25:49.404] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[19Dec2026 06:25:49.404] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19Dec2026 06:25:49.405] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[19Dec2026 06:25:49.405] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19Dec2026 06:25:49.441] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19Dec2026 06:25:49.444] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19Dec2026 06:25:49.444] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19Dec2026 06:25:49.448] [Server thread/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Listener stopped
 
