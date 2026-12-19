@@ -586,17 +586,17 @@ connectivity packetsSummary 5 40<--[HERE]
 
 == ka-frames.txt
 clientbound keep_alive frames: 0
-serverbound keep_alive echoes: 214
-records: 3097414 tcp payloads: 2349839 payload bytes: 399576751
-loose 09 20 occurrences: 1306
-payload head 10008706093132372e302e302e3163de
+serverbound keep_alive echoes: 0
+records: 4576522 tcp payloads: 4380231 payload bytes: 174299576
+loose 09 20 occurrences: 2825
+payload head 10008706093132372e302e302e3163dd
 payload head 0100
-payload head 10008706093132372e302e302e3163de
+payload head 10008706093132372e302e302e3163dd
 payload head 0100
+payload head 10008706093132372e302e302e3163dd
+payload head 0100
+payload head 10008706093132372e302e302e3163dd
 payload head bc1b00b91b7b22646573637269707469
-payload head 10008706093132372e302e302e3163de
-payload head 0100
-payload head 10008706093132372e302e302e3163de
 
 == ka-bpf.txt
 libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
@@ -610,60 +610,57 @@ listening on lo, link-type EN10MB (Ethernet), snapshot length 128 bytes
 == tcpdump-pcap.log
 libibverbs: Warning: couldn't open config directory '/etc/libibverbs.d'.
 tcpdump: listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
-3097414 packets captured
-6196025 packets received by filter
-216 packets dropped by kernel
+4576522 packets captured
+9156876 packets received by filter
+0 packets dropped by kernel
 
 == logs/latest.log tail
- thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot46 lost connection: Disconnected
-[19Dec2026 10:29:18.677] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot46 left the game
-[19Dec2026 10:29:18.677] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot46
-[19Dec2026 10:29:18.679] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot36 lost connection: Disconnected
-[19Dec2026 10:29:18.679] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot36 left the game
-[19Dec2026 10:29:18.679] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot36
-[19Dec2026 10:29:18.681] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot42 lost connection: Disconnected
-[19Dec2026 10:29:18.681] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot42 left the game
-[19Dec2026 10:29:18.681] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot42
-[19Dec2026 10:29:18.683] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot40 lost connection: Disconnected
-[19Dec2026 10:29:18.683] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot40 left the game
-[19Dec2026 10:29:18.684] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot40
-[19Dec2026 10:29:18.686] [Server thread/INFO] [net.minecraft.network.play.ServerPlayNetHandler/]: OxiBot47 lost connection: Disconnected
-[19Dec2026 10:29:18.686] [Server thread/INFO] [net.minecraft.server.dedicated.DedicatedServer/]: OxiBot47 left the game
-[19Dec2026 10:29:18.686] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBot47
-[19Dec2026 10:30:22.875] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 10:30:25.876] [RCON Client /127.0.0.1 #11/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 10:30:25.900] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 10:30:28.902] [RCON Client /127.0.0.1 #12/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 10:30:28.926] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 10:30:31.930] [RCON Client /127.0.0.1 #13/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 10:30:31.954] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 10:30:34.956] [RCON Client /127.0.0.1 #14/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 10:30:34.981] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 10:30:37.984] [RCON Client /127.0.0.1 #15/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 10:30:38.009] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
-[19Dec2026 10:30:41.013] [RCON Client /127.0.0.1 #16/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
-[19Dec2026 10:30:41.095] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
-[19Dec2026 10:30:41.095] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
-[19Dec2026 10:30:41.096] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compression level: 0 Deflater(s) at level 1, 0 left at the requested level -- THE MIXIN DID NOT APPLY: neither branch of the redirect ran (level=0 passthrough=0), so the Deflater is the vanilla one and no level change happens
-[19Dec2026 10:30:41.096] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~700928 (sampled 1 in 256), 2738 counted, native=true || sweep kernel: offered=0 unreadable=2738 [first: java.lang.NoSuchMethodError: 'double net.minecraft.util.math.AxisAlignedBB.getMinX()'] calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
-[19Dec2026 10:30:41.097] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
-[19Dec2026 10:30:41.097] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
-[19Dec2026 10:30:41.097] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB
-[19Dec2026 10:30:41.098] [Server thread/INFO] [LicensePlates/]: Saved 0 license plates
-[19Dec2026 10:30:41.098] [Server thread/INFO] [ModernFix/]: Shutting down locating executor service
-[19Dec2026 10:30:41.098] [Server thread/INFO] [Garage/]: CarClear: 0 | true
-[19Dec2026 10:30:41.098] [Thread-9/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE shutdown calls=70986663 total_ms=8417 ns_per_call=118
-[19Dec2026 10:30:41.099] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
-[19Dec2026 10:30:41.100] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
-[19Dec2026 10:30:41.100] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
-[19Dec2026 10:30:41.100] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
-[19Dec2026 10:30:42.270] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[19Dec2026 10:30:42.270] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
-[19Dec2026 10:30:42.271] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[19Dec2026 10:30:42.271] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
-[19Dec2026 10:30:42.271] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[19Dec2026 10:30:42.312] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
-[19Dec2026 10:30:42.320] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
-[19Dec2026 10:30:42.320] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
-[19Dec2026 10:30:42.324] [Server thread/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Listener stopped
+odic calls=71040000 total_ms=6720 ns_per_call=94
+[19Dec2026 10:36:09.742] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71060000 total_ms=6721 ns_per_call=94
+[19Dec2026 10:36:10.339] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71080000 total_ms=6722 ns_per_call=94
+[19Dec2026 10:36:10.573] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 10:36:11.989] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71100000 total_ms=6723 ns_per_call=94
+[19Dec2026 10:36:12.941] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71120000 total_ms=6724 ns_per_call=94
+[19Dec2026 10:36:13.575] [RCON Client /127.0.0.1 #11/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 10:36:13.596] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 10:36:16.600] [RCON Client /127.0.0.1 #12/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 10:36:16.620] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 10:36:17.988] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71140000 total_ms=6726 ns_per_call=94
+[19Dec2026 10:36:18.790] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71160000 total_ms=6727 ns_per_call=94
+[19Dec2026 10:36:19.624] [RCON Client /127.0.0.1 #13/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 10:36:19.645] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 10:36:21.991] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71180000 total_ms=6728 ns_per_call=94
+[19Dec2026 10:36:22.648] [RCON Client /127.0.0.1 #14/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 10:36:22.669] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 10:36:23.643] [Worker-Main-2/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71200000 total_ms=6729 ns_per_call=94
+[19Dec2026 10:36:24.942] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71220000 total_ms=6730 ns_per_call=94
+[19Dec2026 10:36:25.673] [RCON Client /127.0.0.1 #15/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 10:36:25.694] [RCON Listener #1/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Client /127.0.0.1 started
+[19Dec2026 10:36:25.742] [Worker-Main-1/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71240000 total_ms=6731 ns_per_call=94
+[19Dec2026 10:36:28.536] [Worker-Main-3/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE periodic calls=71260000 total_ms=6732 ns_per_call=94
+[19Dec2026 10:36:28.697] [RCON Client /127.0.0.1 #16/INFO] [net.minecraft.network.rcon.ClientThread/]: Thread RCON Client /127.0.0.1 shutting down
+[19Dec2026 10:36:28.752] [Thread-8/INFO] [STDOUT/]: [bench.oxiprobe.LightCallProbe:report:43]: LIGHTPROBE shutdown calls=71262099 total_ms=6732 ns_per_call=94
+[19Dec2026 10:36:28.753] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+[19Dec2026 10:36:28.753] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compress: UNPROVEN -- runs=0 native=0 refusals=0 entered=0 seen=0 small=0 hits[setInput=0 setInputSlice=0 deflate=0 deflateWhole=0] -- the mixin saw no packet at all, so this is an absence, not a zero mismatch=0
+[19Dec2026 10:36:28.753] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: packet compression level: 48 Deflater(s) at level 1, 0 left at the requested level
+[19Dec2026 10:36:28.753] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: collision sweeps: ~1177344 (sampled 1 in 256), 4599 counted, native=true || sweep kernel: offered=0 unreadable=4599 [first: java.lang.NoSuchMethodError: 'double net.minecraft.util.math.AxisAlignedBB.getMinX()'] calls=0 pairs=0 avg=n/a skipped[small=0 noNative=0] mismatches=0 poisoned=0 | NEVER FIRED: no sweep reached this hook.
+[19Dec2026 10:36:28.754] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull kernel self-test OK (5 of 9 visible, hand-counted)
+[19Dec2026 10:36:28.754] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid hook: cull oracle: checks=0 agreed=0 javaAvg=n/a || entity cull: calls=0 culled=0 avg=n/a skipped[small=0 unavailable=0] mismatches=0 | NEVER FIRED: nothing called cull().
+[19Dec2026 10:36:28.754] [oxihybrid-hook-summary/INFO] [STDOUT/]: [ro.oxihybrid.core.OxiHybridCore:emit:267]: OxiHybrid probe: VoxelShapeSpliterator: 10 fields [field_234868_a_:Entity field_234869_b_:AxisAlignedBB field_234870_c_:ISelectionContext field_234871_d_:CubeCoordinateIterator field_234872_e_:Mutable field_234873_f_:VoxelShape field_234874_g_:ICollisionReader field_234875_h_:boolean field_241458_i_:BiPredicate oxi$sweeps:long], AABB candidates: field_234869_b_:AxisAlignedBB
+[19Dec2026 10:36:28.786] [Server thread/INFO] [LicensePlates/]: Saved 0 license plates
+[19Dec2026 10:36:28.786] [Server thread/INFO] [ModernFix/]: Shutting down locating executor service
+[19Dec2026 10:36:28.786] [Server thread/INFO] [Garage/]: CarClear: 0 | true
+[19Dec2026 10:36:28.787] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Stopping server
+[19Dec2026 10:36:28.788] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving players
+[19Dec2026 10:36:28.788] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving worlds
+[19Dec2026 10:36:28.788] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[19Dec2026 10:36:30.267] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19Dec2026 10:36:30.268] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[19Dec2026 10:36:30.268] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19Dec2026 10:36:30.268] [Server thread/INFO] [net.minecraft.server.MinecraftServer/]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[19Dec2026 10:36:30.268] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19Dec2026 10:36:30.299] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[19Dec2026 10:36:30.302] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[19Dec2026 10:36:30.302] [Server thread/INFO] [net.minecraft.world.server.ChunkManager/]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[19Dec2026 10:36:30.306] [Server thread/INFO] [net.minecraft.network.rcon.RConThread/]: Thread RCON Listener stopped
 
