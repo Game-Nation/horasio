@@ -336,21 +336,27 @@ jobs:
               done
             ) > "$RUNNER_TEMP/conn-pk-mid.txt" 2>&1 &
             mid_pid=$!
-            ( sudo timeout $(( ${{ inputs.hold }} + 10 )) tcpdump -i lo -nn -s 0 -w "$RUNNER_TEMP/lo.pcap" 'port 25565' > /dev/null 2>&1 ) &
+            ( sudo timeout $(( ${{ inputs.hold }} + 10 )) tcpdump -i lo -nn -s 0 -w "$RUNNER_TEMP/lo.pcap" 'port 25565' > "$RUNNER_TEMP/tcpdump-pcap.log" 2>&1 ) &
             ka_pid=$!
+            # Second view, no python: BPF matches the FIRST frame of a segment
+            # only (09 = varint len 9, next byte 20 = keep_alive id 0x20) -
+            # coalescing could hide frames, but netty sets TCP_NODELAY so a
+            # 10-byte keep_alive normally owns its segment. If this reads >0
+            # on the control and 0 on owner-set, the split is on the wire.
+            ( sudo timeout $(( ${{ inputs.hold }} + 10 )) tcpdump -i lo -nn -s 128 'port 25565 and tcp[((tcp[12:1] & 0xf0) >> 2)] = 0x09 and tcp[((tcp[12:1] & 0xf0) >> 2) + 1] = 0x20' > "$RUNNER_TEMP/ka-bpf.txt" 2>&1 ) &
+            kb_pid=$!
             MOTION="${{ inputs.motion }}" timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
             wait $mid_pid || true
             wait $ka_pid || true
-            # Scan the capture for keep_alive frames. First attempt used BPF
-            # with id 0x1F and captured NOTHING even on the healthy minus-conn
-            # control (50451170899) - minecraft-data says 1.16/754 clientbound
-            # keep_alive = 0x20, serverbound echo = 0x10. Frame = varint len 9
-            # + id + long id; vanilla keepAliveID = Util.getMillis() (epoch ms,
-            # starts 00 00 01) which the client-side KA_RX lines in bots.log
-            # confirm. Pattern 09 20 00 00 01 is ~5 bytes: no false positives.
+            wait $kb_pid || true
+            # Scan the capture for keep_alive frames (ka_scan.py: pattern
+            # 09 20 + 5 zero bytes - ids are small ~1.9e5 per KA_RX, not
+            # epoch ms; prints record/payload sanity so a 0 is believable).
             python3 "$GITHUB_WORKSPACE/tools/ci/ka_scan.py" "$RUNNER_TEMP/lo.pcap" > "$RUNNER_TEMP/ka-frames.txt" 2>&1 || true
             ka_n=$(grep -m1 -oE '[0-9]+$' "$RUNNER_TEMP/ka-frames.txt" 2>/dev/null || echo 0)
             echo "::notice title=ka wire::clientbound keep_alive frames on lo = $ka_n (serverbound echoes in ka-frames.txt)"
+            kb_n=$(grep -c "length" "$RUNNER_TEMP/ka-bpf.txt" 2>/dev/null || echo 0)
+            echo "::notice title=ka wire bpf::keep_alive segments on lo (len=9 id=0x20) = $kb_n"
             # Sweep summary pages (rate-sorted, 5 rows, `packetsSummary
             # <minutes> <startIndex>`).
             {
@@ -549,7 +555,7 @@ jobs:
             else
               echo "== no connectivity jar in this run (mods_mode=${{ inputs.mods_mode }})"
             fi
-            for pk in "$RUNNER_TEMP/conn-pk-before.txt" "$RUNNER_TEMP/conn-pk-mid.txt" "$RUNNER_TEMP/conn-pk-after.txt" "$RUNNER_TEMP/ka-frames.txt"; do
+            for pk in "$RUNNER_TEMP/conn-pk-before.txt" "$RUNNER_TEMP/conn-pk-mid.txt" "$RUNNER_TEMP/conn-pk-after.txt" "$RUNNER_TEMP/ka-frames.txt" "$RUNNER_TEMP/ka-bpf.txt" "$RUNNER_TEMP/tcpdump-pcap.log"; do
               [ -f "$pk" ] || continue
               echo "== ${pk##*/}"
               # the after-file now holds summary pages + packetsPlayer pages +

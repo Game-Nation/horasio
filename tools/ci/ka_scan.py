@@ -38,6 +38,11 @@ def main():
         print("unknown pcap magic", data[:4].hex())
         return 0
     cb = sb = 0
+    loose = 0
+    recs = 0
+    payloads_n = 0
+    payload_bytes = 0
+    first_payloads = []
     samples = []
     t0 = None
     last_cb_ts = None
@@ -51,6 +56,7 @@ def main():
         off += 16
         pkt = data[off:off + incl]
         off += incl
+        recs += 1
         if t0 is None:
             t0 = ts_sec + ts_usec / 1e6
         if len(pkt) < 34 or pkt[12:14] != b"\x08\x00":
@@ -63,6 +69,12 @@ def main():
             continue
         doff = (pkt[t + 12] >> 4) * 4
         payload = pkt[t + doff:]
+        if payload:
+            payloads_n += 1
+            payload_bytes += len(payload)
+            if len(first_payloads) < 8:
+                first_payloads.append(payload[:16].hex())
+        loose += payload.count(b"\x09\x20")
         # a bare keep_alive segment is exactly 10 bytes (09 20 + 8-byte
         # long), so the scan window must stay at -8 (synthetic-pcap test)
         for i in range(max(0, len(payload) - 8)):
@@ -81,6 +93,12 @@ def main():
         print("sample", s)
     if last_cb_ts is not None and t0 is not None:
         print("last clientbound frame at: %.1fs since capture start" % (last_cb_ts - t0))
+    # capture sanity: if records/payloads are 0 the tcpdump never saw
+    # traffic and a 0 above means nothing
+    print("records:", recs, "tcp payloads:", payloads_n, "payload bytes:", payload_bytes)
+    print("loose 09 20 occurrences:", loose)
+    for p in first_payloads:
+        print("payload head", p)
     return 0
 
 
