@@ -40,6 +40,10 @@ on:
         description: "hold seconds for the bots (default 60)"
         required: false
         default: "60"
+      motion:
+        description: "bot motion during the hold: idle (default, no client->server traffic beyond protocol) = the keepAliveError repro; walk = traffic on, the discriminator for whether the server's keep_alive sender is starved by silent clients (repro 50441348808: total KA silence, all 5 dead at exactly 30 s)"
+        required: false
+        default: "idle"
       mods_mode:
         description: "minus-conn (default, owner decision 2026-12-17: connectivity removed from the server set) = 19 jars; owner = the full 20 owner jars; none = vanilla Forge control; minus-cgm / minus-emote / minus-road / minus-supp = owner set without one dependency-closed group; only-nodep / only-deps = the 10 dependency-free jars or the 10 dependent jars alone (bisect)"
         required: false
@@ -309,7 +313,7 @@ jobs:
             fi
             if [ -n "$proxy_pid" ]; then pc0=$(awk '{print $14+$15}' /proc/$proxy_pid/stat 2>/dev/null || true); else pc0=""; fi
             brc=0
-            timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
+            MOTION="${{ inputs.motion }}" timeout $(( ${{ inputs.hold }} + 150 )) node hold.js 127.0.0.1 $bport ${{ inputs.bots }} ${{ inputs.hold }} owner-set > "$RUNNER_TEMP/bots.log" 2>&1 || brc=$?
             wait $tps_pid || true
             c1=$(awk '{print $14+$15}' /proc/$pid/stat 2>/dev/null || true); w1=$(date +%s); hz=$(getconf CLK_TCK)
             if [ -n "$c0" ] && [ -n "$c1" ] && [ "$w1" -gt "$w0" ]; then echo "CPU_PCT_ONE_CORE=$(( (c1-c0)*100 / ((w1-w0)*hz) ))" > "$RUNNER_TEMP/bench.env"; echo "RSS_KIB=$(ps -o rss= -p $pid | tr -d ' ')" >> "$RUNNER_TEMP/bench.env"; echo "WINDOW_S=$((w1-w0))" >> "$RUNNER_TEMP/bench.env"; echo "NPROC=$(nproc)" >> "$RUNNER_TEMP/bench.env"; fi

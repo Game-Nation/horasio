@@ -389,6 +389,11 @@ function stopMotion () {
       loop_lag_max_ms: Math.round(loopLag.max / 1e6),
       loop_lag_p99_ms: Math.round(loopLag.percentile(99) / 1e6),
       keepalive_gap_max_ms: kaGapMaxMs,
+      // Silence, not arrival-gap: kaGapMaxMs only records when the NEXT
+      // keep_alive closes a gap, so a dead-silent sender reads 0 forever
+      // (repro 50441348808: gap 0 while all five bots died at ka_age 30 s).
+      keepalive_silence_max_ms: Math.max(0, ...bots.map(b =>
+        b.lastKeepAliveAt ? Date.now() - b.lastKeepAliveAt : 0)),
     }))
     loopLag.reset()
     kaGapMaxMs = 0
