@@ -98,34 +98,58 @@ let holdStartedAt = 0
 // actually reads: every chunk is counted, small/keep_alive-shaped chunks
 // are logged with their first bytes, and TAPSUM reports how many
 // keep_alive-shaped chunks arrived pre-hold vs during the hold.
-const tap = { total: 0, kaPre: 0, kaHold: 0, echoPre: 0, echoHold: 0 }
-const TAP_MAX_LINES = 200
+const tap = { preChunks: 0, holdChunks: 0, kaAnyPre: 0, kaAnyHold: 0,
+  len9Pre: 0, len9Hold: 0, zlib9Pre: 0, zlib9Hold: 0, lines: 0 }
+const TAP_MAX_LINES = 400
 const KA_CB_BYTES = Buffer.from([0x09, 0x20]) // len 9, clientbound keep_alive
 const KA_SB_BYTES = Buffer.from([0x09, 0x10]) // len 9, serverbound echo
 
+function tapOnData (tag) {
+  return (buf) => {
+    const inHold = holding && holdStartedAt && Date.now() >= holdStartedAt
+    if (inHold) tap.holdChunks++; else tap.preChunks++
+    // UNGATED counts: a keep_alive coalesced into a big chunk must still be
+    // counted (the pcap scanner's blind spot), and first-byte-09 small chunks
+    // show the real wire form (raw 09 20 vs compressed 09 78 9c ...).
+    const kaAny = buf.indexOf(KA_CB_BYTES)
+    const echoAny = buf.indexOf(KA_SB_BYTES)
+    if (kaAny >= 0) { if (inHold) tap.kaAnyHold++; else tap.kaAnyPre++ }
+    if (echoAny >= 0 && buf.length <= 64) { if (inHold) tap.kaAnyHold++; else tap.kaAnyPre++ }
+    if (buf.length <= 64 && buf[0] === 0x09) {
+      if (inHold) tap.len9Hold++; else tap.len9Pre++
+      if (buf[1] === 0x78 || buf[1] === 0x9c || buf[1] === 0xda) {
+        if (inHold) tap.zlib9Hold++; else tap.zlib9Pre++
+      }
+      if (tap.lines < TAP_MAX_LINES) {
+        tap.lines++
+        console.log('TAP ' + (inHold ? 'hold' : 'pre') + ' ' + tag +
+                    ' len9 len=' + buf.length + ' hex=' +
+                    buf.slice(0, 24).toString('hex'))
+      }
+    } else if (inHold && tap.lines < TAP_MAX_LINES) {
+      // A sample of ordinary hold-phase chunks: proves the tap is alive
+      // during the hold at all (the v1 cap was burned by the FML login).
+      tap.lines++
+      console.log('TAP hold ' + tag + ' chunk len=' + buf.length +
+                  ' hex=' + buf.slice(0, 16).toString('hex'))
+    }
+  }
+}
+
 function attachTap (bot, tag) {
   const sock = bot._client && bot._client.socket
-  if (!sock || typeof sock.on !== 'function' || sock.__oxiTapped) return false
-  sock.__oxiTapped = true
-  sock.on('data', (buf) => {
-    const inHold = holding && holdStartedAt && Date.now() >= holdStartedAt
-    // keep_alive frames are tiny (10-11 B raw, still small when compressed);
-    // only small chunks can be one - a random `09 20` inside a 300 KB chunk
-    // is chunk data, not a control packet.
-    const small = buf.length <= 64
-    const kaAt = small ? buf.indexOf(KA_CB_BYTES) : -1
-    const echoAt = small ? buf.indexOf(KA_SB_BYTES) : -1
-    if (kaAt >= 0) { if (inHold) tap.kaHold++; else tap.kaPre++ }
-    if (echoAt >= 0) { if (inHold) tap.echoHold++; else tap.echoPre++ }
-    if (tap.total >= TAP_MAX_LINES) return
-    if (kaAt >= 0 || echoAt >= 0 || small || tap.total < 30) {
-      tap.total++
-      const head = buf.slice(0, 24).toString('hex')
-      console.log('TAP ' + (inHold ? 'hold' : 'pre') + ' ' + tag +
-                  ' len=' + buf.length + ' ka=' + kaAt + ' echo=' + echoAt +
-                  ' hex=' + head)
-    }
-  })
+  if (!sock || typeof sock.on !== 'function') return false
+  if (!sock.__oxiTapped) {
+    sock.__oxiTapped = true
+    sock.__oxiTapFn = tapOnData(tag)
+    sock.on('data', sock.__oxiTapFn)
+    return true
+  }
+  // nmp may rebind 'data' on state changes; re-add ours if it vanished.
+  if (typeof sock.listeners === 'function' &&
+      !sock.listeners('data').includes(sock.__oxiTapFn)) {
+    sock.on('data', sock.__oxiTapFn)
+  }
   return true
 }
 function recordDeath (bot, i, reason) {
