@@ -917,3 +917,9 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ## Turn 24 update (join spike)
 - Staggered joins (400 ms, 45 bots, heap 2): join window 64.3 and 66.1 ms (50531897742, 50531906596); steady ~9 ms. Simultaneous joins: 276-434 ms. Most of the spike is the connect burst. Confound: heap 2 vs 3. Next: simultaneous pair at heap 2.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 25 update (TICK: heap vs join spike)
+- Simultaneous 45-bot joins at heap 2 GB: join window 280.6 and 362.8 ms (50533010003, 50533021124), steady 14.9-15.6 ms, 0 dropped.
+- Heap 3 GB gave 276-434 ms, so the heap is not the cause. Staggered joins remove most of it (64-66 ms). The burst is the cause.
+- Next: profile the staggered join window (alloc_profile) and name the top sites.
+- Percent to playable: about 30% (own estimate, unmeasured).

@@ -1,9 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- INFRA (top, turn 25): simultaneous 45-bot pair at heap 2 GB (removes the heap confound vs the staggered pair)
-- TICK: the remaining 64-66 ms staggered join window: find the path (chunk send, lighting, entity spawn at join)
+- TICK (top, turn 26): what the 64-66 ms staggered join window is made of: per-player join work (chunk send, entity spawn); read the join-window profile (alloc_profile=true, staggered 400 ms, 45 bots) and name the top 3 sites
 - STUDY: one port from ferrumc (MIT) with NOTICE; bench number only
+- MEM: heap default 2 GB stays; soak-lite re-run at 45 bots only if needed
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
@@ -88,3 +88,5 @@
 24 | DONE | INFRA | join-spike cause (partly): staggered joins at 45 bots (connect_spacing_ms=400, heap 2 GB, 300 s), two runs, both success, 45/45 joined, 0 dropped. 50531897742: join window p99 64.281 ms (vs 434.0 and 276.3 ms for simultaneous 45-bot joins 50525802905, 50525812019, heap 3 GB); steady mean 9.5 ms. 50531906596: join window 66.090 ms; steady mean 8.9 ms. Reading: most of the 170-460 ms join spike comes from the bots connecting at the same time, not from steady load. The staggered join window is still above 50 ms (64-66 ms), so a smaller join cost remains. Heap was 2 GB in the staggered arm and 3 GB in the simultaneous arm: a confound, noted. Kept: connect_spacing_ms input (default 0, unchanged). Next: a simultaneous 45-bot pair at heap 2 GB to remove the confound.
 25 | START | TICK | join spike, lane TICK: is the simultaneous-join spike driven by GC during the connect burst? Pair of simultaneous 45-bot joins at heap 2 GB (the confound of turn 24: simultaneous runs were heap 3 GB), minus-conn, view 6, G1, 300 s, connect_spacing_ms=0. Compare join window with 50525802905 (434.0) and 50525812019 (276.3, heap 3 GB) and the staggered pair (64-66, heap 2 GB)
 25 | NOTE | TICK | dispatched simultaneous 45-bot heap 2 GB runs 50533010003, 50533021124; read in turn 26
+25 | DONE | TICK | simultaneous 45-bot joins at heap 2 GB, minus-conn, view 6, G1, 300 s, two runs, both success, 45/45 joined, 0 dropped. 50533010003: join window p99 280.615 ms; steady mean (windows 2-10) 14.94 ms; GC max pause 56.4 ms, share 0.183%. 50533021124: join window 362.847 ms; steady 15.56 ms; GC max 61.1 ms, share 0.221%. Reading: at heap 2 GB the simultaneous join spike is 281-363 ms, the same as at heap 3 GB (276-434 ms). So the heap size does NOT drive the join spike; the connect burst does (staggered at 400 ms: 64-66 ms). Max GC pause during the join is 56-61 ms, below the spike, so GC is not the main cause. Kept: nothing (measurement; the workflow default is unchanged). Next: the staggered case still has a 64-66 ms join window; the remaining cost is per-player join work (chunk send, entity spawn).
+25 | NOTE | TICK | the join spike is a burst effect, not heap or GC. Next TICK target: the 64-66 ms staggered join window.
