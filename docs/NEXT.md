@@ -882,3 +882,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Palette in Rust (valence-idea, 4-bit section): slower in cache (0.58x read, 0.22x write), run 50522367558. Dead end for speed.
 - Ladder, steady p99 median: 44 bots 42.4 ms (4 runs); 46 bots 49.5 ms (runs 50522423254, 50522432864); 48 bots 51-53 ms. Bar is about 45 bots. Next: 45 bots x2.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 17 update (MEM)
+- 46 bots, heap 2 GB: 50523730362 (48.485 ms), 50523739372 (45.575 ms); 46/46, 0 dropped; RSS 2.39-2.50 GB vs 2.83-2.92 GB at 3 GB. p99 overlaps. Default stays 3 GB until 4 runs per arm.
+- Percent to playable: about 30% (own estimate, unmeasured).

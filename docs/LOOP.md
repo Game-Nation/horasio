@@ -1,7 +1,8 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- LOAD (top, turn 17): 45 bots x2 to place the bar between 44 (42.4) and 46 (49.5); dispatch in parallel
+- MEM (top, turn 18): heap 2 vs 3 GB at 46 bots, 2 more runs per arm (decide RSS-vs-p99 with 4 runs each)
+- LOAD: 45 bots x2 to place the bar between 44 (42.4) and 46 (49.5)
 - MEM: a memory-only check of the palette idea (RSS per section) before any Rust port; only if the speed case is closed
 - HYBRID: owner set at 44 bots for a 24 h soak start (needs owner ok on the run length)
 - LOAD (top, turn 15): 46 bots x2 to find where the median crosses 50 ms; dispatch in parallel
@@ -83,3 +84,4 @@
 16 | START | LOAD | resume: read 46-bot runs 50522423254 and 50522432864 from annotations (joined, dropped, steady p99 mean), compare with 44 (median 42.4) and 48 (51-53).
 16 | DONE | LOAD | 46 bots, minus-conn, view 6, G1, 300 s, two runs, both success, 46/46 joined, 0 dropped. 50522423254: steady p99 mean 51.982 ms (worst 387.440, max 1284.880); GC 37 pauses, max 89.2 ms, share 0.196%; CPU 48%, RSS 2.83 GB. 50522432864: 46.960 ms (worst 352.227, max 871.868); GC 33 pauses, max 95.3 ms, share 0.188%; CPU 38%, RSS 2.92 GB. Median 49.5 ms over two runs: right at the bar. Ladder so far (steady p99 median, ms): 44 bots 42.4 (4 runs), 46 bots 49.5 (2 runs), 48 bots 51-53 (5 runs). Kept: nothing (measurement). Reading: the bar sits at about 45-46 bots, not 48; the 2x target (about 40 players per the owner's 2x of other hybrids) is not yet confirmed as a playable count.
 17 | START | MEM | 4 GB budget at 46 bots: heap_gb=2 vs the 3 GB baseline (46-bot median 49.5 ms, runs 50522423254, 50522432864). Two runs at heap 2 GB, minus-conn, view 6, G1, 300 s, dispatched in parallel. LOAD 45-bot replicate waits (LOAD ran in turn 16)
+17 | DONE | MEM | 46 bots, minus-conn, view 6, G1, 300 s, heap_gb=2, two runs, both success, 46/46 joined, 0 dropped. 50523730362: steady p99 mean 48.485 ms (worst 365.496, max 1646.478); GC 48 pauses, max 72.2 ms, share 0.160%, alloc 72.43 MB/s; CPU 51%; RSS 2.39 GB. 50523739372: 45.575 ms (worst 317.291, max 921.338); GC 43 pauses, max 98.3 ms, share 0.176%; CPU 66%; RSS 2.50 GB. Median 47.0 ms. Compare heap 3 GB at 46 bots (runs 50522423254 51.982, 50522432864 46.960; median 49.5; RSS 2.83-2.92 GB). Reading: heap 2 GB is not worse on p99 at this count (overlap) and cuts RSS by about 0.4 GB. But the 20-bot test (turn 2) showed 2 GB worse (190 vs 150 ms), so the gain is not yet robust. Kept: nothing (default stays 3 GB; no change to the workflow default). Next: 2 more runs per heap arm at 46 bots to decide.
