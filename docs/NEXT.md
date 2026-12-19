@@ -933,3 +933,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Staggered alloc runs 50535663218 and 50536524284 (success, 45/45, 0 dropped): top sites unchanged (method handles ~11%, streams ~8%, Forge visibility ~4%, sky-light ~4%).
 - Caller split not readable yet (annotation cap; artifact download EOF from the sandbox). Next: move the caller section to the first annotation.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## Turn 28 update (caller split readable)
+- Run 50537877358 (staggered 45 bots, heap 2 GB): the top allocation callers are vanilla mob AI (GoalSelector, SRG names) and Forge's visibility check (5.8%). Steady 12.8 ms; join window 74.4 ms; 0 dropped.
+- Next: A/B mob spawn off vs on (measurement only).
+- Percent to playable: about 30% (own estimate, unmeasured).

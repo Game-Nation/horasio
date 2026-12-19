@@ -1,9 +1,9 @@
 # LOOP ledger (<= 150 lines; older turns archived in docs/LOOP-ARCHIVE.md)
 
 ## QUEUE
-- TICK (top, turn 28): move the caller section to the first annotation (cap 10) so the caller split is readable; then one caller-split run
-- STUDY: only if the caller split names a chunk or entity path (valence/horizon MIT) with a bench
-- INFRA: fix the window count note (11 vs 10 windows) in the workflow summary
+- TICK (top, turn 29): A/B mob spawn (spawn-monsters/spawn-animals off vs on) at 45 bots, staggered, heap 2 GB: measure goal-selector share and join window; needs a workflow input (measurement only)
+- STUDY: only if the mob AI path has a permissive reference (valence/horizon MIT) with a bench
+- INFRA: none pending
 
 ## DEAD ENDS
 - Rust light kernel as the main gain (~1.2% wall time, run 50135212492)
@@ -102,3 +102,5 @@
 27 | NOTE | ROUTE | blocker with default: artifact download blocked from the sandbox (EOF on blob host); default: read the step summary via the owner's Actions UI or move the caller section into an annotation that is printed first (next turn).
 28 | START | INFRA | make the caller split readable: alloc caller notice moved up (inside the 10-annotation cap); one staggered alloc run (45 bots, heap 2 GB, spacing 400 ms, alloc_profile=true, 300 s). Lane INFRA (TICK ran in turn 27)
 28 | NOTE | INFRA | dispatched caller-split run 50537877358; read in turn 29
+28 | DONE | INFRA | caller split readable now. Run 50537877358 (staggered 45 bots, heap 2 GB, alloc_profile=true, 300 s; success; annotations show the caller list). Top non-JDK callers of allocations: GoalSelector.func_220889_b 6.1%, GoalSelector.func_220879_c 5.8%, ForgeHooks.getEntityVisibilityMultiplier 5.8%, GoalSelector.func_75774_a 4.9%, GoalSelector.func_220888_c 2.7% (SRG names; mapped as vanilla mob goal selection). Reading: the streams and method-handle allocations of the join window come from the mob AI goal selector (vanilla) and the Forge visibility check it calls, not from the repo. Steady mean 12.8 ms (11 windows), join window 74.4 ms (this run), GC max 93.8 ms, share in the step summary, 0 dropped, 45/45 joined. Sampled weight 31351 MB. Kept: nothing in the server; the caller split tool is now readable (annotation order).
+28 | NOTE | TICK | next candidate experiment: mob goal selection cost (measurement only): spawn-monsters/animals off vs on at 45 bots (A/B), to see how much of the steady and join cost is mob AI. Not a gameplay change; a test arm only.
