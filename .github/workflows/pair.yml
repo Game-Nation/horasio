@@ -294,6 +294,12 @@ jobs:
           python3 bench/lineup/rank.py "bench/lineup/$DAY/raw.csv" | tee "bench/lineup/$DAY/ranked.md"
           python3 bench/lineup/chart.py "bench/lineup/$DAY/raw.csv" site/index.html 2>&1 | tail -3 || true
           python3 bench/lineup/board.py site/detalii.html
+          # The rows this run merged can create a broken promise (a level that
+          # held nobody, a log that proves a kick). PROBLEMS.csv is generated
+          # from those rows; regenerating it here is what keeps the CI diff
+          # check green without a human remembering -- the check exists to
+          # catch a stale ledger, and a pair run is exactly what stales it.
+          python3 tools/ci/problems.py
           # One account, several names: email decides attribution, name labels the work.
           source tools/ci/identity.sh
           identify bench
@@ -303,7 +309,7 @@ jobs:
           # as a net: a tracked .pyc has shipped from this step three times).
           find bench -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
           find bench -name '*.pyc' -delete 2>/dev/null || true
-          git add -f bench/lineup site 2>/dev/null || true
+          git add -f bench/lineup site docs/PROBLEMS.csv 2>/dev/null || true
           git rm -r -q --cached --ignore-unmatch bench/lineup/__pycache__ 2>/dev/null || true
           git rm -q --cached --ignore-unmatch bench/lineup/2026-12-19/board.cpython-314.pyc 2>/dev/null || true
           git add -f bench/lineup/failures 2>/dev/null || true
