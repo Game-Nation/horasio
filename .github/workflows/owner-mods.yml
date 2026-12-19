@@ -320,6 +320,11 @@ jobs:
                 echo "PROXY_CPU_PCT=$(( (pc1-pc0)*100 / ((w1-w0)*hz) ))" >> "$RUNNER_TEMP/bench.env"
               fi
               echo "proxy_pid=$proxy_pid bport=$bport" >> "$GITHUB_STEP_SUMMARY"
+              # Diagnostic for the missing stats annotation (turn 16): five
+              # runs emitted PROXY_CPU from this block but no log lines --
+              # print what head/tail would have seen, as one annotation, so
+              # the next run answers "empty file" vs "emitted but dropped".
+              echo "::notice title=mc-proxy file::size=$(wc -c < "$RUNNER_TEMP/proxy.log" 2>/dev/null || echo missing) alive=$(kill -0 "$proxy_pid" 2>/dev/null && echo yes || echo no) first=$(head -c 90 "$RUNNER_TEMP/proxy.log" 2>/dev/null | tr '\n' '|' | cut -c1-90)"
               head -1 "$RUNNER_TEMP/proxy.log" 2>/dev/null | cut -c1-200 | while IFS= read -r l; do echo "::notice title=mc-proxy::${l//'%'/'%25'}"; done || true
               tail -1 "$RUNNER_TEMP/proxy.log" 2>/dev/null | cut -c1-300 | while IFS= read -r l; do echo "::notice title=mc-proxy stats::${l//'%'/'%25'}"; done || true
               kill "$proxy_pid" 2>/dev/null || true
