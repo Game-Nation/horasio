@@ -18,6 +18,9 @@ KEYS = re.compile(
     # single-plugin bisect: the actual cause of a collapse is an exception or a
     # bot-kick, not the verdict line that merely reports it
     r"|Exception|BOTS-DIED|SERVER-REFUSED|Kicked|Disconnected"
+    # the receipt already prints the bot-side cause ("  bot: kicked: ...") from
+    # hold.jsonl's errors[] -- it was invisible because nothing matched it
+    r"|  bot: |HOLD_ERR"
 )
 ROW = re.compile(r"=== (\S+) ===")
 
