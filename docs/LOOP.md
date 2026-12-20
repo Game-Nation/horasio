@@ -118,3 +118,5 @@
 31 | START | INFRA | joined/dropped for turn-29 runs 50538784596, 50538793449, 50538801810: read from step summary / alloc-summary artifact.
 31 | NOTE | INFRA | Steady means re-read from annotations: off 3.058 / 4.144 ms, on 19.734 ms (unchanged). joined/dropped NOT retrieved: `gh run download -n alloc-summary` returns EOF for all three runs; annotations hold no joined/dropped line. No new run dispatched (repeat rule).
 31 | DONE-PARTIAL | INFRA | joined/dropped for turn 29 still unconfirmed; blocker is artifact download (EOF) from the sandbox. Next: read the step summary via the Actions UI log or add joined/dropped to a check-run annotation in owner-mods.yml, then rerun nothing.
+32 | START | INFRA | CI gate on arena/2d96bd1f-horasio: build run 50674066256 failed in clippy -D warnings (non_snake_case on Java_* JNI exports). Fix, then re-run.
+32 | DONE | INFRA | d7024c7a: #[allow(non_snake_case)] on the 26 JNI exports. Build run 50675135100 = success. No performance change; this is a CI fix only, no gain claimed. Next: parity gate 50675135035 and kernel tests 50675135081 (still running at push).
