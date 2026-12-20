@@ -495,13 +495,14 @@ jobs:
           ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5}' | sort
           # verify ALREADY proved the folder is exactly the owner set by
           # sha256 (modernfix and ferritecore rows included), so this loop is
-          # informational. It used to exit 1 here on `ls | grep -q` -- pipefail
-          # turns grep -q's early exit (SIGPIPE on ls) into 141, and the control
-          # arm died twice for a pack that was provably correct.
+          # informational. The control arm died HERE three times: the pattern
+          # `*" $m_*"*` reads as the variable m_, set -u aborts before the ERR
+          # trap can speak, and the minus-pair arm only survived because its
+          # first pattern matched and the broken one was never expanded.
           step "content notice (mods_ex='${{ inputs.mods_ex || '' }}')"
           shopt -s nocasematch
           for m in modernfix ferritecore; do
-            case " ${{ inputs.mods_ex || '' }} " in *" $m-"*|*" $m_*"*) echo "::notice::$m excluded by mods_ex on purpose"; continue;; esac
+            case " ${{ inputs.mods_ex || '' }} " in *" ${m}-"*|*" ${m}_"*) echo "::notice::$m excluded by mods_ex on purpose"; continue;; esac
             hit=0
             for f in bench/lineup/modpack/mods/*.jar; do
               if [[ "$(basename "$f")" == *"$m"* ]]; then hit=1; fi
