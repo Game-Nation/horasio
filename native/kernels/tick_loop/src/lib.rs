@@ -367,8 +367,11 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_tick_begin(
     skip_out: *mut i64,
     skip_len: i32,
 ) -> i64 {
-    unsafe { oxi_tick_begin(next_tick_nanos, last_warning_nanos, now_nanos,
-                            nanos_per_tick, skip_out, skip_len) }
+    // Panic -> i64::MIN, which Java tickStep() maps to null (fail closed).
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
+        oxi_tick_begin(next_tick_nanos, last_warning_nanos, now_nanos,
+                       nanos_per_tick, skip_out, skip_len)
+    })).unwrap_or(i64::MIN)
 }
 
 /// The JVM's name for {@link oxi_park_nanos}.
@@ -378,7 +381,7 @@ pub extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_park_nanos(
     next_tick_nanos: i64,
     now_nanos: i64,
 ) -> i64 {
-    oxi_park_nanos(next_tick_nanos, now_nanos)
+    std::panic::catch_unwind(|| oxi_park_nanos(next_tick_nanos, now_nanos)).unwrap_or(-1)
 }
 
 /// The JVM's name for {@link oxi_nanos_per_tick}.

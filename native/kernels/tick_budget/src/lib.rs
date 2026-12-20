@@ -263,5 +263,8 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_random_tick_batch
     out: *mut i32,
     out_len: i32,
 ) -> i32 {
-    unsafe { oxi_random_tick_batch(state, origins, mask, n, out, out_len) }
+    // Panic -> -1 (Java randomTickOrRefuse treats negative as refuse).
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
+        oxi_random_tick_batch(state, origins, mask, n, out, out_len)
+    })).unwrap_or(-1)
 }
