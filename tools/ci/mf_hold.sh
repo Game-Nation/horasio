@@ -1152,6 +1152,19 @@ PY
     head -20 "$dir/hold.txt" 2>/dev/null | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
   fi
 
+  # THE SERVER THREAD'S OWN FRAME, WHEN THE HOLD WENT WRONG.
+  # stall-*.txt exists only when HOLD_DIAG_STALL=1 and the runner dies with it:
+  # the artifact is unreachable from here. The Server thread's stack is the one
+  # thing a "Timed out" kick cannot say -- waiting on WHAT? The dump goes into
+  # the receipt, the receipt into the step summary, and that is the only channel
+  # which has ever reached this repo.
+  for sf in "$dir/stall-40.txt" "$dir/stall-90.txt"; do
+    [ -s "$sf" ] || continue
+    say "  --- $(basename "$sf") :: Server thread ---"
+    awk '/^"Server thread"/{f=1} f{print; n++} f && n>45{exit}' "$sf" \
+      | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
+  done
+
   # No per-player cost or extrapolated capacity: population, startup and
   # server/bot CPU may vary. They require a controlled, measured comparison.
 
