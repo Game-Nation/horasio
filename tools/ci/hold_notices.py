@@ -13,6 +13,8 @@ import sys
 
 KEYS = re.compile(
     r"BOOT:|shard VERDICT|ceruți|consum:|login:|GC:|rust:|Can't keep up: \d"
+    r"|OMITTED plugin|pluginuri pe server|procesul a murit|a picat|DESCĂRCARE"
+    r"|descărcare eșuată|installer|fisierul nu e un jar|PLUGINS-MISSING"
 )
 ROW = re.compile(r"=== (\S+) ===")
 
@@ -32,7 +34,14 @@ def main() -> int:
             continue
         keys = [ln for ln in section.splitlines() if KEYS.search(ln)]
         if not keys:
-            continue
+            # A section with no key lines is the finding, not an omission: the
+            # row configured itself but never reached BOOT. Publishing its tail
+            # is what turned "no row sections found" (a lie -- sections existed)
+            # into the actual last words of the row.
+            tail = [ln for ln in section.splitlines() if ln.strip()][-8:]
+            if not tail:
+                continue
+            keys = tail
         body = "%0A".join(ln.replace("%", "%25").strip() for ln in keys[:14])
         print(f"::notice title=hold {m.group(1)}::{body}")
         emitted += 1
