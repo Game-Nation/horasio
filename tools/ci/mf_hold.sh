@@ -1201,6 +1201,10 @@ PY
   kill "$pid" 2>/dev/null
   for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
   kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+  # Packet-compress verdict (written by the shutdown hook, OxiHybridCore). Printed as a
+  # notice so the API annotation carries the PACKETS= count (JNI crossings on that path).
+  pc_line=$(grep -a 'OxiHybrid hook: packet compress: PROVEN\|OxiHybrid hook: packet compress: UNPROVEN' "$dir/stdout.log" 2>/dev/null | tail -1 | cut -c1-400 || true)
+  if [ -n "$pc_line" ]; then echo "::notice title=packet-compress verdict::$pc_line"; say "  $pc_line"; else say "  packet-compress verdict: not written (shutdown hook did not fire)"; fi
 
   # Preserve initial MCMT transformer / JVM markers for the experiment, while
   # retaining the existing bound for every normal run.
