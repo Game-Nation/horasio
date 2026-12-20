@@ -42,6 +42,8 @@ public final class OxiHybridCore {
     private static final Logger LOG = Logger.getLogger("OxiHybrid/Core");
 
     public OxiHybridCore() {
+        // EXPERIMENT bisect 4 (not for keeping): constructor returns before any native/measure work
+        if (true) { LOG.info("OxiHybrid BISECT4: minimal constructor"); return; }
         // No event registration, no extension points: this class exists so Forge
         // can find the mod at all. The selector is built once from the real
         // system state, its decision is forced immediately (so the answer cannot
