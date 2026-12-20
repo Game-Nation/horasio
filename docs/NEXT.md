@@ -102,7 +102,7 @@ port work.
    verify-all; verify_fml_handshake 19/19 (60 bots), packets ok.
    Pair rust-cell boot-readiness RESOLVED (t26, boot 26 s) - do not
    re-litigate it.
-4. NEXT: owner-mods endurance run at the promoted default
+4. NEXT (plugin bisect): the showdown (run 50618328306) proved the 14 Bukkit plugins are the bottleneck — oxihybrid-perf 7/100 and arclight-mods-plugins 4/100 with GC 13-14 s vs 5-6 s without them, while the same oxihybrid with mods only held 100/100 (50613731364). Add a PLUGIN_EX knob to hold.yml (skip-glob over the plugins dir, same shape as mods_ex), run halves 7+7 on oxihybrid-perf, keep the innocent ones, name the killer, re-run full set. Then endurance (24 h) on the surviving full stack.
    (milestone 2026-12-19: ci.yml run 50518134183 SUCCESS — the first green
    proofs run in the repo's history; every verify-all gate, the mixin stub
    compile, site/chart/PROBLEMS/HOTSPOTS regeneration and the 2-behind
