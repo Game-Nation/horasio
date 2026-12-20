@@ -4,7 +4,7 @@ arclight-1025,load,minor,,"are medianul timpului pe tick, dar nu are percentila 
 arclight-1025,load,blocker,50,"a murit înainte să apuce încărcarea (rândul e scris, cifrele nu)",,2026-12-10
 arclight-1025,rust,major,,rând 'cu Rust' fără dovada că vreun kernel a fost chemat: e serverul simplu cu un jar în plus,,2026-12-07
 arclight-1025,rust,major,50,rând 'cu Rust' fără dovada că vreun kernel a fost chemat: e serverul simplu cu un jar în plus,,2026-12-10
-catserver,bots,blocker,100,"s-a cerut 100 boți, au rămas 3 conectați; timpul pe tick e măsurat pe cei rămași",bench/lineup/2026-12-20/catserver-stock-r0-l100-load.txt,2026-12-20
+catserver,bots,blocker,100,"s-a cerut 100 boți, nu a rămas niciunul conectat; timpul pe tick e măsurat pe un server gol",bench/lineup/2026-12-20/catserver-stock-r0-l100-load.txt,2026-12-20
 catserver,bots,blocker,50,"s-a cerut 50 boți, au rămas 2 conectați; timpul pe tick e măsurat pe cei rămași",,2026-12-10
 catserver,load,minor,,"are medianul timpului pe tick, dar nu are percentila 95: coada nu e măsurată",bench/lineup/2026-12-07/catserver-stock-r0-load.txt,2026-12-07
 catserver,load,blocker,50,"a murit înainte să apuce încărcarea (rândul e scris, cifrele nu)",,2026-12-10
