@@ -1095,6 +1095,29 @@ PY2
   # shards disagree is not a row: three shards holding and one collapsing is a
   # fact about the server that a single average would erase.
   grep -a '^VERDICT' "$dir/hold.txt" | sed 's/^/  shard /' | tee -a "$RECEIPT" >/dev/null || true
+  # THE BOT'S OWN HEALTH, FROM THE STATUS LINE THAT ALREADY EXISTS.
+  # loop_lag p99 says this Node process could not read; keepalive_gap says the
+  # server sent nothing. Both were printed every 5 s and thrown away, and they
+  # are the two halves of every "Timed out" this project has chased.
+  if grep -aq '^HOLD_STATUS' "$dir/hold.txt"; then
+    grep -a '^HOLD_STATUS' "$dir/hold.txt" | sed 's/^HOLD_STATUS //' \
+      | python3 -c '
+import json, sys
+lag, gap = [], []
+for line in sys.stdin:
+    try:
+        d = json.loads(line)
+    except Exception:
+        continue
+    if "loop_lag_p99_ms" in d:
+        lag.append(d["loop_lag_p99_ms"])
+    if "keepalive_gap_max_ms" in d:
+        gap.append(d["keepalive_gap_max_ms"])
+if lag or gap:
+    print("  bot health: loop_lag p99 max %s ms | keepalive gap max %s ms (esantioane la 5s)"
+          % (max(lag) if lag else "?", max(gap) if gap else "?"))
+' | tee -a "$RECEIPT"
+  fi
   if [ -s "$dir/hold.jsonl" ]; then
     # SHARDS, SUMMED HONESTLY.
     #
