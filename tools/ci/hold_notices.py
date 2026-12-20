@@ -20,7 +20,7 @@ KEYS = re.compile(
     r"|Exception|BOTS-DIED|SERVER-REFUSED|Kicked|Disconnected"
     # the receipt already prints the bot-side cause ("  bot: kicked: ...") from
     # hold.jsonl's errors[] -- it was invisible because nothing matched it
-    r"|  bot: |HOLD_ERR"
+    r"|  bot: |HOLD_ERR|steal: mediana"
     # stall dumps: the section header and the two frames that name a blocker
     r"|stall-\d+\.txt :: Server thread|waiting to lock|waiting on condition"
 )
