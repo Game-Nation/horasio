@@ -1283,3 +1283,6 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 
 ### item6 cursa Timed-out (dupa item5)
 5. (2026-12-20) prabusirea cu pluginuri = RACE: tin 2/9 cu pluginuri vs 4/9... 4/4 fara; heap3G n-a ajutat (50634040040=0/100); GC 7.5s apare si cand tine (50635513934=100/100) => cauza reala e kick-ul `Timed out`/`Flying is not enabled` (sync bot/server). ramas: (a) esantionare steal-time (/proc/stat st) in RAPORT - daca VM-ul e vecin zgomotos, pluginurile ne aduc la granita; (b) la urmatoarea prabusire citim cadrul Server thread din notice (infra gata: d2f9301+dd3fd4d); (c) HOLD_DIAG_CLIENT=protocol = discriminare bot-side vs server-side; (d) 3 replici pentru rata exacta. tinta: rata de prabusire cu 7 pluginuri < 10%.
+
+### item7 bot-side dupa discriminare (dupa item6)
+6. (2026-12-20) protocol+6pluginuri = 100/100 (50641437063) vs mineflayer+6 = 2/9 => serverul tine, clientul de bench cade. ramas: (a) motion=idle pe mineflayer+6 (hold.yml input motion, default walk) - daca tine, bot-side = pathfinding; (b) BOT_CONNECT_SPACING_MS wiring (join-urile simultane); (c) CPU/RSS al proceselor de boti in HOLD_STATUS (sunt masurati?); (d) cu bench-ul stabil: curba de capacitate oxihybrid+toate cele14 pluginuri (7 fetchabile pe runner + cele7 locale doar pe owner pack) si claim-ul de capacitate pentru GOAL. tinta: mineflayer 100/100 cu 6 pluginuri de 3/3 incercari.
