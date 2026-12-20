@@ -1289,3 +1289,6 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 
 ### item7f dump triggered + ramp (dupa item7)
 7. (2026-12-20) walk cade cu ORICE: native ON 3/11, native OFF 0/100 (50649777537, exonerat rust), allow-flight nu ajuta (14/100), 0 pluginuri push-run 69/100. idle = 2/2. bot health: gap 25-36s = serverul tace, botii sanatosi (lag<200ms), Server thread parcat, fara lockuri, steal 0. suspect ramas: furtuna de join la rung3 (70 join-uri) blocheaza trimisul keepalive. ramas: (a) dump TRIGGERED - watcher pe HOLD_STATUS keepalive_gap_max_ms>20000 care porneste jcmd in momentul exact; (b) BOT_CONNECT_SPACING_MS wiring = ramp mai lenta; (c) daca spacing repara walk => capacitatea reala se masoara cu walk lent; tinta: walk 3/3 held cu spacing.
+
+### item7h declararea configului + chunk IO async (dupa item7f/g)
+8. (2026-12-20) cauza radacina NUMITA de dump-ul triggered: bulk chunk IO pe firul principal la rung3 (cadrul: PalettedContainer<-ChunkSerializer<-ChunkManager). walk: 3/11 fara fix, 2/3 spacing500, 1/1 spacing500+heap3G (GC 3.2s = record). ramas: (a) spacing500+heap3G x2 replici -> declar configul de walk functional; (b) curba de capacitate owner: oxihybrid + 14 pluginuri + configul declarat; (c) fixul real de performanta: chunk IO async harvesuit din Paper (RegionFileIO) - tinta pentru Nivelul urmator, termen 2027-01-16.
