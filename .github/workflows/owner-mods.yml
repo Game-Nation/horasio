@@ -57,6 +57,15 @@ on:
         required: false
         default: "minus-conn"
 
+      with_core:
+        description: "true = also load our own oxihybrid-core jar (from the mod-jar run artifact below). Our mod, not an owner jar. Needed to read the packet-compress counter."
+        required: false
+        default: "false"
+      core_run_id:
+        description: "mod-jar workflow run id that holds the oxihybrid-core-jar artifact"
+        required: false
+        default: "50681308100"
+
 permissions:
   contents: read
 
@@ -115,11 +124,21 @@ jobs:
           tail -3 install.log | while IFS= read -r l; do echo "::notice title=forge install::${l//'%'/'%25'}"; done
           ls forge-${FV}*.jar 2>/dev/null | grep -v installer | head -1
 
+      - name: fetch our oxihybrid-core jar (only when with_core=true)
+        if: ${{ inputs.with_core == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: oxihybrid-core-jar
+          path: core-jar
+          run-id: ${{ inputs.core_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: place mods and plugins, boot, record
         run: |
           set -uo pipefail
           cd "$RUNNER_TEMP/srv"
           mkdir -p mods plugins
+          if [ "${{ inputs.with_core }}" = "true" ]; then cp "$GITHUB_WORKSPACE"/core-jar/*.jar mods/ && echo "::notice title=with_core::oxihybrid-core jar placed (ours, not an owner jar)"; fi
           case "${{ inputs.mods_mode }}" in
             none) echo "::notice title=mods_mode::none (control: no mods)";;
             minus-*|only-*|no-small-deps|cgm-nodep*|cgm-A*|cgm-B*|cgm-C*|minus-conn)
