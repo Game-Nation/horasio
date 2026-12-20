@@ -296,6 +296,18 @@ jobs:
           grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE 'dropped_during_hold\":[0-9]+|still_connected\":[0-9]+|peak_held\":[0-9]+|joined\":[0-9]+|joined in [0-9.]+s' | tr '\n' ' ' | cut -c1-300 | while IFS= read -r l; do echo "::notice title=bots::$l"; done || true
           grep -a "HOLD_JSON" "$RUNNER_TEMP/bots.log" 2>/dev/null | tail -1 | grep -oE '"errors":\[[^]]*\]|"error_counts":\{[^}]*\}' | cut -c1-400 | while IFS= read -r l; do echo "::notice title=bot errors::${l//'%'/'%25'}"; echo "- bot errors: $l" >> "$GITHUB_STEP_SUMMARY"; done || true
 
+      - name: oxihybrid kernel load line (Rust on or off)
+        if: ${{ always() }}
+        run: |
+          f="$RUNNER_TEMP/srv/boot.log"
+          [ -f "$f" ] || f="$(find "$RUNNER_TEMP" "$GITHUB_WORKSPACE" -name boot.log -type f 2>/dev/null | head -1)"
+          if [ -n "$f" ] && [ -f "$f" ]; then
+            grep -aE "OxiHybrid (kernel|backend|hook)|SPLIT|System.load|native" "$f" | head -6 | while IFS= read -r l; do echo "::notice title=oxi kernel::${l//'%'/'%25'}"; done
+          else
+            echo "::warning title=oxi kernel::boot.log not found"
+          fi
+          ls -l "$GITHUB_WORKSPACE/mods" 2>/dev/null | grep -i "\.so\|oxihybrid" | head -4 | while IFS= read -r l; do echo "::notice title=oxi files::${l//'%'/'%25'}"; done
+
       - name: server stalls during the hold (from boot.log)
         if: always()
         run: |
