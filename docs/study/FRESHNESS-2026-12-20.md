@@ -39,3 +39,14 @@ Notes: Hyperion appears under the org hyperion-mc in the API; the study list had
 | RustForgeX | not found by search | - | - | - | - | unverified |
 
 Summary: checked by API: 17 (first pass) + 3 (second pass) = 20 repos. Unverified: SteelMC, Horizon, Oxide, RustForgeX, Soulshale (not checked). Most active by push date: Pumpkin (today), BeichenMC (today), Calcite and Coral (2026-12-19).
+
+## Third pass (names found by web search, then GitHub API)
+
+| Project | Repo | Last push | Archived | Licence | Stars | Use for us |
+|---|---|---|---|---|---|---|
+| SteelMC | Steel-Foundation/SteelMC | 2026-12-20 | no | AGPL-3.0 | 1045 | idea only (AGPL). README: no Forge/Bukkit compatibility |
+| Horizon (game) | horizon-rust/horizon | 2026-12-20 | no | NOASSERTION | 15428 | idea only; Minecraft 26.3 client, not 1.16.5 |
+| Horizon server | horizon-rust/horizon-server | 2026-10-29 | no | MIT | 14 | copy with notice allowed; no mods (Horizon mod SDK only) |
+| Oxide | T-x-T/oxide (mirror; primary git.thetxt.io) | 2026-12-19 | no | GPL-3.0 | 80 | idea only (GPL); alpha, no packet compression |
+
+Still unverified: RustForgeX (not found), Soulshale (not checked). Horizon and SteelMC both target modern Minecraft (26.x), so their code does not apply to 1.16.5 directly.
