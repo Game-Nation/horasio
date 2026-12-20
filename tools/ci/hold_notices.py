@@ -1,0 +1,47 @@
+"""Publish one GitHub annotation per row of a hold receipt.
+
+The receipt (srv/mf/RAPORT.txt) holds every row of a multi-jar run, but the
+artifact that carries it sits on a blob host this project cannot download, and
+the old `grep | head -8` published only the first row. One notice per row,
+key lines inside, keeps the whole run readable through the annotations API
+within the 50-annotation cap.
+
+Usage: hold_notices.py [path-to-RAPORT]   (default srv/mf/RAPORT.txt)
+"""
+import re
+import sys
+
+KEYS = re.compile(
+    r"BOOT:|shard VERDICT|ceruți|consum:|login:|GC:|rust:|Can't keep up: \d"
+)
+ROW = re.compile(r"=== (\S+) ===")
+
+
+def main() -> int:
+    path = sys.argv[1] if len(sys.argv) > 1 else "srv/mf/RAPORT.txt"
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            rap = fh.read()
+    except FileNotFoundError:
+        print("::notice title=hold::RAPORT.txt missing")
+        return 0
+    emitted = 0
+    for section in re.split(r"(?m)^(?==== \S+ ===)", rap):
+        m = ROW.match(section)
+        if not m:
+            continue
+        keys = [ln for ln in section.splitlines() if KEYS.search(ln)]
+        if not keys:
+            continue
+        body = "%0A".join(ln.replace("%", "%25").strip() for ln in keys[:14])
+        print(f"::notice title=hold {m.group(1)}::{body}")
+        emitted += 1
+        if emitted >= 10:
+            break
+    if emitted == 0:
+        print("::notice title=hold::no row sections found in RAPORT")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

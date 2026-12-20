@@ -601,15 +601,18 @@ jobs:
           {
             echo "### hold RAPORT"
             echo '```'
-            tail -n 80 srv/mf/RAPORT.txt
+            tail -n 200 srv/mf/RAPORT.txt
             echo '```'
             echo '### hold-run (last 40)'
             echo '```'
             tail -n 40 srv/mf/hold-run.txt 2>/dev/null || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          grep -E "intra|iși|conectați|boot|Hold|ținuți|joined|held" srv/mf/RAPORT.txt | head -8 \
-            | while IFS= read -r l; do echo "::notice title=hold::$l"; done
+          # ONE NOTICE PER ROW, every key line inside it. The old grep|head -8
+          # published only the first row of a four-row run and the receipt for
+          # the other three lived only in an artifact this project cannot
+          # download. Annotation budget: 10 rows x 1, well under the cap of 50.
+          python3 tools/ci/hold_notices.py srv/mf/RAPORT.txt
           exit "$rc"
 
       # THE A/B THAT MAKES THE FLAG SET A MEASUREMENT INSTEAD OF A BELIEF.
