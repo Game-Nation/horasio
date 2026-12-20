@@ -4,7 +4,13 @@
   "package": "ro.oxihybrid.core.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "oxihybrid-core.refmap.json",
-  "mixins": [],
+  "mixins": [
+    "VoxelShapeSweepMixin",
+    "ChunkListReuseMixin",
+    "NetworkCompressMixin",
+    "PacketDeflateMixin",
+    "PlayerTrackingSetMixin"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1
