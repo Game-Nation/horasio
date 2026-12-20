@@ -38,4 +38,4 @@ Notes: Hyperion appears under the org hyperion-mc in the API; the study list had
 | Oxide | thetxt/oxide not found | - | - | - | - | unverified (site link git.thetxt.io, not GitHub) |
 | RustForgeX | not found by search | - | - | - | - | unverified |
 
-Summary: 20 of 22 checked by API or site link; 5 unverified (SteelMC, Horizon, Oxide, RustForgeX, plus Soulshale which was not checked). Most active by push date: Pumpkin (today), BeichenMC (today), Calcite and Coral (2026-12-19).
+Summary: checked by API: 17 (first pass) + 3 (second pass) = 20 repos. Unverified: SteelMC, Horizon, Oxide, RustForgeX, Soulshale (not checked). Most active by push date: Pumpkin (today), BeichenMC (today), Calcite and Coral (2026-12-19).
