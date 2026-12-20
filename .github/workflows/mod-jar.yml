@@ -32,6 +32,10 @@ on:
         description: "1 = run the same Arclight harness WITHOUT oxihybrid-core (control arm)"
         required: false
         default: "0"
+      core_mode:
+        description: "full (default) | meta_only = same jar but only META-INF/mods.toml inside"
+        required: false
+        default: "full"
 
 permissions:
   contents: read
@@ -124,6 +128,7 @@ jobs:
       - name: run arclight with the mod in mods/
         env:
           SKIP_CORE: ${{ inputs.skip_core }}
+          CORE_MODE: ${{ inputs.core_mode }}
         run: |
           set +e
           mkdir -p .live srv/mods
@@ -189,6 +194,9 @@ jobs:
           if [ -z "$MODJAR" ]; then
             echo "FAILED: no mod jar in the artifact"
             exit 1
+          fi
+          if [ "${CORE_MODE:-full}" = "meta_only" ]; then
+            python3 tools/ci/meta_only_jar.py "$MODJAR"
           fi
           cp "$MODJAR" srv/mods/
           echo "placed $(basename "$MODJAR") ($(stat -c%s "$MODJAR") bytes)"
