@@ -1181,11 +1181,27 @@ PY
   # thing a "Timed out" kick cannot say -- waiting on WHAT? The dump goes into
   # the receipt, the receipt into the step summary, and that is the only channel
   # which has ever reached this repo.
+  # THREE EXTRACTS, BECAUSE ONE THREAD NEVER EXPLAINED A 30 s SILENCE.
+  # Server thread: is the tick loop waiting or working. Lock waits: is
+  # something holding a monitor the tick needs. Eventloop: the netty threads
+  # that actually flush bytes -- the rust hook lives there, and a stall in
+  # native code leaves the Server thread happily parked while the wire goes
+  # quiet. Each extract is capped; the receipt must stay readable.
   for sf in "$dir/stall-40.txt" "$dir/stall-90.txt"; do
     [ -s "$sf" ] || continue
     say "  --- $(basename "$sf") :: Server thread ---"
-    awk '/^"Server thread"/{f=1} f{print; n++} f && n>45{exit}' "$sf" \
+    awk '/^"Server thread"/{f=1} f{print; n++} f && n>25{exit}' "$sf" \
       | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
+    if grep -aq "waiting to lock" "$sf"; then
+      say "  --- $(basename "$sf") :: blocate ---"
+      grep -a -A6 "waiting to lock" "$sf" | cut -c1-170 | sed 's/^/    /' \
+        | tee -a "$RECEIPT"
+    fi
+    if grep -aqE '"(epoll|nioEventLoop)' "$sf"; then
+      say "  --- $(basename "$sf") :: eventloop ---"
+      grep -a -A5 -E '"(epoll|nioEventLoop)' "$sf" | head -40 \
+        | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
+    fi
   done
 
   # No per-player cost or extrapolated capacity: population, startup and

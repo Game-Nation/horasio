@@ -59,11 +59,20 @@ def main() -> int:
             keys = [ln for ln in lines if ln.strip()][-8:]
             if not keys:
                 continue
-        # 28, not 16: a stall dump arrives at the END of the row and a capped
-        # list silently dropped it -- the whole point of the dump is to be seen.
-        body = "%0A".join(ln.replace("%", "%25").strip() for ln in keys[:28])
+        # TWO ANNOTATIONS ON PURPOSE: the row's vital signs first, the stall
+        # dump second. In one list the dump either floods the vitals or -- at
+        # any cap below ~100 lines -- gets truncated away, which is how a
+        # published dump once died inside its own notice.
+        stall_re = re.compile(r"stall-\d|waiting to lock|eventloop|^\s+at ")
+        stall = [ln for ln in keys if stall_re.search(ln)]
+        vitals = [ln for ln in keys if not stall_re.search(ln)]
+        body = "%0A".join(ln.replace("%", "%25").strip() for ln in vitals[:28])
         print(f"::notice title=hold {m.group(1)}::{body}")
         emitted += 1
+        if stall and emitted < 10:
+            body2 = "%0A".join(ln.replace("%", "%25").strip() for ln in stall[:40])
+            print(f"::notice title=hold {m.group(1)} STALL::{body2}")
+            emitted += 1
         if emitted >= 10:
             break
     if emitted == 0:
