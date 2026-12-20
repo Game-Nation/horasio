@@ -1,0 +1,27 @@
+# Minecraft-Rust freshness, 2026-12-20
+
+Source: GitHub REST API `repos/<owner>/<repo>` (pushed_at, archived, license.spdx_id), read 2026-12-20 from this sandbox. Licence values are GitHub's detection, not a legal review. NOASSERTION or none = reimplement the idea only.
+
+| Project | Last push | Archived | Licence (GitHub) | Stars | Use for us |
+|---|---|---|---|---|---|
+| Calcite | 2026-12-19 | no | AGPL-3.0 | 75 | idea only |
+| BeichenMC | 2026-12-20 | no | MIT | 16 | copy with notice allowed |
+| gritmc | 2026-10-25 | yes | MIT | 0 | archived, skip |
+| Coral | 2026-12-19 | no | NOASSERTION | 54 | idea only |
+| PicoLimbo | 2026-12-18 | no | MIT | 585 | copy with notice allowed |
+| KittyMC | 2025-05-14 | no | none | 18 | idea only, stale |
+| PKMC | 2025-06-19 | no | MIT | 44 | copy with notice allowed, stale |
+| FerrumC (ferrumc-rs) | 2026-11-04 | no | MIT | 2480 | copy with notice allowed |
+| Hyperion | 2026-10-29 | no | Apache-2.0 | 1098 | copy with notice allowed |
+| CactusMC | 2026-10-31 | no | MPL-2.0 | 5 | idea only |
+| Valence | 2026-06-15 | no | MIT | 3290 | copy with notice allowed |
+| Bamboo | 2024-01-21 | no | MIT | 34 | stale |
+| MCHPRS | 2026-12-17 | no | MIT | 2357 | copy with notice allowed |
+| Feather | 2024-04-12 | no | Apache-2.0 | 2697 | stale |
+| Spinel | 2026-09-04 | no | Apache-2.0 | 16 | copy with notice allowed |
+| dayssincelastrustmcserver | 2026-12-08 | no | GPL-3.0 | 136 | catalogue only |
+| iZentric/ForgeRust | 2026-11-27 | no | NOASSERTION | 0 | All Rights Reserved; architecture idea only |
+| iZentric/RustForgeX | not found (404 from sandbox) | - | - | - | unverified |
+
+Not checked here: Pumpkin (pumpkinmc.org), Temper, Infrarust, SteelMC, Horizon, Oxide, Soulshale, Horizon (site-only). Those need their own repo lookups.
+Notes: Hyperion appears under the org hyperion-mc in the API; the study list had andrewgazelka. Redirect followed.
