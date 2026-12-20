@@ -17,20 +17,20 @@
     "name": "arclight-1025",
     "port": 25701,
     "state": "measured",
-    "boot_seconds": 100.7,
-    "rss_mb": 2042,
-    "threads": 58,
-    "idle_cpu_pct": 142.51,
-    "cpu_seconds_per_min": 85.51
+    "boot_seconds": 92.2,
+    "rss_mb": 2049,
+    "threads": 63,
+    "idle_cpu_pct": 127.93,
+    "cpu_seconds_per_min": 76.76
   },
   {
     "name": "catserver",
     "port": 25702,
     "state": "measured",
-    "boot_seconds": 203.3,
-    "rss_mb": 1965,
-    "threads": 68,
-    "idle_cpu_pct": 122.74,
-    "cpu_seconds_per_min": 73.64
+    "boot_seconds": 257.5,
+    "rss_mb": 1968,
+    "threads": 63,
+    "idle_cpu_pct": 124.44,
+    "cpu_seconds_per_min": 74.67
   }
 ]
