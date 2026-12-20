@@ -1211,3 +1211,11 @@ Mecanici noi: cardurile cer exact 7 hex în href; id-ul de 8 = link mort;
 `git checkout --theirs` în rebase = versiunea UPSTREAM nu a mea (am învățat
 de două ori); două commit-uri identice = push reject → pull --rebase mereu
 înainte de dispatch; dispatch-ul pe sha greșit se anulează imediat.
+
+## t29 (2026-12-20) — raspunsul la intrebarea owner-ului + cauza reala a controlului
+- OWNER Q: 'fost FerriteCore sau ModernFix?' → RASPUNS: NICIUNA nu mai blocheaza bootul. Control 50613731364 = pachet complet (19 jar, perechea prezenta) → TOATE cele 4 hibrizi au bootat. Vechiul refuz Arclight = setul vechi de 9 (CUANTIC), nu perechea.
+- Tabel rampa 100 (acelasi run): oxihybrid+Rust 100/100 HELD (CPU 1.4, boot 66s, rust nativ ABI 1, kernel apelat) | forge 81/100 (boot 52s, CPU 1.8) | catserver 58/100 (boot 119s) | arclight-pack 0/100 (GC 6037ms cel mai prost).
+- A/B minim: minus-pereche 50608465927 → forge 0/100 CU perechea exclusa vs 81/100 cu ea => TINEM ferritecore+modernfix (ferritecore dedup = memorie la 100 jucatori).
+- CONTROLUL MORT DE 3 ORI: modelul `*"$m_*"*` in case → bash citea variabila m_ → set -u oprea shell-ul instant, trap ERR nu apuca; minus-pair supravietuia DOAR pentru ca `*" $m-"*` (primul model) se potrivea intai. FIX: ${m} in ambele. Lectie: sub set -u, $m_ = m_ + nimic; intotdeauna ${m} in pattern-uri.
+- INFRA: (1) hold modpack = `gh release download mods` + owner_mod_set verify (fetch_server_mods.py refuza exit2 by design); (2) hold_notices.py = un notice per sectiune ===name=== din RAPORT (grep|head -8 publica doar randul1; artefactul 701MB = gazda blob EOF); (3) RAPORT tail in GITHUB_STEP_SUMMARY; (4) `ls|grep -q` sub pipefail =141 (teorie abandonata, cauza era m_).
+- Push discipline: pull --rebase inainte de fiecare push (al doilea agent impinge des), dispatch DOAR dupa ce head-ul are patch-ul (altfel 422 sau run pe vechi).
