@@ -33,7 +33,7 @@ on:
         required: false
         default: "0"
       core_mode:
-        description: "full (default) | meta_only | classes_only (drop resources, keep .class)"
+        description: "full (default) | meta_only | classes_only (drop resources, keep .class) | no_native_no_pack"
         required: false
         default: "full"
 
@@ -195,7 +195,7 @@ jobs:
             echo "FAILED: no mod jar in the artifact"
             exit 1
           fi
-          if [ "${CORE_MODE:-full}" = "meta_only" ] || [ "${CORE_MODE:-full}" = "classes_only" ]; then
+          if [ "${CORE_MODE:-full}" = "meta_only" ] || [ "${CORE_MODE:-full}" = "classes_only" ] || [ "${CORE_MODE:-full}" = "no_native_no_pack" ]; then
             python3 tools/ci/meta_only_jar.py "$MODJAR" "$CORE_MODE"
           fi
           cp "$MODJAR" srv/mods/

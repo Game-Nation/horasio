@@ -1,6 +1,7 @@
 # Bisect control for the core login failure. Rewrites a jar in place.
 #   meta_only:     keep only META-INF/mods.toml
 #   classes_only:  keep every .class file and META-INF/mods.toml, drop other resources
+#   no_native_no_pack: drop native libs and pack.mcmeta, keep everything else
 import shutil
 import sys
 import zipfile
@@ -16,6 +17,10 @@ with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED)
             keep = True
         elif mode == 'classes_only':
             keep = name.endswith('.class')
+        elif mode == 'no_native_no_pack':
+            # keep classes and json/config, drop native libraries and pack.mcmeta
+            keep = not (name.endswith('.so') or name.endswith('.dll') or name.endswith('.dylib')
+                        or name.endswith('pack.mcmeta'))
         else:
             keep = False
         if keep:
