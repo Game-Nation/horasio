@@ -1295,3 +1295,6 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 
 ### item7i separarea nativ ON/OFF la configul stabil (dupa item7h)
 9. (2026-12-20) spacing+3G: nativ ON 1/2 (50660002994 cazut, GC 3.6s, semnatura collision/MovePlayer), nativ OFF 1/1 (50661238660 held). doua semnaturi: chunk IO bulk + VoxelShape/AABB pe handleMovePlayer. ramas: (a) inca 2 mostre nativ ON spacing+3G -> daca cade constant, tinta de fixat = calea de collision/mixins din Entity; (b) cu configul declarat: curba de capacitate 30-60-100-150; (c) owner 14 pluginuri pe configul declarat.
+
+### item7k capacitatea oficiala + research Arclight (dupa item7i/j)
+10. (2026-12-20) nativ ON 1/4 vs OFF 1/2 la spacing+3G => rust nevinovat, Arclight mixin chains = tinta; spawn-limits n-a ajutat (0/100); 60 playeri au trecut in TOATE rularile walk. ramas: (a) curba 30,60,100,150 pe configul declarat (spacing+3G+allow-flight) -> plafonul exact; (b) owner 14 pluginuri la 60 (targetul "2x" daca baza e 30); (c) regula 3-esecuri: cauta ce au facut altii cu Arclight 1.16.5 la entity-tracker/spawn/move pe firul principal (async? config? alte hibrize Mohist/Magma pe acelasi set).
