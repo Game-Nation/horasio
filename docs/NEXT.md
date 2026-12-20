@@ -106,6 +106,14 @@ port work.
   private data. Public Discord/blog statements may be recorded when accessible;
   private or inaccessible statements must be marked unavailable.
 
+
+## CORE LOGIN FIX — 2026-12-20 (INFRA, turn 50)
+
+- Login failure of our `oxihybrid-core` jar (`socketClosed`, `DecoderException`) was caused by the native `.so` files packed inside the jar, not by mixins, the constructor or `mods.toml`. Evidence: split runs 50688458552, 50688974825, 50689477846, 50690017392 (all success), against the full jar failing (50685899711).
+- Fix: `tools/ci/meta_only_jar.py no_native` strips native libraries from our jar; `owner-mods.yml` with_core applies it.
+- First working core with the owner set (minus connectivity): run 50690505180, 45/45 joined, 0 dropped, max GC pause 76.3 ms, gc share 0.315%, heap 2048 MB, tick 7.286 ms. Pure Java core (Rust `.so` not loaded in this jar).
+- Next: re-add Rust by loading the `.so` from outside the jar (separate file, measured A/B), and repeat 30-bot and 48-bot runs with the stripped jar.
+
 ## Queue
 
 Status values: `TODO`, `IN PROGRESS`, `DONE`, or `BLOCKED: reason`. A task is
