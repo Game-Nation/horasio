@@ -1277,3 +1277,6 @@ locuri). Proiectul nostru trebuie **terminat și funcțional până la
 Toate modificările se împing pe GitHub cu mesaj de commit + scoreboard pe
 issue #52, ca ceilalți agenți care iau același proiect să vadă fiecare
 schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
+
+### item5 bisect single-plugin + inlocuitor (dupa item4)
+4. (RASPUNS 2026-12-20) orice plugin prabuseste oxihybrid-perf la 100: 6pluginuri=7/100, {Vault,ProtocolLib}=7/100, {EXx4}=0/100, 0=100/100 (50627737319); profilul perf nevinovat. ramas: NUMESTE vinovatul single (ProtocolLib intai - calea de pachete pe rust) + gaseste inlocuitorul/dezactivarea -> 14 pluginuri FUNCTIONALE pe hold ~100. tinta masurabila: hold oxihybrid-perf cu toate cele7 fetchabile care trece ~100 (azi: 7/100). Ateptat: `gh workflow run hold.yml -f jars=oxihybrid-perf -f plugins_omit="<toate mai putin unul>"` cate unul.
