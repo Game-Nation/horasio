@@ -244,6 +244,19 @@ jobs:
             echo "::warning title=gc on bot clock::missing gc.log or clock.txt"
           fi
 
+      - name: packet-compress verdict (separate step, own annotation budget)
+        if: always()
+        run: |
+          set -u
+          # The shutdown hook writes this line to the server log. Search every log the run kept.
+          line=$(timeout 60 grep -rahs 'OxiHybrid hook: packet compress: ' "$RUNNER_TEMP/srv" --include='*.log' 2>/dev/null | tail -1 | cut -c1-400 || true)
+          if [ -n "$line" ]; then
+            echo "::notice title=packet-compress verdict::${line//'%'/'%25'}"
+            echo "- packet-compress verdict: $line" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=packet-compress verdict::no shutdown verdict line in server logs"
+          fi
+
       - name: GC and CPU summary (owner set, from gc.log; synthetic harness)
         if: always()
         run: |
