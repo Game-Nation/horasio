@@ -21,6 +21,8 @@ KEYS = re.compile(
     # the receipt already prints the bot-side cause ("  bot: kicked: ...") from
     # hold.jsonl's errors[] -- it was invisible because nothing matched it
     r"|  bot: |HOLD_ERR"
+    # stall dumps: the section header and the two frames that name a blocker
+    r"|stall-\d+\.txt :: Server thread|waiting to lock|waiting on condition"
 )
 ROW = re.compile(r"=== (\S+) ===")
 
@@ -55,7 +57,9 @@ def main() -> int:
             keys = [ln for ln in lines if ln.strip()][-8:]
             if not keys:
                 continue
-        body = "%0A".join(ln.replace("%", "%25").strip() for ln in keys[:16])
+        # 28, not 16: a stall dump arrives at the END of the row and a capped
+        # list silently dropped it -- the whole point of the dump is to be seen.
+        body = "%0A".join(ln.replace("%", "%25").strip() for ln in keys[:28])
         print(f"::notice title=hold {m.group(1)}::{body}")
         emitted += 1
         if emitted >= 10:
