@@ -36,38 +36,37 @@ import ro.oxihybrid.core.hook.CompressLevelHook;
  * optimisation; it was deleted before it shipped. This one changes exactly one
  * argument and says so.
  */
-// BACK IN THE CONFIG, 2026-12-15, AND THE THING THAT KEPT IT OUT IS GONE.
+// NOT IN THE CONFIG ANY MORE, AND THE REASON IS MEASURED, NOT PREFERRED.
 // ---------------------------------------------------------------------
-// This mixin was removed from mixins.json because a second mixin on the same
-// class -- PacketDeflateMixin -- failed its injection, and a failed injection
-// left NettyCompressionEncoder in a state MethodProbe could not even reflect on:
+// This mixin redirects `new Deflater` inside NettyCompressionEncoder, and Mixin
+// said it could not find it:
+//
+//   Redirector oxi$levelOne ... failed injection check, (0/1) succeeded.
+//   Scanned 1 target(s).
+//
+// The cost of leaving it in is not "a hook that does not work". It is worse:
+// MethodProbe asked the running JVM what that class looks like, and got
 //
 //   NettyCompressionEncoder: could not read the class (MixinTransformerError)
 //
-// That class-level breakage is why this file was pulled. It was not pulled
-// because its own target was wrong: `func_179299_a` with `@At(NEW Deflater)`
-// is the correct target, and the mappings in this tree say so (line 7246:
-// `func_179299_a(I)V`, the only method on the class that takes an argument and
-// the only one that reallocates the compressor).
+// A mixin whose injection fails leaves the class in a state that cannot even be
+// reflected on. PacketDeflateMixin targets `encode` on that same class, and its
+// counter reports `seen=0` on a server with connected players and compression
+// announced seven times per run. The failing mixin is not sitting harmlessly
+// beside the working one -- it is why the other one sees nothing.
 //
-// PacketDeflateMixin is off as of 2026-12-15 for a reason recorded in its own
-// header (it broke the frame, not the class). With it out of the transformer,
-// this file is alone on NettyCompressionEncoder and the argument that kept it
-// out no longer holds.
+// What it would have done if it had applied: CompressLevelHook.enabled is
+// `false` by design, so `oxi$levelOne` returns the JDK Deflater unchanged. The
+// redirect changes no byte. It costs a class and returns nothing.
 //
-// WHAT IT CLAIMS, AND WHAT WOULD PROVE IT WRONG.
-// It changes one constructor argument: level 6 -> level 1. The stream the JDK
-// then produces is a level-1 zlib stream, which is what PacketFixer (CurseForge,
-// server side) and Velocity's `compression-level` both do, and which every
-// vanilla client reads because the JDK wrote it -- no byte here is Rust's.
-// The failure mode to watch is not corruption, it is the counter:
+// So it is out of mixins.json, the file stays, and it goes back when there is a
+// bytecode reading that says where the Deflater is actually built -- not a third
+// mapping guess. PacketDeflateMixin, which needs the class to be healthy, stays
+// in and is the thing this removal is meant to unblock.
 //
-//   packet compression level: 0 Deflater(s) at level 1, 0 left at ...
-//
-// A zero on BOTH numbers means neither branch ran and the redirect did not
-// apply. `passthrough` is incremented by the same body, so that reading cannot
-// be explained away -- it was added exactly because a previous version of this
-// file said "the redirect IS applied" over a zero.
+// The verifier accepts a mixin off the config only if its source says why:
+// `NOT IN THE CONFIG` in the first 4000 characters, same as unwired-native.txt.
+// A debt register, not a permission.
 @Mixin(NettyCompressionEncoder.class)
 public abstract class NetworkCompressMixin {
 
