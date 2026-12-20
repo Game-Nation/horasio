@@ -25,3 +25,17 @@ Source: GitHub REST API `repos/<owner>/<repo>` (pushed_at, archived, license.spd
 
 Not checked here: Pumpkin (pumpkinmc.org), Temper, Infrarust, SteelMC, Horizon, Oxide, Soulshale, Horizon (site-only). Those need their own repo lookups.
 Notes: Hyperion appears under the org hyperion-mc in the API; the study list had andrewgazelka. Redirect followed.
+
+## Second pass (same day, same method)
+
+| Project | Repo checked | Last push | Archived | Licence | Stars | Use for us |
+|---|---|---|---|---|---|---|
+| Pumpkin | Pumpkin-MC/Pumpkin | 2026-12-20 | no | GPL-3.0 | 13347 | idea only (GPL), most active |
+| Infrarust | shadowner/Infrarust | 2026-11-26 | no | AGPL-3.0 | 250 | idea only (AGPL) |
+| Temper | temper-mc/temper | 2026-11-13 | no | GPL-3.0 | 119 | idea only (GPL) |
+| SteelMC | not found under 3 guessed names | - | - | - | - | unverified; site link is the only source |
+| Horizon | playhorizon/horizon not found | - | - | - | - | unverified |
+| Oxide | thetxt/oxide not found | - | - | - | - | unverified (site link git.thetxt.io, not GitHub) |
+| RustForgeX | not found by search | - | - | - | - | unverified |
+
+Summary: 20 of 22 checked by API or site link; 5 unverified (SteelMC, Horizon, Oxide, RustForgeX, plus Soulshale which was not checked). Most active by push date: Pumpkin (today), BeichenMC (today), Calcite and Coral (2026-12-19).
