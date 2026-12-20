@@ -33,7 +33,7 @@ on:
         required: false
         default: "0"
       core_mode:
-        description: "full (default) | meta_only = same jar but only META-INF/mods.toml inside"
+        description: "full (default) | meta_only | classes_only (drop resources, keep .class)"
         required: false
         default: "full"
 
@@ -195,8 +195,8 @@ jobs:
             echo "FAILED: no mod jar in the artifact"
             exit 1
           fi
-          if [ "${CORE_MODE:-full}" = "meta_only" ]; then
-            python3 tools/ci/meta_only_jar.py "$MODJAR"
+          if [ "${CORE_MODE:-full}" = "meta_only" ] || [ "${CORE_MODE:-full}" = "classes_only" ]; then
+            python3 tools/ci/meta_only_jar.py "$MODJAR" "$CORE_MODE"
           fi
           cp "$MODJAR" srv/mods/
           echo "placed $(basename "$MODJAR") ($(stat -c%s "$MODJAR") bytes)"
