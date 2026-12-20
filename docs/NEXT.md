@@ -111,9 +111,9 @@ port work.
 
 - Login failure of our `oxihybrid-core` jar (`socketClosed`, `DecoderException`) was caused by the native `.so` files packed inside the jar, not by mixins, the constructor or `mods.toml`. Evidence: split runs 50688458552, 50688974825, 50689477846, 50690017392 (all success), against the full jar failing (50685899711).
 - Fix: `tools/ci/meta_only_jar.py no_native` strips native libraries from our jar; `owner-mods.yml` with_core applies it.
-- First working core with the owner set (minus connectivity): run 50690505180, 45/45 joined, 0 dropped, max GC pause 76.3 ms, gc share 0.315%, heap 2048 MB, tick 7.286 ms. Pure Java core (Rust `.so` not loaded in this jar).
-- Rust re-add tried (turn 51): `native_mode=split_natives` 50691448576 vs `no_native` 50691499967: both 45/45 joined, 0 dropped; tick 6.8 vs 11.7 ms (single window, no gain claimed). Rust load not yet proven in annotations.
-- Next: print the kernel-load line into the annotation, then 3 runs per arm (A/B alternating) before any gain claim.
+- WITHDRAWN (turn 52): run 50690505180 was NOT a core run. The with_core copy step failed silently (relative python path), so its 45 joins were owner-set only. Owner set + core: 0 joined in 50692944506 (no .so) and 50693431813 (core loaded, native absent). The mod-jar vanilla harness still passes, so the block is owner-set + core. Failures on owner-set + core: 3 of 3.
+- (turn 51, also partly invalid: no core loaded in those runs) Rust re-add tried: `native_mode=split_natives` 50691448576 vs `no_native` 50691499967: both 45/45 joined, 0 dropped; tick 6.8 vs 11.7 ms (single window, no gain claimed). Rust load not yet proven in annotations.
+- Next (turn 53): search how other Forge 1.16.5 hybrids (Arclight/Mohist/CatServer) handle a server-only mod with owner clients; apply that method; if 2 more owner-set+core runs fail, drop the core in the owner set and ship the owner-set + Bukkit build as the best working build.
 
 ## Queue
 
