@@ -27,6 +27,11 @@ on:
       - tests/test_process_metrics.py
       - .github/mod-jar-request.json
   workflow_dispatch:
+    inputs:
+      skip_core:
+        description: "1 = run the same Arclight harness WITHOUT oxihybrid-core (control arm)"
+        required: false
+        default: "0"
 
 permissions:
   contents: read
@@ -117,6 +122,8 @@ jobs:
           path: modjar
 
       - name: run arclight with the mod in mods/
+        env:
+          SKIP_CORE: ${{ inputs.skip_core }}
         run: |
           set +e
           mkdir -p .live srv/mods
@@ -176,12 +183,16 @@ jobs:
           echo "== where did the artifact land"
           find modjar -type f | head -20
           MODJAR=$(find modjar -name 'oxihybrid-core-*.jar' -type f | head -1)
+          if [ "${SKIP_CORE:-0}" = "1" ]; then
+            echo "CONTROL ARM: oxihybrid-core NOT copied into mods/"
+          else
           if [ -z "$MODJAR" ]; then
             echo "FAILED: no mod jar in the artifact"
             exit 1
           fi
           cp "$MODJAR" srv/mods/
           echo "placed $(basename "$MODJAR") ($(stat -c%s "$MODJAR") bytes)"
+          fi
           echo "== contents of mods/"
           ls -l srv/mods/
           STAGE="download-arclight"
