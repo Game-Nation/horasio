@@ -17,6 +17,9 @@ with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED)
             keep = True
         elif mode == 'classes_only':
             keep = name.endswith('.class')
+        elif mode == 'no_native':
+            # drop only native libraries; keep pack.mcmeta and everything else
+            keep = not (name.endswith('.so') or name.endswith('.dll') or name.endswith('.dylib'))
         elif mode == 'no_native_no_pack':
             # keep classes and json/config, drop native libraries and pack.mcmeta
             keep = not (name.endswith('.so') or name.endswith('.dll') or name.endswith('.dylib')
