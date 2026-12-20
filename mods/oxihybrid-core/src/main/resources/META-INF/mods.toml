@@ -22,7 +22,8 @@ version="0.1.0"
 #
 # Relative to the jar root, matching the file build_mod.sh packs: the same
 # filename `MixinConfigs` names in the manifest.
-mixins="oxihybrid-core.mixins.json"
+# EXPERIMENT bisect 5 (not for keeping): mixins key removed
+# mixins="oxihybrid-core.mixins.json"
 # THE MIXIN CONFIG, WHERE FORGE READS IT.
 # --------------------------------------
 # This key used to sit above [[mods]], with a comment claiming that top level was
