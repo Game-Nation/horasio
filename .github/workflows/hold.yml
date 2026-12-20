@@ -104,6 +104,10 @@ on:
         description: "space-separated glob patterns of pack jars to EXCLUDE (e.g. ferritecore-* modernfix-*)"
         type: string
         default: ""
+      plugins_omit:
+        description: "exact plugin jar names to leave out of the bench copy (bisect: which plugin kills the hold)"
+        type: string
+        default: ""
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.
@@ -585,6 +589,7 @@ jobs:
           # worse than a red one, because it gets quoted.
           set +e
           export MODS_EX="${{ inputs.mods_ex || '' }}"
+          export HOLD_OMIT_PLUGINS="${{ inputs.plugins_omit || '' }}"
           bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a srv/mf/hold-run.txt
           rc=${PIPESTATUS[0]}
           echo "== mf_hold exit=$rc"
