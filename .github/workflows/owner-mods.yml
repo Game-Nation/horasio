@@ -306,7 +306,7 @@ jobs:
           else
             echo "::warning title=oxi kernel::boot.log not found"
           fi
-          ls -l "$GITHUB_WORKSPACE/mods" 2>/dev/null | grep -i "\.so\|oxihybrid" | head -4 | while IFS= read -r l; do echo "::notice title=oxi files::${l//'%'/'%25'}"; done
+          ls -l "$RUNNER_TEMP/srv/mods" 2>/dev/null | grep -i "\.so\|oxihybrid" | head -4 | while IFS= read -r l; do echo "::notice title=oxi files::${l//'%'/'%25'}"; done
 
       - name: server stalls during the hold (from boot.log)
         if: always()
