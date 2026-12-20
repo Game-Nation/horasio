@@ -50,3 +50,12 @@ Summary: checked by API: 17 (first pass) + 3 (second pass) = 20 repos. Unverifie
 | Oxide | T-x-T/oxide (mirror; primary git.thetxt.io) | 2026-12-19 | no | GPL-3.0 | 80 | idea only (GPL); alpha, no packet compression |
 
 Still unverified: RustForgeX (not found), Soulshale (not checked). Horizon and SteelMC both target modern Minecraft (26.x), so their code does not apply to 1.16.5 directly.
+
+## Fourth pass (last two open names)
+
+| Project | Repo | Last push | Archived | Licence | Stars | Use for us |
+|---|---|---|---|---|---|---|
+| RustForgeX | JLSkyzer/RustForgeX | 2026-12-11 | no | Apache-2.0 | 0 | COPY-OK with NOTICE (Apache 4d). Target is Forge 1.20.1 (Java 17), not 1.16.5. Its design is the same as ours: Java by default, native only where the transform is proven equivalent, /rfx status. Read its ADRs first |
+| Soulshale | soulshale/soulshale (also hthoene/soulshale) | 2026-12-18 | no | Apache-2.0 | 1 | COPY-OK with NOTICE. Targets MC 26.4, not 1.16.5. Has an Open Bukkit Layer (C interface, beta) for Paper/Spigot plugins: an idea to study for our 14 plugins |
+
+All 22 projects from the dayssincelastrustmcserver timeline now have a checked repo or a checked site, or are explicitly marked "idea only" above. Status: no open names left in the study list.
