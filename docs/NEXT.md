@@ -1298,3 +1298,6 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 
 ### item7k capacitatea oficiala + research Arclight (dupa item7i/j)
 10. (2026-12-20) nativ ON 1/4 vs OFF 1/2 la spacing+3G => rust nevinovat, Arclight mixin chains = tinta; spawn-limits n-a ajutat (0/100); 60 playeri au trecut in TOATE rularile walk. ramas: (a) curba 30,60,100,150 pe configul declarat (spacing+3G+allow-flight) -> plafonul exact; (b) owner 14 pluginuri la 60 (targetul "2x" daca baza e 30); (c) regula 3-esecuri: cauta ce au facut altii cu Arclight 1.16.5 la entity-tracker/spawn/move pe firul principal (async? config? alte hibrize Mohist/Magma pe acelasi set).
+
+### item7l a 2-a incercare MCMT + pivot hibrizi (dupa item7k)
+11. (2026-12-20) curba: 60 constant / 100 cade (50669497955); Lithium respins istoric; mcmt-entity-ab a picat o data (exit 1 in experiment step, et.txt = noise). ramas: (a) `steady-profile mode=mcmt-entity-debug` (arm unic) - daca pica -> `recover_run` cu ID 50669826823 pentru diag; a 3-a -> DROP MCMT; (b) daca MCMT merge: A/B pe hold-ul de 100 cu MCMT entity-only; (c) pivot daca drop: randuri Mohist/Magma din lineup pe acelasi set de pluginuri (hibrizi alternativi, owner permite schimbul).
