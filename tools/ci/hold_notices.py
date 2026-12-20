@@ -32,17 +32,24 @@ def main() -> int:
         m = ROW.match(section)
         if not m:
             continue
-        keys = [ln for ln in section.splitlines() if KEYS.search(ln)]
+        lines = section.splitlines()
+        keys = [ln for ln in lines if KEYS.search(ln)]
+        # death context: the lines right before a death key explain WHY the row
+        # died -- "procesul a murit" alone is a verdict, not a cause.
+        death = next((i for i, ln in enumerate(lines)
+                      if "a murit" in ln or "a picat" in ln), None)
+        if death is not None:
+            ctx = [ln for ln in lines[max(0, death - 5):death + 1] if ln.strip()]
+            keys = list(dict.fromkeys(ctx + keys))
         if not keys:
             # A section with no key lines is the finding, not an omission: the
             # row configured itself but never reached BOOT. Publishing its tail
             # is what turned "no row sections found" (a lie -- sections existed)
             # into the actual last words of the row.
-            tail = [ln for ln in section.splitlines() if ln.strip()][-8:]
-            if not tail:
+            keys = [ln for ln in lines if ln.strip()][-8:]
+            if not keys:
                 continue
-            keys = tail
-        body = "%0A".join(ln.replace("%", "%25").strip() for ln in keys[:14])
+        body = "%0A".join(ln.replace("%", "%25").strip() for ln in keys[:16])
         print(f"::notice title=hold {m.group(1)}::{body}")
         emitted += 1
         if emitted >= 10:
