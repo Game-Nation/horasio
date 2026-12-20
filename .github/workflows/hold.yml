@@ -116,6 +116,10 @@ on:
         description: "protocol = raw-protocol bots instead of mineflayer (discriminates bot-side from server-side)"
         type: string
         default: ""
+      allow_flight:
+        description: "1 = allow-flight=true: bots walking terrain trigger the vanilla Flying kick (HOLD_ALLOW_FLIGHT)"
+        type: string
+        default: ""
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.
@@ -600,6 +604,7 @@ jobs:
           export HOLD_OMIT_PLUGINS="${{ inputs.plugins_omit || '' }}"
           export HOLD_DIAG_STALL="${{ inputs.diag_stall || '0' }}"
           export HOLD_DIAG_CLIENT="${{ inputs.diag_client || '' }}"
+          export HOLD_ALLOW_FLIGHT="${{ inputs.allow_flight || '0' }}"
           bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a srv/mf/hold-run.txt
           rc=${PIPESTATUS[0]}
           echo "== mf_hold exit=$rc"
