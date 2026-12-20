@@ -131,6 +131,23 @@ public final class OxiHybridCore {
         // project, so the call is now explicit and its failure is loud.
         try {
             registerShutdownVerdicts();
+            // Periodic copy of the packet-compress verdict. The shutdown hook is not
+            // reliably written before the bench harness kills the server (run
+            // 50680741613: no verdict line in any log). This daemon prints the same
+            // line every 30 s, so the last one before the kill is in the log.
+            Thread verdictTicker = new Thread(() -> {
+                while (true) {
+                    try { Thread.sleep(30_000L); } catch (InterruptedException e) { return; }
+                    try {
+                        emit("OxiHybrid hook: packet compress: " + (ro.oxihybrid.core.net.PacketCompressHook.proven()
+                                ? "PROVEN" : "UNPROVEN") + " -- " + ro.oxihybrid.core.net.PacketCompressHook.stats());
+                    } catch (Throwable t) {
+                        emit("OxiHybrid hook: packet compress ticker unavailable: " + t);
+                    }
+                }
+            }, "oxihybrid-compress-verdict");
+            verdictTicker.setDaemon(true);
+            verdictTicker.start();
         } catch (Throwable t) {
             LOG.severe("OxiHybrid: could not register the shutdown verdicts, "
                     + "so no verdict will be printed: " + t);
