@@ -142,7 +142,7 @@ jobs:
           set -uo pipefail
           cd "$RUNNER_TEMP/srv"
           mkdir -p mods plugins
-          if [ "${{ inputs.with_core }}" = "true" ]; then core=$(find "$GITHUB_WORKSPACE/core-jar" -name "oxihybrid-core*.jar" -type f | head -1); [ -n "$core" ] && python3 tools/ci/meta_only_jar.py "$core" "${{ inputs.native_mode || 'no_native' }}" && cp "$core" mods/ && echo "::notice title=with_core::oxihybrid-core jar placed (ours, not an owner jar)"; fi
+          if [ "${{ inputs.with_core }}" = "true" ]; then core=$(find "$GITHUB_WORKSPACE/core-jar" -name "oxihybrid-core*.jar" -type f | head -1); [ -n "$core" ] && python3 "$GITHUB_WORKSPACE/tools/ci/meta_only_jar.py" "$core" "${{ inputs.native_mode || 'no_native' }}" && cp "$core" mods/ && echo "::notice title=with_core::oxihybrid-core jar placed (ours, not an owner jar)"; fi
           case "${{ inputs.mods_mode }}" in
             none) echo "::notice title=mods_mode::none (control: no mods)";;
             minus-*|only-*|no-small-deps|cgm-nodep*|cgm-A*|cgm-B*|cgm-C*|minus-conn)
