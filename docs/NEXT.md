@@ -1268,3 +1268,12 @@ WILD rung 3 offload design — INFRA `contents: write`.
 **Infra closed:** publish = save → reset --hard → restore only ours (the soft-reset reverted two other workflows' tails once; restored); rcon_cmd.py + page sweep in CI; `contents: write` was granted turn 18.
 
 **Runs:** 50443705503 (minus-conn validation) · 50447112813 (latest owner repro + 12-page sweep) · 50444049001/50445278822/50445942461/50446457805 (owner repros + probes)
+
+### Goal Cup (owner, 2026-12-20)
+Owner participă la **Goal Cup — Edition 01 / Global · Online**, start
+**2027-01-23 00:00 UTC**, format „One prompt. One agent. One week" (168/168
+locuri). Proiectul nostru trebuie **terminat și funcțional până la
+2027-01-16** (termenul blocat), ca să intre în cupă cu cel mai bun build.
+Toate modificările se împing pe GitHub cu mesaj de commit + scoreboard pe
+issue #52, ca ceilalți agenți care iau același proiect să vadă fiecare
+schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
