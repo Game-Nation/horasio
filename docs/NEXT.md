@@ -1292,3 +1292,6 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 
 ### item7h declararea configului + chunk IO async (dupa item7f/g)
 8. (2026-12-20) cauza radacina NUMITA de dump-ul triggered: bulk chunk IO pe firul principal la rung3 (cadrul: PalettedContainer<-ChunkSerializer<-ChunkManager). walk: 3/11 fara fix, 2/3 spacing500, 1/1 spacing500+heap3G (GC 3.2s = record). ramas: (a) spacing500+heap3G x2 replici -> declar configul de walk functional; (b) curba de capacitate owner: oxihybrid + 14 pluginuri + configul declarat; (c) fixul real de performanta: chunk IO async harvesuit din Paper (RegionFileIO) - tinta pentru Nivelul urmator, termen 2027-01-16.
+
+### item7i separarea nativ ON/OFF la configul stabil (dupa item7h)
+9. (2026-12-20) spacing+3G: nativ ON 1/2 (50660002994 cazut, GC 3.6s, semnatura collision/MovePlayer), nativ OFF 1/1 (50661238660 held). doua semnaturi: chunk IO bulk + VoxelShape/AABB pe handleMovePlayer. ramas: (a) inca 2 mostre nativ ON spacing+3G -> daca cade constant, tinta de fixat = calea de collision/mixins din Entity; (b) cu configul declarat: curba de capacitate 30-60-100-150; (c) owner 14 pluginuri pe configul declarat.
