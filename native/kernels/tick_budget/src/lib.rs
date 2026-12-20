@@ -254,6 +254,7 @@ mod tests {
 ///
 /// As {@link oxi_random_tick_batch}.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_random_tick_batch(
     state: i32,
     origins: *const i32,

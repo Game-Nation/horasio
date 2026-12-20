@@ -221,6 +221,7 @@ pub unsafe extern "C" fn oxi_clumps_pick(
     // the boundary. `expect` rather than `allow` so that if a future refactor
     // drops below seven, this line fails the build and gets deleted.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_clumps_pick(
     xs: *const i64,
     ys: *const i64,

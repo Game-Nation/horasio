@@ -358,6 +358,7 @@ mod tests {
 ///
 /// As {@link oxi_tick_begin}.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_tick_begin(
     next_tick_nanos: i64,
     last_warning_nanos: i64,
@@ -372,6 +373,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_tick_begin(
 
 /// The JVM's name for {@link oxi_park_nanos}.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_park_nanos(
     next_tick_nanos: i64,
     now_nanos: i64,
@@ -381,6 +383,7 @@ pub extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_park_nanos(
 
 /// The JVM's name for {@link oxi_nanos_per_tick}.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_nanos_per_tick(tps: i32) -> i64 {
     oxi_nanos_per_tick(tps)
 }
