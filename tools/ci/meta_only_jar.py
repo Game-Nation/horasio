@@ -6,9 +6,23 @@ import shutil
 import sys
 import zipfile
 
+import os
+
 src = sys.argv[1]
 mode = sys.argv[2] if len(sys.argv) > 2 else 'meta_only'
 tmp = src + '.tmp'
+if mode == 'split_natives':
+    # Write every native library next to the jar (NativeProbe.besideJar finds it there),
+    # then rewrite the jar without them. Behaviour: Rust loads from disk, not from the zip.
+    out_dir = os.path.dirname(os.path.abspath(src))
+    with zipfile.ZipFile(src) as zi:
+        for info in zi.infolist():
+            if info.filename.endswith(('.so', '.dll', '.dylib')):
+                base = os.path.basename(info.filename)
+                with open(os.path.join(out_dir, base), 'wb') as f:
+                    f.write(zi.read(info.filename))
+                print('SPLIT native to disk:', base)
+    mode = 'no_native'
 with zipfile.ZipFile(src) as zi, zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED) as zo:
     kept = []
     for info in zi.infolist():
