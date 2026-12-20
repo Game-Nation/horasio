@@ -983,7 +983,29 @@ PY
     python3 tools/ci/steady_profile.py "$pid" "$dir" "$PLAYERS" "$procs" &
     profile_pid=$!
   fi
+  # TRIGGERED DUMP: the fixed 40 s / 90 s dumps kept catching a healthy
+  # server, because the silence lasts ~30 s inside a window nobody can
+  # predict. The bots already print keepalive_gap_max_ms every 5 s; the first
+  # line that crosses 20 s fires two thread dumps 8 s apart and stops. This
+  # is the instrument that catches the moment instead of guessing it.
+  trigger_pid=""
+  if [ "${HOLD_DIAG_STALL:-0}" = 1 ]; then
+    (
+      for _ in $(seq 1 180); do
+        if grep -aEq '"keepalive_gap_max_ms":([2-9][0-9]{4}|[0-9]{6})' "$dir/hold.raw.txt" 2>/dev/null; then
+          say "  TRIGGERED dump: keepalive gap a trecut 20s"
+          timeout 15 jcmd "$pid" Thread.print > "$dir/stall-triggered.txt" 2>&1 || true
+          sleep 8
+          timeout 15 jcmd "$pid" Thread.print > "$dir/stall-triggered-2.txt" 2>&1 || true
+          break
+        fi
+        sleep 2
+      done
+    ) &
+    trigger_pid=$!
+  fi
   for hp in $hold_pids; do wait "$hp" 2>/dev/null || true; done
+  [ -z "$trigger_pid" ] || wait "$trigger_pid" 2>/dev/null || true
   if [ -n "$mcmt_dump_pid" ]; then wait "$mcmt_dump_pid" 2>/dev/null || true; fi
   if [ -n "$region_save_pid" ]; then
     wait "$region_save_pid" 2>/dev/null || say "  INVALID: save command scheduling failed"
@@ -1187,7 +1209,8 @@ PY
   # that actually flush bytes -- the rust hook lives there, and a stall in
   # native code leaves the Server thread happily parked while the wire goes
   # quiet. Each extract is capped; the receipt must stay readable.
-  for sf in "$dir/stall-40.txt" "$dir/stall-90.txt"; do
+  for sf in "$dir/stall-40.txt" "$dir/stall-90.txt" \
+            "$dir/stall-triggered.txt" "$dir/stall-triggered-2.txt"; do
     [ -s "$sf" ] || continue
     say "  --- $(basename "$sf") :: Server thread ---"
     awk '/^"Server thread"/{f=1} f{print; n++} f && n>25{exit}' "$sf" \

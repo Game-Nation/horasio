@@ -21,8 +21,9 @@ KEYS = re.compile(
     # the receipt already prints the bot-side cause ("  bot: kicked: ...") from
     # hold.jsonl's errors[] -- it was invisible because nothing matched it
     r"|  bot: |HOLD_ERR|steal: mediana|bot health:"
-    # stall dumps: the section header and the two frames that name a blocker
-    r"|stall-\d+\.txt :: Server thread|waiting to lock|waiting on condition"
+    # stall dumps: any dump section header (fixed-time or triggered) and the
+    # frames that name a blocker
+    r"|stall-[\w.-]+\.txt :: |waiting to lock|waiting on condition"
     # the frames under a dump header are the answer; the header alone is the question
     r"|^\s+at "
 )
@@ -63,7 +64,7 @@ def main() -> int:
         # dump second. In one list the dump either floods the vitals or -- at
         # any cap below ~100 lines -- gets truncated away, which is how a
         # published dump once died inside its own notice.
-        stall_re = re.compile(r"stall-\d|waiting to lock|eventloop|^\s+at ")
+        stall_re = re.compile(r"stall-|waiting to lock|eventloop|^\s+at ")
         stall = [ln for ln in keys if stall_re.search(ln)]
         vitals = [ln for ln in keys if not stall_re.search(ln)]
         body = "%0A".join(ln.replace("%", "%25").strip() for ln in vitals[:28])

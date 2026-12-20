@@ -124,6 +124,10 @@ on:
         description: "1 = OXIHYBRID_DISABLE: server Java pur, toate kernurile rust oprite (A/B: rust vinovat pe calea de pachete?)"
         type: string
         default: ""
+      bot_spacing:
+        description: "ms intre join-urile botilor (BOT_CONNECT_SPACING_MS) - 70 de join-uri simultane la rung3 = suspectul"
+        type: string
+        default: ""
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.
@@ -610,6 +614,7 @@ jobs:
           export HOLD_DIAG_CLIENT="${{ inputs.diag_client || '' }}"
           export HOLD_ALLOW_FLIGHT="${{ inputs.allow_flight || '0' }}"
           if [ "${{ inputs.native_off || '0' }}" = "1" ]; then export OXIHYBRID_DISABLE=1; fi
+          export BOT_CONNECT_SPACING_MS="${{ inputs.bot_spacing || '0' }}"
           bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a srv/mf/hold-run.txt
           rc=${PIPESTATUS[0]}
           echo "== mf_hold exit=$rc"
