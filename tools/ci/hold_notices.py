@@ -15,6 +15,9 @@ KEYS = re.compile(
     r"BOOT:|shard VERDICT|ceruți|consum:|login:|GC:|rust:|Can't keep up: \d"
     r"|OMITTED plugin|pluginuri pe server|procesul a murit|a picat|DESCĂRCARE"
     r"|descărcare eșuată|installer|fisierul nu e un jar|PLUGINS-MISSING"
+    # single-plugin bisect: the actual cause of a collapse is an exception or a
+    # bot-kick, not the verdict line that merely reports it
+    r"|Exception|BOTS-DIED|SERVER-REFUSED|Kicked|Disconnected"
 )
 ROW = re.compile(r"=== (\S+) ===")
 
