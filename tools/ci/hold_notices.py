@@ -23,6 +23,8 @@ KEYS = re.compile(
     r"|  bot: |HOLD_ERR|steal: mediana"
     # stall dumps: the section header and the two frames that name a blocker
     r"|stall-\d+\.txt :: Server thread|waiting to lock|waiting on condition"
+    # the frames under a dump header are the answer; the header alone is the question
+    r"|^\s+at "
 )
 ROW = re.compile(r"=== (\S+) ===")
 
