@@ -359,3 +359,8 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 - Tick mean 18.49 / 13.09 / 13.04 ms at t=30/60/90 s (tps 20.0); CPU 103% of one core; RSS 2,454,264 KiB; max GC 79.9 ms.
 - Compared with about 7 ms at 45 bots on the same arm, tick roughly doubles from 45 to 60 bots. Single run; the 2x-players target is far from this point.
 - No gain claimed.
+
+## Replicate of the 60-bot point (2026-12-21)
+
+- [50910782994]: joined 60, held 60, dropped 0; tick 12.18 / 8.86 / 8.84 ms (t=30/60/90 s); CPU 78%; RSS 2,244,328 KiB; max GC 63.9 ms.
+- Pair with [50909639297] (tick 18.49 / 13.09 / 13.04 ms, CPU 103%, RSS 2,454,264 KiB, max GC 79.9 ms): tick and CPU differ by about 30% between identical runs. The earlier "tick doubles from 45 to 60 bots" reading is NOT confirmed; the 60-bot tick is noisy. No gain claimed.
