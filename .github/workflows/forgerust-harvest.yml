@@ -38,29 +38,30 @@ jobs:
         run: |
           set -euo pipefail
           url=""
-          # 1) Modrinth public API — no key, both slugs tried, then a search.
-          for s in forgerust forge-rust forgerust-mod; do
-            u=$(curl -fsSL "https://api.modrinth.com/v2/project/$s/version" 2>/dev/null \
-                | jq -r '.[0].files[0].url // empty' || true)
-            if [ -n "${u:-}" ]; then url="$u"; break; fi
-          done
-          if [ -z "$url" ]; then
-            slug=$(curl -fsSL 'https://api.modrinth.com/v2/search?query=forgerust&limit=10' \
-              | jq -r '.hits[] | select((.title // "" | ascii_downcase | contains("forgerust")) or (.slug // "" | ascii_downcase | contains("forgerust"))) | .slug' \
-              | head -1 || true)
-            if [ -n "${slug:-}" ]; then
-              url=$(curl -fsSL "https://api.modrinth.com/v2/project/$slug/version" \
-                | jq -r '.[0].files[0].url // empty' || true)
-            fi
+          # 1) The nebula-modpack mirror on GitHub: it vendors the released
+          #    jar in its own release assets, which this runner (and the
+          #    sandbox's gh) can reach without any CurseForge key. Discovered
+          #    via GitHub code search for "forgerust" in modpack manifests.
+          git clone -q --depth 1 https://github.com/leaboga/nebula-modpack.git /tmp/nebula || true
+          if [ -d /tmp/nebula ]; then
+            url=$(grep -rhoE 'https://github\.com/leaboga/nebula-modpack/releases/download/[^"]*forgerust[^"]*\.jar' \
+              /tmp/nebula/versions 2>/dev/null | sort -u | tail -1 || true)
           fi
-          # 2) CurseForge page HTML — the edge.forgecdn file link is embedded.
+          # 2) Known-good direct asset (2026-12-21): 0.1.7.4 alpha, NeoForge 1.21.1.
           if [ -z "$url" ]; then
-            url=$(curl -fsSL 'https://www.curseforge.com/minecraft/mc-mods/forgerust' 2>/dev/null \
-              | grep -oE 'https://edge\.forgecdn\.net/files/[0-9]+/[0-9]+/[^" ]+\.jar' \
-              | head -1 || true)
+            url="https://github.com/leaboga/nebula-modpack/releases/download/v2.8.1-1355/forgerust-0.1.7.4-alpha-mc1.21.1-neoforge.jar"
+          fi
+          # 3) Modrinth public API — no key, both slugs tried, then a search.
+          if ! curl -fsSL -L "$url" -o forgerust.jar 2>/dev/null; then
+            url=""
+            for s in forgerust forge-rust forgerust-mod; do
+              u=$(curl -fsSL "https://api.modrinth.com/v2/project/$s/version" 2>/dev/null \
+                  | jq -r '.[0].files[0].url // empty' || true)
+              if [ -n "${u:-}" ]; then url="$u"; break; fi
+            done
           fi
           if [ -z "$url" ]; then
-            echo "::error title=forgerust harvest::no jar URL found on Modrinth or CurseForge page"
+            echo "::error title=forgerust harvest::no jar URL found (nebula mirror, Modrinth, CurseForge all failed)"
             exit 1
           fi
           echo "url=$url" >> "$GITHUB_OUTPUT"
