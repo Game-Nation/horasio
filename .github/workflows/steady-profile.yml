@@ -23,7 +23,7 @@ on:
         required: false
         type: string
       recover_kind:
-        description: lithium-ab, lithium-debug, jfr-profile, rustchunk-summary, g1-2g-summary, g1-3g-summary, g1-refproc-2g-summary, g1-refproc-3g-summary, g1-region-2g-summary or g1-region-3g-summary
+        description: lithium-ab, lithium-debug, jfr-profile, rustchunk-summary, g1-2g-summary, g1-3g-summary, g1-refproc-2g-summary, g1-refproc-3g-summary, g1-region-2g-summary, g1-region-3g-summary or raw-receipt (any run's published receipt as annotations)
         required: false
         default: lithium-ab
         type: string
@@ -1255,7 +1255,7 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
-          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = jfr-profile || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary || "$RECOVER_KIND" = g1-refproc-2g-summary || "$RECOVER_KIND" = g1-refproc-3g-summary || "$RECOVER_KIND" = g1-region-2g-summary || "$RECOVER_KIND" = g1-region-3g-summary ]]
+          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = jfr-profile || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary || "$RECOVER_KIND" = g1-refproc-2g-summary || "$RECOVER_KIND" = g1-refproc-3g-summary || "$RECOVER_KIND" = g1-region-2g-summary || "$RECOVER_KIND" = g1-region-3g-summary || "$RECOVER_KIND" = raw-receipt ]]
           if [[ "$RECOVER_KIND" = *-summary ]]; then
             case "$RECOVER_KIND" in
               rustchunk-summary|tracker-summary) artifact=steady-profile ;;
@@ -1272,6 +1272,26 @@ jobs:
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;
             test -s "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
+          elif [ "$RECOVER_KIND" = raw-receipt ]; then
+            # Any run's published bench/profile receipt, echoed as annotations
+            # and a step summary: the artifact CDN is unreachable from the
+            # sandbox, so this job is the only reader for receipts of runs
+            # whose step logs need auth (mcmt-entity-debug 50775658855).
+            gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
+            f=$(find /tmp/recovered -name "*-${RECOVER_RUN}.txt" -type f | head -1)
+            test -n "$f"
+            cp "$f" "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
+            test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
+            while IFS= read -r line; do
+              case "$line" in
+                *ceruți*|*cerut*|*VERDICT*|*INVALID*|*VALID*|*SAMPLED*|*consum*|*GC:*|*BOOT*|*MCMT*|*TICK_AGENT*|*kicked*|*BOTS*|*shard*|*hash of mod*)
+                  esc=${line//'%'='%25'}
+                  echo "::notice title=recovered receipt::${esc:0:600}";;
+              esac
+            done < "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              { echo "### Recovered receipt ${RECOVER_RUN}"; cat "bench/profile/raw-receipt-${RECOVER_RUN}.txt"; } >> "$GITHUB_STEP_SUMMARY"
+            fi
           elif [ "$RECOVER_KIND" = jfr-profile ]; then
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             jfr_file=$(find /tmp/recovered -type f -name '*.jfr' -print -quit)
