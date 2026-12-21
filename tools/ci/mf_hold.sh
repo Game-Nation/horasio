@@ -433,7 +433,9 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         for m in "$pack"/*.jar; do
           [ -f "$m" ] || continue
           b=$(basename "$m"); skip=0
-          for pat in ${MODS_EX:-}; do case "$b" in $pat) skip=1;; esac; done
+          # set -f: a bare '*' (exclude every mod) would otherwise expand to
+          # the cwd's filenames and silently match nothing.
+          set -f; for pat in ${MODS_EX:-}; do case "$b" in $pat) skip=1;; esac; done; set +f
           if [ "$skip" = 1 ]; then say "  exclus: $b (MODS_EX)"; else cp -f "$m" "$dir/mods/" && n=$((n+1)); fi
         done
       fi
@@ -468,7 +470,13 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           # GLOB form (queue item4 bisect): each pattern is matched against
           # every jar in plugins/, so "Essentials*" removes all EssentialsX
           # builds and an exact name still works (no wildcard = literal).
-          for pat in ${HOLD_OMIT_PLUGINS:-}; do
+          # Patterns first, under noglob (a bare '*' would become filenames),
+          # then the file glob runs with globbing back on.
+          _pats=()
+          set -f
+          for _p in ${HOLD_OMIT_PLUGINS:-}; do _pats+=("$_p"); done
+          set +f
+          for pat in "${_pats[@]}"; do
             for f in "$dir/plugins"/*.jar; do
               [ -f "$f" ] || continue
               b=$(basename "$f")
