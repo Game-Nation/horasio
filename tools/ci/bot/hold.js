@@ -81,6 +81,116 @@ const joinTimeoutMs = Math.max(1, Number(process.env.BOT_JOIN_TIMEOUT_MS) || 450
 let holding = false
 let joined = 0
 let errors = []
+// COMPAT turn 18: one record per bot that dies DURING the hold, with the
+// age of its last received keep_alive at the moment of death. The bisect
+// named connectivity-2.4 as the cause; this splits the mechanism: if every
+// death shows ka_age ~= 30 s and the loop lag is flat, neither the server
+// stall nor this Node process is the cause -- the packets stopped arriving.
+const deaths = []
+let holdStartedAt = 0
+// THE SOCKET TAP, BECAUSE THE PCAP WAS SYSTEMATICALLY BLIND (turn 20).
+//
+// tcpdump + a full-pcap scanner + a BPF filter all read ZERO keep_alive
+// frames even on the healthy minus-conn control, while KA_RX proved the
+// client was receiving them. Either the wire form is not `09 20 <epoch>`
+// (compression wrapping, id mismatch) or nothing was being sent - and
+// those two mean opposite fixes. This taps the raw TCP socket the client
+// actually reads: every chunk is counted, small/keep_alive-shaped chunks
+// are logged with their first bytes, and TAPSUM reports how many
+// keep_alive-shaped chunks arrived pre-hold vs during the hold.
+const tap = { preChunks: 0, holdChunks: 0, len9Pre: 0, len9Hold: 0,
+  kaShapePre: 0, kaShapeHold: 0, kaShapeId: null,
+  len9Ids: {}, len9Lines: 0, sampleLines: 0,
+  midApre: 0, midAhold: 0, midBpre: 0, midBhold: 0, midCpre: 0, midChold: 0,
+  midLines: 0 }
+// v4: keep_alive frames COALESCED MID-CHUNK never start a TCP segment, so
+// the start-of-chunk checks (v2/v3) miss them. Scan every byte of every
+// chunk for the 7-byte keep_alive shape under all three candidate id bytes:
+// 0x00 (what the len9 packets actually show), 0x20 (minecraft-data 754),
+// 0x10 (serverbound echo).
+const MID_SHAPE_A = Buffer.from([0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
+const MID_SHAPE_B = Buffer.from([0x09, 0x20, 0x00, 0x00, 0x00, 0x00, 0x00])
+const MID_SHAPE_C = Buffer.from([0x09, 0x10, 0x00, 0x00, 0x00, 0x00, 0x00])
+
+function countAll (buf, shape) {
+  let n = 0
+  let idx = buf.indexOf(shape)
+  while (idx >= 0 && n < 1000) {
+    n++
+    if (tap.midLines < 10) {
+      tap.midLines++
+      console.log('TAPMID ' + (holding && holdStartedAt && Date.now() >= holdStartedAt ? 'hold' : 'pre') +
+                  ' off=' + idx + ' hex=' + buf.slice(idx, idx + 12).toString('hex'))
+    }
+    idx = buf.indexOf(shape, idx + 1)
+  }
+  return n
+}
+const TAP_LEN9_LINES = 300 // len9 lines get their own budget: v2's single
+// cap was burned by hold-sample lines and the KA lines never got logged
+const TAP_SAMPLE_LINES = 50
+
+function tapOnData (tag) {
+  return (buf) => {
+    const inHold = holding && holdStartedAt && Date.now() >= holdStartedAt
+    if (inHold) tap.holdChunks++; else tap.preChunks++
+    const nA = countAll(buf, MID_SHAPE_A)
+    const nB = countAll(buf, MID_SHAPE_B)
+    const nC = countAll(buf, MID_SHAPE_C)
+    if (nA) { if (inHold) tap.midAhold += nA; else tap.midApre += nA }
+    if (nB) { if (inHold) tap.midBhold += nB; else tap.midBpre += nB }
+    if (nC) { if (inHold) tap.midChold += nC; else tap.midCpre += nC }
+    if (buf.length <= 64 && buf[0] === 0x09) {
+      const idb = buf[1]
+      const key = 'x' + idb
+      tap.len9Ids[key] = (tap.len9Ids[key] || 0) + 1
+      if (inHold) tap.len9Hold++; else tap.len9Pre++
+      // keep_alive SHAPE with any id byte: len 9 + id + long whose top
+      // 5 bytes are zero (ids are ~8.4e5 = uptime ms, so 00 00 00 00 00).
+      const shape = buf.length >= 7 && buf[2] === 0 && buf[3] === 0 &&
+                    buf[4] === 0 && buf[5] === 0 && buf[6] === 0
+      if (shape) {
+        if (inHold) { tap.kaShapeHold++; tap.kaShapeId = idb } else tap.kaShapePre++
+      }
+      if (tap.len9Lines < TAP_LEN9_LINES) {
+        tap.len9Lines++
+        console.log('TAP ' + (inHold ? 'hold' : 'pre') + ' ' + tag +
+                    ' len9 id=' + idb + ' shape=' + shape +
+                    ' len=' + buf.length + ' hex=' +
+                    buf.slice(0, 24).toString('hex'))
+      }
+    } else if (inHold && tap.sampleLines < TAP_SAMPLE_LINES) {
+      tap.sampleLines++
+      console.log('TAP hold ' + tag + ' chunk len=' + buf.length +
+                  ' hex=' + buf.slice(0, 16).toString('hex'))
+    }
+  }
+}
+
+function attachTap (bot, tag) {
+  const sock = bot._client && bot._client.socket
+  if (!sock || typeof sock.on !== 'function') return false
+  if (!sock.__oxiTapped) {
+    sock.__oxiTapped = true
+    sock.__oxiTapFn = tapOnData(tag)
+    sock.on('data', sock.__oxiTapFn)
+    return true
+  }
+  // nmp may rebind 'data' on state changes; re-add ours if it vanished.
+  if (typeof sock.listeners === 'function' &&
+      !sock.listeners('data').includes(sock.__oxiTapFn)) {
+    sock.on('data', sock.__oxiTapFn)
+  }
+  return true
+}
+function recordDeath (bot, i, reason) {
+  deaths.push({
+    bot: typeof nameOf === 'function' ? nameOf(i) : String(i),
+    reason,
+    ka_age_ms: bot.lastKeepAliveAt ? Date.now() - bot.lastKeepAliveAt : null,
+    hold_t_s: holdStartedAt ? Math.round((Date.now() - holdStartedAt) / 1000) : null,
+  })
+}
 const errorCounts = new Map()
 function recordError (value) {
   const message = String(value).slice(0, 512)
@@ -126,11 +236,23 @@ function spawnOne(i) {
     if (bot._client && typeof bot._client.prependListener === 'function') {
       installVelocityCompatibility(bot._client)
     }
+    // Attach before login so the tap sees the compression setup and every
+    // play-state byte; retry because the socket is created asynchronously.
+    attachTap(bot, nameOf(i))
+    let tapTries = 0
+    const tapTimer = setInterval(() => {
+      if (attachTap(bot, nameOf(i)) || ++tapTries > 20) clearInterval(tapTimer)
+    }, 500)
     if (bot._client && typeof bot._client.on === 'function') {
-      bot._client.on('keep_alive', () => {
+      bot._client.on('keep_alive', (packet) => {
         const now = Date.now()
         if (bot.lastKeepAliveAt) kaGapMaxMs = Math.max(kaGapMaxMs, now - bot.lastKeepAliveAt)
         bot.lastKeepAliveAt = now
+        // The id VALUE tells the wire probe exactly what to look for: vanilla
+        // 1.16 keepAliveID = Util.getMillis() (epoch ms, 0x000001.. prefix),
+        // so a tcpdump pattern of `09 20 00 00 01` is only valid if that is
+        // what actually arrives (turn 20).
+        console.log('KA_RX bot=' + nameOf(i) + ' id=' + packet.keepAliveId)
       })
     }
     const frameDiagnostic = process.env.BOT_DIAG_FRAMES === '1'
@@ -229,6 +351,7 @@ function spawnOne(i) {
     })
     bot.on('end', (reason) => {
       if (reason && reason !== 'quit') recordError('end: ' + String(reason).slice(0, 120))
+      if (reason) bot.endReason = String(reason).slice(0, 80)
     })
     bot.on('kicked', (r) => {
       const why = typeof r === 'string' ? r : JSON.stringify(r)
@@ -237,12 +360,18 @@ function spawnOne(i) {
         frameDiagnosticReported = true
         console.log('HOLD_FRAME_DIAG ' + JSON.stringify({ bot: nameOf(i), frames: frameDiagnostic() }))
       }
-      if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
+      if (holding && bot.oxiSpawned && !bot.endedEarly) {
+        bot.disconnectedDuringHold = true
+        recordDeath(bot, i, 'kicked: ' + why.slice(0, 80))
+      }
       bot.endedEarly = true
       finish('kicked')
     })
     bot.on('end', () => {
-      if (holding && bot.oxiSpawned && !bot.endedEarly) bot.disconnectedDuringHold = true
+      if (holding && bot.oxiSpawned && !bot.endedEarly) {
+        bot.disconnectedDuringHold = true
+        recordDeath(bot, i, bot.endReason || 'ended')
+      }
       bot.endedEarly = true
       if (!done) finish('ended before spawn')
     })
@@ -360,12 +489,18 @@ function stopMotion () {
     // behaviour, because the old behaviour is a valid control: the difference
     // between the two runs is the cost of people actually playing.
     holding = true
+    holdStartedAt = Date.now()
     const reportStatus = () => console.log('HOLD_STATUS ' + JSON.stringify({
       label, at: Date.now(), target,
       alive: bots.filter(b => b.oxiSpawned && !b.endedEarly).length,
       loop_lag_max_ms: Math.round(loopLag.max / 1e6),
       loop_lag_p99_ms: Math.round(loopLag.percentile(99) / 1e6),
       keepalive_gap_max_ms: kaGapMaxMs,
+      // Silence, not arrival-gap: kaGapMaxMs only records when the NEXT
+      // keep_alive closes a gap, so a dead-silent sender reads 0 forever
+      // (repro 50441348808: gap 0 while all five bots died at ka_age 30 s).
+      keepalive_silence_max_ms: Math.max(0, ...bots.map(b =>
+        b.lastKeepAliveAt ? Date.now() - b.lastKeepAliveAt : 0)),
     }))
     loopLag.reset()
     kaGapMaxMs = 0
@@ -421,6 +556,10 @@ function stopMotion () {
     error_counts: Object.fromEntries(errorCounts),
   }
   console.log('HOLD_JSON ' + JSON.stringify(out))
+  console.log('HOLD_DEATHS ' + JSON.stringify(deaths))
+  // The wire question in one line: how many keep_alive-shaped chunks did
+  // the raw socket deliver, before vs during the hold?
+  console.log('TAPSUM ' + JSON.stringify(tap))
 
   // THE VERDICT NAMES WHO FAILED.
   let verdict

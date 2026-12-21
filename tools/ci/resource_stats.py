@@ -41,12 +41,15 @@ def main(argv):
         print("usage: resource_stats.py SAMPLES.tsv [RECEIPT]", file=sys.stderr)
         return 2
     rows = []
+    steals = []
     for line in open(argv[1], encoding="utf-8", errors="replace"):
         parts = line.rstrip("\n").split("\t")
-        if len(parts) not in (4, 5):
+        if len(parts) not in (4, 5, 6):
             continue
         try:
             rows.append((int(parts[0]), int(parts[1]), int(parts[2]), int(parts[3] or 1)))
+            if len(parts) == 6:
+                steals.append(int(parts[5]))
         except ValueError:
             continue
     if not rows:
@@ -67,9 +70,23 @@ def main(argv):
             f"({cpu / cores * 100:.0f}% din {cores} nuclee; mediană eșantioane proces) | "
             f"RSS {rss:.0f} MB | {len(steady)} eșantioane în {minutes:.1f} min")
     print(line)
+    out = [line]
+    # STEAL: the machine's own loss to its neighbours, from the same samples.
+    # A shared runner that steals 40% of the interval makes a healthy server
+    # look like it timed out its players -- which is exactly the collapse this
+    # project has been chasing, so the number rides next to the one that
+    # explained everything else.
+    if steals:
+        pool = steals[len(steals) // 3:] if len(steals) == len(rows) else steals
+        if pool:
+            st_line = (f"  steal: mediana {statistics.median(pool) / 100.0:.1f}% | "
+                       f"max {max(pool) / 100.0:.1f}% "
+                       f"({len(pool)} eșantioane; din timpul total al masinii)")
+            print(st_line)
+            out.append(st_line)
     if len(argv) > 2:
         with open(argv[2], "a", encoding="utf-8") as fh:
-            fh.write(line + "\n")
+            fh.write("\n".join(out) + "\n")
     return 0
 
 

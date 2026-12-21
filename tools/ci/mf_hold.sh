@@ -105,14 +105,101 @@ server_health() { # dir
 
 # THE ROW LIST, AND THE BUG THAT MADE THE NEW ROW DO NOTHING.
 # ---------------------------------------------------------
+# Place the Mohist 1.16.5 launcher at $1 -- OFFICIAL bytes, sha256-checked.
+#
+# SHARED by the bare `mohist` row and the `mohist-pack` row (item7m): one
+# fetch path, one receipt shape, no drift between the two.
+#
+# PIVOT (2026-12-21, after THREE source-build failures): building TiangongCraft/
+# Tenet from source died deterministically configuring project ':mcp'
+# (ExceptionInInitializerError, no error message) on BOTH JDK 11 and JDK 8 --
+# probes 50807945548 / 50809667043. The rule after three failures is to do
+# what everybody else does, and everybody (Mohist's own docs, the itzg docker
+# image, every panel egg) downloads the OFFICIAL build from Mohist's API:
+#
+#   GET  https://api.mohistmc.com/project/mohist/1.16.5/builds
+#   GET  https://api.mohistmc.com/project/mohist/1.16.5/builds/<id>/download
+#
+# The old egg path mohistmc.com/api/v2/... is HTTP 410 GONE. The list carries
+# file_sha256, so the jar is verified against Mohist's own hash before it is
+# ever booted -- the same honesty bar as building it ourselves, at 1/1000 the
+# cost. Verified live by probe run 50812041968-class runs: build 362,
+# 8,704,146 bytes, sha256 fbc20c8f5d5c981d..., forge 36.2.42, commit 754b578
+# (the same commit the Tenet 1.16.5 branch points at).
+mohist_build() {
+  local target="$1"
+  local base="https://api.mohistmc.com/project/mohist/1.16.5"
+  say "  sursa: API oficial Mohist (api.mohistmc.com), 1.16.5"
+  local code n want got
+  code=$(curl -sS -o "$OUT/mohist-builds.json" -w '%{http_code}' --retry 3 "$base/builds" || echo 000)
+  if [ "$code" != "200" ]; then
+    say "  builds list HTTP $code (APIul oficial nu răspunde)"
+    return 1
+  fi
+  n=$(jq -r '.[0].id' "$OUT/mohist-builds.json" 2>/dev/null)
+  want=$(jq -r '.[0].file_sha256' "$OUT/mohist-builds.json" 2>/dev/null)
+  if [ -z "$n" ] || [ -z "$want" ] || [ "$want" = "null" ]; then
+    say "  builds list fără id/sha256: $(head -c 200 "$OUT/mohist-builds.json")"
+    return 1
+  fi
+  say "  build oficial: 1.16.5-$n (sha256 ${want:0:16}…)"
+  curl -fsSL --retry 3 -o "$target" "$base/builds/$n/download" \
+    || { say "  download eșuat"; rm -f "$target"; return 1; }
+  got=$(sha256sum "$target" | cut -d' ' -f1)
+  if [ "$got" != "$want" ]; then
+    say "  sha256 MISMATCH (want ${want:0:16}… got ${got:0:16}…) — aruncat"
+    rm -f "$target"
+    return 1
+  fi
+  say "  launcher: mohist-1.16.5-$n.jar ($(stat -c%s "$target") B, sha256 verificat)"
+  # THE GUAVA FIX (root-caused 2026-12-21, runs 50812929768 + 50824992005):
+  # Mohist 1.16.5 boots vanilla GameRules.<init> against an OLD Guava that
+  # lacks ImmutableMap.toImmutableMap (Guava 21+) -> NoSuchMethodError ->
+  # "Exception in thread main" before Done, WITH and WITHOUT mods. Fix by
+  # putting modern Guava (+ its failureaccess dep) on the BOOT classpath:
+  # parent-first delegation makes it win over whatever old copy is loaded,
+  # and Guava 31 is a superset of every API 1.16.5-era code calls.
+  local gj="$OUT/guava-fixed.jar" fa="$OUT/failureaccess-fixed.jar"
+  if [ ! -s "$gj" ]; then
+    curl -fsSL --retry 3 -o "$gj" \
+      "https://repo1.maven.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar" || gj=""
+  fi
+  if [ ! -s "$fa" ]; then
+    curl -fsSL --retry 3 -o "$fa" \
+      "https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar" || fa=""
+  fi
+  if [ -s "$gj" ]; then
+    MOHIST_GUAVA_FLAG="-Xbootclasspath/a:$gj${fa:+:$fa}"
+    MOHIST_GUAVA_JAR="$gj"
+    say "  guava fix: -Xbootclasspath/a ($(stat -c%s "$gj") B guava31)"
+    # PRE-SEED the exact file the artifact proved Mohist extracts:
+    # libraries/com/google/guava/guava/20.0/guava-20.0.jar (Guava 20 has no
+    # toImmutableMap; vanilla GameRules needs 21+). If the extractor only
+    # checks existence, this alone boots. If it re-verifies hashes it will
+    # replace our bytes -- the boot loop's guava patch retry covers that.
+    local rdir seed_dir
+    rdir=$(dirname "$target")
+    seed_dir="$rdir/libraries/com/google/guava/guava/20.0"
+    mkdir -p "$seed_dir"
+    cp -f "$gj" "$seed_dir/guava-20.0.jar" \
+      && say "  guava pre-seed: libraries/.../guava/20.0/guava-20.0.jar <- guava31 ($(stat -c%s "$seed_dir/guava-20.0.jar") B)"
+  else
+    MOHIST_GUAVA_FLAG=""
+    MOHIST_GUAVA_JAR=""
+    say "  guava fix: DOWNLOAD FAILED - boot without it (expected same crash)"
+  fi
+}
+
 # `arclight-mods-plugins` was added to the inner case below and NOT here, so the
 # loop never iterated over it: the directory was created empty, `server.jar`
 # never existed, and the receipt said "fisierul nu e un jar" for the one row the
 # owner asked for. A row has to appear in BOTH lists; this one now does.
-for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf}; do
+for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf mohist-pack}; do
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
+  MOHIST_GUAVA_FLAG="" # per-row; set only by mohist_build()
+  MOHIST_GUAVA_JAR=""
   say "=== $name ==============================================="
 
   case "$name" in
@@ -136,36 +223,10 @@ for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma
       curl -fsSL --retry 3 -o "$dir/server.jar" "$CATSERVER" || { say "  descărcare eșuată"; continue; }
       ;;
     mohist)
-      # CORRECTED AGAIN 2026-12-08. Two wrong notes in one day, both from
-      # trusting a 404. MohistMC/Mohist redirects to TiangongCraft/Tenet -- the
-      # description says "formerly known as Thermos/Cauldron/MCPC+", and it kept
-      # the Mohist history and the 1.16.5 branch. 1505 stars, last commit on
-      # 1.16.5 is 2025-11-13. The name Mohist is the old one; Tenet is the same
-      # project, and the owner's screenshot already calls it "Tenet (ex-Mohist)". What misled it is that the project has ONE release, named
-      # "downloads", with no assets -- there is no prebuilt jar to download.
-      # It is built with gradlew and JDK 11, which this runner has.
-      #
-      # Building it rather than downloading a stranger's copy is not fussiness:
-      # the owner asked to compare Mohist against the rest, and a comparison
-      # against an unverified third-party binary measures that binary.
-      say "  sursa: TiangongCraft/Tenet branch 1.16.5 (ex-Mohist; se compilează)"
-      MODIR="$dir/mohist-src"
-      if [ ! -d "$MODIR" ]; then
-        git clone --depth 1 --branch 1.16.5 https://github.com/TiangongCraft/Tenet "$MODIR" >clone.log 2>&1 \
-          || { say "  clone eșuat"; continue; }
-      fi
-      say "  commit: $(git -C "$MODIR" rev-parse --short HEAD 2>/dev/null)"
-      mstart=$(date +%s)
-      ( cd "$MODIR" && chmod +x ./gradlew && timeout 3000 ./gradlew build --no-daemon -x test >build.log 2>&1 ) || true
-      mb=$(( $(date +%s) - mstart ))
-      launch=$(find "$MODIR" -name '*mohist*.jar' -not -name '*sources*' -not -name '*installer*' 2>/dev/null | head -1)
-      if [ -z "$launch" ]; then
-        say "  build eșuat după ${mb}s; primele erori:"
-        grep -m4 -E "^\* What went wrong|error:|FAILURE" "$MODIR/build.log" 2>/dev/null | cut -c1-150 | sed 's/^/    /' | tee -a "$RECEIPT"
-        continue
-      fi
-      say "  launcher: $(basename "$launch") ($(stat -c%s "$launch" 2>/dev/null) B, build ${mb}s)"
-      cp "$launch" "$dir/server.jar"
+      # Bare Mohist row. History and build live in mohist_build() above
+      # (CORRECTED 2026-12-08: MohistMC/Mohist redirects to TiangongCraft/
+      # Tenet; one release, zero assets; source is the only honest jar).
+      mohist_build "$dir/server.jar" || continue
       ;;
     magma)
       # Same situation: magmafoundation/Magma-Forge has one branch, 1.12.2, and
@@ -290,7 +351,7 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     # which is what happened to arclight-mods-plugins-perf twice, while the
     # inner case already knew about it. Three lists: the for-loop, this branch,
     # and the inner `case`. Keep all three or the row silently does nothing.
-    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust)
+    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack)
       # WHY THE NAME CARRIES "-mods"
       # ----------------------------
       # Until this line existed, every run booted the server jar with an empty
@@ -360,6 +421,12 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # THE SERVER THE OWNER ASKED FOR: mods, plugins, and the profile.
         arclight-mods-plugins-perf) base_jar=arclight; with_mod=no; with_plugins=yes ;;
         oxihybrid-perf) base_jar=arclight; with_mod=yes; with_plugins=yes ;;
+        # item7m: MOHIST + owner pack, the A/B against arclight-mods-plugins
+        # in the SAME run -- same bots, same ramp, same mods and 14 plugins,
+        # only the hybrid base differs. No kernel in this row: the question is
+        # the BASE first (Mohist >= Arclight at boot+compat+60?), Rust on top
+        # comes after the base is chosen.
+        mohist-pack)    base_jar=mohist; with_mod=no; with_plugins=yes ;;
       esac
       case "$base_jar" in
         arclight)
@@ -388,14 +455,29 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           cp -f catserver/server.jar "$dir/server.jar" || { say "  copiere eșuată"; continue; }
           ;;
         forge)     cp -f forge/server.jar "$dir/server.jar" 2>/dev/null || { say "  lipsește jar-ul Forge pregătit"; continue; } ;;
+        mohist)
+          # Same build as the bare `mohist` row, shared function, shared
+          # .mohist-src tree (cacheable across runs).
+          mohist_build "$dir/server.jar" || continue
+          ;;
       esac
       mkdir -p "$dir/mods"
       pack="bench/lineup/modpack/mods"
       n=0
       if [ -d "$pack" ]; then
-        for m in "$pack"/*.jar; do [ -f "$m" ] && cp -f "$m" "$dir/mods/" && n=$((n+1)); done
+        # MODS_EX removes named jars from this arm -- the bisect knob for
+        # "which mod refuses to boot". Patterns are globs matched against the
+        # file name, same shape as owner-mods.yml's exclude groups.
+        for m in "$pack"/*.jar; do
+          [ -f "$m" ] || continue
+          b=$(basename "$m"); skip=0
+          # set -f: a bare '*' (exclude every mod) would otherwise expand to
+          # the cwd's filenames and silently match nothing.
+          set -f; for pat in ${MODS_EX:-}; do case "$b" in $pat) skip=1;; esac; done; set +f
+          if [ "$skip" = 1 ]; then say "  exclus: $b (MODS_EX)"; else cp -f "$m" "$dir/mods/" && n=$((n+1)); fi
+        done
       fi
-      say "  moduri pe server: $n (din $pack)"
+      say "  moduri pe server: $n (din $pack)${MODS_EX:+, MODS_EX=$MODS_EX}"
 
       # PLUGINS, AND THE PROOF THAT THEY LOADED RATHER THAN LANDED.
       # ---------------------------------------------------------
@@ -423,11 +505,26 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           # this bench copy only (e.g. ProtocolLib.jar, which sits on the server
           # thread's packet-send path in the 1.5 s stall dump). The receipt says
           # which were removed; this is never the owner's configuration.
-          for omit in ${HOLD_OMIT_PLUGINS:-}; do
-            if [ -f "$dir/plugins/$omit" ]; then
-              rm -f "$dir/plugins/$omit" && pn=$((pn-1))
-              say "  OMITTED plugin for bench A/B only: $omit"
-            fi
+          # GLOB form (queue item4 bisect): each pattern is matched against
+          # every jar in plugins/, so "Essentials*" removes all EssentialsX
+          # builds and an exact name still works (no wildcard = literal).
+          # Patterns first, under noglob (a bare '*' would become filenames),
+          # then the file glob runs with globbing back on.
+          _pats=()
+          set -f
+          for _p in ${HOLD_OMIT_PLUGINS:-}; do _pats+=("$_p"); done
+          set +f
+          for pat in "${_pats[@]}"; do
+            for f in "$dir/plugins"/*.jar; do
+              [ -f "$f" ] || continue
+              b=$(basename "$f")
+              case "$b" in
+                $pat)
+                  rm -f "$f" && pn=$((pn-1))
+                  say "  OMITTED plugin for bench A/B only: $b (pattern $pat)"
+                  ;;
+              esac
+            done
           done
           # ONE CONFIG KEY, LABELLED. HOLD_PROTOCOL_INJECTION sets ProtocolLib's
           # `injection method` (valid: NETWORK_SERVER_OBJECT, NETWORK_MANAGER_OBJECT,
@@ -739,23 +836,53 @@ PY
     rm -f "$dir/region-console.fifo"
     mkfifo "$dir/region-console.fifo"
     exec 8<>"$dir/region-console.fifo"
-    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
         -jar server.jar nogui < region-console.fifo > stdout.log 2>&1 ) &
   else
-    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
         -jar server.jar nogui > stdout.log 2>&1 ) &
   fi
   pid=$!
   booted=0
+  died=0
   for _ in $(seq 1 300); do
     if grep -qa 'Done (' "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null; then
       booted=$(( $(date +%s) - start )); break
     fi
-    kill -0 "$pid" 2>/dev/null || { say "  procesul a murit înainte de Done"; break; }
+    kill -0 "$pid" 2>/dev/null || { say "  procesul a murit înainte de Done"; died=1; break; }
     sleep 2
   done
+
+  # GUAVA PATCH RETRY (mohist rows): died before Done and we have the modern
+  # jar -> overwrite EVERY libraries/**/guava-*.jar with it and relaunch once.
+  # Covers launchers that re-verify the pre-seeded file and put Guava 20 back.
+  if [ "$booted" -eq 0 ] && [ "$died" = 1 ] && [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
+    n_g=0
+    while IFS= read -r g; do
+      [ -f "$g" ] || continue
+      if cp -f "$MOHIST_GUAVA_JAR" "$g" 2>/dev/null; then
+        n_g=$((n_g+1))
+        say "  guava patch: ${g#"$dir/"} <- guava31"
+      fi
+    done < <(find "$dir/libraries" -name 'guava-*.jar' 2>/dev/null)
+    if [ "$n_g" -gt 0 ]; then
+      say "  guava patch: $n_g jaruri rescrise; re-pornire o dată"
+      rm -f "$dir/stdout.log"
+      ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
+          -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
+          -jar server.jar nogui > stdout.log 2>&1 ) &
+      pid=$!
+      for _ in $(seq 1 300); do
+        if grep -qa 'Done (' "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null; then
+          booted=$(( $(date +%s) - start )); break
+        fi
+        kill -0 "$pid" 2>/dev/null || { say "  procesul a murit din nou (după guava patch)"; break; }
+        sleep 2
+      done
+    fi
+  fi
 
   if [ "$booted" -eq 0 ]; then
     say "  NU A BOOTAT -- nu se măsoară jucători pe el"
@@ -975,7 +1102,29 @@ PY
     python3 tools/ci/steady_profile.py "$pid" "$dir" "$PLAYERS" "$procs" &
     profile_pid=$!
   fi
+  # TRIGGERED DUMP: the fixed 40 s / 90 s dumps kept catching a healthy
+  # server, because the silence lasts ~30 s inside a window nobody can
+  # predict. The bots already print keepalive_gap_max_ms every 5 s; the first
+  # line that crosses 20 s fires two thread dumps 8 s apart and stops. This
+  # is the instrument that catches the moment instead of guessing it.
+  trigger_pid=""
+  if [ "${HOLD_DIAG_STALL:-0}" = 1 ]; then
+    (
+      for _ in $(seq 1 180); do
+        if grep -aEq '"keepalive_gap_max_ms":([2-9][0-9]{4}|[0-9]{6})' "$dir/hold.raw.txt" 2>/dev/null; then
+          say "  TRIGGERED dump: keepalive gap a trecut 20s"
+          timeout 15 jcmd "$pid" Thread.print > "$dir/stall-triggered.txt" 2>&1 || true
+          sleep 8
+          timeout 15 jcmd "$pid" Thread.print > "$dir/stall-triggered-2.txt" 2>&1 || true
+          break
+        fi
+        sleep 2
+      done
+    ) &
+    trigger_pid=$!
+  fi
   for hp in $hold_pids; do wait "$hp" 2>/dev/null || true; done
+  [ -z "$trigger_pid" ] || wait "$trigger_pid" 2>/dev/null || true
   if [ -n "$mcmt_dump_pid" ]; then wait "$mcmt_dump_pid" 2>/dev/null || true; fi
   if [ -n "$region_save_pid" ]; then
     wait "$region_save_pid" 2>/dev/null || say "  INVALID: save command scheduling failed"
@@ -1087,6 +1236,29 @@ PY2
   # shards disagree is not a row: three shards holding and one collapsing is a
   # fact about the server that a single average would erase.
   grep -a '^VERDICT' "$dir/hold.txt" | sed 's/^/  shard /' | tee -a "$RECEIPT" >/dev/null || true
+  # THE BOT'S OWN HEALTH, FROM THE STATUS LINE THAT ALREADY EXISTS.
+  # loop_lag p99 says this Node process could not read; keepalive_gap says the
+  # server sent nothing. Both were printed every 5 s and thrown away, and they
+  # are the two halves of every "Timed out" this project has chased.
+  if grep -aq '^HOLD_STATUS' "$dir/hold.txt"; then
+    grep -a '^HOLD_STATUS' "$dir/hold.txt" | sed 's/^HOLD_STATUS //' \
+      | python3 -c '
+import json, sys
+lag, gap = [], []
+for line in sys.stdin:
+    try:
+        d = json.loads(line)
+    except Exception:
+        continue
+    if "loop_lag_p99_ms" in d:
+        lag.append(d["loop_lag_p99_ms"])
+    if "keepalive_gap_max_ms" in d:
+        gap.append(d["keepalive_gap_max_ms"])
+if lag or gap:
+    print("  bot health: loop_lag p99 max %s ms | keepalive gap max %s ms (esantioane la 5s)"
+          % (max(lag) if lag else "?", max(gap) if gap else "?"))
+' | tee -a "$RECEIPT"
+  fi
   if [ -s "$dir/hold.jsonl" ]; then
     # SHARDS, SUMMED HONESTLY.
     #
@@ -1143,6 +1315,36 @@ PY
     say "  ce a spus node (primele 20 de linii):"
     head -20 "$dir/hold.txt" 2>/dev/null | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
   fi
+
+  # THE SERVER THREAD'S OWN FRAME, WHEN THE HOLD WENT WRONG.
+  # stall-*.txt exists only when HOLD_DIAG_STALL=1 and the runner dies with it:
+  # the artifact is unreachable from here. The Server thread's stack is the one
+  # thing a "Timed out" kick cannot say -- waiting on WHAT? The dump goes into
+  # the receipt, the receipt into the step summary, and that is the only channel
+  # which has ever reached this repo.
+  # THREE EXTRACTS, BECAUSE ONE THREAD NEVER EXPLAINED A 30 s SILENCE.
+  # Server thread: is the tick loop waiting or working. Lock waits: is
+  # something holding a monitor the tick needs. Eventloop: the netty threads
+  # that actually flush bytes -- the rust hook lives there, and a stall in
+  # native code leaves the Server thread happily parked while the wire goes
+  # quiet. Each extract is capped; the receipt must stay readable.
+  for sf in "$dir/stall-40.txt" "$dir/stall-90.txt" \
+            "$dir/stall-triggered.txt" "$dir/stall-triggered-2.txt"; do
+    [ -s "$sf" ] || continue
+    say "  --- $(basename "$sf") :: Server thread ---"
+    awk '/^"Server thread"/{f=1} f{print; n++} f && n>25{exit}' "$sf" \
+      | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
+    if grep -aq "waiting to lock" "$sf"; then
+      say "  --- $(basename "$sf") :: blocate ---"
+      grep -a -A6 "waiting to lock" "$sf" | cut -c1-170 | sed 's/^/    /' \
+        | tee -a "$RECEIPT"
+    fi
+    if grep -aqE '"(epoll|nioEventLoop)' "$sf"; then
+      say "  --- $(basename "$sf") :: eventloop ---"
+      grep -a -A5 -E '"(epoll|nioEventLoop)' "$sf" | head -40 \
+        | cut -c1-170 | sed 's/^/    /' | tee -a "$RECEIPT"
+    fi
+  done
 
   # No per-player cost or extrapolated capacity: population, startup and
   # server/bot CPU may vary. They require a controlled, measured comparison.

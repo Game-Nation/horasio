@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `5dd27bb8187bd4495c6b1a64ef6d08142254d2bc` (default branch `main`).
+- Licence: AGPL-3.0. REIMPLEMENT only (idea, not code).
+- Workflows: none (no `.github/workflows` returned by the API).
+- Perf-relevant files (names only): `crates/server/src/game/perf_report.rs`, `crates/server/src/game/commands/perf.rs` (an in-server perf report command), `crates/server/src/game/profile_cache.rs`.
+- Decision: REIMPLEMENT (AGPL-3.0). The in-server perf report idea matches the one noted for Pumpkin. Not adopted.

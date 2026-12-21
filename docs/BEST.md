@@ -49,7 +49,7 @@ The tick instrument records `MinecraftServer.func_71217_p(BooleanSupplier)`;
 report it as tick-method p50/p95 from the continuously confirmed 30-bot window.
 CPU is the server-process median as percent of the runner's reported cores; RAM
 is process RSS, not heap reservation or whole-host memory. The GC maximum is
-parsed from the full run log and includes boot/join/shutdown, not just the hold
+parsed from the full run log and includes boot/join/shutdown, not only the hold
 window. Each heap stratum is compared only with its own matched arms; do not
 compare absolute values between two different matrix runners.
 

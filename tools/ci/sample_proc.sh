@@ -23,6 +23,8 @@ cores=$(nproc 2>/dev/null || echo 1)
 t0=$(date +%s%N)
 prev_ticks=""
 prev_t="$t0"
+prev_st=""
+prev_total=""
 
 while kill -0 "$PID" 2>/dev/null; do
   stat=$(cat "/proc/$PID/stat" 2>/dev/null) || break
@@ -40,8 +42,32 @@ while kill -0 "$PID" 2>/dev/null; do
   if [ -n "$prev_ticks" ] && [ "$interval_ms" -gt 0 ] && [ "$ticks" -ge "$prev_ticks" ]; then
     pct=$(( (ticks - prev_ticks) * 100000 / clk / interval_ms ))
   fi
+  # THE VM'S OWN LOSS, NOT THE PROCESS'S. A shared runner can be starved by a
+  # neighbour while this process sits at 30% CPU, and the bots then miss a
+  # keep-alive for a reason that has nothing to do with the server. /proc/stat
+  # field 8 (steal) over the same interval, as hundredths of a percent of the
+  # machine's total time -- the number `top` prints as `st`.
+  st_now=""
+  total_now=""
+  # $9 is steal ($8 is softirq -- getting this wrong once measured softirq as
+  # if the neighbour had taken the machine, and the field is exactly why the
+  # comment names positions instead of trusting the eye).
+  if sline=$(awk 'NR==1{print $9, $2+$3+$4+$5+$6+$7+$8+$9}' /proc/stat 2>/dev/null) \
+       && [ -n "$sline" ]; then
+    # shellcheck disable=SC2086  # two fields by design
+    set -- $sline
+    st_now=$1
+    total_now=$2
+  fi
+  steal_pct=0
+  if [ -n "$prev_st" ] && [ -n "$st_now" ] && [ -n "$prev_total" ] \
+       && [ "$total_now" -gt "$prev_total" ] && [ "$st_now" -ge "$prev_st" ]; then
+    steal_pct=$(( (st_now - prev_st) * 10000 / (total_now - prev_total) ))
+  fi
+  [ -n "$st_now" ] && prev_st=$st_now
+  [ -n "$total_now" ] && prev_total=$total_now
   prev_ticks="$ticks"
   prev_t="$t1"
-  printf '%s\t%s\t%s\t%s\t%s\n' "$el" "$pct" "${rss:-0}" "$cores" "$((t1 / 1000000))" >> "$OUT"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$el" "$pct" "${rss:-0}" "$cores" "$((t1 / 1000000))" "$steal_pct" >> "$OUT"
   sleep 2
 done

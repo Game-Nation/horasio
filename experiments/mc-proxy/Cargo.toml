@@ -1,0 +1,34 @@
+[package]
+name = "mc-proxy"
+version = "0.1.0"
+edition = "2021"
+
+# ONE DEPENDENCY, AND IT IS A HARVEST (rung 3, turn 24).
+# =======================================================
+# Until rung 3 this was ZERO dependencies on purpose: a transparent byte pump
+# needs no codec. Compression termination -- the offload rung 3 requires,
+# because forwarding alone does not pay (turn-16 gate) -- needs a deflate
+# implementation, and the owner's rule is to TAKE it, not write it:
+#
+#   flate2 + zlib-rs = the same crate native/kernels/packet_zlib ships,
+#   chosen there because Horizon uses it for the identical job. Deflate is a
+#   30-year-old format with a dozen subtle decisions; a hand-rolled version
+#   is a source of corruption bugs (see packet_zlib/Cargo.toml for the full
+#   argument). Transparent mode still needs nothing and is the default.
+#
+# Build-time network is required (crates.io); the runtime binary needs none.
+
+[dependencies]
+flate2 = { version = "1.1", default-features = false, features = ["zlib-rs", "runtime_detection"] }
+
+[[bin]]
+name = "mc-proxy"
+path = "src/main.rs"
+
+[lib]
+name = "mc_proxy"
+path = "src/lib.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1

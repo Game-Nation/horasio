@@ -1,0 +1,119 @@
+=== cell log (tail)
+got mapperbase-1.16.5-2.4.0.0.jar (222545 bytes)
+got supplementaries-1.16.5-0.18.4b.jar (13904480 bytes)
+got modernfix-forge-5.18.0+mc1.16.5.jar (867079 bytes)
+got player-animation-lib-forge-0.4.0+1.16.5.jar (161419 bytes)
+got ferritecore-2.1.1-forge.jar (108557 bytes)
+got emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar (665096 bytes)
+got roadstuff-1.16.5-4.3.0.jar (3919117 bytes)
+got selene-1.16.5-1.9.0.jar (218460 bytes)
+got voicechat-forge-1.16.5-2.3.23.jar (7839781 bytes)
+got EssentialsX-2.20.1.jar (3070345 bytes)
+got EssentialsXChat-2.20.1.jar (17829 bytes)
+modlist: 11 new file(s)
+mods installed: 9
+boot: 169s
+settling 90s
+idle: cpu=2.40% rss=1381MB
+level: 100 players, 240 s of play
+loadbot flags: --fml
+gc: pauses=131 total=1456.313ms worst=65.183ms
+server said: tps=20.000 tick_p50=0.106ms tick_p95=0.290 overruns=0 windows=40
+FAILED: asked for 100 players and the bot report says 0 joined -- the report is missing or the run never held a bot. Not writing a row that would read as a server limit.
+
+=== boot.log (tail)
+--- srv-lineup/catserver-stock-1/boot.log
+[08:28:49] [User Authenticator #81/INFO]: UUID of player OxiBot80 is dd499d33-bbae-37bf-90cf-3b3f43f5887f
+[08:28:49] [Server thread/INFO]: com.mojang.authlib.GameProfile@2a9beab4[id=dd499d33-bbae-37bf-90cf-3b3f43f5887f,name=OxiBot80,properties={},legacy=false] (/127.0.0.1:32846) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:49] [User Authenticator #82/INFO]: UUID of player OxiBot81 is c9ccc3a7-27ff-3430-a1bf-01a72c837ac8
+[08:28:49] [Server thread/INFO]: com.mojang.authlib.GameProfile@20fdfa94[id=c9ccc3a7-27ff-3430-a1bf-01a72c837ac8,name=OxiBot81,properties={},legacy=false] (/127.0.0.1:32856) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:50] [User Authenticator #83/INFO]: UUID of player OxiBot82 is c2bb279b-4fa5-3e24-aec3-9ba83082989b
+[08:28:50] [Server thread/INFO]: com.mojang.authlib.GameProfile@4c059643[id=c2bb279b-4fa5-3e24-aec3-9ba83082989b,name=OxiBot82,properties={},legacy=false] (/127.0.0.1:32872) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:50] [User Authenticator #84/INFO]: UUID of player OxiBot83 is 5e210a27-24f3-3446-80fa-464b99e68931
+[08:28:50] [Server thread/INFO]: com.mojang.authlib.GameProfile@17dcddb[id=5e210a27-24f3-3446-80fa-464b99e68931,name=OxiBot83,properties={},legacy=false] (/127.0.0.1:32884) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:50] [User Authenticator #85/INFO]: UUID of player OxiBot84 is f70259df-ce99-3be5-9751-f34da0c3cb25
+[08:28:50] [Server thread/INFO]: com.mojang.authlib.GameProfile@7446590a[id=f70259df-ce99-3be5-9751-f34da0c3cb25,name=OxiBot84,properties={},legacy=false] (/127.0.0.1:32898) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:50] [User Authenticator #86/INFO]: UUID of player OxiBot85 is 89219bda-c9bd-33e7-ac99-0c51dafe9ae3
+[08:28:51] [Server thread/INFO]: com.mojang.authlib.GameProfile@3ba0244c[id=89219bda-c9bd-33e7-ac99-0c51dafe9ae3,name=OxiBot85,properties={},legacy=false] (/127.0.0.1:32908) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:51] [User Authenticator #87/INFO]: UUID of player OxiBot86 is b960336b-fa0a-3fdb-9a6e-77684a83ec2b
+[08:28:51] [Server thread/INFO]: com.mojang.authlib.GameProfile@5b770af5[id=b960336b-fa0a-3fdb-9a6e-77684a83ec2b,name=OxiBot86,properties={},legacy=false] (/127.0.0.1:32920) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:51] [User Authenticator #88/INFO]: UUID of player OxiBot87 is 4672e820-48de-3551-ad67-e6633ec5b375
+[08:28:51] [Server thread/INFO]: com.mojang.authlib.GameProfile@340b1755[id=4672e820-48de-3551-ad67-e6633ec5b375,name=OxiBot87,properties={},legacy=false] (/127.0.0.1:32926) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:51] [User Authenticator #89/INFO]: UUID of player OxiBot88 is 2fb4f350-d6d3-3b23-838c-c5a2e20c4e50
+[08:28:51] [Server thread/INFO]: com.mojang.authlib.GameProfile@72c386d7[id=2fb4f350-d6d3-3b23-838c-c5a2e20c4e50,name=OxiBot88,properties={},legacy=false] (/127.0.0.1:32940) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:52] [User Authenticator #90/INFO]: UUID of player OxiBot89 is a4291d14-a2e0-3884-80f2-cd9c19dc426b
+[08:28:52] [Server thread/INFO]: com.mojang.authlib.GameProfile@48fb5e87[id=a4291d14-a2e0-3884-80f2-cd9c19dc426b,name=OxiBot89,properties={},legacy=false] (/127.0.0.1:32950) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:52] [User Authenticator #91/INFO]: UUID of player OxiBot90 is 4bc45122-62cc-336a-9448-f6e844975999
+[08:28:52] [Server thread/INFO]: com.mojang.authlib.GameProfile@2bb8d5cf[id=4bc45122-62cc-336a-9448-f6e844975999,name=OxiBot90,properties={},legacy=false] (/127.0.0.1:32952) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:52] [User Authenticator #92/INFO]: UUID of player OxiBot91 is ce40af30-bc66-32d2-8c18-76e943f5e36c
+[08:28:52] [Server thread/INFO]: com.mojang.authlib.GameProfile@47e5de52[id=ce40af30-bc66-32d2-8c18-76e943f5e36c,name=OxiBot91,properties={},legacy=false] (/127.0.0.1:32966) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:53] [User Authenticator #93/INFO]: UUID of player OxiBot92 is 89a880a9-b5dc-38c0-b7d4-f27d6b2def46
+[08:28:53] [Server thread/INFO]: com.mojang.authlib.GameProfile@29fe0d47[id=89a880a9-b5dc-38c0-b7d4-f27d6b2def46,name=OxiBot92,properties={},legacy=false] (/127.0.0.1:32968) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:53] [User Authenticator #94/INFO]: UUID of player OxiBot93 is 7dc1b248-04c4-3448-bd5d-3904af63dcf5
+[08:28:53] [Server thread/INFO]: com.mojang.authlib.GameProfile@3b636199[id=7dc1b248-04c4-3448-bd5d-3904af63dcf5,name=OxiBot93,properties={},legacy=false] (/127.0.0.1:32972) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:53] [User Authenticator #95/INFO]: UUID of player OxiBot94 is eb67c329-0105-34fc-b362-6c693e36ee2b
+[08:28:53] [Server thread/INFO]: com.mojang.authlib.GameProfile@5698cd97[id=eb67c329-0105-34fc-b362-6c693e36ee2b,name=OxiBot94,properties={},legacy=false] (/127.0.0.1:32986) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:53] [User Authenticator #96/INFO]: UUID of player OxiBot95 is bed87aea-0537-35db-8cd7-812da3b7940f
+[08:28:54] [Server thread/INFO]: com.mojang.authlib.GameProfile@3f669e58[id=bed87aea-0537-35db-8cd7-812da3b7940f,name=OxiBot95,properties={},legacy=false] (/127.0.0.1:32996) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:54] [User Authenticator #97/INFO]: UUID of player OxiBot96 is 545f92db-3f29-3e1f-8481-2700a0ce9290
+[08:28:54] [Server thread/INFO]: com.mojang.authlib.GameProfile@662b28c6[id=545f92db-3f29-3e1f-8481-2700a0ce9290,name=OxiBot96,properties={},legacy=false] (/127.0.0.1:33000) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:54] [User Authenticator #98/INFO]: UUID of player OxiBot97 is e8a2203c-7897-3d52-b764-02ab68a4160c
+[08:28:54] [Server thread/INFO]: com.mojang.authlib.GameProfile@46e4e233[id=e8a2203c-7897-3d52-b764-02ab68a4160c,name=OxiBot97,properties={},legacy=false] (/127.0.0.1:33006) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:54] [User Authenticator #99/INFO]: UUID of player OxiBot98 is 2d13eeae-4f9a-3ef4-958a-93a6077edbb4
+[08:28:54] [Server thread/INFO]: com.mojang.authlib.GameProfile@56807b0d[id=2d13eeae-4f9a-3ef4-958a-93a6077edbb4,name=OxiBot98,properties={},legacy=false] (/127.0.0.1:33008) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:55] [User Authenticator #100/INFO]: UUID of player OxiBot99 is e9ea65c1-db59-340f-a2cf-c003abab3ce3
+[08:28:55] [Server thread/INFO]: com.mojang.authlib.GameProfile@5d9fbbdb[id=e9ea65c1-db59-340f-a2cf-c003abab3ce3,name=OxiBot99,properties={},legacy=false] (/127.0.0.1:33014) lost connection: Internal Exception: java.lang.IndexOutOfBoundsException: index: 1, length: 102 (expected: range(0, 32))
+[08:28:55] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.290 ms. Mean TPS: 20.000
+[08:28:55] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.004 ms. Mean TPS: 20.000
+[08:28:55] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.003 ms. Mean TPS: 20.000
+[08:28:55] [Server thread/INFO]: Overall: Mean tick time: 0.389 ms. Mean TPS: 20.000
+[08:29:00] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.251 ms. Mean TPS: 20.000
+[08:29:00] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:00] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:00] [Server thread/INFO]: Overall: Mean tick time: 0.295 ms. Mean TPS: 20.000
+[08:29:05] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.234 ms. Mean TPS: 20.000
+[08:29:05] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:05] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:05] [Server thread/INFO]: Overall: Mean tick time: 0.255 ms. Mean TPS: 20.000
+[08:29:10] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.246 ms. Mean TPS: 20.000
+[08:29:10] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:10] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:10] [Server thread/INFO]: Overall: Mean tick time: 0.267 ms. Mean TPS: 20.000
+[08:29:15] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.208 ms. Mean TPS: 20.000
+[08:29:15] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:15] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:15] [Server thread/INFO]: Overall: Mean tick time: 0.225 ms. Mean TPS: 20.000
+[08:29:20] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.214 ms. Mean TPS: 20.000
+[08:29:20] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:20] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:20] [Server thread/INFO]: Overall: Mean tick time: 0.233 ms. Mean TPS: 20.000
+[08:29:25] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.225 ms. Mean TPS: 20.000
+[08:29:25] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:25] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:25] [Server thread/INFO]: Overall: Mean tick time: 0.244 ms. Mean TPS: 20.000
+[08:29:30] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.216 ms. Mean TPS: 20.000
+[08:29:30] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:30] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:30] [Server thread/INFO]: Overall: Mean tick time: 0.234 ms. Mean TPS: 20.000
+[08:29:35] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.232 ms. Mean TPS: 20.000
+[08:29:35] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:35] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:35] [Server thread/INFO]: Overall: Mean tick time: 0.252 ms. Mean TPS: 20.000
+[08:29:40] [Server thread/INFO]: Dim minecraft:overworld (minecraft:overworld): Mean tick time: 0.229 ms. Mean TPS: 20.000
+[08:29:40] [Server thread/INFO]: Dim minecraft:the_nether (minecraft:the_nether): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:40] [Server thread/INFO]: Dim minecraft:the_end (minecraft:the_end): Mean tick time: 0.002 ms. Mean TPS: 20.000
+[08:29:40] [Server thread/INFO]: Overall: Mean tick time: 0.246 ms. Mean TPS: 20.000
+
+=== mods that were installed
+total 27280
+drwxr-xr-x  2 runner runner     4096 Dec 19 08:23 .
+drwxr-xr-x 13 runner runner     4096 Dec 19 08:26 ..
+-rw-r--r--  1 runner runner   665096 Dec 19 08:23 emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+-rw-r--r--  1 runner runner   108557 Dec 19 08:23 ferritecore-2.1.1-forge.jar
+-rw-r--r--  1 runner runner   222545 Dec 19 08:23 mapperbase-1.16.5-2.4.0.0.jar
+-rw-r--r--  1 runner runner   867079 Dec 19 08:23 modernfix-forge-5.18.0+mc1.16.5.jar
+-rw-r--r--  1 runner runner   161419 Dec 19 08:23 player-animation-lib-forge-0.4.0+1.16.5.jar
+-rw-r--r--  1 runner runner  3919117 Dec 19 08:23 roadstuff-1.16.5-4.3.0.jar
+-rw-r--r--  1 runner runner   218460 Dec 19 08:23 selene-1.16.5-1.9.0.jar
+-rw-r--r--  1 runner runner 13904480 Dec 19 08:23 supplementaries-1.16.5-0.18.4b.jar
+-rw-r--r--  1 runner runner  7839781 Dec 19 08:23 voicechat-forge-1.16.5-2.3.23.jar

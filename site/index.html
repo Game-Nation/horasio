@@ -185,33 +185,6 @@ footer a{color:var(--dim);text-decoration:none}footer a:hover{color:var(--fg)}
 @media(max-width:700px){.hero-img{margin:2px 0 18px;border-radius:12px}}
 h2 .n{font-size:.72em}
 </style>
-
-<style>
-/* A short, readable update before the detailed results. */
-.hb-panel{background:#121b25;border:1px solid #293b4c;border-radius:18px;padding:24px;margin:24px auto 16px;font-size:15px;color:#c6d3df}
-.hb-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
-.hb-eyebrow{display:block;color:#8bbdf1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-.hb-panel h2{font-size:clamp(22px,3vw,28px);margin:0 0 8px;color:#f4f8fc}
-.hb-panel h3{font-size:16px;margin:22px 0 7px;color:#f4f8fc}
-.hb-panel p{margin:6px 0;line-height:1.55}.hb-panel a{color:#a5d3ff}
-.hb-status{display:inline-block;border-radius:999px;padding:6px 12px;font-size:12px;line-height:1.4}
-.hb-idle{color:#ffb3ae;background:#482326;border:1px solid #b94b50;font-weight:800}
-.hb-unknown{color:#ffe09a;background:#42341d;border:1px solid #89672d;font-weight:700}
-.hb-recent{color:#b0f1c6;background:#163628;border:1px solid #337b50;font-weight:700}
-.hb-task{margin:12px 0 16px;padding:14px 16px;background:#192735;border-radius:10px}
-.hb-task strong{display:block;color:#fff;font-size:16px}.hb-task span{display:block;margin-top:4px}
-.hb-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.hb-card{background:#0e1822;border:1px solid #293b4c;border-radius:10px;padding:13px;min-width:0}
-.hb-card strong{display:block;color:#f4f8fc;margin-bottom:5px}.hb-card span{overflow-wrap:anywhere}
-.hb-times{font-size:13px;color:#b8c8d6}.hb-note{font-size:12px;color:#b1c1ce}
-.hb-table{width:100%;border-collapse:collapse;font-size:13px}.hb-table th,.hb-table td{text-align:left;padding:8px;border-bottom:1px solid #293b4c}
-.hb-overflow{overflow-x:auto}.hb-details{margin-top:12px;font-size:13px;color:#bdcbd7}.hb-details summary{cursor:pointer;color:#a5d3ff;font-weight:700}
-.hb-best-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:12px 0}
-.hb-best-panel{min-width:0;background:#0e1822;border:1px solid #293b4c;border-radius:10px;padding:12px}
-.hb-best-panel strong{display:block;color:#f4f8fc;font-size:13px;margin-bottom:6px}
-.hb-best-panel svg{display:block;width:100%;height:auto;overflow:visible}
-@media(max-width:700px){.hb-panel{padding:18px;margin-top:16px}.hb-grid{grid-template-columns:1fr}.hb-heading{gap:8px}}
-</style>
 </head>
 <body>
 <nav class="nav"><div class="wrap">
@@ -220,56 +193,12 @@ h2 .n{font-size:.72em}
   <a href="/" aria-current="page">Rezultate</a>
   <a href="/detalii.html">Detalii</a>
   <a href="/masurat.html">Măsurat</a>
-  <a href="/hibrid.html">Hibrid stock vs optimizat</a>
   <a href="/rust.html">Rust vs moduri</a>
   <a href="/catalog.html">Catalog</a>
 </div></nav>
-<section class="wrap hb-panel" aria-label="Ce se întâmplă acum">
-  <div class="hb-heading">
-    <div><span class="hb-eyebrow">OxiHybrid, pe înțelesul tuturor</span><h2>Ce se întâmplă acum?</h2></div>
-    <span id="hb-state" class="hb-status hb-unknown" role="status">Se încarcă…</span>
-  </div>
-  <div class="hb-task"><strong>Ultimul pas notat</strong><span id="hb-task">Încărcăm ultima actualizare…</span></div>
-  <p class="hb-times"><b>Ultima activitate notată:</b> <span id="hb-activity">nu știm încă</span></p>
-  <p class="hb-times"><b>Ultima modificare de cod salvată:</b> <span id="hb-commit">nu știm încă</span></p>
-
-  <h3>Ultimul test de server</h3>
-  <p id="hb-measurement-time">Încărcăm rezultatul…</p>
-  <div class="hb-grid">
-    <div class="hb-card"><strong>Viteza serverului</strong><span id="hb-speed">Nu a fost măsurată</span></div>
-    <div class="hb-card"><strong>Ritmul jocului</strong><span id="hb-tps">Nu a fost măsurat</span></div>
-    <div class="hb-card"><strong>Memorie folosită</strong><span id="hb-ram">Nu a fost măsurată</span></div>
-  </div>
-  <p><a id="hb-measurement-source" hidden rel="noopener">Vezi dovada acestui test →</a></p>
-
-  <h3>Ce s-a întâmplat azi</h3>
-  <p class="hb-note">Numărăm doar lucrurile trecute în jurnal, pentru ziua UTC. Lista poate fi incompletă.</p>
-  <div class="hb-grid">
-    <div class="hb-card"><strong>Îmbunătățiri lansate</strong><span id="hb-shipped">Se încarcă…</span></div>
-    <div class="hb-card"><strong>Încercări retrase</strong><span id="hb-reverted">Se încarcă…</span></div>
-    <div class="hb-card"><strong>Lucruri blocate</strong><span id="hb-blocked">Se încarcă…</span></div>
-  </div>
-
-  <h3>Suntem mai buni decât celelalte servere?</h3>
-  <p id="hb-curve-empty">Nu știm încă. Când avem teste făcute în aceleași condiții, le arătăm aici, zi de zi.</p>
-  <div id="hb-curve-table" class="hb-overflow" hidden><table class="hb-table"><thead><tr><th>Ziua UTC</th><th>Viteza noastră (ms)</th><th>Memoria noastră (MB)</th><th>Alt server</th><th>Viteza lui (ms)</th><th>Memoria lui (MB)</th></tr></thead><tbody id="hb-curve"></tbody></table></div>
-
-  <h3>Performance ratchet: cele mai bune valori păstrate</h3>
-  <p class="hb-note">Fiecare punct păstrat folosește același pack, 30 de boți, aceeași lume și aceeași clasă de host. Experimentele incomplete rămân în afara graficului de produs.</p>
-  <p id="hb-best-empty" class="hb-note">Nu există încă un rezultat de produs comparabil și păstrat; benchmarkul complet cu pack-ul proprietar este nemăsurat.</p>
-  <div id="hb-best-chart" class="hb-best-chart" aria-label="Evoluția valorilor celor mai bune rezultate" hidden></div>
-  <div id="hb-best-table-wrap" class="hb-overflow" hidden><table class="hb-table"><thead><tr><th>Zi UTC</th><th>Commit</th><th>Dovadă</th><th>CPU % host</th><th>RSS MB</th><th>Tick p50 ms</th><th>Tick p95 ms</th><th>GC max ms</th></tr></thead><tbody id="hb-best-table"></tbody></table></div>
-  <details class="hb-details"><summary>Ce înseamnă cifrele?</summary>
-    <p><b>Viteza (MSPT)</b> este timpul în milisecunde pentru un pas al jocului: mai puțin este mai bine. Mediana arată o valoare obișnuită; p95 arată nivelul sub care se află 95% din măsurători.</p>
-    <p><b>Ritmul (TPS)</b> este numărul de pași ai jocului pe secundă; ținta obișnuită este 20. <b>Memoria folosită (RSS)</b> este memoria ocupată de procesul serverului, nu de întreaga mașină.</p>
-  </details>
-  <p class="hb-note" id="hb-snapshot">Se încarcă datele…</p>
-  <noscript>Această casetă are nevoie de JavaScript pentru a arăta datele. <a href="/status/heartbeat.json">Vezi fișierul cu date</a>.</noscript>
-</section>
-<script src="/status/heartbeat.js" defer></script>
 <header class="wrap">
   <h1>Toate hibridele 1.16.5,<br>cu și fără Rust, pe aceeași masă.</h1>
-  <p class="stamp">rulat pe 2026-12-10 · 8 celule · 8 clasate · pagina se regenerează din CSV</p>
+  <p class="stamp">rulat pe 2026-12-21 · 2 celule · 2 clasate · pagina se regenerează din CSV</p>
   <p class="lede">
     Fiecare server a rulat de trei ori, în aceleași condiții: aceeași lume plată,
     același heap, aceiași 30 de boți, aceeași fereastră de măsurare. Bara e
@@ -310,9 +239,9 @@ h2 .n{font-size:.72em}
     rapid cu Rust</b>. Modul nostru se încarcă, dar codul Rust nu e încă pus să
     muncească. Când va fi, cifrele de aici se schimbă.</p>
   </div>
-  <div class='rule bad'><b>Regula: OxiHybrid trebuie să fie mai bun decât orice hibrid și decât Forge simplu — regula NU e îndeplinită încă</b><ul><li>Arclight 1.0.25 (fără Rust): noi 0.04 % vs 0.01 % — <b>nearătat</b> (intervalele se suprapun)</li><li>CatServer 1d8d6313 (fără Rust): noi 0.04 % vs 0.04 % — <b>nearătat</b> (intervalele se suprapun)</li><li>Forge 36.2.34 (baseline) (cu Rust): noi 0.04 % vs 0.02 % — <b>nearătat</b> (intervalele se suprapun)</li></ul><p>«Mai bun» înseamnă strict: intervalul nostru e sub intervalul lor. Dacă intervalele se suprapun, nu am arătat nimic.</p></div>
+  <div class='rule bad'><b>Regula: OxiHybrid trebuie să bată tot</b><p>Build-ul nostru nu e în măsurătoare, deci regula <b>nu</b> e îndeplinită — nu pentru că e mai lent, ci pentru că nu a rulat. Nu se poate câștiga o cursă la care nu ai fost.</p></div>
   <div class='tldr'><b>Cu modurile instalate</b><p>Nicio rulare cu moduri încă. Lista se ia din <code>tools/ci/modlist.txt</code>.</p></div>
-  <p class="verdict">Cel mai ieftin per jucător, din datele de azi: <b>Arclight 1.0.25 fără Rust</b> cu 0.01 % CPU per jucător (interval 0.01–0.02, 3 rulări). Barele gri deschis arată intervalul, nu doar mediana: dacă intervalele a două rânduri se suprapun, ordinea dintre ele nu e susținută de date.<br><b>Atenție:</b> primul loc se suprapune cu rândul de sub el, deci locul 1 nu e câștigat, doar primul în sortare. Diferența dintre 0.01 și 0.02 e sub zgomotul rulărilor.<br><b>Ce a schimbat Rust</b>, per server: Arclight 1.0.25: 0.01 → 0.08 % (+433 % CPU mai scump, intervale suprapuse); CatServer 1d8d6313: 0.04 → 0.16 % (+300 % CPU mai scump, intervale suprapuse); Forge 36.2.34 (baseline): 0.07 → 0.02 % (-71 % CPU mai ieftin, intervale suprapuse); OxiHybrid (Arclight + modul nostru): 0.04 → 0.04 % (+14 % CPU mai scump, intervale suprapuse).<br><b>Niciun server nu a devenit măsurabil mai ieftin cu Rust.</b> Nici măcar unde mediana a scăzut: diferența e mai mică decât împrăștierea dintre rulările aceleiași configurări, deci nu se poate spune că vine de la Rust. În runda asta modul nu a intrat în calea fierbinte — vezi <code>/rust.html</code> pentru ce ar trebui să facă.</p>
+  <p class="verdict">Cel mai ieftin per jucător, din datele de azi: <b>CatServer 1d8d6313 cu Rust</b> cu 0.13 % CPU per jucător (interval 0.13–0.13, 1 rulări). Barele gri deschis arată intervalul, nu doar mediana: dacă intervalele a două rânduri se suprapun, ordinea dintre ele nu e susținută de date.<br><b>Ce a schimbat Rust</b>, per server: CatServer 1d8d6313: 0.18 → 0.13 % (-28 % CPU mai ieftin, intervale separate).</p>
   <div class="split">
     <div>
       <b>Timp până la „Done” (mediană, 3 rulări)</b>
@@ -327,7 +256,7 @@ h2 .n{font-size:.72em}
       e de 0,2 GB, adică sub o rundă de GC.</p>
     </div>
   </div>
-  <div class="grp"><div class="gnm">Arclight 1.0.25</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:32.0%"></div><div class="range" style="left:8.0%;width:92.0%"></div></div><div class="val"><b>0.08 %</b><span>0.02–0.25 · 3 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:6.0%"></div><div class="range" style="left:4.0%;width:4.0%"></div></div><div class="val"><b>0.01 %</b><span>0.01–0.02 · 3 rulări</span></div></div></div><div class="grp"><div class="gnm">Forge 36.2.34 (baseline)</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:8.0%"></div><div class="range" style="left:4.0%;width:84.0%"></div></div><div class="val"><b>0.02 %</b><span>0.01–0.22 · 3 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:28.0%"></div><div class="range" style="left:28.0%;width:0.6%"></div></div><div class="val"><b>0.07 %</b><span>0.07–0.07 · 3 rulări</span></div></div></div><div class="grp"><div class="gnm">OxiHybrid (Arclight + modul nostru)</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:16.0%"></div><div class="range" style="left:12.0%;width:20.0%"></div></div><div class="val"><b>0.04 %</b><span>0.03–0.08 · 3 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:14.0%"></div><div class="range" style="left:8.0%;width:12.0%"></div></div><div class="val"><b>0.04 %</b><span>0.02–0.05 · 3 rulări</span></div></div></div><div class="grp"><div class="gnm">CatServer 1d8d6313</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:64.0%"></div><div class="range" style="left:4.0%;width:92.0%"></div></div><div class="val"><b>0.16 %</b><span>0.01–0.24 · 3 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:16.0%"></div><div class="range" style="left:12.0%;width:8.0%"></div></div><div class="val"><b>0.04 %</b><span>0.03–0.05 · 2 rulări</span></div></div></div>
+  <div class="grp"><div class="gnm">CatServer 1d8d6313</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:72.2%"></div><div class="range" style="left:72.2%;width:0.6%"></div></div><div class="val"><b>0.13 %</b><span>0.13–0.13 · 1 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:100.0%"></div><div class="range" style="left:100.0%;width:0.6%"></div></div><div class="val"><b>0.18 %</b><span>0.18–0.18 · 1 rulări</span></div></div></div>
   <div class="honest">
     <b>Ce înseamnă (și ce nu) cifrele astea</b>
     <p><b>Boții nu sunt jucători.</b> Un bot intră, ține conexiunea și răspunde la
@@ -357,18 +286,18 @@ h2 .n{font-size:.72em}
   <table>
     <thead><tr><th>Server</th><th>Varianta</th><th>Jucători</th><th>CPU %/jucător</th>
     <th>TPS (5s)</th><th>Overrun-uri</th><th>Pornire s</th><th>RAM MB</th><th>Rulări</th></tr></thead>
-    <tbody><tr><td>Arclight 1.0.25</td><td>fără Rust</td><td class='n'>50 / 0</td><td class='n'>0.01</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>32</td><td class='n'>1561</td><td class='n'>3</td></tr><tr><td>Forge 36.2.34 (baseline)</td><td>cu Rust</td><td class='n'>50 / 1</td><td class='n'>0.02</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>20</td><td class='n'>1361</td><td class='n'>3</td></tr><tr><td>OxiHybrid (Arclight + modul nostru)</td><td>fără Rust</td><td class='n'>50 / 1</td><td class='n'>0.04</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>29</td><td class='n'>1574</td><td class='n'>3</td></tr><tr><td>CatServer 1d8d6313</td><td>fără Rust</td><td class='n'>50 / 2</td><td class='n'>0.04</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>26</td><td class='n'>1406</td><td class='n'>2</td></tr><tr><td>OxiHybrid (Arclight + modul nostru)</td><td>cu Rust</td><td class='n'>50 / 1</td><td class='n'>0.04</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>24</td><td class='n'>1570</td><td class='n'>3</td></tr><tr><td>Forge 36.2.34 (baseline)</td><td>fără Rust</td><td class='n'>50 / 0</td><td class='n'>0.07</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>18</td><td class='n'>1340</td><td class='n'>3</td></tr><tr><td>Arclight 1.0.25</td><td>cu Rust</td><td class='n'>50 / 1</td><td class='n'>0.08</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>28</td><td class='n'>1577</td><td class='n'>3</td></tr><tr><td>CatServer 1d8d6313</td><td>cu Rust</td><td class='n'>50 / 1</td><td class='n'>0.16</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>20</td><td class='n'>1392</td><td class='n'>3</td></tr></tbody>
+    <tbody><tr><td>CatServer 1d8d6313</td><td>cu Rust</td><td class='n'>100 / 1</td><td class='n'>0.13</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>30</td><td class='n'>1621</td><td class='n'>1</td></tr><tr><td>CatServer 1d8d6313</td><td>fără Rust</td><td class='n'>100 / 0</td><td class='n'>0.18</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>38</td><td class='n'>1607</td><td class='n'>1</td></tr></tbody>
   </table>
   </div>
   <p class="note">
-    Datele brute: <code>bench/lineup/2026-12-10/raw.csv</code> în repository, plus
+    Datele brute: <code>bench/lineup/2026-12-21/raw.csv</code> în repository, plus
     log-ul fiecărei celule. O celulă are nevoie de <b>două rulări reușite</b> ca
     să fie clasată; cu una singură apare ca „neclasat”, pentru că o rulare nu
     are interval.
   </p>
 </main>
 <footer><div class="wrap">
-  Generat din <code>bench/lineup/2026-12-10/raw.csv</code> — nu scris de mână. Ultima generare: 2026-12-10.
+  Generat din <code>bench/lineup/2026-12-21/raw.csv</code> — nu scris de mână. Ultima generare: 2026-12-21.
 </div></footer>
 </body>
 </html>

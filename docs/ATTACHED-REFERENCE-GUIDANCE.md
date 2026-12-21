@@ -41,7 +41,7 @@ replacement policy or product specification for Horasio. The reference set cover
   for player-visible behavior; report precisely whether a result was build-only,
   startup, status, login, gameplay, or performance evidence.
 - For version-aware changes, verify each version claimed as supported and list the
-  versions actually tested. Scaffolding or compiling a version does not prove
+  versions tested. Scaffolding or compiling a version does not prove
   protocol, gameplay, or cross-version compatibility.
 - Compare performance only under a matched workload and environment. Record the
   actual inputs, versions, metrics, and unverified areas; do not infer a whole-server

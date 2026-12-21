@@ -96,6 +96,6 @@
 - Never hardcode unverified game data; use build-time generation where justified,
   prefer slices to unnecessary maps, and dispatch SIMD at batch boundaries.
   Test changed Rust in debug and release. Record profile/Tracy/nextest use only
-  when actually configured and measured; do not trade safety for panic-abort.
+  when configured and measured; do not trade safety for panic-abort.
 - If blocked for more than two hours, document and report; switch only to an
   unblocked task within the active hybrid scope. Mark prototypes honestly.

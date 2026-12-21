@@ -1,0 +1,10 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "bench.oxiprobe.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "mixins": [],
+  "server": ["LightCallProbeMixin"],
+  "client": [],
+  "injectors": { "defaultRequire": 0 }
+}

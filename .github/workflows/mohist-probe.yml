@@ -1,0 +1,79 @@
+name: mohist probe (official 1.16.5 build download)
+
+# WHY THIS EXISTS (and why it no longer builds from source)
+# ----------------------------------------------------------
+# item7m's first A/B (50804917132) skipped mohist-pack: the source build
+# died in 47s. Two probes then proved the SAME deterministic failure on
+# JDK 11 AND JDK 8: configuring project ':mcp' -> ExceptionInInitializerError
+# (no error message). Three failures -> the rule says do what others do, and
+# EVERYBODY downloads the official build from Mohist's own API (Pterodactyl
+# and Pelican eggs both do exactly this):
+#
+#   https://mohistmc.com/api/v2/projects/mohist/1.16.5/builds
+#   https://mohistmc.com/api/v2/projects/mohist/1.16.5/builds/<N>/download
+#
+# Official release of a GPL-3.0 project = the same category as the Forge and
+# Arclight jars this repo already downloads at run time. Nothing is committed.
+# This probe costs ~1 minute and prints the build list, the chosen build and
+# the jar validation as annotations the sandbox can read.
+
+on:
+  push:
+    branches: [arena/3d03ff18-horasio]
+    paths:
+      - .github/workflows/mohist-probe.yml
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: find the live API, download, validate
+        run: |
+          set -euo pipefail
+          # Truth from probe #2: old egg path = HTTP 410 GONE; live host =
+          # api.mohistmc.com. Two sources give the EXACT paths now:
+          #  - Mohist's own docs:  /project/mohist/[version]/builds/latest/download
+          #  - itzg/docker-minecraft-server (start-deployMohist):
+          #      builds list /project/mohist/[version]/builds, latest = [0].id,
+          #      jar at /builds/[id]/download
+          base="https://api.mohistmc.com/project/mohist/1.16.5"
+          # 1) resolve the build id from the list (newest first per itzg)
+          code=$(curl -sS -o /tmp/builds.json -w '%{http_code}' --retry 2 "$base/builds" || echo 000)
+          echo "::notice title=mohist::GET $base/builds -> HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::builds list unavailable ($code)"
+            exit 1
+          fi
+          echo "::notice title=mohist::body: $(head -c 400 /tmp/builds.json | tr '\n' ' ')"
+          n=$(jq -r '.[0].id // .[0].number // .builds[0].id // .builds[0].number' /tmp/builds.json)
+          echo "::notice title=mohist::latest build id=$n"
+          # 2) download: docs' 'latest' URL first, resolved id as fallback
+          url="$base/builds/latest/download"
+          echo "::notice title=mohist::downloading $url"
+          code=$(curl -sS -L -o /tmp/mohist.jar -w '%{http_code}' --retry 2 "$url" || echo 000)
+          size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
+          if [ "$size" -le 10000000 ]; then
+            url="$base/builds/$n/download"
+            echo "::notice title=mohist::latest failed (HTTP $code, $size bytes) -> resolved id: $url"
+            code=$(curl -sS -L -o /tmp/mohist.jar -w '%{http_code}' --retry 2 "$url" || echo 000)
+            size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
+          fi
+          magic=$(head -c2 /tmp/mohist.jar 2>/dev/null || echo xx)
+          echo "::notice title=mohist::HTTP $code jar=$size bytes magic=$magic"
+          code=$(curl -sS -L -o /tmp/mohist.jar -w '%{http_code}' --retry 2 "$url" || echo 000)
+          size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
+          magic=$(head -c2 /tmp/mohist.jar 2>/dev/null || echo xx)
+          echo "::notice title=mohist::HTTP $code jar=$size bytes magic=$magic"
+          # The real jar is 8.7 MB (the first threshold of 10 MB rejected it).
+          test "$size" -gt 5000000 || { echo "::error::jar too small ($size) - download URL wrong or API served an error page"; exit 1; }
+          test "$magic" = "PK" || { echo "::error::not a zip (magic=$magic)"; exit 1; }
+          unzip -l /tmp/mohist.jar > /dev/null || { echo "::error::jar does not open"; exit 1; }
+          want=$(jq -r '.[0].file_sha256' /tmp/builds.json)
+          got=$(sha256sum /tmp/mohist.jar | cut -d' ' -f1)
+          echo "::notice title=mohist::sha256 want=$want got=$got"
+          test "$want" = "$got" || { echo "::error::sha256 MISMATCH - not the official bytes"; exit 1; }
+          echo "OFFICIAL DOWNLOAD OK: 1.16.5 build $n, sha256 verified"

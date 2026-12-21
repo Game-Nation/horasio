@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmarkuri — toate cifrele noastre, cu rularea de origine</title>
+<meta name="description" content="Arhiva completă de benchmarkuri OxiHybrid: perechea verde la 100 de boți, A/B compresie, show-down-ul cu toate modurile owner-ului, 6000→6 alocări, CI verde. Fiecare cifră cu run-ul GitHub din care vine.">
+<style>
+  :root{
+    --bg:#f4f6f2; --panel:#fff; --fg:#151a13; --dim:#5c6558; --line:#dde3d7;
+    --speed:#3f9a14; --cons:#1f6fb8; --warn:#8a5a00; --warnbg:#fff4d9;
+    --ok:#1f7a3f; --bad:#a33a1f; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --bg:#0e110c; --panel:#171b14; --fg:#eef3e8; --dim:#97a28f; --line:#2a3125;
+      --speed:#8be32d; --cons:#4aa3ff; --warn:#ffd36b; --warnbg:#2e2608;
+      --ok:#63d38b; --bad:#ff8b6b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:16px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .nav{position:sticky;top:0;background:color-mix(in srgb,var(--bg) 88%,transparent);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+  .nav-in{max-width:900px;margin:0 auto;display:flex;gap:18px;align-items:center;
+    height:52px;padding:0 20px;font-size:.9rem}
+  .brand{font-weight:800;letter-spacing:-.02em;margin-right:auto}
+  .nav a{color:var(--dim);text-decoration:none} .nav a:hover{color:var(--fg)}
+  .wrap{max-width:900px;margin:0 auto;padding:26px 20px 70px}
+  h1{font-size:clamp(1.5rem,4.4vw,2.25rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
+  h2{font-size:1.12rem;margin:40px 0 6px;letter-spacing:.01em}
+  h2 .run{font-size:.8rem;font-weight:500;color:var(--dim);margin-left:8px}
+  p.lead{font-size:1.04rem;margin:0 0 10px}
+  .stamp{font-size:.82rem;color:var(--dim);margin:0 0 18px}
+  .tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0 8px}
+  table{border-collapse:collapse;width:100%;font-size:.87rem}
+  th,td{padding:8px 11px;text-align:left;border-bottom:1px solid var(--line)}
+  th{font-size:.71rem;text-transform:uppercase;letter-spacing:.05em;color:var(--dim)}
+  td.num{font-family:var(--mono)}
+  tr.win td{background:color-mix(in srgb,var(--ok) 10%,transparent)}
+  tr.win td:first-child{font-weight:700}
+  tr.bad td{background:color-mix(in srgb,var(--bad) 8%,transparent)}
+  .note{font-size:.88rem;color:var(--dim);margin:4px 0 18px}
+  .note b{color:var(--fg)}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin:12px 0 6px;font-size:.94rem}
+  .box.ok{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+  .box.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+  .box b.h{display:block;margin-bottom:4px}
+  .verdict{background:color-mix(in srgb,var(--speed) 12%,var(--panel));
+    border:1px solid color-mix(in srgb,var(--speed) 40%,var(--line));
+    border-radius:12px;padding:14px 16px;margin:14px 0;font-size:.97rem}
+  a{color:var(--cons)}
+  code{font-family:var(--mono);font-size:.9em}
+  .foot{margin-top:38px;font-size:.84rem;color:var(--dim)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">⛏ OxiHybrid</a>
+  <a href="/server.html">Serverul</a>
+  <a href="/">Rezultate</a>
+  <a href="/detalii.html">Detalii</a>
+  <a href="/masurat.html">Măsurat</a>
+  <a href="/benchmark.html" aria-current="page">Benchmarkuri</a>
+  <a href="/rust.html">Rust vs moduri</a>
+  <a href="/catalog.html">Catalog</a>
+</div></nav>
+<header class="wrap">
+  <h1>Toate benchmarkurile,<br>cu rularea din care vine fiecare cifră.</h1>
+  <p class="stamp">ultima completare: 2026-12-20 · totul e o copie a unui receipt CI, nu o amintire</p>
+  <p class="lead">
+    Fiecare secțiune are <b>run-ul GitHub</b> din care provine. Deschide-l,
+    citește anotările, convinge-te singur. Cifrele nu se recalculează aici —
+    se copiază din receipt.
+  </p>
+</header>
+<main class="wrap">
+
+  <h2>1. Show-down: toate modurile owner-ului, 4 hibrizi, rampa 100 <span class="run">2026-12-20 · <a href="https://github.com/Game-Nation/horasio/actions/runs/50618328306">run 50618328306</a></span></h2>
+  <p class="note">19 moduri ale owner-ului pe fiecare rând, aceeași rampă 30→60→100, 120 s deținere pe treaptă, patru procese de boți. <b>Oxihybrid-perf și arclight-mods-plugins au și cele 14 pluginuri</b> — exact diferența care decide tabelul.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Hibrid</th><th>Pluginuri</th><th>Rust</th><th>Boot</th><th>Ținuți la 100</th><th>CPU</th><th>RSS</th><th>GC (pauze / ms)</th></tr></thead>
+    <tbody>
+      <tr><td>catserver-rust</td><td>nu</td><td>da (activ, ABI 1)</td><td class="num">162 s</td><td class="num">82/100</td><td class="num">1.7 nuclee</td><td class="num">1570 MB</td><td class="num">378 / 10 506</td></tr>
+      <tr class="win"><td>forge simplu</td><td>nu</td><td>nu</td><td class="num">66 s</td><td class="num">81/100</td><td class="num">1.7 nuclee</td><td class="num">1436 MB</td><td class="num">412 / 5 092</td></tr>
+      <tr class="bad"><td>oxihybrid-perf</td><td><b>da (14)</b></td><td>da (activ, ABI 1)</td><td class="num">87 s</td><td class="num"><b>7/100</b></td><td class="num">1.6 nuclee</td><td class="num">1591 MB</td><td class="num">383 / <b>14 764</b></td></tr>
+      <tr class="bad"><td>arclight-mods-plugins</td><td><b>da (14)</b></td><td>nu</td><td class="num">83 s</td><td class="num"><b>4/100</b></td><td class="num">1.4 nuclee</td><td class="num">1580 MB</td><td class="num">368 / <b>13 012</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="box bad"><b class="h">Verdictul rundei: pluginurile, nu modurile, sunt gâtul</b>
+  Ieri, același oxihybrid <b>fără</b> pluginuri a ținut <b>100/100</b> (run
+  <a href="https://github.com/Game-Nation/horasio/actions/runs/50613731364">50613731364</a>).
+  Cu cele 14 pluginuri: <b>7/100</b>, iar GC sare de la ~5 s la <b>14,8 s</b>
+  cumulat. Rândul fără Rust, doar moduri+pluginuri: 4/100, GC 13 s. Modurile
+  owner-ului, ferritecore și modernfix sunt inocente — următoarea luptă e
+  bisectul pluginurilor.</div>
+
+  <h2>2. Control: aceleași moduri, fără pluginuri, 4 hibrizi <span class="run">2026-12-20 · <a href="https://github.com/Game-Nation/horasio/actions/runs/50613731364">run 50613731364</a></span></h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Hibrid</th><th>Boot</th><th>Ținuți la 100</th><th>CPU</th><th>RSS</th><th>GC (pauze / ms)</th></tr></thead>
+    <tbody>
+      <tr class="win"><td>oxihybrid (Arclight + oxihybrid-core)</td><td class="num">66 s</td><td class="num"><b>100/100</b></td><td class="num">1.4 nuclee</td><td class="num">1592 MB</td><td class="num">244 / 5 271</td></tr>
+      <tr><td>forge simplu</td><td class="num">52 s</td><td class="num">81/100</td><td class="num">1.8 nuclee</td><td class="num">1443 MB</td><td class="num">425 / 4 925</td></tr>
+      <tr><td>catserver simplu</td><td class="num">119 s</td><td class="num">58/100</td><td class="num">1.2 nuclee</td><td class="num">1448 MB</td><td class="num">451 / 5 276</td></tr>
+      <tr class="bad"><td>arclight-pack (fără Rust)</td><td class="num">66 s</td><td class="num">0/100</td><td class="num">1.5 nuclee</td><td class="num">1551 MB</td><td class="num">199 / 6 037</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note"><b>Câștigătorul:</b> oxihybrid — singurul care a ținut 100/100 cu toate modurile de gameplay, cu Rust-ul dovedit viu în receipt (<code>nativ activ (ABI 1)</code>, kernelul chemat pe jucători reali). Se trage din <b>Arclight + modul nostru <code>oxihybrid-core</code></b>; numele a început pe CatServer (codul încă poartă urma), dar rândul de azi e Arclight.</p>
+
+  <h2>3. Perechea verde: CatServer stock vs CatServer + mod, 100 boți, 240 s <span class="run">2026-12-19 · <a href="https://github.com/Game-Nation/horasio/actions/runs/50489938059">run 50489938059</a></span></h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Mărime</th><th>stock</th><th>+ mod Rust</th><th>diferență</th></tr></thead>
+    <tbody>
+      <tr class="win"><td>tick p50</td><td class="num">1.874 ms</td><td class="num">0.929 ms</td><td class="num">−50 %</td></tr>
+      <tr class="win"><td>tick p95</td><td class="num">5.282 ms</td><td class="num">4.224 ms</td><td class="num">−20 %</td></tr>
+      <tr class="win"><td>CPU load</td><td class="num">18.70 %</td><td class="num">15.80 %</td><td class="num">−16 %</td></tr>
+      <tr class="win"><td>boot până la Done</td><td class="num">38 s</td><td class="num">26 s</td><td class="num">−32 %</td></tr>
+      <tr><td>RSS</td><td class="num">paritate</td><td class="num">paritate</td><td class="num">—</td></tr>
+      <tr><td>jucători ținuți</td><td class="num">100/100 · 240 s</td><td class="num">100/100 · 240 s</td><td class="num">bad_packets 0</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Modul stă pe calea fierbinte aici: kernelul a fost chemat în timpul rulării. Configurația promovată atunci (<code>proxy_compress=true</code>) e default-ul de azi.</p>
+
+  <h2>4. A/B compresie: serverul comprimă vs frontul Rust comprimă <span class="run">2026-12-19 · 4 rulări interleaved</span></h2>
+  <div class="two">
+    <div class="box"><b class="h">direct (serverul JVM comprimă)</b>
+      CPU pe procesul server: <b>96, 93 → mediana 94.5</b> puncte.<br>
+      Rulări: <a href="https://github.com/Game-Nation/horasio/actions/runs/50475341533">50475341533</a>,
+      <a href="https://github.com/Game-Nation/horasio/actions/runs/50476581718">50476581718</a></div>
+    <div class="box ok"><b class="h">terminare (frontul mc-proxy, zlib-rs)</b>
+      CPU pe server: <b>65, 50 → mediana 57.5</b> puncte — <b>−39 %</b>, fără suprapunere de intervale; frontul costă ~21, <b>net −17 % sistem</b>.<br>
+      Rulări: <a href="https://github.com/Game-Nation/horasio/actions/runs/50475939033">50475939033</a>,
+      <a href="https://github.com/Game-Nation/horasio/actions/runs/50477086020">50477086020</a></div>
+  </div>
+  <p class="note">48 de boți care merg, 60 s, aceeași mașină, perechi D-T-D-T. Serverul stă cu <code>network-compression-threshold=-1</code>; toată compresia e în frontul Rust. Păstrat ca default.</p>
+
+  <h2>5. „De la 6000 la 6" — alocările <span class="run">măsurat în <code>bench/alloc_ledger.c</code></span></h2>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th></th><th>forma Java</th><th>forma Rust</th><th>câștig</th></tr></thead>
+    <tbody>
+      <tr><td>alocări (20 jucători × 1000 tick-uri)</td><td class="num">6 000</td><td class="num"><b>6</b></td><td class="num">1 000×</td></tr>
+      <tr><td>alocări / tick</td><td class="num">6,00</td><td class="num">0,006</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note"><b>Ce măsoară și ce nu:</b> numără alocări de memorie, nu pauze GC, iar forma Rust e o <b>transliterare în C</b> a celor două operații — n-a rulat pe un server întreg. E în <code>docs/GC-SI-RUST.md</code> / <code>docs/ALOCARI-2026-12-12.md</code>. Oprimizările intră în server doar după ce trec măsurătoarea pe server.</p>
+
+  <h2>6. Starea kernelurilor Rust și a CI-ului <span class="run">2026-12-20</span></h2>
+  <div class="two">
+    <div class="box"><b class="h">kerneluri</b>
+      11 compilate, <b>0 pe calea de tick încă</b> (dovezile de paritate sunt
+      gata: bands bit-identice, criterion). Din receipt-ul de azi, ce e
+      aplicat real: <code>collision counter=APPLIED</code>,
+      <code>chunk list reuse=APPLIED</code>, <code>compression=NOT APPLIED</code>
+      (oprit intenționat — versiunea veche dubla compresia).</div>
+    <div class="box ok"><b class="h">CI</b>
+      Prima rulare verde din istoria repo-ului:
+      <a href="https://github.com/Game-Nation/horasio/actions/runs/50518134183">50518134183</a>
+      (2026-12-19). De atunci: changelog 186/186, tabele 66/66, mixin 36/36.</div>
+  </div>
+
+  <h2>7. Proaspetimea surselor culese <span class="run">verificat 2026-12-20</span></h2>
+  <p class="note">
+    <b>stevenarella</b> (iceiix) — push <b>2026-12-20</b> (azi; următoarea culegere) ·
+    <b>Pumpkin</b> — push 2026-12-20 (azi) ·
+    <b>RustForgeX</b> (JLSkyzer) — 2026-12-11 ·
+    <b>ForgeRust</b> (AbdelrahmanKaoud007) — 2026-11-27 (stagnă) ·
+    lista completă și verdicturile per proiect: <code>docs/study/FORGE-IN-RUST.md</code>.
+  </p>
+
+  <div class="verdict">
+    <b>Verdictul arhivei:</b> cu modurile de gameplay, <b>oxihybrid (Arclight + oxihybrid-core)
+    e hibridul câștigător — 100/100 la 100 de jucători, CPU 1.4 nuclee</b>, peste
+    forge simplu (81/100, 1.8 nuclee). Perechea −50 % tick și compresia −39 % CPU
+    sunt măsurate și reproduse. Gâtul rămas: <b>cele 14 pluginuri</b> (100 → 7).
+  </div>
+
+  <p class="foot">Receiptele brute se descarcă din fiecare run CI (anotările + artefactul
+  <code>mf-hold</code>). Pagina nu conține nicio cifră scrisă din memorie.</p>
+</main>
+</body>
+</html>

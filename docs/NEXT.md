@@ -74,7 +74,65 @@ or E?** If not, skip it. Lightweight oracle checks and microbenchmarks are
 valid gates; do not wait for 100-bot or 24-hour runs before continuing other
 port work.
 
+## QUEUE (refreshed 2026-12-19, turn 28 — CI GREEN 50518134183, first ever)
+
+1. DONE (t25): rung-3 compression-termination A/B - KEEP. Server CPU 94.5 -> 57.5 median
+   (-39%, no overlap at n=2), proxy +21, net -17%, tick/RSS parity, 48/48 x4.
+   Runs 50475341533 / 50475939033 / 50476581718 / 50477086020.
+2. DONE (t26): promotion SHIPPED as the default (lineup `PROXY_COMPRESS` env-gated,
+   both pair cells, owner-mods `proxy_compress` default true - pass false for direct
+   arms) + GREEN PAIR at 100 bots under it, run 50489938059: both arms 100/100 joined,
+   240 s held, bad_packets 0, FML complete. rust(mod): boot 26 s, tps 20.000,
+   tick p50 0.929 / p95 4.224 ms, load CPU 15.80%, kernel apelat. stock: boot 38 s,
+   p50 1.874 / p95 5.282 ms, load CPU 18.70%. Mod wins tick p50 -50%, p95 -20%,
+   CPU -16%, boot -32%, RSS parity (1627 vs 1628 MB). Keep.
+   Supporting infra this turn (all pushed): seed step (Mojang sha1 vanilla + launcher
+   rest, full job budget) killed the 36 MB CatServer mirror stall that ate 3 rust
+   cells; `-Dcatserver.skipCheckLibraries=true` over a complete seed; seed
+   process-tree kill + port-25565-free proof; PIPESTATUS fix so the failure step
+   finally fires (reason.txt in repo); merge-overwrite fix (stock's archive was
+   eating rust's fresh row 3 runs straight - overlay each variant's own files).
+3. DONE (t27): stevenarella FML2 byte-diff - TRIPLE-SOURCED. All three
+   sources agree on wrapper frame, discriminator set 1/2/3/4/99, ModList
+   shape, void-ack, 0x01+rest response. One divergence kept on purpose
+   (ModListReply registries=0: the two references disagree with each other
+   on entry shape, empty decodes under both, green since turn-22) + two
+   documented (stevenarella drops marker in reply; direct fml:handshake
+   path has no reference). Pinned by bench/verify_fml_bytes.py (10/10) in
+   verify-all; verify_fml_handshake 19/19 (60 bots), packets ok.
+   Pair rust-cell boot-readiness RESOLVED (t26, boot 26 s) - do not
+   re-litigate it.
+4. NEXT (plugin bisect): the showdown (run 50618328306) proved the 14 Bukkit plugins are the bottleneck — oxihybrid-perf 7/100 and arclight-mods-plugins 4/100 with GC 13-14 s vs 5-6 s without them, while the same oxihybrid with mods only held 100/100 (50613731364). Add a PLUGIN_EX knob to hold.yml (skip-glob over the plugins dir, same shape as mods_ex), run halves 7+7 on oxihybrid-perf, keep the innocent ones, name the killer, re-run full set. Then endurance (24 h) on the surviving full stack.
+   (milestone 2026-12-19: ci.yml run 50518134183 SUCCESS — the first green
+   proofs run in the repo's history; every verify-all gate, the mixin stub
+   compile, site/chart/PROBLEMS/HOTSPOTS regeneration and the 2-behind
+   catalog rule are now enforced on every push.)
+   (proxy_compress=true, 24 h no-lag evidence for the goal), then STUDY
+   ledger, WILD offload continuation (Infrarust = ideas only, AGPL).
+
 ## Owner decisions and operating rules
+
+- ABSOLUTE RULE (owner, 2026-12-18): if anything blocks progress - a mod, a
+  tool, a method - remove it INSTANTLY (performance/optional mods) or switch
+  to another method; never stall on it. Only the GAMEPLAY mods and the 14
+  Bukkit plugins are untouchable. connectivity is a performance mod: its
+  removal is FINAL (confirmed 2026-12-18, no mechanism study needed).
+
+- OWNER DIRECTIVES (owner, 2026-12-19, chat): (1) NON-PREMIUM server - never
+  spend time on premium/Mojang login or auth; offline-mode is the target.
+  (2) NOT vanilla - the product must reach Paper/Fabric-class performance with
+  the owner's mods + the 14 Bukkit plugins. (3) Performance mods are fully
+  disposable: remove/replace any of them without asking; after a few tries if
+  something does not work, decide like a sensible person and move on. (4)
+  HYBRIDS ARE SWITCHABLE - if one hybrid holds us back with poor performance,
+  switch to another; run multiple hybrids in parallel to go faster. (5)
+  FORGE-IN-RUST: study every project the owner linked (and his forks), take
+  everything usable - survey + verdicts in docs/study/FORGE-IN-RUST.md;
+  ForgeRust itself is NOT installable (NeoForge 1.21.1, closed source vs our
+  Forge 1.16.5) - patterns only, per the absolute rule. (6) MULTI-AGENT: another
+  agent works this repo from branch arena/2d96bd1f-horasio (iZentric) - post
+  everything (commits to this branch, scoreboard issue #52 comments, PRs) so
+  both agents see each other's work. gh authenticates as MikeyRo96.
 
 - The owner states that they accepted the Minecraft EULA and authorizes
   `eula=true` only for isolated test/bench servers. This does not authorize a
@@ -119,6 +177,7 @@ synthetic evidence is always labeled synthetic.
 | PERF-01 | Establish a controlled stock-vs-tuned benchmark, then the eventual full-pack and Paper/Fabric comparisons. | Within each A/B: same pack, 30 bots, stopped world fixture, host class, workload and duration; preserve artifacts/run URL and report CPU % host, RSS, tick p50/p95, maximum GC pause and confirmed population. Full product score additionally requires the owner's complete pack and verified Forge 36.2.42 runtime. A 24-hour or 2x-capacity claim requires a matching 24-hour run. | IN PROGRESS — both one-flag G1 tests (`ParallelRefProcEnabled` and `G1HeapRegionSize=8M`) produced valid same-heap A/B evidence, but results are mixed and no setting was promoted. Region-size 2G passed in [49824337114](https://github.com/iZentric/horasio/actions/runs/49824337114) (recovery [49828433872](https://github.com/iZentric/horasio/actions/runs/49828433872)); the 3G matrix job passed in [49820640933](https://github.com/iZentric/horasio/actions/runs/49820640933) (recovery [49823964335](https://github.com/iZentric/horasio/actions/runs/49823964335)). Fresh profile [49833300708](https://github.com/iZentric/horasio/actions/runs/49833300708) reconfirmed Java object/shape methods as top CPU samples; no Rust change is justified. Lithium compatibility/actions bundle [49835252873](https://github.com/iZentric/horasio/actions/runs/49835252873) now has four correctly associated valid arms in recovery [49845494304](https://github.com/iZentric/horasio/actions/runs/49845494304). Two-repeat means A→B: tick-method p50/p95 7.424/12.728→5.072/9.543 ms, CPU 10.5→9.5% host, RSS 2,564→2,562 MB, whole-run GC 101.5 pauses / 1,511.936→85.5 / 1,358.916 ms, worst full-run STW 72.607→91.175 ms. B combines an unofficial Lithium pre-release with a mixin disable; synthetic/mixed only, not promoted or attributable to Lithium alone. Full-pack/product baseline remains blocked. | Keep the owner-pack benchmark blocked until HYB-01 supplies exact inputs and verified Forge 36.2.42. Do not promote either JVM flag or the Lithium candidate bundle; receipt recovery is complete. Proceed to RUST-01 only with an accessible, bounded, parity-testable profile candidate. Results and limits are in `docs/BEST.md` and `docs/AGENT-MEMORY.md`. |
 | RUST-01 | Trace a profile-backed hot spot and implement one bounded Rust change only if it serves the target. | Exact source path/SHA and profile evidence; Java oracle or independent expected values pass; Rust tests and microbenchmark run in debug/release; same-input A/B and run URL show a gain or the change is reverted. No heavy load test is a prerequisite for unrelated ports. | IN PROGRESS — tracker_delta kernel (Euclidean, parity-tested, microbench 4.3–5.1x) is NOT wired. The vanilla add gate is now read in full (run [49998162798](https://github.com/iZentric/horasio/actions/runs/49998162798)): inside by Chebyshev distance `max(|dx|,|dz|)` ≤ `(viewDistance−1)*16` in blocks, and the add path also requires `ChunkHolder.func_219298_c()` to be non-null, i.e. the chunk's FULL future is complete, with chunk distance ≤ viewDistance. V1 mismatches (913/1,905 CowEntity) do not model the FULL-state check. V2 and V3 were rejected. | Next: write a bench-only probe that adds the FULL-state check (holder present and its full chunk future complete) to the V1 predicate, run `bot-check.yml` with the same 240 s / 32-bot load, and compare mismatches. Wire into the tick path only after 0 mismatches and a measured gain. Do not repeat the V1/V2/V3 probes or the access$500 reads.
 | STUDY-22 | Complete the requested pinned-SHA audit of Calcite, BeichenMC, Soulshale, gritmc, Horizon, Coral, Infrarust, Temper, Spinel, Steel MC, PicoLimbo, KittyMC, PKMC, FerrumC, Pumpkin, Hyperion, Cactus, Valence, Bamboo, MCHPRS, Feather and Oxide. | 22 cards plus a summary table record exact SHA, LICENSE text/file, last commit, AI/agent policies and public developer statements, every workflow/trigger/runner/job/script/matrix/cache, testing/parity/benchmark and work-splitting methods, build/test results when safely runnable, reusable paths and COPY/REIMPLEMENT/SKIP decision. Run URL(s) recorded. No upstream PRs/issues/comments or code without license clearance. | TODO — parallel only; never blocks HYB-01, MET-01 or RUST-01 | Continue the existing partial ledger: verify pinned identities and licenses first, then write one bounded card at a time. Record inaccessible hosts/statements as gaps, not as completed review. |
+| COMPAT-19 | Wire-proven keep_alive split + fix lane. DONE: raw-socket tap v4 counts keep_alive shapes per byte of every chunk - control (minus-conn, owner decision 2026-12-17) midAhold=60 shapes / KA_RX=25 vs owner-set (connectivity present) midAhold=0 / KA_RX=5; wire id byte = 0x00 (0x1F/0x20 probes were wrong); configs/upgrade lanes closed; the production fix = the already-adopted minus-conn default. Runs 50458071262 (owner BROKE) / 50458073414 (minus-conn HELD) + 50457492461/50457494637 + 50456562880/50456564986 + 50455808036/50455810123. | DONE - byte-level evidence in docs/LOOP.md 21 | CLOSED by owner rule 2026-12-18: connectivity is a performance mod, removal final, mechanism study cancelled. |
 | EXT-01 | Provide the requested Chrome continuation extension for the queue prompt. | Source/package, reproducible local checks and a manual Arena-page smoke URL/result. It must show a visible stop control and send counter, avoid reading workspace/secrets, and never claim Arena compatibility without a real page test. | TODO — supporting tool, not a server result | Check the workspace for the previously mentioned extension artifact; if none is present, implement and test it only after the higher-priority metric task. |
 
 ### MET-01 completed evidence — synthetic only
@@ -525,7 +584,7 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 
 ## REPO STUDY — cards done, component reads queued (2026-12-04)
 - DONE: 22 cards in docs/study/ and docs/PROJECTS.md, generated from GitHub API metadata only by tools/ci/study_cards.py. No project source fetched or committed. License classes: MIT: beichenmc, gritmc, picolimbo, pkmc, ferrumc, valence, bamboo, mchprs; Apache-2.0: spinel, hyperion, feather; MPL-2.0: cactus (REIMPLEMENT by default); AGPL-3.0: calcite (REIMPLEMENT only); NOASSERTION: coral (REIMPLEMENT); no license: kittymc (REIMPLEMENT); site only (no GitHub repo on the list, SKIP for now): soulshale, horizon, infrarust, temper, steelmc, oxide, pumpkin.
-- Component reads still NOT READ in the cards. Queued (all permissive, COPY allowed with credit in CREDITS.md once a file is actually copied):
+- Component reads still NOT READ in the cards. Queued (all permissive, COPY allowed with credit in CREDITS.md once a file is copied):
   - STUDY-V1 | Valence (MIT): read entity viewer/tracking code; card section "Components" filled with file paths + SHA | done when card updated with paths+SHA, commit URL | next: fetch file list via gh api, read the tracking module.
   - STUDY-H1 | Hyperion (Apache-2.0): player tracking/ECS design, numbers from their own benchmark page | done when card updated | next: read README and benchmark section.
   - STUDY-F1 | FerrumC (MIT): anvil/chunk storage and NBT | done when card updated | next: list src tree via gh api.
@@ -593,3 +652,654 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 ## RUST-01 — send-side read DONE (run 49995523887, 2026-12-04)
 - func_219455_b and func_219454_a read in full. Neither has a distance check; both are side effects. The mismatch decision is in func_219400_b.
 - Next RUST-01 step: read the predicate in func_219400_b that gates CowEntity (Entity.func_174827_a and the chunk gate, ops 1-80 and 81-160, already dumped in run 49994661077). Do not repeat the send-side read.
+
+## OWNER BRIEF 2026-12-17 — scope, gate and next task
+- Days left to 2027-01-16: 30. Days to the "no big rewrites" line (2027-01-06): 20. Brief saved in `docs/BRIEF.md` (owner-only).
+- Scope the owner set in this brief: the 20 owner jars must boot and stay original; the owner needs their gameplay mods to work. Performance mods are optional and only kept after an A/B.
+- Pure Rust cannot run the Forge mods or the Bukkit plugins (they are JVM bytecode against Minecraft's Java classes). Closest thing that works: a Rust layer for networking/state in front of a JVM that holds only the owner set. Not built yet; the first measurement of it is the next task.
+- RESOLVED (owner confirmation 2026-12-18): connectivity-2.4-1.16.5.jar causes the keepalive drops (byte-level: 0 keep_alive shapes on the wire vs 60 without it, docs/LOOP.md 21). It is a performance mod: REMOVED permanently, 19-jar set is the production default; mechanism study cancelled by the absolute rule.
+- Turn gate: `.github/workflows/turn-verdict.yml` and `tools/ci/turn_verdict.py`, run by a push of `docs/receipts/latest.json`. First run is this turn's receipt.
+- Next task (RUST-01, from the table above): bench probe with the FULL-state check, same 240 s / 32-bot load, compare mismatches with V1 (913/1,905 CowEntity). Wire into the tick path only after 0 mismatches and a measured gain.
+- Next task (GC, from the brief): baseline GC share, max pause, and allocation MB/s on the owner set with the same bots as the 0-drop run, so a Rust move has a number to beat.
+
+### GC/CPU baseline — owner set and owner set minus connectivity (2026-12-17, synthetic harness)
+- Brief task "GC measured": done for the baseline arms. Source runs: owner set 50047647287, 50047659661; minus connectivity 50049356017, 50049369332. Table in `docs/AGENT-MEMORY.md`.
+- Result: max GC pause 55-86 ms, no full GC, GC pause share 0.18-0.35% of the window, allocation ~45-62 MB/s (estimated).
+- Not a fair CPU comparison: the owner-set arm drops all 20 players in the hold; the minus-connectivity arm keeps them. CPU per player is the next number to take.
+- Owner decision CONFIRMED 2026-12-18: connectivity removed for good (performance mod, absolute rule). The minus-connectivity arm IS the owner set now; all future GC/CPU numbers run on it.
+- Next experiment (GC): same minus-connectivity arm with an allocation fixed to the 20-player cap, then one GC change at a time (heap size, then pause target) on that arm only. Keep every run's gc.log.
+- Next experiment (Rust, time-boxed): RUST-01 full-state probe as queued above.
+
+### TPS/mean tick with 20 players held (2026-12-17, synthetic harness)
+- Source runs: owner set 50051389286, 50051405397 (players dropped, not a load result); minus connectivity 50051420367, 50051437206 (20 players held). Mean tick 6.1-7.3 ms, TPS 20.000 in the held arm. Table in `docs/AGENT-MEMORY.md`.
+- Still unmeasured: tick p99 (not reported by `forge tps`) and the player count at p99 < 50 ms. Next: a per-tick timer (a measurement-only Java agent, not shipped) to get p99 for the held arm.
+- Brief item not started: the Rust-first server with a JVM only for mods (time-boxed turn). Blocked by the connectivity decision and by p99; it is the next big task after the p99 timer.
+- Owner default still applied: connectivity stays in the set; the held arm is the comparison point.
+
+### Tick p99 with 20 players held (2026-12-17, synthetic harness) — negative for the 50 ms bar
+- Source: minus connectivity 50057429472, 50057444497 (20 held); owner set 50057457583 (20 dropped). Probe built in CI from the installed Forge libraries (`tools/ci/bench/tickprobe`), not shipped.
+- Result: per-window p99 mean 45.6 ms, worst window p99 277-304 ms, worst single tick 0.44-0.87 s. The brief's "no lag" bar (p99 < 50 ms, the whole time) is not met on this runner with 20 players.
+- Not yet separated: join spikes vs steady-state spikes. Next experiment: same arm, bots join first and hold 300 s more, drop the first 60 s of windows, and record the join time per bot; then GC pause vs tick spikes correlation using gc.log timestamps.
+- Brief item not started: Rust-first server (time-boxed). Blocked by no p99 bar yet; the Rust candidate must come from the profile of these spikes.
+
+### STUDY-22 — live licence check of all 22 projects (2026-12-17, run 50059670688)
+- Done: every link on dayssincelastrustmcserver.com was checked against the GitHub API (licence, last push, archived, head SHA). 21 of 22 are on GitHub; Oxide is on git.thetxt.io and is UNREACHABLE from the allowed hosts.
+- Decision rule applied: COPY-OK with notice only for MIT/Apache-2.0 (BeichenMC, Soulshale, gritmc, Horizon, Spinel, PicoLimbo, PKMC, FerrumC, Hyperion, Valence, Bamboo, MCHPRS, Feather, Hematite). REIMPLEMENT for AGPL/GPL/MPL/NOASSERTION/no licence (Calcite, Infrarust, SteelMC, Temper, Pumpkin, Cactus, Coral, KittyMC).
+- Owner's author link for Horizon: horizon-rust/horizon-server (MIT) is verified; rust-horizon/horizon does not exist.
+- Not done yet: copying any code. The reusable parts (tick scheduling, packet buffers, chunk storage) need a profile hotspot first, then a file-level read of the MIT/Apache source with its SHA recorded.
+- Next: pick one COPY-OK file tied to a measured hotspot (tick loop / packet encode) and reimplement or copy it with notice.
+
+### Server set without connectivity — steady-state p99 under 50 ms (2026-12-17, synthetic harness)
+- Decision applied (owner, 2026-12-17): `connectivity-2.4-1.16.5.jar` is not in the server set. Default `mods_mode` is now `minus-conn` (19 jars). Full 20 kept as `mods_mode=owner` for comparison only. The jar is still verified by sha256 in CI; it is not loaded.
+- Result, runs 50060459098 and 50060473979 (32 bots, 420 s, 0 dropped): steady-state windows p99 8.2-17.1 ms; join window p99 206-221 ms; one single-tick stall 417-584 ms per run.
+- Still failing the brief's bar: the join window and the single-tick stalls. Next: separate join stalls (bots join first, measure from the 2nd window) and find the cause of the single 0.4-0.6 s tick (correlate with gc.log timestamps and chunk loading).
+- Brief items not started: 24 h soak (needs a background workflow), the Rust-first server, and the other hybrid comparison.
+
+### Rust patterns on the runner (2026-12-17, run 50063189871, synthetic micro-benchmarks)
+- `native/patterns-bench` (std only): six patterns, each old vs new with a parity check, all parity=ok. Speedups on the CI runner: binary_search vs contains 886x, swap_remove 193x, select_nth_unstable top-3 of 10M 18x, buffered writes 32x, sort_by_cached_key 5x, entry or_insert_with 4.6x. smallvec: not measured (crate not available offline).
+- These numbers are NOT server numbers. The server's hot code is Java (Forge). A pattern enters the server only after a profile shows it in a real tick and an A/B on the real server shows a gain.
+- Next: find which of these shapes a real tick uses (the tick-spike probe points to chunk/entity work, not yet profiled) and port that one with a parity test.
+- Owner decision (2026-12-17): connectivity removed from the server set; no other gameplay mod removed. Licences: copying from AGPL/GPL/MPL projects is not done without a licence clearance, even when the owner would accept it; they are reimplemented from the idea only.
+
+## BRIEF turn 2026-12-17 (docs/BRIEF.md saved verbatim, owner-only)
+- Days left to 2027-01-16: 29. No big rewrites after 2027-01-06.
+- First unblocked task this turn: RUST-01 (profile-backed hot spot). Profile: allocation shares by site (run 50068959869). Next experiment: the join window (p99 ~200 ms, one stall 0.4–1.6 s) traced against gc.log timestamps and chunk loading, same owner set, 32 bots, 420 s hold (run recorded in docs/receipts/latest.json).
+- Blocked on owner, default applied: PARITY_TESTING_APPROVED stays unset (parity gate on PR #66 blocked); fork rights for the sandbox token (owner forked by hand, 32 repos in iZentric).
+- Study: all projects on dayssincelastrustmcserver.com are in docs/study/INDEX.md; ForgeRust all-rights-reserved (idea only); horizon crates LGPL-3.0 (no copy).
+
+### Join-window result this turn (run 50075350870, synthetic, owner set minus-conn, 32 bots, 420 s)
+- 0 dropped during hold; 3 bots joined (lines show joined in 4.0 s, 4.3 s, 6.6 s).
+- Tick window 1 (the join window) p99 217.052 ms, max 1023.5 ms. Windows 2–14: p99 ~10–16 ms, max 42–48 ms.
+- GC: 40 pauses, max pause 116.8 ms, pause share 0.215%, full GCs 0, allocation 56 MB/s.
+- Reading: the join window is the only window over 50 ms; steady state is under the bar. Next: correlate the window-1 maximum with gc.log pause timestamps and chunk loading before any Rust change.
+
+### Join window vs GC — negative (run 50078174060, synthetic, owner set minus-conn, 32 bots, 420 s)
+- Join window tick p99 244.694 ms, max 610.822 ms; a second window had max 388.705 ms with p99 18.4 ms.
+- GC pauses at or above 50 ms: 2 (58.2 ms and 99.8 ms), both about 111 s BEFORE the bots started, so they do not coincide with the join. GC is not the join-window cause.
+- Next experiment: chunk loading and join-time work on the same clock (per-window max against the chunk-send events on the server log); no Rust change before that.
+- Hybrid: the repo's candidate for the Forge+Bukkit build is Arclight 1.16.5 (PR #66 check "boot Arclight"), CatServer is the runner-up. Default applied: Arclight stays the candidate until an A/B on the same host says otherwise. No A/B yet.
+
+### Full 20-jar owner set vs 19-jar set (run 50080894712, synthetic, 32 bots, 420 s, mods_mode=owner)
+- 20 of 32 bots dropped by keepAliveError during the hold (the connectivity mod, as before); 12 bots were refused with server_full.
+- Join window tick p99 186.713 ms, max 643.959 ms. Later windows fell to p99 ~1.7–3 ms only because most players were gone, so they are not comparable.
+- GC: 24 pauses, max 71.3 ms, 0 full GCs, pause share 0.305%. One pause at or above 50 ms, about 108 s before the bots.
+- Reading: the 20-jar set does not hold 32 players; the 19-jar set does (run 50060459098/50060473979 earlier, 0 dropped). The owner decision stays at 19 jars for the server; the 20-jar set remains the comparison baseline.
+- Next: the join-window spike is still unexplained (not GC); next experiment is the chunk-send correlation on the server log.
+
+### Join-window spike vs chunk count — view-distance 4 vs 6 (synthetic, owner set minus-conn, 32 bots, 420 s)
+- view-distance 4 (run 50084028123): join window tick p99 108.791 ms, max 592.585 ms, 0 dropped, 3 bots joined (3.0 s, 4.3 s, 4.4 s).
+- view-distance 6 (runs 50075350870 and 50078174060, same mods, same bots): join window p99 217.052 and 244.694 ms, max 1023.5 and 610.8 ms.
+- Steady windows at view-distance 4: p99 6.4–8.2 ms (view-distance 6: 10–16 ms). GC at view-distance 4: max pause 41.2 ms, 0 pauses at or above 50 ms, 0 full GCs.
+- Reading: the join spike follows the number of chunks being sent. Halving view-distance roughly halves join p99 but does not reach the 50 ms bar. The fix has to be on the chunk-send path, not GC. Next: profile chunk send/encode during the join window (Java side first; a Rust kernel only after a measured gain and parity on the server).
+- Pending owner choice: view-distance is a server setting, so the bar needs a player-count decision (the join spike is per-join, not per-hold).
+
+### CPU profile of the join path (run 50086900408, synthetic, owner set minus-conn, 32 bots, 300 s, JFR execution samples)
+- Shares of sampled stacks over the whole run (not host CPU). Leaf frames (SRG names, from the JVM; mappings not resolved here): ServerChunkProvider.func_222872_a 10.2%; LongOpenHashSet.add 3.9%; AbstractBlockState.func_204520_s 3.7%; LightEngine.func_227468_a_ 2.7%.
+- First game frames: ServerChunkProvider 10.2%; SectionLightStorage.func_215517_b 3.9%; EntityDataManager.func_187219_c 3.2%; LightEngine 2.7%.
+- Allocation in the same run: DirectMethodHandle.allocateInstance 10.4%, StreamSupport.stream 8.4%, SkyLightEngine.func_215480_b 5.7%, ReferencePipeline.filter 4.3%.
+- Join window this run: p99 159.508 ms (worst of 10 windows), max 692.608 ms, 0 dropped, 3 bots joined.
+- Reading: the join path is chunk provider plus light propagation, not GC (GC max pause 71.7 ms, 0 full GCs). Candidate for a Rust port: light propagation (SectionLightStorage/LightEngine), which is bounded and testable against Java output. Parity on the server and a same-input A/B are required before any Rust code enters the server.
+- Owner decision needed: no server cut is planned from this; the next step is a bounded Rust light-kernel spec (Java oracle first).
+
+### Correction to the view-distance result — view-distance 5 (run 50089385634, synthetic, 32 bots, 300 s, minus-conn)
+- view-distance 5: join window p99 202.174 ms, max 600.299 ms, 0 dropped, 3 bots joined.
+- Across single runs the join p99 is 109 ms (vd 4, run 50084028123), 202 ms (vd 5), 159–245 ms (vd 6, three runs). The earlier reading "halving view-distance halves join p99" rests on ONE vd-4 run and is NOT established. Variance between runs is larger than the vd effect seen so far.
+- Next: repeat vd 4 and vd 6 (at least 3 runs each, same config) before any conclusion. No server setting change and no Rust change is justified by the current data.
+
+### View-distance repeats — join window (first tick window), synthetic, owner set minus-conn, 32 bots, 300 s
+- view-distance 4, n=4 (runs 50084028123 [earlier], 50091496978, 50091516131, 50091533780): join p99 108.8, 52.9, 145.1, 65.7 ms; median about 87 ms.
+- view-distance 6, n=6 (runs 50075350870, 50078174060 [earlier], 50091549804, 50091565618, 50091583804, and 50086900408 is a different window measure): join p99 217.1, 244.7, 175.2, 323.0, 279.1 ms (plus 159.5 earlier); median about 230 ms.
+- Reading: with four to six runs per side, view-distance 4 gives a lower join p99 than 6 in every pairing. The best single vd-4 run is 52.9 ms, above the 50 ms bar. No run reaches the bar on every try. Stalls up to about 1.1 s remain in all runs, so the view-distance setting alone is not the fix.
+- Next: the join path itself (chunk provider and light engine, per the CPU profile). A Rust light kernel still needs a Java oracle and a parity test before any code enters the server.
+
+## LIGHT-01 — light-kernel parity PASS (synthetic, 2026-12-17)
+- Runs `50093941965` and `50094135169` (`light-parity`): checksum 832114022126 identical for Java oracle and Rust kernel (`PASS`). Synthetic algorithm parity only, not vanilla light parity.
+- Synthetic timing, 200 iters, 16384 cells: Java 168.4 / 184.7 ms, Rust 97.7 / 109.0 ms (about 1.7x). Not server numbers.
+- Hybrid choice (recorded): owner set of 19 jars (connectivity-2.4 removed) on Arclight-style Java, with Rust kernels for hot pure-data work (light, chunk-side math) behind a parity gate.
+- Next: no server wiring until a same-input server A/B with the join profile is measured (`alloc_profile`, `view_distance` 6 and 4).
+
+## JNI-01 — binding path check (2026-12-17)
+- `jni-wiring` was disabled in the repo (dispatch returned 422); enabled via `gh workflow enable` (repo setting, owner access granted).
+- Run `50095000613` on `3c4d3035`: `jni passed` and `every native declaration has an exported symbol` (success). The JVM can reach the existing Rust kernels; this is a binding check, not a performance result.
+- Next experiment (LIGHT-02): add a `light` kernel with `Java_ro_oxihybrid_core_*` exports behind a flag, verify it through `jni-wiring`, then run the same-input join A/B (`owner-mods`, `minus-conn`, `view_distance` 6) against baseline run `50086900408`.
+
+## LIGHT-02 — kernel crate with JNI export (2026-12-17)
+- `native/kernels/light` (BFS block light, same algorithm as light-bench) exports `Java_ro_oxihybrid_core_NativeLibrary_lightPropagate`; Java declaration added in `NativeLibrary.java`. Not on any tick path.
+- VERIFIED in CI on head `49ca4790`: `jni-wiring` run `50097437924` = `jni passed`; `kernel-tests` run `50097814232` = `cargo test (every kernel)` success (`cargo test --all-targets` over the native workspace, including `light`).
+- Still not on any tick path. Next (LIGHT-03): same-input server A/B with the kernel behind a flag, using the `owner-mods` join profile against baseline run `50086900408`.
+
+## STUDY-22 — component reads, first slice (2026-12-17)
+- Read live via GitHub API (no code copied): Hyperion (Apache-2.0; bench.yml, architecture, own benchmark table), Valence (MIT; ci.yml, in-tree divan benches with mock clients), Horizon (horizon-server holds README/LICENSE only; engine repo is a GAP).
+- Live SHAs logged in study-verify run `50099716315` (table of 22 with head SHA): Hyperion `85abe336`, Valence and Horizon-server SHAs recorded in their cards.
+- Remaining 19 projects: component reads still TODO. Next slice: Pumpkin, Infrarust, Temper, Steel MC (license-gated first).
+
+## STUDY-22 — slice 2 (2026-12-17)
+- Read via GitHub API, no code copied: Pumpkin (GPL-3.0), Temper (GPL-3.0), Infrarust (AGPL-3.0), SteelMC (AGPL-3.0). All four are REIMPLEMENT-only; the cards record workflows, in-tree benches and perf tools by file name.
+- Live SHAs are in each card; the study-verify run after this commit logs them in its table.
+- Still open: 15 projects not yet read (Coral, Spinel, PicoLimbo, KittyMC, PKMC, FerrumC, Cactus, Bamboo, MCHPRS, Feather, Oxide, Calcite, BeichenMC, Soulshale, gritmc). Horizon engine repo is a gap.
+
+## STUDY-22 — slice 3 (2026-12-17)
+- Read via GitHub API, no code copied: Coral (licence "Other": REIMPLEMENT), Spinel (Apache-2.0, no CI, pathfinding planner noted), PicoLimbo (MIT; SoulFire 1,000-bot benchmark method, claims not verified), KittyMC (no licence: REIMPLEMENT).
+- Live SHAs in the cards. Remaining unread: Cactus, Bamboo, MCHPRS, Feather, Oxide, Calcite, BeichenMC, Soulshale, gritmc (9). Horizon engine repo remains a GAP.
+
+## STUDY-22 — slice 4 (2026-12-17)
+- Read via GitHub API, no code copied: Cactus (MPL-2.0: REIMPLEMENT), Bamboo (MIT, stale 2024: criterion + pprof method), MCHPRS (MIT: CI method), Feather (Apache-2.0, stale 2024: CI method).
+- Oxide: GAP (host not on the allowlist).
+- Remaining unread: Calcite (AGPL: REIMPLEMENT), BeichenMC, Soulshale, gritmc. Horizon engine repo remains a GAP.
+
+## STUDY-22 — slice 5 (2026-12-17)
+- Read via GitHub API, no code copied: Calcite (AGPL: REIMPLEMENT; in-server perf report), BeichenMC (MIT: profiler command and bench examples), Soulshale (Apache-2.0: nightly bench template with fixed cgroup, unreliable-run marking, noise thresholds), gritmc (MIT, archived: two-phase attribution sweep).
+- The owner-mods bench should take Soulshale's fixed-hardware and noise-threshold rules: recorded as a method for the next A/B, not yet applied.
+- Study coverage: 21 of 22 projects read at component level or recorded as gap; Oxide is a GAP (host not allowlisted); Horizon engine repo is a GAP (not on the study list).
+
+## LICENCE + STUDY-22 GAP CLOSED (2026-12-17)
+- Owner asked to copy everything and to license the project so it permits all uses. Done as far as the licence rule allows: repo licence is Apache-2.0 (LICENSE, NOTICE). Copyleft (GPL, AGPL, MPL) and unlicensed sources are NOT copied: copying them would make this project copyleft or unlicensed. Full table: `docs/study/LICENSE-AUDIT.md`.
+- Owner forks: all 22 study projects are forks in account `iZentric`; the audit uses their upstream licences.
+- Oxide gap closed via the GitHub mirror `T-x-T/oxide`: GPL-3.0, REIMPLEMENT. Study coverage is now 22 of 22 at card level; Horizon's engine repo is still a gap.
+- Owner decision needed (default applied): none yet. Default: keep Apache-2.0 for our code; no copyleft code in the repo.
+
+## LIGHT-03 — unblocked on names (2026-12-17)
+- SRG names for the light path exist from the join profile, run `50086900408`: `SectionLightStorage.func_215517_b` (3.9%), `LightEngine.func_227468_a_` (2.7%), `ServerChunkProvider.func_222872_a` (10.2%). Descriptors are not yet read.
+- Earlier note "blocked on SRG names" was wrong; the blocker is the descriptor read and a shadow-compare design, not the names.
+- Next step (LIGHT-03): shadow mixin in oxihybrid-core that, for each sampled section, computes the Rust `lightPropagate` result on a copy and counts mismatches against vanilla output, with the flag off for gameplay. Acceptance: 0 mismatches over a join run (owner-mods) and a measured CPU delta. Only then the flag may turn on.
+- Owner question (ambiguous, default applied): message says "asigurate ca al doliea"; default: no action on it, reply with the exact meaning.
+
+## LIGHT-03 — descriptor read (2026-12-17, run 50109058825, read only)
+- Correction: the previous note said `SectionLightStorage.func_215517_b` was the light name. The read of `net.minecraft.world.lighting` does NOT show `func_215517_b`. The earlier "unblocked on names" claim is withdrawn.
+- Confirmed in the Forge 1.16.5-36.2.39 server jar (javap -p -s, annotations of run 50109058825):
+  - `func_227468_a_(long, MutableInt)` returns `BlockState` (protected, LightEngine path).
+  - `func_215480_b(long, long, int)` returns `int` (protected, SectionLightStorage path); abstract in one class and concrete in others.
+- Still open: which class holds `func_215517_b` in the profile (the profile may name a class outside the lighting package). Next: publish the full light-class signature list as a workflow artifact (no jars), then choose the shadow hook.
+- Workflow: `.github/workflows/light-descriptors.yml` (read only; push trigger added so GitHub indexes it).
+
+## LIGHT-03 — holder of func_215517_b found (2026-12-17, run 50110909132)
+- `func_215517_b` is in `net/minecraft/world/lighting/LightEngine.class` (constant-pool search over the whole Forge 1.16.5-36.2.39 server jar: one hit). The earlier "SectionLightStorage.func_215517_b" label was wrong; the profile row maps to LightEngine.
+- Signatures so far: `LightEngine.func_227468_a_(long, MutableInt)` returns `BlockState`; `func_215480_b(long, long, int)` returns `int` (protected, abstract in one class).
+- Text-only artifact `light-signatures` uploaded by the same run (no jars).
+- Next (LIGHT-03): pick the shadow hook in `LightEngine` from the artifact's signature list; write the shadow compare that counts mismatches against `lightPropagate`; flag off for gameplay.
+
+## LIGHT-03 — status (2026-12-17, run 50112256274)
+- Artifact download from the sandbox fails (blob host unreachable); the method list is read via annotations instead.
+- Annotations show only the LightEngine constructor from `javap -p -s` on the class; the method lines did not print. Next: fix the javap class target (try `net.minecraft.world.lighting.LightEngine` through the same jar path used by the loop) and print the list again.
+- The shadow hook is NOT chosen yet. No Rust code runs in the server. ForgeRust-level integration is not done.
+
+## LIGHT-03 — javap result (2026-12-17, run 50123338718, read only)
+- `javap -p net.minecraft.world.lighting.LightEngine` from the Forge 1.16.5-36.2.39 server jar shows only the constructor as a method line. The methods seen earlier (`func_227468_a_`, `func_215480_b`) are NOT declared in this class in the jar; they come from other classes in the package.
+- So `func_215517_b` (holder: LightEngine.class per the constant-pool search in run 50110909132) is referenced, not declared, there. The shadow hook must target the declaring class; this is not yet identified.
+- Blockers in the diagnostic itself: annotations are capped per job; job logs are not downloadable from the sandbox. Read-only workflow `light-descriptors.yml` is the tool; its step `light classes and descriptors` still exits 1 (cause not yet found); the LightEngine steps now run regardless (`if: always()`).
+- Next: print the declaring class of each `func_*` name by listing every class in `net/minecraft/world/lighting` (one notice per class name, under 10 per step), or read the superclass chain with `javap -p` on the classes that declare `func_227468_a_`.
+
+## LIGHT-03 — declaring classes (run 50125280776, read only) — CORRECTS the previous section
+- The previous section said LightEngine declares only its constructor. That was wrong: run 50125280776 (`javap -p -s` per class in `net/minecraft/world/lighting`) shows:
+  - `LightEngine :: protected net.minecraft.block.BlockState func_227468_a_(long, MutableInt)` (declared here)
+  - `LightEngine :: protected int func_215480_b(long, long, int)` (declared here)
+  - `SkyLightEngine`, `BlockLightEngine :: protected int func_215480_b(long, long, int)` (overrides)
+  - `LevelBasedGraph :: protected abstract int func_215480_b(long, long, int)` (abstract base)
+- Shadow-hook target chosen: `func_215480_b(long,long,int)` in `LevelBasedGraph` (the propagation step both engines override), because it is the hot per-node call; `func_227468_a_` is the per-position BlockState read used inside it.
+- Not built yet: the shadow hook needs a mixin in our own code (`oxihybrid-core`) that calls the existing kernel and compares results; no comparison run exists yet.
+- Diagnostic step `light classes and descriptors` still exits 1; the rest of the workflow now runs.
+
+## LIGHT-03 — shadow target check (2026-12-17, read of existing code, no run)
+- The recommended shadow on `LevelBasedGraph.func_215480_b` CANNOT use the existing kernel as it is. `native/kernels/light/src/lib.rs::propagate` is a standalone bucketed BFS over one dense box of cells with a fixed index layout (`idx = x + dx*(y + dy*z)`). Vanilla `func_215480_b(long,long,int)` works per node: it reads one queued position and level, pulls neighbours through the chunk-section queue, and returns a level. There is no dense box to hand over per call.
+- Copying a box from the world for each call would add the cost we want to measure, so a shadow comparison on that method would not be a fair test.
+- Next experiment (LIGHT-04): a per-node Rust port of the `LevelBasedGraph` update (queue in, neighbour levels out) with a Java oracle that replays the same queued calls, checksum compared in CI, before any mixin is written. Gate: 0 mismatches over the replayed calls; then a shadow mixin counter; only then a timing A/B.
+- Status: LIGHT-03 hook NOT built; no server run this turn.
+
+## LIGHT-04 — timing probe on the real server (2026-12-17, measurement only)
+- Replaces the per-node port as the first step: before building a Rust port, measure how many times and how long the vanilla light node update (`func_215480_b`) runs on a real server.
+- `LightCallProbeMixin` (server only, by target name, no MC compile dependency) wraps `BlockLightEngine` and `SkyLightEngine` `func_215480_b`; `LightCallProbe` counts calls and nanoseconds and prints `LIGHTPROBE ...`. Result unchanged (measurement only). Timing overhead included, so the numbers are an upper bound.
+- Read path: `mod-jar.yml` step `light call probe` greps `srv/boot.log` and posts the last 3 LIGHTPROBE lines as annotations.
+- Decision rule: Rust port only if total_ms is a visible share of tick time on a real run; otherwise drop LIGHT-04.
+- Status: probe pushed; first run pending.
+
+## mod-jar build status (2026-12-17)
+- `mod-jar.yml` fails in the `jar` job at `scripts/build.sh` on every run since at least 50097416311 (before LIGHT-04). Runs with the light kernel out of the workspace still fail: 50131127126. The step-summary diagnostic does not render (run page error), so the exact failing line is not readable from the sandbox.
+- Consequence: the LightCallProbe (LIGHT-04 step 1) cannot reach a real server through this path yet.
+- The A/B bench that works now is `owner-mods.yml` (19 jars, verified sha256, measured runs listed earlier). Next step: run the light probe as a separate tiny server jar built with javac against the server classpath (as tickprobe is), not through scripts/build.sh.
+- Kept the jar/token hygiene check (`check_public_tree`) and the pre-commit hook: they stop jars and tokens from reaching the public repo. Gate workflows (turn-verdict, parity-gate) stay in the repo and do not block the probe run.
+
+## Baseline on current branch (run 50131532603, owner-mods, 20 bots, 300 s, minus-conn, view-distance 6)
+- Outcome: success; dropped_during_hold 0; TPS 20.000 at the sampled points (t=210/240/270 s).
+- Tick: steady-window p99 9.7–11.2 ms (windows 2–4); mean tick 6.0–7.4 ms; join window worst p99 104.150 ms, max 740.527 ms.
+- GC: 37 pauses, total 793.6 ms, max 61.9 ms, full GCs 0, allocation 63.01 MB/s, GC pause share 0.187%.
+- CPU: 31% of one core (of 4 vCPU on the runner); RSS 2,889,548 KiB; heap 3072 MB.
+- Note: the GC summary label says "owner set" but the run used mods_mode=minus-conn (19 jars); the label is hardcoded in owner-mods.yml and should be fixed.
+- A/B: no server change in this run, so no A/B delta. Light probe is still not on the server (mod-jar build broken).
+
+## LIGHT-04 result: light node update cost on the real server (run 50135212492, 20 bots, 300 s, minus-conn, view-distance 6)
+- Log line (boot.log, via the probe mixin): `LIGHTPROBE shutdown calls=63679932 total_ms=3531 ns_per_call=55`.
+- 3531 ms over a 300 s hold = about 1.2% of wall-clock time spent in the vanilla light node update (includes the ~2 nanoTime calls per update, so an upper bound).
+- Same run: window p99 steady 9.2–11.0 ms, join window worst p99 181.540 ms, max 414.103 ms, dropped_during_hold 0.
+- Decision (rule: Rust port only if the share is visible): a Rust port of the light node update can save at most ~1.2% wall time. Not the first target. The join-window p99 (181 ms) is the larger problem: next experiment is chunk/join path, not light.
+- Light kernel (native/kernels/light) remains out of the build; not wired.
+- Note: owner-mods download step failed twice (runs 50134970109 and its rerun) and passed on the third dispatch (50135212492); cause not visible from the sandbox.
+
+## Join path A/B: view-distance 4 vs 6, 20 bots, 300 s, minus-conn (current branch d2ea9c03)
+- view-distance 4: run 50140914174 — dropped_during_hold 0; join-window worst p99 52.031 ms; mean window p99 14.020 ms; max 596.279 ms; LIGHTPROBE calls=51383970, total_ms=3580, ns/call 69.
+- view-distance 6: run 50140945883 — dropped_during_hold 0; join-window worst p99 256.077 ms; mean window p99 35.960 ms; max 486.064 ms; LIGHTPROBE calls=56070062, total_ms=3846, ns/call 68.
+- Ordering: the runs were dispatched 4 then 6 on separate runners of the same type (not one host). Earlier run 50131532603 (view-distance 6) gave worst p99 104.150 ms, so the join-window p99 varies run to run; treat the 52-vs-256 ms gap as directional, not a proof.
+- Decision: view-distance 4 is the better join-window setting in both measured pairs; the default stays 6 until the owner decides. No code change; no Rust change this turn.
+
+## GC A/B on the join path (view-distance 4, 20 bots, 300 s, minus-conn): G1 vs ZGC — inconclusive, no change kept
+- G1 run 50140914174 (earlier): join worst p99 52.031 ms; mean window p99 14.020 ms; max 596.279 ms.
+- G1 run 50335984211 (same config, repeated): join worst p99 251.310 ms; mean window p99 34.677 ms; max 463.751 ms; dropped 0; LIGHTPROBE calls=51780505 total_ms=4650.
+- ZGC run 50143139099: join worst p99 118.412 ms; mean window p99 20.685 ms; max 678.342 ms; dropped 0; LIGHTPROBE calls=55598241 total_ms=4322.
+- Reading: identical G1 configs differ 52 ms vs 251 ms worst p99, so the run-to-run noise (~5x) is bigger than any GC effect seen. ZGC sits inside that noise. No metric improves reliably; default stays G1; the `gc_mode` input stays (default g1) for future runs.
+- Note: a G1 rerun of 50143110938 failed at the owner-mods download step again (intermittent).
+- Next: reduce noise before any A/B (repeat ≥3 runs per arm) or change the join path itself.
+
+## Noise measurement: same config, G1, view-distance 4, 20 bots, 300 s (current branch)
+- Runs: 50338451869 (join worst p99 206.637 ms; mean p99 27.816 ms; max 469.565 ms; dropped 0), 50338477287 (160.554; 23.703; 751.028; dropped 0), 50338501609 (184.914; 29.378; 560.074; dropped 0).
+- Together with the earlier identical runs 50140914174 (52.031) and 50335984211 (251.310): five runs, join worst p99 = 52, 251, 207, 161, 185 ms; median ≈ 185 ms.
+- CORRECTION: the earlier reading "view-distance 4 is better (52 vs 256 ms)" is withdrawn. The 52 ms run was an outlier; the view-distance 4 vs 6 difference is not established by these runs.
+- Consequence: any join-path change needs ≥3 runs per arm and a median comparison before it is called a gain.
+- Runs were on separate runners of the same type, not one host.
+
+## ParallelGC arm vs G1 baseline (view-distance 4, 20 bots, 300 s, same config)
+- ParallelGC runs: 50340975086 (join worst p99 123.275 ms; mean p99 19.030 ms; max 431.544 ms; dropped 0), 50341000183 (210.985; 30.201; 440.361; dropped 0), 50342585207 (216.600; 31.512; 659.990; dropped 0). Run 50340951682 failed at the owner-mods download step (not counted).
+- G1 baseline (5 identical runs, see the noise section): join worst p99 median ≈185 ms (range 52–251).
+- Result: ParallelGC median ≈211 ms, range 123–217; overlaps G1. No reliable gain. ParallelGC is NOT adopted. Default stays G1.
+- Runs on separate runners of the same type, not one host.
+- Next experiment (the only one left on this path with a real chance): a Rust kernel on a join hot path with Java-oracle parity; the GC arms are closed.
+
+## Why owner-mods fails at "download the owner mods" (2026-12-18)
+- Root cause: the private mods repo `iZentric/horasio-mods` (default `mods_repo`) no longer resolves: `gh release view mods -R iZentric/horasio-mods` and `-R Game-Nation/horasio-mods` both return "Could not resolve to a Repository". Failing run: 50346928554 (step fails in about 1 s).
+- The retry commit `aa13dbbd` was NOT the cause (reproduced without it); it is reverted by `0f44e577`.
+- The earlier successful owner-mods runs used that repo before it disappeared; nothing in this branch deletes it.
+- Needed from owner: restore `iZentric/horasio-mods` with release `mods` (the 20 original jars, names and sha256 as in docs/MODS-MANIFEST.md), or give the new repo name in `mods_repo`. Until then owner-mods cannot run; no server A/B is possible.
+- Jar files are never committed (rule unchanged).
+
+## Mods repo: blocked on repo creation (2026-12-18)
+- The 20 original jars are present locally (`/home/user/private-mods`), `sha256sum -c SHA256SUMS.txt` = all OK (0 mismatches).
+- `gh repo create Game-Nation/horasio-mods --private` returns "Resource not accessible by integration": the Actions/agent token cannot create repositories.
+- Publishing the jars as a release of the public repo `Game-Nation/horasio` is NOT allowed (owner jars must stay private).
+- Needed from owner (one step): create the private repo `Game-Nation/horasio-mods` (empty). Then the agent uploads release `mods` with the 20 jars + SHA256SUMS.txt and `owner-mods` runs again with the default `mods_repo`.
+
+## Mods repo location (2026-12-18, owner says it is in the iZentric account)
+- `gh api repos/iZentric/horasio-mods` → 404 for the agent token; `gh repo list iZentric` shows no mods repo (public repos only: horizon, horizon-server, ForgeRust, horasio-related study forks; no private repo visible).
+- Creating `iZentric/horasio-mods --private` → "iZentric does not have the correct permissions to execute CreateRepository".
+- `horizon` is a public repo (study project, not the mods): must NOT receive owner jars.
+- Needed from owner: either the exact name of the existing private mods repo under iZentric, and grant the agent token access to it, or create `iZentric/horasio-mods` (private, empty) and grant access. Then release `mods` with the 20 jars + SHA256SUMS.txt.
+
+## iZentric/horasio-mods (2026-12-18)
+- The repo exists now: `iZentric/horasio-mods`, private=false (PUBLIC), archived=false.
+- The agent token cannot read its release `mods` ("Resource not accessible by integration").
+- Owner jars must not live in a public repo. Needed: make it private; grant the agent token access (or confirm it is the mods repo to use). Then the agent uploads release `mods` (20 jars + SHA256SUMS.txt) and runs owner-mods.
+- If the owner already put jars in this public repo, they must be removed (owner decision).
+
+## Mods download works through GH_AGENT_TOKEN in Actions (2026-12-18)
+- Run 50351453509 (owner-mods, 20 bots, 300 s, minus-conn, view-distance 6, current branch): download step success (GH_AGENT_TOKEN reads iZentric/horasio-mods); boot success; dropped_during_hold 0; join-window worst p99 167.965 ms; mean window p99 25.807 ms; max 927.218 ms; LIGHTPROBE shutdown calls=57129534 total_ms=5102 ns_per_call=89.
+- The sandbox `gh` login (token GH_TOKEN, user iZentric) has no access to iZentric/horasio-mods (404); the Actions secret does. So server runs go through Actions only.
+- Earlier "mods repo gone" diagnosis (runs 50346928554, 50345053201) is withdrawn: those were run-level failures of the download step; the same step passes now.
+- Numbers are a single run; noise across identical runs was ~5x (see the noise section), so no gain is claimed.
+
+## LOAD-11 — 2 CPU / 4 GB pinned bot ladder (2026-12-18, turn 11)
+
+Pin model: java alone in cgroup `horasio-target` (cpu.max 200000/100000, memory.max 4G); bots outside (remote players). Heap 3 GB, G1, minus-conn, view-distance 6, hold 300 s.
+
+| bots | run | joined | dropped | TPS samples | steady p99 median (excl join window) | CPU % of one core | RSS KiB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 20 | [50380107820](https://github.com/Game-Nation/horasio/actions/runs/50380107820) | 20 | 0 | 20.000 | ~7.1 ms | 23 | 2906680 |
+| 28 | [50380112348](https://github.com/Game-Nation/horasio/actions/runs/50380112348) | 28 | 0 | 20.000 | ~8.3 ms | 25 | 2923916 |
+| 36 | [50380117149](https://github.com/Game-Nation/horasio/actions/runs/50380117149) | 36 | 0 | 20.000 | ~10.3 ms | 30 | 2948024 |
+| 48 | [50380121331](https://github.com/Game-Nation/horasio/actions/runs/50380121331) | 48 | 0 | 20.000 | ~15.5 ms (worst steady window 17.8) | 51 | 3027452 |
+
+All steady tick p99 windows < 50 ms at every rung including 48 held players. Join-window p99 still spikes (119–528 ms). GC max pause 92.9 / 121.5 / 93.6 / 159.3 ms; 0 full GCs. Commits: `d9f1cf1` pin, `093d9fd` server-only cgroup, `0ba0334` bash -e hold fix.
+
+---
+
+## CHUNK-12 — oxihybrid flag A/B at 48 bots (2026-12-18, turn 12)
+
+The `oxihybrid` input (commit `d1f746c`) builds `oxihybrid-core`, places the jar
+in `mods/`, and boots with it; `oxihybrid=false` is the same stack without the
+jar. The first two A-arm attempts joined **0 of 48** because a mixin poisoned
+`NettyCompressionEncoder` (`MixinTransformerError` in the probe line):
+
+- `50382837636` (5-mixin config): 0/48. `fe0dbc1` removed `PacketDeflateMixin`
+  — its own register has said "NOT IN THE CONFIG" since 2026-12-15 and the
+  owner pack `545da0c` re-added it against that register.
+- `50409369368` (`PacketDeflateMixin` out, `NetworkCompressMixin` alone on the
+  class): still 0/48, same error — the header's "alone, therefore fine"
+  argument was falsified; `32d0516` removed it too.
+
+Valid A/B after the fix — 48 bots, minus-conn, view-distance 6, hold 300 s,
+heap 3 GB, G1, pin=true, all six runs 48/48 joined, dropped 0:
+
+| arm | run | steady p99 median (excl join) | CPU % one core | notes |
+| --- | --- | --- | --- | --- |
+| A (mod) | [50412379662](https://github.com/Game-Nation/horasio/actions/runs/50412379662) | 51.2 ms | 98 | A3 outlier: stalls 3 lines max 6759 ms — queued as ATTRIB |
+| A (mod) | [50413972855](https://github.com/Game-Nation/horasio/actions/runs/50413972855) | 12.1 ms | 41 | |
+| A (mod) | [50413992466](https://github.com/Game-Nation/horasio/actions/runs/50413992466) | 11.3 ms | 41 | |
+| B (no mod) | [50412390284](https://github.com/Game-Nation/horasio/actions/runs/50412390284) | 13.3 ms | 33 | |
+| B (no mod) | [50413982615](https://github.com/Game-Nation/horasio/actions/runs/50413982615) | 16.0 ms | 58 | |
+| B (no mod) | [50414002574](https://github.com/Game-Nation/horasio/actions/runs/50414002574) | 13.6 ms | 46 | |
+
+Arm medians: A 12.1 ms / 41% CPU, B 13.6 ms / 46% CPU; turn-11 baseline
+(`50380121331`, no mod) was ~15.5 ms / 51%. **Verdict: parity within the
+measured run-to-run noise — no gain claimed, no regression.** The A3 outlier
+(one run at 51 ms / 98% CPU with a 6.8 s stall on identical config) is not
+explained; do not quote the mod's median until ATTRIB runs.
+
+Kernels active under the flag: `afk_idle` JNI (one call per tick, confirmed in
+the hook line), `long_map` reachable via `NativeLongMap` callers;
+`packet_zlib` stays out — its register requires a whole-frame hook plus a
+round-trip test, and on this JDK the probe reports "packet input NOT readable"
+so the kernel would decline anyway. `NetworkCompressMixin` returns only after
+MethodProbe prints `func_179299_a(I)V` bytecode containing `new Deflater`.
+
+Infra kept: GitHub stores at most 50 annotations per check run (run
+`50382837636` emitted 57; the six dropped were exactly the boot-line
+diagnostics) — gc pauses now join into one annotation, the boot-line grep
+matches Mixin's actual wording (`NoClassDefFound`, `Redirector`,
+`Critical injection`) and takes the last six lines, light probe keeps one line.
+
+
+---
+
+## COMPRESS-13 — NetworkCompressMixin returns on bytecode evidence (2026-12-18, turn 13)
+
+The register asked one question of the real jar: does `func_179299_a(I)V`
+contain `new Deflater`? The workflow now javap's the exact jar `RUNJAR`
+launches and answers it as an annotation. Run
+[50417438319](https://github.com/Game-Nation/horasio/actions/runs/50417438319):
+
+- `new Deflater sites=1 in: public net.minecraft.network.NettyCompressionEncoder(int)`
+- `func_179299_a: aload_0; iload_1; putfield field_179301_c; return` — a
+  threshold setter that never reallocates the compressor.
+- The constructor body shows `new #27 // class java/util/zip/Deflater` followed
+  by `Deflater."<init>":()V` — **vanilla constructs it with no arguments**, so
+  the previous `oxi$levelOne(int, boolean)` redirect could not have matched this
+  jar in any method. That is the full cause of run `50409369368` (0/48 joined,
+  `MixinTransformerError`): `defaultRequire: 1`, zero targets.
+
+The injection moved to `<init>(I)V` `RETURN` and calls
+`CompressLevelHook.onEncoderBuilt`, which does `setLevel(1)` on the object
+vanilla already built (`field_179300_b`, verified `private final`) — no
+constructor-argument descriptor to guess. Commits `540e809` (java) and
+`cc1e4e7` (ci: ctor body in the bytecode annotation + shutdown-counter grep).
+
+Proof, both arms 48/48 joined, dropped 0:
+
+| arm | run | steady p99 median | p50 median | CPU % | register conditions |
+| --- | --- | --- | --- | --- | --- |
+| A (4 mixins, level 1) | [50419470652](https://github.com/Game-Nation/horasio/actions/runs/50419470652) | 14.064 ms | 9.135 ms | 53 | class readable (`handler$zcn000$oxi$levelOneTail` in probe list); shutdown `packet compression level: 48 Deflater(s) at level 1, 0 left at the requested level` |
+| B (no mod) | [50419479860](https://github.com/Game-Nation/horasio/actions/runs/50419479860) | 13.102 ms | 8.081 ms | 46 | — |
+
+48 Deflaters at level 1 = one per joined connection, zero passthrough: the
+round-trip half of the register is met, so the mixin stays in the config.
+Level-1 cost sits inside the turn-12 noise band (11.3–16.0 ms across six
+arms); no gain claimed and no regression. `PacketDeflateMixin` stays out on
+its own whole-frame register. Queued: ATTRIB (the A3 outlier) and LEVEL1
+(isolate level-1's own cost with 3 runs per arm).
+
+## ATTRIB-14 — who burns the core, and can LEVEL1 be seen at all? (2026-12-19, turn 14)
+
+**What shipped** (`c3ff7ae` + `7e665ef`): `tools/ci/thread_cpu.py` — two 90 s
+`utime+stime` deltas over `/proc/<pid>/task` during the hold, one annotation
+per window: `sum` as percent of one core (cross-checks `CPU_PCT_ONE_CORE`)
+plus the top 12 threads. Local gate: sampled a busy-loop process ->
+`300t = 100.0% of one core` in 3 s. Plus `STEAL_PCT` (host /proc/stat steal
+over the hold window) riding the `cpu and rss` annotation; validated on run
+`50423652906` -> `STEAL_PCT=0`.
+
+**The batch (7 runs, 48 bots / 300 s / G1 3g / pin / minus-conn; A = 4-mixin
+oxihybrid, B = no mod):**
+
+| run | arm | CPU% | probe ns/call | p99 steady med ms | GC pauses/max ms | thread-sum w1/w2 % | joined |
+|---|---|---|---|---|---|---|---|
+| 50422026604 | A1 | 38 | 69 | 13.83 | 37 / 104.3 | 35.8 / 35.5 | 48/48 |
+| 50422043249 | A2 | 65 | 121 | 17.66 | 42 / 122.8 | 56.4 / 52.1 | 48/48 |
+| 50422060246 | A3 | 35 | 87 | 11.69 | 41 / 125.2 | 26.9 / 38.1 | 48/48 |
+| 50423652906 | A4 | 39 | 105 | 12.49 | 42 / 161.6 | 31.7 / 39.7 | 48/48 |
+| 50422034910 | B1 | 67 | 126 | 20.93 | 41 / 97.4 | 57.9 / 59.5 | 48/48 |
+| 50422051556 | B2 | 66 | 117 | 21.03 | 48 / 156.2 | 53.9 / 61.8 | 48/48 |
+| 50422068639 | B3 | 45 | 117 | 11.01 | 41 / 181.0 | 35.6 / 39.8 | 48/48 |
+
+Steady = windows 2..visible p99 median (window 1 carries the join). All 7:
+drop 0/48; every A run `packet compression level: 48 Deflater(s) at level
+1, 0 left at the requested level`.
+
+**ATTRIB findings:**
+1. **No burner thread anywhere.** Even the hottest run (B1, 67%) is a
+   spread: Server thread 26-29%, 4x Netty Epoll 7-11% each, C2 15-18% in
+   the second window, GC threads <0.2% each, VoiceChat ~0.2%. Sums
+   cross-check CPU_PCT (35.8 vs 38, 57.9 vs 67, ...).
+2. **A3's 98% did not recur in 7 tries.** Its signature (probe, GC, join,
+   ticks inflated together) plus the no-burner pattern in every run
+   bounds it as a runner/host event, not an in-JVM thread run amok.
+   STEAL_PCT=0 on the validation run says it is not scheduling denial
+   either — remaining axis is co-tenant cache/frequency, for which
+   LIGHTPROBE ns/call is the practical per-run speed covariate.
+3. **Runner condition confounds A/B at n=3.** probe 69..126 ns/call and
+   CPU 35..67% move across BOTH arms and track p99 (11..21 ms). Arm
+   medians A 13.16 (n=4) vs B 20.93 (n=3) are NOT a mod verdict — A
+   drew the cooler runner (CPU med 38.5 vs 66). Probe-normalized p99:
+   A 0.119..0.200 vs B 0.094..0.180 — overlapping, no signal.
+4. **LEVEL1 (the 4-mixin arm's second job):** 13.16 ms median vs
+   turn-12's 3-mixin 12.13 — bands overlap (turn-12 B was 13.64);
+   neutral: no gain, no regression beyond noise. NetworkCompress stays
+   registered on its parity proof (counter 48 in 4 runs).
+
+**Method for the next batches:** dispatch A/B interleaved, then compare
+only condition-matched pairs (LIGHTPROBE ns/call within ~10%) or report
+probe-normalized p99; keep the thread windows — two annotations, and they
+are what would name the next A3. Queued next: LOAD repeat-48 median with
+that pairing rule; then HYBRID same-pin vs alternative hybrid, COMPAT
+keepAliveError, STUDY permissive Rust idea, INFRA `contents: write`.
+
+## LOAD-15 — repeat-48 medians + condition-matched pairs, and the WILD front (2026-12-19, turn 15)
+
+**Batch (3 interleaved A/B pairs, 48 bots / 300 s / G1 3g / pin / minus-conn;
+A = 4-mixin oxihybrid, B = no mod; all 48/48, counter 48 on every A,
+STEAL_PCT=0 on all six):**
+
+| pair | run A | A p99 med | A CPU/probe | run B | B p99 med | B CPU/probe |
+|---|---|---|---|---|---|---|
+| 1 | 50426133238 | 11.753 | 38 / 91 | 50426143134 | 10.063 | 39 / 73 |
+| 2 | 50426152745 | 20.444 | 68 / 91 | 50426163756 | 13.080 | 41 / 106 |
+| 3 | 50426175417 | 12.799 | 44 / 94 | 50426186797 | 13.430 | 43 / 127 |
+
+Steady = windows 2..visible p99 median; GC max 95–173 ms, 0 full GCs.
+
+**LOAD repeat-48 (the queue item), pooled over every 48-bot run kept so far:**
+- Best build (A, 4-mixin): n=9 → median **12.80 ms** (range 11.69–20.44),
+  CPU median 41%.
+- No mod (B): n=10 → median **13.36 ms** (range 10.06–21.03), CPU median 45.5%.
+- Bands overlap completely → parity; no gain claimed, no regression.
+
+**Condition-matched pairs (LIGHTPROBE within ~10%, unique runs, pooled):**
+A 69v B 73 → +3.77 ms; A 105 v B 106 → −0.59; A 121 v B 117 → −3.37.
+Median delta −0.59 ms ≈ zero: with the host held roughly constant the mod
+effect disappears into ±4 ms of residual noise. The pairing rule works as a
+discipline (it forced the CPU-matched pair 3, Δ −0.63) but n=3 matched
+pairs still cannot resolve a sub-4 ms effect.
+
+**ATTRIB follow-through:** A2t15 burned 68% CPU at probe 91 (breaking the
+turn-14 probe↔CPU correlation) and the thread windows named the anatomy:
+Server 22.6→26.8%, C2 4.7→14.6% (second window), 4× Netty ~8–9%, GC <0.2%
+— no burner; C2/JIT is the largest non-Server consumer during hold.
+
+**WILD (turn 15 = 5th-turn WILD):** `experiments/mc-proxy` — zero-dependency
+transparent TCP front (BRIEF's own first WILD example), rung 1 = prototype +
+oracle. Gate green: run [50426723742](https://github.com/Game-Nation/horasio/actions/runs/50426723742),
+test rc=0 / build rc=0, 2/2 e2e (byte-for-byte echo, counters agree with
+client AND backend, backend-down → client EOF). SYNTHETIC loopback: 64 KiB
+roundtrip 629 µs = 4.8 ns/byte. NOT on any live path; no perf claim.
+
+**Standing task done:** all 22 projects from dayssincelastrustmcserver.com
+recorded in `docs/study/RUST-MC-LEDGER.md` (names/links/dates only; study
+files exist for BeichenMC, Horizon, Infrarust, Steel MC, PicoLimbo, FerrumC).
+
+**QUEUE next:** HYBRID same-pin vs alternative hybrid (pair.yml lane) —
+COMPAT keepAliveError — STUDY permissive Rust idea, now with the 22-project
+ledger (Pumpkin/Hyperion tick-loop reading first) — WILD rung 2: load-gate
+mc-proxy overhead under 48-bot traffic before any path decision — INFRA
+`contents: write` log tails.
+
+## NET-16 — mc-proxy rung 2: the front under real 48-bot traffic (2026-12-19, turn 16)
+
+**Harness** (5487ede, 37a95c5, e7aa16a, 2c07d97, 4113731): `proxy` input in
+owner-mods — mc-proxy built in-job (zero deps), started
+`127.0.0.1:25566 -> 127.0.0.1:25565`; bots take 25566 while java, RCON,
+ping and tickprobe stay on 25565 (the server itself is measured directly);
+the front joins `horasio-target` when pin=true, so it shares the 2-CPU
+budget; `PROXY_CPU_PCT` over the hold window rides bench.env. Two harness
+findings on the way: (a) `::notice` lines emitted from the hold block never
+reached GitHub — six runs produced PROXY_CPU from the same block while the
+plain echo two lines later did — so the log emit moved to the GC-summary
+step, which annotates reliably; (b) three separate proxy lines then pushed
+runs into the 50-annotation ceiling (V7 stored 48 and lost its hold-step
+join/bots lines), so the proxy now pays for one merged line.
+
+**Batch: 7 via-proxy + 5 direct runs, 48 bots / 300 s / G1 / 3g / pin /
+minus-conn / oxihybrid=true, STEAL_PCT=0 everywhere:**
+
+| pair | direct run | D p99 | D probe/CPU | via run | V p99 | V probe/CPU/proxy |
+|---|---|---|---|---|---|---|
+| 1 | 50428360443 | 14.119 | 92/49 | 50428369526 | 15.038 | 119/43/9 |
+| 2 | 50428378329 | 11.624 | 94/39 | 50428387941 | 15.256 | 91/41/10 |
+| 3 | 50428397842 | 11.844 | 108/41 | 50428407563 | 11.067 | 98/36/7 |
+| 4 | 50429855966 | 11.654 | 91/40 | 50429867061 | 38.522 | 177/80/27 |
+| 5 | 50429878598 | 9.831 | 67/33 | 50429889646 | 32.275 | 138/64/19 |
+| — | — | — | — | 50431422103 | 19.118 | 78/51/17 |
+| — | — | — | — | 50432891434 | 18.003 | 70/44/14 |
+
+**Rung-2 answers:**
+1. **The front holds: 7/7 via runs 48/48 joined, drop 0, compression
+   counter 48** — real Forge handshake and play traffic through the Rust
+   pump; last stats line `conns=96 active=48` (48 live at kill; the 96
+   accepts = two connections per bot, login then play).
+2. **Cost: PROXY_CPU median 14% of one core** (7/9/10/14/17/19/27 — the
+   hot runs pay more), sitting next to java's 33–80% inside the pin.
+3. **Tick p99 — matched pairs only** (probe within 10%: 94v91, 108v98):
+   +3.63 / −0.78 ms → **median +1.43 ms, not resolved from zero (n=2)**.
+   Arm medians D n=5 = 11.654 vs V n=7 = 18.003 are confounded: batch 2's
+   via runs drew the hot host window (probe 138/177) while their direct
+   partners ran cool (67/91).
+4. Known counter flaw for rung 3: `up`/`down` add only at pump EOF, so
+   `up=1392 down=169344` covers the 48 short-lived first connections, not
+   the 48 active ones — count per chunk next.
+
+**Gate verdict:** functional PASS; overhead ≈ +1.4 ms p99 (unresolved)
+and ~14% of a core. Pure forwarding does not pay for itself — rung 3 must
+give the front something to OFFLOAD (status pings, connection limiting,
+keepAlive termination) before any path decision. Still not on a live path.
+
+**Also this turn:** pair.yml was DISABLED — the old comment misdiagnosed
+the API 422 ("does not have workflow_dispatch") as a GitHub-side mismatch;
+`PUT .../workflows/445232098/enable` fixed it and pair run 5 (catserver
+stock vs rust, 100 bots) dispatched as 50428908382, queued for a runner —
+harvest next turn. mc-proxy's own gate re-ran green on the flush fix
+(50429857027).
+
+**QUEUE next:** harvest pair 50428908382 (HYBRID) — COMPAT keepAliveError —
+STUDY permissive Rust (22-project ledger, Pumpkin/Hyperion first) — WILD
+rung 3 (offload design + per-chunk counters) — INFRA `contents: write`.
+
+## HYBRID-17 — pair run 5: mixin fix, handshake wall, and the logs that prove it (2026-12-19, turn 17)
+
+**Sandbox incident (recovered first):** between turns the workspace `.git`
+was re-cloned to the branch base (545da0c) while the working tree kept the
+session's files — `git fetch` + `reset --hard
+origin/arena/3d03ff18-horasio` restored full history from the remote tip
+(9bebf9f); the tree was a strict subset of the remote, zero content lost.
+
+**pair.yml unblocked twice:**
+1. Run 50428908382 sat `queued` with 0 jobs for 2 h while later runs
+   completed → superseded by re-dispatch 50435888378.
+2. 50435888378 `mod` job failed exit 1: `build_mod.sh` refuses to pack the
+   mixins when `MIXIN_SERVER_JAR` is unset, and pair.yml never set it →
+   fixed with the exact owner-mods recipe (fetch_mixin_jar + export) in
+   `c6db3d1`; **mod green after the fix** (50436146826).
+3. Cells of 50436146826 both failed — the failure-commit pattern delivered
+   the logs into the repo (`bench/lineup/2026-12-19/failures/*/reason.txt`,
+   commits f46d34f / e139989):
+   - **stock**: server boots fine (84 s, idle 2.1% CPU / 1450 MB,
+     tps 20.000, tick p50 0.065 ms) but **0/100 bots joined** — every bot:
+     `DecoderException: CLoginStartPacket ... found 30 bytes extra`.
+     The FML2 marker path is already in loadbot.py, the strict-server
+     pre-flight passes, and the Dec-10 pair runs failed the same way →
+     third failure of this cell across history.
+   - **rust**: **never reached Done** — boot.log ends in a 32 KB/s
+     download crawl; no handshake data at all.
+
+**Verdict on the pair lane:** the handshake sits on the 3-strikes line —
+a 4th dispatch without a bot-protocol fix would repeat it. The
+login/keepalive family moves to COMPAT (already queued); pair waits for
+that fix. The idle numbers it did measure (2.1% CPU, 1450 MB at 0 players)
+stay as context, not results.
+
+**NET carry-over shipped:** per-chunk byte counters (`f43b638`) — EOF-only
+counting hid the 48 active connections (`up=1392` while `active=48`); e2e
+now polls for live bytes before the client closes; gate green
+[50436023546](https://github.com/Game-Nation/horasio/actions/runs/50436023546)
+(2/2 tests, SYNTHETIC loopback 78.7 ns/byte).
+
+**COMPAT started:** repro run 50438202021 — `mods_mode=owner` (20 jars),
+5 bots, 60 s, unpinned (the historical keepAliveError configuration) on
+today's instrumented harness (thread windows, steal, GC) — next turn
+reads which threads and ticks coincide with the drops.
+
+**QUEUE next:** COMPAT keepAliveError (repro 50438202021 in flight) — pair
+4th attempt only after a loadbot protocol fix — STUDY permissive Rust —
+WILD rung 3 offload design — INFRA `contents: write`.
+
+## COMPAT-18 — keepAliveError split complete: connectivity kills idle players at 30 s (2026-12-19, turn 18)
+
+**Answer (2 runs, .live/bots-tail.txt is the source of truth):** the server stops sending keep_alive the moment the hold starts; every bot dies on nmp's 30 s client timeout with `ka_age_ms` 30000-30002 while BOTH ends are healthy — bot loop_lag max 34-37 ms (idle and walk), server GC max 77.5 ms / no full GC / probe 84 ns. Walk traffic does not help (repro 50442335830: silence 898→60,917 ms monotonic, same deaths) → the sender is broken, not starved. Bisect standing: connectivity-2.4 required (minus-conn 0/5, cgm-C1 5/5 ×2, cgm-C2 0/5).
+
+**This is a real-player bug:** any idle player on the owner's release server gets kicked at 30 s.
+
+**Next COMPAT item (queue):**
+1. Decide the fix lane: (a) owner/upstream report to connectivity (per-packet encoder mixins break the KA send path; ARR — no code copy), (b) CatServer/Forge keepalive config if one exists (study), (c) nmp `keepAliveTimeout` raise as a client stopgap (documented as hiding the bug, not fixing it).
+2. Metric-validation run: minus-conn control with `keepalive_silence_max_ms` should oscillate ~15 s instead of climbing — proves the metric on the known-good config (one owner-mods dispatch, default mods_mode).
+3. Thread-window correlation is closed: not needed for this split (both ends measured healthy directly). If a future stall-type drop appears, shorten thread_cpu windows to ≤30 s so files complete inside a 60 s hold.
+
+**Infra closed this turn:** `contents: write` granted + `.live/bots-tail.txt` publish step (mod-jar pattern) — the hold step's ::notice channel is dead (3 repros = exactly 41 stored annotations, stable missing set); logs now flow to the repo on every run. `motion` input added (idle|walk).
+
+**Runs:** https://github.com/Game-Nation/horasio/actions/runs/50441348808 (idle, deaths) · https://github.com/Game-Nation/horasio/actions/runs/50442335830 (walk, discriminator) · earlier repros 50438202021 / 50439610985 / 50440277876 (5/5 ×3)
+
+## COMPAT-19 — fix lanes closed, the last unknown is the packet name (2026-12-19, turn 19)
+
+**Done:** metric validated on minus-conn (silence oscillates 0.9→14.9 s, KA cadence ≈14.7 s, 5/5 held, deaths []); config lane closed (no keep-alive key in connectivity-common.toml — disconnectTimeout=60 is its own kick); upgrade lane closed (2.4-1.16.5 = last 1.16.5 build, CF 3510357); mixin inventory + full packetsSummary census published to `.live/conn-study.txt`; 5 more owner repros all 5/5 at ka_age 30000-30003 ms.
+
+**Next (queue head):** name the server-side `I`/`bZ` count=20 candidates — `connectivity packetsPlayer OxiBot005 5 0` and/or `connectivity printpacket I` (lands in latest.log → publish it) — then: count=20 are play keep_alives → ENCODER/handler drops them → own-KA-pinger cannot help → production fix = drop connectivity (bench already on minus-conn, measured healthy) or a from-scratch tiny KA+login-limits mod; count absent → SENDER never fires → our own KA pinger (reimplemented from Purpur's public alt-keepalive description, 1/s, no code copied) inside oxihybrid-core is viable and becomes the A/B.
+
+**Infra closed:** publish = save → reset --hard → restore only ours (the soft-reset reverted two other workflows' tails once; restored); rcon_cmd.py + page sweep in CI; `contents: write` was granted turn 18.
+
+**Runs:** 50443705503 (minus-conn validation) · 50447112813 (latest owner repro + 12-page sweep) · 50444049001/50445278822/50445942461/50446457805 (owner repros + probes)
+
+### Goal Cup (owner, 2026-12-20)
+Owner participă la **Goal Cup — Edition 01 / Global · Online**, start
+**2027-01-23 00:00 UTC**, format „One prompt. One agent. One week" (168/168
+locuri). Proiectul nostru trebuie **terminat și funcțional până la
+2027-01-16** (termenul blocat), ca să intre în cupă cu cel mai bun build.
+Toate modificările se împing pe GitHub cu mesaj de commit + scoreboard pe
+issue #52, ca ceilalți agenți care iau același proiect să vadă fiecare
+schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
+
+### item5 bisect single-plugin + inlocuitor (dupa item4)
+4. (RASPUNS 2026-12-20) orice plugin prabuseste oxihybrid-perf la 100: 6pluginuri=7/100, {Vault,ProtocolLib}=7/100, {EXx4}=0/100, 0=100/100 (50627737319); profilul perf nevinovat. ramas: NUMESTE vinovatul single (ProtocolLib intai - calea de pachete pe rust) + gaseste inlocuitorul/dezactivarea -> 14 pluginuri FUNCTIONALE pe hold ~100. tinta masurabila: hold oxihybrid-perf cu toate cele7 fetchabile care trece ~100 (azi: 7/100). Ateptat: `gh workflow run hold.yml -f jars=oxihybrid-perf -f plugins_omit="<toate mai putin unul>"` cate unul.
+
+### item6 cursa Timed-out (dupa item5)
+5. (2026-12-20) prabusirea cu pluginuri = RACE: tin 2/9 cu pluginuri vs 4/9... 4/4 fara; heap3G n-a ajutat (50634040040=0/100); GC 7.5s apare si cand tine (50635513934=100/100) => cauza reala e kick-ul `Timed out`/`Flying is not enabled` (sync bot/server). ramas: (a) esantionare steal-time (/proc/stat st) in RAPORT - daca VM-ul e vecin zgomotos, pluginurile ne aduc la granita; (b) la urmatoarea prabusire citim cadrul Server thread din notice (infra gata: d2f9301+dd3fd4d); (c) HOLD_DIAG_CLIENT=protocol = discriminare bot-side vs server-side; (d) 3 replici pentru rata exacta. tinta: rata de prabusire cu 7 pluginuri < 10%.
+
+### item7 bot-side dupa discriminare (dupa item6)
+6. (2026-12-20) protocol+6pluginuri = 100/100 (50641437063) vs mineflayer+6 = 2/9 => serverul tine, clientul de bench cade. ramas: (a) motion=idle pe mineflayer+6 (hold.yml input motion, default walk) - daca tine, bot-side = pathfinding; (b) BOT_CONNECT_SPACING_MS wiring (join-urile simultane); (c) CPU/RSS al proceselor de boti in HOLD_STATUS (sunt masurati?); (d) cu bench-ul stabil: curba de capacitate oxihybrid+toate cele14 pluginuri (7 fetchabile pe runner + cele7 locale doar pe owner pack) si claim-ul de capacitate pentru GOAL. tinta: mineflayer 100/100 cu 6 pluginuri de 3/3 incercari.
+
+### item7f dump triggered + ramp (dupa item7)
+7. (2026-12-20) walk cade cu ORICE: native ON 3/11, native OFF 0/100 (50649777537, exonerat rust), allow-flight nu ajuta (14/100), 0 pluginuri push-run 69/100. idle = 2/2. bot health: gap 25-36s = serverul tace, botii sanatosi (lag<200ms), Server thread parcat, fara lockuri, steal 0. suspect ramas: furtuna de join la rung3 (70 join-uri) blocheaza trimisul keepalive. ramas: (a) dump TRIGGERED - watcher pe HOLD_STATUS keepalive_gap_max_ms>20000 care porneste jcmd in momentul exact; (b) BOT_CONNECT_SPACING_MS wiring = ramp mai lenta; (c) daca spacing repara walk => capacitatea reala se masoara cu walk lent; tinta: walk 3/3 held cu spacing.
+
+### item7h declararea configului + chunk IO async (dupa item7f/g)
+8. (2026-12-20) cauza radacina NUMITA de dump-ul triggered: bulk chunk IO pe firul principal la rung3 (cadrul: PalettedContainer<-ChunkSerializer<-ChunkManager). walk: 3/11 fara fix, 2/3 spacing500, 1/1 spacing500+heap3G (GC 3.2s = record). ramas: (a) spacing500+heap3G x2 replici -> declar configul de walk functional; (b) curba de capacitate owner: oxihybrid + 14 pluginuri + configul declarat; (c) fixul real de performanta: chunk IO async harvesuit din Paper (RegionFileIO) - tinta pentru Nivelul urmator, termen 2027-01-16.
+
+### item7i separarea nativ ON/OFF la configul stabil (dupa item7h)
+9. (2026-12-20) spacing+3G: nativ ON 1/2 (50660002994 cazut, GC 3.6s, semnatura collision/MovePlayer), nativ OFF 1/1 (50661238660 held). doua semnaturi: chunk IO bulk + VoxelShape/AABB pe handleMovePlayer. ramas: (a) inca 2 mostre nativ ON spacing+3G -> daca cade constant, tinta de fixat = calea de collision/mixins din Entity; (b) cu configul declarat: curba de capacitate 30-60-100-150; (c) owner 14 pluginuri pe configul declarat.
+
+### item7k capacitatea oficiala + research Arclight (dupa item7i/j)
+10. (2026-12-20) nativ ON 1/4 vs OFF 1/2 la spacing+3G => rust nevinovat, Arclight mixin chains = tinta; spawn-limits n-a ajutat (0/100); 60 playeri au trecut in TOATE rularile walk. ramas: (a) curba 30,60,100,150 pe configul declarat (spacing+3G+allow-flight) -> plafonul exact; (b) owner 14 pluginuri la 60 (targetul "2x" daca baza e 30); (c) regula 3-esecuri: cauta ce au facut altii cu Arclight 1.16.5 la entity-tracker/spawn/move pe firul principal (async? config? alte hibrize Mohist/Magma pe acelasi set).
+
+### item7l MCMT entity-only - INCHIS: DROP cu dovada (2026-12-21)
+11. (2026-12-21) CAUZA RADACINA a 3 esecuri mcmt = `bench/lineup/modpack/mods/` lipsea in checkout (fetch_server_mods dezactivat) -> cp arm-B murea exit 1; fix: mkdir (0460c4d) + trap EXIT cu tail-uri (2c9d9e2) + retry warmup. Dupa fix, **mcmt-entity-debug x2 (50775658855, 50778738990) = INVALID identic**: `BROKE at 7 -- held 0 of 7`, CPU 0.1-0.2, GC ~2s, config aplicat (paraMax=2, disableEntity=false), zero FATAL => **serverul se blocheaza la 7 boti = DROP MCMT** (ciclu complet: harness x3 + real x2). Infra castigata: recover `raw-receipt` + `receipt_grep=tail` (citeste receipt-uri prin blocajul CDN + cap 10 annotations). Nu se re-incerca MCMT (regula 3-esecuri + 2 reale).
+### item7m swap hibrid: Mohist 1.16.5 (dupa item7l)
+12. (2026-12-21) Research: **Mohist 1.16.5 = ACTIV** (mohistmc.com/downloads, GPL-3.0, build-uri 1.16.5-1237+, optimizari Paper revendicate dar FARA benchmark independent; Java 8/11 de verificat la boot) vs Magma 1.16.5 = EOL + AGPL (read-only) => **Mohist = candidatul de swap**. Task: (a) lineup Mohist 1.16.5 in hold.yml/lineup pe modurile owner + 14 pluginuri, aceeasi rampa 30,60,100,150, config declarat (spacing500+3G+allow-flight); (b) A/B acelasi set pe Arclight baseline (60 constant / 100 cade = referinta); (c) daca Mohist >= Arclight la boot+compat+60 playeri => candidat pentru best build; daca nu, ramane Arclight si cautam parghiile de pe main-thread (cele 4 semnaturi). Owner permite schimbul de hibrizi.

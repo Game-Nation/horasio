@@ -134,8 +134,10 @@ def main() -> int:
             for k in self.server_channels:
                 body += fh.pack_str(k) + fh.pack_str("999")   # wrong on purpose
             body += fh.vn(0)
-            self.send(fh.LOGIN_CUSTOM_PAYLOAD,
-                      fh.pack_str(fh.FML_CHANNEL) + fh.vn(0) + fh.vn(2) + bytes(body))
+            hs = fh.vn(2) + bytes(body)
+            self.send(fh.LOGIN_PLUGIN_RESPONSE,
+                      fh.vn(0) + b"\x01" + fh.pack_str(fh.FML_CHANNEL)
+                      + fh.vn(len(hs)) + hs)
 
     srv, rep = start_server(25903, seconds=20)
     liar = Liar("127.0.0.1", 25903, "Liar")

@@ -8,11 +8,9 @@
     "VoxelShapeSweepMixin",
     "ChunkListReuseMixin",
     "NetworkCompressMixin",
-    "PacketDeflateMixin",
     "PlayerTrackingSetMixin"
   ],
   "client": [],
-  "server": [],
   "injectors": {
     "defaultRequire": 1
   }

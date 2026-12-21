@@ -29,7 +29,10 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # write is required only by the "publish build log tail" step: the sandbox
+  # that reads results cannot download Actions logs/artifacts (repeated EOF),
+  # so the failure log must be committed to the branch with git.
+  contents: write
 
 jobs:
   jar:
@@ -63,6 +66,94 @@ jobs:
           RC=${PIPESTATUS[0]}
           echo "exit=$RC" >> .live/mod-jar.txt
           exit $RC
+
+      - name: mod build diagnostic (full tail + compiler annotations)
+        if: always()
+        run: |
+          set -eu
+          f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
+          if [ ! -f "$f" ]; then
+            echo "## mod build diagnostic: no .live/mod-jar.txt was produced" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Keep the exact compiler context in the run summary (the raw Actions
+          # log/artifact endpoint is not always available to the sandbox). Strip
+          # ANSI and redact any accidental credential-shaped strings first.
+          python3 - "$f" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import re, sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+          text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
+          lines = text.splitlines()[-180:]
+          print("## mod build diagnostic: final 180 lines (credentials redacted)")
+          print("```text")
+          print("\n".join(lines))
+          print("```")
+          PY
+          # Also expose compiler failure context through check annotations, which
+          # can be read even when the signed log artifact download fails.
+          python3 - "$f" <<'PY'
+          import re, sys
+          from pathlib import Path
+          text = Path(sys.argv[1]).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+          text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
+          lines = text.splitlines()
+          hits = [line for line in lines if re.search(r"(^|\s)(error|failed|could not compile|panicked|undefined reference|error\[)", line, re.I)]
+          # Prefer real failure lines; if the pattern only found benign
+          # "0 failed" test rows, fall back to the raw tail so the annotation
+          # still names the step that exited 101.
+          real = [line for line in hits if not re.search(r"0 failed", line, re.I)]
+          chosen = (real[-15:] if real else []) + lines[-10:]
+          seen = set()
+          for line in chosen:
+              if line in seen:
+                  continue
+              seen.add(line)
+              line = line.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+              print(f"::notice title=mod build compiler context::{line}")
+          PY
+
+      # Commit the stripped log tail to the branch so the sandbox can read the
+      # exact failure with `git pull`: log endpoints and artifact downloads are
+      # not reliably reachable from there (repeated EOF), while git is.
+      - name: publish build log tail where git can read it
+        if: always()
+        run: |
+          set -eu
+          f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
+          [ -f "$f" ] || exit 0
+          python3 - "$f" "$GITHUB_WORKSPACE/.live/mod-jar-tail.txt" <<'PY'
+          import re, sys
+          from pathlib import Path
+          src, dst = sys.argv[1], sys.argv[2]
+          text = Path(src).read_text(errors="replace")
+          text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+          text = re.sub(r"(?i)(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,})", "[REDACTED_CREDENTIAL]", text)
+          Path(dst).write_text("\n".join(text.splitlines()[-400:]) + "\n")
+          PY
+          source tools/ci/identity.sh
+          identify ci
+          git add -f .live/mod-jar-tail.txt
+          if git diff --cached --quiet; then
+            echo "log tail unchanged"
+            exit 0
+          fi
+          bash tools/ci/commit.sh -m "mod-jar: build log tail (exit $(grep -m1 '^exit=' "$f" | cut -d= -f2 || echo unknown))"
+          pushed=0
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              pushed=1
+              break
+            fi
+            sleep 4
+            git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" || true
+          done
+          if [ "$pushed" -ne 1 ]; then
+            echo "::error title=mod-jar log publish::could not push .live/mod-jar-tail.txt after 3 attempts"
+            exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -537,6 +628,17 @@ jobs:
             exit 1
           fi
           echo "full bot: joined and stayed connected"
+
+      - name: light call probe (measurement only)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/srv/boot.log"
+          if [ -f "$f" ]; then
+            grep -h "LIGHTPROBE" "$f" | tail -n 3 | while IFS= read -r l; do echo "::notice title=light probe::$l"; done
+          else
+            echo "::notice title=light probe::no boot.log"
+          fi
+          exit 0
 
       - name: Upload log artifact
         uses: actions/upload-artifact@v4

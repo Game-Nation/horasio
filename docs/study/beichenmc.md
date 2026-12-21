@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `2e304c920fb93d081a6d57d539254c86e53bede3` (default branch `main`).
+- Licence: MIT. Copy allowed with notice; nothing copied in this read.
+- Workflows: `ci.yml`, `release-windows.yml`.
+- Perf-relevant files (names only): `crates/beichen-commands/src/registrars/admin/profiler_cmds.rs`, `crates/beichen-state/src/profiler.rs`, `crates/beichen-via/examples/bench_via.rs` (protocol bench example), `crates/beichen-menu/examples/item_component_bench.rs`.
+- Decision: method only (profiler command shape and per-subsystem bench examples). Not adopted.

@@ -58,13 +58,18 @@ import time
 import zlib
 
 PROTOCOL = 754
-LOGIN_CUSTOM_PAYLOAD = 0x04
+LOGIN_CUSTOM_PAYLOAD = 0x04        # clientbound login_plugin_request (what the SERVER sends)
+LOGIN_PLUGIN_RESPONSE = 0x02       # serverbound login_plugin_response (what WE send) -
+                                    # minecraft-data pc/1.16 login.toServer; the fake
+                                    # server used to demand 0x04 here, mirroring this
+                                    # file's old bug (turn 22, pair attempt-4)
 LOGIN_SUCCESS = 0x02
 LOGIN_DISCONNECT = 0x00
 LOGIN_SET_COMPRESSION = 0x03
 
 # FML's channel for the handshake itself
 FML_CHANNEL = "fml:handshake"
+FML_LOGINWRAPPER = "fml:loginwrapper"
 
 
 def vn(n: int) -> bytes:
@@ -238,19 +243,21 @@ class ForgeClient:
         for k, v in self.server_channels.items():
             body += pack_str(k) + pack_str(v)
         body += vn(0)  # registries we claim to have hashes for: none
-        # The envelope: channel, index, message id, payload -- in that order.
-        # This file sent the payload without them at first, and the server read
-        # the first field of our mod list as a message id ("msg 5"). The index is
-        # the index of the S2CModList we are answering (0 for the first one).
-        self.send(LOGIN_CUSTOM_PAYLOAD,
-                  pack_str(FML_CHANNEL) + vn(0) + vn(2) + bytes(body))
+        # packet_login_plugin_response: messageId, data = option(restBuffer)
+        #   0x01 + fml_loginwrapper{ fml:handshake, buffer[varint] = handshake }
+        # Answering the S2CModList index (0 for the first one).
+        hs = vn(2) + bytes(body)
+        self.send(LOGIN_PLUGIN_RESPONSE,
+                  vn(0) + b"\x01" + pack_str(FML_CHANNEL) + vn(len(hs)) + hs)
         self.note("C2SModListReply",
                   f"echoed {len(self.server_mods)} mods and {len(self.server_channels)} channel versions")
 
     def acknowledge(self, index: int) -> None:
-        # C2SAcknowledge has an empty body; the login-indexed wrapper adds the index.
-        # C2SAcknowledge is message id 99 on this channel (NetworkInitialization).
-        self.send(LOGIN_CUSTOM_PAYLOAD, pack_str(FML_CHANNEL) + vn(index) + vn(99) + vn(index))
+        # C2SAcknowledge = message id 99, payload void (fml2/fml3 switch).
+        # Echo the request's messageId (the login index).
+        hs = vn(99)
+        self.send(LOGIN_PLUGIN_RESPONSE,
+                  vn(index) + b"\x01" + pack_str(FML_CHANNEL) + vn(len(hs)) + hs)
         self.note("C2SAcknowledge", f"index {index}")
 
     def run(self, seconds: float = 45) -> dict:
@@ -270,22 +277,28 @@ class ForgeClient:
                 self.threshold, _ = read_vn(body, 0)
                 self.note("SetCompression", f"threshold {self.threshold}")
             elif pid == LOGIN_CUSTOM_PAYLOAD:
+                # packet_login_plugin_request (minecraft-data 1.16):
+                # messageId, channel, data(restBuffer) = fml_loginwrapper
+                # { channel: fml:handshake, data: buffer[varint] = handshake }
                 r = Reader(body)
+                idx = r.varint()
                 chan = resource_location(r)
-                if chan != FML_CHANNEL:
+                if chan != FML_LOGINWRAPPER:
                     self.note("payload", f"channel {chan} (ignored)")
                     continue
-                # index (varint), then the FML message id (varint)
-                idx = r.varint()
-                msg = r.varint()
+                resource_location(r)       # inner channel = fml:handshake
+                hsl = r.varint()
+                hs = body[r.i:r.i + hsl]
+                hr = Reader(hs)
+                msg = hr.varint()
                 # Message ids: check NetworkInitialization, not the enum order.
                 # C2SAcknowledge=99, S2CModList=1, C2SModListReply=2,
                 # S2CRegistry=3, S2CConfigData=4.
                 if msg == 1:      # S2CModList
                     got_modlist = True
-                    self.handle_modlist(body[r.i:])
+                    self.handle_modlist(hs[hr.i:])
                 elif msg == 3:    # S2CRegistry
-                    reg = resource_location(r)
+                    reg = resource_location(hr)
                     self.note("S2CRegistry", f"{reg} (index {idx})")
                     self.acknowledge(idx)
                 elif msg == 4:    # S2CConfigData

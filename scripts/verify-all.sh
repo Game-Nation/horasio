@@ -142,6 +142,8 @@ run "problems: every hybrid, every broken promise, each with a log" \
     python3 tools/ci/problems.py --self-test
 run "bots can join a Forge server with channel mods (FML handshake)" \
     python3 bench/verify_fml_handshake.py
+run "loadbot FML reply bytes match the three pinned sources (fml2/steven/traces)" \
+    python3 bench/verify_fml_bytes.py
 run "loadbot: survives a compressed server, confirms teleports, 20 tps" \
     python3 bench/verify_loadbot_survives.py
 run "forge probe: reads 0x00 as disconnect and 0x02 as login, marker inside" \

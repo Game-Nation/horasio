@@ -38,6 +38,7 @@ import time
 import zlib
 
 FML_CHANNEL = "fml:handshake"
+FML_LOGINWRAPPER = "fml:loginwrapper"
 CHANNELS_DEFAULT = {
     "roadstuff:roadstuff_channel": "1",
     "selene:network": "1",
@@ -249,23 +250,32 @@ class Conn:
 
             # wait for the client's reply
             pid, body = self.read_packet()
-            if pid != 0x04:
-                self.srv.log("bad", f"expected custom payload, got 0x{pid:02x}")
+            # serverbound login_plugin_response = 0x02 (minecraft-data 1.16);
+            # 0x04 is the CLIENTBOUND request id and demanding it here mirrored
+            # an old loadbot bug (turn 22: pair attempt-4 died on this).
+            if pid != 0x02:
+                self.srv.log("bad", f"expected login plugin response 0x02, got 0x{pid:02x}")
                 return
+            # packet_login_plugin_response = messageId(VarInt),
+            # data = option(restBuffer): 0x01 + fml_loginwrapper bytes
             r = Reader(body)
+            mid = r.varint()
+            present = r.varint()
             chan = r.string(0x8000)
-            idx = r.varint()
-            msg = r.varint()
-            if chan != FML_CHANNEL or msg != 2:
-                self.srv.log("bad", f"channel {chan} msg {msg}")
+            hsl = r.varint()
+            hs = body[r.i:r.i + hsl]
+            hr = Reader(hs)
+            msg = hr.varint()
+            if present != 1 or chan != FML_CHANNEL or msg != 2:
+                self.srv.log("bad", f"present {present} channel {chan} msg {msg}")
                 return
-            nmods = r.varint()
-            theirs = [r.string(16) for _ in range(nmods)]
-            nch = r.varint()
+            nmods = hr.varint()
+            theirs = [hr.string(16) for _ in range(nmods)]
+            nch = hr.varint()
             tch = {}
             for _ in range(nch):
-                k = r.string(0x8000)
-                tch[k] = r.string(0x100)
+                k = hr.string(0x8000)
+                tch[k] = hr.string(0x100)
             self.srv.log("C2SModListReply", f"{len(theirs)} mods, {len(tch)} channels")
 
             # --- validateServerChannels ----------------------------------
@@ -282,10 +292,14 @@ class Conn:
                 self._fml(3, pack_str(rname) + vn(0), extra_index=i + 3)  # S2CRegistry (id 3)
                 pid, body = self.read_packet()
                 rr = Reader(body)
-                rr.string(0x8000)          # channel
-                aix = rr.varint()          # ack index
-                amsg = rr.varint()
-                if amsg != 99:   # C2SAcknowledge
+                rr.varint()                 # echoed messageId
+                rr.varint()                 # option present
+                rr.string(0x8000)           # loginwrapper channel
+                ahsl = rr.varint()
+                ahs = body[rr.i:rr.i + ahsl]
+                ar = Reader(ahs)
+                amsg = ar.varint()
+                if amsg != 99:   # C2SAcknowledge (void payload)
                     self.srv.log("bad", f"expected C2SAcknowledge, got msg {amsg}")
                     return
                 self.acked += 1
@@ -436,14 +450,20 @@ class Conn:
             raise ValueError(f"{r.remaining()} trailing byte(s) after 6 fields")
 
     def _fml(self, msg_id: int, payload: bytes, extra_index: int | None = None) -> None:
-        """Wrap a FML message in a login custom payload.
+        """Wrap an FML message in a real vanilla login_plugin_request.
 
-        Layout: channel(String), index(VarInt), message_id(VarInt), payload.
-        `LoginIndexedMessage` gives every message an index; the client answers
-        with the same index in C2SAcknowledge.
+        Layout (minecraft-data 1.16 packet_login_plugin_request):
+          messageId(VarInt), channel(String) = fml:loginwrapper,
+          data(restBuffer) = fml_loginwrapper {
+              channel(String) = fml:handshake,
+              data(buffer[varint]) = handshake message }
+        handshake message = discriminator(VarInt) + payload.
+        The client answers login_plugin_response echoing this messageId.
         """
         idx = 0 if extra_index is None else extra_index
-        body = pack_str(FML_CHANNEL) + vn(idx) + vn(msg_id) + payload
+        hs = vn(msg_id) + payload
+        body = (vn(idx) + pack_str(FML_LOGINWRAPPER)
+                + pack_str(FML_CHANNEL) + vn(len(hs)) + hs)
         self.send(0x04, body)
 
 

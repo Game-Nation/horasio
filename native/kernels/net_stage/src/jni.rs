@@ -39,6 +39,10 @@
 //! No compression. The kernel stages bytes; zlib is the transport's job and
 //! doing it here would mean copying the buffer to give the compressor a slice,
 //! which is the allocation the whole design avoids.
+// JNI entry points are named Java_<class>_<method> so the JVM can resolve
+// them; that identifier is not snake_case on purpose. -D warnings in
+// scripts/build.sh would otherwise fail clippy on every export.
+#![allow(non_snake_case)]
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicU64, Ordering};

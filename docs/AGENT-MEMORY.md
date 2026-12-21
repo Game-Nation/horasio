@@ -187,7 +187,7 @@ than dependence on chat, and authorizes autonomous VPS/GitHub use. See
 `docs/VPS-PLAN.md` for isolation. Runner/variables APIs returned HTTP 403, so
 runner availability and separation from live workloads are not established.
 A scheduled workflow is not active from a non-default branch. Do not claim
-that the daily automation is running until actually verified on the default
+that the daily automation is running until verified on the default
 branch. Never publish private inputs, fabricate activity, or bypass EULA.
 
 First notes-only progress prerelease:
@@ -211,7 +211,7 @@ Forge-compatible server.
 
 Hosted Feather overlay integration / four synthetic probe tests passed:
 https://github.com/iZentric/horasio/actions/runs/49631377762 (`7f021541`).
-No Java oracle, server or client ran in that job. The local watch timed out just
+No Java oracle, server or client ran in that job. The local watch timed out
 before workflow completion; the GitHub API confirmed success afterwards.
 
 ### Forge login-wrapper oracle
@@ -818,7 +818,7 @@ These 100-bot profiles are not an A/B and did not change code or product best.
 - `chunk_step` in `native/kernels/tracker_delta` (Rust) + JNI `chunkStep` + `ChunkDeltaBench.java` (Java no-alloc reference, same state layout). Per tick: all 400 entities × 100 players, 600 ticks, same process, seeded synthetic data.
 - PARITY: 0 mismatches over 40,000 pairs and 26,949 deltas. Rust unit test `chunk_step_matches_naive_chunk_rule` also passes (kernel tests in same run).
 - TIMING (min over 600 ticks, synthetic): Java no-alloc bitset 103,429 ns/tick; Rust via JNI 70,539 ns/tick; ratio 1.47×. The Rust timing includes the JNI call and array pinning.
-- Caveat: the Java arm is a bitset control, the strongest Java baseline. The server's real path is a HashSet per entity (`HashMap.putVal` via `HashSet.add`), which is slower. That gap is NOT measured yet. Next level: add a HashSet arm to ChunkDeltaBench (same data, same ticks) to measure what the server actually pays.
+- Caveat: the Java arm is a bitset control, the strongest Java baseline. The server's real path is a HashSet per entity (`HashMap.putVal` via `HashSet.add`), which is slower. That gap is NOT measured yet. Next level: add a HashSet arm to ChunkDeltaBench (same data, same ticks) to measure what the server pays.
 - Not wired. The viewer-spectator term is not in the kernel; Java must fall back when any viewer is a spectator.
 
 ### RUST-01 — HashSet arm (server-like cost model), run 49938346281, commit 77f858ed
@@ -1010,3 +1010,212 @@ Relevance to RUST-01: Hyperion and Valence are the closest to a high-player-coun
 - Fixes: is_multiple_of; as_chunks/as_chunks_mut; range loop where the chunk was unused; `# Safety` docs; `#[allow(deprecated)]` on get_seed (try_update is unstable on 1.88); one index loop kept with `#[allow(clippy::needless_range_loop)]` because its body can touch `scratch`.
 - Evidence: build-diag run 50006573439 (every step rc=0); mod-jar run 50006575542 on e7659b3f: jar success, EssentialsX bridge success, server load success.
 - Not a performance claim. Merged PR and default-branch state still pending the owner.
+
+## 2026-12-17 — owner mod set boots (idle, synthetic, no clients)
+- Run 50019378917 (owner-mods.yml on arena branch): download via GH_AGENT_TOKEN ok (20 jars); owner set verify ok (sha256 + bytes; 2 names rewritten by GitHub upload); Forge 1.16.5-36.2.42 installed; plugins: ProtocolLib, Vault fetched; boot reached "Done".
+- Idle numbers (one run, no clients, isolated bench runner): RSS 1,261,600 KiB at Done; 1,248,476 KiB after 90 s; CPU ~2% of one core over 30 s. Synthetic. Not a load test, not a product best.
+- Boot log still shows: mod update checks 403 (cfm, obfuscate); missing config/modernlife-common.toml; TOML "[maxThreads]" defined twice.
+- Not measured: client join, load, A/B, 24 h stability.
+
+## 2026-12-17 — owner set join test: bots REFUSED (negative, synthetic bots)
+- Run 50021477843 (owner set, Forge 36.2.42, Done reached): 5 mineflayer bots, 60 s, 0 joined, 5 kicked with "This server has mods that require Forge to be installed on the client".
+- Meaning: the server enforces the Forge mod list at login. Vanilla-protocol bots do not send the Forge handshake/mod list, so they are refused. This is the server working as designed for a real Forge client; it is NOT a measurement of load.
+- Earlier 30-bot holds (synthetic) used a different server without this mod set; they are not comparable to this result.
+- Next experiment (queue): give the bot the Forge mod list the client would send (FML2 handshake via minecraft-protocol-forge with the owner mod ids and versions from mods.toml), OR join with a real headless Forge 1.16.5 client. Label the result synthetic until a real client joins.
+
+## 2026-12-17 — owner set: Forge bots JOIN, then drop on keepAlive (synthetic, 5 bots, 60 s)
+- Run 50023903576. Join fixed by using PrismarineJS node-minecraft-protocol-forge from GitHub (master has forgeHandshake2/3 for 1.16; npm 1.0.0 only does FML|HS). Test dependency only, nothing copied into the repo. The repo has no detected license for that package (GitHub API lic null): do not vendor it.
+- Join outcomes: "joined in 2.7s / 3.1s / 2.9s" (3 entries in the outcome list; per-bot join count not parsed from the truncated JSON).
+- During the 60 s hold: 5 x "end: keepAliveError", dropped_during_hold=5. The server ran Done, RSS 1.56 GB at Done, 1.43 GB after 90 s, CPU ~2% idle.
+- Reading: not a capacity result. A keepalive timeout while idle can mean a server main-thread stall (earlier 25-player holds broke the same way on other builds) or a bot-side keepalive issue. Not yet separated.
+- Next experiment: log each bot's keepalive gap and the server's tick time (/tps or Spark-free timing from the log) during the hold; compare with the same bots on the vanilla-tuned server to split server stall from bot fault.
+
+## 2026-12-17 — A/B control: owner mods vs no mods, same bots, same 60 s hold (synthetic, n=1 each)
+- control mods_mode=none: run 50026401502 — 3 bots joined (2.7 / 3.2 / 3.3 s), dropped_during_hold=0, errors=[].
+- owner mods_mode=owner: run 50026429723 — 3 bots joined (2.4 / 3.0 / 2.9 s), dropped_during_hold=5, keepAliveError x5.
+- Reading: with the owner jars the bots lose keepalive within the 60 s hold; without them they do not. Same join path, same bots. This points at the owner mod set (or something it does on the main thread), not at the bot harness. n=1 per side, so it is a lead, not a proof.
+- Not separated yet: whether the drop is a server stall. The stall count step was moved to its own step (dcef8b2f); its annotation did not show in these runs.
+- Noise: idle CPU differs between the two runners (19% vs 1% of one core); do not rank CPU from one run.
+- Open: push-triggered owner-mods runs (50025407558, 50026394802) failed; dispatched runs passed. Not investigated.
+
+## 2026-12-17 — owner-mod join A/B, 3 runs per side (synthetic, 5 bots, 60 s hold)
+- none (control): 50027361061, 50027390460, 50027419687 — dropped_during_hold 0 in all three; 0 errors.
+- owner set: 50027375868, 50027404986, 50027434830 — dropped_during_hold 5 in all three (keepAliveError).
+- Stall check (after the step fix): none 50029685600 — 0 "Can't keep up" lines; owner 50029699192 — 0 "Can't keep up" lines, 5 drops. So the drops happen WITHOUT a server tick over 2 s logged. Stall (>2 s) is not the cause at that granularity. Sub-2 s stalls, keepalive path, or bot-side timing are still open.
+- Root cause of the failed stall step: GitHub's default run shell is bash -e -o pipefail; grep returns 1 on zero matches. Fix: || true (commit in the workflow history). Same cause as the earlier failing boot step.
+- RSS at Done varies between runs (1.5 to 2.4 GB) in both arms; do not rank memory from one run.
+
+## 2026-12-17 — keepalive drops: bisect result (synthetic, 5 bots, 60 s hold)
+Full owner set (20 jars): 5/5 dropped in 3 of 3 runs. No mods: 0/5 in 3 of 3.
+Bisect (dependency-closed groups; half-splits were invalid because they fail boot on missing deps):
+- minus-cgm (no obfuscate/cgm/additional-guns/vehicle): does not boot (mixin error on vehicle class). Not testable this way.
+- minus-emote / minus-road / minus-supp: 5/5 dropped each. Not the cause.
+- only-deps (the 10 dependent jars alone): boots, 0/5 dropped.
+- only-nodep (the 10 dependency-free jars alone): does not boot.
+- no-small-deps (14 jars, without emote/road/supp groups): 5/5 in 2 of 2 runs.
+- cgm-nodepB (cgm + lazydfu, modernfix, modernlife, pamhc2foodcore, voicechat): 0/5.
+- cgm-nodepA (cgm + Modernxl, Pizzaland, cfm, connectivity, ferritecore): 5/5.
+- cgm-A2 (cgm + cfm, connectivity, ferritecore): 5/5. cgm-A1 (cgm + Modernxl, Pizzaland): does not boot.
+- cgm-B3 (cgm + cfm): 0/5. cgm-B4 (cgm + connectivity, ferritecore): 5/5.
+- cgm-C2 (cgm + ferritecore): 0/5. cgm-C1 (cgm + connectivity): 5/5 in 2 of 2 runs.
+- minus-conn (full set without connectivity-2.4-1.16.5.jar): 0/5 (1 run; repeat in progress).
+Cause: connectivity-2.4-1.16.5.jar. Its mixins (NettyPacketEncoderMixin, NetworkSystemMixin) count network stats for every packet. License in mods.toml is ARR (all rights reserved), so the code is not copied. No config switch found in the jar.
+No tick over 2 s was logged in any run ("Can't keep up" count 0), so the drop is not a logged server stall.
+
+## 2026-12-17 — GC and CPU baseline, owner set vs owner set minus connectivity (synthetic harness, 32 bots requested, 240 s hold, -Xms3G -Xmx3G, JDK 17, 4-vCPU runner)
+Synthetic: bots are the in-repo harness, not a real client. Server max-players is the default 20. Numbers from gc.log (unified GC) and /proc utime over the hold.
+| arm | run | pauses | total pause ms | max pause ms | alloc MB/s (est.) | GC pause share % of window | CPU % one core over hold | RSS KiB | bots dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| owner set | 50047647287 | 26 | 380.3 | 66.0 | 61.72 | 0.277 | 10 | 2,888,692 | 20 |
+| owner set | 50047659661 | 26 | 518.2 | 70.4 | 54.11 | 0.347 | 18 | 2,818,764 | 20 |
+| minus connectivity | 50049356017 | 35 | 627.0 | 85.9 | 45.23 | 0.182 | 24 | 2,927,916 | 0 |
+| minus connectivity | 50049369332 | 33 | 809.4 | 55.2 | 52.24 | 0.212 | 48 | 2,822,680 | 0 |
+Reading: the owner-set arm loses its players to keepalive drops inside the hold, so its CPU is not a load number and cannot be compared with the minus-connectivity arm, which holds players. GC pauses stay under 90 ms in all four runs, with no full GC. Allocation rate ~45-62 MB/s estimated from heap occupancy. Players held at the end of the hold: 0 (owner set), 0 drops with the join list truncated in the annotation (minus connectivity). Exact join count is not captured; the outcome annotation is cut at 400 characters.
+
+## 2026-12-17 — TPS and mean tick over RCON (`forge tps`), 32 bots requested, 240 s hold, 4-vCPU runner (synthetic harness)
+| arm | run | mean tick ms (samples 150-210 s) | TPS | players held at end | CPU % one core | max GC pause ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| owner set | 50051389286 | 1.015 / 1.026 / 1.036 | 20.000 | 0 (20 dropped) | 19 | 90.9 |
+| owner set | 50051405397 | 0.987 / 0.865 / 1.045 | 20.000 | 0 (20 dropped) | 16 | 75.3 |
+| minus connectivity | 50051420367 | 6.791 / 6.952 / 7.251 | 20.000 | 20 held | 35 | 86.1 |
+| minus connectivity | 50051437206 | 6.444 / 6.112 / 6.711 | 20.000 | 20 held | 35 | 64.7 |
+Reading: the owner-set tick is low only because its 20 players are disconnected by keepalive, so it is not a load result. With 20 players held, mean tick is 6.1-7.3 ms on this runner, far under the 50 ms p99 bar. This is a MEAN, not p99: `forge tps` does not report percentiles, so tick p99 is still unmeasured.
+
+## 2026-12-17 — tick p99 with 20 players held (bench tick probe, hold only, 32 bots requested, 240 s hold, 4-vCPU runner, synthetic harness)
+Probe: Forge ServerTickEvent START→END, 600-tick windows (30 s). tickprobe.csv truncated right before the bots join, so the 8 windows cover the hold (plus the join seconds in the first window).
+| arm | run | windows | p99 mean ms (per window) | p99 worst window ms | max tick ms | 20 held | CPU % one core |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| minus connectivity | 50057429472 | 8 | 45.672 | 277.441 | 873.029 | yes (0 dropped) | 41 |
+| minus connectivity | 50057444497 | 8 | 45.628 | 304.121 | 444.077 | yes (0 dropped) | 26 |
+| owner set | 50057457583 | 8 | 31.108 | 231.385 | 818.301 | no (20 dropped) | 14 |
+Earlier runs 50053980639, 50053996133, 50054009839, 50055710535, 50055723281, 50055738076 included boot-time world generation (11 windows) and are NOT used as the hold result.
+Reading: the mean of the per-window p99 sits below 50 ms, but the worst windows are 230-300 ms and single ticks reach 0.44-0.87 s. The 50 ms bar is NOT held in every window with 20 players on this runner. Joins in the first window may explain part of the spikes; not separated here.
+
+## 2026-12-17 — server set without connectivity (default, owner decision), 32 bots, 420 s hold, per-window tick probe (synthetic harness, 4-vCPU runner)
+Runs 50060459098 and 50060473979: 0 bots dropped in both (all 32 held the whole hold). 14 windows of 600 ticks each.
+- Window 1 (contains the join): p99 206-221 ms, max tick 1.0-1.5 s. Join-time spikes, not steady state.
+- Windows 2-14 (steady state): p99 8.2-17.1 ms; p50 5.6-9.5 ms.
+- One single-tick spike per run in a mid window: max 584 ms (run 50060459098) and 417 ms (run 50060473979). Not separated (GC pauses in these runs were <= ~90 ms, so GC alone does not explain it).
+- CPU 38 and 24 percent of one core over the hold; RSS about 2.86 GB.
+Reading: with connectivity removed and 32 bots held, steady-state p99 is about 8-17 ms, well under 50 ms. The first window and the single stalls are what still break the bar.
+
+## 2026-12-17 — std-only Rust patterns on the runner (synthetic micro-benchmarks, parity checked)
+Run 50063189871. Not server numbers.
+| pattern | before ms | after ms | speedup |
+| --- | --- | --- | --- |
+| binary_search vs contains (1000 q, 1M ids) | 92.952 | 0.105 | 886x |
+| swap_remove vs remove (1000 x 10k) | 5.036 | 0.026 | 193x |
+| select_nth_unstable top-3 of 10M | 240.035 | 13.183 | 18x |
+| BufWriter vs unbuffered (100k lines) | 35.536 | 1.120 | 32x |
+| sort_by_cached_key (100k names) | 80.123 | 15.769 | 5x |
+| entry or_insert_with (100k, 90% cached) | 25.996 | 5.718 | 4.6x |
+smallvec inline-4: not measured (crate not available offline).
+
+## 2026-12-17 — allocation profile (JFR ObjectAllocationSample), owner set minus-conn, 32 bots, 300 s hold, synthetic
+Run 50068959869 (sampled weight 23,100 MB). Shares of sampled bytes, top by stack frame:
+- java.lang.invoke.DirectMethodHandle.allocateInstance 10.5%
+- java.util.stream.StreamSupport.stream 9.2%
+- SkyLightEngine.func_215480_b 4.4%
+- Spliterators.spliterator 4.2%
+- ReferencePipeline.filter 4.0%
+- ForgeHooks.getEntityVisibility (LivingVisibilityEvent) 2.3%
+Top by class: ReferencePipeline$Head 9.2%, byte[] 4.8%, MutableInt 4.6%, Spliterators$IteratorSpliterator 4.4%, ReferencePipeline$2 4.0%, double[] 3.9%.
+Reading: most allocation comes from Java stream pipelines and Forge event/method-handle calls inside vanilla, Forge and mod code, not from anything Rust could take over directly. Rust can only take a site after its call path is known and its Java code is replaced by a call to Rust, which changes the mod code. Next: record the caller frame (depth 3-5) to see which mod owns the stream calls.
+Earlier run 50064810194 (same mods, 420 s): GC pauses 37, max 83.8 ms, full GCs 0, gc pause share 0.146%, alloc ~53 MB/s. GC is not the main cost; single-tick stalls of 1.6 s and window p99 up to 69.6 ms are.
+
+## 2026-12-19 — keepAliveError split: delivery path, both ends healthy (turn 18, owner 20 jars, 5 bots, 60 s)
+
+Spec answered (per-bot keepalive gap vs drop time -> server stall / delivery path / bot event loop):
+- repro 50441348808 (idle): HOLD_DEATHS = all 5 bots `keepAliveError` at hold_t 29/29/30/30/30 s with `ka_age_ms` 30000-30002 (nmp keepAliveTimeout = 30 s exact). Last keep_alive received = hold start, then TOTAL silence. Bot loop healthy (loop_lag max 34 ms, p99 21-22); server healthy (GC max 77.5 ms, full 0, probe 84 ns, CPU 42%).
+- repro 50442335830 (motion=walk, traffic ON): discriminator — position/jump packets flowing, silence STILL total (`keepalive_silence_max_ms` monotonic 898 -> 60,917; arrival-gap stays 0), deaths identical (ka_age 30000-30001 at 29-30 s), loop_lag max 37 ms. Traffic does NOT restore keep_alives -> the server's KA sender is outright broken with connectivity, not starved by idle clients.
+- Split: server stall RULED OUT (GC/probe/CPU), bot event loop RULED OUT (lag <40 ms under load), delivery path = culprit (connectivity required: minus-conn 0/5, cgm-C1 5/5 x2, cgm-C2 0/5). Thread windows unneeded — both ends measured healthy directly (and the 90 s sampler never completes inside a 60 s hold).
+- Metric lesson: an arrival-gap keepalive metric reads 0 under TOTAL silence — that is precisely what hid this failure earlier; always sample `now - last_keep_alive_at` on a timer.
+- Infra shipped: `motion` input on owner-mods; `.live/bots-tail.txt` publish (contents: write granted — closes the standing INFRA item; mod-jar identity/commit/3-attempt-push pattern). Why: the hold step's ::notice channel is dead — 3 repros stored exactly 41 annotations with a stable missing set (ping/bots rc/hold outcomes/hold health absent while boot-reach/rss/idle from the same step arrive); the log is the source of truth, 2/2 publishes landed.
+- Open (next COMPAT item): the fix belongs in connectivity/CatServer (ARR: no code copy) or an owner decision; raising nmp keepAliveTimeout is a client stopgap that would hide a real-player kick bug — any idle player on the owner's release server dies at 30 s.
+
+## 2026-12-19 — connectivity fix lanes: config and upgrade both closed; the sender question (turn 19)
+
+- **Metric validated (minus-conn control 50443705503):** `keepalive_silence_max_ms` oscillates 0.9 → 14.9 s and resets on each keep_alive arrival (vanilla cadence ≈14.7 s), held 5/5, `HOLD_DEATHS []`. Owner-set: silence climbs forever, 5/5 dead at ka_age 30000-30003 ms (5 runs this turn). The split is now numeric: **connectivity sends the client ZERO keep_alives in 60 s where vanilla sends ~4 per bot.**
+- **Config lane CLOSED:** generated `config/connectivity-common.toml` keys = disableLoginLimits, disablePacketLimits, debugPrintMessages, logintimeout=2400, disconnectTimeout=60 (its own ingame kick), packetHistoryMinutes, showFullResourceLocationException — nothing governing keep-alive sending.
+- **Upgrade lane CLOSED:** connectivity-2.4-1.16.5 (2021-10-31, CF file 3510357) is the LAST 1.16.5 build (files.xmdhs.com history: 2.4>2.3>2.2>2.1>2.0>1.8>1.6>1.5); upstream's keepalive/stuck-online fixes landed in 6.1 (1.21+). Public repo someaddons/connectivity has NO license file → no copying; ideas only.
+- **Mixin inventory (2.4, .live/conn-study.txt):** ServerPlayNetHandlerMixin, ServerLoginNetHandlerMixin, NetworkSystemMixin, NettyPacketEncoderMixin + networkstats/*, NettyCompressionDecoder, SimpleChannel, SCustomPayload*, MixinConfig plugin. Class strings: ReadTimeoutHandler, logintimeout/loginTimeout/playTimeout/disconnectTimeout.
+- **packetsSummary sweep (rcon_cmd.py, `packetsSummary 5 <startIndex>`, 12 pages):** full server-side rate-sorted census; NO type named keep_alive appears; obfuscated candidates `I`/`bZ` count=20 (exactly 5 bots × 4) at max 40 B, `bQ` count=20 at 150 B, `d` count=5. Naming those = the sender-vs-encoder discriminator: `connectivity printpacket I` (writes to latest.log) or packetsPlayer per-bot view next run.
+- **RCON tooling:** tools/ci/rcon_cmd.py — one-shot; drain = 20 s first packet + 3 s continuation window (vanilla sends no terminal empty packet; waiting for one timed out run 50445942461); rcon_tps-style first-packet-only truncated summaries at "next --->" (pagination = ClickEvent RunCommand with startIndex).
+- **Publish pipeline lessons:** `git reset --soft origin/ref` keeps the PRE-FETCH index → 6f9f14a re-recorded old versions of .live/mod-jar-tail.txt and .live/bench-fetch.txt (restored from 3ff70ac in 2d3122f). Correct pattern: save generated files → fetch + reset --hard → restore only ours → add ours → commit → push (5 attempts). Parallel runs push constantly; always rebase local commits before dispatching (a dispatch silently picked a remote SHA without my sweep once — cancelled 50447062057, re-dispatched 50447112813).
+t20: turn20 (COMPAT, packet naming → wire counting): PARTIAL + blind spot. WORKED: (a) mid-hold packetsPlayer via `( sleep 16; pages ) &` before hold.js → full per-bot census (OxiBot00: 20+ types, keep_alive absent from top pages; idx>=15 once read "Unknown or incomplete" — arg range?). (b) KA_RX logging in hold.js (`client.on('keep_alive')`) = client-side ground truth: ids 182624..198080, control = TWO rounds ~15 s apart (the 14.7 s cadence), owner-set = single round at login only (0 during hold, 8 runs). (c) rcon_cmd full-drain (first answer waited ≤20 s) so packetsSummary/packetsPlayer read all rows. DROPPED printpacket (3 strikes). WIRE: (1) BPF id 0x1F → 0 packets even on healthy control (real id = 0x20 per minecraft-data 3.120.0 protocol.json: clientbound keep_alive=0x20, serverbound=0x10); (2) pcap + ka_scan.py (stdlib parser, synthetic-tested) with pattern 09 20 + epoch-zeros → 0 (ids are small); (3) pattern 09 20 + 5 zero bytes → STILL 0 on both configs, BPF id=0x20 line mode → 0 packets, BUT capture sanity = 152709 records / 8.8 MB payloads / handshake+status frames present / loose 09 20 = 121 ≈ noise → the wire form is systematically different (compression-form 09+deflate if threshold<=9, or nmp-vs-wire id mismatch). NEXT = client-socket tap in hold.js (log raw first bytes of received chunks) → exact encoding → one grep. Dispatch lessons: pull-rebase-push BEFORE gh workflow run (twice dispatched a sha without the fix — cancelled + redid); inline python heredoc inside the run:| block breaks on indent (ka_scan.py as a file instead). Runs: 50448741829/50449357694 (baseline), 50449972698 (first mid census), 50450689469+50451170899 (0x1F fail), 50452038967/50452041575 (heredoc fail), 50452469389/50452471603 (epoch-pattern fail), 50453142719/50453144953 (small-id pattern fail), 50453853025/50453855353 (sanity-proven blind spot; current). Split verdict UNCHANGED: with connectivity = 0 KAs during hold (client-side), without = every ~14.7 s. Fixes/lanes unchanged: config/upgrade CLOSED; fix = own-KA-pinger vs drop-connectivity (pending tap).
+t21: wire tap v1→v4 (4 owner+control pairs, all SUCCESS): v1 gated-small → ka=0 both (KA_RX 5/25); v2 ungated 09 20 = 0 + hold len9 packets start `09 00` → id byte on the wire = 0x00, NOT 0x20/0x1F (all earlier pcap/BPF probes used the wrong id from minecraft-data); v3 start-of-chunk shape = 0 → frames coalesced MID-chunk; v4 ungated 7-byte scan over every byte: CONTROL midAhold=60 (`09000000000000010b00278d` = len9+id00+long top-zeros), KA_RX=25, HELD 5/5 vs OWNER midAhold=0, KA_RX=5 (login only), BROKE 5/5; midB(0x20)/midC(0x10)=0 both. SPLIT = BYTE-LEVEL: connectivity set emits ZERO keep_alives on the wire; minus-conn ~60/60 s. Justifies owner decision 2026-12-17 (minus-conn default, workflow line48: 19 jars). Tap lessons: TCP chunk ≠ frame (coalescing), single log cap burned by samples → separate budgets, listener re-bind guard, counters must be ungated from log caps. Runs: 50455808036/50455810123 (v1), 50456562880/50456564986 (v2), 50457492461/50457494637 (v3), 50458071262/50458073414 (v4 = the proof). Fix lane CLOSED as decision: minus-conn (already default+bench-validated); mechanism study (which mixin) only if connectivity ever returns.
+t21b: owner confirmation 2026-12-18 (chat): connectivity = performance mod → removal FINAL, mechanism study cancelled; ABSOLUTE RULE recorded in docs/NEXT.md "Owner decisions and operating rules": any blocker → remove instantly (optional/performance things) or switch method, never stall; only GAMEPLAY mods + the 14 Bukkit plugins are untouchable. Stale "owner decision still needed" lines in NEXT.md resolved (GC baseline now runs on minus-conn as THE owner set).
+t22: pair attempt-4 GREEN (50468261423, all 4 jobs) after 5 protocol attempts. ROOT CAUSE of the whole failure ladder = our login_plugin_response BODY shape: server reads vanilla packet_login_plugin_response {messageId varint, data option(restBuffer)}; we sent channel-first (attempt-5 IOOBE index 1 length 102 = 'f' of "fml:loginwrapper" consumed as a byte[] length). Shape pinned from TWO independent sources: minecraft-data pc/1.16/protocol.json (toClient request = messageId+string+restBuffer; toServer response = messageId+option(restBuffer)) and PrismarineJS/node-minecraft-protocol-forge@3d86a35 (the client production bots run: forgeHandshake3.js writes {messageId, data: createPacketBuffer(LOGINWRAPPER, {channel, data})}). Correct response = varint(messageId) + 0x01 + string("fml:handshake") + varint(len) + [varint(discriminator)+payload]; request parse was ALSO missing the loginwrapper.data buffer varint (msg was read as hsLen); Acknowledgement payload = void (fml2/fml3 handshake switch "void"). CRITICAL LESSON: fake_fml_server+probe+Liar were self-consistent with the OLD channel-first shape — local gates CANNOT catch a shared-wrong format; always re-pin from protocol.json + a known-good client (nmp) before blaming the server. All four sides moved in one commit (6e9f862): loadbot parse+reply, fake _fml+response/ack parse, probe parse+send, Liar reply; gates 19/19+21/21+37/37. RESULT: stock cell MEASURED on real CatServer+mods (level 100, tps 20.000, tick p50 0.238 ms p95 3.018, 0 overruns, rtt p50 0.04, GC 141/1850/max 74.5 ms). rust cell 0 joins EOFError — server still in its 16-32 KB/s download crawl at bot start (boot-readiness gap, same as turn 17) = the only remaining pair blocker. Attempts: 50461747641 (preflight pid 0x04), 50464327031 (IOOBE), 50468261423 (GREEN). NEXT queue: (1) pair rust-cell boot readiness (wait for Done/download before bots); (2) STUDY permissive Rust (ledger docs/study/RUST-MC-LEDGER.md); (3) WILD rung-3 offload (must offload, forwarding doesn't pay).
+
+t25: interleaved A/B for rung-3 compression termination = first KEEP of the offload lane. Design: D-T-D-T, matched config (48 bots walk 60s minus-conn oxihybrid pin heap3 g1), arms differ ONLY in proxy_compress (server threshold 256 vs -1 + front zlib-rs). Server-only CPU from /proc/pid/stat: D 96/93 vs T 65/50 - medians 94.5 vs 57.5, no overlap even at n=2; PROXY_CPU 26/16; RSS parity ~2.9-3.0 GB; steady tick sub-ms both arms (T p99 tighter: 1.8-5.4 vs 6.2); all four runs joined+held 48/48 dropped 0. Reading: the JVM loses ~39% of its hold-window CPU to the front's Rust compressor, net system -17%, and the37 freed points sit exactly where the 2x-players goal needs them (Server/Netty threads). Chunk-storm windows (W2) noisy at n=2 (T1 48.6 outlier) - not claimed; only CPU delta claimed. Harvest lessons: annotations are one line with semicolon windows (grep -oE per match); CPU_PCT_ONE_CORE = java pid utime+stime (server-only, NOT whole cgroup - the offload arithmetic only works because of this); dispatch after pull so the run picks the publish commit of the previous run. Runs: 50475341533, 50475939033, 50476581718, 50477086020 (all success).
+
+## t26 (2026-12-19) - promotion shipped, GREEN pair at 100 bots, two silent-failure bugs killed
+- Promotion: lineup.sh `PROXY_COMPRESS=1` (server threshold -1 + terminating mc-proxy on
+  PORT+1000, bots through the front; default 0 keeps lineup.yml unchanged), pair.yml builds
+  mc-proxy + runs BOTH cells with it, owner-mods `proxy_compress` default false -> true
+  (direct arms pass `-f proxy_compress=false`).
+- GREEN PAIR 50489938059 (attempt after fixes): rust(mod) boot 26 s tps20 p50 0.929 /
+  p95 4.224 ms loadCPU 15.80% kernel apelat vs stock boot 38 s p50 1.874 / p95 5.282 ms
+  loadCPU 18.70%; both 100/100 joined, 240 s held, bad_packets 0, fml_mods_known 12 vs 11,
+  RSS 1627 vs 1628 MB. Mod wins everything; keep promoted config.
+- Rust cell died 3x first, each cause different: (a) CatServer 36 MB mirror crawl at 16 KB/s
+  (stock did 4 MB/s same day) -> seed step: Mojang manifest URL+sha1 vanilla jar, launcher
+  pulls the rest with full job budget, cells PRESEED_DIR-copy it; (b) possible re-check/
+  orphan race -> `-Dcatserver.skipCheckLibraries=true` over complete seed + seed
+  process-tree kill (`pkill -f 'server\.jar nogui'`) + port-25565-free proof;
+  (c) THE ROWS WERE FINE BUT INVISIBLE: measure step's `echo rc=$?` recorded tee's status
+  (always 0) so the failure step never fired (fixed: PIPESTATUS[0] + exit), and the merge's
+  blanket `cp -r artifacts/*/...` extracted stock's archive LAST, overwriting rust's FRESH
+  row with the stale checkout copy - 3 runs of green rust published as "never reached Done"
+  (fixed: overlay each variant's own files from its own artifact before merge_rows).
+- reason.txt (now landing) showed the intermediate failure: all bots kicked with
+  "Packet 2/0 (CLoginStartPacket) ... 30 bytes extra" under the seed/orphan race - gone
+  after the kill fix.
+- Freshness: iZentric/ForgeRust + ForgeRust forks still 2026-11-27, nothing new to take.
+
+## t27 (2026-12-19) - COMPAT: stevenarella FML2 byte-diff = triple-sourced, golden bytes pinned
+- Read iceiix/stevenarella (Apache-2.0) forge.rs fml2 module + mpf3
+  (fml2.json, forgeHandshake3.js) + turn-22 traces vs loadbot. AGREE:
+  loginwrapper string+buffer[varint], disc varint 1/2/3/4/99, ModList
+  mods+channels[{name,marker}]+registries[{name}], Ack void, response
+  messageId+0x01+rest, reply re-wraps on fml:handshake, serverbound 0x02.
+- Divergences: (1) ModListReply registries: loadbot=0, mpf3 echoes
+  {name,marker:'1.0'}, stevenarella echoes {name}-only - references
+  disagree with EACH OTHER, empty decodes under both, CatServer-green
+  since t22 -> KEEP, pinned. (2) stevenarella Registry::write omits the
+  marker its own json reply codec requires (do not copy that). (3) direct
+  fml:handshake login-plugin path: mpf3 ignores, stevenarella panics,
+  loadbot answers bare disc+payload -> ours, pinned.
+- Refactor: loadbot.py pure builders build_login_plugin_response /
+  build_loginwrapper_response / build_direct_handshake_response; Client
+  methods now call them (no behavior change).
+- New bench/verify_fml_bytes.py: independent naive encoder + literal goldens
+  vs builders AND the real _handle_fml_loginwrapper capture path - 10/10;
+  wired into scripts/verify-all.sh. Local proofs: verify_fml_handshake
+  19/19 (60 bots), verify_loadbot_packets ok.
+
+## t28 (2026-12-19): prima rulare CI verde din istoria repo-ului
+
+Run 50518134183 (ci.yml, head 499d5ab7) = **success** — proofs job, toate
+etapele. Lanțul de reparații (9 runde roșii): pin fast-anything 3.1.0;
+pyc urmărit + sweep-ul din pair-merge + mixinul mort +13 linii de umplutură
++ catalog v0.42; rebase peste reparațiile agentului paralel (358dfde1);
+regenerări site/detalii+chart la fiecare sync; STUBS completa (Shadow,
+Redirect, CallbackInfo, Final, Mutable + memberi At/Inject — numiți de
+annotările run-50512691329); sursele de compilecuprind NativeLibrary/Probe/
+Perf+backend+jni (8 diagnostice, run-50514920595); pasul15 prin annotate.py
+(logul pe blob e inaccesibil, annotările + GITHUB_STEP_SUMMARY sunt ochii);
+pair.yml regenerează PROBLEMS.csv cu randurile lui; catalogul re-pointat la
+cel mai recent shipping <2 înainte de fiecare dispatch (href de 7 caractere).
+Mecanici noi: cardurile cer exact 7 hex în href; id-ul de 8 = link mort;
+`git checkout --theirs` în rebase = versiunea UPSTREAM nu a mea (am învățat
+de două ori); două commit-uri identice = push reject → pull --rebase mereu
+înainte de dispatch; dispatch-ul pe sha greșit se anulează imediat.
+
+## t29 (2026-12-20) — raspunsul la intrebarea owner-ului + cauza reala a controlului
+- OWNER Q: 'fost FerriteCore sau ModernFix?' → RASPUNS: NICIUNA nu mai blocheaza bootul. Control 50613731364 = pachet complet (19 jar, perechea prezenta) → TOATE cele 4 hibrizi au bootat. Vechiul refuz Arclight = setul vechi de 9 (CUANTIC), nu perechea.
+- Tabel rampa 100 (acelasi run): oxihybrid+Rust 100/100 HELD (CPU 1.4, boot 66s, rust nativ ABI 1, kernel apelat) | forge 81/100 (boot 52s, CPU 1.8) | catserver 58/100 (boot 119s) | arclight-pack 0/100 (GC 6037ms cel mai prost).
+- A/B minim: minus-pereche 50608465927 → forge 0/100 CU perechea exclusa vs 81/100 cu ea => TINEM ferritecore+modernfix (ferritecore dedup = memorie la 100 jucatori).
+- CONTROLUL MORT DE 3 ORI: modelul `*"$m_*"*` in case → bash citea variabila m_ → set -u oprea shell-ul instant, trap ERR nu apuca; minus-pair supravietuia DOAR pentru ca `*" $m-"*` (primul model) se potrivea intai. FIX: ${m} in ambele. Lectie: sub set -u, $m_ = m_ + nimic; intotdeauna ${m} in pattern-uri.
+- INFRA: (1) hold modpack = `gh release download mods` + owner_mod_set verify (fetch_server_mods.py refuza exit2 by design); (2) hold_notices.py = un notice per sectiune ===name=== din RAPORT (grep|head -8 publica doar randul1; artefactul 701MB = gazda blob EOF); (3) RAPORT tail in GITHUB_STEP_SUMMARY; (4) `ls|grep -q` sub pipefail =141 (teorie abandonata, cauza era m_).
+- Push discipline: pull --rebase inainte de fiecare push (al doilea agent impinge des), dispatch DOAR dupa ce head-ul are patch-ul (altfel 422 sau run pe vechi).

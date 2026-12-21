@@ -96,6 +96,40 @@ on:
         description: "comma list: arclight-pack,arclight-mods-plugins,oxihybrid,forge,catserver"
         type: string
         default: "arclight-pack,arclight-mods-plugins"
+      mods_ex:
+        # The owner asked which mod made Arclight refuse to boot. The pack is
+        # copied jar by jar, so a glob list here removes exactly those jars
+        # from every arm of this run: run it once empty (control) and once
+        # with "ferritecore-* modernfix-*" and the receipts answer.
+        description: "space-separated glob patterns of pack jars to EXCLUDE (e.g. ferritecore-* modernfix-*)"
+        type: string
+        default: ""
+      plugins_omit:
+        # Bisect (queue item4): which of the 14 kills the hold. Patterns are
+        # globs matched against every plugin jar (exact names still work).
+        description: "glob patterns of plugin jars to leave out of the bench copy (e.g. 'Essentials*' LuckPerms-*)"
+        type: string
+        default: ""
+      diag_stall:
+        description: "1 = thread dumps at 40s/90s of the hold, Server thread frame published in the receipt (what is the server waiting on)"
+        type: string
+        default: ""
+      diag_client:
+        description: "protocol = raw-protocol bots instead of mineflayer (discriminates bot-side from server-side)"
+        type: string
+        default: ""
+      allow_flight:
+        description: "1 = allow-flight=true: bots walking terrain trigger the vanilla Flying kick (HOLD_ALLOW_FLIGHT)"
+        type: string
+        default: ""
+      native_off:
+        description: "1 = OXIHYBRID_DISABLE: server Java pur, toate kernurile rust oprite (A/B: rust vinovat pe calea de pachete?)"
+        type: string
+        default: ""
+      bot_spacing:
+        description: "ms intre join-urile botilor (BOT_CONNECT_SPACING_MS) - 70 de join-uri simultane la rung3 = suspectul"
+        type: string
+        default: ""
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.
@@ -145,6 +179,20 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+
+      # Tenet (ex-Mohist) source + gradle state, so the mohist/mohist-pack
+      # rows build incrementally instead of from scratch every dispatch
+      # (item7m). restore-keys prefix-hit on any newer commit; the branch is
+      # frozen at 2025-11-13, so a restored tree is the same source anyway.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .mohist-src
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: mohist-tenet-1.16.5-${{ github.sha }}
+          restore-keys: |
+            mohist-tenet-1.16.5-
 
       - uses: actions/setup-java@v4
         with:
@@ -440,12 +488,32 @@ jobs:
       # measured.
       - name: rebuild the server modpack from the manifest, hashes checked
         timeout-minutes: 15
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -euo pipefail
+          # Every command says its name, and ERR names the line: the control
+          # arm died here twice with only "exit code 1" to go on, and the
+          # artifact that would say more is on a host we cannot reach.
+          step() { echo "::notice title=modpack::$1"; }
+          trap 'echo "::error::modpack step failed at line $LINENO (exit $?)"' ERR
+          # fetch_server_mods.py refuses by design (exit 2) until callers use
+          # the owner set -- this is that switch: the same release
+          # owner-mods.yml downloads, verified by the same checker.
+          step "clear"
           rm -rf bench/lineup/modpack/mods
-          python3 tools/ci/fetch_server_mods.py
+          mkdir -p bench/lineup/modpack/mods
+          step "download owner release"
+          gh release download mods -R "${MODS_REPO:-iZentric/horasio-mods}" -D bench/lineup/modpack/mods --clobber
+          step "verify owner set"
+          python3 tools/ci/owner_mod_set.py verify bench/lineup/modpack/mods
+          step "verify rc ok"
+          # connectivity was removed from the server set by owner decision
+          # (2026-12-17): it is not part of what boots.
+          rm -f bench/lineup/modpack/mods/connectivity-*.jar
           n=$(ls -1 bench/lineup/modpack/mods/*.jar | wc -l)
-          echo "$n server mods from the manifest"
+          step "counted $n jars"
+          echo "$n server mods from the owner release"
           ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5, "bytes"}'
           # Nine was the floor while the local jars were assumed present. They
           # are not: fourteen of the owner's twenty-nine are kind="local", are
@@ -465,9 +533,23 @@ jobs:
           # that a red run never writes. List what is actually in mods/.
           echo "== server mods, as they will boot:"
           ls -l bench/lineup/modpack/mods | tail -n +2 | awk '{print "  " $9, $5}' | sort
+          # verify ALREADY proved the folder is exactly the owner set by
+          # sha256 (modernfix and ferritecore rows included), so this loop is
+          # informational. The control arm died HERE three times: the pattern
+          # `*" $m_*"*` reads as the variable m_, set -u aborts before the ERR
+          # trap can speak, and the minus-pair arm only survived because its
+          # first pattern matched and the broken one was never expanded.
+          step "content notice (mods_ex='${{ inputs.mods_ex || '' }}')"
+          shopt -s nocasematch
           for m in modernfix ferritecore; do
-            ls bench/lineup/modpack/mods/ | grep -qi "$m" || { echo "::error::$m is server=required in the pack and it is not on the server"; exit 1; }
+            case " ${{ inputs.mods_ex || '' }} " in *" ${m}-"*|*" ${m}_"*) echo "::notice::$m excluded by mods_ex on purpose"; continue;; esac
+            hit=0
+            for f in bench/lineup/modpack/mods/*.jar; do
+              if [[ "$(basename "$f")" == *"$m"* ]]; then hit=1; fi
+            done
+            echo "::notice title=modpack::$m present in pack: $hit"
           done
+          shopt -u nocasematch
 
       - name: boot each jar and hold players on it
         timeout-minutes: 100
@@ -542,6 +624,13 @@ jobs:
           # asked for and no receipt appeared. A green hold with no evidence is
           # worse than a red one, because it gets quoted.
           set +e
+          export MODS_EX="${{ inputs.mods_ex || '' }}"
+          export HOLD_OMIT_PLUGINS="${{ inputs.plugins_omit || '' }}"
+          export HOLD_DIAG_STALL="${{ inputs.diag_stall || '0' }}"
+          export HOLD_DIAG_CLIENT="${{ inputs.diag_client || '' }}"
+          export HOLD_ALLOW_FLIGHT="${{ inputs.allow_flight || '0' }}"
+          if [ "${{ inputs.native_off || '0' }}" = "1" ]; then export OXIHYBRID_DISABLE=1; fi
+          export BOT_CONNECT_SPACING_MS="${{ inputs.bot_spacing || '0' }}"
           bash tools/ci/mf_hold.sh "${{ inputs.players || '30' }}" "${{ inputs.seconds || '120' }}" "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a srv/mf/hold-run.txt
           rc=${PIPESTATUS[0]}
           echo "== mf_hold exit=$rc"
@@ -552,6 +641,25 @@ jobs:
             echo "::error::mf_hold.sh exited $rc and wrote no receipt -- no server booted, and this run measures nothing"
             exit 1
           fi
+          # THE RECEIPT MUST BE READABLE WITHOUT THE ARTIFACT.
+          # The artifact lives on a blob host this project cannot reach, so a
+          # green hold used to be unquotable: the numbers existed and nobody
+          # could see them. The summary is readable through the API.
+          {
+            echo "### hold RAPORT"
+            echo '```'
+            tail -n 200 srv/mf/RAPORT.txt
+            echo '```'
+            echo '### hold-run (last 40)'
+            echo '```'
+            tail -n 40 srv/mf/hold-run.txt 2>/dev/null || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # ONE NOTICE PER ROW, every key line inside it. The old grep|head -8
+          # published only the first row of a four-row run and the receipt for
+          # the other three lived only in an artifact this project cannot
+          # download. Annotation budget: 10 rows x 1, well under the cap of 50.
+          python3 tools/ci/hold_notices.py srv/mf/RAPORT.txt
           exit "$rc"
 
       # THE A/B THAT MAKES THE FLAG SET A MEASUREMENT INSTEAD OF A BELIEF.

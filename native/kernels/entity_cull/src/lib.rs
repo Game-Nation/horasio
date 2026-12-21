@@ -39,6 +39,10 @@
 /// same symbol in another kernel's test binary.
 pub mod jni;
 
+/// SSE2 pair loop, `x86_64` only; empty module elsewhere. The dispatch
+/// harvest (Horizon's `horizon-simd` discipline, reimplemented) lives there.
+mod simd;
+
 /// Six `f64` per box: `minX, minY, minZ, maxX, maxY, maxZ`.
 pub const FLOATS_PER_BOX: usize = 6;
 
@@ -102,8 +106,11 @@ impl Aabb {
 }
 
 /// One plane as `nx, ny, nz, d`, already normalised.
+///
+/// `pub(crate)` so the SSE2 path in `simd` can read the six normals without
+/// re-parsing the flat buffer — the flat parse stays in `read_planes`.
 #[derive(Debug, Clone, Copy)]
-struct Plane {
+pub(crate) struct Plane {
     nx: f64,
     ny: f64,
     nz: f64,
@@ -162,6 +169,35 @@ pub fn cull_boxes(
     planes: &[f64],
     out: &mut [u8],
 ) -> Result<usize, CullError> {
+    let (p, n) = prep(boxes, planes, out)?;
+    // Exactly one of these two bindings exists on any given target, so the
+    // function ends in one `Ok(visible)` and neither cfg needs a `return`
+    // whose block type would differ across targets.
+    #[cfg(target_arch = "x86_64")]
+    let visible = simd::cull_boxes_sse2(boxes, &p, out, n);
+    #[cfg(not(target_arch = "x86_64"))]
+    let visible = cull_boxes_scalar_with(boxes, &p, out, n);
+    Ok(visible)
+}
+
+/// The scalar reference: one box, six planes, early exit on the first plane
+/// that proves the box outside. Public so tests and benchmarks can compare
+/// the vector path against it on identical buffers.
+///
+/// Same contract as [`cull_boxes`]: a `0` only when certainly invisible.
+pub fn cull_boxes_scalar(
+    boxes: &[f64],
+    planes: &[f64],
+    out: &mut [u8],
+) -> Result<usize, CullError> {
+    let (p, n) = prep(boxes, planes, out)?;
+    Ok(cull_boxes_scalar_with(boxes, &p, out, n))
+}
+
+/// Shared validation and plane parse: everything that can refuse a batch, in
+/// one place, so the scalar and vector paths can never disagree about what is
+/// legal input.
+fn prep(boxes: &[f64], planes: &[f64], out: &[u8]) -> Result<([Plane; PLANES], usize), CullError> {
     if !boxes.len().is_multiple_of(FLOATS_PER_BOX) {
         return Err(CullError::BadBoxLayout);
     }
@@ -172,7 +208,16 @@ pub fn cull_boxes(
     if out.len() < n {
         return Err(CullError::ShortOutput);
     }
-    let p = read_planes(planes)?;
+    Ok((read_planes(planes)?, n))
+}
+
+/// The loop itself, after validation.
+fn cull_boxes_scalar_with(
+    boxes: &[f64],
+    p: &[Plane; PLANES],
+    out: &mut [u8],
+    n: usize,
+) -> usize {
     // Indexed by enumerate, not by a range loop with `out[i] = ...`: clippy's
     // needless_range_loop is right that a counter variable plus subscript is
     // two chances to be wrong where one iterator is none, and here the index is
@@ -203,14 +248,14 @@ pub fn cull_boxes(
             Some(b) => {
                 // NaN-safe: any comparison against NaN is false, so a box with
                 // a NaN corner is kept.
-                if visible_(&b, &p) { 1 } else { 0 }
+                if visible_(&b, p) { 1 } else { 0 }
             }
             None => 1,
         };
         *slot = v;
         visible += v as usize;
     }
-    Ok(visible)
+    visible
 }
 
 /// How many of `n` boxes a naive all-pairs version would test, for the receipt.

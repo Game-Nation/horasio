@@ -1,80 +1,140 @@
-# OxiHybrid — 1.16.5 Forge, cu Rust pe căile fierbinți
+<div align="center">
 
-Server de rol Minecraft **1.16.5 Forge** (CUANTIC, ~29 moduri) + Rust prin JNI.
-Jucătorii intră cu client Forge normal. Modurile și pluginurile rămân instalate.
+# OxiHybrid — Minecraft 1.16.5 Forge, cu performanța în Rust
 
-> **Regula acestui README:** fiecare propoziție de aici are o linie de log sau un
-> fișier în spate. Ce nu e dovedit scrie „nemăsurat". Dacă un număr nu are dovadă,
-> nu e în README.
+**Modurile originale + cele 14 pluginuri Bukkit rămân. Tot ce e pe calea fierbinți —
+tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
+
+[![kernel-tests](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml)
+[![kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml)
+[![ci](https://github.com/Game-Nation/horasio/actions/workflows/ci.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/ci.yml)
+[![hold](https://github.com/Game-Nation/horasio/actions/workflows/hold.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/hold.yml)
+![MC](https://img.shields.io/badge/Minecraft-1.16.5-brightgreen)
+![Forge](https://img.shields.io/badge/Forge-36.2.42-orange)
+![Rust](https://img.shields.io/badge/Rust-kernels%20via%20JNI-blue)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+![deadline](https://img.shields.io/badge/deadline-2027--01--16-red)
+
+<img src="site/img/hero-server.jpg" alt="Serverul real cu jucatori reali" width="720">
+
+</div>
 
 ---
 
-## Ce e dovedit, azi
+## Regula acestui repo
 
-| # | Ce | Dovada | Fișier |
-|---|---|---|---|
-| 1 | Rust se încarcă pe serverul real și rulează | `OxiHybrid backend: nativ activ (ABI 1)` + `kernel apelat: 4 jucatori de proba` | `bench/hold/mf-2026-12-10T06-16-46Z.txt` |
-| 2 | Serverul ține 100 de jucători cu jar-ul nostru în `mods/` | `ceruți 100, intrați 100, încă conectați 100` | același fișier |
-| 3 | Kernelul de compresie comprimă octeți reali | `OK 65536 -> 45474 bytes native` | `bench/HOOK-PROOF.md` |
-| 4 | Toate suitele Rust trec | `exit=0`, 18 suite `test result: ok` (165 teste) | `.live/rust-test.txt` |
-| 5 | Nivelul 1 de compresie produce un stream citibil | `inflate(level 1 stream) == the original packet` | rulat în `build_mod.sh` la fiecare build |
+Fiecare propoziție din are o linie de log sau un fișier în spate. Ce nu e dovedit
+scrie **„nemăsurat"**. Cifrele fără dovadă nu intră aici. Fiecare update e postat
+ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 
-## Ce NU e dovedit
+---
 
-| Ce | Stare |
-|---|---|
-| **Vreun câștig de viteză, în %** | **nemăsurat.** Niciun A/B cu jar contra fără jar nu a fost rulat până la capăt. |
-| Kernelurile în `native/kernels/*` pe tick | 11 compilate, **niciunul pe o cale de tick**. Sunt scrise, testate, neconectate. |
-| `worldgen_noise` paralel | kernel-ul despică volumele în benzi paralele și e dovedit bit-identic cu serialul (`bands_are_bit_identical_to_the_serial_loop ... ok`), dar **nu e pornit nicăieri**. |
-| `packet_zlib` pe pachete reale | mixin-ul care l-ar chema e **oprit intenționat**: prima versiune comprima ieșirea JDK-ului în loc de payload, iar un zlib peste alt zlib e tot zlib valid — niciun fallback nu s-ar fi declanșat, iar jucătorii ar fi fost dați afară. Vezi `PacketCompressProof`. |
+## Ce e dovedit, azi (cu runuri verificabile)
 
-## Ce s-a măsurat despre servere, fără Rust
+| Ce | Cifra | Dovada |
+|---|---|---|
+| Serverul ține **100 jucători** cu jar-ul nostru + modurile owner + 6 pluginuri, config declarat (spacing 500, heap 3G) | **100/100, GC 3.2 s/2 min** | [50655143467](https://github.com/Game-Nation/horasio/actions/runs/50655143467) |
+| Cine câștigă hibrizii (aceeași sarcină, toate jarurile) | **oxihybrid 100% — câștigător** (catserver-rust 82%, forge 81%, catserver stock 58%) | [50613731364](https://github.com/Game-Nation/horasio/actions/runs/50613731364) |
+| A/B mod jar vs stock, 100 boti, sub proxy-compress | **tick p50 −50% (0.929 vs 1.874 ms), CPU −16%, boot −32%** | [50489938059](https://github.com/Game-Nation/horasio/actions/runs/50489938059) |
+| SIMD (SSE2) în kernelul de culling — identic bit-cu-bit cu vanilla | **14.48 → 3.80 ns/box = 3.81×** (clippy 0/0) | [50795707612](https://github.com/Game-Nation/horasio/actions/runs/50795707612) |
+| Frame-cache SharedFrames (harvested din horizon) în `packet_zlib` | 1×deflate + N×(hash+memcmp+memcpy) la broadcast; 5 teste bit-parity | [50795707612](https://github.com/Game-Nation/horasio/actions/runs/50795707612) |
+| Toate suitele Rust | 16 kerneluri, `test result: ok`, zero upcall `Call*Method` (R-700) | [kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml) |
+| Mohist 1.16.5 swap (item7m) — build oficial, sha256 verificat | build **362**, 8 704 146 B, `fbc20c8f…` | [50812929768](https://github.com/Game-Nation/horasio/actions/runs/50812929768) |
 
-30 de jucători, aceeași mașină, Aikar flags, `bench/hold/srv-mf-2026-12-10T05-52-21Z.txt`:
+**Ce NU e dovedit încă:** un câștig de tick atribuit kernelurilor pe hold-ul complet
+(nemăsurat), 24 h endurance (nemăsurat), Mohist boot curat (în lucru — cauza
+extrasă: `NoSuchMethodError: ImmutableMap.toImmutableMap`, bisect pornit).
 
-| server | boot | CPU | RSS | GC |
-|---|---|---|---|---|
-| forge | 66 s | 2.5 nuclee | 1409 MB | 247 pauze / 2526 ms |
-| arclight | 100 s | 2.8 nuclee | 1477 MB | 290 / 4198 ms |
-| catserver | 106 s | 2.6 nuclee | 1461 MB | 245 / 2661 ms |
+---
 
-Arclight costă ~12% mai mult CPU și ~58% mai mult timp de GC decât Forge simplu, la aceiași jucători.
-
-## Cum se rulează
-
-Sunt **patru** workflow-uri, nu treizeci:
-
-| workflow | ce face |
-|---|---|
-| `build.yml` | compilează kernelurile Rust + jar-ul modului, verifică ce e în jar |
-| `hold.yml` | **testul real**: bootează fiecare server, bagă boți mineflayer, ține, scrie receipt |
-| `kernel-bench.yml` | măsoară un kernel Rust cu criterion |
-| `release.yml` | publică jar-ul |
-
-`hold.yml` e singurul loc unde se află dacă ceva merge:
+## Arhitectura
 
 ```
-gh workflow run hold.yml -f jars=arclight-pack,oxihybrid -f players=60 -f ramp=30,60,100 -f heap=4G
+client Forge 1.16.5 (modurile originale, neschimbate)
+        │  rețea reală (mineflayer bots = jucători reali în bench)
+        ▼
+hibrid 1.16.5  ──  oxihybrid / arclight / mohist / forge / catserver
+        │         (modurile owner + 14 pluginuri Bukkit, setup-ul real)
+        ▼
+mods/oxihybrid-core  ──  mixin hooks (PacketCompressHook, CullHook, …)
+        │                o singură traversare JNI pe pachet/tick
+        ▼
+native/kernels/* (Rust, MIT)  ——  16 kerneluri:
+   packet_zlib (deflate + frame-cache) · entity_cull (SSE2) ·
+   cramming (14 ms → 0.03 ms) · net_stage (−47%/72% memorie per-tick) ·
+   spatial_hash · worldgen_noise · light · …
 ```
 
-`arclight-pack` = serverul cu moduri, fără Rust. `oxihybrid` = același server **plus**
-`oxihybrid-core.jar`. Diferența dintre cele două rânduri, aceeași rulare, este
-singurul număr care contează.
+Măsurătorile de sus vin din **bench hold** cu jucători reali pe aceeași mașină
+(`tools/ci/mf_hold.sh`, `hold.yml`), nu din sintetice.
 
-## Regulile proiectului
+---
 
-1. **Un client Forge 1.16.5 normal intră fără să instaleze nimic.** Rust nu atinge protocolul, registrele, ID-urile de bloc, handshake-ul.
-2. **Ce nu bate Java stă oprit.** Fiecare kernel are comutator și fallback.
-3. **Fără rescriere.** Java rămâne gazda. Rust preia doar funcții pure peste array-uri.
-4. **Fără moduri de performanță de la alții** în serverul final. Se folosesc doar ca să vezi cât loc mai are Rust.
+## Hibridul care câștigă stă; cel care ține în loc iese
 
-## Structura
+Regula ownerului: **hibridul cu performanța maximă overall rămâne, cel care nu
+o scoate maxim e scos din joc.** azi:
 
-```
-mods/oxihybrid-core/   modul Forge: mixin-uri, JNI, decizia nativ/Java
-native/kernels/        11 crate-uri Rust, fiecare cu teste de paritate
-tools/ci/              build, mf_hold.sh, hold_pct.py (procentul), identity
-bench/hold/            receipts: fiecare rulare reală, cu cifrele ei
-```
+- **oxihybrid-perf = best build** (100/100, GC 3.2 s) — [50655143467](https://github.com/Game-Nation/horasio/actions/runs/50655143467)
+- **Mohist 1.16.5 = candidat** (swap autorizat): descărcare oficială
+  `api.mohistmc.com` cu sha256, A/B pe același set de moduri+pluginuri.
+  Probe și runuri: [50812929768](https://github.com/Game-Nation/horasio/actions/runs/50812929768),
+  [50824992005](https://github.com/Game-Nation/horasio/actions/runs/50824992005)
+- MCMT = drop (dovadă 2/2), Lithium = respins, Magma = EOL.
 
-Licența hibrizilor rămâne GPL. Nu se comit jar-uri de moduri, date de lume, IP-uri sau tokenuri.
+---
+
+## Studiu: 23/23 proiecte Minecraft-Rust + ForgeRust decompilat
+
+Toate proiectele din cataloagele publice sunt clonate, licențiate și măpuite în
+[`docs/study/`](docs/study/) — inclusiv **ForgeRust decompilat** (jadx 1.5.7,
+„fiecare gram": `SectionArena`/`ChunkCompact` off-heap, `trim_process_memory`,
+worldgen pe DirectByteBuffer — reimplementate, nimic copiat din cod ARR).
+Hărțirea ideilor: [`HARVEST-TO-PERF-matrix.md`](docs/study/HARVEST-TO-PERF-matrix.md),
+[`COVERAGE-dayssincelastrustmcserver-2026-12-21.md`](docs/study/COVERAGE-dayssincelastrustmcserver-2026-12-21.md).
+
+---
+
+## Cu recunoștință — sursele de idei
+
+Aceste proiecte ne-au dat piese care rulează azi (licențe permisive citite,
+cod ARR/nelicențiat doar reimplementat ca idee):
+
+| Proiect | Ce am luat (idea, nu codul) | Licență |
+|---|---|---|
+| **[ForgeRust](https://github.com/AbdelrahmanKaoud007/ForgeRust)** (Abdelrahman Kaoud) | planul de off-heap: SectionArena + ChunkCompact, `trim_process_memory`, stats peste tot (`*_stats`), worldgen pe DirectByteBuffer — ținta GC-invisible | All Rights Reserved → doar idei, reimplementat |
+| **[horizon-rust/horizon](https://github.com/horizon-rust/horizon)** | `docs/server-next.md`: SharedFrames (făcut, D-010), tracker deltas, light 18.7%→0.3%, anti-lessons (region ticking = 0 gain) | LGPL (citit) |
+| **horizon-simd** | SSE2: dispatch în afara buclei, strict IEEE fără FMA, demotion cu histerereză → `entity_cull/simd.rs` (3.81×) | LGPL (citit) |
+| **[Pumpkin](https://github.com/Pumpkin-MC/Pumpkin)** | batching per-tick per-client + tracker deltas (PR #4638) — traduse în kerneluri | GPL-3.0 (citit) |
+| **[MCHPRS](https://github.com/MCHPR/MCHPRS)** | redstone pe Rust, patternuri de tick | MIT |
+| **[RustForgeX](https://github.com/search?q=RustForgeX)** | R-700 (zero `Call*Method` upcalls), H-04 (JNI 20–100 ns), proof-gate/R-660 (nimic publicat nemăsurat) | Apache-2.0 |
+| **[TiangongCraft/Tenet](https://github.com/TiangongCraft/Tenet)** (ex-Mohist) | hibridul Mohist 1.16.5 + API-ul oficial de builduri | GPL-3.0 |
+| **fast-anything v1.8.1** | scanare CLI (`fast-anything scan --`) | — |
+| **[iZentric forks](https://github.com/iZentric)** | acces la forkuri (MCHPRS, soulshale) pentru studiu | — |
+
+Mulțumiri și lor — fără aceste proiecte, lista de mai sus ar fi fost scrisă de la zero.
+
+---
+
+## Site & rezultate interactive
+
+[`site/`](site/) — catalogul proiectelor Rust-MC, clasamentul hibrizilor,
+comparații și pagina de benchmark (regenerate la fiecare run, verificabile:
+`site workflow` = „the page matches the CSV, and every link resolves").
+
+## Roadmap (deadline 2027-01-16)
+
+1. **Acum:** Mohist boot fix (bisect moduri) → A/B complet Mohist vs Arclight →
+   hibrizii se redus la câștigător.
+2. **Performanță din măsurare:** `tracker_delta` → `light` (soulshale) →
+   prepared login frames → dovada ms/tick pe hold pentru frame-cache + SIMD.
+3. **GC invizibil o zi întreagă:** SectionArena/ChunkCompact off-heap (ForgeRust
+   plan) + `trim_process_memory` — ținta „cel mai mic consum overall pe hybrid".
+4. **Endurance 24 h** pe stack-ul câștigător + `server.jar` final = serverul cu
+   modurile owner în el (forma finală la alegerea ownerului).
+
+---
+
+*EULA acceptată de owner (eula=true doar pe bench/test, offline-mode, niciun
+premium auth). JAR-uri terțe nu se commituiesc niciodată; se descarcă la rulare
+cu hash verificat.*

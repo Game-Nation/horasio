@@ -1,7 +1,11 @@
 {
   "why": "Change a line here and push: pair.yml reads this file as its request. A push to this path is the only trigger the API accepts for this repo.",
   "runs": [
-    {"name": "catserver", "level": 100, "note": "run 4: marker FML2. A bare FML made the server skip the handshake, so the bot logged in un-negotiated and died in play."}
+    {
+      "name": "catserver",
+      "level": 100,
+      "note": "attempt-4 WITH loadbot protocol fix: (1) outbound login framing mirrors the server instead of pre-arm prefixing (the CLoginStartPacket 'found 30 bytes extra' = our 00 data_length read as pid 0), (2) login_plugin_response pid 0x04 -> 0x02 per minecraft-data 1.16, (3) _login_compressed no longer drops the fml:loginwrapper (silent EOF stall). Scenario tests A/B pass, 37+21 existing checks green."
+    }
   ],
-  "updated": "2026-12-08T12:05Z"
+  "updated": "2026-12-19T12:00Z"
 }

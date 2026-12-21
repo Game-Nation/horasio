@@ -110,3 +110,10 @@
 - **Vercel** — găzduire pentru pagina de status publică (proiectul `evo-relay` există deja).
 - **Figma** — **blocat**: conexiunea nu are scope pentru echipe (`Invalid scope`). Nu blochează proiectul.
 **Motiv:** Un proiect cu 7 pași și măsurători repetate are nevoie de un loc unde numerele se acumulează singure. Textul în markdown nu se poate interoga.
+
+## D-010 — Libertate maximă de performanță Rust (ordonanța ownerului)
+**Data:** 2026-12-21
+**Decizie:** Ownerul acordă libertate maximă: performanța vine din Rust, de oriunde (horizon, Pumpkin, Paper, MCHPRS, furat și reimplementat), fără a se păstra implementarea „ca vanilla". Nu se scrie de la zero, nu se taie din funcționalități.
+**Ce rămâne obligatoriu (neschimbat):** clienții reali 1.16.5 se conectează (wire-ul protocolului rămâne vanilla), modurile + pluginurile ownerului rămân 10 ce funcționale (nu neapărat stabile), zero moduri/pluginuri de performanță, zero tăieri de server pentru a arăta bine în TPS, EULA/offline-mode neschimbate.
+**Ce se deblochează:** optimizări interne care schimbă ordinea/interiorul fără să schimbe contractul de rețea — cache de frame comprimat (SharedFrames), batch per-tick per-client (Pumpkin #4638), tracking-cadence interioare, run-ahead pe lucru pur, regiuni de tick — acolo unde măsurătoarea le dă câștig (anti-lesiuni: region-ticking/crowd = 0 câștig la Pumpkin, NU se repetă fără măsurătoare proprie).
+**Primul efect concret:** `packet_zlib` primește frame-cache transparent în `packetDeflate` (harvest horizon server-next.md §5 + §5.3) — comprimă o dată, aceleași bytes la N jucători; lovitura se decide prin memcmp, nu prin hash.

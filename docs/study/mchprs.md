@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `956202b484ba36ab7a5b9133c7f0c9960b678361` (default branch `master`).
+- Licence: MIT. Copy allowed with notice; nothing copied in this read.
+- Workflows: `ci.yml` (cargo fmt --check, `cargo clippy --workspace --all-features --all-targets`, tests), `build.yml`, `docker.yml`.
+- Perf-relevant code: `crates/core/src/profile.rs` is a player-profile type (UUID lookup), not a profiler; no benchmark directory read.
+- Decision: CI method only; redstone-specific engine, not a Forge or Bukkit hybrid. Not adopted.
