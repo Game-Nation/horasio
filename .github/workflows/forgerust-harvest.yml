@@ -108,7 +108,10 @@ jobs:
 
       - name: analyse the decompiled source
         run: |
-          set -euo pipefail
+          # NO `set -e`: a grep that matches nothing must not abort the
+          # report, because an empty section is itself a finding (first run
+          # died exactly there and truncated FINDINGS.md before the natives).
+          set -uo pipefail
           {
             echo "# ForgeRust decompiled — study only (All Rights Reserved, no code copied)"
             echo
@@ -116,30 +119,42 @@ jobs:
             echo "- sha256: \$(sha256sum forgerust.jar | cut -d' ' -f1)"
             echo "- java files: \$(find decompiled -name '*.java' | wc -l)"
             echo
+            echo "## Native fingerprint (the .so strings/nm — crate paths live in rust panic strings)"
+            cat /tmp/natives.txt || echo "(no natives extracted)"
+            echo
+            echo "## The Java->Rust ABI"
+            echo "### native method declarations"
+            grep -rhoE 'native [A-Za-z<>\[\] ]+ [a-zA-Z0-9_]+\([^)]*\)' decompiled --include='*.java' 2>/dev/null \
+              | sort -u | head -80 || true
+            echo "### library loads (System.load / Runtime.load / loadLibrary)"
+            grep -rhoE '(System\.load[A-Za-z]*|Runtime\.getRuntime\(\)\.load[A-Za-z]*)\([^)]*\)' decompiled --include='*.java' 2>/dev/null \
+              | sort -u | head -40 || true
+            echo "### Panama FFM (Java 21+ has no native keyword — Linker/MethodHandle is the suspect)"
+            grep -rhoE '(SymbolLookup|downcallHandle|Linker\.nativeLinker|MemorySegment|Arena\.of)' decompiled --include='*.java' 2>/dev/null \
+              | sort | uniq -c | sort -rn | head -30 || true
+            echo
             echo "## Packages"
             find decompiled -name '*.java' | sed 's|decompiled/sources/||; s|/[^/]*\.java$||' \
-              | sort | uniq -c | sort -rn | head -40
-            echo
-            echo "## The Java<->Rust ABI (native methods)"
-            grep -rhoE 'native [A-Za-z<>\[\] ]+ [a-zA-Z0-9_]+\([^)]*\)' decompiled --include='*.java' \
-              | sort -u | head -80
+              | sort | uniq -c | sort -rn | head -40 || true
             echo
             echo "## Off-heap / unsafe shapes"
-            grep -rhoE '(DirectByteBuffer|allocateDirect|Unsafe|invokeCleaner|mmap|MappedByteBuffer)' decompiled --include='*.java' \
-              | sort | uniq -c | sort -rn
+            grep -rhoE '(DirectByteBuffer|allocateDirect|Unsafe|invokeCleaner|mmap|MappedByteBuffer)' decompiled --include='*.java' 2>/dev/null \
+              | sort | uniq -c | sort -rn || true
             echo
             echo "## Modes and switches"
-            grep -rhoE '"(NATIVE_ACTIVE|JAVA_FALLBACK|[A-Z_]{6,})"' decompiled --include='*.java' \
-              | sort | uniq -c | sort -rn | head -40
-            echo
-            echo "## Native fingerprint (from the .so strings/nm)"
-            cat /tmp/natives.txt
+            grep -rhoE '"(NATIVE_ACTIVE|JAVA_FALLBACK|[A-Z_]{6,})"' decompiled --include='*.java' 2>/dev/null \
+              | sort | uniq -c | sort -rn | head -40 || true
             echo
             echo "## Largest classes (where the logic lives)"
-            find decompiled -name '*.java' -exec wc -l {} + | sort -rn | head -30
+            find decompiled -name '*.java' -exec wc -l {} + 2>/dev/null | sort -rn | head -30 || true
           } > FINDINGS.md
           wc -l FINDINGS.md
-          head -60 FINDINGS.md
+          head -80 FINDINGS.md
+          # The report must have real content or the push below is noise.
+          if [ "$(wc -l < FINDINGS.md)" -lt 40 ]; then
+            echo "::error title=forgerust harvest::FINDINGS.md too small — decompile produced nothing readable"
+            exit 1
+          fi
 
       - name: publish findings on a branch the sandbox can read
         run: |
