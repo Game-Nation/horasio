@@ -178,6 +178,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Tenet (ex-Mohist) source + gradle state, so the mohist/mohist-pack
+      # rows build incrementally instead of from scratch every dispatch
+      # (item7m). restore-keys prefix-hit on any newer commit; the branch is
+      # frozen at 2025-11-13, so a restored tree is the same source anyway.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .mohist-src
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: mohist-tenet-1.16.5-${{ github.sha }}
+          restore-keys: |
+            mohist-tenet-1.16.5-
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

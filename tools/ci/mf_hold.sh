@@ -105,11 +105,48 @@ server_health() { # dir
 
 # THE ROW LIST, AND THE BUG THAT MADE THE NEW ROW DO NOTHING.
 # ---------------------------------------------------------
+# Build Tenet (ex-Mohist) 1.16.5 from source and place the launcher at $1.
+#
+# SHARED by the bare `mohist` row and the `mohist-pack` row (item7m): one
+# build path, one receipt shape, no drift between the two. The source tree
+# lives at the workspace root (`.mohist-src`) so actions/cache can keep it
+# between runs -- a gradle build from scratch is minutes, an incremental one
+# is seconds, and the A/B needs the same commit both ways anyway.
+#
+# Building rather than downloading a stranger's jar is not fussiness: the
+# owner asked to compare Mohist against the rest, and a comparison against
+# an unverified third-party binary measures that binary. TiangongCraft/Tenet
+# IS Mohist (redirect from MohistMC/Mohist, same history, branch 1.16.5,
+# last commit 2025-11-13); its one release has no assets, so source is the
+# only honest jar. Built with gradlew on JDK 11, which this runner has.
+mohist_build() {
+  local target="$1"
+  say "  sursa: TiangongCraft/Tenet branch 1.16.5 (ex-Mohist; se compilează)"
+  local MODIR="$PWD/.mohist-src"
+  if [ ! -d "$MODIR" ]; then
+    git clone --depth 1 --branch 1.16.5 https://github.com/TiangongCraft/Tenet "$MODIR" >"$OUT/mohist-clone.log" 2>&1 \
+      || { say "  clone eșuat"; return 1; }
+  fi
+  say "  commit: $(git -C "$MODIR" rev-parse --short HEAD 2>/dev/null)"
+  local mstart mb launch
+  mstart=$(date +%s)
+  ( cd "$MODIR" && chmod +x ./gradlew && timeout 3000 ./gradlew build --no-daemon -x test >build.log 2>&1 ) || true
+  mb=$(( $(date +%s) - mstart ))
+  launch=$(find "$MODIR" -name '*mohist*.jar' -not -name '*sources*' -not -name '*installer*' 2>/dev/null | head -1)
+  if [ -z "$launch" ]; then
+    say "  build eșuat după ${mb}s; primele erori:"
+    grep -m4 -E "^\* What went wrong|error:|FAILURE" "$MODIR/build.log" 2>/dev/null | cut -c1-150 | sed 's/^/    /' | tee -a "$RECEIPT"
+    return 1
+  fi
+  say "  launcher: $(basename "$launch") ($(stat -c%s "$launch" 2>/dev/null) B, build ${mb}s)"
+  cp "$launch" "$target" || return 1
+}
+
 # `arclight-mods-plugins` was added to the inner case below and NOT here, so the
 # loop never iterated over it: the directory was created empty, `server.jar`
 # never existed, and the receipt said "fisierul nu e un jar" for the one row the
 # owner asked for. A row has to appear in BOTH lists; this one now does.
-for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf}; do
+for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf mohist-pack}; do
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
@@ -136,36 +173,10 @@ for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma
       curl -fsSL --retry 3 -o "$dir/server.jar" "$CATSERVER" || { say "  descărcare eșuată"; continue; }
       ;;
     mohist)
-      # CORRECTED AGAIN 2026-12-08. Two wrong notes in one day, both from
-      # trusting a 404. MohistMC/Mohist redirects to TiangongCraft/Tenet -- the
-      # description says "formerly known as Thermos/Cauldron/MCPC+", and it kept
-      # the Mohist history and the 1.16.5 branch. 1505 stars, last commit on
-      # 1.16.5 is 2025-11-13. The name Mohist is the old one; Tenet is the same
-      # project, and the owner's screenshot already calls it "Tenet (ex-Mohist)". What misled it is that the project has ONE release, named
-      # "downloads", with no assets -- there is no prebuilt jar to download.
-      # It is built with gradlew and JDK 11, which this runner has.
-      #
-      # Building it rather than downloading a stranger's copy is not fussiness:
-      # the owner asked to compare Mohist against the rest, and a comparison
-      # against an unverified third-party binary measures that binary.
-      say "  sursa: TiangongCraft/Tenet branch 1.16.5 (ex-Mohist; se compilează)"
-      MODIR="$dir/mohist-src"
-      if [ ! -d "$MODIR" ]; then
-        git clone --depth 1 --branch 1.16.5 https://github.com/TiangongCraft/Tenet "$MODIR" >clone.log 2>&1 \
-          || { say "  clone eșuat"; continue; }
-      fi
-      say "  commit: $(git -C "$MODIR" rev-parse --short HEAD 2>/dev/null)"
-      mstart=$(date +%s)
-      ( cd "$MODIR" && chmod +x ./gradlew && timeout 3000 ./gradlew build --no-daemon -x test >build.log 2>&1 ) || true
-      mb=$(( $(date +%s) - mstart ))
-      launch=$(find "$MODIR" -name '*mohist*.jar' -not -name '*sources*' -not -name '*installer*' 2>/dev/null | head -1)
-      if [ -z "$launch" ]; then
-        say "  build eșuat după ${mb}s; primele erori:"
-        grep -m4 -E "^\* What went wrong|error:|FAILURE" "$MODIR/build.log" 2>/dev/null | cut -c1-150 | sed 's/^/    /' | tee -a "$RECEIPT"
-        continue
-      fi
-      say "  launcher: $(basename "$launch") ($(stat -c%s "$launch" 2>/dev/null) B, build ${mb}s)"
-      cp "$launch" "$dir/server.jar"
+      # Bare Mohist row. History and build live in mohist_build() above
+      # (CORRECTED 2026-12-08: MohistMC/Mohist redirects to TiangongCraft/
+      # Tenet; one release, zero assets; source is the only honest jar).
+      mohist_build "$dir/server.jar" || continue
       ;;
     magma)
       # Same situation: magmafoundation/Magma-Forge has one branch, 1.12.2, and
@@ -360,6 +371,12 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # THE SERVER THE OWNER ASKED FOR: mods, plugins, and the profile.
         arclight-mods-plugins-perf) base_jar=arclight; with_mod=no; with_plugins=yes ;;
         oxihybrid-perf) base_jar=arclight; with_mod=yes; with_plugins=yes ;;
+        # item7m: MOHIST + owner pack, the A/B against arclight-mods-plugins
+        # in the SAME run -- same bots, same ramp, same mods and 14 plugins,
+        # only the hybrid base differs. No kernel in this row: the question is
+        # the BASE first (Mohist >= Arclight at boot+compat+60?), Rust on top
+        # comes after the base is chosen.
+        mohist-pack)    base_jar=mohist; with_mod=no; with_plugins=yes ;;
       esac
       case "$base_jar" in
         arclight)
@@ -388,6 +405,11 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           cp -f catserver/server.jar "$dir/server.jar" || { say "  copiere eșuată"; continue; }
           ;;
         forge)     cp -f forge/server.jar "$dir/server.jar" 2>/dev/null || { say "  lipsește jar-ul Forge pregătit"; continue; } ;;
+        mohist)
+          # Same build as the bare `mohist` row, shared function, shared
+          # .mohist-src tree (cacheable across runs).
+          mohist_build "$dir/server.jar" || continue
+          ;;
       esac
       mkdir -p "$dir/mods"
       pack="bench/lineup/modpack/mods"
