@@ -310,3 +310,18 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 
 - Tick mean and CPU: equal within run-to-run noise. RSS: owner set +111,548 KiB (about +5%). Max GC pause: 56.8 vs 62.3 ms, inside the noise seen before.
 - Windows differ (120 s hold in the owner-set run, 144 s window in the control). Treat as one pair, not a precise A/B. No gain is claimed for any arm; tick p99 and the 24 h run are still not measured.
+
+## Replicates, owner set vs vanilla control, 45 bots (2026-12-21) — NEGATIVE for the owner set
+
+| Arm | Run | Joined | Held at end | Dropped | Tick mean t30/t60/t90 (ms) | Max GC (ms) | RSS (KiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| owner set | [50679115741](https://github.com/iZentric/horasio/actions/runs/50679115741) | 45 | 45 | 0 | 6.48 mean | 56.8 | 2,346,532 |
+| owner set | [50902117369](https://github.com/Game-Nation/horasio/actions/runs/50902117369) | 45 | 0 | 45 (keepAliveError) | 8.62 / 5.00 / 0.71 | 73.9 | 2,431,780 |
+| owner set | [50902135985](https://github.com/Game-Nation/horasio/actions/runs/50902135985) | 45 | 0 | 45 (keepAliveError) | 5.75 / 2.80 / 0.48 | 68.3 | 2,276,440 |
+| control | [50900691171](https://github.com/Game-Nation/horasio/actions/runs/50900691171) | 45 | 45 | 0 | 6.95 / 6.88 / 6.14 | 62.3 | 2,234,984 |
+| control | [50902082110](https://github.com/Game-Nation/horasio/actions/runs/50902082110) | 45 | 45 | 0 | 7.89 / 8.42 / 9.51 | 51.2 | 2,208,576 |
+| control | [50902100169](https://github.com/Game-Nation/horasio/actions/runs/50902100169) | 45 | 45 | 0 | 7.19 / 7.12 / 7.02 | 45.7 | 2,175,436 |
+
+- Owner set held 45/45 in 1 of 3 runs. Control held 45/45 in 3 of 3 runs.
+- Tick means in the failed owner runs fall toward 0 as bots drop, so they are not a steady-state tick figure.
+- The owner set uses about 5–10% more RSS than control in these runs. Cause of the keepalive drops not isolated. No gain claimed.
