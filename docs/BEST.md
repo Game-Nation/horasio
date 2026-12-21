@@ -376,3 +376,9 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 - [50913184983]: joined 90, held 90, dropped 0; tick 11.76 / 10.97 / 10.43 ms; CPU 73%; RSS 2,336,240 KiB; max GC 86.0 ms.
 - Pair with [50911972249]: held 90/90 both; tick at t=90 within 1.5 ms; CPU differs by 35 points run to run.
 - Still no p99 in the readout; 24 h not run. No gain claimed.
+
+## First tick p99 for the connectivity-free set at 90 bots (2026-12-21)
+
+- Run [50914407816] (after the probe build fix in e88b5d4a): joined 90, held 90, dropped 0.
+- Tick windows of 600 ticks (30 s): p99 107.65 / 43.79 / 16.45 / 16.86 / 19.07 ms; p50 8.1–10.2 ms; max 262.9 / 70.6 / 53.7 / 45.4 / 45.4 ms.
+- Window 1 includes the join burst and is above 50 ms. Steady windows 2–5 are 16–44 ms p99, under the 50 ms bar in this run. One run, no replicate. 24 h not run. No gain claimed.
