@@ -969,3 +969,19 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Mob A/B from turn 29 stands: mobs=off steady 3.1-4.1 ms vs on 12.8-19.7 ms (45 bots).
 - Next: take SRG names from a mapping file, then retry the throttle arm once.
 - Percent to playable: about 30% (own estimate, unmeasured).
+
+## OWNER NOTE — 2026-12-21 (auto #1): licences, token, sections
+
+- Sections "0" and "0b" named in the auto brief do not exist in this file; the
+  queue is the Queue table above. No task was taken from them.
+- ForgeRust (`iZentric/ForgeRust`, All Rights Reserved): owner's verbal
+  permission is not a licence. Decompiling it or copying its code is NOT done.
+  Architecture ideas only, as already recorded.
+- Copy/reuse from other Rust Minecraft projects: only where the exact file's
+  licence is MIT, Apache-2.0 or BSD (NOTICE updated). GPL/AGPL/unlicensed:
+  reimplement the idea only.
+- A token string was pasted into a chat message. It was not used and is not
+  written to the repo. It should be revoked; a new value belongs only in the
+  GitHub Actions secret store.
+- Earlier "% to playable" figure: not re-estimated. The owner-only set is the
+  measured baseline (45/45 joined); the 2x / 24 h target is unmeasured.
