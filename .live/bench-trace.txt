@@ -1,15 +1,15 @@
 == arclight-1023
    {"name": "arclight-1023", "port": 25700, "state": "died", "boot_seconds": null, "tail": ["at io.izzel.arclight.forgeinstaller.ForgeInstaller.classpath(ForgeInstaller.java:185)", "at io.izzel.arclight.forgeinstaller.ForgeInstaller.install(ForgeInstaller.java:87)", "at io.izzel.arclight.server.Main_Forge$1.afterSetup(Main_Forge.java:14)", "at io.izzel.arclight.common.ArclightMain.run(ArclightMain.java:33)", "at io.izzel.arclight.server.Main_Forge.main(Main_Forge.java:16)", "at io.izzel.arclight.server.Launcher.main(Launcher.java:16)"]}
 == arclight-1025
-   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 137.8, "rss_mb": 2078, "threads": 66, "idle_cpu_pct": 167.11, "cpu_seconds_per_min": 100.27}
+   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 135.6, "rss_mb": 2149, "threads": 64, "idle_cpu_pct": 198.15, "cpu_seconds_per_min": 118.89}
 == catserver
-   {"name": "catserver", "port": 25702, "state": "measured", "boot_seconds": 222.9, "rss_mb": 2106, "threads": 62, "idle_cpu_pct": 178.39, "cpu_seconds_per_min": 107.03}
+   {"name": "catserver", "port": 25702, "state": "not-started", "boot_seconds": null, "tail": ["[13:47:34] [Server thread/INFO]: Starting Minecraft server on *:25702", "[13:47:34] [Server thread/INFO]: Using epoll channel type", "[13:47:35] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!", "[13:47:35] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.", "[13:47:35] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with an", "[13:47:35] [Server thread/WARN]: To change this, set \"online-mode\" to \"true\" in the server.properties file."]}
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
 | arclight-1023 | — | — | — | — | died |
-| arclight-1025 | 137.8 | 167.11 | 2078 | 66 | measured |
-| catserver | 222.9 | 178.39 | 2106 | 62 | measured |
+| arclight-1025 | 135.6 | 198.15 | 2149 | 64 | measured |
+| catserver | — | — | — | — | not-started |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** arclight-1025 — lowest idle CPU (167.11%), 2078 MB RAM.
+**Winner:** arclight-1025 — lowest idle CPU (198.15%), 2149 MB RAM.
