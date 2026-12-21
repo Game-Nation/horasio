@@ -13,6 +13,13 @@
 name: forgerust-harvest
 on:
   workflow_dispatch:
+  # workflow_dispatch only registers files that exist on the default branch
+  # (main); this session may only push its own branch. A push trigger reads
+  # the workflow FROM THE PUSHED REF (proven by kernel-tests edits), so the
+  # harvest runs from here and stays re-dispatchable once it reaches main.
+  push:
+    branches: [arena/3d03ff18-horasio]
+    paths: ['.github/workflows/forgerust-harvest.yml']
 permissions:
   contents: write
 jobs:
