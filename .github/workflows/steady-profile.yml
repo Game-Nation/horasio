@@ -1319,7 +1319,7 @@ jobs:
             while IFS= read -r line; do
               if [ "${RECEIPT_GREP:-key}" = tail ]; then
                 case "$line" in
-                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*|*cauza*|*sursa*|*launcher*|*procesul a murit*|*mohist*|*heap:*|*jvm:*|*BOOT*)
+                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*|*cauza*|*sursa*|*launcher*|*"procesul a murit"*|*mohist*|*heap:*|*jvm:*|*BOOT*)
                     esc=${line//'%'='%25'}
                     echo "::notice title=receipt tail::${esc:0:600}";;
                 esac
