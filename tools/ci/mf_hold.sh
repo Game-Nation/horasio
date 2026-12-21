@@ -152,6 +152,29 @@ mohist_build() {
     return 1
   fi
   say "  launcher: mohist-1.16.5-$n.jar ($(stat -c%s "$target") B, sha256 verificat)"
+  # THE GUAVA FIX (root-caused 2026-12-21, runs 50812929768 + 50824992005):
+  # Mohist 1.16.5 boots vanilla GameRules.<init> against an OLD Guava that
+  # lacks ImmutableMap.toImmutableMap (Guava 21+) -> NoSuchMethodError ->
+  # "Exception in thread main" before Done, WITH and WITHOUT mods. Fix by
+  # putting modern Guava (+ its failureaccess dep) on the BOOT classpath:
+  # parent-first delegation makes it win over whatever old copy is loaded,
+  # and Guava 31 is a superset of every API 1.16.5-era code calls.
+  local gj="$OUT/guava-fixed.jar" fa="$OUT/failureaccess-fixed.jar"
+  if [ ! -s "$gj" ]; then
+    curl -fsSL --retry 3 -o "$gj" \
+      "https://repo1.maven.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar" || gj=""
+  fi
+  if [ ! -s "$fa" ]; then
+    curl -fsSL --retry 3 -o "$fa" \
+      "https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar" || fa=""
+  fi
+  if [ -s "$gj" ]; then
+    MOHIST_GUAVA_FLAG="-Xbootclasspath/a:$gj${fa:+:$fa}"
+    say "  guava fix: -Xbootclasspath/a ($(stat -c%s "$gj") B guava31)"
+  else
+    MOHIST_GUAVA_FLAG=""
+    say "  guava fix: DOWNLOAD FAILED - boot without it (expected same crash)"
+  fi
 }
 
 # `arclight-mods-plugins` was added to the inner case below and NOT here, so the
@@ -162,6 +185,7 @@ for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
+  MOHIST_GUAVA_FLAG="" # per-row; set only by mohist_build()
   say "=== $name ==============================================="
 
   case "$name" in
@@ -798,11 +822,11 @@ PY
     rm -f "$dir/region-console.fifo"
     mkfifo "$dir/region-console.fifo"
     exec 8<>"$dir/region-console.fifo"
-    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
         -jar server.jar nogui < region-console.fifo > stdout.log 2>&1 ) &
   else
-    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA \
+    ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
         -jar server.jar nogui > stdout.log 2>&1 ) &
   fi
