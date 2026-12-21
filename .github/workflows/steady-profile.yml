@@ -1323,6 +1323,31 @@ jobs:
             cp "$f" "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             echo "::notice title=recover::copied $(stat -c%s "bench/profile/raw-receipt-${RECOVER_RUN}.txt") bytes"
+            if [ "${RECEIPT_GREP:-key}" = crash ]; then
+              # The receipt carries only THREE cauza lines (mf_hold greps
+              # stdout.log with -m3). The real boot cause is the Caused-by
+              # CHAIN in the row's stdout.log, which is inside this artifact.
+              # Print it FIRST so the 10-annotation step cap cannot eat it.
+              so=$(find /tmp/recovered -path '*mohist-pack*' -name stdout.log -type f | head -1)
+              [ -n "$so" ] || so=$(find /tmp/recovered -name stdout.log -type f | head -1)
+              if [ -n "$so" ]; then
+                echo "::notice title=stdout::found $so ($(stat -c%s "$so") bytes)"
+                if grep -qa "Caused by" "$so"; then
+                  grep -a "Caused by\|Exception in thread" "$so" | head -14 | while IFS= read -r l; do
+                    esc=${l//'%'='%25'}
+                    echo "::notice title=caused-by::${esc:0:500}"
+                  done
+                else
+                  echo "::notice title=stdout::no 'Caused by' - last 12 lines:"
+                  tail -n 12 "$so" | while IFS= read -r l; do
+                    esc=${l//'%'='%25'}
+                    echo "::notice title=stdout-tail::${esc:0:500}"
+                  done
+                fi
+              else
+                echo "::notice title=stdout::no stdout.log in artifact"
+              fi
+            fi
             while IFS= read -r line; do
               if [ "${RECEIPT_GREP:-key}" = crash ]; then
                 # Narrow slice for boot crashes: the 10-annotation step cap
