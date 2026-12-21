@@ -333,3 +333,10 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 - Correct baseline arm mods_mode=minus-conn (19 jars): held 45/45 in 3 of 3 runs: [50679115741](https://github.com/iZentric/horasio/actions/runs/50679115741), [50903361760](https://github.com/Game-Nation/horasio/actions/runs/50903361760) (tick 6.78/7.71/7.01 ms, CPU 73%, RSS 2,428,428 KiB, max GC 78.2 ms), [50903378458](https://github.com/Game-Nation/horasio/actions/runs/50903378458) (tick 6.87/6.19/6.35 ms, CPU 50%, RSS 2,336,256 KiB, max GC 67.4 ms).
 - Vanilla control held 45/45 in 3 of 3 runs.
 - Finding: the connectivity jar (the one removed on 2026-12-17) is the one associated with keepAlive drops at 45 bots, in 2 of 2 runs. Single arm pair, not a root-cause proof. No gain claimed.
+
+## Bisect by dependency group, 45 bots (2026-12-21) — connectivity remains the common factor
+
+- minus-emote [50906394476], minus-road [50906411333], minus-supp [50906428178]: each dropped 45/45 with keepAliveError. These arms still contain connectivity, so removing one group does not fix the drops.
+- minus-cgm [50906376800]: FAILED at the boot step. Not a load result; removing that group breaks boot.
+- The 19-jar minus-conn arm, which removes connectivity, held 45/45 in 3 of 3 runs (see the earlier correction above).
+- No gain claimed for any arm.
