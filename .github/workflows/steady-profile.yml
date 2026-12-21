@@ -32,6 +32,14 @@ on:
         required: false
         default: key
         type: string
+      recover_artifact:
+        # raw-receipt used to hardcode `--name steady-profile`, so recovering
+        # a HOLD run (artifact `mf-hold`) failed with exit 1 before printing
+        # anything (50816308742).
+        description: artifact name of the run being recovered (steady-profile | mf-hold | ...)
+        required: false
+        default: steady-profile
+        type: string
 permissions:
   contents: read
   actions: read
@@ -1269,6 +1277,7 @@ jobs:
           RECOVER_RUN: ${{ inputs.recover_run }}
           RECEIPT_GREP: ${{ inputs.receipt_grep }}
           RECOVER_KIND: ${{ inputs.recover_kind }}
+          RECOVER_ARTIFACT: ${{ inputs.recover_artifact || 'steady-profile' }}
         run: |
           set -euo pipefail
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
@@ -1294,15 +1303,18 @@ jobs:
             # and a step summary: the artifact CDN is unreachable from the
             # sandbox, so this job is the only reader for receipts of runs
             # whose step logs need auth (mcmt-entity-debug 50775658855).
-            gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
+            gh run download "$RECOVER_RUN" --name "$RECOVER_ARTIFACT" --dir /tmp/recovered
+            # Hold runs publish srv/mf/RAPORT.txt (and bench/hold/mf-*.txt);
+            # steady-profile runs publish *-<runid>.txt. Try run-id first.
             f=$(find /tmp/recovered -name "*-${RECOVER_RUN}.txt" -type f | head -1)
+            [ -n "$f" ] || f=$(find /tmp/recovered -name "RAPORT.txt" -o -name "mf-*.txt" -type f | head -1)
             test -n "$f"
             cp "$f" "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             while IFS= read -r line; do
               if [ "${RECEIPT_GREP:-key}" = tail ]; then
                 case "$line" in
-                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*)
+                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*|*cauza*|*sursa*|*launcher*|*procesul a murit*|*mohist*|*heap:*|*jvm:*|*BOOT*)
                     esc=${line//'%'='%25'}
                     echo "::notice title=receipt tail::${esc:0:600}";;
                 esac
