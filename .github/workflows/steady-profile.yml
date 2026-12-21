@@ -1328,7 +1328,7 @@ jobs:
                 # Narrow slice for boot crashes: the 10-annotation step cap
                 # ate the cauza lines when tail printed section headers first.
                 case "$line" in
-                  *cauza*|*VERDICT*|*BROKE*|*held*|*procesul a murit*|*FATAL*|*Exception*|*Error*|*launcher:*|*sursa:*)
+                  *cauza*|*VERDICT*|*BROKE*|*held*|*"procesul a murit"*|*FATAL*|*Exception*|*Error*|*launcher:*|*sursa:*)
                     esc=${line//'%'='%25'}
                     echo "::notice title=crash::${esc:0:600}";;
                 esac
