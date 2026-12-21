@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [],
   "server": [
-    "LightCallProbeMixin",
-    "AiThrottleProbeMixin"
+    "LightCallProbeMixin"
   ],
   "client": [],
   "injectors": {
