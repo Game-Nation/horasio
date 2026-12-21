@@ -31,24 +31,55 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: fetch official build list, download, validate
+      - name: find the live API, download, validate
         run: |
-          set -euo pipefail
-          api="https://mohistmc.com/api/v2/projects/mohist/1.16.5/builds"
-          curl -fsSL --retry 3 "$api" -o /tmp/builds.json
-          echo "::notice title=mohist::api ok, bytes=$(stat -c%s /tmp/builds.json)"
-          n=$(jq -r '.builds[-1].number // .builds[-1]' /tmp/builds.json)
-          total=$(jq -r '.builds | length' /tmp/builds.json)
+          set -uo pipefail
+          # First attempt hit curl exit 22 (HTTP 4xx/5xx) on the old egg path
+          # mohistmc.com/api/v2/... -- panels have since moved to
+          # api.mohistmc.com. Probe BOTH families, print the status codes,
+          # use the first 200 that carries a builds list.
+          candidates=(
+            "https://mohistmc.com/api/v2/projects/mohist/1.16.5/builds"
+            "https://mohistmc.com/api/v2/projects/mohist"
+            "https://api.mohistmc.com/project/mohist/versions/1.16.5/builds"
+            "https://api.mohistmc.com/project/mohist/versions"
+            "https://api.mohistmc.com/project/mohist"
+          )
+          api=""
+          for u in "${candidates[@]}"; do
+            code=$(curl -sS -o /tmp/probe.json -w '%{http_code}' --retry 1 "$u" || echo 000)
+            bytes=$(stat -c%s /tmp/probe.json 2>/dev/null || echo 0)
+            echo "::notice title=mohist::HTTP $code $u ($bytes bytes)"
+            if [ "$code" = "200" ] && [ "$bytes" -gt 50 ]; then
+              head -c 300 /tmp/probe.json | tr '\n' ' ' | while IFS= read -r l; do echo "::notice title=mohist::body: $l"; done
+              if jq -e '.builds // .versions' /tmp/probe.json >/dev/null 2>&1; then
+                api="$u"; cp /tmp/probe.json /tmp/ok.json; break
+              fi
+            fi
+          done
+          if [ -z "$api" ]; then
+            echo "::error::no API endpoint returned a builds/versions list - mohistmc.com may need a browser or a different host"
+            exit 1
+          fi
+          echo "::notice title=mohist::chosen $api"
+          # Normalize into /tmp/ok.json = {builds:[...]} whatever came back.
+          if jq -e '.versions' /tmp/ok.json >/dev/null 2>&1; then
+            # versions list is names, not builds: ask for 1.16.5's builds.
+            api="https://api.mohistmc.com/project/mohist/versions/1.16.5/builds"
+            code=$(curl -sS -o /tmp/ok.json -w '%{http_code}' --retry 2 "$api" || echo 000)
+            echo "::notice title=mohist::builds for 1.16.5: HTTP $code"
+            test "$code" = "200" || { echo "::error::no builds endpoint for 1.16.5 ($code)"; exit 1; }
+          fi
+          n=$(jq -r '.builds[-1].number // .builds[-1]' /tmp/ok.json)
+          total=$(jq -r '.builds | length' /tmp/ok.json)
           echo "::notice title=mohist::builds=$total latest=$n"
-          jq -r '.builds[-5:][] | if type=="object" then (.number|tostring) else tostring end' /tmp/builds.json \
-            | while IFS= read -r b; do echo "::notice title=mohist::recent build $b"; done
-          url="https://mohistmc.com/api/v2/projects/mohist/1.16.5/builds/$n/download"
+          url="${api%/builds}/builds/$n/download"
           echo "::notice title=mohist::downloading $url"
-          curl -fsSL --retry 3 -L "$url" -o /tmp/mohist.jar
-          size=$(stat -c%s /tmp/mohist.jar)
-          magic=$(head -c2 /tmp/mohist.jar)
-          echo "::notice title=mohist::jar $size bytes, magic=$magic"
-          test "$size" -gt 10000000 || { echo "::error::jar too small ($size) - API served an error page"; exit 1; }
+          code=$(curl -sS -L -o /tmp/mohist.jar -w '%{http_code}' --retry 2 "$url" || echo 000)
+          size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
+          magic=$(head -c2 /tmp/mohist.jar 2>/dev/null || echo xx)
+          echo "::notice title=mohist::HTTP $code jar=$size bytes magic=$magic"
+          test "$size" -gt 10000000 || { echo "::error::jar too small ($size) - download URL wrong or API served an error page"; exit 1; }
           test "$magic" = "PK" || { echo "::error::not a zip (magic=$magic)"; exit 1; }
           unzip -l /tmp/mohist.jar > /dev/null || { echo "::error::jar does not open"; exit 1; }
           echo "::notice title=mohist::sha256=$(sha256sum /tmp/mohist.jar | cut -d' ' -f1)"
