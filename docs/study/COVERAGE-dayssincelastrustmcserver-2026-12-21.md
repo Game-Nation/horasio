@@ -58,3 +58,7 @@ Regula ownerului: **„nu ai voie să ratezi niciunul."** Verificat sistematic: 
 |---|---|---|---|
 | horizon-rust/horizon-server | MIT, pushed 2026-10-29 | `/tmp/harvest-all/horizon-rust-horizon-server` | repo de ambalaj FĂRĂ cod; serverul e în horizon-rust/horizon; traseul lor de performanță = `docs/server-next.md` |
 | horizon-rust/horizon-mixins | MIT, pushed 2026-12-12 | `horizon-rust-horizon-mixins` | mixin-uri source build-time (TOML, WRAP_OPERATION, OVERWRITE…) = model de hooks pentru „server Rust + modurile noastre" |
+
+## F. ForgeRust — JAR-UL DECOMPILAT (2026-12-21, „fiecare gram")
+- `FORGERUST-decompiled-2026-12-21.md` — workflow `forgerust-harvest` (runner = acces CurseForge/Modrinth pe care sandbox-ul nu-l are), jadx 1.5.7, natives extrași neverificați (dylib nearipat). Jar: `leaboga/nebula-modpack` release asset (GitHub code search l-a găsit; CurseForge/Modrinth = capăt de linie). Branch sursă: `harvest/forgerust`.
+- Aflăm: punctul unic `NativeBridge.registerProductionBridge` → RegisterNatives; modulele `SectionArena`, `ChunkCompact`, `RecipeInvertedIndex`, `CullMask`, `MeshDedup`, `Lang/Sprite/Cooked/Structure/JEI stores`; **`trim_process_memory`** (pagini la OS) + `pace_frame_ns` + stats peste tot. Idei reimplementate, ZERO cod copiat (ARR).

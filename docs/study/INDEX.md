@@ -178,3 +178,4 @@ Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the
 
 ## COVERAGE TOTALĂ — 2026-12-21 (ordinea ownerului: niciunul ratat)
 - `COVERAGE-dayssincelastrustmcserver-2026-12-21.md` — tabel 23/23 (22 timeline + ForgeRust): studiu ✓, licență de la API în ziua curentă, clone SHA (22 clonate în /tmp/harvest-all; Oxide = host propriu blocat de rețea), reguli de copiat per proiect. Repo mutate: hyperion → hyperion-mc, ferrumc → ferrumc-rs. Alertă proaspăt: push 21-12 la Pumpkin/Horizon/Soulshale/SteelMC/BeichenMC. Fără licență: kittymc (read-only). ForgeRust = All Rights Reserved (doar idei + comenzi /forgerust).
+- `FORGERUST-decompiled-2026-12-21.md` — jar ARR decompilat pe runner (jadx 1.5.7) + natives nearipați: graf complet de module/exporturi C; țintă de furat: SectionArena+ChunkCompact (GC off-heap), trim_process_memory, worldgen pe DirectByteBuffer.
