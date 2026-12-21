@@ -20,17 +20,17 @@ messages:
   restart: Server is restarting
 settings:
   save-user-cache-on-stop-only: false
-  moved-wrongly-threshold: 0.0625
-  moved-too-quickly-multiplier: 10.0
-  log-villager-deaths: true
-  bungeecord: false
-  sample-count: 12
-  player-shuffle: 0
-  user-cache-size: 1000
   timeout-time: 60
   restart-on-crash: true
   restart-script: ./start.sh
   netty-threads: 4
+  bungeecord: false
+  sample-count: 12
+  player-shuffle: 0
+  user-cache-size: 1000
+  moved-wrongly-threshold: 0.0625
+  moved-too-quickly-multiplier: 10.0
+  log-villager-deaths: true
   debug: false
   attribute:
     maxHealth:
@@ -42,16 +42,7 @@ settings:
 stats:
   disable-saving: false
   forced-stats: {}
-advancements:
-  disable-saving: false
-  disabled:
-  - minecraft:story/disabled
-players:
-  disable-saving: false
 commands:
-  tab-complete: 0
-  send-namespaced: true
-  log: true
   spam-exclusions:
   - /skill
   silent-commandblock-console: false
@@ -60,6 +51,15 @@ commands:
   - summon
   - testforblock
   - tellraw
+  tab-complete: 0
+  send-namespaced: true
+  log: true
+advancements:
+  disable-saving: false
+  disabled:
+  - minecraft:story/disabled
+players:
+  disable-saving: false
 world-settings:
   default:
     verbose: false
