@@ -105,46 +105,53 @@ server_health() { # dir
 
 # THE ROW LIST, AND THE BUG THAT MADE THE NEW ROW DO NOTHING.
 # ---------------------------------------------------------
-# Build Tenet (ex-Mohist) 1.16.5 from source and place the launcher at $1.
+# Place the Mohist 1.16.5 launcher at $1 -- OFFICIAL bytes, sha256-checked.
 #
 # SHARED by the bare `mohist` row and the `mohist-pack` row (item7m): one
-# build path, one receipt shape, no drift between the two. The source tree
-# lives at the workspace root (`.mohist-src`) so actions/cache can keep it
-# between runs -- a gradle build from scratch is minutes, an incremental one
-# is seconds, and the A/B needs the same commit both ways anyway.
+# fetch path, one receipt shape, no drift between the two.
 #
-# Building rather than downloading a stranger's jar is not fussiness: the
-# owner asked to compare Mohist against the rest, and a comparison against
-# an unverified third-party binary measures that binary. TiangongCraft/Tenet
-# IS Mohist (redirect from MohistMC/Mohist, same history, branch 1.16.5,
-# last commit 2025-11-13); its one release has no assets, so source is the
-# only honest jar. Built with gradlew on JDK 11, which this runner has.
+# PIVOT (2026-12-21, after THREE source-build failures): building TiangongCraft/
+# Tenet from source died deterministically configuring project ':mcp'
+# (ExceptionInInitializerError, no error message) on BOTH JDK 11 and JDK 8 --
+# probes 50807945548 / 50809667043. The rule after three failures is to do
+# what everybody else does, and everybody (Mohist's own docs, the itzg docker
+# image, every panel egg) downloads the OFFICIAL build from Mohist's API:
+#
+#   GET  https://api.mohistmc.com/project/mohist/1.16.5/builds
+#   GET  https://api.mohistmc.com/project/mohist/1.16.5/builds/<id>/download
+#
+# The old egg path mohistmc.com/api/v2/... is HTTP 410 GONE. The list carries
+# file_sha256, so the jar is verified against Mohist's own hash before it is
+# ever booted -- the same honesty bar as building it ourselves, at 1/1000 the
+# cost. Verified live by probe run 50812041968-class runs: build 362,
+# 8,704,146 bytes, sha256 fbc20c8f5d5c981d..., forge 36.2.42, commit 754b578
+# (the same commit the Tenet 1.16.5 branch points at).
 mohist_build() {
   local target="$1"
-  say "  sursa: TiangongCraft/Tenet branch 1.16.5 (ex-Mohist; se compilează)"
-  local MODIR="$PWD/.mohist-src"
-  if [ ! -d "$MODIR" ]; then
-    git clone --depth 1 --branch 1.16.5 https://github.com/TiangongCraft/Tenet "$MODIR" >"$OUT/mohist-clone.log" 2>&1 \
-      || { say "  clone eșuat"; return 1; }
-  fi
-  say "  commit: $(git -C "$MODIR" rev-parse --short HEAD 2>/dev/null)"
-  local mstart mb launch
-  mstart=$(date +%s)
-  ( cd "$MODIR" && chmod +x ./gradlew && timeout 3000 ./gradlew build --no-daemon -x test >build.log 2>&1 ) || true
-  mb=$(( $(date +%s) - mstart ))
-  launch=$(find "$MODIR" -name '*mohist*.jar' -not -name '*sources*' -not -name '*installer*' 2>/dev/null | head -1)
-  if [ -z "$launch" ]; then
-    say "  build eșuat după ${mb}s; primele erori:"
-    # The first A/B lost 45 minutes to a grep that matched only the header
-    # "* What went wrong:" and printed nothing under it. Print the message
-    # block itself (header + 8 lines) and a tail as backup.
-    { grep -A8 -m1 "What went wrong" "$MODIR/build.log" 2>/dev/null || true; \
-      echo "--- tail ---"; tail -n 25 "$MODIR/build.log" 2>/dev/null || true; } \
-      | cut -c1-160 | sed 's/^/    /' | tee -a "$RECEIPT"
+  local base="https://api.mohistmc.com/project/mohist/1.16.5"
+  say "  sursa: API oficial Mohist (api.mohistmc.com), 1.16.5"
+  local code n want got
+  code=$(curl -sS -o "$OUT/mohist-builds.json" -w '%{http_code}' --retry 3 "$base/builds" || echo 000)
+  if [ "$code" != "200" ]; then
+    say "  builds list HTTP $code (APIul oficial nu răspunde)"
     return 1
   fi
-  say "  launcher: $(basename "$launch") ($(stat -c%s "$launch" 2>/dev/null) B, build ${mb}s)"
-  cp "$launch" "$target" || return 1
+  n=$(jq -r '.[0].id' "$OUT/mohist-builds.json" 2>/dev/null)
+  want=$(jq -r '.[0].file_sha256' "$OUT/mohist-builds.json" 2>/dev/null)
+  if [ -z "$n" ] || [ -z "$want" ] || [ "$want" = "null" ]; then
+    say "  builds list fără id/sha256: $(head -c 200 "$OUT/mohist-builds.json")"
+    return 1
+  fi
+  say "  build oficial: 1.16.5-$n (sha256 ${want:0:16}…)"
+  curl -fsSL --retry 3 -o "$target" "$base/builds/$n/download" \
+    || { say "  download eșuat"; rm -f "$target"; return 1; }
+  got=$(sha256sum "$target" | cut -d' ' -f1)
+  if [ "$got" != "$want" ]; then
+    say "  sha256 MISMATCH (want ${want:0:16}… got ${got:0:16}…) — aruncat"
+    rm -f "$target"
+    return 1
+  fi
+  say "  launcher: mohist-1.16.5-$n.jar ($(stat -c%s "$target") B, sha256 verificat)"
 }
 
 # `arclight-mods-plugins` was added to the inner case below and NOT here, so the
