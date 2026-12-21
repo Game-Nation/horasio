@@ -1303,14 +1303,19 @@ jobs:
             # and a step summary: the artifact CDN is unreachable from the
             # sandbox, so this job is the only reader for receipts of runs
             # whose step logs need auth (mcmt-entity-debug 50775658855).
-            gh run download "$RECOVER_RUN" --name "$RECOVER_ARTIFACT" --dir /tmp/recovered
+            echo "::notice title=recover::artifact=$RECOVER_ARTIFACT run=$RECOVER_RUN"
+            gh run download "$RECOVER_RUN" --name "$RECOVER_ARTIFACT" --dir /tmp/recovered \
+              || { echo "::error::gh run download failed rc=$? (name=$RECOVER_ARTIFACT)"; exit 1; }
+            echo "::notice title=recover::downloaded: $(find /tmp/recovered -type f | head -5 | tr '\n' ' ')"
             # Hold runs publish srv/mf/RAPORT.txt (and bench/hold/mf-*.txt);
             # steady-profile runs publish *-<runid>.txt. Try run-id first.
             f=$(find /tmp/recovered -name "*-${RECOVER_RUN}.txt" -type f | head -1)
-            [ -n "$f" ] || f=$(find /tmp/recovered -name "RAPORT.txt" -o -name "mf-*.txt" -type f | head -1)
+            [ -n "$f" ] || f=$(find /tmp/recovered \( -name "RAPORT.txt" -o -name "mf-*.txt" \) -type f | head -1)
+            echo "::notice title=recover::found=${f:-NONE}"
             test -n "$f"
             cp "$f" "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
+            echo "::notice title=recover::copied $(stat -c%s "bench/profile/raw-receipt-${RECOVER_RUN}.txt") bytes"
             while IFS= read -r line; do
               if [ "${RECEIPT_GREP:-key}" = tail ]; then
                 case "$line" in
