@@ -1284,7 +1284,7 @@ jobs:
             test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             while IFS= read -r line; do
               case "$line" in
-                *ceruți*|*cerut*|*VERDICT*|*INVALID*|*VALID*|*SAMPLED*|*consum*|*GC:*|*BOOT*|*MCMT*|*TICK_AGENT*|*kicked*|*BOTS*|*shard*|*hash of mod*)
+                *ceruți*|*cerut*|*VERDICT*|*INVALID*|*VALID*|*SAMPLED*|*consum*|*GC:*|*BOOT*|*MCMT*|*TICK_AGENT*|*kicked*|*BOTS*|*shard*|*"hash of mod"*)
                   esc=${line//'%'='%25'}
                   echo "::notice title=recovered receipt::${esc:0:600}";;
               esac
