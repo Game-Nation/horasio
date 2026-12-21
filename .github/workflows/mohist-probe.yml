@@ -41,11 +41,13 @@ jobs:
 
       - name: gradle build, then say exactly what broke
         run: |
+          # Actions runs `bash -e -o pipefail` by default: the first probe
+          # died AT the gradle line and never printed its own error block.
           set -uo pipefail
           cd .mohist-src
           chmod +x ./gradlew
-          ./gradlew build --no-daemon -x test >build.log 2>&1
-          rc=$?
+          rc=0
+          ./gradlew build --no-daemon -x test >build.log 2>&1 || rc=$?
           echo "gradle exit=$rc"
           if [ "$rc" != 0 ]; then
             # The block everybody quotes: header + the 8 lines under it.
