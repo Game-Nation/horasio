@@ -68,8 +68,12 @@ jobs:
           size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
           magic=$(head -c2 /tmp/mohist.jar 2>/dev/null || echo xx)
           echo "::notice title=mohist::HTTP $code jar=$size bytes magic=$magic"
-          test "$size" -gt 10000000 || { echo "::error::jar too small ($size) - download URL wrong or API served an error page"; exit 1; }
+          # The real jar is 8.7 MB (the first threshold of 10 MB rejected it).
+          test "$size" -gt 5000000 || { echo "::error::jar too small ($size) - download URL wrong or API served an error page"; exit 1; }
           test "$magic" = "PK" || { echo "::error::not a zip (magic=$magic)"; exit 1; }
           unzip -l /tmp/mohist.jar > /dev/null || { echo "::error::jar does not open"; exit 1; }
-          echo "::notice title=mohist::sha256=$(sha256sum /tmp/mohist.jar | cut -d' ' -f1)"
-          echo "OFFICIAL DOWNLOAD OK: 1.16.5 build $n"
+          want=$(jq -r '.[0].file_sha256' /tmp/builds.json)
+          got=$(sha256sum /tmp/mohist.jar | cut -d' ' -f1)
+          echo "::notice title=mohist::sha256 want=$want got=$got"
+          test "$want" = "$got" || { echo "::error::sha256 MISMATCH - not the official bytes"; exit 1; }
+          echo "OFFICIAL DOWNLOAD OK: 1.16.5 build $n, sha256 verified"
