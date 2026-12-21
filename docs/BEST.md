@@ -300,3 +300,13 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 - Result: joined 45, still_connected 45, peak_held 45, dropped_during_hold 0.
 - Tick, CPU and GC for this run are NOT recorded here: the annotations were empty, so they are not compared. The owner-set run 50679115741 has tick mean 6.484 ms, max GC 56.8 ms, but that is a different run and is not a matched pair.
 - Conclusion limited to joins: the owner mod set does not reduce the join count at 45 bots. No performance difference is claimed.
+
+## Matched pair: owner set vs vanilla control, 45 bots (2026-12-21, numbers from annotations)
+
+| Arm | Run | Tick mean (ms) | CPU (one core) | RSS (KiB) | Max GC pause (ms) | GC pauses | Joined / dropped |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| owner set (minus-conn default) | [50679115741](https://github.com/iZentric/horasio/actions/runs/50679115741) | 6.484 | 57% | 2,346,532 | 56.8 | 40 | 45 / 0 |
+| vanilla control (mods_mode=none) | [50900691171](https://github.com/Game-Nation/horasio/actions/runs/50900691171) | 6.95 / 6.88 / 6.14 (t=30/60/90 s) | 57% | 2,234,984 | 62.3 | 85 | 45 / 0 |
+
+- Tick mean and CPU: equal within run-to-run noise. RSS: owner set +111,548 KiB (about +5%). Max GC pause: 56.8 vs 62.3 ms, inside the noise seen before.
+- Windows differ (120 s hold in the owner-set run, 144 s window in the control). Treat as one pair, not a precise A/B. No gain is claimed for any arm; tick p99 and the 24 h run are still not measured.
