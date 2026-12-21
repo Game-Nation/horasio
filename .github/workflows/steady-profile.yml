@@ -646,6 +646,11 @@ jobs:
             source_jar="$GITHUB_WORKSPACE/build/rustnet/rustnet.jar"
           fi
           if [ -n "$candidate" ]; then
+            # fetch_server_mods is disabled by owner rule, so the pack mods
+            # directory no longer exists in a fresh checkout: every arm-B cp
+            # died here with exit 1 (attempts 50669826823, 50769205197,
+            # 50773924767). Create the parent before staging the candidate.
+            mkdir -p "$(dirname "$candidate")"
             test -s "$source_jar"
             test ! -e "$candidate"
           fi
