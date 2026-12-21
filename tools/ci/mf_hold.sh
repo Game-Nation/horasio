@@ -301,7 +301,7 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     # which is what happened to arclight-mods-plugins-perf twice, while the
     # inner case already knew about it. Three lists: the for-loop, this branch,
     # and the inner `case`. Keep all three or the row silently does nothing.
-    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust)
+    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack)
       # WHY THE NAME CARRIES "-mods"
       # ----------------------------
       # Until this line existed, every run booted the server jar with an empty
