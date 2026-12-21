@@ -1353,6 +1353,9 @@ jobs:
               else
                 echo "::notice title=stdout::no stdout.log in artifact"
               fi
+              # Where does the OLD guava live? (bundled in server.jar? in
+              # libraries/? did the maven download for the fix even land?)
+              echo "::notice title=guava::$(find /tmp/recovered \( -iname '*guava*' -o -iname '*failureaccess*' \) -type f 2>/dev/null | head -10 | tr '\n' ' ')"
             fi
             while IFS= read -r line; do
               if [ "${RECEIPT_GREP:-key}" = crash ]; then
@@ -1365,7 +1368,7 @@ jobs:
                 esac
               elif [ "${RECEIPT_GREP:-key}" = tail ]; then
                 case "$line" in
-                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*|*cauza*|*sursa*|*launcher*|*"procesul a murit"*|*mohist*|*heap:*|*jvm:*|*BOOT*)
+                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*|*cauza*|*sursa*|*launcher*|*"procesul a murit"*|*mohist*|*heap:*|*jvm:*|*BOOT*|*guava*)
                     esc=${line//'%'='%25'}
                     echo "::notice title=receipt tail::${esc:0:600}";;
                 esac
