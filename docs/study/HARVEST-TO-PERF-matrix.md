@@ -1,0 +1,41 @@
+# HARVEST → PERF: ce am luat de la fiecare proiect și ce e implementat în al nostru (2026-12-21)
+
+Regula: **performanța maximă din fiecare, în proiectul nostru, păstrând modurile și pluginurile.**
+Coloana „în al nostru" e verificată în cod, nu presupusă.(Clone: `/tmp/harvest` + `/tmp/harvest-all`, SHA în COVERAGE.)
+
+## A. De la fiecare — matricea
+
+| Proiect (licență) | Tehnică de performanță | În oxihybrid? |
+|---|---|---|
+| **Horizon** (LGPL, read-only disciplină) | `flate2 + zlib-rs` pentru comprimare pachete (alegerea lor pentru job) | ✅ **packet_zlib = flate2/zlib-rs + runtime_detection** (cităm sursa lor în Cargo.toml) |
+| **Horizon** `horizon-simd` | dispatch ISA **o dată per apele, în afara buclei**; IEEE strict, **fără FMA**; încărcări nealiniate | ✅ **NOU azi**: `entity_cull/src/simd.rs` — SSE2 2-cazi/apel, reimplementat (nu copiat), paritate bit-la-bit |
+| **ForgeRust** (ARR — doar idei) | off-heap stores, chunk CoW, Word-RLE+LZ77, region inflate, **fail-closed fallback**; comenzi `/forgerust status|memory|diagnostics` | ⚠️ idei în studiu; comanda de status = model pentru NativeProbe; **nu copiem cod** |
+| **RustForgeX** (Apache+NOTICE) | **R-700: <50 traversări JNI per tick, batch per-tick**; proof-gate „activ doar dacă dovedit + rollback"; kernels puri probați bit-exact | ✅ **audit azi**: 0 upcalls Rust→Java în toate kernels; intrări pe loturi (`afkDecideAll`, `random_tick_batch`, `clumps` arrays, `cullEntities` 1-apel/lote); proof-gate = parity tests + poison switch (avem) |
+| **Ferrite** (studiul anterior) | cramming 14ms→0.03ms, 0 mismatches 10.8M | ✅ kernel `cramming` în workspace, comentariu în Cargo.toml |
+| **MCHPRS** (MIT) | `flate2` pe network, batch pe conexiune | ✅ paralel direct cu net_stage (sink per tick, stage/drain) |
+| **stevenarella** (Apache/MIT) | protocol FML2 1.13.2–1.16.5 | ✅ referință loadbot (byte-pinned) |
+| **fast-anything** (MIT/Apache) | scan → port → **verify replay** → bench, cu măsurători A/A | ✅ **înlănțuit operațional** (D-007, `bench/fast-anything/warm_loop`, CI copy-before-verify) + **instalat v1.8.1** aseară |
+| **PicoLimbo/Valence/FerrumC/PKMC/Bamboo/gritmc** (MIT) | (studiate; nu au nimic peste ce avem pe traseul nostru 1.16.5 Forge) | — monitorizare |
+| **Pumpkin/SteelMC/Calcite/Tempers** (GPL/AGPL, read-only) | Pumpkin worldgen+ticks, SteelMC chunk-gen, Calcite storage | ❌ fără cod; idei de urmărit în studii |
+| **Soulshale** (Apache, push azi) | benchmarke 1c1g + redstone-optimization | ❌ redstone nu e traseul nostru; `soulshale-light` = candidat la următoarea revizie a kernelului light |
+| **BeichenMC** (MIT, push azi) | server 26.4 multi-version + 27 pluginuri | ❌ altă versiune de MC; model de plugin-host de urmărit |
+| **KittyMC** (fără licență) | doar 1.12.2 protocol | ❌ read-only |
+| **Oxide/Coral/Infrarust** (AGPL) | — | ❌ read-only |
+
+## B. Ce am implementat AZI (nou, cu paritate)
+
+1. **SSE2 pe `entity_cull`** (`native/kernels/entity_cull/src/simd.rs`):
+   - 2 cutii per secvență vectorială; normalele planurilor rămân scalare (1 ramură per plan, nu per lanț);
+   - `mul`/`add` separate în aceeași asociere ca scalarul → **bit-identic**, fără FMA;
+   - `_mm_cmplt_pd` = `dot < 0.0` cu aceeași conduită NaN (NaN → ținut);
+   - coadă scalară pentru n impar; `prep()` comun = cele două căi nu pot diferi despre ce e legal.
+2. **Teste de paritate**: fixtures + loturi aleatorii LCG (n ∈ {1,2,3,17,64,999}, NaN la i%97, cutii degenerate, al doilea set de planuri „cull-heavy") — `cull_boxes_scalar` vs `cull_boxes`, byte-identic.
+3. **Benchmark** `examples/cull_bench.rs`: ns/box scalar vs SSE2 pe 500k cutii × 20 iterații, cu verificare de paritate și în timpul măsurării.
+4. **Audit R-700 consemnat**: zero `Call*Method` în orice `jni.rs` → nicio traversare per-element din Rust în Java; bugetul real e la intrări Java→Rust, toate pe loturi.
+
+## C. Următorul nivel (după acest patch)
+
+1. CI kernels-matrix verde pe acest patch (test + clippy + release) → apoi `cull_bench` pe runner = ns/box oficial.
+2. Dacă ns/box scade ≥20%: rulare hold cu CullHook stats (visible/culled per tick) → traducerea în ms/tick.
+3. Candidat următor: SIMD pe `clumps_xp`/`worldgen_noise` (tot cu paritate, tot după profil — regula din EXPLICATIE: mixin → profil → SIMD).
+4. `soulshale-light` (Apache) citit pentru rebuild-ul kernelului `light` exclus din workspace.
