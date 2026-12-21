@@ -340,3 +340,15 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 - minus-cgm [50906376800]: FAILED at the boot step. Not a load result; removing that group breaks boot.
 - The 19-jar minus-conn arm, which removes connectivity, held 45/45 in 3 of 3 runs (see the earlier correction above).
 - No gain claimed for any arm.
+
+## Removing one more group on top of the connectivity-free baseline, 45 bots (2026-12-21) — no clear gain
+
+| Arm | Run | Held | Tick t30/t60/t90 (ms) | CPU | RSS (KiB) | Max GC (ms) |
+| --- | --- | --- | --- | --- | --- | --- |
+| minus-conn (baseline, 3 runs) | 50679115741, 50903361760, 50903378458 | 45/45 each | 6.2–7.7 mean | 50–73% | 2.34–2.43 M | 67–78 |
+| minus-conn-emote | [50908479970](https://github.com/Game-Nation/horasio/actions/runs/50908479970) | 45/45 | 6.48 / 5.98 / 5.17 | 46% | 2,457,476 | 91.5 |
+| minus-conn-road | [50908497011](https://github.com/Game-Nation/horasio/actions/runs/50908497011) | 45/45 | 6.99 / 6.80 / 7.30 | 67% | 2,297,564 | 79.5 |
+| minus-conn-supp | [50908514302](https://github.com/Game-Nation/horasio/actions/runs/50908514302) | 45/45 | 8.39 / 7.90 / 6.99 | 83% | 2,401,272 | 56.1 |
+
+- All three held 45/45, so none of these groups causes keepAlive drops once connectivity is out.
+- Tick and RSS sit inside the baseline spread. No arm is clearly better, so no further mod is removed on performance grounds. No gain claimed.
