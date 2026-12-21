@@ -52,3 +52,9 @@ Regula ownerului: **„nu ai voie să ratezi niciunul."** Verificat sistematic: 
 - Permisive de portat acum: **MCHPRS (MIT, push ieri)**, Soulshale (Apache, azi), BeichenMC (MIT, azi), PicoLimbo (MIT, 18 dec), FerrumC (MIT), Valence/PKMC/Bamboo/gritmc (MIT), Feather/Spinel (Apache+NOTICE).
 - Read-only dar de urmărit zilnic: Pumpkin, SteelMC, Horizon, Calcite (toate push azi/ieri).
 - ForgeRust: sursa NU există public — ideile sunt deja extrase; comenziile `/forgerust *` + modulul `NATIVE_ACTIVE|JAVA_FALLBACK` = model pentru status-ul nostru.
+
+## E. Clone suplimentare (2026-12-21, din pagina org horizon-rust dată de owner)
+| Repo | Licență (API) | Clone | Conținut |
+|---|---|---|---|
+| horizon-rust/horizon-server | MIT, pushed 2026-10-29 | `/tmp/harvest-all/horizon-rust-horizon-server` | repo de ambalaj FĂRĂ cod; serverul e în horizon-rust/horizon; traseul lor de performanță = `docs/server-next.md` |
+| horizon-rust/horizon-mixins | MIT, pushed 2026-12-12 | `horizon-rust-horizon-mixins` | mixin-uri source build-time (TOML, WRAP_OPERATION, OVERWRITE…) = model de hooks pentru „server Rust + modurile noastre" |

@@ -39,3 +39,13 @@ Coloana „în al nostru" e verificată în cod, nu presupusă.(Clone: `/tmp/har
 2. Dacă ns/box scade ≥20%: rulare hold cu CullHook stats (visible/culled per tick) → traducerea în ms/tick.
 3. Candidat următor: SIMD pe `clumps_xp`/`worldgen_noise` (tot cu paritate, tot după profil — regula din EXPLICATIE: mixin → profil → SIMD).
 4. `soulshale-light` (Apache) citit pentru rebuild-ul kernelului `light` exclus din workspace.
+
+## D. Adaos 2026-12-21 (după pagina org horizon-rust a ownerului)
+
+| Proiect nou | Tehnică | În al nostru? |
+|---|---|---|
+| **horizon-server (MIT, clone)** | fără cod; arată DE UNDE vine performanța: `horizon/docs/server-next.md` | ✅ planul complet mapat în `HARVEST-horizon-server-next-2026-12-21.md` |
+| **horizon (server-next.md)** | SharedFrames (comprimă 1× la N jucători), chunk cache, tracker deltas, prepared login frames, light/saving off-tick, run-ahead pur pe entity, level paralel, memory give-back; **anti-lesiuni**: region-ticking/crowd = 0 câștig | ⚠️ **ȚINTA URMĂTOARE = frame-cache în packet_zlib**; tracker_delta kernel există de verificat; light de rebuilduit; restul = roadmap |
+| **horizon-mixins (MIT, clone)** | mixin-uri source la build-time, declarative | ✅ model pentru viziunea finală (modurile noastre în engine Rust) |
+| **Pumpkin PR #4638 (read-only, idee)** | batch per-client per-tick, mișcare din tracker, skip lookup când nicio plugină nu ascultă, far-player interval; 1500 jucători 20 TPS pe M4 Pro | ⚠️ batch per-tick = net_stage ✓; skip-lookup = de măsurat în Arclight event path |
+| **Paper (referință config)** | entity <30% din tick, EAR, per-player-mob-spawns | ❌ NU mutăm perf în config (regula ownerului: perf din Rust) |
