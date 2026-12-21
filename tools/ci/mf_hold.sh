@@ -135,7 +135,12 @@ mohist_build() {
   launch=$(find "$MODIR" -name '*mohist*.jar' -not -name '*sources*' -not -name '*installer*' 2>/dev/null | head -1)
   if [ -z "$launch" ]; then
     say "  build eșuat după ${mb}s; primele erori:"
-    grep -m4 -E "^\* What went wrong|error:|FAILURE" "$MODIR/build.log" 2>/dev/null | cut -c1-150 | sed 's/^/    /' | tee -a "$RECEIPT"
+    # The first A/B lost 45 minutes to a grep that matched only the header
+    # "* What went wrong:" and printed nothing under it. Print the message
+    # block itself (header + 8 lines) and a tail as backup.
+    { grep -A8 -m1 "What went wrong" "$MODIR/build.log" 2>/dev/null || true; \
+      echo "--- tail ---"; tail -n 25 "$MODIR/build.log" 2>/dev/null || true; } \
+      | cut -c1-160 | sed 's/^/    /' | tee -a "$RECEIPT"
     return 1
   fi
   say "  launcher: $(basename "$launch") ($(stat -c%s "$launch" 2>/dev/null) B, build ${mb}s)"
