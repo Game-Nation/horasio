@@ -1324,7 +1324,15 @@ jobs:
             test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             echo "::notice title=recover::copied $(stat -c%s "bench/profile/raw-receipt-${RECOVER_RUN}.txt") bytes"
             while IFS= read -r line; do
-              if [ "${RECEIPT_GREP:-key}" = tail ]; then
+              if [ "${RECEIPT_GREP:-key}" = crash ]; then
+                # Narrow slice for boot crashes: the 10-annotation step cap
+                # ate the cauza lines when tail printed section headers first.
+                case "$line" in
+                  *cauza*|*VERDICT*|*BROKE*|*held*|*procesul a murit*|*FATAL*|*Exception*|*Error*|*launcher:*|*sursa:*)
+                    esc=${line//'%'='%25'}
+                    echo "::notice title=crash::${esc:0:600}";;
+                esac
+              elif [ "${RECEIPT_GREP:-key}" = tail ]; then
                 case "$line" in
                   *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*|*cauza*|*sursa*|*launcher*|*"procesul a murit"*|*mohist*|*heap:*|*jvm:*|*BOOT*)
                     esc=${line//'%'='%25'}
