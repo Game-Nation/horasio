@@ -352,3 +352,10 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 
 - All three held 45/45, so none of these groups causes keepAlive drops once connectivity is out.
 - Tick and RSS sit inside the baseline spread. No arm is clearly better, so no further mod is removed on performance grounds. No gain claimed.
+
+## Scale point: minus-conn at 60 bots (2026-12-21)
+
+- Run [50909639297]: joined 60, held 60, dropped 0.
+- Tick mean 18.49 / 13.09 / 13.04 ms at t=30/60/90 s (tps 20.0); CPU 103% of one core; RSS 2,454,264 KiB; max GC 79.9 ms.
+- Compared with about 7 ms at 45 bots on the same arm, tick roughly doubles from 45 to 60 bots. Single run; the 2x-players target is far from this point.
+- No gain claimed.
