@@ -170,9 +170,22 @@ mohist_build() {
   fi
   if [ -s "$gj" ]; then
     MOHIST_GUAVA_FLAG="-Xbootclasspath/a:$gj${fa:+:$fa}"
+    MOHIST_GUAVA_JAR="$gj"
     say "  guava fix: -Xbootclasspath/a ($(stat -c%s "$gj") B guava31)"
+    # PRE-SEED the exact file the artifact proved Mohist extracts:
+    # libraries/com/google/guava/guava/20.0/guava-20.0.jar (Guava 20 has no
+    # toImmutableMap; vanilla GameRules needs 21+). If the extractor only
+    # checks existence, this alone boots. If it re-verifies hashes it will
+    # replace our bytes -- the boot loop's guava patch retry covers that.
+    local rdir seed_dir
+    rdir=$(dirname "$target")
+    seed_dir="$rdir/libraries/com/google/guava/guava/20.0"
+    mkdir -p "$seed_dir"
+    cp -f "$gj" "$seed_dir/guava-20.0.jar" \
+      && say "  guava pre-seed: libraries/.../guava/20.0/guava-20.0.jar <- guava31 ($(stat -c%s "$seed_dir/guava-20.0.jar") B)"
   else
     MOHIST_GUAVA_FLAG=""
+    MOHIST_GUAVA_JAR=""
     say "  guava fix: DOWNLOAD FAILED - boot without it (expected same crash)"
   fi
 }
@@ -186,6 +199,7 @@ for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
   MOHIST_GUAVA_FLAG="" # per-row; set only by mohist_build()
+  MOHIST_GUAVA_JAR=""
   say "=== $name ==============================================="
 
   case "$name" in
@@ -832,13 +846,43 @@ PY
   fi
   pid=$!
   booted=0
+  died=0
   for _ in $(seq 1 300); do
     if grep -qa 'Done (' "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null; then
       booted=$(( $(date +%s) - start )); break
     fi
-    kill -0 "$pid" 2>/dev/null || { say "  procesul a murit înainte de Done"; break; }
+    kill -0 "$pid" 2>/dev/null || { say "  procesul a murit înainte de Done"; died=1; break; }
     sleep 2
   done
+
+  # GUAVA PATCH RETRY (mohist rows): died before Done and we have the modern
+  # jar -> overwrite EVERY libraries/**/guava-*.jar with it and relaunch once.
+  # Covers launchers that re-verify the pre-seeded file and put Guava 20 back.
+  if [ "$booted" -eq 0 ] && [ "$died" = 1 ] && [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
+    n_g=0
+    while IFS= read -r g; do
+      [ -f "$g" ] || continue
+      if cp -f "$MOHIST_GUAVA_JAR" "$g" 2>/dev/null; then
+        n_g=$((n_g+1))
+        say "  guava patch: ${g#"$dir/"} <- guava31"
+      fi
+    done < <(find "$dir/libraries" -name 'guava-*.jar' 2>/dev/null)
+    if [ "$n_g" -gt 0 ]; then
+      say "  guava patch: $n_g jaruri rescrise; re-pornire o dată"
+      rm -f "$dir/stdout.log"
+      ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
+          -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
+          -jar server.jar nogui > stdout.log 2>&1 ) &
+      pid=$!
+      for _ in $(seq 1 300); do
+        if grep -qa 'Done (' "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null; then
+          booted=$(( $(date +%s) - start )); break
+        fi
+        kill -0 "$pid" 2>/dev/null || { say "  procesul a murit din nou (după guava patch)"; break; }
+        sleep 2
+      done
+    fi
+  fi
 
   if [ "$booted" -eq 0 ]; then
     say "  NU A BOOTAT -- nu se măsoară jucători pe el"
