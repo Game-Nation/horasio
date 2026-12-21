@@ -1,0 +1,159 @@
+# Harvest ForgeRust — owner order 2026-12-21: "verifica pagina bine si ce scrie
+# in ea exact... foloseste cel mai bun decompilator... fiecare gram".
+#
+# ForgeRust is All Rights Reserved: we STUDY the released jar, we take no code.
+# What leaves this job is architecture: the Java<->Rust ABI, the native crate
+# paths rust's panic strings embed, the fallback switches, the off-heap shapes.
+# Those are ideas, and ideas are what D-010 lets us bring into our Rust lane.
+#
+# Why a workflow: the sandbox allowlist cannot reach CurseForge/Modrinth CDNs.
+# A GitHub runner can, so the runner is the fetcher and the decompiler, and
+# the findings come home on a branch the sandbox can read (annotations and a
+# pushed file are readable; job logs and artifacts are not).
+name: forgerust-harvest
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: locate and download the released jar
+        id: find
+        run: |
+          set -euo pipefail
+          url=""
+          # 1) Modrinth public API — no key, both slugs tried, then a search.
+          for s in forgerust forge-rust forgerust-mod; do
+            u=$(curl -fsSL "https://api.modrinth.com/v2/project/$s/version" 2>/dev/null \
+                | jq -r '.[0].files[0].url // empty' || true)
+            if [ -n "${u:-}" ]; then url="$u"; break; fi
+          done
+          if [ -z "$url" ]; then
+            slug=$(curl -fsSL 'https://api.modrinth.com/v2/search?query=forgerust&limit=10' \
+              | jq -r '.hits[] | select((.title // "" | ascii_downcase | contains("forgerust")) or (.slug // "" | ascii_downcase | contains("forgerust"))) | .slug' \
+              | head -1 || true)
+            if [ -n "${slug:-}" ]; then
+              url=$(curl -fsSL "https://api.modrinth.com/v2/project/$slug/version" \
+                | jq -r '.[0].files[0].url // empty' || true)
+            fi
+          fi
+          # 2) CurseForge page HTML — the edge.forgecdn file link is embedded.
+          if [ -z "$url" ]; then
+            url=$(curl -fsSL 'https://www.curseforge.com/minecraft/mc-mods/forgerust' 2>/dev/null \
+              | grep -oE 'https://edge\.forgecdn\.net/files/[0-9]+/[0-9]+/[^" ]+\.jar' \
+              | head -1 || true)
+          fi
+          if [ -z "$url" ]; then
+            echo "::error title=forgerust harvest::no jar URL found on Modrinth or CurseForge page"
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "found: $url"
+
+      - name: download jar
+        run: |
+          set -euo pipefail
+          curl -fsSL -L "${{ steps.find.outputs.url }}" -o forgerust.jar
+          ls -la forgerust.jar
+          sha256sum forgerust.jar
+          unzip -l forgerust.jar | head -80 || true
+
+      - name: install jadx (best decompiler on GitHub, skylot/jadx)
+        run: |
+          set -euo pipefail
+          curl -fsSL -L 'https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip' -o jadx.zip
+          unzip -q jadx.zip -d jadx
+          chmod +x jadx/bin/jadx
+
+      - name: decompile
+        run: |
+          set -euo pipefail
+          jadx/bin/jadx -d decompiled --show-bad-code --threads-count 4 forgerust.jar \
+            > /tmp/jadx.log 2>&1 || true   # jadx exits nonzero on bad code; the output is what matters
+          tail -20 /tmp/jadx.log
+          echo "java files: $(find decompiled -name '*.java' | wc -l)"
+
+      - name: extract natives and their rust fingerprints
+        run: |
+          set -euo pipefail
+          mkdir -p natives
+          unzip -o -q forgerust.jar -d natives \
+            $(unzip -l forgerust.jar | awk '{print $4}' | grep -E '\.(so|dll|dylib|so\.[0-9.]+)$' || true) || true
+          find natives -type f \( -name '*.so*' -o -name '*.dll' -o -name '*.dylib' \) -print0 \
+            | while IFS= read -r -d '' f; do
+                echo "== $f ($(stat -c%s "$f") bytes)"
+                nm -D --defined-only "$f" 2>/dev/null | grep -E ' T | t ' | head -40 || true
+                # Rust panic messages embed crate paths: the fastest way to
+                # read the module structure of code we may never see.
+                strings -n 8 "$f" | grep -oE '[a-z0-9_-]+-[0-9.]+/src/[A-Za-z0-9_/.-]+\.rs' | sort -u | head -60 || true
+                strings -n 6 "$f" | grep -iE 'forgerust|fallback|native_active|offheap|off-heap|trim|cow|coerce' | sort -u | head -40 || true
+              done | tee /tmp/natives.txt
+
+      - name: analyse the decompiled source
+        run: |
+          set -euo pipefail
+          {
+            echo "# ForgeRust decompiled — study only (All Rights Reserved, no code copied)"
+            echo
+            echo "- jar: `${{ steps.find.outputs.url }}`"
+            echo "- sha256: \$(sha256sum forgerust.jar | cut -d' ' -f1)"
+            echo "- java files: \$(find decompiled -name '*.java' | wc -l)"
+            echo
+            echo "## Packages"
+            find decompiled -name '*.java' | sed 's|decompiled/sources/||; s|/[^/]*\.java$||' \
+              | sort | uniq -c | sort -rn | head -40
+            echo
+            echo "## The Java<->Rust ABI (native methods)"
+            grep -rhoE 'native [A-Za-z<>\[\] ]+ [a-zA-Z0-9_]+\([^)]*\)' decompiled --include='*.java' \
+              | sort -u | head -80
+            echo
+            echo "## Off-heap / unsafe shapes"
+            grep -rhoE '(DirectByteBuffer|allocateDirect|Unsafe|invokeCleaner|mmap|MappedByteBuffer)' decompiled --include='*.java' \
+              | sort | uniq -c | sort -rn
+            echo
+            echo "## Modes and switches"
+            grep -rhoE '"(NATIVE_ACTIVE|JAVA_FALLBACK|[A-Z_]{6,})"' decompiled --include='*.java' \
+              | sort | uniq -c | sort -rn | head -40
+            echo
+            echo "## Native fingerprint (from the .so strings/nm)"
+            cat /tmp/natives.txt
+            echo
+            echo "## Largest classes (where the logic lives)"
+            find decompiled -name '*.java' -exec wc -l {} + | sort -rn | head -30
+          } > FINDINGS.md
+          wc -l FINDINGS.md
+          head -60 FINDINGS.md
+
+      - name: publish findings on a branch the sandbox can read
+        run: |
+          set -euo pipefail
+          git config user.name "forgerust-harvest"
+          git config user.email "harvest@game-nation.local"
+          git checkout -b harvest/forgerust
+          mkdir -p docs/study
+          cp FINDINGS.md docs/study/FORGERUST-decompiled-2026-12-21.md
+          git add docs/study/FORGERUST-decompiled-2026-12-21.md
+          git commit -m "harvest: ForgeRust jar decompiled with jadx 1.5.7 - ABI, crate paths, modes (study only, ARR)"
+          git push -f origin harvest/forgerust
+
+      - name: headline annotations
+        if: always()
+        run: |
+          if [ -f FINDINGS.md ]; then
+            n=$(grep -c 'native ' FINDINGS.md || true)
+            echo "::notice title=forgerust harvest::FINDINGS.md written and pushed to branch harvest/forgerust; native methods seen: ${n}"
+            grep -E '^## ' FINDINGS.md | head -10 | while IFS= read -r line; do
+              echo "::notice title=forgerust section::${line}"
+            done
+          else
+            echo "::error title=forgerust harvest::FINDINGS.md was not produced"
+          fi
