@@ -278,3 +278,18 @@ Update, after warm-up (run [49916721562], commit 3c4082e0): Java non-allocating 
 ## Bench output removed from git (cleanup 2026-12-04)
 - Removed from the tree (not from history): bench/lineup/<date> outputs, bench/hold and bench/live run logs, vps-measure-*.log, server/boot.log, foxlaunch install.log, docs/PROJECT-*.json, *.pyc. Tools and manifests (plugins.json, modpack CUANTIC-1.7.7.json, *.py, *.md) are kept.
 - Summary of the removed results: 30-bot synthetic baseline p50 8.6–9.2 ms, p95 27.6–30.7 ms, RSS 2,673 MB (runs 49907086009, 49908207330; synthetic, not product best). Full numbers stay in docs/AGENT-MEMORY.md and docs/NEXT.md.
+
+## Real measured performance — summary of recorded runs (2026-12-21, no new run)
+
+Every number below is copied from a run already recorded in this repo. Nothing new was measured in this entry.
+
+| What | Run | Result | Limit |
+| --- | --- | --- | --- |
+| Owner-only set, 45 bots, staggered | [50679115741](https://github.com/iZentric/horasio/actions/runs/50679115741) | joined 45, dropped 0, tick mean 6.484 ms, CPU 57% of one core, RSS 2,346,532 KiB, max GC pause 56.8 ms | one 120 s window, synthetic bots |
+| Owner-only set, 30 bots | [50679750406](https://github.com/iZentric/horasio/actions/runs/50679750406) | joined 30, dropped 0, max GC pause 76.1 ms | one window |
+| 30-bot synthetic baseline, fast tier | [49908207330](https://github.com/iZentric/horasio/actions/runs/49908207330) | tick p50 8.633 ms, p95 27.587 ms, p99 65.635 ms, RSS 2,673 MB, 0.5 cores | p99 above the 50 ms bar; not the owner pack |
+| tracker_delta kernel microbench | [49916721562](https://github.com/iZentric/horasio/actions/runs/49916721562) | Rust 69,053 ns/tick vs Java 297,565 ns/tick (4.31x) | microbench, not a server result |
+
+- Not measured: the owner pack with an unchanged Forge client over 24 h, 2x players, Rust in the live tick path. Earlier joins with the core loaded: 0 (core now out of the server set).
+- Not shown: any server-level gain against Paper or Fabric. The 4.31x is a kernel result only.
+- Percent to playable with the owner set: the join path is measured (45/45); the 2x and 24 h targets are 0% measured.
