@@ -453,11 +453,20 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           # this bench copy only (e.g. ProtocolLib.jar, which sits on the server
           # thread's packet-send path in the 1.5 s stall dump). The receipt says
           # which were removed; this is never the owner's configuration.
-          for omit in ${HOLD_OMIT_PLUGINS:-}; do
-            if [ -f "$dir/plugins/$omit" ]; then
-              rm -f "$dir/plugins/$omit" && pn=$((pn-1))
-              say "  OMITTED plugin for bench A/B only: $omit"
-            fi
+          # GLOB form (queue item4 bisect): each pattern is matched against
+          # every jar in plugins/, so "Essentials*" removes all EssentialsX
+          # builds and an exact name still works (no wildcard = literal).
+          for pat in ${HOLD_OMIT_PLUGINS:-}; do
+            for f in "$dir/plugins"/*.jar; do
+              [ -f "$f" ] || continue
+              b=$(basename "$f")
+              case "$b" in
+                $pat)
+                  rm -f "$f" && pn=$((pn-1))
+                  say "  OMITTED plugin for bench A/B only: $b (pattern $pat)"
+                  ;;
+              esac
+            done
           done
           # ONE CONFIG KEY, LABELLED. HOLD_PROTOCOL_INJECTION sets ProtocolLib's
           # `injection method` (valid: NETWORK_SERVER_OBJECT, NETWORK_MANAGER_OBJECT,

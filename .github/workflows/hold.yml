@@ -105,7 +105,9 @@ on:
         type: string
         default: ""
       plugins_omit:
-        description: "exact plugin jar names to leave out of the bench copy (bisect: which plugin kills the hold)"
+        # Bisect (queue item4): which of the 14 kills the hold. Patterns are
+        # globs matched against every plugin jar (exact names still work).
+        description: "glob patterns of plugin jars to leave out of the bench copy (e.g. 'Essentials*' LuckPerms-*)"
         type: string
         default: ""
       diag_stall:
