@@ -17,9 +17,12 @@ on:
   workflow_dispatch:
     inputs:
       java:
+        # Mohist 1.16.5 builds want Java 8: the JDK11 attempt died configuring
+        # project ':mcp' with ExceptionInInitializerError (no error message) --
+        # the classic JAXB/removed-API failure of old build plugins on 11.
         description: "JDK for the build"
         type: string
-        default: "11"
+        default: "8"
 
 jobs:
   probe:
@@ -31,7 +34,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: ${{ inputs.java || '11' }}
+          java-version: ${{ inputs.java || '8' }}
 
       - name: clone Tenet 1.16.5
         run: |
