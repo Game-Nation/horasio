@@ -27,6 +27,15 @@ on:
       - tests/test_process_metrics.py
       - .github/mod-jar-request.json
   workflow_dispatch:
+    inputs:
+      skip_core:
+        description: "1 = run the same Arclight harness WITHOUT oxihybrid-core (control arm)"
+        required: false
+        default: "0"
+      core_mode:
+        description: "full (default) | meta_only | classes_only (drop resources, keep .class) | no_native_no_pack | no_native"
+        required: false
+        default: "full"
 
 permissions:
   contents: read
@@ -63,6 +72,22 @@ jobs:
           RC=${PIPESTATUS[0]}
           echo "exit=$RC" >> .live/mod-jar.txt
           exit $RC
+
+      - name: mod build diagnostic (last lines)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/.live/mod-jar.txt"
+          {
+            echo "## mod build diagnostic (ANSI stripped)"
+            if [ -f "$f" ]; then
+              echo '```'
+              sed 's/\x1b\[[0-9;]*m//g' "$f" | grep -B2 -A14 -E '^error|error\[|could not compile' | head -120
+              echo '```'
+            else
+              echo "no .live/mod-jar.txt"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 0
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -101,6 +126,9 @@ jobs:
           path: modjar
 
       - name: run arclight with the mod in mods/
+        env:
+          SKIP_CORE: ${{ inputs.skip_core }}
+          CORE_MODE: ${{ inputs.core_mode }}
         run: |
           set +e
           mkdir -p .live srv/mods
@@ -160,12 +188,19 @@ jobs:
           echo "== where did the artifact land"
           find modjar -type f | head -20
           MODJAR=$(find modjar -name 'oxihybrid-core-*.jar' -type f | head -1)
+          if [ "${SKIP_CORE:-0}" = "1" ]; then
+            echo "CONTROL ARM: oxihybrid-core NOT copied into mods/"
+          else
           if [ -z "$MODJAR" ]; then
             echo "FAILED: no mod jar in the artifact"
             exit 1
           fi
+          if [ "${CORE_MODE:-full}" = "meta_only" ] || [ "${CORE_MODE:-full}" = "classes_only" ] || [ "${CORE_MODE:-full}" = "no_native_no_pack" ] || [ "${CORE_MODE:-full}" = "no_native" ]; then
+            python3 tools/ci/meta_only_jar.py "$MODJAR" "$CORE_MODE"
+          fi
           cp "$MODJAR" srv/mods/
           echo "placed $(basename "$MODJAR") ($(stat -c%s "$MODJAR") bytes)"
+          fi
           echo "== contents of mods/"
           ls -l srv/mods/
           STAGE="download-arclight"
@@ -537,6 +572,17 @@ jobs:
             exit 1
           fi
           echo "full bot: joined and stayed connected"
+
+      - name: light call probe (measurement only)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/srv/boot.log"
+          if [ -f "$f" ]; then
+            grep -h "LIGHTPROBE" "$f" | tail -n 3 | while IFS= read -r l; do echo "::notice title=light probe::$l"; done
+          else
+            echo "::notice title=light probe::no boot.log"
+          fi
+          exit 0
 
       - name: Upload log artifact
         uses: actions/upload-artifact@v4

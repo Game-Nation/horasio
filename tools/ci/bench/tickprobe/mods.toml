@@ -1,0 +1,8 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="bench-only, not shipped"
+
+[[mods]]
+modId="tickprobe"
+version="1.0"
+displayName="tickprobe (bench-only tick timer, not gameplay)"

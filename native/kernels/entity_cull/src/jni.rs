@@ -74,6 +74,7 @@ fn code_for(e: CullError) -> i32 {
 // already guarded by tools/ci/verify_arg_counts.py.
 #[allow(clippy::too_many_arguments)]
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_entity_NativeCull_cullEntities(
     env: JniEnv,
     _clazz: JObject,
@@ -156,6 +157,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_entity_NativeCull_cullEntities(
 /// what makes the call a contract. Marking it safe would be a lie about the
 /// calling convention, not a simplification.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_entity_NativeCull_abiVersion(
     _env: JniEnv,
     _clazz: JObject,

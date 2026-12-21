@@ -125,6 +125,7 @@ const ERR_BAD_ARGS: i32 = -12;
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkCreate(
     _env: JniEnv,
     _clazz: JObject,
@@ -181,6 +182,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkCreate(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkDestroy(
     _env: JniEnv,
     _clazz: JObject,
@@ -222,6 +224,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkDestroy(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkCount(
     _env: JniEnv,
     _clazz: JObject,
@@ -249,6 +252,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkCount(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkCreated(
     _env: JniEnv,
     _clazz: JObject,
@@ -270,6 +274,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkCreated(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkBeginTick(
     _env: JniEnv,
     _clazz: JObject,
@@ -314,6 +319,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkBeginTick(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkStage(
     env: JniEnv,
     _clazz: JObject,
@@ -385,6 +391,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkStage(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkDrain(
     env: JniEnv,
     _clazz: JObject,
@@ -445,6 +452,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkDrain(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkPackets(
     _env: JniEnv,
     _clazz: JObject,
@@ -488,6 +496,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkPackets(
 /// this signature can promise -- which is exactly the contract JNI already
 /// states, restated here so the requirement is written where the code is.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_jni_NativeBindings_sinkAnnounce(
     _env: JniEnv,
     _clazz: JObject,

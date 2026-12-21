@@ -40,6 +40,7 @@ use crate::{admit, Limits, PROTOCOL_MAX};
 // already guarded by tools/ci/verify_arg_counts.py.
 #[allow(clippy::too_many_arguments)]
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_net_PacketAdmit_admit0(
     _env: JniEnv,
     _clazz: JObject,
@@ -79,6 +80,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_net_PacketAdmit_admit0(
 /// entry point takes no `JniEnv` it reads and returns a constant. `unsafe` for
 /// the calling convention alone.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_net_PacketAdmit_abiVersion(
     _env: JniEnv,
     _clazz: JObject,

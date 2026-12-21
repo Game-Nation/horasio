@@ -25,3 +25,11 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `85abe336514e507b72a38e351b5df5a641a4bf30` (study-verify run 50099716315 table).
+- Licence: Apache-2.0. Copy only with notice; nothing copied in this read.
+- Workflows: `bench.yml` (workflow_dispatch only; export job builds a baseline with `cargo export`, compare job runs it on another runner; RUSTFLAGS use `-Ctarget-cpu=x86-64-v3` so baseline binaries do not SIGILL on mixed runners), `ci.yml`, `conventional.yml`, `deploy.yml`. CI triggers were disabled by the maintainers in the file header (signal-to-noise reasons).
+- Architecture (README, reimplement idea only): proxy layer for ingress/egress and multicast; game engine ticks in one core; BVH region multicast (`crates/bvh-region`, has its own benches).
+- Their own published numbers (README table, their machine, not verified here): tick 0.24 ms at 1 player, 1.42 ms at 5,000 players. Not comparable to our server (different engine, no Forge/Bukkit). Not used as evidence.
+- Decision for our goal: REIMPLEMENT the per-region multicast idea only if our packet path measures a hot spot; no code adopted.

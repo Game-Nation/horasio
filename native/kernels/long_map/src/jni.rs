@@ -106,6 +106,7 @@ fn split_handle(handle: i64) -> Option<(usize, u32)> {
 // the boundary. `expect` rather than `allow` so that if a future refactor
 // drops below seven, this line fails the build and gets deleted.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getManyNoop(
     env: JniEnv,
     _clazz: JObject,
@@ -163,6 +164,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getManyNoop(
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
 #[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_create0"]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_create(
     _env: JniEnv,
     _clazz: JObject,
@@ -205,6 +207,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_create(
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
 #[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_destroy0"]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_destroy(
     _env: JniEnv,
     _clazz: JObject,
@@ -244,6 +247,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_destroy(
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
 #[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_put0"]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_put(
     _env: JniEnv,
     _clazz: JObject,
@@ -285,6 +289,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_put(
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
 #[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_get0"]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_get(
     _env: JniEnv,
     _clazz: JObject,
@@ -336,6 +341,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_get(
 // the boundary. `expect` rather than `allow` so that if a future refactor
 // drops below seven, this line fails the build and gets deleted.
 #[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_getMany0"]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getMany(
     env: JniEnv,
     _clazz: JObject,
@@ -404,6 +410,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_getMany(
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
 #[export_name = "Java_ro_oxihybrid_longmap_NativeLongMap_size0"]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_size(
     _env: JniEnv,
     _clazz: JObject,
@@ -440,6 +447,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_longmap_NativeLongMap_size(
 /// passed alongside them; the JVM guarantees that by construction, because they
 /// come from pinned arrays whose `.len()` it passed in the same call.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion(
     _env: JniEnv,
     _clazz: JObject,

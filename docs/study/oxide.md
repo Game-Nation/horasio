@@ -11,3 +11,6 @@
 DESIGN-ONLY: ideas may be studied; no code copied.
 
 Updated 2026-12-04 from GitHub API metadata and one file read where stated.
+
+## STUDY-22 component read (2026-12-17): GAP
+- Source host `git.thetxt.io` is not on the sandbox allowlist (GitHub API mirror returned 404 for the name). Not read. Licence, workflows and benchmarks: UNKNOWN. No decision made; no code taken.

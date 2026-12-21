@@ -164,4 +164,13 @@ public final class NativeLibrary {
     public static String lastPerfFailure() {
         return lastPerfFailure;
     }
+
+    /**
+     * Block-light propagation over a dense {@code dx*dy*dz} box, in place.
+     * {@code light} holds emitted levels on entry. Synthetic parity only; not
+     * wired to any tick path (LIGHT-02 in docs/NEXT.md).
+     *
+     * @return 0 on success, negative on refusal (the caller keeps its own light data).
+     */
+    public static native int lightPropagate(byte[] opaque, byte[] light, int dx, int dy, int dz);
 }

@@ -25,3 +25,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `c4177cab47ae109c848a431756d5d7c0207c05ed` (not yet in a study-verify log; the card's SHA is checked by the next study-verify run).
+- Licence: MIT (LICENSE.txt). Copy allowed with notice; nothing copied in this read.
+- Workflows: `ci.yml` (fmt, cargo doc with -D warnings, typos, clippy -D warnings, tests per platform), `ci-pr-comments.yml`, `website.yml`.
+- Benchmarks in-tree (`benches/`, divan): `many_players` (3000 mock clients, mock-client harness), `idle`, `packet`, `block`, `anvil`, `var_int`, `var_long`, `decode_array`. The mock harness (`valence::testing::create_mock_client`) is the reusable method: measure encode/decode and tick cost without a network.
+- Decision for our goal: the bench shape (mock clients + divan) is the method to copy for a Rust packet-path bench; code is REIMPLEMENT-only until a measured hot spot exists.

@@ -1,0 +1,111 @@
+name: light descriptors (bytecode, read only)
+
+# LIGHT-03 prerequisite: reads the descriptors (javap -s) of the block-light
+# methods named in the join profile (run 50086900408), from the same Forge
+# 1.16.5-36.2.39 server jar that tracked-entity-read.yml uses. Read only:
+# nothing is committed, no mods, no server run.
+
+on:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [.github/workflows/light-descriptors.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: install Forge 1.16.5-36.2.39 (official installer, bytecode source only)
+        run: |
+          set -uo pipefail
+          FV=1.16.5-36.2.39
+          mkdir -p "$RUNNER_TEMP/forge" && cd "$RUNNER_TEMP/forge"
+          curl -fsSL --retry 3 -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/${FV}/forge-${FV}-installer.jar"
+          timeout 900 java -jar installer.jar --installServer > install.log 2>&1 || true
+      - name: light classes and descriptors
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/forge"
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          if [ -z "$jar" ]; then echo "::error title=server jar::not found"; exit 0; fi
+          classes=$(jar tf "$jar" | grep '^net/minecraft/world/lighting/.*\.class$' | sed 's/\.class$//; s#/#.#g')
+          echo "$classes" > classes.txt
+          n=$(echo "$classes" | wc -l)
+          echo "::notice title=light classes::$n"
+          for c in $classes; do
+            javap -p -s -classpath "$jar" "$c" >> light.txt 2>&1 || true
+          done
+          grep -E 'func_215517_b|func_227468_a_|func_215480_b' light.txt | head -20 | while IFS= read -r l; do echo "::notice title=light sig::$l"; done
+          echo "::notice title=light file lines::$(wc -l < light.txt)"
+          # Which classes in the whole server jar name func_215517_b (constant pool, text only).
+          mkdir -p ex && (cd ex && jar xf "../$jar") || echo "::warning title=jar extract::rc=$?"
+          grep -rla 'func_215517_b' ex --include='*.class' | sed 's#^ex/##' > hits_215517.txt || true
+          while IFS= read -r h; do echo "::notice title=func_215517_b holder::$h"; done < hits_215517.txt
+          echo "::notice title=func_215517_b hit count::$(wc -l < hits_215517.txt)"
+          for h in $(sed 's#\.class$##; s#/#.#g' hits_215517.txt | head -6); do javap -p -s -classpath "$jar" "$h" >> hits_sigs.txt 2>&1 || true; done
+          grep -E 'func_215517_b' hits_sigs.txt | head -10 | while IFS= read -r l; do echo "::notice title=func_215517_b sig::$l"; done
+          exit 0
+      - name: publish text artifact (no jars)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: light-signatures
+          path: |
+            ${{ runner.temp }}/forge/light.txt
+            ${{ runner.temp }}/forge/hits_215517.txt
+            ${{ runner.temp }}/forge/hits_sigs.txt
+          if-no-files-found: ignore
+      - name: LightEngine javap (dump)
+        if: always()
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/forge"
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          javap -p -classpath "$jar" net.minecraft.world.lighting.LightEngine > le.txt 2>&1 || true
+          echo "::notice title=LE lines::$(wc -l < le.txt)"
+      - name: LightEngine methods 1-10
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '1,10p' | while IFS= read -r l; do echo "::notice title=LE a::$l"; done
+      - name: LightEngine methods 11-20
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '11,20p' | while IFS= read -r l; do echo "::notice title=LE b::$l"; done
+      - name: LightEngine methods 21-30
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && grep '(' le.txt | sed -n '21,30p' | while IFS= read -r l; do echo "::notice title=LE c::$l"; done
+      - name: declaring class per light method
+        if: always()
+        run: |
+          set -uo pipefail
+          cd "$RUNNER_TEMP/forge"
+          jar=$(find . -name 'forge-1.16.5-36.2.39-server.jar' | head -1)
+          jar tf "$jar" | grep '^net/minecraft/world/lighting/.*\.class$' | sed 's/\.class$//; s#/#.#g' > lc.txt || true
+          : > decl.txt
+          while IFS= read -r c; do
+            javap -p -s -classpath "$jar" "$c" 2>/dev/null | grep -E 'func_227468_a_|func_215517_b|func_215480_b' | sed "s#^#${c##*.} :: #" >> decl.txt || true
+          done < lc.txt
+          echo "::notice title=decl lines::$(wc -l < decl.txt)"
+          exit 0
+      - name: declaring class 1-10
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && sed -n '1,10p' decl.txt | while IFS= read -r l; do echo "::notice title=D1::$l"; done; exit 0
+      - name: declaring class 11-20
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && sed -n '11,20p' decl.txt | while IFS= read -r l; do echo "::notice title=D2::$l"; done; exit 0
+      - name: declaring class 21-30
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/forge" && sed -n '21,30p' decl.txt | while IFS= read -r l; do echo "::notice title=D3::$l"; done; exit 0

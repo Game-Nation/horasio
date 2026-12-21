@@ -221,6 +221,7 @@ pub unsafe extern "C" fn oxi_clumps_pick(
     // the boundary. `expect` rather than `allow` so that if a future refactor
     // drops below seven, this line fails the build and gets deleted.
 #[no_mangle]
+#[allow(non_snake_case)]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_clumps_pick(
     xs: *const i64,
     ys: *const i64,
@@ -237,7 +238,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativePerf_oxi_clumps_pick(
 ) -> i32 {
     // The `unsafe` block is not decoration: this function is called with raw
     // pointers from the JVM, and it makes the same promise the C entry does.
-    unsafe { oxi_clumps_pick(xs, ys, zs, alive, is_self, n, px, py, pz, m, out, out_len) }
+    // A panic must not unwind into the JVM (abort). Java treats -1 as refuse.
+    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
+        oxi_clumps_pick(xs, ys, zs, alive, is_self, n, px, py, pz, m, out, out_len)
+    })).unwrap_or(-1)
 }
 
 #[cfg(test)]

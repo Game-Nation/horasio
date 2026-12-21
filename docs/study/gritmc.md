@@ -21,3 +21,10 @@
 - Pending: a component is only ADOPTED after a read of the file and an A/B on our server.
 
 Generated 2026-12-17 from GitHub API metadata only. No source fetched or stored.
+
+## STUDY-22 component read (2026-12-17, GitHub API, no code copied)
+- Head SHA read live: `8b46b49c3cac26c8b524d5f9c5d0e1d70a4023f8` (default branch `main`). Archived upstream (2026-10-25): read-only.
+- Licence: MIT. Copy allowed with notice; nothing copied in this read.
+- CI: `ci/` directory holds attribution and bench scripts (names only): `bench-attrib-run.sh` (two-phase attribution sweep that refuses to measure on a busy box), `bench-attrib-through.sh`, `bench-boot-controls.sh`, `bench-boot-onecore.sh`, `bench-arms-setup.sh`, and a dated attribution output file.
+- Method idea: a two-phase sweep (setup, then measure only when the host is quiet) and per-arm controls. Reimplement the idea only if our owner-mods bench needs it.
+- Decision: METHOD only. Not adopted.
