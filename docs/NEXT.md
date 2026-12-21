@@ -1000,3 +1000,10 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 
 - The FULL-state probe (V4) is already measured: 0 mismatches over 24.1 M pairs in two synthetic runs (see docs/AGENT-MEMORY.md, 2026-12-17). It is not a new experiment.
 - Still NOT wired into the tick path. Next: the flagged wiring with a Java-oracle-tested batch path, then a same-load A/B (3 runs per arm). No performance claim until that A/B exists.
+
+## CONNECTIVITY OUT OF THE SERVER SET — 2026-12-21 (owner: drop a mod that holds performance back)
+
+- Owner rule: a mod that holds back performance is removed; connectivity is the example.
+- Evidence: at 45 bots, the 20-jar set (with connectivity, mods_mode=owner) dropped 45/45 with keepAliveError in 2 of 2 runs (50902117369, 50902135985). The 19-jar set without it (mods_mode=minus-conn) held 45/45 in 3 of 3 runs (50679115741, 50903361760, 50903378458). Server stall detector: 0 ms in the failed runs, so the cause is the connectivity jar path, not a server stall.
+- Decision: connectivity stays out. The owner-mods default `minus-conn` is the server set. The 20-jar `owner` mode is kept only as a diagnostic arm.
+- No performance gain is claimed. The removal is justified by the keepalive failure, not a measured tick gain.
