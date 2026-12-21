@@ -1332,14 +1332,20 @@ jobs:
               [ -n "$so" ] || so=$(find /tmp/recovered -name stdout.log -type f | head -1)
               if [ -n "$so" ]; then
                 echo "::notice title=stdout::found $so ($(stat -c%s "$so") bytes)"
+                # 1) THE ANSWER FIRST, joined into single annotations so the
+                #    10-cap cannot eat the frames: the Caused-by line plus the
+                #    six frames under it = which class calls the missing method.
+                echo "::notice title=stack::$(grep -a -A6 -m1 'NoSuchMethodError' "$so" 2>/dev/null | tr '\n' '|' | cut -c1-1400)"
+                echo "::notice title=stack-head::$(grep -a -A4 -m1 'Caused by' "$so" 2>/dev/null | tr '\n' '|' | cut -c1-1200)"
+                # 2) then the plain chain, six lines max
                 if grep -qa "Caused by" "$so"; then
-                  grep -a "Caused by\|Exception in thread" "$so" | head -14 | while IFS= read -r l; do
+                  grep -a "Caused by\|Exception in thread" "$so" | head -6 | while IFS= read -r l; do
                     esc=${l//'%'='%25'}
                     echo "::notice title=caused-by::${esc:0:500}"
                   done
                 else
-                  echo "::notice title=stdout::no 'Caused by' - last 12 lines:"
-                  tail -n 12 "$so" | while IFS= read -r l; do
+                  echo "::notice title=stdout::no 'Caused by' - last 8 lines:"
+                  tail -n 8 "$so" | while IFS= read -r l; do
                     esc=${l//'%'='%25'}
                     echo "::notice title=stdout-tail::${esc:0:500}"
                   done
