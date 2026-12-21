@@ -995,3 +995,8 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - Decision: oxihybrid-core is OUT of the server set. The owner-only 20-jar set
   (no core, no Rust .so) is the baseline. Earlier joins: 45/45, 0 dropped.
 - Core code stays on the branch unmodified. It is not loaded in any server set.
+
+## RUST-01 status correction — 2026-12-21 (loop 59)
+
+- The FULL-state probe (V4) is already measured: 0 mismatches over 24.1 M pairs in two synthetic runs (see docs/AGENT-MEMORY.md, 2026-12-17). It is not a new experiment.
+- Still NOT wired into the tick path. Next: the flagged wiring with a Java-oracle-tested batch path, then a same-load A/B (3 runs per arm). No performance claim until that A/B exists.
