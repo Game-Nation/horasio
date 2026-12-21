@@ -985,3 +985,13 @@ tolerant B-arm validator. No live server, world or private pack was touched.
   GitHub Actions secret store.
 - Earlier "% to playable" figure: not re-estimated. The owner-only set is the
   measured baseline (45/45 joined); the 2x / 24 h target is unmeasured.
+
+## CORE DROPPED — 2026-12-21 (loop turn 56)
+
+- Bisect 7 (PacketDeflateMixin removed, NetworkCompressMixin kept):
+  [50895835572](https://github.com/Game-Nation/horasio/actions/runs/50895835572)
+  failed at the Arclight boot check. With bisect 6 this is 2 failures after the
+  search step, so the rule is met.
+- Decision: oxihybrid-core is OUT of the server set. The owner-only 20-jar set
+  (no core, no Rust .so) is the baseline. Earlier joins: 45/45, 0 dropped.
+- Core code stays on the branch unmodified. It is not loaded in any server set.
