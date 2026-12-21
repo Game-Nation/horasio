@@ -1310,7 +1310,14 @@ jobs:
             # Hold runs publish srv/mf/RAPORT.txt (and bench/hold/mf-*.txt);
             # steady-profile runs publish *-<runid>.txt. Try run-id first.
             f=$(find /tmp/recovered -name "*-${RECOVER_RUN}.txt" -type f | head -1)
-            [ -n "$f" ] || f=$(find /tmp/recovered \( -name "RAPORT.txt" -o -name "mf-*.txt" \) -type f | head -1)
+            # The hold artifact also carries OLD bench/hold/*.txt receipts from
+            # the checkout -- head -1 grabbed a 2026-12-10 file (808 bytes)
+            # instead of this run's. RAPORT.txt is written fresh every run;
+            # after it, the NEWEST mf-*.txt by mtime.
+            [ -n "$f" ] || f=$(find /tmp/recovered -name "RAPORT.txt" -type f | head -1)
+            if [ -z "$f" ]; then
+              f=$(find /tmp/recovered -name "mf-*.txt" -type f -printf '%T@ %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
+            fi
             echo "::notice title=recover::found=${f:-NONE}"
             test -n "$f"
             cp "$f" "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
