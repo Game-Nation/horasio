@@ -293,3 +293,10 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 - Not measured: the owner pack with an unchanged Forge client over 24 h, 2x players, Rust in the live tick path. Earlier joins with the core loaded: 0 (core now out of the server set).
 - Not shown: any server-level gain against Paper or Fabric. The 4.31x is a kernel result only.
 - Percent to playable with the owner set: the join path is measured (45/45); the 2x and 24 h targets are 0% measured.
+
+## Matched vanilla control for the owner set — 45 bots (2026-12-21)
+
+- Run [50900691171](https://github.com/Game-Nation/horasio/actions/runs/50900691171): owner-mods with mods_mode=none (vanilla Forge + plugins), 45 bots, staggered 500 ms, heap 2 GB, hold 120 s.
+- Result: joined 45, still_connected 45, peak_held 45, dropped_during_hold 0.
+- Tick, CPU and GC for this run are NOT recorded here: the annotations were empty, so they are not compared. The owner-set run 50679115741 has tick mean 6.484 ms, max GC 56.8 ms, but that is a different run and is not a matched pair.
+- Conclusion limited to joins: the owner mod set does not reduce the join count at 45 bots. No performance difference is claimed.
