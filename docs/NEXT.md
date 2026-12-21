@@ -115,6 +115,16 @@ port work.
 - (turn 51, also partly invalid: no core loaded in those runs) Rust re-add tried: `native_mode=split_natives` 50691448576 vs `no_native` 50691499967: both 45/45 joined, 0 dropped; tick 6.8 vs 11.7 ms (single window, no gain claimed). Rust load not yet proven in annotations.
 - Next (turn 53): search how other Forge 1.16.5 hybrids (Arclight/Mohist/CatServer) handle a server-only mod with owner clients; apply that method; if 2 more owner-set+core runs fail, drop the core in the owner set and ship the owner-set + Bukkit build as the best working build.
 
+## CORE LOGIN BISECT 6 — 2026-12-21 (INFRA, loop turn 55)
+
+- Single-mixin bisect (NetworkCompressMixin removed, PacketDeflateMixin kept):
+  mod-jar run [50894117229](https://github.com/Game-Nation/horasio/actions/runs/50894117229)
+  failed at the Arclight boot check, so no owner-set login was tested.
+- Removing either compression mixin therefore blocks boot. Logs are unreadable
+  from the sandbox, so the cause is unknown. The experiment is reverted.
+- Core stays out of the owner-set server path. The owner-only 20-jar set is the
+  baseline. Owner decision needed on whether to drop the core for good.
+
 ## Queue
 
 Status values: `TODO`, `IN PROGRESS`, `DONE`, or `BLOCKED: reason`. A task is
