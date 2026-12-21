@@ -648,8 +648,26 @@ jobs:
           if [ -n "$candidate" ]; then
             test -s "$source_jar"
             test ! -e "$candidate"
-            trap 'rm -f "$candidate"' EXIT
           fi
+          # One EXIT trap: keep the candidate cleanup AND surface the exact
+          # dying line plus the redirected warmup/run hold logs as annotations
+          # when set -e fires. Attempts 50669826823 and 50769205197 died with
+          # exit 1 and zero annotations because every hold writes to a file.
+          experiment_exit_trap() {
+            ec=$?
+            if [ -n "${candidate:-}" ]; then rm -f "$candidate"; fi
+            if [ "$ec" -ne 0 ]; then
+              echo "::error title=experiment died::exit=$ec at bash line ${BASH_LINENO[0]:-?}"
+              for lg in "$base"/warmup.log "$base"/run-*.log; do
+                [ -f "$lg" ] || continue
+                t=$(tail -c 700 "$lg" | tr "\n" "|")
+                t=${t//"%"/"%25"}
+                echo "::notice title=tail ${lg##*/}::${t:0:600}"
+              done
+              echo "::notice title=gc-ab contents::$(ls "$base" 2>/dev/null | tr '\n' ' ')"
+            fi
+          }
+          trap experiment_exit_trap EXIT
           agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
           if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
             # Same filtered Mixin export in A and B, before the timed hold.
@@ -657,7 +675,11 @@ jobs:
           fi
           export JAVA_EXTRA="$agent"
           echo '== generate isolated fixture, not a measured arm =='
-          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
+          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1 || true
+          if ! grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log"; then
+            echo '== warmup missed TICK_AGENT (boot/download flake) - one retry =='
+            bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1 || true
+          fi
           grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log" || { tail -100 "$base/warmup.log"; exit 1; }
           python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
           sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
