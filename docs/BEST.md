@@ -364,3 +364,9 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 
 - [50910782994]: joined 60, held 60, dropped 0; tick 12.18 / 8.86 / 8.84 ms (t=30/60/90 s); CPU 78%; RSS 2,244,328 KiB; max GC 63.9 ms.
 - Pair with [50909639297] (tick 18.49 / 13.09 / 13.04 ms, CPU 103%, RSS 2,454,264 KiB, max GC 79.9 ms): tick and CPU differ by about 30% between identical runs. The earlier "tick doubles from 45 to 60 bots" reading is NOT confirmed; the 60-bot tick is noisy. No gain claimed.
+
+## Scale point: minus-conn at 90 bots (2026-12-21) — about 2x the 45-bot point
+
+- Run [50911972249]: joined 90, held 90, dropped 0.
+- Tick mean 16.06 / 13.07 / 11.95 ms at t=30/60/90 s (tps 20.0); CPU 108% of one core; RSS 2,346,872 KiB; max GC 85.9 ms.
+- Single run, no p99 in the readout. Tick mean stays under 20 ms in this window; this is a capacity point, not the 24 h test. No gain claimed.
