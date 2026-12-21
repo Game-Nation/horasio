@@ -1791,7 +1791,6 @@ other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
@@ -1851,35 +1850,36 @@ other loginwrapperchannel obfuscate:handshake received, sending acknowledgement 
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 HOLD_INFO version=1.16.5 fml=applied
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-HOLD_STATUS {"label":"prof","at":1797858844644,"target":60,"alive":60,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0}
-HOLD_STATUS {"label":"prof","at":1797858849644,"target":60,"alive":60,"loop_lag_max_ms":142,"loop_lag_p99_ms":52,"keepalive_gap_max_ms":24409}
-HOLD_STATUS {"label":"prof","at":1797858854644,"target":60,"alive":60,"loop_lag_max_ms":142,"loop_lag_p99_ms":29,"keepalive_gap_max_ms":24409}
-HOLD_STATUS {"label":"prof","at":1797858859645,"target":60,"alive":60,"loop_lag_max_ms":142,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":24409}
-HOLD_STATUS {"label":"prof","at":1797858864645,"target":60,"alive":60,"loop_lag_max_ms":165,"loop_lag_p99_ms":29,"keepalive_gap_max_ms":24409}
-HOLD_STATUS {"label":"prof","at":1797858869645,"target":60,"alive":60,"loop_lag_max_ms":165,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":24409}
-HOLD_STATUS {"label":"prof","at":1797858874645,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":29,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858879646,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":29,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858884646,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858889646,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858894647,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":29,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858899647,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":30,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858904648,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":28,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858909648,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":31,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858914648,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":30,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858919648,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":30,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858924650,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":30,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858929692,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":30,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858934692,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":30,"keepalive_gap_max_ms":25269}
-HOLD_STATUS {"label":"prof","at":1797858934698,"target":60,"alive":60,"loop_lag_max_ms":181,"loop_lag_p99_ms":30,"keepalive_gap_max_ms":25269}
+HOLD_STATUS {"label":"prof","at":1797860457736,"target":60,"alive":60,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0}
+HOLD_STATUS {"label":"prof","at":1797860462735,"target":60,"alive":60,"loop_lag_max_ms":28,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":24737}
+HOLD_STATUS {"label":"prof","at":1797860467736,"target":60,"alive":60,"loop_lag_max_ms":35,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":24737}
+HOLD_STATUS {"label":"prof","at":1797860472736,"target":60,"alive":60,"loop_lag_max_ms":114,"loop_lag_p99_ms":24,"keepalive_gap_max_ms":24737}
+HOLD_STATUS {"label":"prof","at":1797860477736,"target":60,"alive":60,"loop_lag_max_ms":114,"loop_lag_p99_ms":24,"keepalive_gap_max_ms":24737}
+HOLD_STATUS {"label":"prof","at":1797860482736,"target":60,"alive":60,"loop_lag_max_ms":114,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":24737}
+HOLD_STATUS {"label":"prof","at":1797860487736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":24,"keepalive_gap_max_ms":25052}
+HOLD_STATUS {"label":"prof","at":1797860492736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":24,"keepalive_gap_max_ms":25052}
+HOLD_STATUS {"label":"prof","at":1797860497736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25052}
+HOLD_STATUS {"label":"prof","at":1797860502736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":24,"keepalive_gap_max_ms":25053}
+HOLD_STATUS {"label":"prof","at":1797860507736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25053}
+HOLD_STATUS {"label":"prof","at":1797860512736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25053}
+HOLD_STATUS {"label":"prof","at":1797860517736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
+HOLD_STATUS {"label":"prof","at":1797860522735,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
+HOLD_STATUS {"label":"prof","at":1797860527736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
+HOLD_STATUS {"label":"prof","at":1797860532736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
+HOLD_STATUS {"label":"prof","at":1797860537736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
+HOLD_STATUS {"label":"prof","at":1797860542736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
+HOLD_STATUS {"label":"prof","at":1797860547736,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
+HOLD_STATUS {"label":"prof","at":1797860547798,"target":60,"alive":60,"loop_lag_max_ms":130,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25076}
 RUNG prof target=60 alive=60 lost=0
-HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":[18100,8200,9300,9400,9900,10000,10500,10700,11100,11200,11800,8000,12400,11800,13200,12400,13900,13200,14500,14000,15300,14800,15800,15400,17000,15900,17600,16700,18400,17400,19000,17900,20400,18500,20500,20100,20900,20800,22300,21800,23100,22200,23600,23000,24400,23600,24900,24300,25600,25200,26500,25700,26900,26600,27800,26900,28000,27700,29800,29500],"join_outcomes":["joined in 18.1s","joined in 8.2s","joined in 9.3s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
+HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":[16800,6400,7400,6900,8000,9500,8400,10000,8600,10700,9400,11400,10100,11800,10600,12300,11300,12800,11800,13300,12300,13900,12800,14600,13100,15100,13600,16700,14000,17300,14600,17600,17100,18000,17500,18700,17800,19300,18500,19900,19000,20500,19700,20800,20400,21700,20700,22000,21600,5900,21800,6500,22400,7000,22800,22400,25400,23000,23100,23200],"join_outcomes":["joined in 16.8s","joined in 6.4s","joined in 7.4s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
 VERDICT prof: HELD all 60 for 90s
 HOLD_ERR (none recorded -- the bots never reached the server)
