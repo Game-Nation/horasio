@@ -175,3 +175,6 @@ Table (live, from the tool): see `tools/ci/study_repos.tsv` and the run log; the
 
 ## HARVEST direct din sursă — 2026-12-21 (clone reale, tool instalat)
 - `HARVEST-rust-sources-2026-12-21.md` — clone fresh: RustForgeX `62cf552` (Apache-2.0, NOTICE), stevenarella `815ac88` (Apache-2.0/MIT), fast-anything `77167b9` (MIT/Apache-2.0). Reguli copiate cu atribuire: R-700 batch JNI <50/tick, H-04 probe cost la start, rfx-validate „activ doar dacă dovedit + rollback la îndoială", kernels puri probați bit-exact, R-660 „nemăsurat ≠ publicat", contoare per-hook de buget. Tool **fast-anything v1.8.1 instalat** (`npm -g`) + primul scan pe codul nostru (47ms, `.fast/app.log`); doctor: cargo lipsește pentru portare (VPS/CI). ForgeRust rămâne closed-source (doar idei), Magma AGPL/Pumpkin GPL = read-only.
+
+## COVERAGE TOTALĂ — 2026-12-21 (ordinea ownerului: niciunul ratat)
+- `COVERAGE-dayssincelastrustmcserver-2026-12-21.md` — tabel 23/23 (22 timeline + ForgeRust): studiu ✓, licență de la API în ziua curentă, clone SHA (22 clonate în /tmp/harvest-all; Oxide = host propriu blocat de rețea), reguli de copiat per proiect. Repo mutate: hyperion → hyperion-mc, ferrumc → ferrumc-rs. Alertă proaspăt: push 21-12 la Pumpkin/Horizon/Soulshale/SteelMC/BeichenMC. Fără licență: kittymc (read-only). ForgeRust = All Rights Reserved (doar idei + comenzi /forgerust).
