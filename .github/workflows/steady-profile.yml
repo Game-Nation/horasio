@@ -27,6 +27,11 @@ on:
         required: false
         default: lithium-ab
         type: string
+      receipt_grep:
+        description: raw-receipt slice - key (first matches) or tail (run sections, verdicts, config proof; beats the 10-annotation step cap)
+        required: false
+        default: key
+        type: string
 permissions:
   contents: read
   actions: read
@@ -1251,6 +1256,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RECOVER_RUN: ${{ inputs.recover_run }}
+          RECEIPT_GREP: ${{ inputs.receipt_grep }}
           RECOVER_KIND: ${{ inputs.recover_kind }}
         run: |
           set -euo pipefail
@@ -1283,11 +1289,19 @@ jobs:
             cp "$f" "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             while IFS= read -r line; do
-              case "$line" in
-                *ceruți*|*cerut*|*VERDICT*|*INVALID*|*VALID*|*SAMPLED*|*consum*|*GC:*|*BOOT*|*MCMT*|*TICK_AGENT*|*kicked*|*BOTS*|*shard*|*"hash of mod"*|*"== run"*|*preflight*|*fixture*|*PrintCommandLineFlags*|*"experiment did not finish"*|*"valid arms"*)
-                  esc=${line//'%'='%25'}
-                  echo "::notice title=recovered receipt::${esc:0:600}";;
-              esac
+              if [ "${RECEIPT_GREP:-key}" = tail ]; then
+                case "$line" in
+                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*)
+                    esc=${line//'%'='%25'}
+                    echo "::notice title=receipt tail::${esc:0:600}";;
+                esac
+              else
+                case "$line" in
+                  *ceruți*|*cerut*|*VERDICT*|*INVALID*|*VALID*|*SAMPLED*|*consum*|*GC:*|*BOOT*|*MCMT*|*TICK_AGENT*|*kicked*|*BOTS*|*shard*|*"hash of mod"*|*"== run"*|*preflight*|*fixture*|*PrintCommandLineFlags*|*"experiment did not finish"*|*"valid arms"*)
+                    esc=${line//'%'='%25'}
+                    echo "::notice title=recovered receipt::${esc:0:600}";;
+                esac
+              fi
             done < "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
             if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
               { echo "### Recovered receipt ${RECOVER_RUN}"; cat "bench/profile/raw-receipt-${RECOVER_RUN}.txt"; } >> "$GITHUB_STEP_SUMMARY"
