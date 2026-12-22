@@ -363,7 +363,7 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     # which is what happened to arclight-mods-plugins-perf twice, while the
     # inner case already knew about it. Three lists: the for-loop, this branch,
     # and the inner `case`. Keep all three or the row silently does nothing.
-    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack|mohist-pack-perf)
+    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack|mohist-pack-perf|catserver-pack-perf)
       # WHY THE NAME CARRIES "-mods"
       # ----------------------------
       # Until this line existed, every run booted the server jar with an empty
@@ -442,6 +442,10 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # base CHOSEN (D-011 Mohist 100/100) -> rust on top: same pack +
         # oxihybrid-core (native kernels), the catserver-rust recipe ported.
         mohist-pack-perf) base_jar=mohist; with_mod=yes; with_plugins=yes ;;
+        # CATSERVER FAIR SHOT (owner): best rust numbers ever (tick -36%) but
+        # never tested WITH the 14 plugins + 100-bot hold - same geometry as
+        # Mohist's 100/100 so the comparison is exact.
+        catserver-pack-perf) base_jar=catserver; with_mod=yes; with_plugins=yes ;;
       esac
       case "$base_jar" in
         arclight)
