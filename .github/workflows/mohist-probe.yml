@@ -83,5 +83,11 @@ jobs:
           echo "::notice title=manifest::$(unzip -p /tmp/mohist.jar META-INF/MANIFEST.MF 2>/dev/null | tr -d '\r' | grep -iE '^(Main-Class|Premain-Class):' | tr '\n' ' ' | cut -c1-300)"
           echo "::notice title=structure::top-level dirs: $(unzip -l /tmp/mohist.jar | awk 'NR>3 && $4 ~ /\// {split($4,a,"/"); print a[1]}' | sort -u | head -14 | tr '\n' ' ')"
           echo "::notice title=structure::Main/MinecraftServer classes: $(unzip -l /tmp/mohist.jar | grep -oE '[A-Za-z0-9_/.-]*(Main|MinecraftServer)\.class' | sort -u | head -8 | tr '\n' ' ')"
+          # v4 lesson (A/B 51045317472): -cp ... net.minecraftforge.server.ServerMain
+          # ALSO = ClassNotFoundException even though the manifest names it ->
+          # print the FULL manifest (Class-Path!) and whether ServerMain.class is
+          # physically in this jar or only reachable through manifest Class-Path.
+          echo "::notice title=manifest-full::$(unzip -p /tmp/mohist.jar META-INF/MANIFEST.MF 2>/dev/null | tr -d '\r' | tr '\n' '|' | cut -c1-500)"
+          echo "::notice title=structure::ServerMain path: $(unzip -l /tmp/mohist.jar | grep -iE 'ServerMain|net/minecraftforge' | head -6 | tr '\n' ' ')"
           echo "::notice title=structure::total entries: $(unzip -l /tmp/mohist.jar | tail -1)"
           echo "OFFICIAL DOWNLOAD OK: 1.16.5 build $n, sha256 verified"
