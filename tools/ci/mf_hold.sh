@@ -203,7 +203,7 @@ mohist_build() {
 # loop never iterated over it: the directory was created empty, `server.jar`
 # never existed, and the receipt said "fisierul nu e un jar" for the one row the
 # owner asked for. A row has to appear in BOTH lists; this one now does.
-for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf mohist-pack}; do
+for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf mohist-pack mohist-pack-perf}; do
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
@@ -361,7 +361,7 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     # which is what happened to arclight-mods-plugins-perf twice, while the
     # inner case already knew about it. Three lists: the for-loop, this branch,
     # and the inner `case`. Keep all three or the row silently does nothing.
-    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack)
+    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack|mohist-pack-perf)
       # WHY THE NAME CARRIES "-mods"
       # ----------------------------
       # Until this line existed, every run booted the server jar with an empty
@@ -437,6 +437,9 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # the BASE first (Mohist >= Arclight at boot+compat+60?), Rust on top
         # comes after the base is chosen.
         mohist-pack)    base_jar=mohist; with_mod=no; with_plugins=yes ;;
+        # base CHOSEN (D-011 Mohist 100/100) -> rust on top: same pack +
+        # oxihybrid-core (native kernels), the catserver-rust recipe ported.
+        mohist-pack-perf) base_jar=mohist; with_mod=yes; with_plugins=yes ;;
       esac
       case "$base_jar" in
         arclight)
