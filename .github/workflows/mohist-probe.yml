@@ -76,4 +76,12 @@ jobs:
           got=$(sha256sum /tmp/mohist.jar | cut -d' ' -f1)
           echo "::notice title=mohist::sha256 want=$want got=$got"
           test "$want" = "$got" || { echo "::error::sha256 MISMATCH - not the official bytes"; exit 1; }
+          # v3 lesson (A/B 51040964436): `java -cp jar net.minecraft.server.Main`
+          # died with ClassNotFoundException -> that class is NOT in this jar.
+          # Print the REAL Main-Class from the manifest plus which Main*.class
+          # files exist, so the next launch fix uses the actual entry point.
+          echo "::notice title=manifest::$(unzip -p /tmp/mohist.jar META-INF/MANIFEST.MF 2>/dev/null | tr -d '\r' | grep -iE '^(Main-Class|Premain-Class):' | tr '\n' ' ' | cut -c1-300)"
+          echo "::notice title=structure::top-level dirs: $(unzip -l /tmp/mohist.jar | awk 'NR>3 && $4 ~ /\// {split($4,a,"/"); print a[1]}' | sort -u | head -14 | tr '\n' ' ')"
+          echo "::notice title=structure::Main/MinecraftServer classes: $(unzip -l /tmp/mohist.jar | grep -oE '[A-Za-z0-9_/.-]*(Main|MinecraftServer)\.class' | sort -u | head -8 | tr '\n' ' ')"
+          echo "::notice title=structure::total entries: $(unzip -l /tmp/mohist.jar | tail -1)"
           echo "OFFICIAL DOWNLOAD OK: 1.16.5 build $n, sha256 verified"
