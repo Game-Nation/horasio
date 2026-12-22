@@ -174,6 +174,11 @@ mohist_build() {
     # srv/mf/... classpath entry would resolve inside the dir and vanish
     # (A/B 51045317472: ClassNotFoundException for a class that IS in the jar).
     MOHIST_GUAVA_JAR="$(realpath "$gj")"
+    # v6 lesson (51055065899): guava31 alone = NoClassDefFoundError
+    # InternalFutureFailureAccess -- its failureaccess dep must ride the SAME
+    # -cp, right after guava.
+    MOHIST_FAIL_JAR=""
+    if [ -s "$fa" ]; then MOHIST_FAIL_JAR="$(realpath "$fa")"; fi
     say "  guava fix: -Xbootclasspath/a ($(stat -c%s "$gj") B guava31)"
     # PRE-SEED the exact file the artifact proved Mohist extracts:
     # libraries/com/google/guava/guava/20.0/guava-20.0.jar (Guava 20 has no
@@ -189,6 +194,7 @@ mohist_build() {
   else
     MOHIST_GUAVA_FLAG=""
     MOHIST_GUAVA_JAR=""
+    MOHIST_FAIL_JAR=""
     say "  guava fix: DOWNLOAD FAILED - boot without it (expected same crash)"
   fi
 }
@@ -203,6 +209,7 @@ for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma
   rm -rf "$dir"; prepare_dir "$dir"
   MOHIST_GUAVA_FLAG="" # per-row; set only by mohist_build()
   MOHIST_GUAVA_JAR=""
+  MOHIST_FAIL_JAR=""
   say "=== $name ==============================================="
 
   case "$name" in
@@ -851,8 +858,8 @@ PY
     # captures Instrumentation so ServerMain can appendToSystemClassLoaderSearch
     # its libraries; APPEND keeps our -cp guava31 FIRST in the search order,
     # so ImmutableMap still comes from guava31.
-    row_launch="-javaagent:server.jar -cp $MOHIST_GUAVA_JAR:server.jar net.minecraftforge.server.ServerMain"
-    say "  launch: -javaagent + -cp guava31-first (v6: official Mohist -cp recipe)"
+    row_launch="-javaagent:server.jar -cp $MOHIST_GUAVA_JAR${MOHIST_FAIL_JAR:+:$MOHIST_FAIL_JAR}:server.jar net.minecraftforge.server.ServerMain"
+    say "  launch: -javaagent + -cp guava31+failureaccess-first (v7)"
   else
     row_launch="-jar server.jar"
   fi
