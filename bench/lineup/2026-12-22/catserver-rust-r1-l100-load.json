@@ -4,11 +4,11 @@
   "join_seconds": 130.2,
   "seconds_held": 240.0,
   "play": "full",
-  "ticks_sent": 0,
+  "ticks_sent": 4791,
   "ticks_expected": 480000,
-  "still_connected": 0,
-  "teleports_confirmed": 0,
-  "bots_with_server_position": 0,
+  "still_connected": 1,
+  "teleports_confirmed": 412,
+  "bots_with_server_position": 1,
   "reader_started_at_login": 100,
   "bad_packets": 0,
   "fml": true,
@@ -38,7 +38,7 @@
     [
       2,
       394,
-      "8803ba07789c8d53",
+      "8803ba07789c9553",
       256
     ],
     [
@@ -158,7 +158,7 @@
   ],
   "framing": "compressed",
   "framing_note": null,
-  "rtt_samples": 0,
-  "rtt_p50_ms": null,
-  "rtt_p95_ms": null
+  "rtt_samples": 15,
+  "rtt_p50_ms": 0.03,
+  "rtt_p95_ms": 0.05
 }

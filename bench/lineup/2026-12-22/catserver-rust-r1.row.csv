@@ -1,1 +1,1 @@
-2026-12-22,catserver,rust,1,26,G1-jdk11,100,100,0,130.2,2.80,7.70,0.05,1425,1623,20.000,20.000,0.708,2.793,0,100,measured,tick_p50=0.708ms p95=2.793ms din 40 ferestre de 5s; 0 overruns; tps=20.000; rtt_p50=-ms; nivel=100; kernel apelat; gc_pauze=142 total=1645.425ms max=70.569ms,
+2026-12-22,catserver,rust,1,28,G1-jdk11,100,100,1,130.2,2.50,23.40,0.21,1404,1610,20.000,20.000,1.126,5.361,0,100,measured,tick_p50=1.126ms p95=5.361ms din 40 ferestre de 5s; 0 overruns; tps=20.000; rtt_p50=0.03ms; nivel=100; kernel apelat; gc_pauze=170 total=2214.197ms max=51.391ms,
