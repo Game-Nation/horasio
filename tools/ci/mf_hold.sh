@@ -554,6 +554,22 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
             cp -f "$HOLD_UPSTREAM_JAR" "$dir/plugins/EssentialsX-2.19.7.jar" && pn=$((pn+1))
             say "  UPSTREAM EssentialsX jar used for bench A/B only, sha1=$(sha1sum "$dir/plugins/EssentialsX-2.19.7.jar" | cut -d' ' -f1); manifest pin NOT changed"
           fi
+          # Which jars actually arrived (the 6-vs-14 question, NEXT.md:382):
+          say "  plugin jars: $(ls "$dir/plugins" 2>/dev/null | tr '\n' ' ')"
+          # FIX for the documented CNFE com.earth2me.essentials.EssentialsLogger:
+          # addons present WITHOUT the core jar = every Essentials addon dies
+          # with "Could not load". If the core is missing but any Essentials*
+          # jar is there, fetch the official 2.19.7 release (GitHub is reachable
+          # from runners), labelled in the receipt; manifest pin untouched.
+          if [ ! -f "$dir/plugins/EssentialsX-2.19.7.jar" ] && ls "$dir/plugins"/Essentials*.jar >/dev/null 2>&1; then
+            if curl -fsSL --retry 2 --max-time 60 -o "$dir/plugins/EssentialsX-2.19.7.jar" \
+                "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsX-2.19.7.jar"; then
+              pn=$((pn+1))
+              say "  PATCH: EssentialsX CORE missing while addons present -> fetched upstream 2.19.7 (sha1=$(sha1sum "$dir/plugins/EssentialsX-2.19.7.jar" | cut -c1-12), bench copy only)"
+            else
+              say "  PATCH FAILED: could not fetch EssentialsX core (addons will still CNFE)"
+            fi
+          fi
           say "  pluginuri pe server: $pn (din $src_plugins)"
         else
           # The honest line. The local jars are gitignored, so this run measures
