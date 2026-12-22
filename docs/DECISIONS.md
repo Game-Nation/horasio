@@ -136,3 +136,20 @@
 **DECIZIE 1 = hibridul unic: MOHIST.** Toate celelante ies imediat (cei prosti = masurat mai slab, morti, sau fara dovada 100%).
 
 **DECIZIE 2 = GC: EXTRACTOR (off-heap in Rust), NU "GC in Rust".** Motiv tehnic: JVM-ul detine heap-ul si GC-ul lui NU poate fi inlocuit — dar GC-ul DEVINE INVISIBLE daca heap-ul nu mai are ce colecta. Calea castigatoare (dovedita de ForgeRust v1.0.0, reimplementata curat MIT): **extractor = mutam datele mari/statice OFF-HEAP in magazine Rust** (lang, retete, structuri, sprite, sectiuni chunk, retele) + **supervizor de memorie** (trim/uncommit la presiune) — Java doar citeste prin DirectByteBuffer, R-700 = zero upcalls. Rezultatul tinta: GC ~0 pause peste o zi, exact ce cere ownerul ("sa nu existe gc"). PRIMUL SLICE: kernel `gc_watch` (esantionare presiune + raport) + extractor magazin static.
+
+### D-011 completare (2026-12-22, verificat): SETUL COMPLET de servere 1.16.5 care ruleaza MODURI + PLUGINURI (nu doar "hibridi" branding)
+
+Verificare gh api (4 cautari, 1 apel): **CrucibleMC/Crucible = GPL-3.0, ACTIV 2026-11-01** (fork Thermos, CraftBukkit+Forge, candidatul 1.16.5 nechestionat) · **KettleFoundation/Kettle = GPL-3.0, MOART 2021-03** · Cardboard = doar mirror-e NO-LIC (si e Fabric, nu Forge) · Banner = NO-LIC / irelevant.
+
+| # | Server | license | status | masurat pe stack-ul nostru |
+|---|---|---|---|---|
+| 1 | **Mohist 1.16.5** | GPL-3.0 (rulezim, nu copiem) | viu, build 362 oficial | **100/100 x2, GC 2.72s, CPU 1.3 = ALES** |
+| 2 | Crucible 1.16.5 | GPL-3.0 | **viu 2026-11** | neara - rezerva unica, A/B doar daca Mohist cade |
+| 3 | Arclight | GPL | viu | 60/100, GC 6.4s - iesit |
+| 4 | CatServer | GPL | viu | 82% vechi - iesit |
+| 5 | Tenet | GPL | build mort (3x :mcp) | imposibil - iesit |
+| 6 | Magma 1.16.5 | AGPL | EOL | citit-only - iesit |
+| 7 | Kettle | GPL-3.0 | mort 2021 | iesit |
+| 8 | Cardboard / Banner / Sponge (plugins Bukkit nu Sponge) | NO-LIC / alt loader | - | iesit (fara mods Forge sau licenta) |
+
+**Set complet = 8; unul singur cu dovada maxima: MOHIST.** Rezerva = Crucible (singurul viu netestat). Restul ies imediat. Consum mic (CPU 1.3, GC 2.7s) + modurile gameplay + 7 pluginuri de test = deja integrat in best-build; urmatorul pas integrat = extractorul Rust peste Mohist (D-011 §GC).
