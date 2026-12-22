@@ -845,8 +845,14 @@ PY
   if [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
     # server.jar bare = correct AFTER the launch's `cd "$dir"`; guava entry
     # must be absolute (see mohist_build). Main-Class from the jar MANIFEST.
-    row_launch="-cp $MOHIST_GUAVA_JAR:server.jar net.minecraftforge.server.ServerMain"
-    say "  launch: -cp guava31-first (v4: ServerMain)"
+    # v6 (A/B 51050130153's stdout): Mohist REFUSES a bare -cp launch and
+    # tells us the fix itself -- "you also need to specify
+    # -javaagent:<mohist jar> flag". The agent (Premain-Class JarLoader)
+    # captures Instrumentation so ServerMain can appendToSystemClassLoaderSearch
+    # its libraries; APPEND keeps our -cp guava31 FIRST in the search order,
+    # so ImmutableMap still comes from guava31.
+    row_launch="-javaagent:server.jar -cp $MOHIST_GUAVA_JAR:server.jar net.minecraftforge.server.ServerMain"
+    say "  launch: -javaagent + -cp guava31-first (v6: official Mohist -cp recipe)"
   else
     row_launch="-jar server.jar"
   fi
