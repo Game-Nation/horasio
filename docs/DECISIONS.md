@@ -153,3 +153,11 @@ Verificare gh api (4 cautari, 1 apel): **CrucibleMC/Crucible = GPL-3.0, ACTIV 20
 | 8 | Cardboard / Banner / Sponge (plugins Bukkit nu Sponge) | NO-LIC / alt loader | - | iesit (fara mods Forge sau licenta) |
 
 **Set complet = 8; unul singur cu dovada maxima: MOHIST.** Rezerva = Crucible (singurul viu netestat). Restul ies imediat. Consum mic (CPU 1.3, GC 2.7s) + modurile gameplay + 7 pluginuri de test = deja integrat in best-build; urmatorul pas integrat = extractorul Rust peste Mohist (D-011 §GC).
+
+## D-012 (2026-12-22) — RASPUNSUL FINAL ABSOLUT: UN SINGUR HIBRID, MOHIST
+
+Regula absoluta a ownerului (depinde de istoria proiectului): **NU mai comparam hibrizi NICIODATA.** Istoria masurata decide:
+- **MOHIST = CASTIGATORUL UNIC, DEFINITIV** — singurul din istoria proiectului care a tinut **100/100 cu modurile owner + pluginuri** (51076272492 + 51082628982), GC 2.72s, CPU 1.3, boot 74s.
+- SCOSI DEFINITIV (performanta mai mica / timp pierdut): Arclight (60/100), Oxihybrid (7/100 cu pluginuri), CatServer (82% vechi; testul #18 51103501284 CANCELAT - nu mai comparam), Magma (EOL), Tenet (mort), Kettle (mort), Crucible (doar rezerva de urgenta, netestata), Cardboard/Banner/Sponge (alt loader / fara licenta).
+- **TOT ce inseamna optimizare rust = se integreaza PE MOHIST, maxim, fara sa rupa 100/100**: (1) bisect mixin ChunkListReuse (scos in 4e89a16, A/B redispatchat), (2) extractor GC off-heap (D-011), (3) restul kernel-urilor (net_stage, afk, frame-cache...) pe calea dovedita.
+- Orice hibrid care ne pierde timpul = SCOS DIN START. Un singur castigator, merge inainte.
