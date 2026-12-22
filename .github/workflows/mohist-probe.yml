@@ -48,17 +48,14 @@ jobs:
             echo "::error::builds list unavailable ($code)"
             exit 1
           fi
-          echo "::notice title=mohist::body: $(head -c 400 /tmp/builds.json | tr '\n' ' ')"
           n=$(jq -r '.[0].id // .[0].number // .builds[0].id // .builds[0].number' /tmp/builds.json)
           echo "::notice title=mohist::latest build id=$n"
           # 2) download: docs' 'latest' URL first, resolved id as fallback
           url="$base/builds/latest/download"
-          echo "::notice title=mohist::downloading $url"
           code=$(curl -sS -L -o /tmp/mohist.jar -w '%{http_code}' --retry 2 "$url" || echo 000)
           size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
           if [ "$size" -le 10000000 ]; then
             url="$base/builds/$n/download"
-            echo "::notice title=mohist::latest failed (HTTP $code, $size bytes) -> resolved id: $url"
             code=$(curl -sS -L -o /tmp/mohist.jar -w '%{http_code}' --retry 2 "$url" || echo 000)
             size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
           fi
@@ -67,7 +64,6 @@ jobs:
           code=$(curl -sS -L -o /tmp/mohist.jar -w '%{http_code}' --retry 2 "$url" || echo 000)
           size=$(stat -c%s /tmp/mohist.jar 2>/dev/null || echo 0)
           magic=$(head -c2 /tmp/mohist.jar 2>/dev/null || echo xx)
-          echo "::notice title=mohist::HTTP $code jar=$size bytes magic=$magic"
           # The real jar is 8.7 MB (the first threshold of 10 MB rejected it).
           test "$size" -gt 5000000 || { echo "::error::jar too small ($size) - download URL wrong or API served an error page"; exit 1; }
           test "$magic" = "PK" || { echo "::error::not a zip (magic=$magic)"; exit 1; }
