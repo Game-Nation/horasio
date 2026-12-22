@@ -26,6 +26,9 @@ KEYS = re.compile(
     r"|stall-[\w.-]+\.txt :: |waiting to lock|waiting on condition"
     # the frames under a dump header are the answer; the header alone is the question
     r"|^\s+at "
+    # WHY an injection did not apply: Mixin prints the reason once, and it was
+    # invisible (no keyword matched) while "compression=NOT APPLIED" showed.
+    r"|InvalidInjection|Could not find @|mixin apply|org\.spongepowered\.asm\.mixin\.transformer"
 )
 ROW = re.compile(r"=== (\S+) ===")
 

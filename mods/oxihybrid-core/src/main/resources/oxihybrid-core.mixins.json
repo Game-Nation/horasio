@@ -4,7 +4,9 @@
   "package": "ro.oxihybrid.core.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "oxihybrid-core.refmap.json",
-  "mixins": [],
+  "mixins": [
+    "NetworkCompressMixin"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1
