@@ -64,11 +64,15 @@ def main(argv):
     # this file did on its first run -- a burning process reported as idle.
     cpu = statistics.median(r[1] for r in steady) / 100.0
     rss = statistics.median(r[2] for r in steady) / 1024.0
+    # PEAK RSS, not just the median: off-heap stores (static_store and friends)
+    # show up here, never in the JVM heap -- a native leak is invisible in GC
+    # logs and only in this number (owner question + review point 2026-12-22).
+    rss_max = max(r[2] for r in rows) / 1024.0
     minutes = rows[-1][0] / 60000.0
 
     line = (f"  consum: CPU {cpu:.1f} nuclee "
             f"({cpu / cores * 100:.0f}% din {cores} nuclee; mediană eșantioane proces) | "
-            f"RSS {rss:.0f} MB | {len(steady)} eșantioane în {minutes:.1f} min")
+            f"RSS {rss:.0f} MB (max {rss_max:.0f} MB) | {len(steady)} eșantioane în {minutes:.1f} min")
     print(line)
     out = [line]
     # STEAL: the machine's own loss to its neighbours, from the same samples.
