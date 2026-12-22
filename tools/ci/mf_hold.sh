@@ -1449,6 +1449,18 @@ PY
     say "  rust: nemăsurat (modul nu a scris niciun verdict)"
   fi
 
+  # WHY A MIXIN DID NOT APPLY -- Mixin prints the reason ONCE to the console
+  # (InvalidInjectionException / could not find target / apply failed) and the
+  # receipt only carried "NOT APPLIED": a verdict without its cause. This is
+  # the line that names the door (2026-12-22 hunt, run 51143953333).
+  mx=$(grep -aiE "mixin|injection|spongepowered|could not find|apply failed|transformer" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
+       | grep -av "OxiHybrid" \
+       | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' \
+       | awk '!seen[$0]++' | head -4)
+  if [ -n "$mx" ]; then
+    printf '%s\n' "$mx" | sed 's/^/  mixin-err: /' | tee -a "$RECEIPT"
+  fi
+
   if [ -s "$dir/gc.log" ]; then
     say "  GC: $(python3 tools/ci/gc_parse.py "$dir/gc.log" 2>&1 | head -2 | tr '\n' ' ')"
   else
