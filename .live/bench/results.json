@@ -17,20 +17,34 @@
     "name": "arclight-1025",
     "port": 25701,
     "state": "measured",
-    "boot_seconds": 124.9,
-    "rss_mb": 2220,
-    "threads": 62,
-    "idle_cpu_pct": 155.01,
-    "cpu_seconds_per_min": 93.0
+    "boot_seconds": 131.7,
+    "rss_mb": 2088,
+    "threads": 60,
+    "idle_cpu_pct": 119.99,
+    "cpu_seconds_per_min": 72.0
   },
   {
     "name": "catserver",
     "port": 25702,
     "state": "measured",
-    "boot_seconds": 189.1,
-    "rss_mb": 2008,
-    "threads": 67,
-    "idle_cpu_pct": 174.58,
-    "cpu_seconds_per_min": 104.75
+    "boot_seconds": 149.0,
+    "rss_mb": 2038,
+    "threads": 65,
+    "idle_cpu_pct": 140.06,
+    "cpu_seconds_per_min": 84.04
+  },
+  {
+    "name": "mohist",
+    "port": 25703,
+    "state": "died",
+    "boot_seconds": null,
+    "tail": [
+      "[16:39:33 INFO]: [java.lang.ThreadGroup:uncaughtException:1059]: \t... 6 more",
+      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: Caused by: java.lang.NoSuchMethodError: 'java.util.stream.Collector com.google.common.collect.Immuta",
+      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.world.GameRules.<init>(GameRules.java:103)",
+      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.MinecraftServer.<clinit>(MinecraftServer.java:177)",
+      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.Main.main(Main.java:117)",
+      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \t... 12 more"
+    ]
   }
 ]
