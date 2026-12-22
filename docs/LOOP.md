@@ -148,3 +148,8 @@
 - sonda: `IllegalClassLoadError` = protecția pachetului mixin (așteptat, dokumentat mixin) NU ușa; ușa rămâne compression=NOT APPLIED.
 - reparații primite în `a8b01ef` (PUSH-VERIFIED): mixin-err v2 (fără zgomotul "Downloading mixin-0.8.4", markere puternice primele, 6 linii) + **contadorul de shutdown `packet compression level: N`** în RAPORT (N>0 = handler-ul a mers; N=0 = niciodată) + hold_notices `compress:`.
 - **#636 CLEAN dispatch 20:03:52, singur pe runner (active=0)** — același config NetworkCompressMixin-only, furtună evacuată; verdictul = next turn. push-ul cu DONE51 amânat deliberat ca să nu re-furtuneze #636.
+
+## START52 (2026-12-22 ~20:22) — #636 a picat fără vina mixin-ului; #637 curat cu -r
+- **#636 = dezamăgit, nu măsurat**: dispatch-ul MEU a lipsit `-r arena/3d03ff18-horasio` → run-ul a executat workflow-ul de pe **main vechi 08b9b65** (66s, artifact 32KB, view-distance=8 fără perf-profile, niciun BOOT) — lecție: **la `gh workflow run` SEMPRE `-r arena/3d03ff18-horasio`**.
+- **#637 re-dispatch 20:21:32 pe branch curat** (a8b01ef = mf_hold v2 + mixin-err v2 + compress counter), același config NetworkCompressMixin-only, liniște pe runner → verdictul curat al vinovăției mixin-ului = next turn.
+- push cd1b5a5 amânat din nou (furtună) — se împinge după ce #637 termină.
