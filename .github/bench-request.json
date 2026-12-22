@@ -1,4 +1,4 @@
 {
-  "note": "mohist launch fix in bench_farm.py (was bench_one.py, never called) - rerun",
-  "at": "2026-12-22T17:11:14Z"
+  "note": "results push was lost to a race (||true) - rerun for mohist idle number with fixed recipe",
+  "at": "2026-12-22T17:35:43Z"
 }
