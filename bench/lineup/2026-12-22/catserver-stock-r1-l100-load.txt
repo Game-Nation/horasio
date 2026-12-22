@@ -3998,11 +3998,11 @@
 [fml] msg=4 len=1987 -- acked
 [fml] index=18 inner='fml:handshake' msg=4 payload=2086B
 [fml] msg=4 len=2086 -- acked
-connected 100/100 in 130.0s
+connected 100/100 in 130.4s
 {
   "requested": 100,
   "joined": 100,
-  "join_seconds": 129.98,
+  "join_seconds": 130.43,
   "seconds_held": 240.0,
   "play": "full",
   "ticks_sent": 4793,
@@ -4039,7 +4039,7 @@ connected 100/100 in 130.0s
     [
       2,
       384,
-      "fe02ac07789c8d53",
+      "fe02ac07789c9553",
       256
     ],
     [
@@ -4161,5 +4161,5 @@ connected 100/100 in 130.0s
   "framing_note": null,
   "rtt_samples": 16,
   "rtt_p50_ms": 0.04,
-  "rtt_p95_ms": 0.15
+  "rtt_p95_ms": 0.06
 }
