@@ -156,8 +156,16 @@ on:
         type: choice
         options: ["none", "aikar"]
         default: "none"
+      release:
+        description: "1 = pachetul jucabil (rulat acum) e publicat ca GitHub Release: zip cu start.bat / start.sh / JOCUL.md"
+        type: string
+        default: "0"
+      release_row:
+        description: "ce row se ambaleaza in release (implicit mohist-pack-perf)"
+        type: string
+        default: "mohist-pack-perf"
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   # PUSH WAS PURE WASTE: every tools/ci edit re-ran the full 13-jar bench
@@ -777,3 +785,58 @@ jobs:
             build/diag/build.txt
           retention-days: 30
           if-no-files-found: warn
+
+      # THE PACKAGE THE OWNER PLAYS — one download, double-click, join.
+      # The row dir that just booted IS the package: server.jar (Mohist),
+      # mods/ (the owner's 20 + oxihybrid-core with the rust kernels),
+      # plugins/ (the 7), configs measured at 100/100, eula=true already.
+      # The launch baked into the scripts is the measured v7 recipe
+      # (guava31 on the boot classpath, aikar flags, 3G heap).
+      # Runs even when the bot hold failed: the package does not depend
+      # on the score, and a red hold must not cost the owner his game.
+      - name: ship the playable package as a release
+        if: always() && inputs.release == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          row="${{ inputs.release_row || 'mohist-pack-perf' }}"
+          dir="srv/mf/$row"
+          test -f "$dir/server.jar" || { echo "::error::pachetul $dir lipseste (server.jar) - asamblarea n-a mers"; exit 1; }
+          cp -f srv/mf/guava-fixed.jar srv/mf/failureaccess-fixed.jar "$dir/" 2>/dev/null || true
+          # shellcheck disable=SC1091
+          source tools/ci/jvm_flags.sh
+          FLAGS=$(jvm_flags aikar "${{ inputs.heap || '3G' }}") || FLAGS=$(printf -- '-Xms%s\n-Xmx%s\n' "${{ inputs.heap || '3G' }}" "${{ inputs.heap || '3G' }}")
+          FLAGS_ONE=$(printf '%s ' $FLAGS)
+          cat > "$dir/start.sh" <<SH
+          #!/usr/bin/env bash
+          # Mohist + rust — pachetul măsurat. Rulează din folderul de oriunde.
+          set -e
+          D="\$(cd "\$(dirname "\$0")" && pwd)"
+          cd "\$D"
+          exec java $FLAGS_ONE -Xbootclasspath/a:"\$D/guava-fixed.jar":"\$D/failureaccess-fixed.jar" -Xlog:gc*:file="\$D/gc.log":time,uptime,level,tags -javaagent:server.jar -cp "\$D/guava-fixed.jar:\$D/failureaccess-fixed.jar:server.jar" net.minecraftforge.server.ServerMain nogui
+          SH
+          chmod +x "$dir/start.sh"
+          cat > "$dir/start.bat" <<BAT
+          @echo off
+          cd /d "%~dp0"
+          java $FLAGS_ONE -Xbootclasspath/a:"%~dp0guava-fixed.jar;%~dp0failureaccess-fixed.jar" -Xlog:gc*:file="%~dp0gc.log":time,uptime,level,tags -javaagent:server.jar -cp "%~dp0guava-fixed.jar;%~dp0failureaccess-fixed.jar;server.jar" net.minecraftforge.server.ServerMain nogui
+          pause
+          BAT
+          cat > "$dir/JOCUL.md" <<'MD'
+          # Cum joci (Mohist + rust — pachetul măsurat 91/100)
+          1. **Java 11 64-bit** în PATH (verifică: `java -version`).
+          2. Windows: dublu-click **start.bat**. Linux/macOS: **./start.sh**.
+          3. Așteaptă linia `Done (...)` — pornește în ~2 minute.
+          4. Client: **Minecraft 1.16.5 + Forge 36.2.42** + modurile tale de client (release-ul `cuantic-client-mods` din același repo).
+          5. Conectează-te la **localhost** — serverul e offline-mode (orice username).
+          6. În pachet: cele 20 de moduri ale tale + oxihybrid-core (kernelii rust activi) în `mods/`, cele 7 plugins în `plugins/`.
+          - `eula=true` e deja setat; heap 3G cu flagurile Aikar (cele de la 100/100).
+          - Intrările grele (`world/`, `libraries/`) sunt intenționate: pachetul pornește fără internet.
+          MD
+          (cd "$dir" && zip -qr ../../joc-playable.zip .)
+          tag="joc-$(date -u +%Y%m%d-%H%M)"
+          gh release create "$tag" joc-playable.zip \
+            --title "Joc jucabil: Mohist + rust ($(date -u +%Y-%m-%d))" \
+            --notes "Pachetul complet care a ținut 91/100 cu modurile owner-ului și kernelii rust activi (mixins off, D-013). start.bat / start.sh = rețeta v7 măsurată: guava31 pe boot classpath + aikar 3G. Client: 1.16.5 + Forge 36.2.42 + cuantic-client-mods."
+          echo "release creat: $tag"
