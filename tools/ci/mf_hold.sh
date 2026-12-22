@@ -203,7 +203,9 @@ mohist_build() {
 # loop never iterated over it: the directory was created empty, `server.jar`
 # never existed, and the receipt said "fisierul nu e un jar" for the one row the
 # owner asked for. A row has to appear in BOTH lists; this one now does.
-for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf mohist-pack mohist-pack-perf}; do
+# DEFAULT = the D-011 winner only (mohist-pack 100/100); everything else
+# must be named explicitly - no more accidental 13-row bench runs.
+for name in ${JARS:-mohist-pack}; do
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"

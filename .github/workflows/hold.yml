@@ -160,7 +160,17 @@ permissions:
   contents: read
 
 jobs:
+  # PUSH WAS PURE WASTE: every tools/ci edit re-ran the full 13-jar bench
+  # (120-minute budget) and CANCELLED the dispatched A/B via concurrency.
+  # Registration already exists (dozens of runs); push now creates a 30-second
+  # checkout-only run, the bench runs ONLY from workflow_dispatch.
+  register:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
   hold:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # TWO SERVERS DID NOT FIT IN SIXTY MINUTES, AND THAT IS A RESULT.
     # -----------------------------------------------------------------
