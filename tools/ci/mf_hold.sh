@@ -170,7 +170,10 @@ mohist_build() {
   fi
   if [ -s "$gj" ]; then
     MOHIST_GUAVA_FLAG="-Xbootclasspath/a:$gj${fa:+:$fa}"
-    MOHIST_GUAVA_JAR="$gj"
+    # ABSOLUTE: the launch `cd`s into the row dir first, so a relative
+    # srv/mf/... classpath entry would resolve inside the dir and vanish
+    # (A/B 51045317472: ClassNotFoundException for a class that IS in the jar).
+    MOHIST_GUAVA_JAR="$(realpath "$gj")"
     say "  guava fix: -Xbootclasspath/a ($(stat -c%s "$gj") B guava31)"
     # PRE-SEED the exact file the artifact proved Mohist extracts:
     # libraries/com/google/guava/guava/20.0/guava-20.0.jar (Guava 20 has no
@@ -840,7 +843,9 @@ PY
   # net.minecraft.server.Main = ClassNotFoundException (1.16.5 has no such
   # class; Mohist's real entry is net.minecraftforge.server.ServerMain).
   if [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
-    row_launch="-cp $MOHIST_GUAVA_JAR:$dir/server.jar net.minecraftforge.server.ServerMain"
+    # server.jar bare = correct AFTER the launch's `cd "$dir"`; guava entry
+    # must be absolute (see mohist_build). Main-Class from the jar MANIFEST.
+    row_launch="-cp $MOHIST_GUAVA_JAR:server.jar net.minecraftforge.server.ServerMain"
     say "  launch: -cp guava31-first (v4: ServerMain)"
   else
     row_launch="-jar server.jar"
