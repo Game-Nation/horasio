@@ -119,8 +119,11 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
         # -javaagent:<jar> + -cp guava31:failureaccess:<jar>, same heap/flags
         # as every other candidate so the idle numbers stay comparable.
         import urllib.request
-        guava = game_dir / "guava31.jar"
-        fa = game_dir / "failureaccess.jar"
+        # ABSOLUTE paths: the child runs with cwd=game_dir, so a relative
+        # ".live/bench/..." would resolve inside game_dir -> classpath entry
+        # missing -> guava20 wins -> GameRules crash (measured 4x, 17:21-18:02).
+        guava = (game_dir / "guava31.jar").resolve()
+        fa = (game_dir / "failureaccess.jar").resolve()
         if not guava.exists():
             urllib.request.urlretrieve(
                 "https://repo1.maven.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar",
