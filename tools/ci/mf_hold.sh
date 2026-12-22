@@ -836,10 +836,12 @@ PY
   # FIRST on the classpath and launch WITHOUT -jar. The app classloader scans
   # -cp left to right, so ImmutableMap comes from guava31 no matter where the
   # old copy hides (bundled inside server.jar, forge universal, ...). Main
-  # class comes straight from the crash stack: net.minecraft.server.Main.
+  # class from the jar MANIFEST (probe 51044986084): v3 tried
+  # net.minecraft.server.Main = ClassNotFoundException (1.16.5 has no such
+  # class; Mohist's real entry is net.minecraftforge.server.ServerMain).
   if [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
-    row_launch="-cp $MOHIST_GUAVA_JAR:$dir/server.jar net.minecraft.server.Main"
-    say "  launch: -cp guava31-first (v3)"
+    row_launch="-cp $MOHIST_GUAVA_JAR:$dir/server.jar net.minecraftforge.server.ServerMain"
+    say "  launch: -cp guava31-first (v4: ServerMain)"
   else
     row_launch="-jar server.jar"
   fi
