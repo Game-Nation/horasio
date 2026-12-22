@@ -1,4 +1,4 @@
 {
-  "note": "mohist retry: previous run raced the patch (died on guava20 -jar); HEAD has the -javaagent/-cp launch",
-  "at": "2026-12-22T16:59:21Z"
+  "note": "mohist launch fix in bench_farm.py (was bench_one.py, never called) - rerun",
+  "at": "2026-12-22T17:11:14Z"
 }
