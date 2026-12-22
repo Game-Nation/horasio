@@ -832,17 +832,28 @@ PY
   # Only this disposable experiment needs a console for repeatable save-all
   # commands while players are connected. Opening the FIFO read/write first
   # prevents either side blocking; never applied to ordinary benchmark rows.
+  # LAUNCH MODE v3 (after v2's libraries-only patch still died): put guava31
+  # FIRST on the classpath and launch WITHOUT -jar. The app classloader scans
+  # -cp left to right, so ImmutableMap comes from guava31 no matter where the
+  # old copy hides (bundled inside server.jar, forge universal, ...). Main
+  # class comes straight from the crash stack: net.minecraft.server.Main.
+  if [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
+    row_launch="-cp $MOHIST_GUAVA_JAR:$dir/server.jar net.minecraft.server.Main"
+    say "  launch: -cp guava31-first (v3)"
+  else
+    row_launch="-jar server.jar"
+  fi
   if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
     rm -f "$dir/region-console.fifo"
     mkfifo "$dir/region-console.fifo"
     exec 8<>"$dir/region-console.fifo"
     ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-        -jar server.jar nogui < region-console.fifo > stdout.log 2>&1 ) &
+        $row_launch nogui < region-console.fifo > stdout.log 2>&1 ) &
   else
     ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-        -jar server.jar nogui > stdout.log 2>&1 ) &
+        $row_launch nogui > stdout.log 2>&1 ) &
   fi
   pid=$!
   booted=0
@@ -872,7 +883,7 @@ PY
       rm -f "$dir/stdout.log"
       ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
           -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-          -jar server.jar nogui > stdout.log 2>&1 ) &
+          $row_launch nogui > stdout.log 2>&1 ) &
       pid=$!
       for _ in $(seq 1 300); do
         if grep -qa 'Done (' "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null; then
