@@ -1453,12 +1453,32 @@ PY
   # (InvalidInjectionException / could not find target / apply failed) and the
   # receipt only carried "NOT APPLIED": a verdict without its cause. This is
   # the line that names the door (2026-12-22 hunt, run 51143953333).
-  mx=$(grep -aiE "mixin|injection|spongepowered|could not find|apply failed|transformer" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
-       | grep -av "OxiHybrid" \
+  #
+  # v2 (run 51147160894): the first version matched "mixin" anywhere, so the
+  # boot's "Downloading file mixin-0.8.4.jar" noise filled all four slots and
+  # the real reason -- if it was printed later -- never reached the receipt.
+  # Strong markers first; downloads excluded; six lines, not four.
+  mx=$( { grep -aiE "InvalidInjection|could not find|apply failed|MixinTransformer|IllegalClassLoad|spongepowered\.asm.*(error|fail)|@Inject.*fail|Redirect.*not found" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null
+          grep -aiE "mixin|injection|transformer" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
+            | grep -aiE "error|fail|could not|refused|invalid" ; } \
+       | grep -avE "OxiHybrid|Downloading file|Download finished|Downloaded |mixin-0\.8\.4\.jar" \
        | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' \
-       | awk '!seen[$0]++' | head -4)
+       | awk '!seen[$0]++' | head -6)
   if [ -n "$mx" ]; then
     printf '%s\n' "$mx" | sed 's/^/  mixin-err: /' | tee -a "$RECEIPT"
+  fi
+
+  # THE SHUTDOWN COUNTER DECIDES, NOT THE BOOT LINE. CompressLevelHook prints
+  # "packet compression level: N Deflater(s) at level 1" only when the process
+  # exits cleanly; N>0 = NetworkCompressMixin's handler ran, N=0 = it never
+  # did. The boot-time "compression=NOT APPLIED" fires before any connection
+  # exists and cannot tell the two apart (2026-12-22).
+  pc=$(grep -ah "packet compression level" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
+       | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' | awk '!seen[$0]++' | head -2)
+  if [ -n "$pc" ]; then
+    printf '%s\n' "$pc" | sed 's/^/  compress: /' | tee -a "$RECEIPT"
+  else
+    say "  compress: absent din log (procesul n-a ajuns la shutdown summary)"
   fi
 
   if [ -s "$dir/gc.log" ]; then
