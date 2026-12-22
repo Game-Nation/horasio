@@ -359,49 +359,49 @@ h2 .n{font-size:.72em}
   <h2 id="gc">Garbage collector <span class="n">— cât a stat serverul ÎNGHEȚAT</span></h2>
   <p class="excl" style="margin-top:0">„max” = cea mai lungă pauză în care serverul nu a răspuns deloc; jucătorul o simte ca un freeze. TPS-ul rămâne 20.000 după ea, deci nu o vezi în ticks/s — de asta o măsurăm separat. Bara cea mai lungă e cea mai rea.</p>
   <div class="pair">
-    <div class="side rust">
-      <div class="nm rust">CatServer · cu Rust · 100</div>
-      <div class="micro"><i style="width:100.0%"></i></div>
-      <div class="val">max 104.6 ms · 162 opriri</div>
-    </div>
     <div class="side">
       <div class="nm">OxiHybrid (serverul nostru) · fără Rust · 50</div>
-      <div class="micro"><i style="width:85.3%"></i></div>
+      <div class="micro"><i style="width:100.0%"></i></div>
       <div class="val">max 89.2 ms · 139 opriri</div>
     </div>
     <div class="side rust">
       <div class="nm rust">Arclight · cu Rust · 50</div>
-      <div class="micro"><i style="width:83.3%"></i></div>
+      <div class="micro"><i style="width:97.6%"></i></div>
       <div class="val">max 87.1 ms · 136 opriri</div>
+    </div>
+    <div class="side">
+      <div class="nm">CatServer · fără Rust · 100</div>
+      <div class="micro"><i style="width:93.7%"></i></div>
+      <div class="val">max 83.6 ms · 169 opriri</div>
     </div>
     <div class="side rust">
       <div class="nm rust">OxiHybrid (serverul nostru) · cu Rust · 50</div>
-      <div class="micro"><i style="width:70.2%"></i></div>
+      <div class="micro"><i style="width:82.3%"></i></div>
       <div class="val">max 73.4 ms · 140 opriri</div>
     </div>
     <div class="side">
       <div class="nm">CatServer · fără Rust · 50</div>
-      <div class="micro"><i style="width:70.1%"></i></div>
+      <div class="micro"><i style="width:82.2%"></i></div>
       <div class="val">max 73.4 ms · 124 opriri</div>
     </div>
     <div class="side">
       <div class="nm">Arclight · fără Rust · 50</div>
-      <div class="micro"><i style="width:67.7%"></i></div>
+      <div class="micro"><i style="width:79.4%"></i></div>
       <div class="val">max 70.9 ms · 140 opriri</div>
     </div>
-    <div class="side">
-      <div class="nm">CatServer · fără Rust · 100</div>
-      <div class="micro"><i style="width:66.3%"></i></div>
-      <div class="val">max 69.4 ms · 163 opriri</div>
+    <div class="side rust">
+      <div class="nm rust">CatServer · cu Rust · 100</div>
+      <div class="micro"><i style="width:72.6%"></i></div>
+      <div class="val">max 64.8 ms · 161 opriri</div>
     </div>
     <div class="side rust">
       <div class="nm rust">Forge simplu · cu Rust · 50</div>
-      <div class="micro"><i style="width:57.2%"></i></div>
+      <div class="micro"><i style="width:67.0%"></i></div>
       <div class="val">max 59.8 ms · 124 opriri</div>
     </div>
     <div class="side rust">
       <div class="nm rust">CatServer · cu Rust · 50</div>
-      <div class="micro"><i style="width:49.6%"></i></div>
+      <div class="micro"><i style="width:58.1%"></i></div>
       <div class="val">max 51.9 ms · 132 opriri</div>
     </div>
   </div>
