@@ -142,3 +142,9 @@
 - run 51140203327: **91/100** (mixins OFF + mod) vs100 plain vs 75/100 prima oară; probe = `IllegalClassLoadError: ro.oxihybrid.core.mixin.Vo` (VoxelShapeSweepMixin) -> pachetul mixin e GUARDAT de Mixin (așteptat, lecția892) -> pricina reală a porții = injection-ul compression eșuează pe Mohist (NOT APPLIED), NU încărcarea clasei.
 - răspuns owner: sigur DA pe mutarea rustului (kernelii = gazdă-agnostici, nativ activ pe Mohist dovedit); testat: bază100/100, mod91/100,16 kerneli CI, idle table; netestat: mixin-ii reaplicați, A/B sub sarcină, GC live, 24h.
 - next: comprimarea = repair injection (sau Forge-event gate) -> un singur mixin la test100/100.
+
+## DONE51 (2026-12-22 ~20:05) — furtuna de push, nu mixin-ul, a stricat A/B-ul
+- **Rădăcina contaminei**: fiecare push dă focul TUTUROR workflow-urilor odată (batch 19:04:02 și 19:18:43 = fetch+site+profile+pair+farm+modpack+modjar+bench-parallel) → hold-urile pornite la ~3s după push măsoară ÎN furtună pe runner: **36/100 și 50/100 = măsuri furtunate**, iar **91/100 = singurul run curat** → vinovăția mixin-ului NEPROBATĂ până la un dispatch liniștit.
+- sonda: `IllegalClassLoadError` = protecția pachetului mixin (așteptat, dokumentat mixin) NU ușa; ușa rămâne compression=NOT APPLIED.
+- reparații primite în `a8b01ef` (PUSH-VERIFIED): mixin-err v2 (fără zgomotul "Downloading mixin-0.8.4", markere puternice primele, 6 linii) + **contadorul de shutdown `packet compression level: N`** în RAPORT (N>0 = handler-ul a mers; N=0 = niciodată) + hold_notices `compress:`.
+- **#636 CLEAN dispatch 20:03:52, singur pe runner (active=0)** — același config NetworkCompressMixin-only, furtună evacuată; verdictul = next turn. push-ul cu DONE51 amânat deliberat ca să nu re-furtuneze #636.
