@@ -1,18 +1,18 @@
 == arclight-1023
    {"name": "arclight-1023", "port": 25700, "state": "died", "boot_seconds": null, "tail": ["at io.izzel.arclight.forgeinstaller.ForgeInstaller.classpath(ForgeInstaller.java:185)", "at io.izzel.arclight.forgeinstaller.ForgeInstaller.install(ForgeInstaller.java:87)", "at io.izzel.arclight.server.Main_Forge$1.afterSetup(Main_Forge.java:14)", "at io.izzel.arclight.common.ArclightMain.run(ArclightMain.java:33)", "at io.izzel.arclight.server.Main_Forge.main(Main_Forge.java:16)", "at io.izzel.arclight.server.Launcher.main(Launcher.java:16)"]}
 == arclight-1025
-   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 104.8, "rss_mb": 2068, "threads": 61, "idle_cpu_pct": 155.97, "cpu_seconds_per_min": 93.58}
+   {"name": "arclight-1025", "port": 25701, "state": "measured", "boot_seconds": 125.3, "rss_mb": 2038, "threads": 64, "idle_cpu_pct": 148.62, "cpu_seconds_per_min": 89.17}
 == catserver
-   {"name": "catserver", "port": 25702, "state": "measured", "boot_seconds": 138.7, "rss_mb": 2025, "threads": 63, "idle_cpu_pct": 158.38, "cpu_seconds_per_min": 95.03}
+   {"name": "catserver", "port": 25702, "state": "measured", "boot_seconds": 173.3, "rss_mb": 1997, "threads": 68, "idle_cpu_pct": 186.59, "cpu_seconds_per_min": 111.95}
 == mohist
-   {"name": "mohist", "port": 25703, "state": "died", "boot_seconds": null, "tail": ["[18:02:02 INFO]: [java.lang.ThreadGroup:uncaughtException:1059]: \t... 6 more", "[18:02:02 INFO]: [java.lang.Throwable:printStackTrace:648]: Caused by: java.lang.NoSuchMethodError: 'java.util.stream.Collector com.google.common.collect.Immuta", "[18:02:02 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.world.GameRules.<init>(GameRules.java:103)", "[18:02:02 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.MinecraftServer.<clinit>(MinecraftServer.java:177)", "[18:02:02 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.Main.main(Main.java:117)", "[18:02:02 INFO]: [java.lang.Throwable:printStackTrace:648]: \t... 12 more"]}
+   {"name": "mohist", "port": 25703, "state": "measured", "boot_seconds": 109.1, "rss_mb": 2082, "threads": 73, "idle_cpu_pct": 284.03, "cpu_seconds_per_min": 170.42}
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
 | arclight-1023 | — | — | — | — | died |
-| arclight-1025 | 104.8 | 155.97 | 2068 | 61 | measured |
-| catserver | 138.7 | 158.38 | 2025 | 63 | measured |
-| mohist | — | — | — | — | died |
+| arclight-1025 | 125.3 | 148.62 | 2038 | 64 | measured |
+| catserver | 173.3 | 186.59 | 1997 | 68 | measured |
+| mohist | 109.1 | 284.03 | 2082 | 73 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** arclight-1025 — lowest idle CPU (155.97%), 2068 MB RAM.
+**Winner:** arclight-1025 — lowest idle CPU (148.62%), 2038 MB RAM.
