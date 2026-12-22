@@ -131,7 +131,12 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
                 "https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
                 fa,
             )
+        # Exact hold recipe (mf_hold.sh v7,100/100): BOTH -Xbootclasspath/a
+        # (so bootstrap delegation finds guava31) AND -cp-first. Without the
+        # bootclasspath flag Mohist still resolves guava20 -> GameRules crash
+        # (bench deaths 17:21/17:45 measured).
         cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
+               f"-Xbootclasspath/a:{guava}:{fa}",
                f"-javaagent:{jar.resolve()}",
                "-cp", f"{guava}:{fa}:{jar.resolve()}",
                "net.minecraftforge.server.ServerMain", "nogui"]
