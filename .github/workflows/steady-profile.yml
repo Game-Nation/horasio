@@ -1345,11 +1345,10 @@ jobs:
                     echo "::notice title=caused-by::${esc:0:500}"
                   done
                 else
-                  echo "::notice title=stdout::no 'Caused by' - last 8 lines:"
-                  tail -n 8 "$so" | while IFS= read -r l; do
-                    esc=${l//'%'='%25'}
-                    echo "::notice title=stdout-tail::${esc:0:500}"
-                  done
+                  # ONE joined notice: eight separate stdout-tail notices blew
+                  # the 10-annotation cap and ate the actual death lines
+                  # (A/B 51050130153 lost its tail after "Welcome to Mohist").
+                  echo "::notice title=stdout-tail::$(tail -n 8 "$so" | tr '\n' '|' | cut -c1-1400)"
                 fi
               else
                 echo "::notice title=stdout::no stdout.log in artifact"
