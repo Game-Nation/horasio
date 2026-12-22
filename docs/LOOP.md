@@ -153,3 +153,9 @@
 - **#636 = dezamăgit, nu măsurat**: dispatch-ul MEU a lipsit `-r arena/3d03ff18-horasio` → run-ul a executat workflow-ul de pe **main vechi 08b9b65** (66s, artifact 32KB, view-distance=8 fără perf-profile, niciun BOOT) — lecție: **la `gh workflow run` SEMPRE `-r arena/3d03ff18-horasio`**.
 - **#637 re-dispatch 20:21:32 pe branch curat** (a8b01ef = mf_hold v2 + mixin-err v2 + compress counter), același config NetworkCompressMixin-only, liniște pe runner → verdictul curat al vinovăției mixin-ului = next turn.
 - push cd1b5a5 amânat din nou (furtună) — se împinge după ce #637 termină.
+
+## DONE52 (2026-12-22 ~20:40) — testul CURAT a dovedit: mixin-ul costă 41 de jucători
+- **#637 CURAT (branch, singur pe runner, zero furtună): 50/100** (held 37, intrați 50, shards BROKE la 12-13, login med **16150ms**, keepAliveError) vs **91/100 mixins OFF** (login med 9950) → **diferența −41 jucători e a mixin-ului, măsurată corect** — reproduș identic cu #634 (50/100). `compression=NOT APPLIED` persistă, mixin-err v2 = ZERO linii de eroare (transformarea nici nu e încercată/eroarea nu se loghează), compress counter absent (fără shutdown curat).
+- **D-013 aplicat cu numărul pe masă**: NetworkCompressMixin (level-1 Deflater, câștig JDK-only, NU rust) → **scos din mixins.json (50 → 91)**. Compression revine pe poarta Forge-event după ușa login.
+- **Ușa următoarea = cei 15 pierduți la login** (91 vs 100): izolare = mod prezent + `native_off=1` (OXIHYBRID_DISABLE) → dacă 100, vinovatele sunt hook-urile/kernii în runtime; dacă 91, e prezența clasei/jar-ului.
+- push-urile cd1b5a5+72723ea+DONE52 merg ACUM (niciun hold nu rulează — furtuna nu strică măsurătoarea).
