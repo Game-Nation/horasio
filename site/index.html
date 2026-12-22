@@ -241,7 +241,7 @@ h2 .n{font-size:.72em}
   </div>
   <div class='rule bad'><b>Regula: OxiHybrid trebuie să bată tot</b><p>Build-ul nostru nu e în măsurătoare, deci regula <b>nu</b> e îndeplinită — nu pentru că e mai lent, ci pentru că nu a rulat. Nu se poate câștiga o cursă la care nu ai fost.</p></div>
   <div class='tldr'><b>Cu modurile instalate</b><p>Nicio rulare cu moduri încă. Lista se ia din <code>tools/ci/modlist.txt</code>.</p></div>
-  <p class="verdict">Cel mai ieftin per jucător, din datele de azi: <b>CatServer 1d8d6313 fără Rust</b> cu 0.09 % CPU per jucător (interval 0.09–0.09, 1 rulări). Barele gri deschis arată intervalul, nu doar mediana: dacă intervalele a două rânduri se suprapun, ordinea dintre ele nu e susținută de date.<br><b>Ce a schimbat Rust</b>, per server: CatServer 1d8d6313: 0.09 → 0.19 % (+111 % CPU mai scump, intervale separate).<br><b>Niciun server nu a devenit măsurabil mai ieftin cu Rust.</b> Nici măcar unde mediana a scăzut: diferența e mai mică decât împrăștierea dintre rulările aceleiași configurări, deci nu se poate spune că vine de la Rust. În runda asta modul nu a intrat în calea fierbinte — vezi <code>/rust.html</code> pentru ce ar trebui să facă.</p>
+  <p class="verdict">Cel mai ieftin per jucător, din datele de azi: <b>CatServer 1d8d6313 fără Rust</b> cu 0.20 % CPU per jucător (interval 0.20–0.20, 1 rulări). Barele gri deschis arată intervalul, nu doar mediana: dacă intervalele a două rânduri se suprapun, ordinea dintre ele nu e susținută de date.<br><b>Ce a schimbat Rust</b>, per server: CatServer 1d8d6313: 0.20 → 0.27 % (+35 % CPU mai scump, intervale separate).<br><b>Niciun server nu a devenit măsurabil mai ieftin cu Rust.</b> Nici măcar unde mediana a scăzut: diferența e mai mică decât împrăștierea dintre rulările aceleiași configurări, deci nu se poate spune că vine de la Rust. În runda asta modul nu a intrat în calea fierbinte — vezi <code>/rust.html</code> pentru ce ar trebui să facă.</p>
   <div class="split">
     <div>
       <b>Timp până la „Done” (mediană, 3 rulări)</b>
@@ -256,7 +256,7 @@ h2 .n{font-size:.72em}
       e de 0,2 GB, adică sub o rundă de GC.</p>
     </div>
   </div>
-  <div class="grp"><div class="gnm">CatServer 1d8d6313</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:100.0%"></div><div class="range" style="left:100.0%;width:0.6%"></div></div><div class="val"><b>0.19 %</b><span>0.19–0.19 · 1 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:47.4%"></div><div class="range" style="left:47.4%;width:0.6%"></div></div><div class="val"><b>0.09 %</b><span>0.09–0.09 · 1 rulări</span></div></div></div>
+  <div class="grp"><div class="gnm">CatServer 1d8d6313</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:100.0%"></div><div class="range" style="left:100.0%;width:0.6%"></div></div><div class="val"><b>0.27 %</b><span>0.27–0.27 · 1 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:74.1%"></div><div class="range" style="left:74.1%;width:0.6%"></div></div><div class="val"><b>0.20 %</b><span>0.20–0.20 · 1 rulări</span></div></div></div>
   <div class="honest">
     <b>Ce înseamnă (și ce nu) cifrele astea</b>
     <p><b>Boții nu sunt jucători.</b> Un bot intră, ține conexiunea și răspunde la
@@ -286,7 +286,7 @@ h2 .n{font-size:.72em}
   <table>
     <thead><tr><th>Server</th><th>Varianta</th><th>Jucători</th><th>CPU %/jucător</th>
     <th>TPS (5s)</th><th>Overrun-uri</th><th>Pornire s</th><th>RAM MB</th><th>Rulări</th></tr></thead>
-    <tbody><tr><td>CatServer 1d8d6313</td><td>fără Rust</td><td class='n'>100 / 0</td><td class='n'>0.09</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>41</td><td class='n'>1637</td><td class='n'>1</td></tr><tr><td>CatServer 1d8d6313</td><td>cu Rust</td><td class='n'>100 / 1</td><td class='n'>0.19</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>28</td><td class='n'>1645</td><td class='n'>1</td></tr></tbody>
+    <tbody><tr><td>CatServer 1d8d6313</td><td>fără Rust</td><td class='n'>100 / 1</td><td class='n'>0.20</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>39</td><td class='n'>1610</td><td class='n'>1</td></tr><tr><td>CatServer 1d8d6313</td><td>cu Rust</td><td class='n'>100 / 1</td><td class='n'>0.27</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>32</td><td class='n'>1657</td><td class='n'>1</td></tr></tbody>
   </table>
   </div>
   <p class="note">
