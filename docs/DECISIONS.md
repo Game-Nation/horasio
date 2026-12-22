@@ -161,3 +161,15 @@ Regula absoluta a ownerului (depinde de istoria proiectului): **NU mai comparam 
 - SCOSI DEFINITIV (performanta mai mica / timp pierdut): Arclight (60/100), Oxihybrid (7/100 cu pluginuri), CatServer (82% vechi; testul #18 51103501284 CANCELAT - nu mai comparam), Magma (EOL), Tenet (mort), Kettle (mort), Crucible (doar rezerva de urgenta, netestata), Cardboard/Banner/Sponge (alt loader / fara licenta).
 - **TOT ce inseamna optimizare rust = se integreaza PE MOHIST, maxim, fara sa rupa 100/100**: (1) bisect mixin ChunkListReuse (scos in 4e89a16, A/B redispatchat), (2) extractor GC off-heap (D-011), (3) restul kernel-urilor (net_stage, afk, frame-cache...) pe calea dovedita.
 - Orice hibrid care ne pierde timpul = SCOS DIN START. Un singur castigator, merge inainte.
+
+## D-013 (2026-12-22): Two-tier mod policy (owner rule, verbatim intent)
+- **GAMEPLAY mods (sacred):** additional-guns, cfm, cgm, emotecraft, mapperbase,
+  modernlife, obfuscate, pamhc2foodcore, Pizzaland, player-animation-lib,
+  roadstuff, selene, supplementaries, vehicle-mod, voicechat — NEVER removed,
+  never replaced; if one crashes it is reported (owner rule 2026-12-04 stands).
+- **PERFORMANCE/VISUAL mods (conditional):** connectivity, ferritecore, lazydfu,
+  modernfix (and any future perf-class jar) — each must beat or complement the
+  Rust kernels in an A/B on the same hold; one that holds the server back is
+  REMOVED with its number shown (owner authorization 2026-12-20 + this rule).
+  Performance belongs to Rust first (owner: "performanța doar din Rust").
+- MCMT remains the only historically dropped mod (2/2 evidence).
