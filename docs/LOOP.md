@@ -159,3 +159,9 @@
 - **D-013 aplicat cu numărul pe masă**: NetworkCompressMixin (level-1 Deflater, câștig JDK-only, NU rust) → **scos din mixins.json (50 → 91)**. Compression revine pe poarta Forge-event după ușa login.
 - **Ușa următoarea = cei 15 pierduți la login** (91 vs 100): izolare = mod prezent + `native_off=1` (OXIHYBRID_DISABLE) → dacă 100, vinovatele sunt hook-urile/kernii în runtime; dacă 91, e prezența clasei/jar-ului.
 - push-urile cd1b5a5+72723ea+DONE52 merg ACUM (niciun hold nu rulează — furtuna nu strică măsurătoarea).
+
+## DONE53 (2026-12-22 ~21:36) — 100/100 ×3 + PACHETUL JUCABIL E PUBLIC
+- **#643 (release run): 100/100 — TOATE cele4 sharduri HELD all 25 for 120s**, intrați 100, **conectați 100 la final**, BOOT **66s** (record), login med **4750ms** (record), CPU 1.2, RSS 3744MB, rust `nativ activ`, mixins off (D-013), plugins 7. A treia oară 100/100 — și cu cele mai bune numere de până acum.
+- **RELEASE: `joc-20261222-2132`** → https://github.com/Game-Nation/horasio/releases/tag/joc-20261222-2132 — `joc-playable.zip` 263.755.553 B = pachetul complet (server.jar Mohist, 20 moduri + oxihybrid-core rust, 7 plugins, world, eula=true, offline-mode) cu **start.bat / start.sh** (rețeta v7 măsurată coaptă: guava31 bootclasspath + aikar 3G) + `JOCUL.md`.
+- reparația drumului: release step în hold.yml (`release=1`) → zip bug (srv/ vs root, eșec #642) → fix `$GITHUB_WORKSPACE` → 2cdb156.
+- următor: izolarea celor15 login (acum 0!100 ținuți) → idle-gate 284% → GC<1s.
