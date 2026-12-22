@@ -117,3 +117,22 @@
 **Ce rămâne obligatoriu (neschimbat):** clienții reali 1.16.5 se conectează (wire-ul protocolului rămâne vanilla), modurile + pluginurile ownerului rămân 10 ce funcționale (nu neapărat stabile), zero moduri/pluginuri de performanță, zero tăieri de server pentru a arăta bine în TPS, EULA/offline-mode neschimbate.
 **Ce se deblochează:** optimizări interne care schimbă ordinea/interiorul fără să schimbe contractul de rețea — cache de frame comprimat (SharedFrames), batch per-tick per-client (Pumpkin #4638), tracking-cadence interioare, run-ahead pe lucru pur, regiuni de tick — acolo unde măsurătoarea le dă câștig (anti-lesiuni: region-ticking/crowd = 0 câștig la Pumpkin, NU se repetă fără măsurătoare proprie).
 **Primul efect concret:** `packet_zlib` primește frame-cache transparent în `packetDeflate` (harvest horizon server-next.md §5 + §5.3) — comprimă o dată, aceleași bytes la N jucători; lovitura se decide prin memcmp, nu prin hash.
+
+## D-011 (2026-12-22) — HIBRIDUL UNIC + DECIZIA GC ACUM
+
+**Lista hibrizilor care EXISTA pentru stack-ul ownerului (MC 1.16.5, Forge + Bukkit, modurile owner + 14 pluginuri), doar cei cu performanta maxima:**
+
+| Hibrid | Exista? | dovada masurata (NOI) | Verdict |
+|---|---|---|---|
+| **Mohist 1.16.5** (build 362, API oficial) | DA — boot cu fix v7 `-javaagent -cp guava31+failureaccess` | **100/100 tinuti x2 (51076272492, 51082628982), GC 2.72s, CPU 1.3, boot 74s, 7 pluginuri, 0 erori** | **ALES — UNICUL cu 100% cu moduri+pluginuri** |
+| Arclight | DA | plafon **60/100**, GC 6.44s, CPU 1.9, shards held 0-1 | iesit (pierde la toate) |
+| Oxihybrid (propriul nostru) | DA | 100/100 DOAR fara pluginuri; **cu 6 pluginuri = 7/100 (colaps)** | iesit (nu duce stack-ul ownerului) |
+| CatServer / catserver-rust | DA | WHO-WON vechi: 82% < oxihybrid | iesit |
+| Magma 1.16.5 | DA dar **EOL + AGPL** | citit-only, mort | iesit |
+| Tenet 1.16.5 | DA dar build sursa **mort** (3x gradlew :mcp esec) | imposibil de masurat | iesit |
+| Crucible / Thermos / Kettle / Cardboard / Banner | exista pe alte versiuni / nechestionate 1.16.5 | zero masuratori pe stack-ul nostru | iesit (fara dovada maxima) |
+| Forge pur / stock / Paper / Fabric | nu sunt hibrizi Forge+Bukkit sau fara mods owner | 81% / 58% / nu ruleaza mods | iesit |
+
+**DECIZIE 1 = hibridul unic: MOHIST.** Toate celelante ies imediat (cei prosti = masurat mai slab, morti, sau fara dovada 100%).
+
+**DECIZIE 2 = GC: EXTRACTOR (off-heap in Rust), NU "GC in Rust".** Motiv tehnic: JVM-ul detine heap-ul si GC-ul lui NU poate fi inlocuit — dar GC-ul DEVINE INVISIBLE daca heap-ul nu mai are ce colecta. Calea castigatoare (dovedita de ForgeRust v1.0.0, reimplementata curat MIT): **extractor = mutam datele mari/statice OFF-HEAP in magazine Rust** (lang, retete, structuri, sprite, sectiuni chunk, retele) + **supervizor de memorie** (trim/uncommit la presiune) — Java doar citeste prin DirectByteBuffer, R-700 = zero upcalls. Rezultatul tinta: GC ~0 pause peste o zi, exact ce cere ownerul ("sa nu existe gc"). PRIMUL SLICE: kernel `gc_watch` (esantionare presiune + raport) + extractor magazin static.
