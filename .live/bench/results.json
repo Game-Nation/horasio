@@ -17,30 +17,30 @@
     "name": "arclight-1025",
     "port": 25701,
     "state": "measured",
-    "boot_seconds": 110.6,
-    "rss_mb": 2058,
-    "threads": 60,
-    "idle_cpu_pct": 123.81,
-    "cpu_seconds_per_min": 74.28
+    "boot_seconds": 129.6,
+    "rss_mb": 2067,
+    "threads": 67,
+    "idle_cpu_pct": 179.61,
+    "cpu_seconds_per_min": 107.77
   },
   {
     "name": "catserver",
     "port": 25702,
     "state": "measured",
-    "boot_seconds": 181.6,
-    "rss_mb": 2019,
-    "threads": 71,
-    "idle_cpu_pct": 170.17,
-    "cpu_seconds_per_min": 102.1
+    "boot_seconds": 173.4,
+    "rss_mb": 2026,
+    "threads": 64,
+    "idle_cpu_pct": 158.2,
+    "cpu_seconds_per_min": 94.92
   },
   {
     "name": "mohist",
     "port": 25703,
     "state": "measured",
-    "boot_seconds": 95.4,
-    "rss_mb": 2110,
-    "threads": 70,
-    "idle_cpu_pct": 285.52,
-    "cpu_seconds_per_min": 171.31
+    "boot_seconds": 117.3,
+    "rss_mb": 2059,
+    "threads": 68,
+    "idle_cpu_pct": 272.35,
+    "cpu_seconds_per_min": 163.41
   }
 ]
