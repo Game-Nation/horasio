@@ -834,7 +834,8 @@ jobs:
           - `eula=true` e deja setat; heap 3G cu flagurile Aikar (cele de la 100/100).
           - Intrările grele (`world/`, `libraries/`) sunt intenționate: pachetul pornește fără internet.
           MD
-          (cd "$dir" && zip -qr ../../joc-playable.zip .)
+          (cd "$dir" && zip -qr "$GITHUB_WORKSPACE/joc-playable.zip" .)
+          ls -la "$GITHUB_WORKSPACE/joc-playable.zip"
           tag="joc-$(date -u +%Y%m%d-%H%M)"
           gh release create "$tag" joc-playable.zip \
             --title "Joc jucabil: Mohist + rust ($(date -u +%Y-%m-%d))" \
