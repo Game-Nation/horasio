@@ -11,15 +11,7 @@
 # Forums: http://www.spigotmc.org/
 
 config-version: 12
-messages:
-  whitelist: You are not whitelisted on this server!
-  unknown-command: Unknown command. Type "/help" for help.
-  server-full: The server is full!
-  outdated-client: Outdated client! Please use {0}
-  outdated-server: Outdated server! I'm still on {0}
-  restart: Server is restarting
 settings:
-  save-user-cache-on-stop-only: false
   timeout-time: 60
   restart-on-crash: true
   restart-script: ./start.sh
@@ -30,6 +22,7 @@ settings:
   moved-wrongly-threshold: 0.0625
   moved-too-quickly-multiplier: 10.0
   log-villager-deaths: true
+  save-user-cache-on-stop-only: false
   netty-threads: 4
   debug: false
   attribute:
@@ -39,13 +32,14 @@ settings:
       max: 2048.0
     attackDamage:
       max: 2048.0
-stats:
-  disable-saving: false
-  forced-stats: {}
+messages:
+  restart: Server is restarting
+  whitelist: You are not whitelisted on this server!
+  unknown-command: Unknown command. Type "/help" for help.
+  server-full: The server is full!
+  outdated-client: Outdated client! Please use {0}
+  outdated-server: Outdated server! I'm still on {0}
 commands:
-  tab-complete: 0
-  send-namespaced: true
-  log: true
   spam-exclusions:
   - /skill
   silent-commandblock-console: false
@@ -54,10 +48,16 @@ commands:
   - summon
   - testforblock
   - tellraw
+  log: true
+  tab-complete: 0
+  send-namespaced: true
 advancements:
   disable-saving: false
   disabled:
   - minecraft:story/disabled
+stats:
+  disable-saving: false
+  forced-stats: {}
 players:
   disable-saving: false
 world-settings:
@@ -85,14 +85,14 @@ world-settings:
     mob-spawn-range: 6
     wither-spawn-sound-radius: 0
     view-distance: default
+    item-despawn-rate: 6000
+    enable-zombie-pigmen-portal-spawns: true
     hanging-tick-frequency: 100
-    nerf-spawner-mobs: false
     arrow-despawn-rate: 1200
     trident-despawn-rate: 1200
     zombie-aggressive-towards-villager: true
-    item-despawn-rate: 6000
-    enable-zombie-pigmen-portal-spawns: true
     end-portal-sound-radius: 0
+    nerf-spawner-mobs: false
     entity-activation-range:
       animals: 32
       monsters: 32
