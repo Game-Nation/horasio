@@ -1,4 +1,4 @@
 {
-  "note": "every downloadable 1.16.5 hybrid, plus vanilla control",
-  "at": "2026-12-06T17:11:32Z"
+  "note": "mohist retry: previous run raced the patch (died on guava20 -jar); HEAD has the -javaagent/-cp launch",
+  "at": "2026-12-22T16:59:21Z"
 }
