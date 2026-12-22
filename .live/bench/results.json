@@ -17,21 +17,21 @@
     "name": "arclight-1025",
     "port": 25701,
     "state": "measured",
-    "boot_seconds": 131.7,
-    "rss_mb": 2088,
-    "threads": 60,
-    "idle_cpu_pct": 119.99,
-    "cpu_seconds_per_min": 72.0
+    "boot_seconds": 125.1,
+    "rss_mb": 2010,
+    "threads": 62,
+    "idle_cpu_pct": 175.28,
+    "cpu_seconds_per_min": 105.17
   },
   {
     "name": "catserver",
     "port": 25702,
     "state": "measured",
-    "boot_seconds": 149.0,
-    "rss_mb": 2038,
+    "boot_seconds": 180.9,
+    "rss_mb": 2041,
     "threads": 65,
-    "idle_cpu_pct": 140.06,
-    "cpu_seconds_per_min": 84.04
+    "idle_cpu_pct": 155.06,
+    "cpu_seconds_per_min": 93.04
   },
   {
     "name": "mohist",
@@ -39,12 +39,12 @@
     "state": "died",
     "boot_seconds": null,
     "tail": [
-      "[16:39:33 INFO]: [java.lang.ThreadGroup:uncaughtException:1059]: \t... 6 more",
-      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: Caused by: java.lang.NoSuchMethodError: 'java.util.stream.Collector com.google.common.collect.Immuta",
-      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.world.GameRules.<init>(GameRules.java:103)",
-      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.MinecraftServer.<clinit>(MinecraftServer.java:177)",
-      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.Main.main(Main.java:117)",
-      "[16:39:33 INFO]: [java.lang.Throwable:printStackTrace:648]: \t... 12 more"
+      "[17:10:38 INFO]: [java.lang.ThreadGroup:uncaughtException:1059]: \t... 6 more",
+      "[17:10:38 INFO]: [java.lang.Throwable:printStackTrace:648]: Caused by: java.lang.NoSuchMethodError: 'java.util.stream.Collector com.google.common.collect.Immuta",
+      "[17:10:38 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.world.GameRules.<init>(GameRules.java:103)",
+      "[17:10:38 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.MinecraftServer.<clinit>(MinecraftServer.java:177)",
+      "[17:10:38 INFO]: [java.lang.Throwable:printStackTrace:648]: \tat net.minecraft.server.Main.main(Main.java:117)",
+      "[17:10:38 INFO]: [java.lang.Throwable:printStackTrace:648]: \t... 12 more"
     ]
   }
 ]
