@@ -1338,6 +1338,10 @@ jobs:
                 #    10-cap cannot eat the frames: the Caused-by line plus the
                 #    six frames under it = which class calls the missing method.
                 echo "::notice title=stack::$(grep -a -A6 -m1 'NoSuchMethodError' "$so" 2>/dev/null | tr '\n' '|' | cut -c1-1400)"
+                # parent exception + frames around the FIRST Caused-by (one
+                # joined notice): the CNFE line alone never names the plugin
+                # that threw it (51076272492 EssentialsLogger needed -B3).
+                echo "::notice title=cause-ctx::$(grep -a -B3 -A8 -m1 'Caused by' "$so" 2>/dev/null | tr '\n' '|' | cut -c1-1400)"
                 # 2) then the plain chain, three lines max (cap is 10)
                 if grep -qa "Caused by" "$so"; then
                   grep -a "Caused by\|Exception in thread" "$so" | head -3 | while IFS= read -r l; do
