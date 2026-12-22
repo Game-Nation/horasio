@@ -1,7 +1,7 @@
 | # | Candidate | Variant | CPU %/player (median) | range | runs | TPS 5s | overruns | boot s | RAM MB |
 |---|---|---|---|---|---|---|---|---|---|
-| – | catserver | rust | **not ranked** (one run) | — | 1 | 20.0 | 0.0 | 43.0 | 1653.0 |
-| – | catserver | stock | **not ranked** (one run) | — | 1 | 20.0 | 0.0 | 38.0 | 1622.0 |
+| – | catserver | rust | **not ranked** (one run) | — | 1 | 20.0 | 0.0 | 28.0 | 1640.0 |
+| – | catserver | stock | **not ranked** (one run) | — | 1 | 20.0 | 0.0 | 41.0 | 1643.0 |
 
 A cell needs two or more successful runs to be ranked. `tied` means its
 range overlaps the cell above it: the ordering between them is not supported.
