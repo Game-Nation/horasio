@@ -113,9 +113,33 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
 
     log = open(game_dir / "boot.log", "wb")
     t0 = time.time()
+    if name == "mohist":
+        # Mohist 1.16.5 cannot boot with -jar (guava20 GameRules crash, measured
+        # 50828352118) and refuses bare -cp without the agent. Official recipe:
+        # -javaagent:<jar> + -cp guava31:failureaccess:<jar>, same heap/flags
+        # as every other candidate so the idle numbers stay comparable.
+        import urllib.request
+        guava = game_dir / "guava31.jar"
+        fa = game_dir / "failureaccess.jar"
+        if not guava.exists():
+            urllib.request.urlretrieve(
+                "https://repo1.maven.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar",
+                guava,
+            )
+        if not fa.exists():
+            urllib.request.urlretrieve(
+                "https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
+                fa,
+            )
+        cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
+               f"-javaagent:{jar.resolve()}",
+               "-cp", f"{guava}:{fa}:{jar.resolve()}",
+               "net.minecraftforge.server.ServerMain", "nogui"]
+    else:
+        cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
+               "-jar", str(jar.resolve()), "nogui"]
     proc = subprocess.Popen(
-        [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
-         "-jar", str(jar.resolve()), "nogui"],
+        cmd,
         cwd=str(game_dir), stdout=log, stderr=subprocess.STDOUT,
         start_new_session=True,   # survives a signal to this process
     )
