@@ -1,40 +1,42 @@
-# Pluginurile reale — cele7 care lipsesc din măsurătoare
+# Pluginurile reale ale ownerului — inventar, alegere, predare (2026-12-23)
 
-Owner-ul a întrebat (2026-12-23) dacă pluginurile din pachet sunt doar de test.
-Răspunsul, din `bench/lineup/plugins.json` (sursa de adevăr):
+Ownerul a dat lista reală de pe serverul lui (52 de nume, „nu te lua după versiune")
+și a cerut: **nu neapărat toate — înlocuite cu altele mai bune și mai light, tu alegi ce scoatem.**
 
-## Cele7 care SE MĂSOARĂ deja în fiecare rulare (au URL + sha1)
-| jar | sursă |
-|---|---|
-| EssentialsX-2.19.7.jar | GitHub release oficial |
-| EssentialsXAntiBuild-2.19.7.jar | idem |
-| EssentialsXChat-2.19.7.jar | idem |
-| EssentialsXProtect-2.19.7.jar | idem |
-| EssentialsXSpawn-2.19.7.jar | idem |
-| Vault.jar (1.7.3) | idem |
-| ProtocolLib.jar (4.8.0 — ultima cu suport 1.16.5) | idem |
+## Alegerea noastră: 48 păstrate, 4 scoase
 
-## Cele7 care LIPSESC (`url` gol = refuzăm să le inventăm)
-| jar | de ce nu-l are proiectul |
-|---|---|
-| LuckPerms-Bukkit-5.5.71.jar | Hangar, fără URL stabil; **5.5 cere Java 11, serverul bench are Java 8** (a fost mutat în plugins-off pe rularea reală) |
-| SkinsRestorer.jar | GitHub-ul are MOD-ul (Fabric/NeoForge); pluginul Bukkit e de pe Hangar — **dar release-urile noi15.x au `SkinsRestorer.jar`** |
-| Chunky-1.2.217.jar | Hangar (pop4959/Chunky nu are releases) |
-| worldedit-bukkit-7.2.5-dist.jar | EngineHub nu publică pe GitHub |
-| worldguard-bukkit-7.0.5-dist.jar | idem |
-| claimchunk-0.0.22.jar | ckenx/ClaimChunk fără release asset (repo-ul s-a mutat) |
-| Cuantic-Brand-1.7.7.jar | **pluginul ownerului** — doar el îl are |
+### SCOASE (4) — cu motivul legat de regulă (viteză, fără să stricăm gameplay-ul)
+| scos | de ce | cu ce rămâne |
+|---|---|---|
+| HolographicDisplays | dublon, mai greu pe pachete | **DecentHolograms-2.8.9** (deja în listă) |
+| ChatManager_3.7.7 | dublon de chat | **EssentialsXChat-2.20.1** |
+| Clearlag | șterge dropurile jucătorilor = gameplay pierdut; lag-ul de entitati îl rezolvă **kernels Rust** (entity_culling) | kernelii noștri |
+| ImageMaps | cel mai greu utilitar: randare continuă de hârtii = pachete + server-thread non-stop | — |
 
-## Cum le primim (o singură cale, două variante)
-1. **Drag-and-drop într-un GitHub release** al acestui repo (ex. tag `pluginuri`),
-   cele7 fișiere exact cu numele din tabel → `fetch_plugins.py` le ia de acolo,
-   verifică sha1 și le pune în `plugins/`. sha1-ul îl scriem după prima primire.
-2. **URL-uri directe** (Hangar / EngineHub / luckperms.net) — runnerul are internet
-   nelimitat; le punem în `plugins.json`, sha1-ul tot după prima descărcare.
+### PĂSTRATE (48) — toate celelalte, inclusiv:
+- **nucleu**: EssentialsX-2.20.1 + Spawn + Chat, Vault, ProtocolLib, **LuckPerms-5.4.131 (Java 8 — rezolvă blocajul Java 11)**, AuthMe (offline-mode), LiteBans, Vulcan
+- **lume/hărți**: WorldEdit-7.2.16 + WorldGuard-7.0.5, griefdefender (înlocuiește ClaimChunk), Chunky-1.2.164, Multiverse-Core, OreRegenerator
+- **economy/shop**: Shopkeepers, EconomyShopGUI, DeluxeMenus, CommandItems, ItemEdit, slotmachine, PuzzlePayday
+- **UI/social**: TAB, PixelMOTD, PlaceholderAPI, HeadDatabase, DecentHolograms, eGlow, SkinsRestorer
+- **gameplay**: Citizens, Skript (cel mai greu — se urmărește cu spark), Handcuffs, Robbery, BetterRevive, ExamsPlus, TicketSystem, Resources, IronDoors, FindPlayer, PlayTimes, zItemStacker (stacking-ul SCade entități)
+- **unealte**: **spark** (profilerul — îl vrem ca să măsurăm pe ceilalți), ConsoleSpamFix, BanItem, NexEngine, item-nbt-api, Spigot-CommandSigns, MyCommand, ChatManager scos, ClaimChunk păstrat ca opțiune, Cuantic-Brand păstrat ca opțiune
 
-## Ce urmează după primire
-- `plugins.json`: cele7 primesc `url` + `sha1` → `fetch_plugins.py` complet;
-- fiecare hold raportează `pluginuri plasate:14 / încărcate:14` (numărate din logul serverului);
-- LuckPerms: versiunea Java 8 (5.4.x) SAU bench-ul trece pe Java 11 — decizie de stack,
-  se ia după ce știm ce rulează producția ownerului;
-- A/B: rulare cu14 vs7, ca să vedem costul real al punții pe pluginuri.
+### Versiunile ownerului prevalează unde diferă
+- EssentialsX **2.20.1** (manifestul măsoară 2.19.7, singurul cu URL+sha1 verificat)
+- worldedit **7.2.16** (manifest: 7.2.5→actualizat), Chunky **1.2.164** (actualizat), LuckPerms **5.4.131** (actualizat, Java 8)
+
+## Starea manifestului (`bench/lineup/plugins.json`)
+- **51 intrări: 7 fetchabile** (URL+sha1, se descarcă singure în fiecare rulare) **+ 44 fără URL**
+  (refuzăm să inventăm surse — scriu „de predat", nu se prefac).
+- `fetch_plugins.py --check` funcționează pe toate cele 51 și numește exact ce lipsește.
+
+## Cum predai cele 44 (două căi, alege una)
+1. **Drag-and-drop** cu fișierele (numele din manifest) într-un release al repo-ului, tag `pluginuri`
+   → le adăugăm cu `url` pe release + `sha1` calculat la prima primire → devin fetchabile în orice rulare.
+2. **URL-uri directe** (Hangar / EngineHub / spigotmc / luckperms.net) → le punem în manifest,
+   sha1 după prima descărcare; conținut greșit = respins, nu folosit.
+
+## După primire (automatic)
+- fiecare hold raportează **`pluginuri plasate: N / încărcate: N`** din logul serverului (nu din intenție);
+- A/B **48 vs 7** = costul real al punții complete pe performanță;
+- Skript + griefdefender + Vulcan se urmăresc cu spark în idle (sunt cei mai grei păstrați).
