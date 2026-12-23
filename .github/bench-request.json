@@ -1,4 +1,4 @@
 {
-  "note": "class+load log + full jstack: name the class defined every idle tick (ForgeInternalHandler->WorldWorkerManager->loadClass)",
-  "at": "2026-12-23T18:01:19Z"
+  "note": "absolute classload.log path (relative doubled inside game_dir and killed the JVM) + full jstack",
+  "at": "2026-12-23T18:06:53Z"
 }

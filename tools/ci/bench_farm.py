@@ -139,7 +139,7 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
         # bootclasspath flag Mohist still resolves guava20 -> GameRules crash
         # (bench deaths 17:21/17:45 measured).
         cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
-               f"-Xlog:class+load=info:file={game_dir}/classload.log:uptimemillis",
+               f"-Xlog:class+load=info:file={(game_dir / 'classload.log').resolve()}:uptimemillis",
                f"-Xbootclasspath/a:{guava}:{fa}",
                f"-javaagent:{jar.resolve()}",
                "-cp", f"{guava}:{fa}:{jar.resolve()}",
