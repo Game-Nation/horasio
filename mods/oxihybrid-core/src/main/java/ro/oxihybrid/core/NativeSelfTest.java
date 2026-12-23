@@ -111,6 +111,60 @@ final class NativeSelfTest {
      * bugs with three different fixes, and a single {@code false} would hide
      * which one is happening.
      */
+    /**
+     * Off-heap store on real bytes: init a 1 MiB budget, put 4 KiB, prove
+     * used() counts them, read every byte back bit-for-bit, clear.
+     *
+     * <p>This is door 2 of docs/RUST-STATUS.md C. The Rust store existed with
+     * zero Java call sites; this method is the first live consumer and its
+     * note ("static_store: used=4096 bytes ...") is what the receipt greps,
+     * so RAPORT carries the off-heap byte count of the running server.
+     */
+    private static String storeSelfTest() {
+        try {
+            final int abi = NativeLibrary.storeAbiVersion();
+            if (abi < 1) {
+                return "; static_store: ABI " + abi + " invalid";
+            }
+            int rc = NativeLibrary.storeInit(1L << 20); // 1 MiB budget
+            if (rc != 0) {
+                return "; static_store: init a refuzat (cod " + rc + ")";
+            }
+            final byte[] blob = new byte[4096];
+            for (int i = 0; i < blob.length; i++) {
+                blob[i] = (byte) (i * 31 + 7);
+            }
+            final java.nio.ByteBuffer src = java.nio.ByteBuffer.allocateDirect(blob.length);
+            src.put(blob);
+            src.flip();
+            final long key = 0x5EEDL;
+            rc = NativeLibrary.storePut(key, src, blob.length);
+            if (rc != 0) {
+                return "; static_store: put a refuzat (cod " + rc + ")";
+            }
+            final long used = NativeLibrary.storeUsed();
+            if (used < blob.length) {
+                return "; static_store: used=" + used + " sub " + blob.length + " (nu numara)";
+            }
+            final java.nio.ByteBuffer back = java.nio.ByteBuffer.allocateDirect(blob.length);
+            final int n = NativeLibrary.storeGet(key, back, blob.length);
+            if (n != blob.length) {
+                return "; static_store: get a intors " + n + ", asteptam " + blob.length;
+            }
+            for (int i = 0; i < blob.length; i++) {
+                if ((back.get(i) & 0xFF) != (blob[i] & 0xFF)) {
+                    return "; static_store: byte " + i + " difera (copy gresit)";
+                }
+            }
+            NativeLibrary.storeClear();
+            return "; static_store: " + used + " bytes off-heap, put/get egal bit-cu-bit, GC nu le mai vede";
+        } catch (UnsatisfiedLinkError e) {
+            return "; static_store: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; static_store: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
     static final class Report {
 
         /** True only if the kernel returned the expected decisions. */
@@ -194,7 +248,8 @@ final class NativeSelfTest {
             // reorders bytes is the failure that matters, and the round trip
             // checks it at the cheapest point we have.
             final String sinkNote = sinkSelfTest();
-            return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie"
+            final String storeNote = storeSelfTest();
+            return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
                     + sinkNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different

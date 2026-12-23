@@ -1499,6 +1499,16 @@ PY
     echo "  OxiAgent: ABSENT din log (premain nefolosit sau javaagent neflip)" | tee -a "$RECEIPT"
   fi
 
+  # DOOR 2 (static_store): the off-heap byte count of the RUNNING server. The
+  # self-test writes "static_store: used=N bytes ..." at boot; without this
+  # grep the number stayed in stdout.log and RAPORT never carried it.
+  stline=$(grep -a 'static_store: ' "$dir/stdout.log" 2>/dev/null | head -2 | tr '\n' '|' | cut -c1-400)
+  if [ -n "$stline" ]; then
+    printf '%s\n' "$stline" | sed 's/|/\n  static_store: /g; s/^/  static_store: /' | tee -a "$RECEIPT"
+  else
+    echo "  static_store: absent din log (self-test n-a rulat?)" | tee -a "$RECEIPT"
+  fi
+
   if [ -s "$dir/gc.log" ]; then
     say "  GC: $(python3 tools/ci/gc_parse.py "$dir/gc.log" 2>&1 | head -2 | tr '\n' ' ')"
   else
