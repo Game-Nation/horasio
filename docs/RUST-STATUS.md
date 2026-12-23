@@ -63,3 +63,15 @@ Ordinea porților:1+2 prin poarta ASM (același mecanism),3 în Java+cache,4+5 =
 - **item_stack** (candidat): un kernel care îmbină dropurile apropiate = zItemStacker mai târziu scos.
   Motivul tehnic: culling-ul (entity_cull SSE2) reduce procesarea per-vizibilitate, NU numărul de
   entități — stacking-ul taie numărul (tick + RAM + pachete). Până atunci zItemStacker rămâne.
+
+## G. HOST-urile reale ale ownerului (2026-12-23) — schimbă țintele
+| host | CPU | RAM | consecință directă |
+|---|---|---|---|
+| mic | **1 vCPU** | **4 GB** | idle-ul de **244%** măsurat azi = **2.44× capacitatea lui** → PE1 CPU rulează în pierdere; **țintă idle <100%, ideal <50%**; heap3G devine periculos (OS+native+3G > 4G) → **heap adaptiv: ~2–2.5G pe hostul mic** |
+| mare | **2 vCPU** | **12 GB** | confort RAM; CPU = regula MSPT p50 ≤16ms pe2 nuclee |
+
+- **`item_stack` nativ (întrebarea ownerului)**: DA — e în §F, iar pe hostul mic fiecare entitate
+  în plus costă dintr-un singur nucleu; ajută **mai ales în burst-uri** (lupte, mine, farms = mii de
+  dropuri), modest în liniște. Se construiește când ajungem la ușile §E (nu e blocaj pentru hostul mare).
+- **Ce devine CRITIC pe1 CPU**: (1) idle244% → coborât (JIT churn + liquid-tick + nightconfig = țintele
+  §F v4), (2) login p95 → pe1 nucleu login-ul se luptă cu tick-ul, (3) heap adaptiv ca să încapă în4GB.
