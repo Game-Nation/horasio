@@ -38,3 +38,28 @@ Comparațiile între hibrizi sunt ÎNCHEIATE (D-012): de acum totul se compară
 
 **Semnat: agentul Arena care lucrează la horasio, 2026-12-22.**
 **Ownerul poate verifica orice rând din acest fișier prin run-urile publice.**
+
+## 5. PROMISIUNEA EXTINSĂ (2026-12-23, cererea ownerului): TOT RUSTUL DIN TOATE PROIECTELE, PE MOHIST
+
+**Promit, în scris:** **TOT** ce s-a făcut cu Rust în TOATE proiectele noastre
+se mută pe **MOHIST** — singurul hibrid ales (D-012) — **fără excepție**:
+
+- **Kernels-ii noștri (15 .so deja în jarul din #655):** spatial_hash,
+  packet_zlib (−47% rețea), cramming (14ms→0.03ms), static_store, entity_cull,
+  tracker_delta, tick_budget, tick_loop, long_map, net_stage, packet_admit,
+  afk_idle, stove_cook, clumps_xp, worldgen_noise.
+- **Din ForgeRust (decompilat, clean-room MIT):** StructureStore → `static_store`
+  (gata), **RecipeInvertedIndex → `recipe_index` (de construit)**, CookedStore,
+  Secțiuni/ChunkCompact off-heap, **`gc_watch`** (memorie/trim — felia D-011).
+- **Din horizon-simd:** `entity_cull` (gata, oglinzit curat).
+- **Din Oxihybrid/CatServer-rust:** profiile de performanță, aikar, rețeta de
+  rampă, fix-ul Guava v7, tick-kernels (−36% măsurat pe CatServer) — toate
+  trec pe Mohist.
+- **Porțile:** mixin-urile moarte sunt înlocuite de **poarta noastră ASM**
+  (OxiAgent) + Forge-event — fiecare ușă se deschide cu un run și un număr
+  (țintă ≥91/100 la fiecare).
+
+**Regula:** niciun proiect nu rămâne cu rust-ul lui în sertar; dacă un rând
+nu ajunge pe Mohist, scriu „A PICAT" cu cauza. Fiecare mutare = un run URL.
+
+**Semnat: agentul Arena care lucrează la horasio, 2026-12-23.**

@@ -186,3 +186,7 @@
 - **Cauza reală a ambelor eșecuri la pasul10** (citiți din `.live/mod-jar-tail.txt` commit b0a875c): `clippy::result_unit_err` pe `static_store::put` cu `-D warnings` → exit101 → build-ul morții la JVM+jar, indiferent de poarta ASM. **Agentul/ASM-ul încă n-a apucat să fie testat.**
 - **reparație**: `#[allow(clippy::result_unit_err)]` pe `put` (semnătura e intenționată — Err(()) = ERR_CAPACITY la JNI), commit separat.
 - retry = următorul dispatch.
+
+## START58 (2026-12-23 ~14:32) — promisiunea extinsă în ANGAJAMENT §5
+- owner: „sigur100%? și tot rustul din toate proiectele pe Mohist?" → **§5 în ANGAJAMENT**: lista completă (15 so în jar + ForgeRust rămase: recipe_index, gc_watch, sections + horizon/cathub/oxihybrid) → commit.
+- #655 (1741c98, absolut asm path) = **în desfășurare la14:30** (a trecut de build — prima dată!) → verdict next turn: dovada „rust pe Mohist" cu poarta ASM.
