@@ -65,15 +65,31 @@ jobs:
         run: |
           set -euo pipefail
           D="$HOME/live-server"
-          J="$D/catserver.jar"
+          # MOHIST, NU CATSERVER — decizia D-012: un singur castigator,
+          # Mohist + rust, e build-ul permanent. API-ul oficial, sha256 propriu.
+          J="$D/server.jar"
           if [ ! -s "$J" ]; then
-            URL="https://github.com/Luohuayu/CatServer/releases/download/23.05.26-1/CatServer-1.16.5-1d8d6313-server.jar"
-            # Intai antetul: o pagina de eroare HTML salvata ca .jar porneste
-            # si apoi crapa la citirea zip-ului, cu o urma care nu spune nimic.
-            curl -fsSIL --max-time 60 "$URL" | head -5 || true
-            curl -fsSL --retry 3 --retry-delay 2 --max-time 600 -o "$J" "$URL"
-            unzip -tq "$J" >/dev/null || { echo "::error::CatServer jar nu e un zip valid"; exit 1; }
+            base="https://api.mohistmc.com/project/mohist/1.16.5"
+            curl -sS --retry 3 "$base/builds" -o /tmp/mohist-builds.json
+            id=$(jq -r '.[0].id' /tmp/mohist-builds.json)
+            sha=$(jq -r '.[0].file_sha256' /tmp/mohist-builds.json)
+            [ -n "$id" ] && [ "$id" != "null" ] || { echo "::error::Mohist builds fara id"; exit 1; }
+            curl -fsSL --retry 3 --retry-delay 2 --max-time 600 -o "$J" "$base/builds/$id/download"
+            echo "$sha  $J" | sha256sum -c - || { echo "::error::Mohist sha256 nu corespunde"; exit 1; }
+            echo "   Mohist build $id, sha256 verificat"
           fi
+          # Perechea v7 (reteta care a tinut100/100 in hold): guava31 primul
+          # in -cp si in -Xbootclasspath/a — fara ea Mohist rezolva guava20
+          # si pica la GameRules (masurat de4 ori).
+          for spec in \
+            "com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar guava31.jar" \
+            "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar failureaccess.jar"; do
+            set -- $spec
+            [ -s "$D/$2" ] || curl -fsSL --retry 3 -o "$D/$2" "https://repo1.maven.org/maven2/$1"
+            ls -l "$D/$2"
+          done
+          # eula: pastrat daca exista (lumea discului), scris daca nu
+          [ -f "$D/eula.txt" ] || printf 'eula=true\n' > "$D/eula.txt"
           ls -l "$J"
 
       - name: modurile de server, din manifest
@@ -95,6 +111,9 @@ jobs:
           # WorldEdit, Vault, claimchunk, SkinsRestorer, ProtocolLib,
           # Cuantic-Brand).
           mkdir -p "$HOME/live-server/plugins"
+          # CELE8 FETCHABILE DIN MANIFEST (SkinsRestorer15.12.7, EssentialsX,
+          # Vault, ProtocolLib...) — acelasi fetch hash-verificat ca in hold.
+          python3 tools/ci/fetch_plugins.py --dir "$HOME/live-server/plugins" 2>&1 | tail -12 || true
           np=0
           for pj in bench/lineup/srv-live/plugins/*.jar; do
             [ -f "$pj" ] || continue
@@ -219,17 +238,18 @@ jobs:
                 '# Asta e alt server, cu alt rost.' \
                 'server-ip=0.0.0.0' \
                 'server-port=25574' \
-                'online-mode=true' \
+                'online-mode=false' \
                 'level-name=world' \
-                'max-players=20' \
+                'max-players=100' \
                 'view-distance=8' \
                 'simulation-distance=6' \
                 'spawn-protection=0' \
                 'whitelist=on' \
                 'enforce-whitelist=on' \
+                'allow-flight=true' \
                 'difficulty=normal' \
                 'gamemode=survival' \
-                'motd=OxiHybrid 1.16.5 -- CatServer + Rust' \
+                'motd=OxiHybrid 1.16.5 -- Mohist + Rust (toate kernelii)' \
                 'enable-rcon=false' \
                 'enable-query=false' \
                 'sync-chunk-writes=false'
@@ -289,7 +309,7 @@ jobs:
           # ruleaza in acelasi timp. Omoara doar ce e sub bench-plugins-*
           # si ce nu asculta pe portul live (25574).
           echo "== procese java orfane din rulari vechi"
-          for pid in $(pgrep -f 'catserver.jar' 2>/dev/null); do
+          for pid in $(pgrep -f 'catserver.jar|net.minecraftforge.server.ServerMain' 2>/dev/null); do
             # pastreaza serverul live: ala asculta pe 25574 si e sub live-server
             if grep -qa 'live-server' "/proc/$pid/cmdline" 2>/dev/null; then
               continue
@@ -384,6 +404,13 @@ jobs:
           # formatMsgNoLookups: Log4Shell, CVSS 10, iar 1.16.5 e in intervalul
           # afectat (documentul owner-ului).
           rm -f live.log
+          # RETETA v7 COMPLETA (identica cu hold-ul care a tinut100/100):
+          # -javaagent:server.jar (Mohist), -javaagent:oxihybrid (poarta ASM),
+          # -Xbootclasspath/a + -cp cu guava31 PRIMUL, main class explicit.
+          export OXI_JAR=server.jar
+          export OXI_CP="$D/guava31.jar:$D/failureaccess.jar:$D/server.jar"
+          export OXI_MAIN=net.minecraftforge.server.ServerMain
+          export OXI_FLAGS="-Xms4G -Xmx4G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar -javaagent:$D/mods/oxihybrid-core.jar -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
           setsid nohup "$D/run-live.sh" >/dev/null 2>&1 < /dev/null &
           # `$!` e PID-ul procesului setsid, care devine run-live.sh (un bash
           # de ~3 MB). JVM-ul e copilul LUI. De aceea "memorie: 3 MB" aparea
