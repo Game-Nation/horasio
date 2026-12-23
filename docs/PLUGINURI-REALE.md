@@ -58,3 +58,19 @@ Ownerul a dat lista reală de pe serverul lui (52 de nume, „nu te lua după ve
 | **URMĂRIȚI CU SPARK** | Skript, griefdefender, Vulcan, Citizens, Shopkeepers, TAB, LiteBans | cei mai grei păstrați — se măsoară, nu se presupune |
 
 Rezultat: **47 rămân** (48 − NexEngine), **5 scoase în total** (4 de la alegere + NexEngine după cercetare).
+
+## v4 — ConsoleSpamFix: scos (întrebarea ownerului) + scara Java confirmată
+
+**„ConsoleSpamFix chiar ai nevoie, chiar ajută?" — NU, și iată dovada:**
+1. **Castigul e doar igiena de log**, nu performanță — iar filtrarea însăși face match pe fiecare linie scrisă (cost, nu pavăză).
+2. **Pericol de măsurare**: configurațiile lui ascund linii precum `Can't keep up! Is the server overloaded?` — exact ce citesc grep-urile noastre. Un plugin care **poate ascunde lag-ul** n-are ce căuta într-un benchmark a cărui regulă e „absența avertismentelor nu dovedește lipsa lagului".
+3. Creșterea logului o rezolvă rotația de loguri.
+
+**Scara Java (ownerul are dreptate100%):** hibrizii1.16.5 **nu merg pe toate Java-urile**.
+- bench-ul nostru = **Java11** (dovadă în stivele jstack: `java.base@11.0.33.1`),
+- serverul real al ownerului = **Java8**,
+- plafonul pentru Forge/Mohist1.16.5 = **Java11**, **Java17 = imposibil**.
+De aia au fost refuzate: AuthMe6 (Java17+), ConsoleSpamFix Reborn (Java17+1.18+), DeluxeMenus Modern (Java17/Paper).
+**LuckPerms5.4.131** a fost alegerea corectă a ownerului: merge și pe8, și pe11.
+
+**Total:46 rămân din lista ownerului** (5+1 scoase: HolographicDisplays, ChatManager, Clearlag, ImageMaps, NexEngine, ConsoleSpamFix).
