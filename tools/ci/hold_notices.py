@@ -28,7 +28,7 @@ KEYS = re.compile(
     r"|^\s+at "
     # WHY an injection did not apply: Mixin prints the reason once, and it was
     # invisible (no keyword matched) while "compression=NOT APPLIED" showed.
-    r"|mixin-err: |compress: |OxiAgent: |static_store: |InvalidInjection|Could not find @|mixin apply|org\.spongepowered\.asm\.mixin\.transformer"
+    r"|mixin-err: |compress: |OxiAgent: |static_store: |tick: |TICK_AGENT |InvalidInjection|Could not find @|mixin apply|org\.spongepowered\.asm\.mixin\.transformer"
 )
 ROW = re.compile(r"=== (\S+) ===")
 

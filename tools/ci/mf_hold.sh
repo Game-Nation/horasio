@@ -885,6 +885,25 @@ PY
   # class from the jar MANIFEST (probe 51044986084): v3 tried
   # net.minecraft.server.Main = ClassNotFoundException (1.16.5 has no such
   # class; Mohist's real entry is net.minecraftforge.server.ServerMain).
+  # TICK p50 ON THE CURRENT BUILD (owner order, 2026-12-23): the -50% tick
+  # record came from an old A/B and the hold never repeated it, so RAPORT
+  # carried no ms/tick. TickAgent instruments MinecraftServer.func_71217_p
+  # (SRG names are stable on 1.16.5) and writes start_epoch_ms,duration_ns
+  # for every tick; the receipt prints p50/p95 from that CSV.
+  TICK_FLAG=""
+  OUTABS=$(cd "$OUT" && pwd)
+  TICKJAR="$OUTABS/tick-agent.jar"
+  TICKCSV="$OUTABS/ticks.csv"
+  if [ ! -s "$TICKJAR" ]; then
+    bash tools/ci/tick_agent/build.sh "$OUTABS/ta" >/dev/null 2>&1 || true
+    [ -s "$OUTABS/ta/tick-agent.jar" ] && cp -f "$OUTABS/ta/tick-agent.jar" "$TICKJAR"
+  fi
+  if [ -s "$TICKJAR" ]; then
+    TICK_FLAG="-javaagent:$TICKJAR=$TICKCSV"
+    say "  tick-agent: pornit ($TICKJAR)"
+  else
+    say "  tick-agent: BUILD ESUAT (fara ms/tick in rularea asta)"
+  fi
   if [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
     # server.jar bare = correct AFTER the launch's `cd "$dir"`; guava entry
     # must be absolute (see mohist_build). Main-Class from the jar MANIFEST.
@@ -899,10 +918,10 @@ PY
     # (50/100 and 43/100 vs 91-100 off) -- this is the replacement seam.
     OXI_AGENT=""
     [ -s "$dir/mods/oxihybrid-core.jar" ] && OXI_AGENT="-javaagent:mods/oxihybrid-core.jar"
-    row_launch="-javaagent:server.jar $OXI_AGENT -cp $MOHIST_GUAVA_JAR${MOHIST_FAIL_JAR:+:$MOHIST_FAIL_JAR}:server.jar net.minecraftforge.server.ServerMain"
+    row_launch="-javaagent:server.jar $OXI_AGENT $TICK_FLAG -cp $MOHIST_GUAVA_JAR${MOHIST_FAIL_JAR:+:$MOHIST_FAIL_JAR}:server.jar net.minecraftforge.server.ServerMain"
     say "  launch: -javaagent + -cp guava31+failureaccess-first (v7)"
   else
-    row_launch="-jar server.jar"
+    row_launch="$TICK_FLAG -jar server.jar"
   fi
   if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
     rm -f "$dir/region-console.fifo"
@@ -1515,6 +1534,23 @@ PY
     printf '%s\n' "$stline" | sed 's/|/\n  static_store: /g; s/^/  static_store: /' | tee -a "$RECEIPT"
   else
     echo "  static_store: absent din log (self-test n-a rulat?)" | tee -a "$RECEIPT"
+  fi
+
+  # ms/tick from the agent's CSV -- the number the owner asked to prove on
+  # the CURRENT build, not the old A/B.
+  _ta=$(grep -a 'TICK_AGENT matched' "$dir/stdout.log" 2>/dev/null | head -1 | cut -c1-160)
+  [ -n "$_ta" ] && say "  $_ta"
+  if [ -s "$TICKCSV" ]; then
+    say "  tick: $(python3 -c 'import csv,sys
+rows=[]
+try:
+    rows=sorted(int(r["duration_ns"]) for r in csv.DictReader(open(sys.argv[1])))
+except Exception:
+    pass
+n=len(rows)
+print("n=0 (csv gol)" if n==0 else "p50=%.3fms p95=%.3fms max=%.3fms n=%d"%(rows[n//2]/1e6, rows[min(n-1,(n*95)//100)]/1e6, rows[-1]/1e6, n))' "$TICKCSV")"
+  else
+    say "  tick: absent (agentul n-a scris csv)"
   fi
 
   if [ -s "$dir/gc.log" ]; then
