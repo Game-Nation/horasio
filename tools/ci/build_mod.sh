@@ -579,6 +579,22 @@ if [ -d "$WORK/classes/natives" ]; then
   while IFS= read -r f; do echo "${f#./}" >> "$INCLUDE"; done \
     < <( cd "$WORK/classes" && find ./natives -type f 2>/dev/null )
 fi
+
+# THE AGENT'S ASM MUST BE NAMED TOO. The unpack step put org/objectweb/asm
+# into $WORK/classes, but the jar is built from this explicit whitelist and
+# `org/` was never added -- #671 and #672 shipped Premain-Class with
+# `asm classes=0`, and the premain died on NoClassDefFoundError ClassVisitor.
+# Named explicitly, like everything else allowed in, and refused if missing:
+# a gate jar without ASM is a dead gate that still boots.
+if [ -d "$WORK/classes/org/objectweb/asm" ]; then
+  _asmn=0
+  while IFS= read -r f; do echo "${f#./}" >> "$INCLUDE"; _asmn=$((_asmn+1)); done \
+    < <( cd "$WORK/classes" && find ./org/objectweb/asm -name '*.class' 2>/dev/null )
+  [ "$_asmn" -gt 0 ] || { echo "FAILED: asm tree exists but holds no .class files"; exit 1; }
+else
+  echo "FAILED: org/objectweb/asm missing from classes -- the -javaagent cannot run"
+  exit 1
+fi
 echo "jar will contain $(wc -l < "$INCLUDE") entries, all named"
 
 rm -f "$JAR"
@@ -591,6 +607,13 @@ mkdir -p "$WORK/mf/META-INF"
 cp "$MF" "$WORK/mf/META-INF/MANIFEST.MF"
 ( cd "$WORK/mf" && zip -q -X "$OLDPWD/$JAR" META-INF/MANIFEST.MF ) \
   || { echo "FAILED: could not add the manifest"; exit 1; }
+
+# THE JAR MUST CARRY THE ASM THE AGENT DECLARED (proof on the artifact, not
+# on the working directory -- "packed ASM: 37" counted files on disk while the
+# whitelist kept every one of them out of the jar).
+_zip_asm=$(unzip -l "$JAR" 2>/dev/null | grep -c "org/objectweb/asm/")
+[ "$_zip_asm" -gt 0 ] || { echo "FAILED: jar has Premain-Class but $_zip_asm asm classes"; exit 1; }
+echo "jar carries $_zip_asm asm class(es) for the agent"
 
 # THE JAR MAY NOT CONTAIN A SINGLE MINECRAFT CLASS.
 # -----------------------------------------------
