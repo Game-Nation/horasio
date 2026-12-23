@@ -361,6 +361,13 @@
    "sha1": "",
    "bytes": 0,
    "note": "Dependenta NBT pentru alte pluginuri."
+  },
+  {
+   "name": "ImageMaps.jar",
+   "url": "",
+   "sha1": "",
+   "bytes": 0,
+   "note": "RE-ADUS la cererea ownerului (poze in joc). Cost daca imaginile sunt statice = mic (randare o data); cele animate/rotative = monitorizat cu spark. Rețeaua deja -47% prin calea noastra zlib."
   }
  ],
  "_curation_2026_12_23": [
@@ -395,5 +402,17 @@
   "plafonul pentru1.16.5 Forge/Mohist e Java11; Java17 = imposibil. De aia au fost refuzate:",
   "AuthMe6 (Java17+), ConsoleSpamFix Reborn (Java17+1.18+), DeluxeMenus Modern (compileaza Java17/Paper),",
   "LuckPerms5.5 (Java11) → ownerul a ales bine5.4.131 (merge pe8 si pe11)."
+ ],
+ "_curation_2026_12_23_v5_capabilities": [
+  "Owner: \"dar dac vreau chat tinut in frau / holograme / poze in joc?\" — capacitatile NU au disparut:",
+  " CHAT → EssentialsXChat-2.20.1 PASTRAT: formatare, mute, raza, culori; + TAB (tablist) + LiteBans (mute/ban).",
+  "   Chat-ul nu produce lag (pachete mici, rare); spam-ul il tine EssentialsXChat (mute) + LiteBans.",
+  "   ChatManager era dublon exact pe formatare — aceeasi functie, un singur plugin.",
+  " HOLOGRAME → DecentHolograms-2.8.9 PASTRAT = chiar capacitataea de holograme, versiunea moderna si mai light",
+  "   (bazat pe pachete, intretinut activ2025+). HolographicDisplays era dublonul mai greu.",
+  " POZE → ImageMaps RE-ADUS (decizie inversata la obiectia ownerului): functionalitatea > presupunerea de performanta.",
+  "   Config inteligenta: imagini statice = randare o data (cost mic); animate = urmarite cu spark.",
+  "   Calea noastra de retea (zlib-rs + frame-cache, -47%) taie deja din costul pachetelor de harta.",
+  "TOTAL:47 din lista ownerului (46 + ImageMaps re-adus),6 scoase initial →5 scoase (fara ImageMaps)."
  ]
 }

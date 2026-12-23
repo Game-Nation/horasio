@@ -74,3 +74,13 @@ De aia au fost refuzate: AuthMe6 (Java17+), ConsoleSpamFix Reborn (Java17+1.18+)
 **LuckPerms5.4.131** a fost alegerea corectă a ownerului: merge și pe8, și pe11.
 
 **Total:46 rămân din lista ownerului** (5+1 scoase: HolographicDisplays, ChatManager, Clearlag, ImageMaps, NexEngine, ConsoleSpamFix).
+
+## v5 — capacitățile întrebate de owner: nu au dispărut
+
+| ownerul vrea... | răspunsul |
+|---|---|
+| **chat ținut în fraue, fără lag** | **EssentialsXChat-2.20.1 rămâne**: formatare, culori, mute, raza chat-ului; **TAB** pentru tablist, **LiteBans** pentru mute/ban. Chat-ul nu produce lag (pachete mici) — spam-ul îl ține mute-ul din EssentialsX + LiteBans. ChatManager era dublon exact pe formatare. |
+| **holograme** | **DecentHolograms-2.8.9 rămâne** — e chiar capacitatea de holograme, varianta modernă și mai light (pachete, activ 2025+). HolographicDisplays era dublonul mai greu. |
+| **poze în joc** | **ImageMaps RE-ADUS** — decizia inversată la obiectia ownerului: funcționalitatea > presupunerea de performanță. Imagini statice = randare o dată (cost mic); animate = urmărite cu spark. Rețeala noastră e deja −47% (zlib-rs + frame-cache), deci și pachetele de hartă costă mai puțin. |
+
+**Total:47 din lista ownerului** (5 scoase: HolographicDisplays, ChatManager, Clearlag, NexEngine, ConsoleSpamFix).
