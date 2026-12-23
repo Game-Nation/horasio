@@ -1,4 +1,4 @@
 {
-  "note": "light pass 2: MID-window thread snapshot (end-of-window caught a quiet instant) \u2014 name the real idle burner",
-  "at": "2026-12-23T17:32:45Z"
+  "note": "jstack at idle: name the CODE PATH behind 282% (C2 comp churn vs workers)",
+  "at": "2026-12-23T17:45:11Z"
 }
