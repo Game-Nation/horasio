@@ -181,13 +181,6 @@
    "note": "Lista reala a ownerului (2026-12-23). De predat pe release tag=pluginuri."
   },
   {
-   "name": "ConsoleSpamFix-1.10.0.jar",
-   "url": "",
-   "sha1": "",
-   "bytes": 0,
-   "note": "Lista reala a ownerului (2026-12-23). De predat pe release tag=pluginuri."
-  },
-  {
    "name": "LiteBans.jar",
    "url": "",
    "sha1": "",
@@ -388,5 +381,19 @@
   "AuthMe: ownerul are5.6.0-beta2 — se inlocuieste cu ultimul5.x STABIL (Java8); AuthMe6 = Java17+ minim, REFUZAT.",
   "Skript ramane (e motorul de scripting al ownerului) cu reguli de performanta: fara \"every tick\" pe toti jucatorii, munca grea in async, profilat cu spark; inlocuitor mai light nu exista echivalent functional.",
   "GREI DE URMARIT CU SPARK (pastrati, functiune sacra): Skript, griefdefender, Vulcan, Citizens, Shopkeepers, TAB, LiteBans."
+ ],
+ "_curation_2026_12_23_v4": [
+  "Owner: ConsoleSpamFix chiar ai nevoie, chiar ajuta? — NU. Motive:",
+  "(1) castigul e doar igiena de log; filtrarea insasi costa match pe fiecare linie (13.7KB, nu e pavaza de performanta);",
+  "(2) PERICOL DE MASURARE: configuratiile lui ascund linii precum linia 'Can t keep up! Is the server overloaded?' —",
+  "     exact ce grep-urile noastre citesc; un plugin care poate ascunde lag-ul n-are ce cauta intr-un bench",
+  "     a carui regula e: absenta avertismentelor nu dovedeste lipsa lagului;",
+  "(3) cresterea logului o rezolva rotatia de loguri, nu un plugin.",
+  "SCOS: ConsoleSpamFix. Raman 46 din lista ownerului.",
+  "JAVA (confirmarea ownerului,100% corecta): hibrizii1.16.5 nu merg pe toate Java-urile —",
+  "bench-ul nostru ruleaza Java11 (stack-urile jstack: java.base@11.0.33.1), serverul real al ownerului Java8,",
+  "plafonul pentru1.16.5 Forge/Mohist e Java11; Java17 = imposibil. De aia au fost refuzate:",
+  "AuthMe6 (Java17+), ConsoleSpamFix Reborn (Java17+1.18+), DeluxeMenus Modern (compileaza Java17/Paper),",
+  "LuckPerms5.5 (Java11) → ownerul a ales bine5.4.131 (merge pe8 si pe11)."
  ]
 }
