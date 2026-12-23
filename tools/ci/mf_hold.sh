@@ -1482,6 +1482,16 @@ PY
        | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' | awk '!seen[$0]++' | head -2)
   if [ -n "$pc" ]; then
     printf '%s\n' "$pc" | sed 's/^/  compress: /' | tee -a "$RECEIPT"
+
+    # THE OWN ASM GATE: does the premain run and did it swap? The line exists
+    # in stdout.log from OxiAgent.java; without this grep it stayed invisible
+    # in every receipt so far, which is why "gate applied" was never proven.
+    oxig=$(grep -a 'OxiAgent: ' "$dir/stdout.log" 2>/dev/null | head -3 | tr '\n' '|' | cut -c1-400)
+    if [ -n "$oxig" ]; then
+      printf '%s\n' "$oxig" | sed 's/|/\n  OxiAgent: /g; s/^/  OxiAgent: /' | tee -a "$RECEIPT"
+    else
+      echo "  OxiAgent: ABSENT din log (premain nefolosit sau javaagent neflip)" | tee -a "$RECEIPT"
+    fi
   else
     say "  compress: absent din log (procesul n-a ajuns la shutdown summary)"
   fi
