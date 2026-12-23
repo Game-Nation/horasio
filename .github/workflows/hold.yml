@@ -814,13 +814,13 @@ jobs:
           set -e
           D="\$(cd "\$(dirname "\$0")" && pwd)"
           cd "\$D"
-          exec java $FLAGS_ONE -Xbootclasspath/a:"\$D/guava-fixed.jar":"\$D/failureaccess-fixed.jar" -Xlog:gc*:file="\$D/gc.log":time,uptime,level,tags -javaagent:server.jar -cp "\$D/guava-fixed.jar:\$D/failureaccess-fixed.jar:server.jar" net.minecraftforge.server.ServerMain nogui
+          exec java $FLAGS_ONE -Xbootclasspath/a:"\$D/guava-fixed.jar":"\$D/failureaccess-fixed.jar" -Xlog:gc*:file="\$D/gc.log":time,uptime,level,tags -javaagent:server.jar -javaagent:mods/oxihybrid-core.jar -cp "\$D/guava-fixed.jar:\$D/failureaccess-fixed.jar:server.jar" net.minecraftforge.server.ServerMain nogui
           SH
           chmod +x "$dir/start.sh"
           cat > "$dir/start.bat" <<BAT
           @echo off
           cd /d "%~dp0"
-          java $FLAGS_ONE -Xbootclasspath/a:"%~dp0guava-fixed.jar;%~dp0failureaccess-fixed.jar" -Xlog:gc*:file="%~dp0gc.log":time,uptime,level,tags -javaagent:server.jar -cp "%~dp0guava-fixed.jar;%~dp0failureaccess-fixed.jar;server.jar" net.minecraftforge.server.ServerMain nogui
+          java $FLAGS_ONE -Xbootclasspath/a:"%~dp0guava-fixed.jar;%~dp0failureaccess-fixed.jar" -Xlog:gc*:file="%~dp0gc.log":time,uptime,level,tags -javaagent:server.jar -javaagent:mods/oxihybrid-core.jar -cp "%~dp0guava-fixed.jar;%~dp0failureaccess-fixed.jar;server.jar" net.minecraftforge.server.ServerMain nogui
           pause
           BAT
           cat > "$dir/JOCUL.md" <<'MD'

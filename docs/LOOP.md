@@ -170,3 +170,9 @@
 - **#647 verdict (VoxelShapeSweep singur): 43/100** (held43, intrați65, login13.2s, shards BROKE16-17) + `collision counter=APPLIED` → **a2-a ușă-mixin confirmată toxică**: NetworkCompress=50, Sweep=43, mixins OFF=91/100 și **100/101 (#643)** → **DECIZIE: nicio ușă-mixin pe Mohist** (transformarea strică clasele patch-uite de Mohist). Reparația = **propria poartă ASM/agent (a noastră, fără serviciul mixin 0.8.4)** + Forge-event unde se poate.
 - **ELIMINARE hibrizi (ordinul ownerului)**: `bench-farm` → **doar Mohist** (arclight×2, catserver, vanilla scoase), `bench-parallel` + `pair` → push-ul lor pornește **doar din butonul-request.json** (furtuna de push nu-i mai aprinde; comparațiile de hibrizi = istorie D-012).
 - RUST-STATUS (5de914b) = harta completă de legat; următorul pas: prima poartă ASM proprie (cramming/spatial pe seam non-mixin).
+
+## START55 (2026-12-22 ~14:10) — POARTA ASM PROPRIE (înlocuitorul mixin-urilor)
+- **OxiAgent** = ClassFileTransformer al nostru (ASM umbrit în jar, Premain-Class), înregistrat CA `-javaagent:mods/oxihybrid-core.jar` lângă `-javaagent:server.jar` al lui Mohist: schimbă UN singur instruction (`Deflater.deflate([B)I` din `encode` → `PacketCompressHook.redirectFromAgent`, stack identic, fără frame changes),-orice eșec = return null = vanilla. Fallback în hook = `self.deflate(dst)` (JDK produce bytes ca și cum poarta n-ar fi).
+- mixins.json → **[]** înapoi (sweep-ul43/100 a dovedit-o; off=91/100 și 100/100 = referința).
+- dovada în RAPORT: linia `packet compress: entered>0, native>0` = poarta a trecut pachete reale.
+- ținta run-ului: **≥91/100** cu poarta activă → apoi cramming/static_store pe același seam.

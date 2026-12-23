@@ -883,7 +883,12 @@ PY
     # captures Instrumentation so ServerMain can appendToSystemClassLoaderSearch
     # its libraries; APPEND keeps our -cp guava31 FIRST in the search order,
     # so ImmutableMap still comes from guava31.
-    row_launch="-javaagent:server.jar -cp $MOHIST_GUAVA_JAR${MOHIST_FAIL_JAR:+:$MOHIST_FAIL_JAR}:server.jar net.minecraftforge.server.ServerMain"
+    # THE OWN ASM GATE (OxiAgent): -javaagent next to Mohist's, only when the
+    # mod jar is in the row (with_mod rows). Mixin doors are dead on Mohist
+    # (50/100 and 43/100 vs 91-100 off) -- this is the replacement seam.
+    OXI_AGENT=""
+    [ -s "$dir/mods/oxihybrid-core.jar" ] && OXI_AGENT="-javaagent:mods/oxihybrid-core.jar"
+    row_launch="-javaagent:server.jar $OXI_AGENT -cp $MOHIST_GUAVA_JAR${MOHIST_FAIL_JAR:+:$MOHIST_FAIL_JAR}:server.jar net.minecraftforge.server.ServerMain"
     say "  launch: -javaagent + -cp guava31+failureaccess-first (v7)"
   else
     row_launch="-jar server.jar"

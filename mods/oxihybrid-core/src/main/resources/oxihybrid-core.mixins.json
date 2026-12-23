@@ -4,9 +4,7 @@
   "package": "ro.oxihybrid.core.mixin",
   "compatibilityLevel": "JAVA_8",
   "refmap": "oxihybrid-core.refmap.json",
-  "mixins": [
-    "VoxelShapeSweepMixin"
-  ],
+  "mixins": [],
   "client": [],
   "injectors": {
     "defaultRequire": 1
