@@ -1,9 +1,9 @@
 == mohist
-   {"name": "mohist", "port": 25700, "state": "measured", "boot_seconds": 99.1, "rss_mb": 2012, "threads": 68, "idle_cpu_pct": 237.49, "cpu_seconds_per_min": 142.49}
+   {"name": "mohist", "port": 25700, "state": "measured", "boot_seconds": 101.1, "rss_mb": 2059, "threads": 72, "idle_cpu_pct": 257.81, "cpu_seconds_per_min": 154.69}
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
-| mohist | 99.1 | 237.49 | 2012 | 68 | measured |
+| mohist | 101.1 | 257.81 | 2059 | 72 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** mohist — lowest idle CPU (237.49%), 2012 MB RAM.
+**Winner:** mohist — lowest idle CPU (257.81%), 2059 MB RAM.
