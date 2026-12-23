@@ -105,3 +105,25 @@ PixelMOTD, HeadDatabase, PlaceholderAPI, item-nbt-api.
 capacitatea > presupunerea. **Resources vs OreRegenerator**: nu s-a dovedit dublul — amândouă rămân.
 
 **Stare:51 intrări,8 fetchabile,43 de predat;47 ale ownerului.**
+
+## v7 — ce rămâne + ce lipsește pentru un server de RP cu oraș
+
+### Ce rămâne (47 ale ownerului, pe roluri)
+- **Economie/magazine**: Vault, EssentialsX(+Spawn+Chat), Shopkeepers, EconomyShopGUI, DeluxeMenus, CommandItems, ItemEdit, slotmachine, PuzzlePayday, zItemStacker
+- **Moderare/secu­ritate**: AuthMe, LiteBans, Vulcan, BanItem, LuckPerms
+- **Lume**: WorldEdit, WorldGuard, griefdefender, Multiverse-Core, Chunky, OreRegenerator, Resources
+- **UI/social**: TAB, PixelMOTD, PlaceholderAPI, HeadDatabase, DecentHolograms, eGlow, SkinsRestorer, ImageMaps, PlayTimes, FindPlayer
+- **Gameplay**: Skript, Citizens, Handcuffs, Robbery, BetterRevive, ExamsPlus, TicketSystem, IronDoors, Spigot-CommandSigns, MyCommand
+- **Unealte**: ProtocolLib, spark, item-nbt-api + **NexEngine/ConsoleSpamFix/ChatManager/Clearlag/HolographicDisplays = scoase**
+
+### Pentru RP cu oraș — golurile, în ordinea valorii
+| ce lipsește | de ce e necesar | verdict |
+|---|---|---|
+| **Towny** | mecanica de ORAȘ: primar, rezidenți, taxe, ploturi, națiuni — griefdefender dă doar claims | **NECESAR — adăugat în manifest; ÎNLOCUIEȘTE griefdefender** (nu amândouă) |
+| **Jobs Reborn** | salarii/roluri (miner, farmer, polițist) = motorul economiei de RP | **NECESAR — adăugat** |
+| Residence | închiriat case în oraș | opțional (WorldGuard/griefder acoperă protecția) |
+| Quests | misiuni cu NPC-ii din Citizens | opțional, mai greu — mai târziu |
+| PlotSquared | cartiere în grid | opțional — Towny are ploturi |
+| chat local | **deja**: EssentialsXChat = rază local/global | acoperit |
+
+**Manifest:53 intrări** (47 owner +4 opțiuni vechi + Towny + Jobs),8 fetchabile.
