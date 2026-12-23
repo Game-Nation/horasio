@@ -139,6 +139,7 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
         # bootclasspath flag Mohist still resolves guava20 -> GameRules crash
         # (bench deaths 17:21/17:45 measured).
         cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
+               f"-Xlog:class+load=info:file={game_dir}/classload.log:uptimemillis",
                f"-Xbootclasspath/a:{guava}:{fa}",
                f"-javaagent:{jar.resolve()}",
                "-cp", f"{guava}:{fa}:{jar.resolve()}",
@@ -193,32 +194,15 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
         result["idle_top_threads"] = [l.strip()[:170] for l in _rows[:12]]
     except Exception:
         result["idle_top_threads"] = None
-    # Names alone do not say WHY the burn happens: grab the live stacks of the
-    # hottest threads (C2 compiler churn, workers, server tick) so the next
-    # fix targets the code path, not the thread name.
+    # Names alone do not say WHY the burn happens: grab the full dump. The
+    # earlier filter duplicated headers and starved the very frames we needed
+    # (the caller of loadClass under ForgeInternalHandler.onServerTick).
     try:
         import subprocess as _sp
         _j = _sp.run(["jcmd", str(proc.pid), "Thread.print"],
                      capture_output=True, text=True, timeout=15)
         _lines = [l.rstrip()[:170] for l in _j.stdout.splitlines()]
-        # keep: the hottest named threads and up to 14 frames each
-        _keep, _cur, _on = [], [], False
-        for _l in _lines:
-            if _l.startswith('"'):
-                if _cur and _keep is not None:
-                    _keep.extend(_cur[:16])
-                _cur = [_l]
-                _on = any(t in _l for t in ("C2 Compiler", "Worker", "Server thread",
-                                            "Timer-", "Java2D", "GC ", "afk", "oxihybrid"))
-                if _on:
-                    _keep.extend(_cur)
-                else:
-                    _cur = []
-            elif _on and _cur is not None:
-                _cur.append(_l)
-        if _cur and _on:
-            _keep.extend(_cur[:16])
-        result["idle_jstack"] = _keep[:150]
+        result["idle_jstack"] = _lines[:400]
     except Exception as _e:
         result["idle_jstack"] = ["jstack esuat: " + str(_e)[:80]]
     time.sleep(max(1.0, seconds - seconds / 2.0))

@@ -1,4 +1,4 @@
 {
-  "note": "jstack at idle: name the CODE PATH behind 282% (C2 comp churn vs workers)",
-  "at": "2026-12-23T17:45:11Z"
+  "note": "class+load log + full jstack: name the class defined every idle tick (ForgeInternalHandler->WorldWorkerManager->loadClass)",
+  "at": "2026-12-23T18:01:19Z"
 }

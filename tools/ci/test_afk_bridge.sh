@@ -28,7 +28,7 @@ if ! ls srv/plugins/EssentialsX*.jar >/dev/null 2>&1; then
   mkdir -p srv/plugins
   curl -fsSL --retry 3 --max-time 240 -o "$WORK/ess.zip" \
     "https://github.com/EssentialsX/Essentials/releases/download/2.20.1/EssentialsX-2.20.1.jar" \
-    || { echo "FAILED: cannot download EssentialsX"; exit 1; }
+    || { echo "::error::FAILED: cannot download EssentialsX"; exit 1; }
   cp "$WORK/ess.zip" srv/plugins/EssentialsX-2.20.1.jar
 fi
 ESS=$(ls srv/plugins/EssentialsX*.jar | head -1)
@@ -43,7 +43,7 @@ mkdir -p "$WORK/bridge-classes"
 # which is why javac can compile it with only the plugin jar on the classpath.
 javac --release 8 -nowarn -cp "$ESS" -d "$WORK/bridge-classes" \
   patches/essentialsx/files/com/earth2me/essentials/oxi/*.java || {
-    echo "FAILED: the bridge does not compile against the real plugin jar"; exit 1; }
+    echo "::error::FAILED: the bridge does not compile against the real plugin jar"; exit 1; }
 echo "bridge compiled"
 
 echo
@@ -66,7 +66,7 @@ javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" \
       > "$WORK/stub/net/minecraftforge/fml/common/Mod.java"
     javac --release 8 -nowarn -d "$WORK/stub-classes" "$WORK/stub/net/minecraftforge/fml/common/Mod.java"
     javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" @"$WORK/srcs.txt" \
-      || { echo "FAILED: the mod does not compile"; exit 1; }
+      || { echo "::error::FAILED: the mod does not compile"; exit 1; }
   }
 echo "mod compiled"
 
@@ -127,9 +127,9 @@ EOF
 NATIVE=build/native-libs
 mkdir -p "$NATIVE"
 cp native/target/release/*.so "$NATIVE"/ 2>/dev/null || {
-  echo "FAILED: no .so files -- build the kernels first"; exit 1; }
+  echo "::error::FAILED: no .so files -- build the kernels first"; exit 1; }
 javac --release 8 -nowarn -cp "$WORK/bridge-classes" -d "$WORK/bridge-classes" "$WORK/Harness.java" \
-  || { echo "FAILED: harness does not compile against the bridge"; exit 1; }
+  || { echo "::error::FAILED: harness does not compile against the bridge"; exit 1; }
 
 set +e
 java -Djava.library.path="$NATIVE" -cp "$WORK/bridge-classes:$WORK/mod-classes:$ESS" Harness
@@ -137,4 +137,5 @@ RC=$?
 set -e
 echo
 echo "harness exit=$RC"
+[ "$RC" -ne 0 ] && echo "::error::harness exit=$RC (bridge->provider->JNI->kernel chain)"
 exit $RC
