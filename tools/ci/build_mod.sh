@@ -71,6 +71,16 @@ echo "compiling the @Mod stub"
 $JAVAC_BIN --release 8 -nowarn -d "$WORK/stub-classes" \
   "$WORK/stub/net/minecraftforge/fml/common/Mod.java" || exit 1
 CP="$WORK/stub-classes"
+# THE AGENT GATE (OxiAgent) COMPILES AGAINST ASM, AND THE MIXIN JAR DOES NOT
+# CARRY IT (see the NoClassDefFoundError note further down). Fetch it once per
+# build from Maven Central -- the same reachable host the guava fix uses.
+ASM_JAR="$WORK/asm-9.2.jar"
+if [ ! -s "$ASM_JAR" ]; then
+  curl -fsSL --retry 3 -o "$ASM_JAR" \
+    "https://repo1.maven.org/maven2/org/ow2/asm/asm/9.2/asm-9.2.jar" \
+    || { echo "FAILED: asm-9.2.jar download"; exit 1; }
+fi
+CP="$CP:$ASM_JAR"
 echo "the stub is compile-only; the shipped jar does not contain it, because at"
 echo "runtime Forge provides the real annotation and a duplicate class in a mod"
 echo "jar is how class-loading conflicts start"
@@ -422,6 +432,13 @@ fi
 # 3c. the resource pack descriptor. Forge warns twice per boot without it.
 cp mods/oxihybrid-core/src/main/resources/pack.mcmeta "$WORK/classes/pack.mcmeta"
 
+# PACK ASM INTO THE JAR: -javaagent loads OxiAgent on the SYSTEM classloader
+# at premain, before Forge appends anything, so org.objectweb.asm must ride
+# inside the very jar the agent flag names.
+( cd "$WORK/classes" && unzip -qo "$ASM_JAR" 'org/*' -x 'module-info.class' ) \
+  || { echo "FAILED: unpack asm into classes"; exit 1; }
+echo "packed ASM: $(find "$WORK/classes/org/objectweb/asm" -name '*.class' | wc -l) class(es)"
+
 mkdir -p "$WORK/classes/META-INF"
 cp mods/oxihybrid-core/src/main/resources/META-INF/mods.toml "$WORK/classes/META-INF/mods.toml"
 [ -s "$WORK/classes/META-INF/mods.toml" ] || { echo "FAILED: mods.toml missing"; exit 1; }
@@ -512,6 +529,13 @@ MF="$WORK/MANIFEST.MF"
     # The exact filename, because Mixin resolves it against the jar root.
     echo "MixinConfigs: oxihybrid-core.mixins.json"
   fi
+  # THE OWN GATE: without these lines -javaagent:mods/oxihybrid-core.jar dies
+  # at startup with "no Premain-Class manifest attribute" and the whole run
+  # measures nothing (run 649 is why this exists).
+  echo "Premain-Class: ro.oxihybrid.core.agent.OxiAgent"
+  echo "Agent-Class: ro.oxihybrid.core.agent.OxiAgent"
+  echo "Can-Redefine-Classes: true"
+  echo "Can-Retransform-Classes: true"
 } > "$MF"
 
 # jar --create wants CRLF-safe attributes and a blank line at the end; the file

@@ -176,3 +176,8 @@
 - mixins.json → **[]** înapoi (sweep-ul43/100 a dovedit-o; off=91/100 și 100/100 = referința).
 - dovada în RAPORT: linia `packet compress: entered>0, native>0` = poarta a trecut pachete reale.
 - ținta run-ului: **≥91/100** cu poarta activă → apoi cramming/static_store pe același seam.
+
+## START56 (2026-12-22 ~14:15) — #649 picat la build: agentul n-avea ASM pe classpath
+- **#649 = eșec la pasul10 (build jar)**: `build_mod.sh` compilează cu `-cp stub-classes` (fără ASM) → OxiAgent (`org.objectweb.asm.*`) nu compila; plus manifestul CI e scris de build_mod.sh (nu gradle) → Premain-Class lipsea.
+- **reparație**: (1) fetch `asm-9.2.jar` din repo1.maven pe CP, (2) unpack `org/*` în classes (agent self-contained în jar), (3) manifest `Premain-Class/Agent-Class/Can-*` scrise de build_mod.sh. gradle rămâne și el corect (deja patchat).
+- retry-ul = următorul dispatch (aceeași config, poarta ASM).
