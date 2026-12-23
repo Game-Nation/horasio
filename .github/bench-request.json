@@ -1,4 +1,4 @@
 {
-  "note": "absolute classload.log path (relative doubled inside game_dir and killed the JVM) + full jstack",
-  "at": "2026-12-23T18:06:53Z"
+  "note": "harvest classload.log (class per idle tick) + PrintCompilation deopt churn \u2014 name the idle burners",
+  "at": "2026-12-23T18:39:54Z"
 }

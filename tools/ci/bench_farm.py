@@ -140,6 +140,7 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
         # (bench deaths 17:21/17:45 measured).
         cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
                f"-Xlog:class+load=info:file={(game_dir / 'classload.log').resolve()}:uptimemillis",
+               "-XX:+PrintCompilation",
                f"-Xbootclasspath/a:{guava}:{fa}",
                f"-javaagent:{jar.resolve()}",
                "-cp", f"{guava}:{fa}:{jar.resolve()}",
@@ -209,6 +210,34 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
     c1 = cpu_seconds(proc.pid)
     s1 = time.time()
 
+    # The probes only count if they reach results: classload.log names the
+    # class defined every idle tick; PrintCompilation's "made not entrant"
+    # lines are the deoptimization churn behind C2 burning a core at idle.
+    try:
+        _cl = (game_dir / "classload.log")
+        if _cl.exists():
+            _lines = _cl.read_text(errors="replace").splitlines()
+            _settle = result.get("boot_seconds") or 0
+            _idle = [l for l in _lines if _idle_after(l, float(_settle or 0) + 20)]
+            result["classload_idle"] = _idle[-60:]
+            result["classload_idle_count"] = len(_idle)
+        else:
+            result["classload_idle"] = ["classload.log lipsa"]
+            result["classload_idle_count"] = -1
+    except Exception as _e:
+        result["classload_idle"] = ["eroare: " + str(_e)[:100]]
+        result["classload_idle_count"] = -2
+    try:
+        _log = (game_dir / "boot.log")
+        if _log.exists():
+            _jl = [l.rstrip()[:160] for l in _log.read_text(errors="replace").splitlines()
+                   if ("made not entrant" in l or "made zombie" in l
+                       or "deopt" in l.lower() or "COMPILE SKIPPED" in l)]
+            result["jit_churn"] = _jl[-40:]
+            result["jit_churn_count"] = len(_jl)
+    except Exception:
+        result["jit_churn"] = None
+        result["jit_churn_count"] = -1
     result["rss_mb"] = rss_mb(proc.pid)
     result["threads"] = threads(proc.pid)
     if c0 is not None and c1 is not None:
@@ -239,6 +268,17 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
     result["state"] = "measured"
     return result
 
+
+
+def _idle_after(line: str, after_s: float) -> bool:
+    """class+load lines start with uptime millis in brackets after the tag."""
+    # format: [ 12345ms][info][class,load] ...
+    try:
+        head = line.split("]", 1)[0].lstrip("[")
+        ms = float(head.replace("ms", "").strip())
+        return ms >= after_s * 1000.0
+    except Exception:
+        return False
 
 def main() -> int:
     ap = argparse.ArgumentParser()
