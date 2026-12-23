@@ -632,9 +632,18 @@ set -f; for pat in ${MODS_EX:-} connectivity*; do case "$b" in $pat) skip=1;; es
         #
         # The build writes it in two places, neither of them tracked. Look in
         # both, and print which one was used.
+        # #671 proved the picked jar had `asm classes=0`: the first candidate
+        # (lineup-modjar/) can be a pre-ASM build, and the agent dies with
+        # NoClassDefFoundError on ClassVisitor. Prefer the first candidate that
+        # actually CONTAINS org/objectweb/asm; fall back to any non-empty one.
         MODJAR=""
+        MODJAR_ASM=0
         for cand in lineup-modjar/oxihybrid-core.jar mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar mods/oxihybrid-core/build/libs/oxihybrid-core.jar; do
-          if [ -s "$cand" ]; then MODJAR="$cand"; break; fi
+          if [ -s "$cand" ]; then
+            n=$(unzip -l "$cand" 2>/dev/null | grep -c "org/objectweb/asm/")
+            if [ "$n" -gt 0 ]; then MODJAR="$cand"; MODJAR_ASM=$n; break; fi
+            if [ -z "$MODJAR" ]; then MODJAR="$cand"; MODJAR_ASM=0; fi
+          fi
         done
         if [ -n "$MODJAR" ]; then
           cp -f "$MODJAR" "$dir/mods/oxihybrid-core.jar"
