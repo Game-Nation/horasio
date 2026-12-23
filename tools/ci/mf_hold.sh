@@ -492,7 +492,10 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           b=$(basename "$m"); skip=0
           # set -f: a bare '*' (exclude every mod) would otherwise expand to
           # the cwd's filenames and silently match nothing.
-          set -f; for pat in ${MODS_EX:-}; do case "$b" in $pat) skip=1;; esac; done; set +f
+          # OWNER ORDER (2026-12-23): connectivity is a client renderer and is dead
+# weight on a dedicated server -- it must never appear in a server pack again,
+# whatever list rebuilds the pack. Appended to every MODS_EX, unconditionally.
+set -f; for pat in ${MODS_EX:-} connectivity*; do case "$b" in $pat) skip=1;; esac; done; set +f
           if [ "$skip" = 1 ]; then say "  exclus: $b (MODS_EX)"; else cp -f "$m" "$dir/mods/" && n=$((n+1)); fi
         done
       fi
