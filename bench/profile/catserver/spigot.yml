@@ -12,18 +12,18 @@
 
 config-version: 12
 settings:
-  log-villager-deaths: true
+  timeout-time: 60
+  restart-on-crash: true
+  restart-script: ./start.sh
+  netty-threads: 4
+  save-user-cache-on-stop-only: false
   bungeecord: false
   sample-count: 12
   player-shuffle: 0
   user-cache-size: 1000
   moved-wrongly-threshold: 0.0625
   moved-too-quickly-multiplier: 10.0
-  timeout-time: 60
-  restart-on-crash: true
-  restart-script: ./start.sh
-  netty-threads: 4
-  save-user-cache-on-stop-only: false
+  log-villager-deaths: true
   debug: false
   attribute:
     maxHealth:
@@ -32,8 +32,13 @@ settings:
       max: 2048.0
     attackDamage:
       max: 2048.0
-players:
-  disable-saving: false
+messages:
+  restart: Server is restarting
+  whitelist: You are not whitelisted on this server!
+  unknown-command: Unknown command. Type "/help" for help.
+  server-full: The server is full!
+  outdated-client: Outdated client! Please use {0}
+  outdated-server: Outdated server! I'm still on {0}
 commands:
   tab-complete: 0
   send-namespaced: true
@@ -46,20 +51,15 @@ commands:
   - summon
   - testforblock
   - tellraw
+stats:
+  disable-saving: false
+  forced-stats: {}
 advancements:
   disable-saving: false
   disabled:
   - minecraft:story/disabled
-messages:
-  restart: Server is restarting
-  whitelist: You are not whitelisted on this server!
-  unknown-command: Unknown command. Type "/help" for help.
-  server-full: The server is full!
-  outdated-client: Outdated client! Please use {0}
-  outdated-server: Outdated server! I'm still on {0}
-stats:
+players:
   disable-saving: false
-  forced-stats: {}
 world-settings:
   default:
     verbose: false
@@ -83,9 +83,8 @@ world-settings:
     seed-portal: 34222645
     max-tnt-per-tick: 100
     mob-spawn-range: 6
-    view-distance: default
     wither-spawn-sound-radius: 0
-    end-portal-sound-radius: 0
+    view-distance: default
     item-despawn-rate: 6000
     enable-zombie-pigmen-portal-spawns: true
     arrow-despawn-rate: 1200
@@ -93,6 +92,7 @@ world-settings:
     hanging-tick-frequency: 100
     zombie-aggressive-towards-villager: true
     nerf-spawner-mobs: false
+    end-portal-sound-radius: 0
     entity-activation-range:
       animals: 32
       monsters: 32
