@@ -165,3 +165,8 @@
 - **RELEASE: `joc-20261222-2132`** → https://github.com/Game-Nation/horasio/releases/tag/joc-20261222-2132 — `joc-playable.zip` 263.755.553 B = pachetul complet (server.jar Mohist, 20 moduri + oxihybrid-core rust, 7 plugins, world, eula=true, offline-mode) cu **start.bat / start.sh** (rețeta v7 măsurată coaptă: guava31 bootclasspath + aikar 3G) + `JOCUL.md`.
 - reparația drumului: release step în hold.yml (`release=1`) → zip bug (srv/ vs root, eșec #642) → fix `$GITHUB_WORKSPACE` → 2cdb156.
 - următor: izolarea celor15 login (acum 0!100 ținuți) → idle-gate 284% → GC<1s.
+
+## DONE54 (2026-12-22 ~13:40) — mixin-urile MOARTE pe Mohist + hibrizii eliminați
+- **#647 verdict (VoxelShapeSweep singur): 43/100** (held43, intrați65, login13.2s, shards BROKE16-17) + `collision counter=APPLIED` → **a2-a ușă-mixin confirmată toxică**: NetworkCompress=50, Sweep=43, mixins OFF=91/100 și **100/101 (#643)** → **DECIZIE: nicio ușă-mixin pe Mohist** (transformarea strică clasele patch-uite de Mohist). Reparația = **propria poartă ASM/agent (a noastră, fără serviciul mixin 0.8.4)** + Forge-event unde se poate.
+- **ELIMINARE hibrizi (ordinul ownerului)**: `bench-farm` → **doar Mohist** (arclight×2, catserver, vanilla scoase), `bench-parallel` + `pair` → push-ul lor pornește **doar din butonul-request.json** (furtuna de push nu-i mai aprinde; comparațiile de hibrizi = istorie D-012).
+- RUST-STATUS (5de914b) = harta completă de legat; următorul pas: prima poartă ASM proprie (cramming/spatial pe seam non-mixin).

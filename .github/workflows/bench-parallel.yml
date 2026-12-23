@@ -18,8 +18,6 @@ name: bench parallel (every hybrid, on GitHub's machines)
 on:
   push:
     paths:
-      - .github/workflows/bench-parallel.yml
-      - tools/ci/**
       - .github/bench-parallel-request.json
   workflow_dispatch:
 
