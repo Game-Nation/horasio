@@ -125,6 +125,32 @@ footer a:hover{color:var(--fg)}
   </div>
 </section>
 
+<!-- ===== TINTA RUST ===== -->
+<section class="wrap">
+  <h2>Ținta: cât mai aproape de proiectele Rust</h2>
+  <p class="lede2">Idealul măsurat al proiectelor pure Rust (Soulshale, Apache-2.0:
+  pornește în 0,5 s, ține 100 de jucători în 304 MB) față de serverul nostru real,
+  cu modurile și pluginurile lui — rulările #674 (hold, 100 jucători) și #162 (fermă, gol).</p>
+
+  <div class="tblwrap"><table>
+  <thead><tr><th>Metrică</th><th>Ei (Rust pur)</th><th>Noi azi</th><th>Ținta (jumătate)</th></tr></thead>
+  <tbody>
+    <tr><td><b>RAM cu 100 jucători</b></td><td class="n">304 MB</td><td class="n">3 765 MB</td><td class="n">≤ 2 035 MB</td></tr>
+    <tr><td><b>Tick (p50)</b></td><td class="n">8–11 ms</td><td class="n">22 ms</td><td class="n">≤ 16 ms</td></tr>
+    <tr><td><b>Login (medie)</b></td><td class="n">74–93 ms</td><td class="n">4 100 ms</td><td class="n">≤ 2,1 s</td></tr>
+    <tr><td><b>CPU în gol</b></td><td class="n">~0%</td><td class="n worst">232%</td><td class="n">≤ 141%</td></tr>
+    <tr><td><b>Pornire</b></td><td class="n">0,5 s</td><td class="n">78 s</td><td class="n">altă clasă (JVM)</td></tr>
+  </tbody></table></div>
+
+  <div class="note">
+    <p><b>Comparația e despre distanță, nu despre egalitate.</b> Ei rulează un server
+    Rust pur, fără Forge; noi păstrăm modurile și pluginurile — exact pentru asta se
+    luptă fiecare ușă: poarta ASM vie (#674), CPU-ul gol cu nume (#162), și lista care
+    intră în Rust pas cu pas: cache de chunk-uri, delta-uri de tracking, login pregătit,
+    lumină și salvare pe workers, secțiuni off-heap.</p>
+  </div>
+</section>
+
 <!-- ===== 80 BOTS ===== -->
 <section class="wrap">
   <h2>80 de jucători — unde se rupe</h2>
