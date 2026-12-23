@@ -118,6 +118,13 @@
    "note": "Probabil doua nume lipite: EconomyShopGUI + Shopkeepers 2.22.0. De predat."
   },
   {
+   "name": "EconomyShopGUI.jar",
+   "url": "",
+   "sha1": "",
+   "bytes": 0,
+   "note": "Jumatatea din numele lipit \"EconomyShopGUI-Shopkeepers-2.22.0\". GUI shop light,1.6MB. De predat."
+  },
+  {
    "name": "Spigot-CommandSigns.jar",
    "url": "",
    "sha1": "",
@@ -228,13 +235,6 @@
    "sha1": "",
    "bytes": 0,
    "note": "Lista reala a ownerului (2026-12-23). De predat pe release tag=pluginuri."
-  },
-  {
-   "name": "NexEngine.jar",
-   "url": "",
-   "sha1": "",
-   "bytes": 0,
-   "note": "Posibil dependenta pentru alte pluginuri din lista."
   },
   {
    "name": "DeluxeMenus-1.14.0-Release.jar",
@@ -377,5 +377,16 @@
   "SCOAS: Clearlag.jar — Il inlocuieste kernelul Rust de culling/entitati; sterge dropurile jucatorilor = gameplay pierdut.",
   "SCOAS: ImageMaps.jar — Cel mai greu utilitar din lista: randare continua de harti = pachete + server-thread permanent.",
   "PASTRATE: 48. Versiunile din lista ownerului prevaleaza unde difera (LuckPerms 5.4.131 = Java 8)."
+ ],
+ "_curation_2026_12_23_v3_research": [
+  "Audit cu cautare pe net (2026-12-23), cerut de owner: \"asigura-te100% ca ai nevoie de ele\".",
+  "SCOAS v3: NexEngine (x1 intrare) — librarie pentru familia NEX (GoldenCrates/ExcellentCrates/MCPets); nicio priza din lista ownerului n-o cere; GitHub ARHIVAT, succesor = nightcore (linie moderna Java17). Re-adus daca apare un plugin dependent.",
+  "CONFIRMAT DUPA CERCETARE: MyCommand + DeluxeMenus = COMPLEMENTARE (docs DeluxeMenus recomanda MyCommand pentru inregistrarea comenzilor meniurilor) — nu sunt dublicate.",
+  "EconomyShopGUI (GUI,1.6MB, light) + Shopkeepers (magazine NPC = entitati) = functii DISTINCTE, ambele raman; Shopkeepers are cozi de spawn pe5 tick-uri = deja optimizat; se monitorizeaza entitatile.",
+  "ConsoleSpamFix = original13.7KB, suporta1.16.5; varianta \"Reborn\" cere Java17+1.18+ = REFUZATA pe Java8.",
+  "DeluxeMenus = originalul1.14.x (open-source, suporta1.16.5+); fork-ul \"Modern\" cere Paper/Adventure = incompatibil cu Mohist — nu se inlocuieste.",
+  "AuthMe: ownerul are5.6.0-beta2 — se inlocuieste cu ultimul5.x STABIL (Java8); AuthMe6 = Java17+ minim, REFUZAT.",
+  "Skript ramane (e motorul de scripting al ownerului) cu reguli de performanta: fara \"every tick\" pe toti jucatorii, munca grea in async, profilat cu spark; inlocuitor mai light nu exista echivalent functional.",
+  "GREI DE URMARIT CU SPARK (pastrati, functiune sacra): Skript, griefdefender, Vulcan, Citizens, Shopkeepers, TAB, LiteBans."
  ]
 }

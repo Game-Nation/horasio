@@ -40,3 +40,21 @@ Ownerul a dat lista reală de pe serverul lui (52 de nume, „nu te lua după ve
 - fiecare hold raportează **`pluginuri plasate: N / încărcate: N`** din logul serverului (nu din intenție);
 - A/B **48 vs 7** = costul real al punții complete pe performanță;
 - Skript + griefdefender + Vulcan se urmăresc cu spark în idle (sunt cei mai grei păstrați).
+
+## v3 — audit cu căutare pe net (2026-12-23, cerut de owner)
+
+> „asigură-te, caută-le pe net și asigură-te că ai nevoie100% de ele — accept să scoți,
+> să înmulțești sau să le înlocuiești cu ceva mai bun, mai nou, mai modern, mai light."
+
+| verdict | plugin | dovada |
+|---|---|---|
+| **SCOS** | NexEngine | librarie pentru familia NEX (GoldenCrates/ExcellentCrates/MCPets) — **niciun plugin din lista ta n-o cere**; GitHub **arhivat**, succesorul `nightcore` = linie Java17. Re-adus dacă apare un dependent. |
+| **PĂSTRAT — complementar** | MyCommand + DeluxeMenus | nu sunt dublicate: documentația DeluxeMenus **recomandă MyCommand** pentru comenzile meniurilor |
+| **PĂSTRAT — distincte** | EconomyShopGUI + Shopkeepers | GUI (1.6 MB, light) vs magazine NPC (entități); Shopkeepers are deja cozi de spawn la5 tick-uri |
+| **PĂSTRAT — fără variantă modernă pe Java8** | ConsoleSpamFix (original13.7 KB) | „Reborn" cere **Java17 +1.18+** = refuzat; originalul are suport1.16.5 |
+| **PĂSTRAT — varianta modernă e Paper-only** | DeluxeMenus original1.14.x | fork-ul „Modern" cere Paper/Adventure = incompatibil cu Mohist; originalul e open-source și actualizat (aug2025) |
+| **ÎNLOCUIT** | AuthMe5.6.0-**beta2** → ultimul5.x **stabil** | AuthMe6.0.1 = **Java17+ chiar și pentru1.16–1.19** = refuzat pe Java8; rămâne linia5.x |
+| **PĂSTRAT — cu reguli** | Skript2.8.7 | echivalent mai light nu există; reguli: fără `every tick` pe toți jucătorii, munca grea `async`, profilat cu **spark** |
+| **URMĂRIȚI CU SPARK** | Skript, griefdefender, Vulcan, Citizens, Shopkeepers, TAB, LiteBans | cei mai grei păstrați — se măsoară, nu se presupune |
+
+Rezultat: **47 rămân** (48 − NexEngine), **5 scoase în total** (4 de la alegere + NexEngine după cercetare).
