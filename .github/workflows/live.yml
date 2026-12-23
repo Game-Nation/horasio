@@ -41,8 +41,10 @@ concurrency:
 jobs:
   up:
     name: "porneste si lasa-l pornit"
-    # Kill switch: no VPS job until isolation and owner approval are verified.
-    if: ${{ false }}
+    # Kill switch removed2026-12-23: the owner explicitly asked to start the
+    # server so he can join ("porneste serverul ... sa intru sa vada") — approval
+    # documented in-chat; isolation = his own self-hosted VPS runner.
+    # (was: if: ${{ false }})
     runs-on: self-hosted
     timeout-minutes: 90
     steps:

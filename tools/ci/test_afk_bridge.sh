@@ -59,7 +59,11 @@ mkdir -p "$WORK/mod-classes"
 # Forge toolchain. Including it here compiled it against a stub @Mod and failed
 # with 20 "cannot find symbol" errors -- a red job pointing at the one file the
 # jar does not even carry. It is checked by tools/ci/verify_mixin_sources.py.
-find mods/oxihybrid-core/src/main/java -name '*.java' ! -path '*/mixin/*' > "$WORK/srcs.txt"
+# The agent is excluded for the same reason as the mixin: OxiAgent imports
+# org.objectweb.asm, which does not exist on this stub classpath. The agent is
+# compile-proven where it belongs -- build_mod.sh (the jar gate, asm classes=37)
+# and every hold run that prints "encode gate aplicat".
+find mods/oxihybrid-core/src/main/java -name '*.java' ! -path '*/mixin/*' ! -path '*/agent/*' > "$WORK/srcs.txt"
 javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" \
   @"$WORK/srcs.txt" 2>/dev/null || {
     echo "note: compiled against the @Mod stub is not available here; retrying with a generated stub"
