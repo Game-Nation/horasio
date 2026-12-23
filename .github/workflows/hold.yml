@@ -52,7 +52,12 @@ on:
   # include its own filename, it ran when pushed, and it became dispatchable.
   push:
     paths:
-      - tools/ci/**
+      # NOT tools/ci/** any more (2026-12-23): a push-triggered hold starts
+      # with empty inputs, skips in under two minutes, and -- because the
+      # concurrency group is the same -- CANCELS the dispatched hold that was
+      # actually measuring. It murdered runs #660 and #662 the same day. The
+      # build files below still report on stale work; harness edits
+      # (mf_hold.sh, owner_pack.py, ...) get an explicit dispatch instead.
       - mods/oxihybrid-core/**
       - ".github/workflows/hold.yml"
       # The build lives in build_mod.sh, fetch_mixin_jar.sh and the mod sources.
