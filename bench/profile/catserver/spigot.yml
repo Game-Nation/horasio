@@ -48,9 +48,9 @@ commands:
   - summon
   - testforblock
   - tellraw
+  log: true
   tab-complete: 0
   send-namespaced: true
-  log: true
 advancements:
   disable-saving: false
   disabled:
