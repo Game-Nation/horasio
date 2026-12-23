@@ -58,3 +58,8 @@ Secțiunile5-8 ale Horizon-ului sunt manualul „cum fac marii" — selectăm c�
 | 6 | **I/O pool** (horizon5.1) | Netty deja off-tick — echivalent parțial | măsurat, nu prioritate |
 
 Ordinea porților:1+2 prin poarta ASM (același mecanism),3 în Java+cache,4+5 = construcții următoare. Fiecare = un run.
+
+## F. Candidat la înlocuire Rust (nu acum — când kernelul există)
+- **item_stack** (candidat): un kernel care îmbină dropurile apropiate = zItemStacker mai târziu scos.
+  Motivul tehnic: culling-ul (entity_cull SSE2) reduce procesarea per-vizibilitate, NU numărul de
+  entități — stacking-ul taie numărul (tick + RAM + pachete). Până atunci zItemStacker rămâne.

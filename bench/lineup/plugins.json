@@ -213,7 +213,7 @@
    "url": "",
    "sha1": "",
    "bytes": 0,
-   "note": "Stacking-ul SCADE numarul de entitati = prietenos cu performanta."
+   "note": "Owner: \"nu am optimizat deja cu Rust entitatile?\" — DA, dar sunt ALTE STRATURI: culling-ul Rust taie procesarea pentru VIZIBILITATE; stack-urile REDUC NUMARUL de entitati (fiecare drop e o entitate separata in vanilla — tick, memorie, pachete). zItemStacker face exact stratul2. Ramane PANA cand construim kernelul item_stack in Rust (inregistrat ca datorie)."
   },
   {
    "name": "PixelMOTD-9.4.1-SNAPSHOT.jar",
@@ -454,5 +454,11 @@
   "  NPC (Citizens), chat/tab (EssentialsXChat+TAB), holograme (DecentHolograms), poze/harti (ImageMaps),",
   "  permisiuni (LuckPerms), anticheat (Vulcan), auth offline (AuthMe), lumi (Multiverse), pregen (Chunky),",
   "  jocuri (slotmachine/PuzzlePayday), unelte RP (CommandItems/ItemEdit/HeadDatabase/eGlow/zItemStacker), spark."
+ ],
+ "_curation_2026_12_23_v8_zitemstacker": [
+  "zItemStacker RAMANE (intrebarea ownerului): culling-ul Rust (entity_cull SSE2) NU reduce numarul de entitati —",
+  " el taie procesarea/pentru-vizibilitate. Stacking-ul reduce NUMARUL:100 jucatori = mii de dropuri =",
+  " mii de entitati de tickuit, memorie, pachete de spawn. Functia n-are echivalent Rust YET.",
+  "INLOCUITOR VIITOR: kernel item_stack in Rust (datorie noua in RUST-STATUS) — atunci devine redundant si-l scoatem."
  ]
 }
