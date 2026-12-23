@@ -1,7 +1,7 @@
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
-| mohist | 142.3 | 269.3 | 2031 | 66 | measured |
+| mohist | 107.4 | 294.34 | 2036 | 69 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** mohist — lowest idle CPU (269.3%), 2031 MB RAM.
+**Winner:** mohist — lowest idle CPU (294.34%), 2036 MB RAM.
