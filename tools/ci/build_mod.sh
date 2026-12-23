@@ -74,7 +74,7 @@ CP="$WORK/stub-classes"
 # THE AGENT GATE (OxiAgent) COMPILES AGAINST ASM, AND THE MIXIN JAR DOES NOT
 # CARRY IT (see the NoClassDefFoundError note further down). Fetch it once per
 # build from Maven Central -- the same reachable host the guava fix uses.
-ASM_JAR="$WORK/asm-9.2.jar"
+ASM_JAR="$PWD/$WORK/asm-9.2.jar"
 if [ ! -s "$ASM_JAR" ]; then
   curl -fsSL --retry 3 -o "$ASM_JAR" \
     "https://repo1.maven.org/maven2/org/ow2/asm/asm/9.2/asm-9.2.jar" \
