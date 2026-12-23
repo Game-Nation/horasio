@@ -43,3 +43,18 @@ acolo unde nu există eveniment Forge; Forge-event prima alegere unde ajunge.
 4. Hibrizii: **eliminați** (farm = doar Mohist; parallel/pair = doar buton manual, D-012).
 
 Fiecare pas = un run cu număr; nimic nu se leagă fără măsurătoare.
+
+## E. CE BĂGĂM CEL MAI BUN — decizia după re-pasarea server-next.md (owner:2026-12-23, D-014/D-015)
+
+Secțiunile5-8 ale Horizon-ului sunt manualul „cum fac marii" — selectăm câștigătorii per zonă:
+
+| # | piesă (sursă) | problema noastră pe care o rezolvă | ținta cu număr |
+|---|---|---|---|
+| 1 | **Chunk frame cache** (horizon5.3 — „re-sends = most of the bandwidth") | re-trimiterea chunk-urilor re-encodează la fiecare jucător | re-sends → memcpy; bandwidth/jucător scade |
+| 2 | **Entity tracker = deltas** (horizon5.4, `mob_meta` ~3%; kernelul `tracker_delta` există) | rebuild per-tick per-entitate ×vieweri | CPU/jucător scade; kernelul se leagă |
+| 3 | **Prepared login frames** (horizon5.2 — ei: join74-93ms p50) | **login med4.85s, p9520s = frâna de la rampă100** | join p95 <2s → rampa ține100 curat |
+| 4 | **Saving+light pe workers** (horizon5.5 — light18.7%→0.3%) | light pe tick + autosave spike | light kernel rebuild + snapshot off-tick |
+| 5 | **Sections off-heap** (ForgeRust) | RSS3765MB | țintă Soulshale-style (ei:304MB@100) |
+| 6 | **I/O pool** (horizon5.1) | Netty deja off-tick — echivalent parțial | măsurat, nu prioritate |
+
+Ordinea porților:1+2 prin poarta ASM (același mecanism),3 în Java+cache,4+5 = construcții următoare. Fiecare = un run.
