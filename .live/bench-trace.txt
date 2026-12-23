@@ -1,9 +1,9 @@
 == mohist
-   {"name": "mohist", "port": 25700, "state": "measured", "boot_seconds": 109.5, "rss_mb": 2035, "threads": 68, "idle_cpu_pct": 217.41, "cpu_seconds_per_min": 130.45}
+   {"name": "mohist", "port": 25700, "state": "measured", "boot_seconds": 105.3, "rss_mb": 2029, "threads": 68, "idle_top_threads": ["3757953 mcrunner  20   0 8052416   2.0g  27756 R  16.7   4.2   0:17.35 Thread-+", "3758012 mcrunner  20   0 8052416   2.0g  27756 S  16.7   4.2   0:15.02 Worker-+", "3758015 mcrunner  20   0 8052416   2.0g  27756 S  16.7   4.2   0:26.27 Worker-+", "3758019 mcrunner  20   0 8052416   2.0g  27756 S  16.7   4.2   0:18.68 Worker-+", "3758053 mcrunner  20   0 8052416   2.0g  27756 R  16.7   4.2   0:36.15 Server +", "3757782 mcrunner  20   0 8052416   2.0g  27756 S   0.0   4.2   0:00.01 java", "3757783 mcrunner  20   0 8052416   2.0g  27756 S   0.0   4.2   0:58.89 java", "3757784 mcrunner  20   0 8052416   2.0g  27756 S   0.0   4.2   0:07.58 GC Thre+", "3757785 mcrunner  20   0 8052416   2.0g  27756 S   0.0   4.2   0:00.02 G1 Main+", "3757786 mcrunner  20   0 8052416   2.0g  27756 S   0.0   4.2   0:00.74 G1 Conc+", "3757787 mcrunner  20   0 8052416   2.0g  27756 S   0.0   4.2   0:01.14 G1 Refi+", "3757788 mcrunner  20   0 8052416   2.0g  27756 S   0.0   4.2   0:01.01 G1 Youn+"], "idle_cpu_pct": 312.63, "cpu_seconds_per_min": 187.58}
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
-| mohist | 109.5 | 217.41 | 2035 | 68 | measured |
+| mohist | 105.3 | 312.63 | 2029 | 68 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** mohist — lowest idle CPU (217.41%), 2035 MB RAM.
+**Winner:** mohist — lowest idle CPU (312.63%), 2029 MB RAM.
