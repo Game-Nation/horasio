@@ -40,6 +40,9 @@ fn with_store<T>(f: impl FnOnce(&mut Store) -> T, missing: T) -> T {
 
 /// FFI: create/reset the store with a byte budget.
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeInit"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_init(_env: JniEnv, _clazz: JObject, capacity: i64) -> i32 {
     if capacity < 0 { return ERR_LEN; }
     let rc = catch_unwind(AssertUnwindSafe(|| {
@@ -58,6 +61,9 @@ pub unsafe extern "C" fn ohi_store_init(_env: JniEnv, _clazz: JObject, capacity:
 
 /// FFI: copy `len` bytes from direct `src` under `key`. 0 = ok.
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storePut"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_put(
     env: JniEnv, _clazz: JObject, key: i64, src: JObject, len: i32,
 ) -> i32 {
@@ -74,6 +80,9 @@ pub unsafe extern "C" fn ohi_store_put(
 /// Returns the value length, or a negative code (ERR_MISSING if absent,
 /// ERR_LEN if `dst_cap` is smaller than the value — nothing is written then).
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeGet"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_get(
     env: JniEnv, _clazz: JObject, key: i64, dst: JObject, dst_cap: i32,
 ) -> i32 {
@@ -94,6 +103,9 @@ pub unsafe extern "C" fn ohi_store_get(
 
 /// FFI: remove the value under `key`. 1 = removed, 0 = was missing.
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeRemove"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_remove(_env: JniEnv, _clazz: JObject, key: i64) -> i32 {
     catch_unwind(AssertUnwindSafe(|| {
         with_store(|s| if s.remove(key as u64) { 1 } else { 0 }, 0)
@@ -102,30 +114,45 @@ pub unsafe extern "C" fn ohi_store_remove(_env: JniEnv, _clazz: JObject, key: i6
 
 /// FFI: entries currently stored.
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeEntries"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_entries(_env: JniEnv, _clazz: JObject) -> i32 {
     catch_unwind(AssertUnwindSafe(|| with_store(|s| s.entries() as i32, 0))).unwrap_or(0)
 }
 
 /// FFI: bytes currently held (the heap Java no longer carries).
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeUsed"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_used(_env: JniEnv, _clazz: JObject) -> i64 {
     catch_unwind(AssertUnwindSafe(|| with_store(|s| s.used() as i64, 0))).unwrap_or(0)
 }
 
 /// FFI: byte budget.
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeCapacity"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_capacity(_env: JniEnv, _clazz: JObject) -> i64 {
     catch_unwind(AssertUnwindSafe(|| with_store(|s| s.capacity() as i64, 0))).unwrap_or(0)
 }
 
 /// FFI: drop everything (world exit).
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeClear"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_clear(_env: JniEnv, _clazz: JObject) -> i32 {
     catch_unwind(AssertUnwindSafe(|| { with_store(|s| { s.clear(); 0 }, 0) })).unwrap_or(ERR_PANIC)
 }
 
 /// FFI: contract version for the Java-side handshake.
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_storeAbiVersion"]
+/// # Safety
+/// JNI entry: valid `env`/`clazz` are the JVM's contract; arguments are
+/// bounds-checked before any raw pointer is dereferenced.
 pub unsafe extern "C" fn ohi_store_abi(_env: JniEnv, _clazz: JObject) -> i32 {
     ABI_VERSION
 }
