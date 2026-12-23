@@ -42,8 +42,10 @@ mkdir -p "$WORK/bridge-classes"
 # build tree would otherwise have to contain. It imports nothing from Bukkit,
 # which is why javac can compile it with only the plugin jar on the classpath.
 javac --release 8 -nowarn -cp "$ESS" -d "$WORK/bridge-classes" \
-  patches/essentialsx/files/com/earth2me/essentials/oxi/*.java || {
-    echo "::error::FAILED: the bridge does not compile against the real plugin jar"; exit 1; }
+  patches/essentialsx/files/com/earth2me/essentials/oxi/*.java 2>"$WORK/bridge-err.txt" || {
+    echo "::error::FAILED: the bridge does not compile against the real plugin jar"
+    sed 's/^/::error::javac: /' "$WORK/bridge-err.txt" | head -40
+    exit 1; }
 echo "bridge compiled"
 
 echo
@@ -66,7 +68,10 @@ javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" \
       > "$WORK/stub/net/minecraftforge/fml/common/Mod.java"
     javac --release 8 -nowarn -d "$WORK/stub-classes" "$WORK/stub/net/minecraftforge/fml/common/Mod.java"
     javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" @"$WORK/srcs.txt" \
-      || { echo "::error::FAILED: the mod does not compile"; exit 1; }
+      2>"$WORK/mod-err.txt" || {
+        echo "::error::FAILED: the mod does not compile"
+        sed 's/^/::error::javac: /' "$WORK/mod-err.txt" | head -40
+        exit 1; }
   }
 echo "mod compiled"
 
@@ -129,7 +134,10 @@ mkdir -p "$NATIVE"
 cp native/target/release/*.so "$NATIVE"/ 2>/dev/null || {
   echo "::error::FAILED: no .so files -- build the kernels first"; exit 1; }
 javac --release 8 -nowarn -cp "$WORK/bridge-classes" -d "$WORK/bridge-classes" "$WORK/Harness.java" \
-  || { echo "::error::FAILED: harness does not compile against the bridge"; exit 1; }
+  2>"$WORK/harness-err.txt" || {
+    echo "::error::FAILED: harness does not compile against the bridge"
+    sed 's/^/::error::javac: /' "$WORK/harness-err.txt" | head -40
+    exit 1; }
 
 set +e
 java -Djava.library.path="$NATIVE" -cp "$WORK/bridge-classes:$WORK/mod-classes:$ESS" Harness
