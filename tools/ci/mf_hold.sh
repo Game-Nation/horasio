@@ -908,6 +908,10 @@ PY
     [ -s "$OUTABS/ta/tick-agent.jar" ] && cp -f "$OUTABS/ta/tick-agent.jar" "$TICKJAR"
   fi
   if [ -s "$TICKJAR" ]; then
+    # A leftover csv made premain throw FileAlreadyExistsException and the JVM
+    # exited before the server started (#673). The recorder now truncates too;
+    # this clears any path a previous step in the same workspace wrote.
+    rm -f "$TICKCSV"
     TICK_FLAG="-javaagent:$TICKJAR=$TICKCSV"
     say "  tick-agent: pornit ($TICKJAR)"
   else
