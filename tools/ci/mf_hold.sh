@@ -1129,6 +1129,11 @@ PY
 
   say "  boți: $PLAYERS în $procs procese"
   : > "$dir/hold.raw.txt"
+  # BANDWIDTH (horizon protocol, owner's criteria): loopback bytes before the
+  # bots join. The bench runs every bot on this host, so `lo` carries exactly
+  # the player traffic -- sampled here and again when the hold ends.
+  lo0=$(awk '/^lo:/ {print $2+$10}' /proc/net/dev 2>/dev/null || echo 0)
+  t0=$(date +%s)
   hold_pids=""
   for k in $(seq 0 $((procs - 1))); do
     lo=$(( PLAYERS * k / procs + 1 ))
@@ -1235,6 +1240,9 @@ PY
     wait "$profile_pid" 2>/dev/null || true
     [ ! -f "$dir/steady-profile.txt" ] || cat "$dir/steady-profile.txt" | tee -a "$RECEIPT"
   fi
+  lo1=$(awk '/^lo:/ {print $2+$10}' /proc/net/dev 2>/dev/null || echo 0)
+  t1=$(date +%s)
+  printf '%s %s %s %s\n' "$lo0" "$t0" "$lo1" "$t1" > "$dir/bw.txt"
   # The shards report independently; concatenating them keeps one HOLD_JSON per
   # shard so the numbers add up without pretending they were one population.
   cp -f "$dir/hold.raw.txt" "$dir/hold.txt"
@@ -1560,6 +1568,16 @@ n=len(rows)
 print("n=0 (csv gol)" if n==0 else "p50=%.3fms p99=%.3fms max=%.3fms n=%d"%(rows[n//2]/1e6, rows[min(n-1,(n*99)//100)]/1e6, rows[-1]/1e6, n))' "$TICKCSV")"
   else
     say "  tick: absent (agentul n-a scris csv)"
+  fi
+
+  # KB/s per player over the hold window (horizon protocol metric 4).
+  if [ -s "$dir/bw.txt" ]; then
+    read -r _lo0 _t0 _lo1 _t1 < "$dir/bw.txt"
+    _dt=$((_t1 - _t0)); [ "$_dt" -gt 0 ] || _dt=1
+    _bots=${RAMP##*,}
+    say "  bandwidth: $(awk -v d="$((_lo1 - _lo0))" -v dt="$_dt" -v b="$_bots" 'BEGIN{printf "%.1f KB/s per player (total %.0f KB / %d s / %d bots)", d/1024/dt/b, d/1024, dt, b}')"
+  else
+    say "  bandwidth: absent (nu s-a putut citi /proc/net/dev)"
   fi
 
   if [ -s "$dir/gc.log" ]; then
