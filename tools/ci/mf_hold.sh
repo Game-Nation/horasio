@@ -1548,7 +1548,7 @@ try:
 except Exception:
     pass
 n=len(rows)
-print("n=0 (csv gol)" if n==0 else "p50=%.3fms p95=%.3fms max=%.3fms n=%d"%(rows[n//2]/1e6, rows[min(n-1,(n*95)//100)]/1e6, rows[-1]/1e6, n))' "$TICKCSV")"
+print("n=0 (csv gol)" if n==0 else "p50=%.3fms p99=%.3fms max=%.3fms n=%d"%(rows[n//2]/1e6, rows[min(n-1,(n*99)//100)]/1e6, rows[-1]/1e6, n))' "$TICKCSV")"
   else
     say "  tick: absent (agentul n-a scris csv)"
   fi
