@@ -107,3 +107,10 @@ pub fn fnv1a(bytes: &[u8]) -> u64 {
     }
     h
 }
+
+// THE JNI SURFACE WAS NEVER COMPILED. jni.rs has exported every store symbol
+// since aac8bd1, but this file never declared the module, so the .so carried
+// no Java_ro_oxihybrid_core_NativeLibrary_store* at all and every Java call
+// failed with UnsatisfiedLinkError (#668: "simbolul nu se leaga"). Same
+// pattern as packet_zlib/afk_idle: `pub mod jni;` at the end of lib.rs.
+pub mod jni;

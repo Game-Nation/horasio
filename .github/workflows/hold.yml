@@ -52,24 +52,14 @@ on:
   # include its own filename, it ran when pushed, and it became dispatchable.
   push:
     paths:
-      # NOT tools/ci/** any more (2026-12-23): a push-triggered hold starts
-      # with empty inputs, skips in under two minutes, and -- because the
-      # concurrency group is the same -- CANCELS the dispatched hold that was
-      # actually measuring. It murdered runs #660 and #662 the same day. The
-      # build files below still report on stale work; harness edits
-      # (mf_hold.sh, owner_pack.py, ...) get an explicit dispatch instead.
-      - mods/oxihybrid-core/**
+      # ONLY this file (2026-12-23, after #660/#662/#669 were murdered): a
+      # push-triggered hold starts with EMPTY inputs, skips in under two
+      # minutes, and -- sharing the concurrency group -- CANCELS the dispatched
+      # hold that is actually measuring. Every path below (tools/ci, mods,
+      # native) did exactly that. The trigger exists only so GitHub registers
+      # the workflow (a workflow_dispatch-only file never becomes dispatchable);
+      # real runs come from explicit dispatch after a PUSH-VERIFIED push.
       - ".github/workflows/hold.yml"
-      # The build lives in build_mod.sh, fetch_mixin_jar.sh and the mod sources.
-      # Until now only an edit to THIS FILE started a run, so the four commits
-      # that fixed javac never ran: the last completed run was on the commit
-      # before them. A trigger that covers one of the four files a build depends
-      # on is a trigger that reports on stale work.
-      - "tools/ci/build_mod.sh"
-      - "tools/ci/fetch_mixin_jar.sh"
-      - "tools/ci/verify_mixin_sources.py"
-      - "mods/oxihybrid-core/src/main/java/**"
-      - "native/**"
   workflow_dispatch:
     inputs:
       players:
