@@ -180,16 +180,10 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
     time.sleep(20)
     c0 = cpu_seconds(proc.pid)
     s0 = time.time()
-    time.sleep(seconds)
-    c1 = cpu_seconds(proc.pid)
-    s1 = time.time()
-
-    result["rss_mb"] = rss_mb(proc.pid)
-    result["threads"] = threads(proc.pid)
-    # WHO burns the idle CPU? The farm already says Mohist 284% -- the number
-    # without a thread name cannot be fixed. One top -H snapshot at the END of
-    # the idle window ranks the threads by CPU and lands in results.json, so
-    # the next farm run names the culprit instead of only repeating the %.
+    # Snapshot the per-thread CPU at the MIDDLE of the window: the old
+    # end-of-window sample caught a quiet instant (255% average, top thread
+    # 8.3%) and named nobody. Mid-window is where the burn actually is.
+    time.sleep(max(1.0, seconds / 2.0))
     try:
         import subprocess as _sp
         _top = _sp.run(["top", "-H", "-b", "-n", "1", "-p", str(proc.pid)],
@@ -199,6 +193,12 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
         result["idle_top_threads"] = [l.strip()[:170] for l in _rows[:12]]
     except Exception:
         result["idle_top_threads"] = None
+    time.sleep(max(1.0, seconds - seconds / 2.0))
+    c1 = cpu_seconds(proc.pid)
+    s1 = time.time()
+
+    result["rss_mb"] = rss_mb(proc.pid)
+    result["threads"] = threads(proc.pid)
     if c0 is not None and c1 is not None:
         cpu = c1 - c0
         wall = s1 - s0
