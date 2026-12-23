@@ -56,6 +56,13 @@ impl Store {
     }
 
     /// Insert or overwrite. Fails only when the byte budget would break.
+    ///
+    /// The `Err(())` is deliberate, not laziness: the caller (the JNI layer)
+    /// maps it to the public `ERR_CAPACITY` code and nothing else can go
+    /// wrong here, so a unit error is the honest signature. Allowed for
+    /// clippy because the build denies warnings (`-D clippy::result_unit_err`
+    /// fired in the mod-jar/hold build and took both down, 2026-12-22).
+    #[allow(clippy::result_unit_err)]
     pub fn put(&mut self, key: u64, bytes: &[u8]) -> Result<(), ()> {
         let old = self.map.get(&key).map_or(0, |v| v.len());
         let new_used = self.used - old + bytes.len();

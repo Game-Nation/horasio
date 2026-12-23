@@ -181,3 +181,8 @@
 - **#649 = eșec la pasul10 (build jar)**: `build_mod.sh` compilează cu `-cp stub-classes` (fără ASM) → OxiAgent (`org.objectweb.asm.*`) nu compila; plus manifestul CI e scris de build_mod.sh (nu gradle) → Premain-Class lipsea.
 - **reparație**: (1) fetch `asm-9.2.jar` din repo1.maven pe CP, (2) unpack `org/*` în classes (agent self-contained în jar), (3) manifest `Premain-Class/Agent-Class/Can-*` scrise de build_mod.sh. gradle rămâne și el corect (deja patchat).
 - retry-ul = următorul dispatch (aceeași config, poarta ASM).
+
+## START57 (2026-12-23 ~00:22) — blocajul #649/#651 = clippy pe static_store, nu agentul
+- **Cauza reală a ambelor eșecuri la pasul10** (citiți din `.live/mod-jar-tail.txt` commit b0a875c): `clippy::result_unit_err` pe `static_store::put` cu `-D warnings` → exit101 → build-ul morții la JVM+jar, indiferent de poarta ASM. **Agentul/ASM-ul încă n-a apucat să fie testat.**
+- **reparație**: `#[allow(clippy::result_unit_err)]` pe `put` (semnătura e intenționată — Err(()) = ERR_CAPACITY la JNI), commit separat.
+- retry = următorul dispatch.
