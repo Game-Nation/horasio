@@ -84,3 +84,24 @@ De aia au fost refuzate: AuthMe6 (Java17+), ConsoleSpamFix Reborn (Java17+1.18+)
 | **poze în joc** | **ImageMaps RE-ADUS** — decizia inversată la obiectia ownerului: funcționalitatea > presupunerea de performanță. Imagini statice = randare o dată (cost mic); animate = urmărite cu spark. Rețeala noastră e deja −47% (zlib-rs + frame-cache), deci și pachetele de hartă costă mai puțin. |
 
 **Total:47 din lista ownerului** (5 scoase: HolographicDisplays, ChatManager, Clearlag, NexEngine, ConsoleSpamFix).
+
+## v6 — înlocuirile cerute de owner („altele care simți că sunt mai bune")
+
+| # | era | devine | de ce |
+|---|---|---|---|
+| 1 | SkinsRestorer (versiune necunoscută, doar de predat) | **SkinsRestorer15.12.7 de pe GitHub** | **Java8+**, Bukkit **MC1.8→26.1 (1.16.5 ok)**, mai nou, și **acum e al8-lea jar fetchabil** — release asset-ul e imobil, sha1 se scrie la prima descărcare |
+| 2 | DeluxeMenus1.14.0 | **1.14.1** (aug2025) | mai nou, open-source, suportă1.16.5+ |
+| 3 | Chunky1.2.164 | **1.2.217** | mai nou, aceeași linie, pregen mai rapid |
+| 4 | AuthMe5.6.0-**beta2** | **ultimul5.x stabil** | beta gratuit când există stabil pe Java8 |
+
+**Rămân fără înlocuire** (nu există variantă mai bună compatibilă Java8 + hibrid +1.16.5):
+EssentialsX2.20.1, Vault, ProtocolLib4.8.0 (ultimul cu1.16.5), **LuckPerms5.4.131** (cea mai nouă linie Java8),
+WorldEdit7.2.16, WorldGuard7.0.5, **TAB v4** (v5 = MC mai nou), spark, LiteBans, Vulcan, griefdefender,
+Citizens, **Skript** (fără echivalent light funcțional), Shopkeepers, EconomyShopGUI, zItemStacker,
+PixelMOTD, HeadDatabase, PlaceholderAPI, item-nbt-api.
+
+**Candidate la înlocuire DOAR dacă ownerul confirmă că nu le folosește**: FindPlayer + PlayTimes
+(baza există în EssentialsX: `/seen`, `/playtime`, `/who`, `/near`) — deocamdată **păstrate**:
+capacitatea > presupunerea. **Resources vs OreRegenerator**: nu s-a dovedit dublul — amândouă rămân.
+
+**Stare:51 intrări,8 fetchabile,43 de predat;47 ale ownerului.**

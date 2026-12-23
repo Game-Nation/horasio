@@ -70,17 +70,17 @@
   },
   {
    "name": "SkinsRestorer.jar",
-   "url": "",
-   "sha1": "a995f863b5eb91338ddd56dc1c22c9f27b69b4ef",
+   "url": "https://github.com/SkinsRestorer/SkinsRestorer/releases/download/15.12.7/SkinsRestorer.jar",
+   "sha1": "",
    "bytes": 8016648,
-   "note": "GitHub releases carry the Fabric/NeoForge MOD, not the Bukkit plugin jar. Plugin comes from Hangar."
+   "note": "SWAP v6: GitHub release15.12.7 (assets cu SkinsRestorer.jar = pluginul Bukkit). Verificat: Java8+, Bukkit MC1.8-26.1 =1.16.5 ok. Devine al8-lea fetchabil; sha1 se scrie dupa prima descarcare pe runner (release asset = imobil)."
   },
   {
-   "name": "Chunky-1.2.164.jar",
+   "name": "Chunky-1.2.217.jar",
    "url": "",
    "sha1": "",
    "bytes": 221676,
-   "note": "Versiunea ownerului: 1.2.164. Hangar (pop4959/Chunky nu are releases)."
+   "note": "SWAP v6:1.2.217 (mai nou decat1.2.164 din lista) — aceeasi linie, pregen mai rapid. Hangar, fara URL."
   },
   {
    "name": "worldedit-bukkit-7.2.16.jar",
@@ -192,7 +192,7 @@
    "url": "",
    "sha1": "",
    "bytes": 0,
-   "note": "Offline-mode = AuthMe obligatoriu."
+   "note": "SWAP v6: beta2 -> ultimul5.x STABIL pe Java8 (5.6.x). AuthMe6 = Java17+ refuzat. De predat."
   },
   {
    "name": "slotmachine-6.8.2.jar",
@@ -230,11 +230,11 @@
    "note": "Lista reala a ownerului (2026-12-23). De predat pe release tag=pluginuri."
   },
   {
-   "name": "DeluxeMenus-1.14.0-Release.jar",
+   "name": "DeluxeMenus-1.14.1-Release.jar",
    "url": "",
    "sha1": "",
    "bytes": 0,
-   "note": "Lista reala a ownerului (2026-12-23). De predat pe release tag=pluginuri."
+   "note": "SWAP v6:1.14.1 (Aug2025) >1.14.0 — suporta1.16.5+, open-source. Fork-ul Modern ramane refuzat (Paper/Adventure)."
   },
   {
    "name": "Multiverse-Core-4.3.1.jar",
@@ -414,5 +414,19 @@
   "   Config inteligenta: imagini statice = randare o data (cost mic); animate = urmarite cu spark.",
   "   Calea noastra de retea (zlib-rs + frame-cache, -47%) taie deja din costul pachetelor de harta.",
   "TOTAL:47 din lista ownerului (46 + ImageMaps re-adus),6 scoase initial →5 scoase (fara ImageMaps)."
+ ],
+ "_curation_2026_12_23_v6_replacements": [
+  "Owner: \"poti sa le si inlocuiesti daca sunt altele care simti ca sunt mai bune\" — INLOCUIRI aplicate:",
+  "1) SkinsRestorer -> GitHub release15.12.7: Java8+, MC1.8-26.1 (1.16.5 ok), ACUM FETCHABIL (al8-lea), mai nou.",
+  "2) DeluxeMenus1.14.0 ->1.14.1 (Aug2025, open-source,1.16.5+).",
+  "3) Chunky1.2.164 ->1.2.217 (mai nou, aceeasi linie).",
+  "4) AuthMe5.6.0-beta2 -> ultimul5.x stabil (Java8) — beta cand exista stabil.",
+  "RAMASE neschimbate (fara variant mai buna compatibila Java8/hibrid): EssentialsX2.20.1, Vault, ProtocolLib4.8.0,",
+  "LuckPerms5.4.131 (cea mai noua linie Java8), WorldEdit7.2.16, WorldGuard7.0.5, TAB v4 (v5 = MC mai nou),",
+  "spark, LiteBans, Vulcan, griefdefender, Citizens, Skript (fara echivalent light functional), Shopkeepers,",
+  "EconomyShopGUI, DeluxeMenus deja sus, zItemStacker, PixelMOTD, TAB, HeadDatabase, PlaceholderAPI, item-nbt-api.",
+  "CANDIDATE la inlocuire DOAR daca ownerul confirma ca nu le foloseste: FindPlayer + PlayTimes",
+  " (functii de baza in EssentialsX: /seen, /playtime, /who, /near) — pastrate deocamdata, capacitate > presupunere.",
+  "Resources vs OreRegenerator: NU s-a dovedit dublul (Resources = alta familie) — amandoua raman."
  ]
 }
