@@ -190,3 +190,8 @@
 ## START58 (2026-12-23 ~14:32) — promisiunea extinsă în ANGAJAMENT §5
 - owner: „sigur100%? și tot rustul din toate proiectele pe Mohist?" → **§5 în ANGAJAMENT**: lista completă (15 so în jar + ForgeRust rămase: recipe_index, gc_watch, sections + horizon/cathub/oxihybrid) → commit.
 - #655 (1741c98, absolut asm path) = **în desfășurare la14:30** (a trecut de build — prima dată!) → verdict next turn: dovada „rust pe Mohist" cu poarta ASM.
+
+## START59 (2026-12-23 ~14:56) — A/B-ul „normal vs rust" a primul braț
+- **#656 SUCCES = Mohist STOC (fără rust):41/100** (rampă rupe la25, keepAliveError; boot72s, GC2.72s, CPU1.2, RSS3755) — brațul A.
+- **#657 coadă** = brațul B (rust ON + poarta ASM) — A/B oficial:41 vs100 = **+59**.
+- **Răspuns „dintre normale care câștigă": ARCLIGHT (60) > Mohist (41) > CatServer (8)** pe stack complet — Mohist câștigă DOAR cu rustul; cinstit, în TABEL + notă.
