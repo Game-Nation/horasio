@@ -1,6 +1,14 @@
 # HARVEST → PERF: ce am luat de la fiecare proiect și ce e implementat în al nostru (2026-12-21)
 
 Regula: **performanța maximă din fiecare, în proiectul nostru, păstrând modurile și pluginurile.**
+
+## REGULA OWNERULUI (2026-12-23) — BEST-OF-BREED PER FUNCȚIE (D-014)
+
+1. **Pe fiecare ZONĂ (funcție) câștigă CELE MAI BUNĂ implementare din TOATE proiectele** — chiar dacă vine din alt proiect decât restul părților deja adunate în build.
+2. **Dacă un proiect are două chestii OP, iar alt proiect are o versiune MAI BUNĂ pe una dintre ele, intră versiunea mai bună (din al doilea) și cea mai slabă se ÎNLOCUIEȘTE** — nu se adună două pentru aceeași zonă.
+3. **Dacă două sunt egale (OP vs OP): UN SINGUR câștigă per zonă** — nu se iau amândouă doar pentru că sunt din proiecte diferite.
+4. **Fiecare înlocuire se decide cu NUMĂR** (care dă mai bine, intră); fără măsurătoare, nu se înlocuiește nimic.
+5. Exemplu curent: **light** = horizon (18.7%→0.3%) vs soulshale-light → comparație, UNUL câștigă; celălalt nu intră „de rezervă" pe aceeași zonă.
 Coloana „în al nostru" e verificată în cod, nu presupusă.(Clone: `/tmp/harvest` + `/tmp/harvest-all`, SHA în COVERAGE.)
 
 ## A. De la fiecare — matricea
