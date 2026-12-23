@@ -3,10 +3,10 @@
     "name": "mohist",
     "port": 25700,
     "state": "measured",
-    "boot_seconds": 107.4,
-    "rss_mb": 2036,
-    "threads": 69,
-    "idle_cpu_pct": 294.34,
-    "cpu_seconds_per_min": 176.61
+    "boot_seconds": 99.1,
+    "rss_mb": 2012,
+    "threads": 68,
+    "idle_cpu_pct": 237.49,
+    "cpu_seconds_per_min": 142.49
   }
 ]
