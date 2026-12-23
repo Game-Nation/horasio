@@ -639,6 +639,14 @@ set -f; for pat in ${MODS_EX:-} connectivity*; do case "$b" in $pat) skip=1;; es
         if [ -n "$MODJAR" ]; then
           cp -f "$MODJAR" "$dir/mods/oxihybrid-core.jar"
           say "  mod: oxihybrid-core.jar (din $MODJAR)"
+          # #666 proved the premain RUNS but dies with NoClassDefFoundError on
+          # org/objectweb/asm/ClassVisitor. The agent flag points at THIS copy,
+          # so the receipt must say whether the copy actually carries the ASM
+          # classes and the Premain-Class manifest -- otherwise "the jar has
+          # asm" and "the agent cannot see asm" stay equally true.
+          _asm_n=$(unzip -l "$dir/mods/oxihybrid-core.jar" 2>/dev/null | grep -c "org/objectweb/asm/")
+          _pre=$(unzip -p "$dir/mods/oxihybrid-core.jar" META-INF/MANIFEST.MF 2>/dev/null | tr -d "\r" | grep -c "Premain-Class:")
+          say "  agent jar: asm classes=${_asm_n} Premain-Class=${_pre} (sha $(sha256sum "$dir/mods/oxihybrid-core.jar" | cut -c1-12))"
         else
           say "  FARA jar de mod -- ar fi Arclight simplu, deci sar peste"
           continue
