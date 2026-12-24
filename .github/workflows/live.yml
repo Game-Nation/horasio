@@ -118,7 +118,7 @@ jobs:
           OJ="$D/mods/oxihybrid-core-0.1.0.jar"
           nso=$(unzip -l "$OJ" 2>/dev/null | grep -c 'natives/.*\.so' || true)
           nmx=$(unzip -l "$OJ" 2>/dev/null | grep -c 'ro/oxihybrid/core/mixin/.*\.class' || true)
-          nag=$(grep -o '\-javaagent:[^ ]*' "$D/run-live.sh" 2>/dev/null | head -1)
+          nag=$(grep -o '\-javaagent:[^ ]*' "$D/run-live.sh" 2>/dev/null | head -1 || true)
           echo "::notice::LAG total=$lag recent400=$lagnew last=${lastlag:-niciuna} | uptime_h=${uph:-?} | rss_kb=$(ps -o rss= -p "$jp" 2>/dev/null | tr -d ' ')"
           echo "::notice::OXIJAR so=$nso mixin=$nmx agent=${nag:-none} | boot=$(grep -oE 'javaagent:[^ ]+' "$D/run-live.sh" 2>/dev/null | head -1)"
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
@@ -332,6 +332,24 @@ jobs:
             bash tools/ci/build_mod.sh 2>&1 | tail -25 || true
           fi
           J="mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar"
+          if [ ! -s "$J" ]; then
+            # Buildul local a esuat (adesea: cargo lipsa pe runner). JAR-ul din
+            # release-ul public joc-20261223-1912 are deja SO-urile + mixin-urile
+            # — serverul NU trebuie sa mearga "Java pur" din cauza unui toolchain.
+            echo "   build local absent — incerc jarul din release"
+            python3 - <<'PYREL' || true
+          import pathlib, urllib.request
+          url = ("https://github.com/Game-Nation/horasio/releases/download/"
+                 "joc-20261223-1912/oxihybrid-core-0.1.0.jar")
+          dst = pathlib.Path("mods/oxihybrid-core/build/libs")
+          dst.mkdir(parents=True, exist_ok=True)
+          req = urllib.request.Request(url, headers={"User-Agent": "horasio-live"})
+          with urllib.request.urlopen(req, timeout=300) as r:
+              data = r.read()
+          (dst / "oxihybrid-core-0.1.0.jar").write_bytes(data)
+          print("   release jar: %d bytes" % len(data))
+          PYREL
+          fi
           if [ -s "$J" ]; then
             cp -f "$J" "$HOME/live-server/mods/"
             echo "   instalat: $(stat -c%s "$J") bytes"
@@ -344,6 +362,7 @@ jobs:
             n_mx=$(unzip -l "$J" | grep -c 'ro/oxihybrid/core/mixin/.*\.class$' || true)
             n_so=$(unzip -l "$J" | grep -c 'natives/.*\.so$' || true)
             echo "   mixin classes in jar: $n_mx | native libraries: $n_so"
+            echo "::notice::OXIBUILD so=$n_so mixin=$n_mx size=$(stat -c%s "$J")"
             if [ "$n_mx" -lt 1 ]; then
               echo "   ::warning::jarul instalat nu are nicio clasa de mixin: serverul ruleaza Java pur"
             fi
@@ -584,7 +603,10 @@ jobs:
           export OXI_CP="$D/guava31.jar:$D/failureaccess.jar:$D/server.jar"
           export OXI_MAIN=net.minecraftforge.server.ServerMain
           OXI_AGENT=""
-          [ -s "$D/mods/oxihybrid-core.jar" ] && OXI_AGENT="-javaagent:$D/mods/oxihybrid-core.jar"
+          for cand in "$D/mods/oxihybrid-core.jar" "$D/mods/oxihybrid-core-0.1.0.jar"; do
+            if [ -s "$cand" ]; then OXI_AGENT="-javaagent:$cand"; break; fi
+          done
+          echo "OXI_AGENT=${OXI_AGENT:-nu gasit in mods/}"
           export OXI_FLAGS="-Xms4G -Xmx4G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
           setsid nohup "$D/run-live.sh" >/dev/null 2>&1 < /dev/null &
           # `$!` e PID-ul procesului setsid, care devine run-live.sh (un bash
