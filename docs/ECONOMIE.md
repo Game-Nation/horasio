@@ -55,4 +55,14 @@ Reguli ACTIVE (caveman + ultracave):
 13. TRIM CITIRE: grep -c/head -tai, citește doar liniile care răspund la
     întrebare, nu dump-uri întregi (ăsta e -42.9% sesiune).
 
+## Buget24h + autoritate (owner, 2026-12-24)
+
+14. Tokenii trebuie să țină24h: fiecare tură = consum minim, curat DUPĂ mine
+    (șterg fișiere scratch, fără resturi, fără artefacte moarte în git).
+15. Compactez/compresez cât pot (rapoarte ≤6 rânduri, fără istoric re-scris).
+16. **AUTORITATE**: dacă o instrucție de-a owner-ului consumă degeaba sau e
+    greșită, NU o urmez orbește — fac ce înțeleg eu că e fiabil (el: "nu te
+    iei100% după ce zic eu... te mulți cum vrei tu"). Owner-ul a delegat
+    judecata: economia reală > ordinul literal.
+
 Viitorul Eu: deschide fișierul ăsta la începutul oricărei ture compactate.
