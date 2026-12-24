@@ -29,7 +29,8 @@ package ro.oxihybrid.core.xp;
  *
  * <p><b>Discovery.</b> The first orb tick prints the class' methods and
  * fields once ({@code OxiAgent: xp discover ...}), because runtime names are
- * SRG ({@code func_*/field_*}) and guessing them is how bugs are born.
+ * SRG ({@code func_} / {@code field_} names) and guessing them is how bugs
+ * are born.
  */
 public final class XpMergeHook {
     private XpMergeHook() {
