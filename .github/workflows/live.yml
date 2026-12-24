@@ -162,10 +162,13 @@ jobs:
           # Niciun glob gol nu omoara pasul: pipefail + ls pe director lipsa
           # = exit2 = moartea veche a pasului5 (mergea coe, jobul parea verde,
           # downloadul owner-ului nici nu apuca sa ruleze).
-          python3 tools/ci/fetch_server_mods.py 2>&1 | tail -20 || echo "   fetch-ul a esuat; serverul poate porni si fara"
-          n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l || true)
-          echo "$n moduri de server (completare QUANTIC)"
-          cp -f bench/lineup/modpack/mods/*.jar "$HOME/live-server/mods/" 2>/dev/null || true
+          # QUANTIC = SCOS (owner,2026-12-24: "nu are nicio treaba cu
+          # proiectul nostru"). Pe server raman DOAR cele19 ale lui + oxihybrid.
+          purge=$(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | xargs -r -n1 basename > /tmp/now-jars.txt; gh release view mods -R "Game-Nation/horasio" --json assets --jq '.assets[].name' > /tmp/owner-jars.txt 2>/dev/null || true; comm -23 <(sort /tmp/now-jars.txt) <(sort /tmp/owner-jars.txt) | grep -v '^oxihybrid' | tee /tmp/purge-jars.txt | wc -l)
+          if [ -s /tmp/purge-jars.txt ]; then
+            while read -r j; do rm -f "$HOME/live-server/mods/$j"; done < /tmp/purge-jars.txt
+            echo "::notice::PURGE scos de pe server: $(tr '\n' ' ' < /tmp/purge-jars.txt | cut -c1-300)"
+          fi
           # JARURILE OWNER-ULUI MAI INTAI CA AUTORITATE: release "mods" de pe
           # Game-Nation/horasio (incarcat de owner2026-12-24), lista lui exacta,
           # --clobber peste orice variantă. "proiectele noastre, nu QUANTIC".
