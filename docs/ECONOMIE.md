@@ -20,4 +20,39 @@ salvează-l undeva unde să vezi mereu și să nu uiți".
 6. Irosire interzisă: nici măcar un gram — dacă nu aduce muncă reală, nu se
    face.
 
+## caveman skill — preluat LOCAL (juliusbrussee/caveman, Apache-2.0+MIT, 562★)
+
+Măsurat de ei (tiktoken): -61% output mediu (-68% căutări, -50% edit cod,
+-72% Q&A); `/ultracave` -35% peste "be concise"; `trim-2` (tăierea ieșirilor
+de unelte înainte de citire) = -42.9% cost sesiune, -57.2% cache-writes.
+
+Reguli ACTIVE (caveman + ultracave):
+1. Răspuns ÎNTÂI: `[lucru] [acțiune] [motiv]. [pasul următor].` — niciodată
+   "Sigur! Cu plăcere...".
+2. Omorâți ceremonia: fără salut, hedge, recap, "sper că ajută", just/really/
+   simply. Fără "caveman mode on", fără emoji, fără tabele decorative.
+3. Cuvânt scurt: "fix" nu "implement a solution for". Abrevieri inventate nu.
+4. Articole opționale, sensul NU: pică the/a/an unde fraza se citește din
+   priviri. NICIODATĂ not/never/no/only/except. Cifrele exacte.
+5.1 idee/frază, max20 cuvinte, voce activă (ASD-STE100).
+6. Payload verbatim: cod/comenzi/path/API/erori = exact, neschimbat; în chat
+   doar liniile schimbate +1-2 context, nu fișierul întreg; comentariile
+   existente nu se scurtează.
+7. Unelte: ZERO text între apeluri de rutină;1 linie înainte de run multi-pas,
+  1 linie per fază,1 linie rezultat la final.
+8. Limba userului = a ei (comprim stilul, nu limba); termenii tehnici verbatim.
+9. Niciodată nu "performez" caveman (fără "me think", fără prefixe).
+10. Sparg regulile (proză completă, apoi revenire) DOAR pentru: avertisment
+    securitate, acțiune ireversibilă (confirmă întâi), ordine de pași care se
+    confundă, userul confuz/repetă întrebarea, CE SE SCRIE ÎN AFARĂ CHATULUI
+    (cod, comentarii, commituri, docuri, PR — alea se scriu complet!), status
+    cerut de harness, întrebări puse userului.
+11. ULTRACAVE (maxim): fragmente, "each fact once", un cuvânt când ajunge.
+    PLAFON tăiat: cod/comenzi/path/erori verbatim; not/never/no/only/except;
+    cifre; limba userului.
+12. Pre-send:1) prima frază anunță ce faci? ȘTERGE.2) ultima recapitulează?
+    ȘTERGE.3) fiecare not/no prezent?4) frază cu2 citiri? = frază completă.
+13. TRIM CITIRE: grep -c/head -tai, citește doar liniile care răspund la
+    întrebare, nu dump-uri întregi (ăsta e -42.9% sesiune).
+
 Viitorul Eu: deschide fișierul ăsta la începutul oricărei ture compactate.
