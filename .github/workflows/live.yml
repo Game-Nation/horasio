@@ -120,15 +120,24 @@ jobs:
             echo "::notice::ERORI ${er1:-niciuna in log}"
           fi
           cur="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
-          for pid in $(ps -eo pid=,cmd= | awk '/live-server/ && /java/ && !/awk/ {print $1}'); do
+          # cwd, NU cmdline: zombiul3326533 are cmdline "java ... -jar
+          # catserver.jar" (fara calea live-server) — de aceea pgrep/ps cu
+          # string 'live-server' l-a ratat de fiecare data. CWD-ul lui e
+          # insa directorul serverului.
+          for pid in $(ps -eo pid=,cmd= | awk '/java/ && !/awk/ && !/Runner/ {print $1}'); do
             [ "$pid" = "$cur" ] && continue
-            echo "::notice::ZOMBIE omor pid=$pid"
-            kill "$pid" 2>/dev/null || true
+            cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
+            case "$cwd" in
+              *live-server*)
+                echo "::notice::ZOMBIE omor pid=$pid cwd=$cwd"
+                kill "$pid" 2>/dev/null || true
+                ;;
+            esac
           done
           lag=$(grep -c "Can't keep up" "$D/live.log" 2>/dev/null || echo 0)
           lagnew=$(tail -400 "$D/live.log" 2>/dev/null | grep -c "Can't keep up" || true)
           lastlag=$(grep "Can't keep up" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-170 || true)
-          uph=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f", $1/3600}')
+          uph=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f", $1/3600}' || true)
           OJ="$D/mods/oxihybrid-core-0.1.0.jar"
           nso=$(unzip -l "$OJ" 2>/dev/null | grep -c 'natives/.*\.so' || true)
           nmx=$(unzip -l "$OJ" 2>/dev/null | grep -c 'ro/oxihybrid/core/mixin/.*\.class' || true)
