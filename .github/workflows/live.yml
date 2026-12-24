@@ -155,23 +155,25 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          # Niciun glob gol nu omoara pasul: pipefail + ls pe director lipsa
+          # = exit2 = moartea veche a pasului5 (mergea coe, jobul parea verde,
+          # downloadul owner-ului nici nu apuca sa ruleze).
           python3 tools/ci/fetch_server_mods.py 2>&1 | tail -20 || echo "   fetch-ul a esuat; serverul poate porni si fara"
-          n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l)
-          echo "$n moduri de server"
-          nh=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l)
-          echo "::notice::mods=$n plugins=$nh (hangar+github+disc)"
+          n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l || true)
+          echo "$n moduri de server (completare QUANTIC)"
           cp -f bench/lineup/modpack/mods/*.jar "$HOME/live-server/mods/" 2>/dev/null || true
-
-          # CELE19 JARURI ALE OWNER-ULUI — lista LUI exacta (chat2026-12-24),
-          # minus connectivity (decizia owner2026-12-17). Din release-ul privat
-          # "mods" (Game-Nation/horasio — owner l-a incarcat acolo2026-12-24).
-          # "proiectele noastre, nu QUANTIC".
+          # JARURILE OWNER-ULUI MAI INTAI CA AUTORITATE: release "mods" de pe
+          # Game-Nation/horasio (incarcat de owner2026-12-24), lista lui exacta,
+          # --clobber peste orice variantă. "proiectele noastre, nu QUANTIC".
           if gh release download mods -R "Game-Nation/horasio" -D "$HOME/live-server/mods" --clobber > /tmp/dl-mods.log 2>&1; then
-            echo "   owner mods descarcate"
+            echo "   owner mods: $(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | wc -l || true) jaruri"
           else
             echo "::warning::owner mods: $(tail -2 /tmp/dl-mods.log | tr '\n' ' ' | cut -c1-200)"
           fi
-          echo "::notice::OWNER-MODS $(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | xargs -n1 basename | tr '\n' ' ' | cut -c1-420)"
+          nh=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l || true)
+          totalm=$(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | wc -l || true)
+          echo "::notice::mods=$totalm plugins=$nh | OWNER-MODS: $(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ' | cut -c1-400 || true)"
+
 
           # PLUGINURILE, CARE LIPSEAU.
           # -------------------------
