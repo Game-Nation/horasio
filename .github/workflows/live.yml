@@ -48,20 +48,48 @@ jobs:
   status:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.status == '1' }}
     runs-on: self-hosted
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - name: serverul raspunde acum?
         shell: bash
         run: |
           set -uo pipefail
           D="$HOME/live-server"
-          wp=$(cat "$D/pid" 2>/dev/null || echo x)
           jp=$(cat "$D/java.pid" 2>/dev/null || echo x)
           alive=no
           kill -0 "$jp" 2>/dev/null && alive=yes
           out=$(python3 tools/live/probe.py 127.0.0.1 25574 2>&1) || true
           echo "$out"
+          echo "::notice::LOAD $(cat /proc/loadavg) | cron=$(crontab -l 2>/dev/null | grep -c resurrect) crond=$(pgrep -c cron 2>/dev/null || echo0)"
+          echo "::notice::DISK mods=$(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) plugins=$(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l) | $(ls -1 "$D/mods" 2>/dev/null | head -22 | tr '\n' ' ' | cut -c1-300)"
+          echo "::notice::RESURRECT $(tail -4 "$D/resurrect.log" 2>/dev/null | tr '\n' '|' | cut -c1-240)"
+          # moarta? o repornesc chiar aici (status = autoprotectie, nu doar ochi)
+          if ! echo "$out" | grep -q "MC.*raspunde"; then
+            echo "::notice::REVIVE: serverul e oprit, repornesc acum"
+            cd "$D" || exit 1
+            rm -f java.pid
+            setsid nohup ./run-live.sh >> live.log 2>&1 < /dev/null &
+            echo $! > pid
+            for i in $(seq 1 90); do
+              sleep 3
+              grep -qE 'Done \([0-9.]+s\)!' live.log 2>/dev/null && break
+            done
+            out2=$(python3 tools/live/probe.py 127.0.0.1 25574 2>&1) || true
+            echo "::notice::REVIVE-DUPA: $(printf '%s' "$out2" | tr '\n' '|' | cut -c1-200)"
+          fi
+          # javap REAL: bin-ul de langa java din java-path, nu "java -cp javap"
+          JH=$(cat "$D/java-path" 2>/dev/null || echo "")
+          JB=$(dirname "$JH" 2>/dev/null || echo "")
+          JP="$JB/javap"
+          [ -x "$JP" ] || JP=$(command -v javap || echo "")
+          if [ -n "$JP" ] && [ -x "$JP" ]; then
+            xp=$("$JP" -p -cp "$D/server.jar" net.minecraft.entity.item.ExperienceOrb 2>&1 | grep -iE "collide|merge|tick|apply" | head -8 | tr '\n' '|' | cut -c1-400)
+            echo "::notice::XPOrb: $xp"
+          else
+            echo "::notice::XPOrb: javap lipsa"
+          fi
           echo "::notice::STATUS watchdog=$alive java=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
+          true
           # DOVADA CA TOT RUSTUL E ACTIV pe serverul care ruleaza acum:
           nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null || echo0)
           gate=$(grep -c "encode gate aplicat" "$D/live.log" 2>/dev/null || echo0)
