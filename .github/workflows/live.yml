@@ -454,6 +454,26 @@ jobs:
             kill "$pid" 2>/dev/null || true
           done
           sleep 5
+          # ORFANII DE SUB live-server: kill_java a prins doar java.pid-ul
+          # actual, iar scanarea de mai sus II PREDA expres pe cei din
+          # live-server ("pastreaza serverul live"). Un JVM ramas de la
+          # rulari vechi (n=57, blocat in mod loading) tine world/session.lock
+          # cu FileLock -> fiecare boot nou moare cu AlreadyLockedException +
+          # "Failed to start the minecraft server" (n=63). Oricare java de
+          # sub live-server e al nostru si pleaca.
+          for pid in $(pgrep -f 'live-server' 2>/dev/null); do
+            grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
+            et=$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ')
+            echo "   opresc orfanul live-server pid $pid (ruleaza de ${et:-?}s)"
+            kill "$pid" 2>/dev/null || true
+          done
+          sleep 8
+          for pid in $(pgrep -f 'live-server' 2>/dev/null); do
+            grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
+            kill -9 "$pid" 2>/dev/null || true
+          done
+          sleep 2
+
           # Ce a ramas, si cat ocupa
           echo "== ce a ramas"
           ps -eo rss,pid,etimes,cmd --sort=-rss 2>/dev/null | grep -E "[s]erver\.jar|[S]erverMain" | \

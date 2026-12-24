@@ -1,1 +1,1 @@
-{"start":"2026-12-24T21:02:00Z","by":"session-lock-fix","note":"kill ALL live-server orphans in step8 — n=63: session.lock held by n=57 zombie"}
+{"start":"2026-12-24T21:04:00Z","by":"session-lock-fix-2","note":"kill ALL live-server java orphans in step8"}
