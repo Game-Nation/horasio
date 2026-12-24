@@ -569,6 +569,19 @@ jobs:
           if [ "$ok" = "no" ]; then
             echo "::error::LIVELOG-TAIL:"
             tail -35 "$D/live.log" 2>/dev/null | sed 's/^/::error:: /' || echo "::error::live.log lipseste"
+            echo "::error::ERORI-DIN-LOG:"
+            grep -iE 'error|exception|failed to|Caused by|fatal' "$D/live.log" 2>/dev/null | head -8 | sed 's/^/::error:: /' || echo "::error::niciuna gasita"
+            JP="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
+            JB="$(readlink -f "/proc/$JP/exe" 2>/dev/null | xargs -r dirname)"
+            if [ -n "$JB" ] && [ -x "$JB/jstack" ]; then
+              "$JB/jstack" "$JP" > /tmp/js.txt 2>&1 || true
+            elif [ -n "$JB" ] && [ -x "$JB/jcmd" ]; then
+              "$JB/jcmd" "$JP" Thread.print > /tmp/js.txt 2>&1 || true
+            else
+              jstack "$JP" > /tmp/js.txt 2>&1 || true
+            fi
+            echo "::error::JSTACK-main:"
+            grep -A8 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -36 | sed 's/^/::error:: /' || echo "::error::jstack lipsa"
           fi
           echo "Done=$ok"
 

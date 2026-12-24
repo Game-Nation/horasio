@@ -1,1 +1,1 @@
-{"start":"2026-12-24T19:28:00Z","by":"done-wait-240","note":"19 mods = slow boot; Done wait 270s->720s; expect Done=yes mods=19"}
+{"start":"2026-12-24T19:47:00Z","by":"jstack-on-done-no","note":"hang at vehicle-props: emit error-grep + jstack as annotations"}
