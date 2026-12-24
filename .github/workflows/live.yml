@@ -410,7 +410,9 @@ jobs:
           export OXI_JAR=server.jar
           export OXI_CP="$D/guava31.jar:$D/failureaccess.jar:$D/server.jar"
           export OXI_MAIN=net.minecraftforge.server.ServerMain
-          export OXI_FLAGS="-Xms4G -Xmx4G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar -javaagent:$D/mods/oxihybrid-core.jar -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
+          OXI_AGENT=""
+          [ -s "$D/mods/oxihybrid-core.jar" ] && OXI_AGENT="-javaagent:$D/mods/oxihybrid-core.jar"
+          export OXI_FLAGS="-Xms4G -Xmx4G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
           setsid nohup "$D/run-live.sh" >/dev/null 2>&1 < /dev/null &
           # `$!` e PID-ul procesului setsid, care devine run-live.sh (un bash
           # de ~3 MB). JVM-ul e copilul LUI. De aceea "memorie: 3 MB" aparea
@@ -457,6 +459,10 @@ jobs:
           python3 tools/live/probe.py "$ip" 25574 || true
           echo "$ok" > "$D/answering"
           echo "::notice::Done=$ok (169.58.65.236:25574)"
+          if [ "$ok" = "no" ]; then
+            echo "::error::LIVELOG-TAIL:"
+            tail -35 "$D/live.log" 2>/dev/null | sed 's/^/::error:: /' || echo "::error::live.log lipseste"
+          fi
           echo "Done=$ok"
 
       - name: memoria masinii, si cine o ocupa
