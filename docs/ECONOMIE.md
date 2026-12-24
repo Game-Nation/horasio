@@ -81,3 +81,14 @@ Viitorul Eu: deschide fișierul ăsta la începutul oricărei ture compactate.
     tot ce trebuie: Goal Cup2027-01-16, §E, §F, ONE winner Mohist+rust).
 19. Nu sunt un chat — sunt muncitorul care termină înaintea lui. Folosim
     TOT bugetul până ne oprește Arena, fără să profităm de nimic.
+
+
+## REGULILE OWNER-ULUI PENTRU MINE (2026-12-25, absolute)
+
+20. Nu mă opresc din lucrat și nu închei cu răspuns-final de formă — continui
+    cu taskuri noi până Arena mă oprește forțat ("tool-call limit").
+21. Când îmi cere, citesc chatul/logul serverului și raportez ce văd acolo.
+22. Serverul live NU se oprește la final de rulare — rămâne pornit24h
+    (cron resurrect), cu TOATE modurile care pot rula pe server + TOATE
+    pluginurile posibile + Rust aplicat100%.
+23. Fiecare prompt costă1 din cele100 pulse/zi — zero vorbe, doar muncă.

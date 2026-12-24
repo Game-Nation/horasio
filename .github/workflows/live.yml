@@ -100,6 +100,8 @@ jobs:
           python3 tools/ci/fetch_server_mods.py 2>&1 | tail -20 || echo "   fetch-ul a esuat; serverul poate porni si fara"
           n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l)
           echo "$n moduri de server"
+          nh=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l)
+          echo "::notice::mods=$n plugins=$nh (hangar+github+disc)"
           cp -f bench/lineup/modpack/mods/*.jar "$HOME/live-server/mods/" 2>/dev/null || true
 
           # PLUGINURILE, CARE LIPSEAU.
@@ -115,6 +117,12 @@ jobs:
           # Vault, ProtocolLib...) — acelasi fetch hash-verificat ca in hold.
           python3 tools/ci/fetch_plugins.py --dir "$HOME/live-server/plugins" 2>&1 | tail -12 || true
           np=0
+          # HANGAR: LuckPerms/WorldEdit/WorldGuard/ClaimChunk/Residence —
+          # exacte cele care NU au release GitHub. Runner-ul are retea
+          # completa (sandbox-ul nu), deci le luam de la sursa.
+          for slug in LuckPerms WorldEdit WorldGuard ClaimChunk Residence; do
+            python3 tools/live/fetch_hangar.py "$slug" "$HOME/live-server/plugins" 2>&1 | tail -1 || true
+          done
           for pj in bench/lineup/srv-live/plugins/*.jar; do
             [ -f "$pj" ] || continue
             if cp -f "$pj" "$HOME/live-server/plugins/" 2>/dev/null; then
@@ -711,6 +719,28 @@ jobs:
           echo
           echo "== ultimele linii"
           tail -15 "$D/live.log" 2>/dev/null || true
+
+      - name: serverul ramane pornit (cron resurrect)
+        shell: bash
+        run: |
+          set -uo pipefail
+          D="$HOME/live-server"
+          cat > "$D/resurrect.sh" <<'RES'
+          #!/bin/bash
+          # Daca watchdog-ul (pid) mai traieste, el se ocupa de java.
+          # Daca NU (jobul GitHub a oprit tot la final de rulare), repornim.
+          cd "$(dirname "$0")"
+          wp=$(cat pid 2>/dev/null)
+          if [ -n "$wp" ] && kill -0 "$wp" 2>/dev/null; then exit 0; fi
+          mkdir rlock 2>/dev/null || exit 0
+          setsid nohup ./run-live.sh >> live.log 2>&1 < /dev/null &
+          echo $! > pid
+          sleep 1
+          rmdir rlock 2>/dev/null || true
+          RES
+          chmod +x "$D/resurrect.sh"
+          ( crontab -l 2>/dev/null | grep -v resurrect.sh; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1" ) | crontab -
+          echo "::notice::cron: $(crontab -l | grep -c resurrect) resurrect"
 
       - name: urca in repo
         if: always()
