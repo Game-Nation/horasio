@@ -1,1 +1,1 @@
-{"start":"2026-12-24T20:40:00Z","by":"jstack-first","note":"Done=no emits JSTACK first (annotation budget); mods=19 confirmed on disc"}
+{"start":"2026-12-24T21:02:00Z","by":"session-lock-fix","note":"kill ALL live-server orphans in step8 — n=63: session.lock held by n=57 zombie"}
