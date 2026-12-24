@@ -77,7 +77,13 @@ jobs:
           if [ -n "$xpg" ]; then echo "::notice::XPGATE $xpg"; fi
           # MODFETCH scos (QUANTIC nu mai exista) — fara notice: bugetul de
           # annotatii e ~10/nivel si celelalte conteaza mai mult.
-          if ! echo "$out" | grep -q "raspunde"; then
+          # REVIVE DOAR daca JVM-ul chiar a murit: un probe picat din cauza
+          # unei masini incarcate (timeout) pornea AL DOILEA watchdog langa
+          # primul — doua instante se bateau pe session.lock in bucla
+          # (n=72..74: crash la ~10 min, revive, crash, revive...).
+          jp_alive=no
+          kill -0 "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null && jp_alive=yes
+          if ! echo "$out" | grep -q "raspunde" && [ "$jp_alive" = "no" ]; then
             echo "::notice::REVIVE: oprit — repornesc acum"
             cd "$D" || exit 1
             rm -f java.pid
