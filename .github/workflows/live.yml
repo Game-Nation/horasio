@@ -114,13 +114,19 @@ jobs:
             else
               jstack "$JP" > /tmp/js.txt 2>&1 || true
             fi
-            echo "::error::JSTACK-rapid:"
-            grep -A10 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -30 | sed 's/^/::error:: /' || echo "::error::jstack lipsa"
-            echo "::error::ERORI-rapid:"
-            grep -iE 'error|exception|failed to|caused by|fatal' "$D/live.log" 2>/dev/null | head -5 | sed 's/^/::error:: /' || echo "::error::niciuna in log"
+            js1=$(grep -A6 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -14 | tr '\n' '|' | cut -c1-700 || true)
+            er1=$(grep -iE 'error|exception|failed to|caused by|fatal' "$D/live.log" 2>/dev/null | head -4 | tr '\n' '|' | cut -c1-500 || true)
+            echo "::notice::JSTACK ${js1:-lipsa}"
+            echo "::notice::ERORI ${er1:-niciuna in log}"
           fi
+          cur="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
+          for pid in $(ps -eo pid=,cmd= | awk '/live-server/ && /java/ && !/awk/ {print $1}'); do
+            [ "$pid" = "$cur" ] && continue
+            echo "::notice::ZOMBIE omor pid=$pid"
+            kill "$pid" 2>/dev/null || true
+          done
           lag=$(grep -c "Can't keep up" "$D/live.log" 2>/dev/null || echo 0)
-          lagnew=$(tail -400 "$D/live.log"2>/dev/null | grep -c "Can't keep up" || true)
+          lagnew=$(tail -400 "$D/live.log" 2>/dev/null | grep -c "Can't keep up" || true)
           lastlag=$(grep "Can't keep up" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-170 || true)
           uph=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f", $1/3600}')
           OJ="$D/mods/oxihybrid-core-0.1.0.jar"
