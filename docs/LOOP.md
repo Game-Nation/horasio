@@ -195,3 +195,10 @@
 - **#656 SUCCES = Mohist STOC (fără rust):41/100** (rampă rupe la25, keepAliveError; boot72s, GC2.72s, CPU1.2, RSS3755) — brațul A.
 - **#657 coadă** = brațul B (rust ON + poarta ASM) — A/B oficial:41 vs100 = **+59**.
 - **Răspuns „dintre normale care câștigă": ARCLIGHT (60) > Mohist (41) > CatServer (8)** pe stack complet — Mohist câștigă DOAR cu rustul; cinstit, în TABEL + notă.
+
+
+## START60 (2026-12-24 ~17:55) — A: cele19 jaruri ale owner-ului pe live (HYB-01 deblocat)
+- owner a dat lista EXACTA in chat + BRIEF: sursele exista (release privat
+  "mods" iZentric/horasio-mods) → HYB-01 "8 exact inputs" = RESOLVAT.
+- plan: live.yml step5 descarca release-ul cu GH_AGENT_TOKEN in
+  live-server/mods, notice OWNER-MODS, START → numaratoare + Done=yes = DONE.

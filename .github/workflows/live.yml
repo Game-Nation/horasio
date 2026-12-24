@@ -150,6 +150,8 @@ jobs:
 
       - name: modurile de server, din manifest
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         shell: bash
         run: |
           set -uo pipefail
@@ -159,6 +161,17 @@ jobs:
           nh=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l)
           echo "::notice::mods=$n plugins=$nh (hangar+github+disc)"
           cp -f bench/lineup/modpack/mods/*.jar "$HOME/live-server/mods/" 2>/dev/null || true
+
+          # CELE19 JARURI ALE OWNER-ULUI — lista LUI exacta (chat2026-12-24),
+          # minus connectivity (decizia owner2026-12-17). Din release-ul privat
+          # "mods" (iZentric/horasio-mods), aceleasi bytes ca-n owner-mods.yml.
+          # "proiectele noastre, nu QUANTIC".
+          if gh release download mods -R "iZentric/horasio-mods" -D "$HOME/live-server/mods" --clobber > /tmp/dl-mods.log 2>&1; then
+            echo "   owner mods descarcate"
+          else
+            echo "::warning::owner mods: $(tail -2 /tmp/dl-mods.log | tr '\n' ' ' | cut -c1-200)"
+          fi
+          echo "::notice::OWNER-MODS $(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | xargs -n1 basename | tr '\n' ' ' | cut -c1-420)"
 
           # PLUGINURILE, CARE LIPSEAU.
           # -------------------------
