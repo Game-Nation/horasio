@@ -143,7 +143,11 @@ jobs:
           nmx=$(unzip -l "$OJ" 2>/dev/null | grep -c 'ro/oxihybrid/core/mixin/.*\.class' || true)
           nag=$(grep -o '\-javaagent:[^ ]*' "$D/run-live.sh" 2>/dev/null | head -1 || true)
           echo "::notice::LAG total=$lag recent400=$lagnew last=${lastlag:-niciuna} | uptime_h=${uph:-?} | rss_kb=$(ps -o rss= -p "$jp" 2>/dev/null | tr -d ' ')"
-          echo "::notice::OXIJAR so=$nso mixin=$nmx agent=${nag:-none} | boot=$(grep -oE 'javaagent:[^ ]+' "$D/run-live.sh" 2>/dev/null | head -1)"
+          # OXIJAR doar cand lipseste ceva (so=0 ar insemna Java pur):
+          # bugetul de10 notice-uri trebuie sa ajunga si pentru CHAT.
+          if [ "${nso:-0}" -eq 0 ]; then
+            echo "::notice::OXIJAR so=$nso mixin=$nmx agent=${nag:-none}"
+          fi
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
           # CHATUL SERVERULUI in timp real (ultimele10 vorbe din live.log) —
           # ownerul a cerut sa-l citesc permanent.
