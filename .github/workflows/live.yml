@@ -113,9 +113,14 @@ jobs:
           fi
           lag=$(grep -c "Can't keep up" "$D/live.log" 2>/dev/null || echo 0)
           lagnew=$(tail -400 "$D/live.log"2>/dev/null | grep -c "Can't keep up" || true)
-          lastlag=$(grep "Can't keep up" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-170)
+          lastlag=$(grep "Can't keep up" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-170 || true)
           uph=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f", $1/3600}')
+          OJ="$D/mods/oxihybrid-core-0.1.0.jar"
+          nso=$(unzip -l "$OJ" 2>/dev/null | grep -c 'natives/.*\.so' || true)
+          nmx=$(unzip -l "$OJ" 2>/dev/null | grep -c 'ro/oxihybrid/core/mixin/.*\.class' || true)
+          nag=$(grep -o '\-javaagent:[^ ]*' "$D/run-live.sh" 2>/dev/null | head -1)
           echo "::notice::LAG total=$lag recent400=$lagnew last=${lastlag:-niciuna} | uptime_h=${uph:-?} | rss_kb=$(ps -o rss= -p "$jp" 2>/dev/null | tr -d ' ')"
+          echo "::notice::OXIJAR so=$nso mixin=$nmx agent=${nag:-none} | boot=$(grep -oE 'javaagent:[^ ]+' "$D/run-live.sh" 2>/dev/null | head -1)"
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
           # CHATUL SERVERULUI in timp real (ultimele10 vorbe din live.log) —
           # ownerul a cerut sa-l citesc permanent.
