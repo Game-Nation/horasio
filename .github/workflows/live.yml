@@ -115,7 +115,7 @@ jobs:
               jstack "$JP" > /tmp/js.txt 2>&1 || true
             fi
             js1=$(grep -A6 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -14 | tr '\n' '|' | cut -c1-700 || true)
-            er1=$(grep -iE 'error|exception|failed to|caused by|fatal' "$D/live.log" 2>/dev/null | head -4 | tr '\n' '|' | cut -c1-500 || true)
+            er1=$(tail -200 "$D/live.log" 2>/dev/null | grep -iE 'error|exception|failed to|caused by|fatal' | head -4 | tr '\n' '|' | cut -c1-500 || true)
             echo "::notice::JSTACK ${js1:-lipsa}"
             echo "::notice::ERORI ${er1:-niciuna in log}"
           fi
@@ -147,7 +147,7 @@ jobs:
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
           # CHATUL SERVERULUI in timp real (ultimele10 vorbe din live.log) —
           # ownerul a cerut sa-l citesc permanent.
-          chat=$(grep -E ': <' "$D/live.log" 2>/dev/null | tail -10 | sed 's/.*INFO]: //' | tr '\n' '|' | cut -c1-400)
+          chat=$(grep -E ': <' "$D/live.log" 2>/dev/null | tail -10 | sed 's/.*INFO]: //' | tr '\n' '|' | cut -c1-400 || true)
           echo "::notice::CHAT ${chat:-(inca nimeni nu a scris)}"
   up:
     if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.status != '1') }}
