@@ -725,6 +725,7 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
+          command -v crontab >/dev/null 2>&1 || { echo "::notice::crontab LIPSESTE pe masina ($(uname -s))"; command -v systemctl && systemctl --user is-active cron 2>/dev/null || true; }
           cat > "$D/resurrect.sh" <<'RES'
           #!/bin/bash
           # Daca watchdog-ul (pid) mai traieste, el se ocupa de java.
@@ -739,8 +740,8 @@ jobs:
           rmdir rlock 2>/dev/null || true
           RES
           chmod +x "$D/resurrect.sh"
-          ( crontab -l 2>/dev/null | grep -v resurrect.sh; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1" ) | crontab -
-          echo "::notice::cron: $(crontab -l | grep -c resurrect) resurrect"
+          ( crontab -l 2>/dev/null | grep -v resurrect.sh || true; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1" ) | crontab - || echo "::error::crontab refuzat"
+          echo "::notice::cron: $(crontab -l 2>/dev/null | grep -c resurrect || echo0) resurrect; resurrect.sh=$(stat -c%s "$D/resurrect.sh" 2>/dev/null || echo0)B"
 
       - name: urca in repo
         if: always()
