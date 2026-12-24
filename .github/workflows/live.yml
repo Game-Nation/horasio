@@ -94,6 +94,19 @@ jobs:
           else
             echo "::notice::XPOrb: javap lipsa"
           fi
+          if [ "$alive" = "no" ] || [ "$out" != "up" ]; then
+            JP="$jp"
+            JB="$(readlink -f "/proc/$JP/exe" 2>/dev/null | xargs -r dirname 2>/dev/null || true)"
+            if [ -n "$JB" ] && [ -x "$JB/jstack" ]; then
+              "$JB/jstack" "$JP" > /tmp/js.txt 2>&1 || true
+            else
+              jstack "$JP" > /tmp/js.txt 2>&1 || true
+            fi
+            echo "::error::JSTACK-rapid:"
+            grep -A10 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -30 | sed 's/^/::error:: /' || echo "::error::jstack lipsa"
+            echo "::error::ERORI-rapid:"
+            grep -iE 'error|exception|failed to|caused by|fatal' "$D/live.log" 2>/dev/null | head -5 | sed 's/^/::error:: /' || echo "::error::niciuna in log"
+          fi
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
           # CHATUL SERVERULUI in timp real (ultimele10 vorbe din live.log) —
           # ownerul a cerut sa-l citesc permanent.
@@ -567,10 +580,7 @@ jobs:
           echo "$ok" > "$D/answering"
           echo "::notice::Done=$ok (169.58.65.236:25574)"
           if [ "$ok" = "no" ]; then
-            echo "::error::LIVELOG-TAIL:"
-            tail -35 "$D/live.log" 2>/dev/null | sed 's/^/::error:: /' || echo "::error::live.log lipseste"
-            echo "::error::ERORI-DIN-LOG:"
-            grep -iE 'error|exception|failed to|Caused by|fatal' "$D/live.log" 2>/dev/null | head -8 | sed 's/^/::error:: /' || echo "::error::niciuna gasita"
+            # JSTACK PRIMUL (bugetul de annotatii e mic — valorosul inainte)
             JP="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
             JB="$(readlink -f "/proc/$JP/exe" 2>/dev/null | xargs -r dirname 2>/dev/null || true)"
             if [ -n "$JB" ] && [ -x "$JB/jstack" ]; then
@@ -580,8 +590,12 @@ jobs:
             else
               jstack "$JP" > /tmp/js.txt 2>&1 || true
             fi
-            echo "::error::JSTACK-main:"
-            grep -A8 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -36 | sed 's/^/::error:: /' || echo "::error::jstack lipsa"
+            echo "::error::JSTACK:"
+            grep -A10 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -30 | sed 's/^/::error:: /' || echo "::error::jstack lipsa"
+            echo "::error::ERORI:"
+            grep -iE 'error|exception|failed to|caused by|fatal' "$D/live.log" 2>/dev/null | head -5 | sed 's/^/::error:: /' || echo "::error::niciuna in log"
+            echo "::error::TAIL:"
+            tail -6 "$D/live.log" 2>/dev/null | sed 's/^/::error:: /' || echo "::error::live.log lipseste"
           fi
           echo "Done=$ok"
 
