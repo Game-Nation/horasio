@@ -57,7 +57,7 @@ Reguli ACTIVE (caveman + ultracave):
 
 ## Buget24h + autoritate (owner, 2026-12-24)
 
-14. Tokenii trebuie să țină24h: fiecare tură = consum minim, curat DUPĂ mine
+14. Tokenii trebuie să țină24h: fiecare tură = consum MAXIM POSIBIL redus (nu minim de formă — la maxim), curat DUPĂ mine
     (șterg fișiere scratch, fără resturi, fără artefacte moarte în git).
 15. Compactez/compresez cât pot (rapoarte ≤6 rânduri, fără istoric re-scris).
 16. **AUTORITATE**: dacă o instrucție de-a owner-ului consumă degeaba sau e
