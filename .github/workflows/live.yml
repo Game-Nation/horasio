@@ -164,25 +164,42 @@ jobs:
           # downloadul owner-ului nici nu apuca sa ruleze).
           # QUANTIC = SCOS (owner,2026-12-24: "nu are nicio treaba cu
           # proiectul nostru"). Pe server raman DOAR cele19 ale lui + oxihybrid.
-          purge=$(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | xargs -r -n1 basename > /tmp/now-jars.txt; gh release view mods -R "Game-Nation/horasio" --json assets --jq '.assets[].name' > /tmp/owner-jars.txt 2>/dev/null || true; comm -23 <(sort /tmp/now-jars.txt) <(sort /tmp/owner-jars.txt) | grep -v '^oxihybrid' | tee /tmp/purge-jars.txt | wc -l)
-          if [ -s /tmp/purge-jars.txt ]; then
-            while read -r j; do rm -f "$HOME/live-server/mods/$j"; done < /tmp/purge-jars.txt
-            echo "::notice::PURGE scos de pe server: $(tr '\n' ' ' < /tmp/purge-jars.txt | cut -c1-300)"
-          fi
-          # JARURILE OWNER-ULUI MAI INTAI CA AUTORITATE: release "mods" de pe
-          # Game-Nation/horasio (incarcat de owner2026-12-24), lista lui exacta,
-          # --clobber peste orice variantă. "proiectele noastre, nu QUANTIC".
-          if gh release download mods -R "Game-Nation/horasio" -D "$HOME/live-server/mods" --clobber > /tmp/dl-mods.log 2>&1; then
-            echo "   owner mods: $(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | wc -l || true) jaruri"
-          else
-            echo "::warning::owner mods: $(tail -2 /tmp/dl-mods.log | tr '\n' ' ' | cut -c1-200)"
-          fi
-          nh=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l || true)
-          totalm=$(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | wc -l || true)
-          echo "::notice::mods=$totalm plugins=$nh | OWNER-MODS: $(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | xargs -r -n1 basename | tr '\n' ' ' | cut -c1-400 || true)"
+          # Descarcarea celor19 jaruri ale owner-ului — FARA `gh` (runner-ul
+# self-hosted nu-l are: n=52 "gh: command not found"). python3+urllib,
+# acelasi token GH_TOKEN, aceleasi bytes de pe release-ul "mods";
+# in aceeasi trecere curatam de pe disc orice jar care NU e al ownerului
+# (QUANTIC inclus — owner: "nu are nicio treaba cu proiectul nostru").
+python3 - <<'PYDL' || echo "::warning::download owner mods a esuat (vezi mai sus)"
+import json, os, pathlib, urllib.request
+tok = os.environ.get("GH_TOKEN", "")
+dst = pathlib.Path.home() / "live-server" / "mods"
+dst.mkdir(parents=True, exist_ok=True)
+def get(url):
+    req = urllib.request.Request(url, headers={
+        "Authorization": f"Bearer {tok}",
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "horasio-live"})
+    with urllib.request.urlopen(req, timeout=180) as r:
+        return r.read()
+rel = json.loads(get("https://api.github.com/repos/Game-Nation/horasio/releases/tags/mods"))
+names = [a["name"] for a in rel["assets"]]
+purged = []
+for j in sorted(dst.glob("*.jar")):
+    if j.name not in set(names) and not j.name.startswith("oxihybrid"):
+        j.unlink(); purged.append(j.name)
+if purged:
+    print("::notice::PURGE scos de pe server: " + " ".join(purged)[:300])
+ok = 0
+for a in rel["assets"]:
+    (dst / a["name"]).write_bytes(get(a["browser_download_url"]))
+    ok += 1
+print("::notice::OWNER-MODS %d/%d descarcate: %s" % (ok, len(names), " ".join(names)[:380]))
+PYDL
+nh=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l || true)
+totalm=$(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | wc -l || true)
+echo "::notice::mods=$totalm plugins=$nh (numarate pe disc)"
 
-
-          # PLUGINURILE, CARE LIPSEAU.
+# PLUGINURILE, CARE LIPSEAU.
           # -------------------------
           # Serverul rula cu 10 moduri si 0 pluginuri. Un hibrid fara
           # pluginuri nu e hibrid: exact puntea dintre ele e subiectul.
