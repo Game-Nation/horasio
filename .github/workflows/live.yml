@@ -380,6 +380,10 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          # PAUZA CRONUL: resurrectul de la granita de minut poate porni un al
+          # doilea java intre curatenia asta si boot -> ala prinde
+          # world/session.lock si bootul nostru moare cu AlreadyLockedException.
+          ( crontab -l 2>/dev/null | grep -v resurrect.sh || true ) | crontab - 2>/dev/null || true
           # OPRIM JVM-UL, NU DOAR WATCHDOG-UL.
           # --------------------------------
           # Inainte se omora doar `$D/pid`. Dar pid-ul ala nu era al serverului:
@@ -472,6 +476,17 @@ jobs:
             grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
             kill -9 "$pid" 2>/dev/null || true
           done
+          # verificare finala: daca mai traieste vreun java al nostru,
+          # NU atingem lock-ul (l-ar fura de la un proces viu = lume corupta).
+          left=$(for pid in $(pgrep -f 'live-server' 2>/dev/null); do grep -qa '^java' "/proc/$pid/comm" 2>/dev/null && echo "$pid"; done | wc -l)
+          if [ "$left" -eq 0 ]; then
+            if [ -f "$HOME/live-server/world/session.lock" ]; then
+              rm -f "$HOME/live-server/world/session.lock"
+              echo "   session.lock stale sters (niciun java ramas)"
+            fi
+          else
+            echo "::warning::$left java inca vii; lock-ul ramane"
+          fi
           sleep 2
 
           # Ce a ramas, si cat ocupa
@@ -610,12 +625,10 @@ jobs:
             else
               jstack "$JP" > /tmp/js.txt 2>&1 || true
             fi
-            echo "::error::JSTACK:"
-            grep -A10 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -30 | sed 's/^/::error:: /' || echo "::error::jstack lipsa"
             echo "::error::ERORI:"
-            grep -iE 'error|exception|failed to|caused by|fatal' "$D/live.log" 2>/dev/null | head -5 | sed 's/^/::error:: /' || echo "::error::niciuna in log"
+            grep -B2 -A14 -iE 'invalid dist|AlreadyLocked|Caused by' "$D/live.log" 2>/dev/null | head -18 | sed 's/^/::error:: /' || echo "::error::niciuna in log"
             echo "::error::TAIL:"
-            tail -6 "$D/live.log" 2>/dev/null | sed 's/^/::error:: /' || echo "::error::live.log lipseste"
+            tail -4 "$D/live.log" 2>/dev/null | sed 's/^/::error:: /' || echo "::error::live.log lipseste"
           fi
           echo "Done=$ok"
 
