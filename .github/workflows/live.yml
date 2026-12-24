@@ -68,7 +68,8 @@ jobs:
           echo "::notice::LOAD $(cat /proc/loadavg) nproc=$(nproc) | cron=$(crontab -l 2>/dev/null | grep -c resurrect) crond=$(pgrep -c cron 2>/dev/null || echo 0)"
           echo "::notice::TOP $(ps -eo pid,pcpu,rss,comm --sort=-pcpu | head -4 | tr '\n' '|' | cut -c1-260)"
           echo "::notice::DISK mods=$(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) plugins=$(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l) | $(ls -1 "$D/mods" 2>/dev/null | head -22 | tr '\n' ' ' | cut -c1-300)"
-          echo "::notice::RESURRECT $(tail -4 "$D/resurrect.log" 2>/dev/null | tr '\n' '|' | cut -c1-240)"
+          # RESURRECT s-a mutat in blocul de defectiune (JSTACK): mereu plin
+          # lua unul din cele10 notice-uri, iar CHAT/TRACKER erau taiati.
           nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null || echo 0)
           gate=$(grep -c "encode gate aplicat" "$D/live.log" 2>/dev/null || echo 0)
           ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null || echo 0)
@@ -101,8 +102,16 @@ jobs:
           JP="$JB/javap"
           [ -x "$JP" ] || JP=$(command -v javap || echo "")
           if [ -n "$JP" ] && [ -x "$JP" ]; then
-            xp=$("$JP" -p -cp "$D/server.jar" net.minecraft.entity.item.ExperienceOrb 2>&1 | grep -iE "collide|merge|tick|apply" | head -8 | tr '\n' '|' | cut -c1-400) || true
-            if [ -n "$xp" ]; then echo "::notice::XPOrb: $xp"; fi
+            # DISCOVER: un singur notice cu tot ce trebuie pentru urmatorul
+            # fir de implementare (tracker_delta = urmatorul consumator mutat
+            # in Rust; Towny = plugin-ul care nu se incarca).
+            tk1=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' 2>/dev/null | grep -E "func_2193|func_2194|field_" | head -14 | tr '\n' '|' | cut -c1-500) || true
+            tk2=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$TrackedEntity' 2>/dev/null | grep -E "field_|TrackedEntity\(" | head -8 | tr '\n' '|' | cut -c1-300) || true
+            tk3=$("$JP" -p -cp "$D/server.jar" net.minecraft.world.server.ChunkManager 2>/dev/null | grep -E "func_.*List" | head -8 | tr '\n' '|' | cut -c1-300) || true
+            xp=$("$JP" -p -cp "$D/server.jar" net.minecraft.entity.item.ExperienceOrb 2>/dev/null | grep -iE "collide|merge|apply" | head -5 | tr '\n' '|' | cut -c1-250) || true
+            tw=$(grep -i "towny" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-350 || true)
+            disc="TRACKER: ${tk1:-lipsa} // TRACKED: ${tk2:-lipsa} // OUTER: ${tk3:-lipsa} // XP: ${xp:-x} // TOWNY: ${tw:-niciuna}"
+            echo "::notice::DISCOVER $disc"
           else
             : # javap lipsa — fara notice, bugetul e pentru LAG/STATUS/CHAT
           fi
@@ -118,6 +127,7 @@ jobs:
             er1=$(tail -200 "$D/live.log" 2>/dev/null | grep -iE 'error|exception|failed to|caused by|fatal' | head -4 | tr '\n' '|' | cut -c1-500 || true)
             echo "::notice::JSTACK ${js1:-lipsa}"
             echo "::notice::ERORI ${er1:-niciuna in log}"
+            echo "::notice::RESURRECT $(tail -4 "$D/resurrect.log" 2>/dev/null | tr '\n' '|' | cut -c1-240)"
           fi
           cur="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
           # cwd, NU cmdline: zombiul3326533 are cmdline "java ... -jar
