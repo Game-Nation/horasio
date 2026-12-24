@@ -94,6 +94,15 @@ DEFAULT_OUT = pathlib.Path("bench/lineup/modpack/mods")
 # missing names are printed. A pack that is one third absent is a known
 # limitation; one that is one third absent without saying so is the bug.
 LOCAL_KINDS = {"local"}
+# Numele exacte din overrides/mods (MODURI.md, citite din mrpack2026-12-08).
+LOCAL_NAMES = [
+    "Pizzaland_v68.jar", "Modernxl 1.16.5.jar", "vehicle-mod-0.45.2.jar",
+    "modernlife-1.16.5-1.15.jar", "cfm-7.0.0pre22.jar", "cgm-1.2.6.jar",
+    "additional-guns-0.7.1.jar", "pamhc2foodcore-1.16.3.jar",
+    "obfuscate-0.6.3.jar", "connectivity-2.4.jar", "Clumps-6.0.0.28.jar",
+    "entitycollisionfpsfix-1.16.4.jar", "lazydfu-0.1.3.jar",
+    "out_of_sight-1.16.4.jar",
+]
 
 # The closure: every jar readManifest reports a dependency on. Kept here
 # because a mod without its library boots the server and then refuses players,
@@ -145,10 +154,68 @@ CLIENT_ON_A_SERVER = {
         "and dies with invalid dist DEDICATED_SERVER",
     "rubidium-mc1.16.5-0.2.13.jar":
         "the renderer Oculus hooks into; nothing to render on a server",
+    "selene-1.16.5-1.9.0.jar":
+        "config UI library; MODURI.md: client-only, nothing to configure "
+        "on a dedicated server",
     "TextruesRubidiumOptions-1.0.8-mc1.16.5.jar":
         "options screen for Rubidium; with the renderer gone there is nothing "
         "to configure, and it imports the renderer's classes",
 }
+
+
+MRPACK_URL = (
+    "https://drive.usercontent.google.com/download"
+    "?id=16eAqdqyApLUrVvULqIQC8y59zLYORjZ8&export=download&confirm=t"
+)
+# Cele14 locale vin din .mrpack (Google Drive, id din MODURI.md). Doua sunt
+# client-only (lazydfu, out_of_sight) — restul de12 sunt exact "modurile
+# mele" pe care owner-ul le asteapta pe server (Pizzaland60MB, vehicle, cgm,
+# Clumps, connectivity...). Un server fara ele NU e pack-ul owner-ului.
+LOCAL_CLIENT_ONLY = {"lazydfu-0.1.3.jar", "out_of_sight-1.16.4.jar"}
+
+
+def fetch_local_from_mrpack(out: Path) -> int:
+    """Descarca mrpack-ul si scoate overrides/mods/*.jar (fara hash: Drive nu
+    publica unul; se noteaza bytes+sha1 in receipt pentru prima fixare)."""
+    import zipfile
+
+    present = {p.name for p in out.glob("*.jar")}
+    wanted = [n for n in LOCAL_NAMES if n not in present and n not in LOCAL_CLIENT_ONLY]
+    if not wanted:
+        return 0
+    url = os.environ.get("OXI_MRPACK_URL", MRPACK_URL)
+    tmp = Path("/tmp/cuantic.mrpack")
+    if not tmp.is_file() or tmp.stat().st_size < 1_000_000:
+        print(f"fetching mrpack ({url[:60]}...)")
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "oxihybrid-ci/1.0"})
+            with urllib.request.urlopen(req, timeout=600) as resp, open(tmp, "wb") as fh:
+                while True:
+                    chunk = resp.read(1 << 20)
+                    if not chunk:
+                        break
+                    fh.write(chunk)
+        except Exception as exc:  # noqa: BLE001
+            print(f"FAILED   mrpack: {type(exc).__name__}: {exc}")
+            return 0  # nu omoara restul: Modrinth-half se descarca oricum
+    got = 0
+    try:
+        with zipfile.ZipFile(tmp) as zf:
+            for info in zf.infolist():
+                name = Path(info.filename).name
+                if not info.filename.startswith("overrides/mods/"):
+                    continue
+                if not name.endswith(".jar") or name in LOCAL_CLIENT_ONLY:
+                    continue
+                if name in present:
+                    continue
+                dest = out / name
+                dest.write_bytes(zf.read(info))
+                print(f"local    {name} ({dest.stat().st_size} bytes, din mrpack)")
+                got += 1
+    except Exception as exc:  # noqa: BLE001
+        print(f"FAILED   mrpack extract: {type(exc).__name__}: {exc}")
+    return got
 
 
 def download(url, dest, sha1, expected_bytes):
@@ -254,6 +321,8 @@ def main():
             extra_ok += 1
         else:
             extra_failed.append(entry["file"])
+
+    local_got = fetch_local_from_mrpack(out)
 
     ok, failed, skipped, excluded = 0, [], 0, []
     for entry in manifest["files"]:

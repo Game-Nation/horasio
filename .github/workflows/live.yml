@@ -62,6 +62,12 @@ jobs:
           out=$(python3 tools/live/probe.py 127.0.0.1 25574 2>&1) || true
           echo "$out"
           echo "::notice::STATUS watchdog=$alive java=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
+          # DOVADA CA TOT RUSTUL E ACTIV pe serverul care ruleaza acum:
+          nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null || echo0)
+          gate=$(grep -c "encode gate aplicat" "$D/live.log" 2>/dev/null || echo0)
+          ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null || echo0)
+          so=$(ls "$D/mods" 2>/dev/null | grep -c oxihybrid || echo0)
+          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss jar_oxi=$so | $(grep -iE "oxihybrid|nativ activ" "$D/live.log" 2>/dev/null | tail -4 | tr '\n' '|' | cut -c1-300)"
   up:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.status != '1' }}
     name: "porneste si lasa-l pornit"
