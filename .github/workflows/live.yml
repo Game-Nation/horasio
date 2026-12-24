@@ -28,6 +28,12 @@ permissions:
 # Ca sa pornesti: scrie live/START.json (orice continut) si fa push.
 # Ca sa opresti curat: scrie live/STOP.
 on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "1 = doar verifica daca serverul raspunde, nu reporni"
+        required: false
+        default: ""
   push:
     paths:
       - "live/START.json"
@@ -39,7 +45,25 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  status:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.status == '1' }}
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: serverul raspunde acum?
+        shell: bash
+        run: |
+          set -uo pipefail
+          D="$HOME/live-server"
+          wp=$(cat "$D/pid" 2>/dev/null || echo x)
+          jp=$(cat "$D/java.pid" 2>/dev/null || echo x)
+          alive=no
+          kill -0 "$jp" 2>/dev/null && alive=yes
+          out=$(python3 tools/live/probe.py 127.0.0.1 25574 2>&1) || true
+          echo "$out"
+          echo "::notice::STATUS watchdog=$alive java=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
   up:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.status != '1' }}
     name: "porneste si lasa-l pornit"
     # Kill switch removed2026-12-23: the owner explicitly asked to start the
     # server so he can join ("porneste serverul ... sa intru sa vada") — approval
