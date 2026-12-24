@@ -94,6 +94,10 @@ jobs:
             echo "::notice::XPOrb: javap lipsa"
           fi
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
+          # CHATUL SERVERULUI in timp real (ultimele10 vorbe din live.log) —
+          # ownerul a cerut sa-l citesc permanent.
+          chat=$(grep -E ': <' "$D/live.log" 2>/dev/null | tail -10 | sed 's/.*INFO]: //' | tr '\n' '|' | cut -c1-400)
+          echo "::notice::CHAT ${chat:-(inca nimeni nu a scris)}"
   up:
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.status != '1' }}
     name: "porneste si lasa-l pornit"

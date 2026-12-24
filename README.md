@@ -41,6 +41,10 @@ ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 | Toate suitele Rust | 16 kerneluri, `test result: ok`, zero upcall `Call*Method` (R-700) | [kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml) |
 | Mohist 1.16.5 swap (item7m) — build oficial, sha256 verificat | build **362**, 8 704 146 B, `fbc20c8f…` | [50812929768](https://github.com/Game-Nation/horasio/actions/runs/50812929768) |
 
+| **Release-ul `joc-20261223-1912`** — jarul complet cu toți kernelii Rust + poarta ASM, publicat pe GitHub | `oxihybrid-core-0.1.0.jar` **17 417 079 B** + sha256 | [release](https://github.com/Game-Nation/horasio/releases/tag/joc-20261223-1912) |
+| **Mohist + rust = cel mai bun build al nostru** (rețeta v7, ambii javaagenti, guava31) | **100/100 de6 ori** (hold #665/#668/#674), CPU25%, boot78s, login med4.1s | [674](https://github.com/Game-Nation/horasio/actions) + `docs/RUST-STATUS.md` §E |
+| **Serverul live stă pornit singur** (cron resurrect + autoprotectie) | `169.58.65.236:25574`, `Done=yes`, watchdog da | runurile live n=39/n=49 |
+
 **Ce NU e dovedit încă:** un câștig de tick atribuit kernelurilor pe hold-ul complet
 (nemăsurat), 24 h endurance (nemăsurat), Mohist boot curat (în lucru — cauza
 extrasă: `NoSuchMethodError: ImmutableMap.toImmutableMap`, bisect pornit).

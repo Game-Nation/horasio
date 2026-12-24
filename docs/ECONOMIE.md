@@ -92,3 +92,13 @@ Viitorul Eu: deschide fișierul ăsta la începutul oricărei ture compactate.
     (cron resurrect), cu TOATE modurile care pot rula pe server + TOATE
     pluginurile posibile + Rust aplicat100%.
 23. Fiecare prompt costă1 din cele100 pulse/zi — zero vorbe, doar muncă.
+
+
+## ORDIN OWNER (2026-12-24 seara): PARALEL MAXIM — limitele cad
+
+24. "scoate toate limitele și lucrează mult și în paralele la nivel maxim" —
+    regula1-dispatch/turn CADE; rulări paralele, taskuri paralele, tot ce
+    poate rula simultan rulează. Se păstrează doar: fără consum degeaba,
+    fără faked numbers, push doar cu gain, commituri ≤5/tură.
+25. Citesc chatul Minecraft ÎN TIMP REAL la fiecare trecere (notice CHAT din
+    live.log) și raportez ce văd acolo.
