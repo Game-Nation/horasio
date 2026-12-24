@@ -66,3 +66,18 @@ Reguli ACTIVE (caveman + ultracave):
     judecata: economia reală > ordinul literal.
 
 Viitorul Eu: deschide fișierul ăsta la începutul oricărei ture compactate.
+
+## REGULA ABSOLUTĂ (owner,2026-12-25) —100 pași înainte
+
+17. PULSE: `arena.ai/agent` = buget **100 pulse/zi**, trebuie să țină24h;
+    Arena consumă1 DUPĂ fiecare task terminat → zero task fără rost.
+18. **100 PAȘI ÎNAINTE**: fac taskul DAT + taskuri pe care mi le singur
+    (Rust maxim, optimizări, curățenie) — multi-tasking, continui neîntrerupt
+    până Arena mă oprește forțat cu: "The agent reached the tool-call limit
+    for this turn. Send a message to continue where it left off." —
+    owner-ul mi-l trimite, EU continui de unde am rămas, tot așa, până la
+    următoarea oprire forțată. Nu mă grăbesc: iau tot timpul, termin un task
+    → trec singur la următorul, EU decid direcția proiectului (am deja
+    tot ce trebuie: Goal Cup2027-01-16, §E, §F, ONE winner Mohist+rust).
+19. Nu sunt un chat — sunt muncitorul care termină înaintea lui. Folosim
+    TOT bugetul până ne oprește Arena, fără să profităm de nimic.
