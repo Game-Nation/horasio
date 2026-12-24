@@ -374,25 +374,28 @@ jobs:
           #   (version 9.0 supports class version 61)
           # CatServer 1.16.5 e din 2023 si ASM-ul lui citeste pana la
           # Java 17. Java 21 scrie versiunea 65. Serverul pornea si murea
-          # la primul mod. Deci: Java 8, adus langa 21, nu in locul lui.
-          JH="$HOME/live-server/jdk8"
+          # la primul mod. MOHIST-UL ACTUAL cere insa clasa55 = Java11:
+          #   UnsupportedClassVersionError: com/mohistmc/util/JarLoader ...
+          #   class file version55.0 ... up to52.0 (masurat24 dec, n=33).
+          # Plafonul hibrid1.16.5 =11, hold-urile100/100 au rulas pe11.
+          JH="$HOME/live-server/jdk11"
           if [ ! -x "$JH/bin/java" ]; then
-            echo "aduc Java 8 (Temurin), fara sudo"
+            echo "aduc Java 11 (Temurin), fara sudo"
             mkdir -p "$JH"
             for url in \
-              "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u422-b05/OpenJDK8U-jdk_x64_linux_hotspot_8u422b05.tar.gz" \
-              "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u412-b08/OpenJDK8U-jdk_x64_linux_hotspot_8u412b08.tar.gz" ; do
+              "https://api.adoptium.net/v3/binary/latest/11/ga/linux/x64/jdk/hotspot/normal/eclipse" \
+              "https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.25%2B9/OpenJDK11U-jdk_x64_linux_hotspot_11.0.25.9.tar.gz" ; do
               echo "  incerc $url"
-              if curl -fsSL --retry 2 --max-time 600 "$url" -o /tmp/jdk8.tgz 2>/dev/null; then
-                tar xzf /tmp/jdk8.tgz -C "$JH" --strip-components=1 && rm -f /tmp/jdk8.tgz && break
+              if curl -fsSL --retry 2 --max-time 600 "$url" -o /tmp/jdk11.tgz 2>/dev/null; then
+                tar xzf /tmp/jdk11.tgz -C "$JH" --strip-components=1 && rm -f /tmp/jdk11.tgz && break
               fi
             done
           fi
           if [ -x "$JH/bin/java" ]; then
-            echo "Java 8: $("$JH/bin/java" -version 2>&1 | head -1)"
+            echo "Java 11: $("$JH/bin/java" -version 2>&1 | head -1)"
             echo "$JH/bin/java" > "$D/java-path"
           else
-            echo "::warning::Java 8 nu s-a putut aduce; serverul va incerca Java 21 si va pica la mixin"
+            echo "::error::Java 11 nu s-a putut aduce — build-ul Mohist cere clasa55, nu poate porni"
             echo "java" > "$D/java-path"
           fi
           cp -f tools/live/run-live.sh "$D/run-live.sh"
