@@ -202,3 +202,20 @@
   "mods" iZentric/horasio-mods) → HYB-01 "8 exact inputs" = RESOLVAT.
 - plan: live.yml step5 descarca release-ul cu GH_AGENT_TOKEN in
   live-server/mods, notice OWNER-MODS, START → numaratoare + Done=yes = DONE.
+
+
+## DONE60 (2026-12-24 ~21:33) — A: serverul ownerului E SUS cu cele19 ale lui
+- HYB-01 REZOLVAT: release "mods" (Game-Nation/horasio,19 assets) descarcat
+  pe runner (runner-ul n-are `gh` → python3+urllib cu GH_TOKEN), QUANTIC scos
+  + purgat, DISK mods=19 plugins=14 (numarate pe disc).
+- lantul de moarte rezolvat in3 straturi: (1) gh missing → urllib;
+  (2) n=57 zombie statea pe world/session.lock (FileLock) si orice boot nou
+  murea AlreadyLockedException — step8 omoara ACUM tot java de sub live-server
+  + sterge lock-ul stale doar daca zero java ramasi; (3) cursa cron-resurrect
+  la granita de minut pornea al doilea java — cronul e PAUZAT curatenie.
+- dovada finala: **n=66 SUCCESS, Done=yes (169.58.65.236:25574), mods=19
+  plugins=14** — run: actions/runs (n=66, sha15f6001).
+- plus: XpGate+XpMergeHook (work order #3, kernel+API aveau zero call sites;
+  injectie ALOAD0+INVOKESTATIC fara branch/frame), javadoc `*/` care strica
+  mod-jar build (prins de runul celuilalt agent, corectat afa538f).
+- n=66 cele2 exit1 = pasii A/B (coe) — jobul per total SUCCESS.
