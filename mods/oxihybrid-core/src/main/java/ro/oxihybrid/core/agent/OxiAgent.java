@@ -33,7 +33,8 @@ public final class OxiAgent {
     public static void premain(String args, Instrumentation inst) {
         try {
             inst.addTransformer(new EncodeGate(), false);
-            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode gate)");
+            inst.addTransformer(new XpGate(), false);
+            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode gate + xp gate)");
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }
@@ -95,6 +96,80 @@ public final class OxiAgent {
                 return null;
             } catch (Throwable t) {
                 System.out.println("OxiAgent: transform esuat, vanilla: " + t);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Poarta XP: adauga {@code XpMergeHook.atTick(this)} la inceputul
+     * tick-ului orbilor de experienta. Injectia e doar {@code ALOAD 0 +
+     * INVOKESTATIC ...V} -- fara branch, fara frame nou, fara schimbare de
+     * max-stack pe care writer-ul n-o recalculeaza. Daca tinta sau metoda
+     * lipsesc: clasa ramane exact vanilla (contractul encode gate-ului).
+     */
+    static final class XpGate implements ClassFileTransformer {
+        private static final String HOOK_OWNER = "ro/oxihybrid/core/xp/XpMergeHook";
+        private static final String HOOK_NAME = "atTick";
+        private static final String HOOK_DESC = "(Ljava/lang/Object;)V";
+        private static volatile boolean announced = false;
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (className == null
+                    || !(className.endsWith("ExperienceOrb") || className.endsWith("ExperienceOrbEntity"))) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                // COMPUTE_MAXS: max-stack-ul creste cu 1 (ALOAD), frame-urile
+                // raman cele originale -- Injectia nu creeaza niciun branch.
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
+                        cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                final boolean[] hit = {false};
+                final StringBuilder shape = new StringBuilder();
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv =
+                                super.visitMethod(access, name, desc, signature, exceptions);
+                        shape.append(' ').append(name).append(desc);
+                        if (!"()V".equals(desc) || hit[0]) {
+                            return mv;
+                        }
+                        if (!"tick".equals(name) && !"func_70071_h_".equals(name)) {
+                            return mv;
+                        }
+                        hit[0] = true;
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitCode() {
+                                super.visitCode();
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                                visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                        HOOK_OWNER, HOOK_NAME, HOOK_DESC, false);
+                            }
+                        };
+                    }
+                }, 0);
+                if (hit[0]) {
+                    if (!announced) {
+                        announced = true;
+                        System.out.println("OxiAgent: xp gate aplicat pe " + className
+                                + " (tick head -> XpMergeHook.atTick)");
+                    }
+                    return cw.toByteArray();
+                }
+                if (!announced) {
+                    announced = true;
+                    System.out.println("OxiAgent: xp discover (fara tick) " + className
+                        + " metode:" + shape);
+                }
+                return null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: xp gate esuat, vanilla: " + t);
                 return null;
             }
         }

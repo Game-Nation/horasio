@@ -68,6 +68,7 @@ jobs:
           gate=$(grep -c "encode gate aplicat" "$D/live.log" 2>/dev/null || echo0)
           ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null || echo0)
           echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss | $(grep -iE "oxihybrid|nativ activ" "$D/live.log" 2>/dev/null | tail -4 | tr '\n' '|' | cut -c1-300)"
+          echo "::notice::XPGATE $(grep -E 'OxiAgent: xp' \"$D/live.log\" 2>/dev/null | tail -2 | tr '\\n' '|' | cut -c1-600 || true)"
           mf=$(python3 tools/ci/fetch_server_mods.py 2>&1 | tail -5 | tr '\n' '|' | cut -c1-340) || true
           echo "::notice::MODFETCH $mf"
           if ! echo "$out" | grep -q "raspunde"; then
