@@ -371,10 +371,10 @@
   },
   {
    "name": "Towny.jar",
-   "url": "",
+   "url": "https://github.com/TownyAdvanced/Towny/releases/download/0.103.3.1/towny-0.103.3.1.jar",
    "sha1": "",
    "bytes": 0,
-   "note": "NECESAR RP ORAS: oras/natiune/primar/rezidenti/taxe/ploturi — griefdefender da doar claims, nu si mecanica de oras. INLOCUIESTE griefdefender (cele doua se bat pe claims — niciodata amandoua). GitHub: TownyAdvanced/Towny (release cu asset; tag-ul liniei1.16.5 de adaugat => devine fetchabil). De predat pana atunci."
+   "note": "GitHub release asset oficial; sha1 se pin dupa prima descarcare"
   },
   {
    "name": "Jobs-Reborn.jar",
