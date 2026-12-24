@@ -34,6 +34,10 @@ on:
         description: "1 = doar verifica daca serverul raspunde, nu reporni"
         required: false
         default: ""
+  schedule:
+    # La fiecare ora, la :17 — lantul de dovada pentru "24 de ore fara lag":
+    # fiecare rulare a statusului masoara LAG/LOAD/TOP/CHAT si pune notice.
+    - cron: "17 * * * *"
   push:
     paths:
       - "live/START.json"
@@ -46,7 +50,7 @@ concurrency:
 
 jobs:
   status:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.status == '1' }}
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.status == '1') || github.event_name == 'schedule' }}
     runs-on: self-hosted
     timeout-minutes: 12
     steps:
@@ -107,13 +111,18 @@ jobs:
             echo "::error::ERORI-rapid:"
             grep -iE 'error|exception|failed to|caused by|fatal' "$D/live.log" 2>/dev/null | head -5 | sed 's/^/::error:: /' || echo "::error::niciuna in log"
           fi
+          lag=$(grep -c "Can't keep up" "$D/live.log" 2>/dev/null || echo0)
+          lagnew=$(tail -400 "$D/live.log"2>/dev/null | grep -c "Can't keep up" || true)
+          lastlag=$(grep "Can't keep up" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-170)
+          uph=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f", $1/3600}')
+          echo "::notice::LAG total=$lag recent400=$lagnew last=${lastlag:-niciuna} | uptime_h=${uph:-?} | rss_kb=$(ps -o rss= -p "$jp" 2>/dev/null | tr -d ' ')"
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
           # CHATUL SERVERULUI in timp real (ultimele10 vorbe din live.log) —
           # ownerul a cerut sa-l citesc permanent.
           chat=$(grep -E ': <' "$D/live.log" 2>/dev/null | tail -10 | sed 's/.*INFO]: //' | tr '\n' '|' | cut -c1-400)
           echo "::notice::CHAT ${chat:-(inca nimeni nu a scris)}"
   up:
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.status != '1' }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.status != '1') }}
     name: "porneste si lasa-l pornit"
     # Kill switch removed2026-12-23: the owner explicitly asked to start the
     # server so he can join ("porneste serverul ... sa intru sa vada") — approval
