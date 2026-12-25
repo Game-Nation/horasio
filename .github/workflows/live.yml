@@ -412,6 +412,29 @@ jobs:
             export MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar"
             echo "   MIXIN_SERVER_JAR=$MIXIN_SERVER_JAR"
           fi
+          # JDK PE RUNNER: masina are doar JRE (ruleaza serverul), javac lipseste
+          # si javac_shim nu poate lua ecj (maven-ul nu e accesibil de acolo) —
+          # de aceea fiecare deploy pica silentios pe fallback-ul de release
+          # (size=17417079 = jarul vechi, fara codul nou). Temurin11 vine de pe
+          # GitHub (release-urile adoptium sunt accesibile de pe runner — la
+          # fel ca Towny) si se cache-uieste in $HOME: 190 MB o singura data.
+          JDKT="$HOME/jdk11"
+          if [ ! -x "$JDKT/bin/javac" ]; then
+            echo "   instalez Temurin 11 in $JDKT ..."
+            JURL="https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.33.1%2B1/OpenJDK11U-jdk_x64_linux_hotspot_11.0.33.1_1.tar.gz"
+            curl -fsSL --retry 3 -m 600 -o /tmp/jdk11.tgz "$JURL" || echo "   ATENTIE: download JDK esuat"
+            if [ -s /tmp/jdk11.tgz ]; then
+              mkdir -p "$JDKT"
+              tar -xzf /tmp/jdk11.tgz -C "$JDKT" --strip-components=1 || echo "   ATENTIE: extract esuat"
+              rm -f /tmp/jdk11.tgz
+            fi
+          fi
+          if [ -x "$JDKT/bin/javac" ]; then
+            export PATH="$JDKT/bin:$PATH"
+            echo "   javac: $(javac -version 2>&1)"
+          else
+            echo "   ATENTIE: javac in continuare lipsa — buildul va pica pe fallback"
+          fi
           if [ -f mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar ]; then
             echo "   exista deja"
           else
@@ -424,6 +447,41 @@ jobs:
             fi
           fi
           J="mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar"
+          # NUCLEII RUST VIN DIN JARUL DE RELEASE: build-ul local nu are cargo,
+          # deci iese un jar doar-cu-Java. .so-urile sunt identice sursa cu
+          # cele din release (nu am schimbat Rust-ul), deci se copiaza ca atare.
+          if [ -s "$J" ]; then
+            nso0=$(unzip -l "$J" 2>/dev/null | grep -c 'natives/.*\.so$' || true)
+            if [ "${nso0:-0}" -eq 0 ]; then
+              echo "   jar local fara natives — injectez din release"
+              python3 - <<'PYNAT'
+          import pathlib, urllib.request, zipfile, io, sys
+          rel = pathlib.Path("/tmp/oxi-release.jar")
+          if not rel.exists() or rel.stat().st_size < 1000000:
+              url = ("https://github.com/Game-Nation/horasio/releases/download/"
+                     "joc-20261223-1912/oxihybrid-core-0.1.0.jar")
+              req = urllib.request.Request(url, headers={"User-Agent": "horasio-live"})
+              with urllib.request.urlopen(req, timeout=300) as r:
+                  rel.write_bytes(r.read())
+          jar = pathlib.Path("mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar")
+          with zipfile.ZipFile(rel) as src:
+              natives = [n for n in src.namelist() if n.startswith("natives/") and n.endswith(".so")]
+              data = {n: src.read(n) for n in natives}
+          with zipfile.ZipFile(jar) as z:
+              existing = set(z.namelist())
+              items = [(i, z.read(i.filename)) for i in z.infolist()]
+          added = 0
+          for n in sorted(data):
+              if n not in existing:
+                  items.append((zipfile.ZipInfo(n), data[n]))
+                  added += 1
+          with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as out:
+              for info, blob in items:
+                  out.writestr(info, blob)
+          print("   natives injectate: %d (din release) -> total %d" % (added, len(data)))
+          PYNAT
+            fi
+          fi
           if [ ! -s "$J" ]; then
             # Buildul local a esuat (adesea: cargo lipsa pe runner). JAR-ul din
             # release-ul public joc-20261223-1912 are deja SO-urile + mixin-urile
