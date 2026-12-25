@@ -77,6 +77,7 @@ public final class TrackerDeltaHook {
     private static long match;
     private static long mismatch;
     private static long lastReport;
+    private static long lastReportMs;
 
     private static void resolve(Object tracker) {
         if (resolved) {
@@ -215,7 +216,11 @@ public final class TrackerDeltaHook {
                 vanillaNanos += (t1 - headNanos);
                 headNanos = 0;
             }
-            if (calls > 0 && calls - lastReport >= 6000) {
+            // Timp, nu apeluri: cu ~300 de trackere x20 TPS, 6000 de apeluri
+            // inseamna ~0.3 s si umplea live.log-ul. O linie la 5 minute.
+            long now = System.currentTimeMillis();
+            if (calls > 0 && now - lastReportMs >= 300000) {
+                lastReportMs = now;
                 lastReport = calls;
                 System.out.println("OxiTracker calls=" + calls
                         + " rust_us=" + (rustNanos / 1000 / Math.max(1, calls))
