@@ -1,0 +1,13 @@
+[package]
+name = "oxihybrid-item-stack"
+version = "0.1.1"
+edition = "2021"
+license = "MIT"
+description = "Ground item merging in Rust: vanilla ItemEntity rules on a 0.5-block inflated box, plus a cap mode. Integers in, merge plan out. No world access."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_item_stack"
+
+[dependencies]
+# zero dependinte, ca la celelalte kerneluri: orice crate e o suprafata de atac intr-o lib care intra in JVM

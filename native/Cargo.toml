@@ -18,6 +18,7 @@ members = [
     # JNI crossing cost (see spatial_hash at 0.59x for the losing shape).
     "kernels/cramming",
     "kernels/clumps_xp",
+    "kernels/item_stack",
     "kernels/tick_budget",
     "kernels/tick_loop",
     "kernels/long_map",
