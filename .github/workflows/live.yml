@@ -100,7 +100,10 @@ jobs:
           # DISCOVER scos dupa n=97: si-a facut datoria (javap pe
           # ChunkManager$EntityTracker a dat func_219397_a + field_219404_d).
           # Bugetul de ~10 notice-uri/pas ramane pentru LAG/STATUS/CHAT/JVM.
-          jvm=$(ps -eo pid,rss,etimes,args | awk '/[l]ive-server|[j]ava -jar/ {print $1"/"int($2/1024)"MB/"int($3/60)"m"}' | head -4 | tr '\n' ' ')
+          # TOATE JVM-urile, nu doar cele dupa linia de comanda: 'java -jar' nu
+          # exista in cmdline (vine -javaagent:… inainte), iar pe masina traiau
+          # 14,5 GB de RSS in java-uri care nu se vedeau — deia load-ul 11.
+          jvm=$(ps -eo pid,rss,etimes,comm --sort=-rss | awk '$4=="java"{print $1"/"int($2/1024)"MB/"int($3/60)"m"}' | head -4 | tr '\n' ' ')
           echo "::notice::JVM ${jvm:-niciunul}"
           if [ "$alive" = "no" ] || [ "$out" != "up" ]; then
             JP="$jp"
@@ -1103,7 +1106,7 @@ jobs:
           cd "$(dirname "$0")"
           t=$(date -u +%Y-%m-%dT%H:%MZ)
           lag=$(grep -c "Can't keep up" live.log 2>/dev/null | head -1 || true); lag=${lag:-0}
-          nj=$(pgrep -c -f 'java -jar' 2>/dev/null | head -1 || true); nj=${nj:-0}
+          nj=$(pgrep -c -x java 2>/dev/null | head -1 || true); nj=${nj:-0}
           rss=$(ps -eo rss=,comm= | awk '$2=="java"{s+=$1} END{print int(s/1024)}')
           echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
           tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
