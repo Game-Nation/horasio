@@ -104,6 +104,17 @@ jobs:
           # exista in cmdline (vine -javaagent:… inainte), iar pe masina traiau
           # 14,5 GB de RSS in java-uri care nu se vedeau — deia load-ul 11.
           jvm=$(ps -eo pid,rss,etimes,comm --sort=-rss | awk '$4=="java"{print $1"/"int($2/1024)"MB/"int($3/60)"m"}' | head -4 | tr '\n' ' ')
+          orph=""
+          for pid in $(ps -eo pid=,etimes=,comm= | awk '$3=="java" && $2>1800 {print $1}'); do
+            [ "$pid" = "$jp" ] && continue
+            cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
+            case "$cwd" in
+              "$D"|"$D"/*) continue ;;
+            esac
+            mb=$(( $(ps -o rss= -p "$pid" 2>/dev/null | tr -d ' ') / 1024 ))
+            kill -9 "$pid" 2>/dev/null && orph="$orph $pid/${mb}MB"
+          done
+          [ -n "$orph" ] && jvm="OMOR:$orph | $jvm"
           echo "::notice::JVM ${jvm:-niciunul}"
           if [ "$alive" = "no" ] || [ "$out" != "up" ]; then
             JP="$jp"
