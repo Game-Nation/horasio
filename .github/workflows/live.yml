@@ -112,8 +112,15 @@ jobs:
           tk1=$(python3 - "$D/server.jar" <<'PY'
           import sys, zipfile, io
           def scan(z, prefix=""):
-              return [prefix + n for n in z.namelist()
-                      if n.endswith(".class") and ("EntityTracker" in n or "ChunkManager" in n or "ExperienceOrb" in n)]
+              out = []
+              for n in z.namelist():
+                  if not n.endswith(".class"):
+                      continue
+                  if "EntityTracker" in n or ("ChunkManager" in n and "Forge" not in n) or "ExperienceOrb" in n:
+                      out.append(prefix + n)
+              # net/minecraft intai: ForgeChunkManager$... a fost ales gresit la v4
+              out.sort(key=lambda x: (0 if "net/minecraft/" in x else 1, x))
+              return out
           try:
               z = zipfile.ZipFile(sys.argv[1])
           except Exception as e:
@@ -141,15 +148,23 @@ jobs:
           first=$(printf '%s' "$tk1" | grep -oE '[^ !]*EntityTracker[^ !]*\.class' | head -1 || true)
           if [ -z "$first" ]; then first=$(printf '%s' "$tk1" | grep -oE '[^ !]*ChunkManager[^ !]*\.class' | head -1 || true); fi
           if [ -n "$first" ]; then
+            # nested: extrage jar-ul care contine clasa, apoi javap pe EL
+            nj=$(printf '%s' "$tk1" | grep -oE 'NESTED: \[[^]]*' | grep -oE '[^ !]*\.jar!' | head -1 | sed 's/!$//' || true)
+            cpjar="$D/server.jar"
+            if [ -n "$nj" ]; then
+              mkdir -p /tmp/mcp && (cd /tmp/mcp && unzip -o -j -q "$D/server.jar" "$nj" 2>/dev/null || true)
+              cpjar="/tmp/mcp/$(basename "$nj")"
+              [ -s "$cpjar" ] || cpjar="$D/server.jar"
+            fi
             cn=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g; s#.*!##')
-            tk1="$tk1 // javap $cn => $("$JP" -p -cp "$D/server.jar" "$cn" 2>&1 | grep -E "func_|field_" | head -30 | tr '\n' '|' | cut -c1-800 || true)"
+            tk1="$tk1 // cp=$cpjar // javap $cn => $("$JP" -p -cp "$cpjar" "$cn" 2>&1 | grep -E "func_|field_" | head -30 | tr '\n' '|' | cut -c1-800 || true)"
           fi
           tk2="$tk1"
           # constructorul spune CE camp este range: putfield-urile din <init>
           # in ordinea parametrilor (entity, range, interval, ...).
           if [ -n "$first" ]; then
             cn2=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g; s#.*!##')
-            tk2="$tk2 // INIT: $("$JP" -p -c -cp "$D/server.jar" "$cn2" 2>&1 | sed -n '/<init>/,/^  [a-zA-Z]/p' | grep -E "putfield|iload|bipush|sipush" | head -26 | tr '\n' '|' | cut -c1-700 || true)"
+            tk2="$tk2 // INIT: $("$JP" -p -c -cp "$cpjar" "$cn2" 2>&1 | sed -n '/<init>/,/^  [a-zA-Z]/p' | grep -E "putfield|iload|bipush|sipush" | head -26 | tr '\n' '|' | cut -c1-700 || true)"
           fi
           tk3=""
             disc="TRACKER: ${tk1:-lipsa} // TRACKED: ${tk2:-lipsa} // OUTER: ${tk3:-lipsa} // XP: ${xp:-x} // TOWNY: ${tw:-niciuna}"
