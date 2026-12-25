@@ -140,7 +140,9 @@ jobs:
             case "$cwd" in
               *live-server*)
                 echo "::notice::ZOMBIE omor pid=$pid cwd=$cwd"
-                kill "$pid" 2>/dev/null || true
+                # SIGTERM nu ajunge: JVM-ul porneste shutdown-hook-urile,
+                # se blocheaza in mod-loading si ramane 5 GB / 70% CPU.
+                kill -9 "$pid" 2>/dev/null || true
                 ;;
             esac
           done
@@ -450,6 +452,27 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          # SKIP: server sanatos + surse oxihybrid neschimbate => NU reporni.
+          # ------------------------------------------------------------------
+          # Fiecare push rula kill+boot. Consecintele masurate in noaptea
+          # 24-25 dec: uptime-uri de cateva minute (dovada "24h fara lag"
+          # imposibila), live.log sters la fiecare boot (contorul LAG o lua
+          # de la zero), si — cel mai rau — SIGTERM pe JVM-uri blocate in
+          # mod-loading NU ajungea niciodata: stateau 5 GB in zombi si
+          # urmatorul boot murea pe session.lock. Oricine impinge doar
+          # live.yml (status, notice-uri) NU trebuie sa atinga serverul.
+          D="$HOME/live-server"
+          src_now="$(find mods/oxihybrid-core/src -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}')"
+          src_boot="$(cat "$D/boot.src" 2>/dev/null || echo lipsa)"
+          if kill -0 "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null \
+             && python3 tools/live/probe.py 127.0.0.1 25574 >/dev/null 2>&1 \
+             && [ -n "$src_now" ] && [ "$src_boot" = "$src_now" ]; then
+            touch "$D/skip-restart"
+            echo "SKIP-RESTART: server sus + surse identice ($src_now) — nu ating nimic"
+            exit 0
+          fi
+          rm -f "$D/skip-restart"
+          echo "repornesc: boot.src=$src_boot now=$src_now (schimbare in mods/oxihybrid-core/src sau server cazut)"
           # PAUZA CRONUL: resurrectul de la granita de minut poate porni un al
           # doilea java intre curatenia asta si boot -> ala prinde
           # world/session.lock si bootul nostru moare cu AlreadyLockedException.
@@ -550,6 +573,18 @@ jobs:
             grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
             kill -9 "$pid" 2>/dev/null || true
           done
+          # CWD, NU cmdline: zombiul3326533 = "java -jar catserver.jar" (fara
+          # 'live-server' in cmdline) a scapat de TOATE sweep-urile pe string.
+          for pid in $(ps -eo pid= | tr -d ' '); do
+            grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
+            cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
+            case "$cwd" in
+              *live-server*)
+                echo "   kill -9 cwd-orfan pid=$pid"
+                kill -9 "$pid" 2>/dev/null || true
+                ;;
+            esac
+          done
           # verificare finala: daca mai traieste vreun java al nostru,
           # NU atingem lock-ul (l-ar fura de la un proces viu = lume corupta).
           left=$(for pid in $(pgrep -f 'live-server' 2>/dev/null); do grep -qa '^java' "/proc/$pid/comm" 2>/dev/null && echo "$pid"; done | wc -l)
@@ -584,6 +619,10 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
+          if [ -f "$D/skip-restart" ]; then
+            echo "skip-restart: serverul deja ruleaza, surse neschimbate — pasul de boot se sare"
+            exit 0
+          fi
           WIPE="no"
           [ -f live/WIPE ] && WIPE="yes"
           if [ "$WIPE" = "yes" ]; then
@@ -652,6 +691,11 @@ jobs:
           # PID-ul real al lui java in java.pid, si TOATE citirile de mai
           # jos trec prin java_pid() ca sa nu se mai repete.
           echo $! > "$D/pid"
+          # AMPRENTA SURSELOR la momentul boot-ului: garda din pasul 449
+          # compară cu ea. SHA al continutului fisierelor (nu al jar-ului —
+          # jar-ul are timestamp in zip si ar diferi la fiecare build identic).
+          find mods/oxihybrid-core/src -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
+          echo "boot.src=$(cat "$D/boot.src")"
           java_pid() { cat "$D/java.pid" 2>/dev/null; }
           for i in $(seq 1 20); do [ -s "$D/java.pid" ] && break; sleep 1; done
           echo "watchdog pid=$(cat "$D/pid")  java pid=$(java_pid)"
