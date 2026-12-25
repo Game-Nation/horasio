@@ -369,15 +369,23 @@ jobs:
             echo "   build local absent — incerc jarul din release"
             python3 - <<'PYREL' || true
           import pathlib, urllib.request
-          url = ("https://github.com/Game-Nation/horasio/releases/download/"
-                 "joc-20261223-1912/oxihybrid-core-0.1.0.jar")
+          base = "https://github.com/Game-Nation/horasio/releases/download/"
+          urls = [base + "live-jar/oxihybrid-live.jar",
+                  base + "joc-20261223-1912/oxihybrid-core-0.1.0.jar"]
           dst = pathlib.Path("mods/oxihybrid-core/build/libs")
           dst.mkdir(parents=True, exist_ok=True)
-          req = urllib.request.Request(url, headers={"User-Agent": "horasio-live"})
-          with urllib.request.urlopen(req, timeout=300) as r:
-              data = r.read()
-          (dst / "oxihybrid-core-0.1.0.jar").write_bytes(data)
-          print("   release jar: %d bytes" % len(data))
+          for url in urls:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "horasio-live"})
+                  with urllib.request.urlopen(req, timeout=300) as r:
+                      data = r.read()
+              except Exception as e:
+                  print("   esuat:", url.rsplit("/", 2)[-2], type(e).__name__)
+                  continue
+              if len(data) > 1000000:
+                  (dst / "oxihybrid-core-0.1.0.jar").write_bytes(data)
+                  print("   jar de pe GitHub:", url.rsplit("/", 2)[-2], "-", len(data), "bytes")
+                  break
           PYREL
           fi
           if [ -s "$J" ]; then
@@ -393,6 +401,31 @@ jobs:
             n_so=$(unzip -l "$J" | grep -c 'natives/.*\.so$' || true)
             echo "   mixin classes in jar: $n_mx | native libraries: $n_so"
             echo "::notice::OXIBUILD so=$n_so mixin=$n_mx size=$(stat -c%s "$J")"
+          # JARUL URCA PE RELEASE, nu sursele ramase in diff: masina stie ce a construit,
+          # repo-ului ii ramane pipeline-ul. (cerere owner: diff cit mai mic, totul GitHub nativ)
+          if [ -s "$J" ]; then
+          python3 - "$J" <<'PYPUB' || true
+          import json, os, pathlib, sys, urllib.request
+          jar = pathlib.Path(sys.argv[1]); tok = os.environ.get("GH_TOKEN", "")
+          if not tok or not jar.exists(): raise SystemExit
+          def api(url, data=None, method="GET", ct="application/json"):
+          req = urllib.request.Request(url, data=data, headers={"Accept": "application/vnd.github+json",
+          "Authorization": "Bearer " + tok, "Content-Type": ct, "User-Agent": "horasio-live"}, method=method)
+          return urllib.request.urlopen(req, timeout=240)
+          rel = "https://api.github.com/repos/Game-Nation/horasio/releases/tags/live-jar"
+          try:
+          rid = json.load(api(rel))["id"]
+          except Exception:
+          rid = json.load(api("https://api.github.com/repos/Game-Nation/horasio/releases",
+          json.dumps({"tag_name": "live-jar", "name": "JAR live (build pe runner)",
+          "draft": False, "prerelease": False}).encode()))["id"]
+          for a in json.load(api(rel)).get("assets", []):
+          api("https://api.github.com/repos/Game-Nation/horasio/releases/assets/%s" % a["id"], method="DELETE").read()
+          url = ("https://uploads.github.com/repos/Game-Nation/horasio/releases/%d/assets?name=oxihybrid-live.jar" % rid)
+          with api(url, jar.read_bytes(), "POST", "application/java-archive") as r:
+          print("   jar publicat pe release live-jar:", json.load(r)["id"], jar.stat().st_size, "bytes")
+          PYPUB
+          fi
             if [ "$n_mx" -lt 1 ]; then
               echo "   ::warning::jarul instalat nu are nicio clasa de mixin: serverul ruleaza Java pur"
             fi
