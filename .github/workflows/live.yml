@@ -665,6 +665,11 @@ jobs:
             echo "skip-restart: serverul deja ruleaza, surse neschimbate — pasul de boot se sare"
             exit 0
           fi
+          # AMPRENTA SURSELOR la boot — AICI, inainte de orice cd "$D":
+          # find-ul cu cai relative rulat DUPA cd (linia49) murea cu rc1
+          # (path inexistent) si -e-ul runnerului oprea pasul (n=83).
+          find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
+          echo "boot.src=$(cat "$D/boot.src")"
           WIPE="no"
           [ -f live/WIPE ] && WIPE="yes"
           if [ "$WIPE" = "yes" ]; then
@@ -733,11 +738,6 @@ jobs:
           # PID-ul real al lui java in java.pid, si TOATE citirile de mai
           # jos trec prin java_pid() ca sa nu se mai repete.
           echo $! > "$D/pid"
-          # AMPRENTA SURSELOR la momentul boot-ului: garda din pasul 449
-          # compară cu ea. SHA al continutului fisierelor (nu al jar-ului —
-          # jar-ul are timestamp in zip si ar diferi la fiecare build identic).
-          find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
-          echo "boot.src=$(cat "$D/boot.src")"
           java_pid() { cat "$D/java.pid" 2>/dev/null; }
           for i in $(seq 1 20); do [ -s "$D/java.pid" ] && break; sleep 1; done
           echo "watchdog pid=$(cat "$D/pid")  java pid=$(java_pid)"
