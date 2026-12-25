@@ -574,8 +574,16 @@ jobs:
           # urmatorul boot murea pe session.lock. Oricine impinge doar
           # live.yml (status, notice-uri) NU trebuie sa atinga serverul.
           D="$HOME/live-server"
+          # live/RESTART = forteaza: il consuma acum (on.push.paths il vede).
+          if [ -f live/RESTART ]; then
+            rm -f live/RESTART
+            echo "RESTART cerut prin live/RESTART — garda cedeaza"
+            src_boot="FORCED"
+          else
+            src_boot="$(cat "$D/boot.src" 2>/dev/null || echo lipsa)"
+          fi
           src_now="$(find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}')"
-          src_boot="$(cat "$D/boot.src" 2>/dev/null || echo lipsa)"
+          [ "$src_boot" = "FORCED" ] || src_boot="$(cat "$D/boot.src" 2>/dev/null || echo lipsa)"
           if kill -0 "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null \
              && python3 tools/live/probe.py 127.0.0.1 25574 >/dev/null 2>&1 \
              && [ -n "$src_now" ] && [ "$src_boot" = "$src_now" ]; then
@@ -796,8 +804,20 @@ jobs:
           export OXI_CP="$D/guava31.jar:$D/failureaccess.jar:$D/server.jar"
           export OXI_MAIN=net.minecraftforge.server.ServerMain
           OXI_AGENT=""
-          for cand in "$D/mods/oxihybrid-core.jar" "$D/mods/oxihybrid-core-0.1.0.jar"; do
-            if [ -s "$cand" ]; then OXI_AGENT="-javaagent:$cand"; break; fi
+          # VERSIONATUL PRIMUL: "oxihybrid-core.jar" (fara sufix) era jarul
+          # vechi — bucla il lua primul si rula agentul vechi ("encode gate")
+          # desi OXIBUILD instalase varianta noua (67 MB, cu tracker gate).
+          for cand in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
+            if [ -s "$cand" ]; then
+              OXI_AGENT="-javaagent:$cand"
+              # daca exista AMBELE, celalalt e sters: doua jaruri oxihybrid =
+              # clasa dubla la incarcare si numaratoare de mods confuze.
+              for other in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
+                [ "$other" = "$cand" ] && continue
+                [ -s "$other" ] && { echo "   sterg jarul stale: $other"; rm -f "$other"; }
+              done
+              break
+            fi
           done
           echo "OXI_AGENT=${OXI_AGENT:-nu gasit in mods/}"
           export OXI_FLAGS="-Xms4G -Xmx4G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
