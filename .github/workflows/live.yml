@@ -104,17 +104,6 @@ jobs:
           # exista in cmdline (vine -javaagent:… inainte), iar pe masina traiau
           # 14,5 GB de RSS in java-uri care nu se vedeau — deia load-ul 11.
           jvm=$(ps -eo pid,rss,etimes,comm --sort=-rss | awk '$4=="java"{print $1"/"int($2/1024)"MB/"int($3/60)"m"}' | head -4 | tr '\n' ' ')
-          orph=""
-          for pid in $(ps -eo pid=,etimes=,comm= | awk '$3=="java" && $2>1800 {print $1}'); do
-            [ "$pid" = "$jp" ] && continue
-            cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
-            case "$cwd" in
-              "$D"|"$D"/*) continue ;;
-            esac
-            mb=$(( $(ps -o rss= -p "$pid" 2>/dev/null | tr -d ' ') / 1024 ))
-            kill -9 "$pid" 2>/dev/null && orph="$orph $pid/${mb}MB"
-          done
-          [ -n "$orph" ] && jvm="OMOR:$orph | $jvm"
           echo "::notice::JVM ${jvm:-niciunul}"
           if [ "$alive" = "no" ] || [ "$out" != "up" ]; then
             JP="$jp"
@@ -1119,6 +1108,15 @@ jobs:
           lag=$(grep -c "Can't keep up" live.log 2>/dev/null | head -1 || true); lag=${lag:-0}
           nj=$(pgrep -c -x java 2>/dev/null | head -1 || true); nj=${nj:-0}
           rss=$(ps -eo rss=,comm= | awk '$2=="java"{s+=$1} END{print int(s/1024)}')
+          # Orfan = java de peste 30 min care NU e serverul viu (java.pid) si nici
+          # copil al watchdog-ului (pid). Acestia tineau 12 GB RSS si load 11.
+          live=$(cat java.pid 2>/dev/null); wp=$(cat pid 2>/dev/null)
+          for orf in $(ps -eo pid=,etimes=,comm= | awk '$3=="java" && $2>1800 {print $1}'); do
+            [ "$orf" = "$live" ] && continue
+            ppa=$(awk '{print $4}' /proc/$orf/stat 2>/dev/null || echo 0)
+            [ "$ppa" = "$wp" ] && continue
+            kill -9 "$orf" 2>/dev/null && echo "$t omor_orfan_java $orf/${rss}MB_total_inainte" >> lag-history.txt
+          done
           echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
           tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
           LAGH
