@@ -275,6 +275,8 @@ jobs:
       - name: jar-ul nostru, construit aici, nu luat de la nimeni
         continue-on-error: true
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -uo pipefail
           # THE MIXIN ANNOTATIONS FIRST, OR THIS SERVER RUNS A JAR THAT
@@ -401,29 +403,32 @@ jobs:
             n_so=$(unzip -l "$J" | grep -c 'natives/.*\.so$' || true)
             echo "   mixin classes in jar: $n_mx | native libraries: $n_so"
             echo "::notice::OXIBUILD so=$n_so mixin=$n_mx size=$(stat -c%s "$J")"
-          # JARUL URCA PE RELEASE, nu sursele ramase in diff: masina stie ce a construit,
-          # repo-ului ii ramane pipeline-ul. (cerere owner: diff cit mai mic, totul GitHub nativ)
-          if [ -s "$J" ]; then
+          # JARUL URCA PE RELEASE, nu sursele raman in diff: runner-ul are internet
+          # si token-ul din secrets; repo-ul pastreaza doar pipeline-ul. (cerere owner)
+          if [ -s "$J" ] && [ -n "$GH_TOKEN" ]; then
           python3 - "$J" <<'PYPUB' || true
           import json, os, pathlib, sys, urllib.request
-          jar = pathlib.Path(sys.argv[1]); tok = os.environ.get("GH_TOKEN", "")
-          if not tok or not jar.exists(): raise SystemExit
+          jar = pathlib.Path(sys.argv[1])
+          tok = os.environ.get("GH_TOKEN", "")
           def api(url, data=None, method="GET", ct="application/json"):
-          req = urllib.request.Request(url, data=data, headers={"Accept": "application/vnd.github+json",
-          "Authorization": "Bearer " + tok, "Content-Type": ct, "User-Agent": "horasio-live"}, method=method)
-          return urllib.request.urlopen(req, timeout=240)
+              req = urllib.request.Request(url, data=data, headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + tok,
+                  "Content-Type": ct, "User-Agent": "horasio-live"}, method=method)
+              return urllib.request.urlopen(req, timeout=240)
           rel = "https://api.github.com/repos/Game-Nation/horasio/releases/tags/live-jar"
           try:
-          rid = json.load(api(rel))["id"]
+              rid = json.load(api(rel))["id"]
           except Exception:
-          rid = json.load(api("https://api.github.com/repos/Game-Nation/horasio/releases",
-          json.dumps({"tag_name": "live-jar", "name": "JAR live (build pe runner)",
-          "draft": False, "prerelease": False}).encode()))["id"]
+              rid = json.load(api("https://api.github.com/repos/Game-Nation/horasio/releases",
+                  json.dumps({"tag_name": "live-jar", "name": "JAR live (build pe runner)",
+                              "draft": False, "prerelease": False}).encode()))["id"]
           for a in json.load(api(rel)).get("assets", []):
-          api("https://api.github.com/repos/Game-Nation/horasio/releases/assets/%s" % a["id"], method="DELETE").read()
-          url = ("https://uploads.github.com/repos/Game-Nation/horasio/releases/%d/assets?name=oxihybrid-live.jar" % rid)
-          with api(url, jar.read_bytes(), "POST", "application/java-archive") as r:
-          print("   jar publicat pe release live-jar:", json.load(r)["id"], jar.stat().st_size, "bytes")
+              api("https://api.github.com/repos/Game-Nation/horasio/releases/assets/%s" % a["id"],
+                  method="DELETE").read()
+          up = "https://uploads.github.com/repos/Game-Nation/horasio/releases/%d/assets?name=oxihybrid-live.jar"
+          with api(up % rid, jar.read_bytes(), "POST", "application/java-archive") as r:
+              print("   jar publicat pe release live-jar:", json.load(r)["id"], jar.stat().st_size, "bytes")
           PYPUB
           fi
             if [ "$n_mx" -lt 1 ]; then
