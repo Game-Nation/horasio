@@ -34,7 +34,8 @@ public final class OxiAgent {
         try {
             inst.addTransformer(new EncodeGate(), false);
             inst.addTransformer(new XpGate(), false);
-            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode gate + xp gate)");
+            inst.addTransformer(new TrackerGate(), false);
+            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker gates)");
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }
@@ -170,6 +171,91 @@ public final class OxiAgent {
                 return null;
             } catch (Throwable t) {
                 System.out.println("OxiAgent: xp gate esuat, vanilla: " + t);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Poarta tracker: {@code ChunkManager$EntityTracker.func_219397_a(List)} --
+     * punctul de batch numit in AGENT-MEMORY (loop-ul per-tracker per-tick
+     * care apeleaza {@code func_219400_b(player)} pentru fiecare pereche; in
+     * profilul sub sarcina: 2.98%).
+     *
+     * <p>Injecteaza {@code TrackerDeltaHook.onUpdatePlayers(this, list)} la
+     * HEAD si {@code TrackerDeltaHook.onUpdateReturn()} inainte de fiecare
+     * RETURN. Faza 1 masoara (vanilla ruleaza tot timpul); nicio schimbare de
+     * flux, niciun frame nou -- doar ALOAD/INVOKESTATIC, max-stack-ul creste
+     * cu 2 si writer-ul il recalculeaza (COMPUTE_MAXS).
+     *
+     * <p>Daca clasa/metoda lipseste: null = clasa vanilla exact.
+     */
+    static final class TrackerGate implements ClassFileTransformer {
+        private static final String TARGET = "net/minecraft/world/server/ChunkManager$EntityTracker";
+        private static final String METHOD = "func_219397_a";
+        private static final String DESC = "(Ljava/util/List;)V";
+        private static final String HOOK_OWNER = "ro/oxihybrid/core/tracker/TrackerDeltaHook";
+        private static volatile boolean announced = false;
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (!TARGET.equals(className)) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
+                        cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                final boolean[] hit = {false};
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv =
+                                super.visitMethod(access, name, desc, signature, exceptions);
+                        if (!METHOD.equals(name) || !DESC.equals(desc) || hit[0]) {
+                            return mv;
+                        }
+                        hit[0] = true;
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitCode() {
+                                super.visitCode();
+                                // this, players -> TrackerDeltaHook.onUpdatePlayers
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+                                visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                        HOOK_OWNER, "onUpdatePlayers",
+                                        "(Ljava/lang/Object;Ljava/util/List;)V", false);
+                            }
+
+                            @Override
+                            public void visitInsn(int opcode) {
+                                if (opcode == org.objectweb.asm.Opcodes.RETURN) {
+                                    visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                            HOOK_OWNER, "onUpdateReturn", "()V", false);
+                                }
+                                super.visitInsn(opcode);
+                            }
+                        };
+                    }
+                }, 0);
+                if (hit[0]) {
+                    if (!announced) {
+                        announced = true;
+                        System.out.println("OxiAgent: tracker gate aplicat pe " + className
+                                + " (" + METHOD + " head+return -> TrackerDeltaHook)");
+                    }
+                    return cw.toByteArray();
+                }
+                if (!announced) {
+                    announced = true;
+                    System.out.println("OxiAgent: tracker discover (fara " + METHOD + ") " + className);
+                }
+                return null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: tracker gate esuat, vanilla: " + t);
                 return null;
             }
         }
