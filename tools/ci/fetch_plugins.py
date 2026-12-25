@@ -39,14 +39,6 @@ MANIFEST = os.path.join(ROOT, "bench/lineup/plugins.json")
 DEFAULT_DIR = os.path.join(ROOT, "bench/lineup/srv-live/plugins")
 
 
-def _is_zip(path: str) -> bool:
-    try:
-        with open(path, "rb") as fh:
-            return fh.read(2) == b"PK"
-    except OSError:
-        return False
-
-
 def sha1_of(path: str) -> str:
     h = hashlib.sha1()
     with open(path, "rb") as fh:
@@ -98,19 +90,6 @@ def main() -> int:
             continue
         try:
             fetch(url, dest)
-            if url.endswith(".zip") or _is_zip(dest):
-                import zipfile
-                with zipfile.ZipFile(dest) as zf:
-                    inner = [n for n in zf.namelist()
-                             if n.lower().endswith(".jar") and "towny" in n.lower().split("/")[-1]]
-                    if not inner:
-                        inner = [n for n in zf.namelist() if n.lower().endswith(".jar")]
-                    if not inner:
-                        raise RuntimeError("zip fara niciun .jar inauntru")
-                    data = zf.read(inner[0])
-                with open(dest, "wb") as out:
-                    out.write(data)
-                print(f"  unzip    {name}: extras {inner[0]} ({len(data)} bytes)")
         except Exception as exc:  # noqa: BLE001 - any network/disk error is the finding
             print(f"  FAILED   {name}: {exc}")
             failed += 1

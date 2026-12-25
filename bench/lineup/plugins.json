@@ -1,14 +1,114 @@
 {
+  "_readme": [
+    "The plugin jars this project's hold measures, with where each one comes from.",
+    "Generated so a runner can rebuild plugins/ the same way fetch_server_mods.py",
+    "rebuilds mods/ -- the jars in bench/lineup/srv-live/plugins are gitignored and",
+    "a CI machine has never had them, which is why no run so far has measured a",
+    "server with both mods and plugins.",
+    "sha1 is of the local jar; a fetched file whose hash differs is refused, not",
+    "used, because a silently-updated plugin is a different experiment.",
+    "An empty url is a statement: that jar is not fetchable from GitHub and the",
+    "row measuring it will say '0 plugins' rather than pretend."
+  ],
   "target": "Minecraft 1.16.5 / Paper-API-compatible (Arclight 1.0.25)",
   "jars": [
-    {"name": "EssentialsX-2.19.7.jar", "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsX-2.19.7.jar", "sha1": "e82a3ce565dd94c65f4e3a1b58a3885000817e48", "bytes": 2967617, "note": ""},
-    {"name": "EssentialsXAntiBuild-2.19.7.jar", "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXAntiBuild-2.19.7.jar", "sha1": "e449c48a99a2a692d8ccf0fe8f1018b5ff20dd29", "bytes": 18204, "note": ""},
-    {"name": "EssentialsXChat-2.19.7.jar", "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXChat-2.19.7.jar", "sha1": "f4271d6d8a7238c993aea44d33d8eb70f4b0e005", "bytes": 27011, "note": ""},
-    {"name": "EssentialsXProtect-2.19.7.jar", "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXProtect-2.19.7.jar", "sha1": "7d743c6c88320afeda8a49aad1c0e735b64a0dde", "bytes": 25713, "note": ""},
-    {"name": "EssentialsXSpawn-2.19.7.jar", "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXSpawn-2.19.7.jar", "sha1": "c166b845e5ad533069465d681170fad156cf4030", "bytes": 18119, "note": ""},
-    {"name": "Vault.jar", "url": "https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar", "sha1": "e1e443a08d3280f9dbcb233a8c3a20d4c1286a6d", "bytes": 272259, "note": ""},
-    {"name": "ProtocolLib.jar", "url": "https://github.com/dmulloy2/ProtocolLib/releases/download/4.8.0/ProtocolLib.jar", "sha1": "5ed343a0913d0e1a98232ab89faea2e38ad242ef", "bytes": 4977063, "note": "4.8.0 is the last line that still ships 1.16.5 support; 5.x requires 1.19+"},
-    {"name": "SkinsRestorer.jar", "url": "https://github.com/SkinsRestorer/SkinsRestorer/releases/download/15.12.7/SkinsRestorer.jar", "sha1": "", "bytes": 8016648, "note": "SWAP v6: GitHub release15.12.7 (assets cu SkinsRestorer.jar = pluginul Bukkit). Verificat: Java8+, Bukkit MC1.8-26.1 =1.16.5 ok. Devine al8-lea fetchabil; sha1 se scrie dupa prima descarcare pe runner (release asset = imobil)."},
-    {"name": "Towny.jar", "url": "https://github.com/TownyAdvanced/Towny/releases/download/0.96.7.0/Towny.Advanced.0.96.7.0.zip", "sha1": "", "bytes": 0, "note": "GitHub release asset oficial; sha1 se pin dupa prima descarcare"}
+    {
+      "name": "EssentialsX-2.19.7.jar",
+      "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsX-2.19.7.jar",
+      "sha1": "e82a3ce565dd94c65f4e3a1b58a3885000817e48",
+      "bytes": 2967617,
+      "note": ""
+    },
+    {
+      "name": "EssentialsXAntiBuild-2.19.7.jar",
+      "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXAntiBuild-2.19.7.jar",
+      "sha1": "e449c48a99a2a692d8ccf0fe8f1018b5ff20dd29",
+      "bytes": 18204,
+      "note": ""
+    },
+    {
+      "name": "EssentialsXChat-2.19.7.jar",
+      "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXChat-2.19.7.jar",
+      "sha1": "f4271d6d8a7238c993aea44d33d8eb70f4b0e005",
+      "bytes": 27011,
+      "note": ""
+    },
+    {
+      "name": "EssentialsXProtect-2.19.7.jar",
+      "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXProtect-2.19.7.jar",
+      "sha1": "7d743c6c88320afeda8a49aad1c0e735b64a0dde",
+      "bytes": 25713,
+      "note": ""
+    },
+    {
+      "name": "EssentialsXSpawn-2.19.7.jar",
+      "url": "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsXSpawn-2.19.7.jar",
+      "sha1": "c166b845e5ad533069465d681170fad156cf4030",
+      "bytes": 18119,
+      "note": ""
+    },
+    {
+      "name": "Vault.jar",
+      "url": "https://github.com/MilkBowl/Vault/releases/download/1.7.3/Vault.jar",
+      "sha1": "e1e443a08d3280f9dbcb233a8c3a20d4c1286a6d",
+      "bytes": 272259,
+      "note": ""
+    },
+    {
+      "name": "ProtocolLib.jar",
+      "url": "https://github.com/dmulloy2/ProtocolLib/releases/download/4.8.0/ProtocolLib.jar",
+      "sha1": "5ed343a0913d0e1a98232ab89faea2e38ad242ef",
+      "bytes": 4977063,
+      "note": "4.8.0 is the last line that still ships 1.16.5 support; 5.x requires 1.19+"
+    },
+    {
+      "name": "LuckPerms-Bukkit-5.5.71.jar",
+      "url": "",
+      "sha1": "fc8bb9919fa77c670b7ed5c284bcb66770ea71fc",
+      "bytes": 1501521,
+      "note": "Hangar only: luckperms.net / hangar.papermc.io. No GitHub release asset."
+    },
+    {
+      "name": "SkinsRestorer.jar",
+      "url": "",
+      "sha1": "a995f863b5eb91338ddd56dc1c22c9f27b69b4ef",
+      "bytes": 8016648,
+      "note": "GitHub releases carry the Fabric/NeoForge MOD, not the Bukkit plugin jar. Plugin comes from Hangar."
+    },
+    {
+      "name": "Chunky-1.2.217.jar",
+      "url": "",
+      "sha1": "d2ccb0cfd863e182d86a563447b51e240ebc4d0b",
+      "bytes": 221676,
+      "note": "Hangar only (pop4959/Chunky has no GitHub release)."
+    },
+    {
+      "name": "worldedit-bukkit-7.2.5-dist.jar",
+      "url": "",
+      "sha1": "a9f71e142a015224fa1beae03ff744f94f379643",
+      "bytes": 4399399,
+      "note": "EngineHub ships through their own site; GitHub releases are not used."
+    },
+    {
+      "name": "worldguard-bukkit-7.0.5-dist.jar",
+      "url": "",
+      "sha1": "8519bc1569cd19e2949bbb729dad50724176264b",
+      "bytes": 1145050,
+      "note": "EngineHub ships through their own site."
+    },
+    {
+      "name": "claimchunk-0.0.22.jar",
+      "url": "",
+      "sha1": "d44132f5caeb5e228d9c1f37144259b01ce779cd",
+      "bytes": 164534,
+      "note": "ckenx/ClaimChunk has no release asset for this version."
+    },
+    {
+      "name": "Cuantic-Brand-1.7.7.jar",
+      "url": "",
+      "sha1": "01c900569ecdf09bbe7e805e50ea739ec124191e",
+      "bytes": 4721,
+      "note": "The owner's own plugin. Not fetchable; local only."
+    }
   ]
 }

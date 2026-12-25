@@ -71,13 +71,6 @@ echo "compiling the @Mod stub"
 $JAVAC_BIN --release 8 -nowarn -d "$WORK/stub-classes" \
   "$WORK/stub/net/minecraftforge/fml/common/Mod.java" || exit 1
 CP="$WORK/stub-classes"
-ASM_JAR="$PWD/$WORK/asm-9.2.jar"
-if [ ! -s "$ASM_JAR" ]; then
-  curl -fsSL --retry 3 -o "$ASM_JAR" \
-    "https://repo1.maven.org/maven2/org/ow2/asm/asm/9.2/asm-9.2.jar" \
-    || { echo "FAILED: asm-9.2.jar download"; exit 1; }
-fi
-CP="$CP:$ASM_JAR"
 echo "the stub is compile-only; the shipped jar does not contain it, because at"
 echo "runtime Forge provides the real annotation and a duplicate class in a mod"
 echo "jar is how class-loading conflicts start"
@@ -429,10 +422,6 @@ fi
 # 3c. the resource pack descriptor. Forge warns twice per boot without it.
 cp mods/oxihybrid-core/src/main/resources/pack.mcmeta "$WORK/classes/pack.mcmeta"
 
-( cd "$WORK/classes" && unzip -qo "$ASM_JAR" 'org/*' -x 'module-info.class' ) \
-  || { echo "FAILED: unpack asm into classes"; exit 1; }
-echo "packed ASM: $(find "$WORK/classes/org/objectweb/asm" -name '*.class' | wc -l) class(es)"
-
 mkdir -p "$WORK/classes/META-INF"
 cp mods/oxihybrid-core/src/main/resources/META-INF/mods.toml "$WORK/classes/META-INF/mods.toml"
 [ -s "$WORK/classes/META-INF/mods.toml" ] || { echo "FAILED: mods.toml missing"; exit 1; }
@@ -523,10 +512,6 @@ MF="$WORK/MANIFEST.MF"
     # The exact filename, because Mixin resolves it against the jar root.
     echo "MixinConfigs: oxihybrid-core.mixins.json"
   fi
-  echo "Premain-Class: ro.oxihybrid.core.agent.OxiAgent"
-  echo "Agent-Class: ro.oxihybrid.core.agent.OxiAgent"
-  echo "Can-Redefine-Classes: true"
-  echo "Can-Retransform-Classes: true"
 } > "$MF"
 
 # jar --create wants CRLF-safe attributes and a blank line at the end; the file
@@ -570,16 +555,6 @@ if [ -d "$WORK/classes/natives" ]; then
   while IFS= read -r f; do echo "${f#./}" >> "$INCLUDE"; done \
     < <( cd "$WORK/classes" && find ./natives -type f 2>/dev/null )
 fi
-
-if [ -d "$WORK/classes/org/objectweb/asm" ]; then
-  _asmn=0
-  while IFS= read -r f; do echo "${f#./}" >> "$INCLUDE"; _asmn=$((_asmn+1)); done \
-    < <( cd "$WORK/classes" && find ./org/objectweb/asm -name '*.class' 2>/dev/null )
-  [ "$_asmn" -gt 0 ] || { echo "FAILED: asm tree exists but holds no .class files"; exit 1; }
-else
-  echo "FAILED: org/objectweb/asm missing from classes -- the -javaagent cannot run"
-  exit 1
-fi
 echo "jar will contain $(wc -l < "$INCLUDE") entries, all named"
 
 rm -f "$JAR"
@@ -592,10 +567,6 @@ mkdir -p "$WORK/mf/META-INF"
 cp "$MF" "$WORK/mf/META-INF/MANIFEST.MF"
 ( cd "$WORK/mf" && zip -q -X "$OLDPWD/$JAR" META-INF/MANIFEST.MF ) \
   || { echo "FAILED: could not add the manifest"; exit 1; }
-
-_zip_asm=$(unzip -l "$JAR" 2>/dev/null | grep -c "org/objectweb/asm/")
-[ "$_zip_asm" -gt 0 ] || { echo "FAILED: jar has Premain-Class but $_zip_asm asm classes"; exit 1; }
-echo "jar carries $_zip_asm asm class(es) for the agent"
 
 # THE JAR MAY NOT CONTAIN A SINGLE MINECRAFT CLASS.
 # -----------------------------------------------

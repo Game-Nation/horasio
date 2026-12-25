@@ -2,63 +2,58 @@ package ro.oxihybrid.core.mixin;
 
 import net.minecraft.network.NettyCompressionEncoder;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 import java.util.zip.Deflater;
 
 import ro.oxihybrid.core.hook.CompressLevelHook;
 
-/* / | The Deflater every outgoing packet goes through, built at compression level 1. | <p><b>The measurement this comes from.</b> PacketFixer (CurseForge, server | side, 1.21) does exactly this: "Compression tuning: forces the Deflater to | level 1 via reflection (faster, slightly larger packets)". Velocity ships the | same knob as {@code compression-level}. The trade is known and one-directional: | zlib level 1 is several times cheaper in CPU than the default level 6, and the | packet gets a few percent bigger. On a server whose bottleneck is one tick | thread, that is CPU bought at the price of bandwidth. | <p><b>Why this and not the Rust kernel, yet.</b> {@code packet_zlib} is the | faster compressor and it is proved byte-identical, but wiring it needs the JDK | Deflater object itself, which means a mixin that hands a pooled native buffer | INTO the Netty pipeline instead of a new byte[]. That is a change to a class | that already has a header and a length prefix written around its output, and | getting it wrong corrupts the stream. Level 1 is the same win taken with one | constructor argument and no byte ever leaving Java's own Deflater -- it cannot | produce a packet the vanilla client cannot read, because the JDK produced it. | <p><b>What this file must NOT do.</b> It must not return a different Deflater | than the one it replaced unless it is deliberately configured. An earlier | version of this file redirected the constructor to a fresh {@code new | Deflater()} with the same defaults, which is a no-op dressed as an | optimisation; it was deleted before it shipped. This one changes exactly one | argument and says so. | / */
-// OUT OF THE CONFIG since run 50409369368 (2026-12-18), because the argument
-// that put it back was falsified by measurement.
-// ---------------------------------------------------------------
-// It was re-added on 2026-12-15 with the reasoning recorded below: with
-// PacketDeflateMixin out of the transformer, this file would be alone on
-// NettyCompressionEncoder, and the class-level breakage that kept it out
-// (MethodProbe: "could not read the class (MixinTransformerError)") was
-// PacketDeflate's failed injection, not this file's.
+/**
+ * The Deflater every outgoing packet goes through, built at compression level 1.
+ *
+ * <p><b>The measurement this comes from.</b> PacketFixer (CurseForge, server
+ * side, 1.21) does exactly this: "Compression tuning: forces the Deflater to
+ * level 1 via reflection (faster, slightly larger packets)". Velocity ships the
+ * same knob as {@code compression-level}. The trade is known and one-directional:
+ * zlib level 1 is several times cheaper in CPU than the default level 6, and the
+ * packet gets a few percent bigger. On a server whose bottleneck is one tick
+ * thread, that is CPU bought at the price of bandwidth.
+ *
+ * <p><b>Why this and not the Rust kernel, yet.</b> {@code packet_zlib} is the
+ * faster compressor and it is proved byte-identical, but wiring it needs the JDK
+ * Deflater object itself, which means a mixin that hands a pooled native buffer
+ * INTO the Netty pipeline instead of a new byte[]. That is a change to a class
+ * that already has a header and a length prefix written around its output, and
+ * getting it wrong corrupts the stream. Level 1 is the same win taken with one
+ * constructor argument and no byte ever leaving Java's own Deflater -- it cannot
+ * produce a packet the vanilla client cannot read, because the JDK produced it.
+ *
+ * <p><b>What this file must NOT do.</b> It must not return a different Deflater
+ * than the one it replaced unless it is deliberately configured. An earlier
+ * version of this file redirected the constructor to a fresh {@code new
+ * Deflater()} with the same defaults, which is a no-op dressed as an
+ * optimisation; it was deleted before it shipped. This one changes exactly one
+ * argument and says so.
+ */
+// BACK IN THE CONFIG, 2026-12-15, AND THE THING THAT KEPT IT OUT IS GONE.
+// ---------------------------------------------------------------------
+// This mixin was removed from mixins.json because a second mixin on the same
+// class -- PacketDeflateMixin -- failed its injection, and a failed injection
+// left NettyCompressionEncoder in a state MethodProbe could not even reflect on:
 //
-// Run 50409369368 tested exactly that: PacketDeflateMixin removed from
-// mixins.json, this file alone on the class, same Forge stack, 48 bots.
-// The result: joined 0 of 48, peak_held 0, and the SAME
-// MixinTransformerError on NettyCompressionEncoder in the hook line.
-// "Alone on the class" did not make the transform succeed, so the
-// argument is dead. What is left open is which injection misses:
-// `func_179299_a` with `@At(NEW Deflater)` was argued from the mappings
-// (line 7246 names the method and says it reallocates the compressor),
-// but mappings name methods, not instructions -- no probe in this tree
-// has printed the bytecode of `func_179299_a` and shown a
-// `new Deflater` in it. The earlier `<init>(I)V` target was measured and
-// missed ("@Redirect ctor invocation was not found"); this one was
-// reasoned. Reasoned is the weaker claim, and run 50409369368 is what
-// the weaker claim cost: a valid A/B arm that could not log in.
+//   NettyCompressionEncoder: could not read the class (MixinTransformerError)
 //
-// WHAT PUTS IT BACK, ASKED AND ANSWERED (run 50417438319, 2026-12-18):
-// javap on the jar the server actually launches. The register asked for a
-// `new Deflater` visible inside `func_179299_a(I)V`; the bytecode says the
-// opposite -- that method is `aload_0; iload_1; putfield; return`, a
-// threshold setter, and the class's ONE `new Deflater` sits in
-// `NettyCompressionEncoder(int)`. The register's literal condition failed,
-// which is exactly why the mixin's redirect failed: 0 targets, and run
-// 50409369368 joined 0/48 with the class poisoned. The measurement the
-// condition was a proxy for -- find the real site, stop guessing -- now has
-// an answer, so the injection moves to the constructor's RETURN and sets
-// the level on the object vanilla built (see onEncoderBuilt). The second
-// half of the register still applies and is checked in the very next run:
-// a non-zero "packet compression level: N Deflater(s) at level 1" at
-// shutdown is the round-trip that keeps this file in the config.
+// That class-level breakage is why this file was pulled. It was not pulled
+// because its own target was wrong: `func_179299_a` with `@At(NEW Deflater)`
+// is the correct target, and the mappings in this tree say so (line 7246:
+// `func_179299_a(I)V`, the only method on the class that takes an argument and
+// the only one that reallocates the compressor).
 //
-// PROVEN IN THE VERY NEXT RUN (50419470652): joined 48/48 with the class
-// readable and `handler$zcn000$oxi$levelOneTail` visible in the probe's
-// method list, and the shutdown line reads "48 Deflater(s) at level 1,
-// 0 left at the requested level" -- one per connection, none missed.
-// The same javap dump also settled the old handler's fate: vanilla calls
-// `new Deflater()` with NO arguments, so the previous (int, boolean)
-// redirect could never have matched this jar in any method.
-//
+// PacketDeflateMixin is off as of 2026-12-15 for a reason recorded in its own
+// header (it broke the frame, not the class). With it out of the transformer,
+// this file is alone on NettyCompressionEncoder and the argument that kept it
+// out no longer holds.
 //
 // WHAT IT CLAIMS, AND WHAT WOULD PROVE IT WRONG.
 // It changes one constructor argument: level 6 -> level 1. The stream the JDK
@@ -76,8 +71,28 @@ import ro.oxihybrid.core.hook.CompressLevelHook;
 @Mixin(NettyCompressionEncoder.class)
 public abstract class NetworkCompressMixin {
 
-    /* / | @param level the argument the vanilla code passed (6, the zlib default) | @return a Deflater at level 1 when this is a server-side compression | stream; otherwise whatever the caller asked for | / */
-    /* / | TARGETS EVERY METHOD, BECAUSE THE ONE IT NAMED DOES NOT EXIST HERE. | <p>The previous target was {@code func_244584_a_}, which a 1.16.5 mapping | file calls the packet cipher setup. CatServer ships its own patched | classes and that name is not among them: the redirect matched nothing, and | with {@code defaultRequire: 0} it matched nothing in silence. Meanwhile | {@code VoxelShapeSweepMixin} -- which names a method that does exist -- | has been counting collisions on this same server all along. | <p>{@code method = "*"} keeps the same redirect but applies it in every | method of the class, so whichever method constructs the Deflater is | covered. That is not a broad change to behaviour: the hook returns the | level the caller asked for unless it is a server-side compression stream, | and it catches every Throwable so a failure here can only ever reproduce | vanilla. | / */
+    /**
+     * @param level the argument the vanilla code passed (6, the zlib default)
+     * @return a Deflater at level 1 when this is a server-side compression
+     *         stream; otherwise whatever the caller asked for
+     */
+    /**
+     * TARGETS EVERY METHOD, BECAUSE THE ONE IT NAMED DOES NOT EXIST HERE.
+     *
+     * <p>The previous target was {@code func_244584_a_}, which a 1.16.5 mapping
+     * file calls the packet cipher setup. CatServer ships its own patched
+     * classes and that name is not among them: the redirect matched nothing, and
+     * with {@code defaultRequire: 0} it matched nothing in silence. Meanwhile
+     * {@code VoxelShapeSweepMixin} -- which names a method that does exist --
+     * has been counting collisions on this same server all along.
+     *
+     * <p>{@code method = "*"} keeps the same redirect but applies it in every
+     * method of the class, so whichever method constructs the Deflater is
+     * covered. That is not a broad change to behaviour: the hook returns the
+     * level the caller asked for unless it is a server-side compression stream,
+     * and it catches every Throwable so a failure here can only ever reproduce
+     * vanilla.
+     */
     // THE CLASS WAS WRONG, AND `require` WAS ABSENT, SO IT FAILED LOUDLY.
     // -------------------------------------------------------------------
     // This redirected `new Deflater(...)` inside NetworkManager. NetworkManager
@@ -124,34 +139,17 @@ public abstract class NetworkCompressMixin {
     // `require = 0` STAYS OFF ON PURPOSE. A target that moves must fail the
     // boot and name itself, which is exactly what happened twice today and is
     // the only reason either mistake was found.
-    //
-    // THE BYTECODE, NOT THE MAPPINGS, SETTLED IT (run 50417438319).
-    // ------------------------------------------------------------
-    // javap -c -p on forge-1.16.5-36.2.42-server.jar -- the exact jar RUNJAR
-    // launches -- prints two facts this file's header had backwards:
-    //
-    //   new Deflater sites=1 in: public NettyCompressionEncoder(int);
-    //   func_179299_a: aload_0; iload_1; putfield field_179301_c; return
-    //
-    // The constructor builds the only Deflater in the class; `func_179299_a`
-    // is a four-instruction threshold setter that never reallocates anything.
-    // That is why the redirect above poisoned the class with 0/48 joins
-    // (run 50409369368): defaultRequire 1, zero targets, InjectionError.
-    //
-    // So the injection is now the constructor's RETURN, and the level is set
-    // on the object vanilla already built. It needs no constructor-argument
-    // descriptor -- the thing every previous version of this file guessed --
-    // only the field the probe has verified twice. The counter in
-    // CompressLevelHook still decides, at shutdown, whether this ran.
-    @Shadow
-    private Deflater field_179300_b;
-
-    @Inject(method = "<init>(I)V", at = @At("RETURN"))
-    private void oxi$levelOneTail(CallbackInfo ci) {
+    @Redirect(
+        method = "func_179299_a",
+        at = @At(value = "NEW", target = "java/util/zip/Deflater")
+    )
+    private static Deflater oxi$levelOne(int level, boolean nowrap) {
         try {
-            CompressLevelHook.onEncoderBuilt(field_179300_b);
+            return CompressLevelHook.deflater(level, nowrap);
         } catch (Throwable t) {
-            // The constructor already ran; vanilla's level is always correct.
+            // A redirect that throws kills the connection that was being set up.
+            // The vanilla object is always a correct answer.
+            return new Deflater(level, nowrap);
         }
     }
 }

@@ -130,10 +130,3 @@ bench/lineup/modpack/
 CUANTIC*
 *CUANTIC*.json
 *.mrpack
-
-# LOG-URI CRUDE — nu se păstrează în git, numele stau in raw.csv / row.csv / facts.json
-bench/lineup/*/*-load.txt
-bench/lineup/*/*-boot.log
-bench/lineup/*/*-gc.log
-.live/*-tail.txt
-.live/*-study.txt

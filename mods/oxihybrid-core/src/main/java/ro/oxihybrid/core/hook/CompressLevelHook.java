@@ -77,35 +77,6 @@ public final class CompressLevelHook {
         return new Deflater(LEVEL, nowrap);
     }
 
-    /**
-     * Called from the encoder's constructor tail with the Deflater the vanilla
-     * bytecode just built, then counted.
-     *
-     * <p>This is the shape the evidence forced: javap on the exact jar the
-     * server launches (run 50417438319) shows ONE {@code new Deflater} in the
-     * whole class and it sits in {@code NettyCompressionEncoder(int)}, while
-     * {@code func_179299_a(I)V} is {@code aload_0; iload_1; putfield
-     * field_179301_c; return} -- a threshold setter that never touches the
-     * compressor. Redirecting a constructor call needs its exact argument
-     * descriptor; setting the level on the finished object needs only the
-     * field, which the same run's probe lists as {@code field_179300_b:
-     * Deflater}. {@link Deflater#setLevel(int)} before the first input is
-     * identical to constructing at that level, and a failure here can only
-     * leave the vanilla level in place.
-     */
-    public static void onEncoderBuilt(Deflater d) {
-        if (d == null || !enabled) {
-            passthrough.incrementAndGet();
-            return;
-        }
-        try {
-            d.setLevel(LEVEL);
-            levelOne.incrementAndGet();
-        } catch (Throwable t) {
-            passthrough.incrementAndGet();
-        }
-    }
-
     /** Test seam, and the switch a future config would flip. */
     public static void setEnabled(boolean on) {
         enabled = on;

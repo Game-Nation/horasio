@@ -37,13 +37,7 @@ while :; do
   # Java ruleaza acum in fundal ca sa-i putem scrie PID-ul, si `wait`
   # păstrează exact semantica de dinainte: bucla nu avanseaza pana nu iese.
   # shellcheck disable=SC2086 # FLAGS se imparte intentionat in argumente
-  if [ -n "${OXI_CP:-}" ] && [ -n "${OXI_MAIN:-}" ]; then
-    # Calea v7: -cp explicit (guava31 primul) + main class, NU -jar —
-    # exact lantul care a tinut100/100 in hold (recipe v7).
-    "$JAVA" $FLAGS -cp "$OXI_CP" "$OXI_MAIN" nogui >> live.log 2>&1 &
-  else
-    "$JAVA" $FLAGS -jar "$JAR" nogui >> live.log 2>&1 &
-  fi
+  "$JAVA" $FLAGS -jar "$JAR" nogui >> live.log 2>&1 &
   java_pid=$!
   echo "$java_pid" > java.pid
   wait "$java_pid"

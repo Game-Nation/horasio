@@ -1,10 +1,46 @@
 package ro.oxihybrid.core;
 
-/* / | Calls a kernel once at startup, on a batch this class owns, and reports what | came back. | <p><b>Why this exists.</b> Every previous report said "native active" because | {@link NativeProbe} had loaded the library and asked it for its ABI version. | That method takes no arguments and returned {@code 1} correctly even while | every kernel call in the same library was unusable: the exports were declared | without the {@code JNIEnv*}/{@code jclass} leading arguments the JVM always | passes, so the kernel read the environment pointer as an array of timestamps | and returned an error. The bridge caught the error and fell back to Java, the | server ran fine, and the log said {@code native}. Two rounds of measurements | were taken on servers where not one line of Rust had executed. | <p>So the question "is the native side usable" is not answered by loading. | It is answered by making a real call and checking the answer against what the | Java implementation of the same decision would return. That is what | {@link #run} does, once, at boot, on four synthetic players. It costs | microseconds and it is the difference between a log line that is true and one | that merely looks reassuring. | <p><b>Why a fixed batch.</b> A self-test that took its inputs from the live | server would be unverifiable: the expected answer would depend on who was | online. Four players with known timestamps have one correct answer, and | {@link #run} compares against it exactly. A server with nobody connected still | proves the boundary. | <p><b>What it does not do.</b> It does not decide anything for a real player, | does not touch the world, and does not run again. The result is a | {@link Report} for the log and for {@code bench/lineup/verify_kernels_in_path.py}. | / */
+/**
+ * Calls a kernel once at startup, on a batch this class owns, and reports what
+ * came back.
+ *
+ * <p><b>Why this exists.</b> Every previous report said "native active" because
+ * {@link NativeProbe} had loaded the library and asked it for its ABI version.
+ * That method takes no arguments and returned {@code 1} correctly even while
+ * every kernel call in the same library was unusable: the exports were declared
+ * without the {@code JNIEnv*}/{@code jclass} leading arguments the JVM always
+ * passes, so the kernel read the environment pointer as an array of timestamps
+ * and returned an error. The bridge caught the error and fell back to Java, the
+ * server ran fine, and the log said {@code native}. Two rounds of measurements
+ * were taken on servers where not one line of Rust had executed.
+ *
+ * <p>So the question "is the native side usable" is not answered by loading.
+ * It is answered by making a real call and checking the answer against what the
+ * Java implementation of the same decision would return. That is what
+ * {@link #run} does, once, at boot, on four synthetic players. It costs
+ * microseconds and it is the difference between a log line that is true and one
+ * that merely looks reassuring.
+ *
+ * <p><b>Why a fixed batch.</b> A self-test that took its inputs from the live
+ * server would be unverifiable: the expected answer would depend on who was
+ * online. Four players with known timestamps have one correct answer, and
+ * {@link #run} compares against it exactly. A server with nobody connected still
+ * proves the boundary.
+ *
+ * <p><b>What it does not do.</b> It does not decide anything for a real player,
+ * does not touch the world, and does not run again. The result is a
+ * {@link Report} for the log and for {@code bench/lineup/verify_kernels_in_path.py}.
+ */
 final class NativeSelfTest {
 
 
-    /* / | Stage one packet and drain it back. Returns a note for the log line. | <p>Deliberately tiny: this is the "does the boundary carry bytes" test, | not a benchmark. It runs once per process, allocates one sink and frees | it, and never touches a connection. | / */
+    /**
+     * Stage one packet and drain it back. Returns a note for the log line.
+     *
+     * <p>Deliberately tiny: this is the "does the boundary carry bytes" test,
+     * not a benchmark. It runs once per process, allocates one sink and frees
+     * it, and never touches a connection.
+     */
     private static String sinkSelfTest() {
         final long handle;
         try {
@@ -67,53 +103,14 @@ final class NativeSelfTest {
         }
     }
 
-    /* / | What happened when the kernel was asked to do real work. | <p>Deliberately not a boolean: "the call threw", "the call returned an | error code" and "the call returned the wrong answer" are three different | bugs with three different fixes, and a single {@code false} would hide | which one is happening. | / */
-    /* / | Off-heap store on real bytes: init a 1 MiB budget, put 4 KiB, prove | used() counts them, read every byte back bit-for-bit, clear. | <p>This is door 2 of docs/RUST-STATUS.md C. The Rust store existed with | zero Java call sites; this method is the first live consumer and its | note ("static_store: used=4096 bytes ...") is what the receipt greps, | so RAPORT carries the off-heap byte count of the running server. | / */
-    private static String storeSelfTest() {
-        try {
-            final int abi = NativeLibrary.storeAbiVersion();
-            if (abi < 1) {
-                return "; static_store: ABI " + abi + " invalid";
-            }
-            int rc = NativeLibrary.storeInit(1L << 20); // 1 MiB budget
-            if (rc != 0) {
-                return "; static_store: init a refuzat (cod " + rc + ")";
-            }
-            final byte[] blob = new byte[4096];
-            for (int i = 0; i < blob.length; i++) {
-                blob[i] = (byte) (i * 31 + 7);
-            }
-            final java.nio.ByteBuffer src = java.nio.ByteBuffer.allocateDirect(blob.length);
-            src.put(blob);
-            src.flip();
-            final long key = 0x5EEDL;
-            rc = NativeLibrary.storePut(key, src, blob.length);
-            if (rc != 0) {
-                return "; static_store: put a refuzat (cod " + rc + ")";
-            }
-            final long used = NativeLibrary.storeUsed();
-            if (used < blob.length) {
-                return "; static_store: used=" + used + " sub " + blob.length + " (nu numara)";
-            }
-            final java.nio.ByteBuffer back = java.nio.ByteBuffer.allocateDirect(blob.length);
-            final int n = NativeLibrary.storeGet(key, back, blob.length);
-            if (n != blob.length) {
-                return "; static_store: get a intors " + n + ", asteptam " + blob.length;
-            }
-            for (int i = 0; i < blob.length; i++) {
-                if ((back.get(i) & 0xFF) != (blob[i] & 0xFF)) {
-                    return "; static_store: byte " + i + " difera (copy gresit)";
-                }
-            }
-            NativeLibrary.storeClear();
-            return "; static_store: " + used + " bytes off-heap, put/get egal bit-cu-bit, GC nu le mai vede";
-        } catch (UnsatisfiedLinkError e) {
-            return "; static_store: simbolul nu se leaga (" + e.getMessage() + ")";
-        } catch (Throwable t) {
-            return "; static_store: " + t.getClass().getSimpleName() + ": " + t.getMessage();
-        }
-    }
-
+    /**
+     * What happened when the kernel was asked to do real work.
+     *
+     * <p>Deliberately not a boolean: "the call threw", "the call returned an
+     * error code" and "the call returned the wrong answer" are three different
+     * bugs with three different fixes, and a single {@code false} would hide
+     * which one is happening.
+     */
     static final class Report {
 
         /** True only if the kernel returned the expected decisions. */
@@ -138,7 +135,13 @@ final class NativeSelfTest {
     private NativeSelfTest() {
     }
 
-    /* / | Runs one real kernel call and checks the answer. | <p>Never throws. A failure is {@link Report#failed}; the mod is optional | by design and a server must boot even when the native half is broken — | which is exactly the situation this method exists to make visible. | / */
+    /**
+     * Runs one real kernel call and checks the answer.
+     *
+     * <p>Never throws. A failure is {@link Report#failed}; the mod is optional
+     * by design and a server must boot even when the native half is broken —
+     * which is exactly the situation this method exists to make visible.
+     */
     static Report run() {
         // Four players, a fixed clock. Written out rather than derived so the
         // expected answer below is checkable by reading this method alone.
@@ -191,8 +194,7 @@ final class NativeSelfTest {
             // reorders bytes is the failure that matters, and the round trip
             // checks it at the cheapest point we have.
             final String sinkNote = sinkSelfTest();
-            final String storeNote = storeSelfTest();
-            return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
+            return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie"
                     + sinkNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different

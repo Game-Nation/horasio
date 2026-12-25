@@ -431,15 +431,7 @@ public final class OxiHybridCore {
                         canClass = (cl == null) ? "bootloader"
                                 : (Class.forName(fqcn, false, cl) != null ? "yes" : "?");
                     } catch (Throwable t) {
-                        // The class NAME in the message is the whole point:
-                        // "NoClassDefFoundError" alone hides which type the
-                        // loader refused (root-cause hunt, 2026-12-22).
-                        String msg = t.getMessage();
-                        if (msg == null) { msg = ""; }
-                        msg = msg.replace('\n', ' ').replace('\r', ' ');
-                        if (msg.length() > 90) { msg = msg.substring(0, 90); }
-                        canClass = t.getClass().getSimpleName()
-                                 + (msg.isEmpty() ? "" : ":" + msg);
+                        canClass = t.getClass().getSimpleName();
                     }
                     try {
                         canRes = (cl != null && cl.getResource(path) != null) ? "yes" : "no";
@@ -506,9 +498,7 @@ public final class OxiHybridCore {
         // it invites a conclusion about the path that is actually running.
         return "mixin config: " + mixinConfigState()
                 + " | collision counter=VoxelShapeSweepMixin"
-                + " | deflater-level-1=on (NetworkCompressMixin back on javap"
-                + " evidence run 50417438319: NEW in <init>, func_179299_a is"
-                + " a setter; shutdown counter decides; a JDK-only win, no Rust)"
+                + " | deflater-level-1=on (a JDK-only win, no Rust)"
                 + " | packet-source: NetworkManager.setInput (captured at the call site,"
                 + " no module flags); reflection fallback: " + packetVisibility()
                 // THE SERVER NAMES ITS OWN METHODS.

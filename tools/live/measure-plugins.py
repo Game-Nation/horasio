@@ -84,7 +84,7 @@ def run_once(with_plugins: bool, tag: str) -> dict:
     subprocess.run(["rm", "-rf", str(area / "world"),
                     str(area / "world_nether"), str(area / "world_the_end")],
                    check=False)
-    for item in ("server.jar", "mods", "server.properties"):
+    for item in ("catserver.jar", "mods", "server.properties"):
         src, dst = LIVE / item, area / item
         if dst.exists():
             continue
@@ -145,7 +145,7 @@ def run_once(with_plugins: bool, tag: str) -> dict:
     # Daca si asa se opreste, atunci nu e felul in care e pornit.
     with open(log_path, "w") as fh:
         proc = subprocess.Popen(
-            [java, *flags, "-jar", "server.jar", "nogui"],
+            [java, *flags, "-jar", "catserver.jar", "nogui"],
             cwd=area, stdout=fh, stderr=subprocess.STDOUT,
             # STDIN = UN FIFO CARE NU SE INCHIDE NICIODATA.
             # --------------------------------------------
@@ -263,8 +263,8 @@ def _write(payload: dict) -> None:
 
 
 def main() -> int:
-    if not (LIVE / "server.jar").exists():
-        reason = f"nu exista {LIVE}/server.jar"
+    if not (LIVE / "catserver.jar").exists():
+        reason = f"nu exista {LIVE}/catserver.jar"
         print(reason)
         _write({"reason": reason, "runs": []})
         return 1
