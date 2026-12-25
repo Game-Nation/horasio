@@ -1089,8 +1089,22 @@ jobs:
           rmdir rlock 2>/dev/null || true
           RES
           chmod +x "$D/resurrect.sh"
-          ( crontab -l 2>/dev/null | grep -v resurrect.sh || true; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1" ) | crontab - || echo "crontab refuzat"
-          echo "::notice::cron: $(crontab -l 2>/dev/null | grep -c resurrect || echo 0) resurrect; resurrect.sh=$(stat -c%s "$D/resurrect.sh" 2>/dev/null || echo 0)B"
+          # DOVADA ORARA pe ceasul masinii: "on.schedule" din GitHub ruleaza
+          # DOAR pe branch-ul implicit, deia evidenta de 24h nu venea singura.
+          # Fisierul se auto-triaza la 400 de randuri — nu retine niciunul in plus.
+          cat > "$D/lag-hourly.sh" <<'LAGH'
+          #!/bin/bash
+          cd "$(dirname "$0")"
+          t=$(date -u +%Y-%m-%dT%H:%MZ)
+          lag=$(grep -c "Can't keep up" live.log 2>/dev/null || echo 0)
+          nj=$(pgrep -c -f 'java -jar' 2>/dev/null || echo 0)
+          rss=$(ps -eo rss=,comm= | awk '$2=="java"{s+=$1} END{print int(s/1024)}')
+          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
+          tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
+          LAGH
+          chmod +x "$D/lag-hourly.sh"
+          ( crontab -l 2>/dev/null | grep -v -e resurrect.sh -e lag-hourly.sh || true; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1"; echo "17 * * * * $D/lag-hourly.sh >> $D/lag-hourly.log 2>&1" ) | crontab - || echo "crontab refuzat"
+          echo "::notice::cron: $(crontab -l 2>/dev/null | grep -c resurrect || echo 0) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly || echo 0) lag-hourly | proba: $("$D/lag-hourly.sh" 2>/dev/null; tail -2 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ')"
 
       - name: urca in repo
         if: always()
