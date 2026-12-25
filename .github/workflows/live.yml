@@ -65,15 +65,15 @@ jobs:
           kill -0 "$jp" 2>/dev/null && alive=yes
           out=$(python3 tools/live/probe.py 127.0.0.1 25574 2>&1) || true
           echo "$out"
-          echo "::notice::LOAD $(cat /proc/loadavg) nproc=$(nproc) | cron=$(crontab -l 2>/dev/null | grep -c resurrect) crond=$(pgrep -c cron 2>/dev/null || echo 0)"
+          echo "::notice::LOAD $(cat /proc/loadavg) nproc=$(nproc) | cron=$(crontab -l 2>/dev/null | grep -c resurrect) crond=$(pgrep -c cron 2>/dev/null | head -1 || true)"
           echo "::notice::TOP $(ps -eo pid,pcpu,rss,comm --sort=-pcpu | head -4 | tr '\n' '|' | cut -c1-260)"
           echo "::notice::DISK mods=$(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) plugins=$(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l) | $(ls -1 "$D/mods" 2>/dev/null | head -22 | tr '\n' ' ' | cut -c1-300)"
           # RESURRECT s-a mutat in blocul de defectiune (JSTACK): mereu plin
           # lua unul din cele10 notice-uri, iar CHAT/TRACKER erau taiati.
-          nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null || echo 0)
-          gate=$(grep -c "encode gate aplicat" "$D/live.log" 2>/dev/null || echo 0)
-          ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null || echo 0)
-          agent=$(grep -E "OxiAgent|OxiTracker" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-350 || true)
+          nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null | head -1 || true); nat=${nat:-0}
+          gate=$(grep -c "gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); gate=${gate:-0}
+          ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null | head -1 || true); ss=${ss:-0}
+          agent=$(grep -aE "OxiAgent|OxiTracker|UnsatisfiedLink|nativ" "$D/live.log" 2>/dev/null | tail -4 | tr '\n' '|' | cut -c1-350 || true)
           echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss | AGENT: ${agent:-niciunul inca} | $(grep -iE "oxihybrid|nativ activ" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-250)"
           # XPGATE scos: randurile acelea sint acum in RUST | AGENT:
           # MODFETCH scos (QUANTIC nu mai exista) — fara notice: bugetul de
@@ -133,7 +133,7 @@ jobs:
                 ;;
             esac
           done
-          lag=$(grep -c "Can't keep up" "$D/live.log" 2>/dev/null || echo 0)
+          lag=$(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true); lag=${lag:-0}
           lagnew=$(tail -400 "$D/live.log" 2>/dev/null | grep -c "Can't keep up" || true)
           lastlag=$(grep "Can't keep up" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-170 || true)
           uph=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f", $1/3600}' || true)
@@ -1096,15 +1096,15 @@ jobs:
           #!/bin/bash
           cd "$(dirname "$0")"
           t=$(date -u +%Y-%m-%dT%H:%MZ)
-          lag=$(grep -c "Can't keep up" live.log 2>/dev/null || echo 0)
-          nj=$(pgrep -c -f 'java -jar' 2>/dev/null || echo 0)
+          lag=$(grep -c "Can't keep up" live.log 2>/dev/null | head -1 || true); lag=${lag:-0}
+          nj=$(pgrep -c -f 'java -jar' 2>/dev/null | head -1 || true); nj=${nj:-0}
           rss=$(ps -eo rss=,comm= | awk '$2=="java"{s+=$1} END{print int(s/1024)}')
           echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
           tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
           LAGH
           chmod +x "$D/lag-hourly.sh"
           ( crontab -l 2>/dev/null | grep -v -e resurrect.sh -e lag-hourly.sh || true; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1"; echo "17 * * * * $D/lag-hourly.sh >> $D/lag-hourly.log 2>&1" ) | crontab - || echo "crontab refuzat"
-          echo "::notice::cron: $(crontab -l 2>/dev/null | grep -c resurrect || echo 0) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly || echo 0) lag-hourly | proba: $("$D/lag-hourly.sh" 2>/dev/null; tail -2 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ')"
+          echo "::notice::cron: $(crontab -l 2>/dev/null | grep -c resurrect | head -1 || true) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly | head -1 || true) lag-hourly | proba: $("$D/lag-hourly.sh" 2>/dev/null; tail -2 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ')"
 
       - name: urca in repo
         if: always()
