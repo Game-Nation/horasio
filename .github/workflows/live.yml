@@ -75,7 +75,7 @@ jobs:
           ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null | head -1 || true); ss=${ss:-0}
           trk=$(grep -ac "tracker gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); trk=${trk:-0}
           trkl=$(grep -a "tracker gate" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-160 || true)
-          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss tracker_gate=$trk | ${trkl:-fara linie tracker} | agent: ${agent:-niciunul}"          # XPGATE scos: randurile acelea sint acum in RUST | AGENT:
+          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss tracker_gate=$trk | ${trkl:-fara linie tracker}"          # XPGATE scos: randurile acelea sint acum in RUST | AGENT:
           # MODFETCH scos (QUANTIC nu mai exista) — fara notice: bugetul de
           # annotatii e ~10/nivel si celelalte conteaza mai mult.
           # REVIVE DOAR daca JVM-ul chiar a murit: un probe picat din cauza
@@ -104,7 +104,8 @@ jobs:
           # exista in cmdline (vine -javaagent:… inainte), iar pe masina traiau
           # 14,5 GB de RSS in java-uri care nu se vedeau — deia load-ul 11.
           jvm=$(ps -eo pid,rss,etimes,comm --sort=-rss | awk '$4=="java"{print $1"/"int($2/1024)"MB/"int($3/60)"m"}' | head -4 | tr '\n' ' ')
-          echo "::notice::JVM ${jvm:-niciunul}"
+          hist=$(tail -3 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ' || true)
+          echo "::notice::JVM ${jvm:-niciunul} | fisier 24h: ${hist:-gol}"
           if [ "$alive" = "no" ] || [ "$out" != "up" ]; then
             JP="$jp"
             JB="$(readlink -f "/proc/$JP/exe" 2>/dev/null | xargs -r dirname 2>/dev/null || true)"
