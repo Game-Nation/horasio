@@ -109,7 +109,7 @@ jobs:
           # in JAR-URI NESTED (Mohist JarLoader). Se cauta recursiv cu python.
           # Toate liniile la indentul block-ului: YAML stripa exact atat, deci
           # heredocul ajunge la col0 in bash (regula PYREL).
-          tk1=$(python3 - "$D/server.jar" <<'PY'
+          tk1=$(python3 - "$D" <<'PY'
           import sys, zipfile, io, glob, os
           D = sys.argv[1]
           targets = ("net/minecraft/world/server/ChunkManager.class",
