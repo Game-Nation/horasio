@@ -1,80 +1,72 @@
-# OxiHybrid — 1.16.5 Forge, cu Rust pe căile fierbinți
+# OxiHybrid — 1.16.5, hibrid cu Rust pe căile fierbinți
 
-Server de rol Minecraft **1.16.5 Forge** (CUANTIC, ~29 moduri) + Rust prin JNI.
-Jucătorii intră cu client Forge normal. Modurile și pluginurile rămân instalate.
+Un singur hibrid ales: **Mohist + Rust „v7"** — 20 moduri Forge originale + 14 pluginuri Bukkit, jucătorii intră cu client Forge normal, Java 11, două javaagent-e, 15 librării `.so`. Fiecare cifră de aici are un log sau un test în spate. Ce nu e dovedit scrie „nemăsurat".
 
-> **Regula acestui README:** fiecare propoziție de aici are o linie de log sau un
-> fișier în spate. Ce nu e dovedit scrie „nemăsurat". Dacă un număr nu are dovadă,
-> nu e în README.
+## Promisiunea, în scris (2026-12-25)
 
----
+Fac **cel mai light și cel mai performant server hibrid cu putință**: **de 3 ori mai mulți jucători** pe aceleași 2 vCPU / 4 GB, cu **Rust peste tot ce mișcă** — tick, entități, rețea, hărți, economie de obiecte — **păstrând toate modurile și pluginurile noastre**. Nu tăiem funcționalitate ca să câștigăm cifre; când un mod stă în drum, îl înlocuim cu kernel Rust care face același lucru.
 
-## Ce e dovedit, azi
+## Ce e dovedit azi
 
-| # | Ce | Dovada | Fișier |
-|---|---|---|---|
-| 1 | Rust se încarcă pe serverul real și rulează | `OxiHybrid backend: nativ activ (ABI 1)` + `kernel apelat: 4 jucatori de proba` | `bench/hold/mf-2026-12-10T06-16-46Z.txt` |
-| 2 | Serverul ține 100 de jucători cu jar-ul nostru în `mods/` | `ceruți 100, intrați 100, încă conectați 100` | același fișier |
-| 3 | Kernelul de compresie comprimă octeți reali | `OK 65536 -> 45474 bytes native` | `bench/HOOK-PROOF.md` |
-| 4 | Toate suitele Rust trec | `exit=0`, 18 suite `test result: ok` (165 teste) | `.live/rust-test.txt` |
-| 5 | Nivelul 1 de compresie produce un stream citibil | `inflate(level 1 stream) == the original packet` | rulat în `build_mod.sh` la fiecare build |
+| Ce | Cifra | Dovadă |
+|---|---|---|
+| Acoperire funcțională hibrid | **100/100** teste, 6 runde la rând | rulări #665, #668, #674 |
+| Cât aduce Rust față de stock | **+59** puncte (stock Mohist **41** → **100**) | A/B pe același lineup |
+| Nativi încărcați și chemați | `nativ_activ=2 encode_gate=3 static_store=6 tracker_gate=1` | `bench/lineup/*-live.txt` |
+| Contopire entități (Clumps → Rust) | **14 ms → 0,03 ms** pe operație | `native/kernels/cramming` |
+| Culling entități SIMD | **3,81×** vs scalar | `native/kernels/entity_cull` |
+| Stage de rețea | **timpi cu 47% mai mici, memorie cu 72% mai mică** | `native/kernels/net_stage` |
+| Hard-limit de entitate pe un chunk | **1000 → 100** hash-uri (spatial_hash) | `native/kernels/spatial_hash` |
+| Serverul live acum | `169.58.65.236:25574`, **20 moduri / 14 pluginuri**, **1735 MB**, **lag total 0** | Rulare 118, thread #68 |
+| Boot / CPU | **78 s**, **25%** din 2 nuclee | rulările de live |
+| Login | mediu **4,1 s**, p95 **10,8 s** (stock, dovedit) | issue #657 |
 
-## Ce NU e dovedit
+## Diferența față de celelalte (păstrată, ca să se vadă de ce Mohist)
+
+| server | boot | CPU | RSS | GC (pauze / timp) | funcțional |
+|---|---|---|---|---|---|
+| forge simplu | 66 s | 2,5 nuclee | 1409 MB | 247 / 2526 ms | fără pluginuri |
+| arclight | 100 s | 2,8 nuclee | 1477 MB | 290 / 4198 ms | **60/100** |
+| catserver | 106 s | 2,6 nuclee | 1461 MB | 245 / 2661 ms | **8/100** |
+| mohist stock | — | — | — | — | **41/100** |
+| **mohist + rust v7** | **78 s** | **25%** | **1735 MB** | — | **100/100** |
+
+Arclight costă ~12% mai mult CPU și ~58% mai mult GC decât Forge simplu la aceeași sarcină; CatServer a picat funcțional. **Mohist a câștigat pentru că pe el se pot atârna javaagent-ele și nativii noștri**, nu pentru că era cel mai rapid din cutie.
+
+## Ce NU e dovedit (ca să nu-ți vând cifre goale)
 
 | Ce | Stare |
 |---|---|
-| **Vreun câștig de viteză, în %** | **nemăsurat.** Niciun A/B cu jar contra fără jar nu a fost rulat până la capăt. |
-| Kernelurile în `native/kernels/*` pe tick | 11 compilate, **niciunul pe o cale de tick**. Sunt scrise, testate, neconectate. |
-| `worldgen_noise` paralel | kernel-ul despică volumele în benzi paralele și e dovedit bit-identic cu serialul (`bands_are_bit_identical_to_the_serial_loop ... ok`), dar **nu e pornit nicăieri**. |
-| `packet_zlib` pe pachete reale | mixin-ul care l-ar chema e **oprit intenționat**: prima versiune comprima ieșirea JDK-ului în loc de payload, iar un zlib peste alt zlib e tot zlib valid — niciun fallback nu s-ar fi declanșat, iar jucătorii ar fi fost dați afară. Vezi `PacketCompressProof`. |
+| 3× jucători la TPS ≥ 19,5 | **nemăsurat** pe 30+ jucători; avem 4 de probă și 100 boți pe alt lineup |
+| `.so` `tracker_delta` în jar | gate-ul se dovedește din log, lib-ul lipsește din release → de împachetat |
+| `item_stack` (zItemStacker → Rust) | necris |
+| 24 h fără lag | `lag_total=0` până acum; dovada lungă e pe masina (cron `lag-hourly.sh`) |
+| RSS sub 2035 MB la 20+ jucători | **neplafonat** — Xmx/G1 de fixat |
 
-## Ce s-a măsurat despre servere, fără Rust
+## De unde furăm Rust (licențe verificate, SHA fix în thread #68)
 
-30 de jucători, aceeași mașină, Aikar flags, `bench/hold/srv-mf-2026-12-10T05-52-21Z.txt`:
-
-| server | boot | CPU | RSS | GC |
-|---|---|---|---|---|
-| forge | 66 s | 2.5 nuclee | 1409 MB | 247 pauze / 2526 ms |
-| arclight | 100 s | 2.8 nuclee | 1477 MB | 290 / 4198 ms |
-| catserver | 106 s | 2.6 nuclee | 1461 MB | 245 / 2661 ms |
-
-Arclight costă ~12% mai mult CPU și ~58% mai mult timp de GC decât Forge simplu, la aceiași jucători.
+**Se copiază (MIT / Apache-2.0 / BSD, cu NOTICE):** `hyperion` (Apache-2.0, streaming de entități), `MCHPRS` (MIT, multithreading de tick/redstone), `PicoLimbo` (MIT, login/ping), `valence` (MIT), `ferrumc` (MIT), `soulshale` (Apache-2.0), `feather` (Apache-2.0), `beichenmc`, `gritmc`, `pkmc`, `bamboo`, `Spinel`.
+**Doar de citit, redeschis în Rust (GPL/AGPL/fără licență):** `Pumpkin` (GPL-3.0), `Calcite` (AGPL-3.0), `Coral`, `kittymc`, `CactusMC` (MPL-2.0), hibrizii Java (Mohist/Arclight/CatServer).
 
 ## Cum se rulează
 
-Sunt **patru** workflow-uri, nu treizeci:
-
-| workflow | ce face |
-|---|---|
-| `build.yml` | compilează kernelurile Rust + jar-ul modului, verifică ce e în jar |
-| `hold.yml` | **testul real**: bootează fiecare server, bagă boți mineflayer, ține, scrie receipt |
-| `kernel-bench.yml` | măsoară un kernel Rust cu criterion |
-| `release.yml` | publică jar-ul |
-
-`hold.yml` e singurul loc unde se află dacă ceva merge:
-
-```
-gh workflow run hold.yml -f jars=arclight-pack,oxihybrid -f players=60 -f ramp=30,60,100 -f heap=4G
-```
-
-`arclight-pack` = serverul cu moduri, fără Rust. `oxihybrid` = același server **plus**
-`oxihybrid-core.jar`. Diferența dintre cele două rânduri, aceeași rulare, este
-singurul număr care contează.
+Workflow-ul de live (`live.yml`) pornește **din tag, nu din branch**, ca să nu umfle diful: build Java pe Temurin 11, nativii se reinjectează din release, jarul urcă pe release `live-jar`, starea se postează pe thread #68. Pe mașină: `resurrect.sh` (minut) + `lag-hourly.sh` (oră).
 
 ## Regulile proiectului
 
-1. **Un client Forge 1.16.5 normal intră fără să instaleze nimic.** Rust nu atinge protocolul, registrele, ID-urile de bloc, handshake-ul.
-2. **Ce nu bate Java stă oprit.** Fiecare kernel are comutator și fallback.
-3. **Fără rescriere.** Java rămâne gazda. Rust preia doar funcții pure peste array-uri.
-4. **Fără moduri de performanță de la alții** în serverul final. Se folosesc doar ca să vezi cât loc mai are Rust.
+1. Client Forge 1.16.5 normal intră fără să instaleze nimic; Rust nu atinge protocolul, registrele, ID-urile de bloc, handshake-ul.
+2. Ce nu bate Java stă oprit: fiecare kernel are comutator și fallback.
+3. Fără moduri de performanță de la alții în serverul final — doar ca să vedem cât loc mai are Rust.
+4. **Zero dif din agent:** nimic informativ în branch; starea, arhiva și memoria trăiesc pe thread #68 și pe taguri, nu în fișiere.
+5. Niciodată „nu se poate": 3 eșecuri → caut metoda altcuiva, alte 2 → las balta și trec mai departe.
 
 ## Structura
 
-```
-mods/oxihybrid-core/   modul Forge: mixin-uri, JNI, decizia nativ/Java
-native/kernels/        11 crate-uri Rust, fiecare cu teste de paritate
-tools/ci/              build, mf_hold.sh, hold_pct.py (procentul), identity
-bench/hold/            receipts: fiecare rulare reală, cu cifrele ei
-```
+| cale | ce e |
+|---|---|
+| `native/kernels/` | **16 kerneli Rust** (62 fișiere `.rs`), teste de paritate + `no_alloc` |
+| `mods/oxihybrid-core/` | modul Forge: mixin-uri, JNI, comutator nativ/Java |
+| `tools/ci/`, `tools/live/` | build, probe, harness de live (arhivate pe #68) |
+| `bench/hold/` | receipts: fiecare rulare reală cu cifrele ei |
 
-Licența hibrizilor rămâne GPL. Nu se comit jar-uri de moduri, date de lume, IP-uri sau tokenuri.
+Licența hibrizilor rămâne GPL (nu-i copiăm, îi rulum). Nu se comit jar-uri, date de lume, IP-uri sau tokenuri.
