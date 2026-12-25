@@ -114,7 +114,9 @@ jobs:
           D = sys.argv[1]
           targets = ("net/minecraft/world/server/ChunkManager.class",
                      "net/minecraft/server/management/EntityTracker.class",
-                     "net/minecraft/entity/item/ExperienceOrb.class")
+                     "net/minecraft/entity/item/ExperienceOrb.class",
+           "net/minecraft/world/server/ChunkManager$EntityTracker.class",
+           "net/minecraft/world/server/ChunkManager$TrackedEntity.class")
           cands = glob.glob(os.path.join(D, "*.jar")) + glob.glob(os.path.join(D, "data", "*.jar"))
           cands += glob.glob(os.path.join(D, "libraries", "**", "*.jar"), recursive=True)[:400]
           hits = []
@@ -137,7 +139,7 @@ jobs:
           if [ -z "$first" ]; then first=$(printf '%s' "$tk1" | grep -oE '[^ !]*ChunkManager[^ !]*\.class' | head -1 || true); fi
           if [ -n "$first" ]; then
             # nested: extrage jar-ul care contine clasa, apoi javap pe EL
-            nj=$(printf '%s' "$tk1" | grep -oE '[^ !]*\.jar' | head -1 || true)
+            nj=$(printf '%s' "$tk1" | grep -oE '/[^ !]*\.jar' | head -1 || true)
             cpjar="$D/server.jar"
             if [ -n "$nj" ]; then
               mkdir -p /tmp/mcp && cp -f "$nj" /tmp/mcp/mc.jar 2>/dev/null || true
