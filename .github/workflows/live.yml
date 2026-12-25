@@ -145,6 +145,12 @@ jobs:
             tk1="$tk1 // javap $cn => $("$JP" -p -cp "$D/server.jar" "$cn" 2>&1 | grep -E "func_|field_" | head -30 | tr '\n' '|' | cut -c1-800)"
           fi
           tk2="$tk1"
+          # constructorul spune CE camp este range: putfield-urile din <init>
+          # in ordinea parametrilor (entity, range, interval, ...).
+          if [ -n "$first" ]; then
+            cn2=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g; s#.*!##')
+            tk2="$tk2 // INIT: $("$JP" -p -c -cp "$D/server.jar" "$cn2" 2>&1 | sed -n '/<init>/,/^  [a-zA-Z]/p' | grep -E "putfield|iload|bipush|sipush" | head -26 | tr '\n' '|' | cut -c1-700)"
+          fi
           tk3=""
             disc="TRACKER: ${tk1:-lipsa} // TRACKED: ${tk2:-lipsa} // OUTER: ${tk3:-lipsa} // XP: ${xp:-x} // TOWNY: ${tw:-niciuna}"
             echo "::notice::DISCOVER $disc"
