@@ -73,7 +73,8 @@ jobs:
           nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null || echo 0)
           gate=$(grep -c "encode gate aplicat" "$D/live.log" 2>/dev/null || echo 0)
           ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null || echo 0)
-          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss | $(grep -iE "oxihybrid|nativ activ|OxiAgent|OxiTracker" "$D/live.log" 2>/dev/null | tail -5 | tr '\n' '|' | cut -c1-400)"
+          agent=$(grep -E "OxiAgent|OxiTracker" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-350 || true)
+          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss | AGENT: ${agent:-niciunul inca} | $(grep -iE "oxihybrid|nativ activ" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-250)"
           xpg=$(grep -E 'OxiAgent: xp' "$D/live.log" 2>/dev/null | tail -2 | tr '\n' '|' | cut -c1-600 || true)
           if [ -n "$xpg" ]; then echo "::notice::XPGATE $xpg"; fi
           # MODFETCH scos (QUANTIC nu mai exista) — fara notice: bugetul de
