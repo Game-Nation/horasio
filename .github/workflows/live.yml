@@ -138,18 +138,18 @@ jobs:
           PY
           ) || true
           tk1="${tk1:-python-fail}"
-          first=$(printf '%s' "$tk1" | grep -oE '[^ !]*EntityTracker[^ !]*\.class' | head -1)
-          if [ -z "$first" ]; then first=$(printf '%s' "$tk1" | grep -oE '[^ !]*ChunkManager[^ !]*\.class' | head -1); fi
+          first=$(printf '%s' "$tk1" | grep -oE '[^ !]*EntityTracker[^ !]*\.class' | head -1 || true)
+          if [ -z "$first" ]; then first=$(printf '%s' "$tk1" | grep -oE '[^ !]*ChunkManager[^ !]*\.class' | head -1 || true); fi
           if [ -n "$first" ]; then
             cn=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g; s#.*!##')
-            tk1="$tk1 // javap $cn => $("$JP" -p -cp "$D/server.jar" "$cn" 2>&1 | grep -E "func_|field_" | head -30 | tr '\n' '|' | cut -c1-800)"
+            tk1="$tk1 // javap $cn => $("$JP" -p -cp "$D/server.jar" "$cn" 2>&1 | grep -E "func_|field_" | head -30 | tr '\n' '|' | cut -c1-800 || true)"
           fi
           tk2="$tk1"
           # constructorul spune CE camp este range: putfield-urile din <init>
           # in ordinea parametrilor (entity, range, interval, ...).
           if [ -n "$first" ]; then
             cn2=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g; s#.*!##')
-            tk2="$tk2 // INIT: $("$JP" -p -c -cp "$D/server.jar" "$cn2" 2>&1 | sed -n '/<init>/,/^  [a-zA-Z]/p' | grep -E "putfield|iload|bipush|sipush" | head -26 | tr '\n' '|' | cut -c1-700)"
+            tk2="$tk2 // INIT: $("$JP" -p -c -cp "$D/server.jar" "$cn2" 2>&1 | sed -n '/<init>/,/^  [a-zA-Z]/p' | grep -E "putfield|iload|bipush|sipush" | head -26 | tr '\n' '|' | cut -c1-700 || true)"
           fi
           tk3=""
             disc="TRACKER: ${tk1:-lipsa} // TRACKED: ${tk2:-lipsa} // OUTER: ${tk3:-lipsa} // XP: ${xp:-x} // TOWNY: ${tw:-niciuna}"
@@ -704,7 +704,7 @@ jobs:
             done
           fi
           if [ -x "$JH/bin/java" ]; then
-            echo "Java 11: $("$JH/bin/java" -version 2>&1 | head -1)"
+            echo "Java 11: $("$JH/bin/java" -version 2>&1 | head -1 || true)"
             echo "$JH/bin/java" > "$D/java-path"
           else
             echo "::error::Java 11 nu s-a putut aduce — build-ul Mohist cere clasa55, nu poate porni"
