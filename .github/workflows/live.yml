@@ -1116,7 +1116,8 @@ jobs:
             [ "$orf" = "$live" ] && continue
             ppa=$(awk '{print $4}' /proc/$orf/stat 2>/dev/null || echo 0)
             [ "$ppa" = "$wp" ] && continue
-            kill -9 "$orf" 2>/dev/null && echo "$t omor_orfan_java $orf/${rss}MB_total_inainte" >> lag-history.txt
+            if kill -9 "$orf" 2>/dev/null; then echo "$t omor_orfan_java $orf" >> lag-history.txt
+            else echo "$t orfan $orf NU poate fi omorit (alt utilizator: $(stat -c %U /proc/$orf 2>/dev/null || dispus))" >> lag-history.txt; fi
           done
           echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
           tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
