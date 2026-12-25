@@ -110,53 +110,41 @@ jobs:
           # Toate liniile la indentul block-ului: YAML stripa exact atat, deci
           # heredocul ajunge la col0 in bash (regula PYREL).
           tk1=$(python3 - "$D/server.jar" <<'PY'
-          import sys, zipfile, io
-          def scan(z, prefix=""):
-              out = []
+          import sys, zipfile, io, glob, os
+          D = sys.argv[1]
+          targets = ("net/minecraft/world/server/ChunkManager.class",
+                     "net/minecraft/server/management/EntityTracker.class",
+                     "net/minecraft/entity/item/ExperienceOrb.class")
+          cands = glob.glob(os.path.join(D, "*.jar")) + glob.glob(os.path.join(D, "data", "*.jar"))
+          cands += glob.glob(os.path.join(D, "libraries", "**", "*.jar"), recursive=True)[:400]
+          hits = []
+          for jar in cands:
+              try:
+                  z = zipfile.ZipFile(jar)
+              except Exception:
+                  continue
               for n in z.namelist():
-                  if not n.endswith(".class"):
-                      continue
-                  if "EntityTracker" in n or ("ChunkManager" in n and "Forge" not in n) or "ExperienceOrb" in n:
-                      out.append(prefix + n)
-              # net/minecraft intai: ForgeChunkManager$... a fost ales gresit la v4
-              out.sort(key=lambda x: (0 if "net/minecraft/" in x else 1, x))
-              return out
-          try:
-              z = zipfile.ZipFile(sys.argv[1])
-          except Exception as e:
-              print("open-fail", e); sys.exit(0)
-          h = scan(z)
-          if h:
-              print("TOP:", h[:12])
+                  if n in targets:
+                      hits.append(jar + "!" + n)
+          if hits:
+              print("FOUND:", hits[:6])
           else:
-              found = False
-              for n in z.namelist():
-                  if not n.endswith(".jar"):
-                      continue
-                  try:
-                      z2 = zipfile.ZipFile(io.BytesIO(z.read(n)))
-                  except Exception:
-                      continue
-                  h2 = scan(z2, n + "!")
-                  if h2:
-                      print("NESTED:", h2[:12]); found = True; break
-              if not found:
-                  print("no-hit; nested:", [n for n in z.namelist() if n.endswith(".jar")][:8])
+              print("no target class in", len(cands), "jars; sample:", [os.path.basename(x) for x in cands[:8]])
           PY
           ) || true
           tk1="${tk1:-python-fail}"
-          first=$(printf '%s' "$tk1" | grep -oE '[^ !]*EntityTracker[^ !]*\.class' | head -1 || true)
+          first=$(printf '%s' "$tk1" | grep -oE '[^ !]*(EntityTracker|world/server/ChunkManager)[^ !]*\.class' | head -1 || true)
           if [ -z "$first" ]; then first=$(printf '%s' "$tk1" | grep -oE '[^ !]*ChunkManager[^ !]*\.class' | head -1 || true); fi
           if [ -n "$first" ]; then
             # nested: extrage jar-ul care contine clasa, apoi javap pe EL
-            nj=$(printf '%s' "$tk1" | grep -oE 'NESTED: \[[^]]*' | grep -oE '[^ !]*\.jar!' | head -1 | sed 's/!$//' || true)
+            nj=$(printf '%s' "$tk1" | grep -oE '[^ !]*\.jar' | head -1 || true)
             cpjar="$D/server.jar"
             if [ -n "$nj" ]; then
-              mkdir -p /tmp/mcp && (cd /tmp/mcp && unzip -o -j -q "$D/server.jar" "$nj" 2>/dev/null || true)
-              cpjar="/tmp/mcp/$(basename "$nj")"
+              mkdir -p /tmp/mcp && cp -f "$nj" /tmp/mcp/mc.jar 2>/dev/null || true
+              cpjar="/tmp/mcp/mc.jar"
               [ -s "$cpjar" ] || cpjar="$D/server.jar"
             fi
-            cn=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g; s#.*!##')
+            cn=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g')
             tk1="$tk1 // cp=$cpjar // javap $cn => $("$JP" -p -cp "$cpjar" "$cn" 2>&1 | grep -E "func_|field_" | head -30 | tr '\n' '|' | cut -c1-800 || true)"
           fi
           tk2="$tk1"
