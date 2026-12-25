@@ -105,9 +105,13 @@ jobs:
             # DISCOVER: un singur notice cu tot ce trebuie pentru urmatorul
             # fir de implementare (tracker_delta = urmatorul consumator mutat
             # in Rust; Towny = plugin-ul care nu se incarca).
-            tk1=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' 2>/dev/null | grep -E "func_2193|func_2194|field_" | head -14 | tr '\n' '|' | cut -c1-500) || true
-            tk2=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$TrackedEntity' 2>/dev/null | grep -E "field_|TrackedEntity\(" | head -8 | tr '\n' '|' | cut -c1-300) || true
-            tk3=$("$JP" -p -cp "$D/server.jar" net.minecraft.world.server.ChunkManager 2>/dev/null | grep -E "func_.*List" | head -8 | tr '\n' '|' | cut -c1-300) || true
+            # DISCOVER v2: fara 2>/dev/null — la v1 toate 3 au iesit "lipsa"
+            # si eroarea era inghitita. Se listeaza TOT ce tine de EntityTracker
+            # (câmpuri+metode) ca sa prindem range-ul de tracking si bucla
+            # exterioara pentru tracker_delta.
+            tk1=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' 2>&1 | head -40 | tr '\n' '|' | cut -c1-900) || true
+            tk2=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$TrackedEntity' 2>&1 | head -20 | tr '\n' '|' | cut -c1-500) || true
+            tk3=$("$JP" -p -cp "$D/server.jar" net.minecraft.world.server.ChunkManager 2>&1 | grep -E "func_|List" | head -20 | tr '\n' '|' | cut -c1-600) || true
             xp=$("$JP" -p -cp "$D/server.jar" net.minecraft.entity.item.ExperienceOrb 2>/dev/null | grep -iE "collide|merge|apply" | head -5 | tr '\n' '|' | cut -c1-250) || true
             tw=$(grep -i "towny" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-350 || true)
             disc="TRACKER: ${tk1:-lipsa} // TRACKED: ${tk2:-lipsa} // OUTER: ${tk3:-lipsa} // XP: ${xp:-x} // TOWNY: ${tw:-niciuna}"
