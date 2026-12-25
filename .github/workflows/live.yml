@@ -415,7 +415,13 @@ jobs:
           if [ -f mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar ]; then
             echo "   exista deja"
           else
-            bash tools/ci/build_mod.sh 2>&1 | tail -25 || true
+            bash tools/ci/build_mod.sh > /tmp/bm.log 2>&1 || true
+            tail -25 /tmp/bm.log
+            if [ ! -s mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar ]; then
+              # fara asta, esecul de build era invizibil: fallback-ul de release
+              # prelua jarul vechi si "size=17417079" arata ca build-ul a mers.
+              echo "::error::BUILD-FAILED: $(grep -E 'error:|FAILED|cannot find|symbol|exception' /tmp/bm.log | tail -8 | tr '\n' ' ~ ')"
+            fi
           fi
           J="mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar"
           if [ ! -s "$J" ]; then
