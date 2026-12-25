@@ -1,0 +1,74 @@
+//! aur de referinta: regulile scrise in SQL de teste, nu banuite din memorie.
+use oxihybrid_item_stack::*;
+
+struct Pen {
+    x: Vec<f64>, y: Vec<f64>, z: Vec<f64>, w: Vec<f64>, h: Vec<f64>, item: Vec<i32>, tag: Vec<i64>,
+    age: Vec<i32>, alive: Vec<u8>, max_stack: Vec<i32>, count: Vec<i32>, merged: Vec<i32>,
+}
+
+fn pen(counts: &[i32], items: &[i32], xs: &[f64], ages: &[i32]) -> Pen {
+    let n = counts.len();
+    Pen { x: xs.to_vec(), y: vec![0.5; n], z: vec![0.5; n], w: vec![0.25; n], h: vec![0.25; n],
+          item: items.to_vec(), tag: vec![0; n], age: ages.to_vec(), alive: vec![1; n],
+          max_stack: vec![64; n], count: counts.to_vec(), merged: vec![-1; n] }
+}
+
+fn go(p: &mut Pen, mode: u8) -> Vec<Merge> {
+    let mut it = Items { x: &p.x, y: &p.y, z: &p.z, w: &p.w, h: &p.h, item: &p.item, tag: &p.tag,
+                         age: &p.age, alive: &p.alive, max_stack: &p.max_stack,
+                         count: &mut p.count, merged_into: &mut p.merged };
+    let mut out = Vec::new();
+    Planner::default().run(&mut it, mode, &mut out);
+    out
+}
+
+#[test]
+fn aceiasi_item_se_contopeste_si_goleste_sursa() {
+    let mut p = pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[10, 10]);
+    let m = go(&mut p, MODE_VANILLA);
+    assert_eq!(m.len(), 1);
+    assert_eq!((m[0].delta, p.count[0], p.count[1], p.merged[1]), (1, 2, 0, 0));
+}
+
+#[test]
+fn alt_id_sau_distanta_mare_nu_merge() {
+    assert_eq!(go(&mut pen(&[1, 1], &[260, 261], &[0.4, 0.6], &[10, 10]), MODE_VANILLA).len(), 0);
+    assert_eq!(go(&mut pen(&[1, 1], &[260, 260], &[0.0, 9.0], &[10, 10]), MODE_VANILLA).len(), 0);
+}
+
+#[test]
+fn regula_de_varsta_din_vanilla() {
+    assert_eq!(go(&mut pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[0, 100]), MODE_VANILLA).len(), 0);
+    assert_eq!(go(&mut pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[100, 0]), MODE_VANILLA).len(), 1);
+}
+
+#[test]
+fn alt_hash_de_nbt_resta_separat() {
+    let mut p = pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[10, 10]);
+    p.tag[1] = 7;
+    assert_eq!(go(&mut p, MODE_VANILLA).len(), 0);
+}
+
+#[test]
+fn cap_mode_umple_pan_la_limita_fara_a_inmulti_dincolo() {
+    let mut p = pen(&[40, 40, 40], &[260, 260, 260], &[0.4, 0.5, 0.6], &[10, 10, 10]);
+    let m = go(&mut p, MODE_CAP);
+    let total: i32 = m.iter().map(|x| x.delta).sum();
+    assert_eq!(p.count.iter().sum::<i32>(), 120);
+    assert!(total > 0 && p.count.iter().all(|&c| c <= 64));
+}
+
+#[test]
+fn zece_mii_de_obiecte_conserva_totalul_si_nu_depasesc_stiva() {
+    let n = 10_000usize;
+    let mut p = Pen { x: (0..n).map(|i| (i % 64) as f64 * 0.25).collect(),
+                      y: vec![0.5; n], z: vec![0.5; n], w: vec![0.25; n], h: vec![0.25; n],
+                      item: vec![260; n], tag: vec![0; n], age: vec![20; n], alive: vec![1; n],
+                      max_stack: vec![64; n], count: vec![8; n], merged: vec![-1; n] };
+    let total_inainte: i32 = p.count.iter().sum();
+    let m = go(&mut p, MODE_VANILLA);
+    assert_eq!(p.count.iter().sum::<i32>(), total_inainte);
+    assert!(p.count.iter().all(|&c| c <= 64));
+    assert!(m.len() > 0 && m.len() <= n);
+    assert_eq!(p.merged.iter().filter(|&&v| v >= 0).count(), p.count.iter().filter(|&&c| c == 0).count());
+}
