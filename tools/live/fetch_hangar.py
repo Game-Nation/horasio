@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Descarca cel mai recent jar de pe Hangar (hangar.papermc.io) pentru un slug.
 
 Hangarul gazduieste exact pluginurile care NU au release pe GitHub:

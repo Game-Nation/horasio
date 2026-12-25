@@ -47,10 +47,6 @@
 //! Rust would mean the entity's state lives in two places. It stays in Java. What
 //! is here is only the **decision**: given a batch of orbs and a probe box, which
 //! one absorbs the new orb.
-// JNI entry points are named Java_<class>_<method> so the JVM can resolve
-// them; that identifier is not snake_case on purpose. -D warnings in
-// scripts/build.sh would otherwise fail clippy on every export.
-#![allow(non_snake_case)]
 
 /// A position in the batch. Fixed point at 1/4096 block, which is Minecraft's
 /// own scale for entity coordinates: it keeps the comparison exact for every

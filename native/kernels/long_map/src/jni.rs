@@ -21,10 +21,6 @@
 //! Every failure is a negative code and a written reason. A map is called from
 //! inside tick code; an exception crossing into it would come back as a server
 //! crash that looks like a game bug.
-// JNI entry points are named Java_<class>_<method> so the JVM can resolve
-// them; that identifier is not snake_case on purpose. -D warnings in
-// scripts/build.sh would otherwise fail clippy on every export.
-#![allow(non_snake_case)]
 
 use crate::{
     LongMap, ERR_BAD_ARGS, ERR_BAD_HANDLE, ERR_PANIC, EMPTY,

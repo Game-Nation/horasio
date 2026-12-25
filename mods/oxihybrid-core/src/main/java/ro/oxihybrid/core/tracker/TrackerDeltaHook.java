@@ -9,40 +9,7 @@ import java.util.WeakHashMap;
 
 import ro.oxihybrid.tracker.NativeTracker;
 
-/**
- * Observer wired into {@code ChunkManager$EntityTracker.func_219397_a(List)} --
- * the per-tracker, per-tick loop over every player (the batch point named in
- * docs/AGENT-MEMORY.md: vanilla calls {@code func_219400_b(player)} for each
- * pair; the profile measured that path at 2.98% of ticks under load).
- *
- * <p><b>Phase 1 (this file): measure, never skip.</b> The agent injects a call
- * to {@link #onUpdatePlayers} at the HEAD of the loop and to
- * {@link #onUpdateReturn} at its RETURN. The vanilla body always runs. Between
- * the two calls the hook times the vanilla loop and, in parallel, asks the
- * Rust kernel ({@code native/kernels/tracker_delta}) for the same in-range
- * decision using a bitset that persists across ticks. Every 6000 calls it
- * prints ONE line:
- *
- * <pre>
- * OxiTracker calls= rust_us= vanilla_us= deltas= match= mismatch= </pre>
- *
- * Phase 2 flips a single gate: when the match count has proven the radius rule
- * equals vanilla's for the steady state, the hook can skip the pairs whose bit
- * did not change. That flip happens only with numbers in hand -- the kernel
- * docs themselves say parity is not established yet, and a skipped spawn
- * packet is a player who cannot see an entity.
- *
- * <p><b>No Minecraft imports, like XpMergeHook.</b> The build compiles with a
- * stub classpath; every MC type is reached through reflection with the SRG
- * names confirmed by javap on the live Mohist jar (n=90):
- * {@code field_219403_c} entity, {@code field_219404_d} range (the only int),
- * {@code field_219406_f} tracked set, {@code func_229843_b_()} view clamp,
- * entity positions {@code field_70165_t}/{@code field_70161_v}.
- *
- * <p><b>Every path fails open.</b> Reflection misses, a missing native
- * symbol, a size mismatch: the method returns and vanilla runs as if the hook
- * were not there. Nothing here may throw into the tick loop.
- */
+/* / | Observer wired into {@code ChunkManager$EntityTracker.func_219397_a(List)} -- | the per-tracker, per-tick loop over every player (the batch point named in | docs/AGENT-MEMORY.md: vanilla calls {@code func_219400_b(player)} for each | pair; the profile measured that path at 2.98% of ticks under load). | <p><b>Phase 1 (this file): measure, never skip.</b> The agent injects a call | to {@link #onUpdatePlayers} at the HEAD of the loop and to | {@link #onUpdateReturn} at its RETURN. The vanilla body always runs. Between | the two calls the hook times the vanilla loop and, in parallel, asks the | Rust kernel ({@code native/kernels/tracker_delta}) for the same in-range | decision using a bitset that persists across ticks. Every 6000 calls it | prints ONE line: | <pre> | OxiTracker calls= rust_us= vanilla_us= deltas= match= mismatch= </pre> | Phase 2 flips a single gate: when the match count has proven the radius rule | equals vanilla's for the steady state, the hook can skip the pairs whose bit | did not change. That flip happens only with numbers in hand -- the kernel | docs themselves say parity is not established yet, and a skipped spawn | packet is a player who cannot see an entity. | <p><b>No Minecraft imports, like XpMergeHook.</b> The build compiles with a | stub classpath; every MC type is reached through reflection with the SRG | names confirmed by javap on the live Mohist jar (n=90): | {@code field_219403_c} entity, {@code field_219404_d} range (the only int), | {@code field_219406_f} tracked set, {@code func_229843_b_()} view clamp, | entity positions {@code field_70165_t}/{@code field_70161_v}. | <p><b>Every path fails open.</b> Reflection misses, a missing native | symbol, a size mismatch: the method returns and vanilla runs as if the hook | were not there. Nothing here may throw into the tick loop. | / */
 public final class TrackerDeltaHook {
 
     private TrackerDeltaHook() {
@@ -62,7 +29,6 @@ public final class TrackerDeltaHook {
     private static boolean resolved;
     private static boolean nativeOk = true;
 
-    /** Per-tracker bitset: one entity per tracker, one bit per player. */
     private static final Map<Object, long[]> STATES = new WeakHashMap<>();
 
     private static double[] playersXZ = new double[64];
@@ -108,9 +74,7 @@ public final class TrackerDeltaHook {
         }
     }
 
-    /**
-     * HEAD of {@code func_219397_a(List)}: time + rust parity. Never skips.
-     */
+    /* / | HEAD of {@code func_219397_a(List)}: time + rust parity. Never skips. | / */
     public static void onUpdatePlayers(Object tracker, List<?> players) {
         try {
             headNanos = System.nanoTime();
@@ -179,9 +143,6 @@ public final class TrackerDeltaHook {
             rustNanos += (t1 - t0);
             deltas += n;
 
-            // Parity against the set vanilla actually maintains (it also gates
-            // on chunk-holder state, so a nonzero mismatch here is EXPECTED in
-            // the unloaded-chunk case -- counting it is the point of phase 1).
             Object setObj = fSet.get(tracker);
             if (setObj instanceof Set) {
                 @SuppressWarnings("unchecked")
@@ -205,10 +166,7 @@ public final class TrackerDeltaHook {
         }
     }
 
-    /**
-     * RETURN of {@code func_219397_a(List)}: close the vanilla window and
-     * report every 6000 observed calls.
-     */
+    /* / | RETURN of {@code func_219397_a(List)}: close the vanilla window and | report every 6000 observed calls. | / */
     public static void onUpdateReturn() {
         try {
             long t1 = System.nanoTime();
@@ -216,8 +174,6 @@ public final class TrackerDeltaHook {
                 vanillaNanos += (t1 - headNanos);
                 headNanos = 0;
             }
-            // Timp, nu apeluri: cu ~300 de trackere x20 TPS, 6000 de apeluri
-            // inseamna ~0.3 s si umplea live.log-ul. O linie la 5 minute.
             long now = System.currentTimeMillis();
             if (calls > 0 && now - lastReportMs >= 300000) {
                 lastReportMs = now;
@@ -228,7 +184,6 @@ public final class TrackerDeltaHook {
                         + " deltas=" + deltas + " match=" + match + " mismatch=" + mismatch);
             }
         } catch (Throwable ignored) {
-            // reporting must never break the tick
         }
     }
 }

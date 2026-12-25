@@ -32,7 +32,7 @@
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
-use crate::{bound, deflate_cached, inflate, Inflated};
+use crate::{bound, deflate, inflate, Inflated};
 
 #[path = "../../../jni_common.rs"]
 mod jni_common;
@@ -115,12 +115,7 @@ pub unsafe extern "C" fn ohi_packet_deflate(
     let in_slice = std::slice::from_raw_parts(in_ptr, input_len);
     let out_slice = std::slice::from_raw_parts_mut(out_ptr, out_cap);
     let rc = catch_unwind(AssertUnwindSafe(|| {
-        // deflate_cached, not deflate: a body already compressed for another
-        // connection this tick returns those bytes instead of paying for a
-        // second compress. Same length, same bytes, same refusal contract —
-        // the caller cannot tell, which is the whole design (SharedFrames,
-        // horizon server-next.md §5, harvested and reimplemented MIT).
-        deflate_cached(in_slice, out_slice).map_or(crate::code_out_too_small(), |n| n as i32)
+        deflate(in_slice, out_slice).map_or(crate::code_out_too_small(), |n| n as i32)
     }))
     .unwrap_or(ERR_PANIC);
 

@@ -35,8 +35,6 @@ on:
         required: false
         default: ""
   schedule:
-    # La fiecare ora, la :17 — lantul de dovada pentru "24 de ore fara lag":
-    # fiecare rulare a statusului masoara LAG/LOAD/TOP/CHAT si pune notice.
     - cron: "17 * * * *"
   push:
     paths:
@@ -68,20 +66,12 @@ jobs:
           echo "::notice::LOAD $(cat /proc/loadavg) nproc=$(nproc) | cron=$(crontab -l 2>/dev/null | grep -c resurrect) crond=$(pgrep -c cron 2>/dev/null | head -1 || true)"
           echo "::notice::TOP $(ps -eo pid,pcpu,rss,comm --sort=-pcpu | head -4 | tr '\n' '|' | cut -c1-260)"
           echo "::notice::DISK mods=$(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) plugins=$(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l) | $(ls -1 "$D/mods" 2>/dev/null | head -22 | tr '\n' ' ' | cut -c1-300)"
-          # RESURRECT s-a mutat in blocul de defectiune (JSTACK): mereu plin
-          # lua unul din cele10 notice-uri, iar CHAT/TRACKER erau taiati.
           nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null | head -1 || true); nat=${nat:-0}
           gate=$(grep -c "gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); gate=${gate:-0}
           ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null | head -1 || true); ss=${ss:-0}
           trk=$(grep -ac "tracker gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); trk=${trk:-0}
           trkl=$(grep -a "tracker gate" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-160 || true)
           echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss tracker_gate=$trk | ${trkl:-fara linie tracker}"          # XPGATE scos: randurile acelea sint acum in RUST | AGENT:
-          # MODFETCH scos (QUANTIC nu mai exista) — fara notice: bugetul de
-          # annotatii e ~10/nivel si celelalte conteaza mai mult.
-          # REVIVE DOAR daca JVM-ul chiar a murit: un probe picat din cauza
-          # unei masini incarcate (timeout) pornea AL DOILEA watchdog langa
-          # primul — doua instante se bateau pe session.lock in bucla
-          # (n=72..74: crash la ~10 min, revive, crash, revive...).
           jp_alive=no
           kill -0 "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null && jp_alive=yes
           if ! echo "$out" | grep -q "raspunde" && [ "$jp_alive" = "no" ]; then
@@ -97,12 +87,6 @@ jobs:
             out2=$(python3 "$GITHUB_WORKSPACE/tools/live/probe.py" 127.0.0.1 25574 2>&1) || true
             echo "::notice::REVIVE-DUPA: $(printf '%s' "$out2" | tr '\n' '|' | cut -c1-200)"
           fi
-          # DISCOVER scos dupa n=97: si-a facut datoria (javap pe
-          # ChunkManager$EntityTracker a dat func_219397_a + field_219404_d).
-          # Bugetul de ~10 notice-uri/pas ramane pentru LAG/STATUS/CHAT/JVM.
-          # TOATE JVM-urile, nu doar cele dupa linia de comanda: 'java -jar' nu
-          # exista in cmdline (vine -javaagent:… inainte), iar pe masina traiau
-          # 14,5 GB de RSS in java-uri care nu se vedeau — deia load-ul 11.
           jvm=$(ps -eo pid,rss,etimes,comm --sort=-rss | awk '$4=="java"{print $1"/"int($2/1024)"MB/"int($3/60)"m"}' | head -4 | tr '\n' ' ')
           hist=$(tail -3 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ' || true)
           echo "::notice::JVM ${jvm:-niciunul} | fisier 24h: ${hist:-gol}"
@@ -121,18 +105,12 @@ jobs:
             echo "::notice::RESURRECT $(tail -4 "$D/resurrect.log" 2>/dev/null | tr '\n' '|' | cut -c1-240)"
           fi
           cur="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
-          # cwd, NU cmdline: zombiul3326533 are cmdline "java ... -jar
-          # catserver.jar" (fara calea live-server) — de aceea pgrep/ps cu
-          # string 'live-server' l-a ratat de fiecare data. CWD-ul lui e
-          # insa directorul serverului.
           for pid in $(ps -eo pid=,cmd= | awk '/java/ && !/awk/ && !/Runner/ {print $1}'); do
             [ "$pid" = "$cur" ] && continue
             cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
             case "$cwd" in
               *live-server*)
                 echo "::notice::ZOMBIE omor pid=$pid cwd=$cwd"
-                # SIGTERM nu ajunge: JVM-ul porneste shutdown-hook-urile,
-                # se blocheaza in mod-loading si ramane 5 GB / 70% CPU.
                 kill -9 "$pid" 2>/dev/null || true
                 ;;
             esac
@@ -146,23 +124,15 @@ jobs:
           nmx=$(unzip -l "$OJ" 2>/dev/null | grep -c 'ro/oxihybrid/core/mixin/.*\.class' || true)
           nag=$(grep -o '\-javaagent:[^ ]*' "$D/run-live.sh" 2>/dev/null | head -1 || true)
           echo "::notice::LAG total=$lag recent400=$lagnew last=${lastlag:-niciuna} | uptime_h=${uph:-?} | rss_kb=$(ps -o rss= -p "$jp" 2>/dev/null | tr -d ' ')"
-          # OXIJAR doar cand lipseste ceva (so=0 ar insemna Java pur):
-          # bugetul de10 notice-uri trebuie sa ajunga si pentru CHAT.
           if [ "${nso:-0}" -eq 0 ]; then
             echo "::notice::OXIJAR so=$nso mixin=$nmx agent=${nag:-none}"
           fi
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
-          # CHATUL SERVERULUI in timp real (ultimele10 vorbe din live.log) —
-          # ownerul a cerut sa-l citesc permanent.
           chat=$(grep -E ': <' "$D/live.log" 2>/dev/null | tail -10 | sed 's/.*INFO]: //' | tr '\n' '|' | cut -c1-400 || true)
           echo "::notice::CHAT ${chat:-(inca nimeni nu a scris)}"
   up:
     if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.status != '1') }}
     name: "porneste si lasa-l pornit"
-    # Kill switch removed2026-12-23: the owner explicitly asked to start the
-    # server so he can join ("porneste serverul ... sa intru sa vada") — approval
-    # documented in-chat; isolation = his own self-hosted VPS runner.
-    # (was: if: ${{ false }})
     runs-on: self-hosted
     timeout-minutes: 90
     steps:
@@ -183,8 +153,6 @@ jobs:
         run: |
           set -euo pipefail
           D="$HOME/live-server"
-          # MOHIST, NU CATSERVER — decizia D-012: un singur castigator,
-          # Mohist + rust, e build-ul permanent. API-ul oficial, sha256 propriu.
           J="$D/server.jar"
           if [ ! -s "$J" ]; then
             base="https://api.mohistmc.com/project/mohist/1.16.5"
@@ -196,9 +164,6 @@ jobs:
             echo "$sha  $J" | sha256sum -c - || { echo "Mohist sha256 nu corespunde"; exit 1; }
             echo "   Mohist build $id, sha256 verificat"
           fi
-          # Perechea v7 (reteta care a tinut100/100 in hold): guava31 primul
-          # in -cp si in -Xbootclasspath/a — fara ea Mohist rezolva guava20
-          # si pica la GameRules (masurat de4 ori).
           for spec in \
             "com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar guava31.jar" \
             "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar failureaccess.jar"; do
@@ -206,7 +171,6 @@ jobs:
             [ -s "$D/$2" ] || curl -fsSL --retry 3 -o "$D/$2" "https://repo1.maven.org/maven2/$1"
             ls -l "$D/$2"
           done
-          # eula: pastrat daca exista (lumea discului), scris daca nu
           [ -f "$D/eula.txt" ] || printf 'eula=true\n' > "$D/eula.txt"
           ls -l "$J"
 
@@ -217,16 +181,6 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          # Niciun glob gol nu omoara pasul: pipefail + ls pe director lipsa
-          # = exit2 = moartea veche a pasului5 (mergea coe, jobul parea verde,
-          # downloadul owner-ului nici nu apuca sa ruleze).
-          # QUANTIC = SCOS (owner,2026-12-24: "nu are nicio treaba cu
-          # proiectul nostru"). Pe server raman DOAR cele19 ale lui + oxihybrid.
-          # Descarcarea celor19 jaruri ale owner-ului — FARA `gh` (runner-ul
-          # self-hosted nu-l are: n=52 "gh: command not found"). python3+urllib,
-          # acelasi token GH_TOKEN, aceleasi bytes de pe release-ul "mods";
-          # in aceeasi trecere curatam de pe disc orice jar care NU e al ownerului
-          # (QUANTIC inclus — owner: "nu are nicio treaba cu proiectul nostru").
           python3 - <<'PYDL' || echo "::warning::download owner mods a esuat (vezi mai sus)"
           import json, os, pathlib, urllib.request
           tok = os.environ.get("GH_TOKEN", "")
@@ -266,13 +220,8 @@ jobs:
           # WorldEdit, Vault, claimchunk, SkinsRestorer, ProtocolLib,
           # Cuantic-Brand).
           mkdir -p "$HOME/live-server/plugins"
-          # CELE8 FETCHABILE DIN MANIFEST (SkinsRestorer15.12.7, EssentialsX,
-          # Vault, ProtocolLib...) — acelasi fetch hash-verificat ca in hold.
           python3 tools/ci/fetch_plugins.py --dir "$HOME/live-server/plugins" 2>&1 | tail -12 || true
           np=0
-          # HANGAR: LuckPerms/WorldEdit/WorldGuard/ClaimChunk/Residence —
-          # exacte cele care NU au release GitHub. Runner-ul are retea
-          # completa (sandbox-ul nu), deci le luam de la sursa.
           for slug in LuckPerms WorldEdit WorldGuard ClaimChunk Residence; do
             python3 tools/live/fetch_hangar.py "$slug" "$HOME/live-server/plugins" 2>&1 | tail -1 || true
           done
@@ -356,12 +305,6 @@ jobs:
             export MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar"
             echo "   MIXIN_SERVER_JAR=$MIXIN_SERVER_JAR"
           fi
-          # JDK PE RUNNER: masina are doar JRE (ruleaza serverul), javac lipseste
-          # si javac_shim nu poate lua ecj (maven-ul nu e accesibil de acolo) —
-          # de aceea fiecare deploy pica silentios pe fallback-ul de release
-          # (size=17417079 = jarul vechi, fara codul nou). Temurin11 vine de pe
-          # GitHub (release-urile adoptium sunt accesibile de pe runner — la
-          # fel ca Towny) si se cache-uieste in $HOME: 190 MB o singura data.
           JDKT="$HOME/jdk11"
           if [ ! -x "$JDKT/bin/javac" ]; then
             echo "   instalez Temurin 11 in $JDKT ..."
@@ -385,21 +328,11 @@ jobs:
             bash tools/ci/build_mod.sh > /tmp/bm.log 2>&1 || true
             tail -25 /tmp/bm.log
             if [ ! -s mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar ]; then
-              # fara asta, esecul de build era invizibil: fallback-ul de release
-              # prelua jarul vechi si "size=17417079" arata ca build-ul a mers.
               echo "BUILD-FAILED: $(grep -E 'error:|FAILED|cannot find|symbol|exception' /tmp/bm.log | tail -8 | tr '\n' ' ~ ')"
             fi
           fi
           J="mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar"
-          # NUCLEII RUST VIN DIN JARUL DE RELEASE: build-ul local nu are cargo,
-          # deci iese un jar doar-cu-Java. .so-urile sunt identice sursa cu
-          # cele din release (nu am schimbat Rust-ul), deci se copiaza ca atare.
           if [ -s "$J" ]; then
-          # NATIVII SE IAU DIN RELEASE, de fiecare data. build_mod.sh impacheteaza ce gaseste
-          # in native/target (pe runner: .so de debug, 67 MB) dar nu scrie si manifestul
-          # oxihybrid-native.properties pe care il citeste NativeProbe => serverul porneste
-          # "nativ indisponibil (jar fara parte nativa)" cu Rust-ul formal de fata.
-          # Release-ul joc-20261223-1912 are .so-urile dovedite + manifestul lor, identic ca surse.
           python3 - <<'PYNAT'
           import pathlib, urllib.request, zipfile
           rel = pathlib.Path("/tmp/oxi-release.jar")
@@ -433,9 +366,6 @@ jobs:
           PYNAT
           fi
           if [ ! -s "$J" ]; then
-            # Buildul local a esuat (adesea: cargo lipsa pe runner). JAR-ul din
-            # release-ul public joc-20261223-1912 are deja SO-urile + mixin-urile
-            # — serverul NU trebuie sa mearga "Java pur" din cauza unui toolchain.
             echo "   build local absent — incerc jarul din release"
             python3 - <<'PYREL' || true
           import pathlib, urllib.request
@@ -513,17 +443,7 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          # SKIP: server sanatos + surse oxihybrid neschimbate => NU reporni.
-          # ------------------------------------------------------------------
-          # Fiecare push rula kill+boot. Consecintele masurate in noaptea
-          # 24-25 dec: uptime-uri de cateva minute (dovada "24h fara lag"
-          # imposibila), live.log sters la fiecare boot (contorul LAG o lua
-          # de la zero), si — cel mai rau — SIGTERM pe JVM-uri blocate in
-          # mod-loading NU ajungea niciodata: stateau 5 GB in zombi si
-          # urmatorul boot murea pe session.lock. Oricine impinge doar
-          # live.yml (status, notice-uri) NU trebuie sa atinga serverul.
           D="$HOME/live-server"
-          # live/RESTART = forteaza: il consuma acum (on.push.paths il vede).
           if [ -f live/RESTART ]; then
             rm -f live/RESTART
             echo "RESTART cerut prin live/RESTART — garda cedeaza"
@@ -542,9 +462,6 @@ jobs:
           fi
           rm -f "$D/skip-restart"
           echo "repornesc: boot.src=$src_boot now=$src_now (schimbare in mods/oxihybrid-core/src sau server cazut)"
-          # PAUZA CRONUL: resurrectul de la granita de minut poate porni un al
-          # doilea java intre curatenia asta si boot -> ala prinde
-          # world/session.lock si bootul nostru moare cu AlreadyLockedException.
           ( crontab -l 2>/dev/null | grep -v resurrect.sh || true ) | crontab - 2>/dev/null || true
           # OPRIM JVM-UL, NU DOAR WATCHDOG-UL.
           # --------------------------------
@@ -620,13 +537,6 @@ jobs:
             kill "$pid" 2>/dev/null || true
           done
           sleep 5
-          # ORFANII DE SUB live-server: kill_java a prins doar java.pid-ul
-          # actual, iar scanarea de mai sus II PREDA expres pe cei din
-          # live-server ("pastreaza serverul live"). Un JVM ramas de la
-          # rulari vechi (n=57, blocat in mod loading) tine world/session.lock
-          # cu FileLock -> fiecare boot nou moare cu AlreadyLockedException +
-          # "Failed to start the minecraft server" (n=63). Oricare java de
-          # sub live-server e al nostru si pleaca.
           for pid in $(pgrep -f 'live-server' 2>/dev/null); do
             grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
             et=$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ')
@@ -642,8 +552,6 @@ jobs:
             grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
             kill -9 "$pid" 2>/dev/null || true
           done
-          # CWD, NU cmdline: zombiul3326533 = "java -jar catserver.jar" (fara
-          # 'live-server' in cmdline) a scapat de TOATE sweep-urile pe string.
           for pid in $(ps -eo pid= | tr -d ' '); do
             grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
             cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
@@ -654,8 +562,6 @@ jobs:
                 ;;
             esac
           done
-          # verificare finala: daca mai traieste vreun java al nostru,
-          # NU atingem lock-ul (l-ar fura de la un proces viu = lume corupta).
           left=$(for pid in $(pgrep -f 'live-server' 2>/dev/null); do grep -qa '^java' "/proc/$pid/comm" 2>/dev/null && echo "$pid"; done | wc -l)
           if [ "$left" -eq 0 ]; then
             if [ -f "$HOME/live-server/world/session.lock" ]; then
@@ -692,9 +598,6 @@ jobs:
             echo "skip-restart: serverul deja ruleaza, surse neschimbate — pasul de boot se sare"
             exit 0
           fi
-          # AMPRENTA SURSELOR la boot — AICI, inainte de orice cd "$D":
-          # find-ul cu cai relative rulat DUPA cd (linia49) murea cu rc1
-          # (path inexistent) si -e-ul runnerului oprea pasul (n=83).
           find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
           echo "boot.src=$(cat "$D/boot.src")"
           WIPE="no"
@@ -713,10 +616,6 @@ jobs:
           #   (version 9.0 supports class version 61)
           # CatServer 1.16.5 e din 2023 si ASM-ul lui citeste pana la
           # Java 17. Java 21 scrie versiunea 65. Serverul pornea si murea
-          # la primul mod. MOHIST-UL ACTUAL cere insa clasa55 = Java11:
-          #   UnsupportedClassVersionError: com/mohistmc/util/JarLoader ...
-          #   class file version55.0 ... up to52.0 (masurat24 dec, n=33).
-          # Plafonul hibrid1.16.5 =11, hold-urile100/100 au rulas pe11.
           JH="$HOME/live-server/jdk11"
           if [ ! -x "$JH/bin/java" ]; then
             echo "aduc Java 11 (Temurin), fara sudo"
@@ -746,21 +645,13 @@ jobs:
           # formatMsgNoLookups: Log4Shell, CVSS 10, iar 1.16.5 e in intervalul
           # afectat (documentul owner-ului).
           rm -f live.log
-          # RETETA v7 COMPLETA (identica cu hold-ul care a tinut100/100):
-          # -javaagent:server.jar (Mohist), -javaagent:oxihybrid (poarta ASM),
-          # -Xbootclasspath/a + -cp cu guava31 PRIMUL, main class explicit.
           export OXI_JAR=server.jar
           export OXI_CP="$D/guava31.jar:$D/failureaccess.jar:$D/server.jar"
           export OXI_MAIN=net.minecraftforge.server.ServerMain
           OXI_AGENT=""
-          # VERSIONATUL PRIMUL: "oxihybrid-core.jar" (fara sufix) era jarul
-          # vechi — bucla il lua primul si rula agentul vechi ("encode gate")
-          # desi OXIBUILD instalase varianta noua (67 MB, cu tracker gate).
           for cand in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
             if [ -s "$cand" ]; then
               OXI_AGENT="-javaagent:$cand"
-              # daca exista AMBELE, celalalt e sters: doua jaruri oxihybrid =
-              # clasa dubla la incarcare si numaratoare de mods confuze.
               for other in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
                 [ "$other" = "$cand" ] && continue
                 [ -s "$other" ] && { echo "   sterg jarul stale: $other"; rm -f "$other"; }
@@ -817,7 +708,6 @@ jobs:
           echo "$ok" > "$D/answering"
           echo "::notice::Done=$ok (169.58.65.236:25574)"
           if [ "$ok" = "no" ]; then
-            # JSTACK PRIMUL (bugetul de annotatii e mic — valorosul inainte)
             JP="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
             JB="$(readlink -f "/proc/$JP/exe" 2>/dev/null | xargs -r dirname 2>/dev/null || true)"
             if [ -n "$JB" ] && [ -x "$JB/jstack" ]; then
@@ -1096,9 +986,6 @@ jobs:
           rmdir rlock 2>/dev/null || true
           RES
           chmod +x "$D/resurrect.sh"
-          # DOVADA ORARA pe ceasul masinii: "on.schedule" din GitHub ruleaza
-          # DOAR pe branch-ul implicit, deia evidenta de 24h nu venea singura.
-          # Fisierul se auto-triaza la 400 de randuri — nu retine niciunul in plus.
           cat > "$D/lag-hourly.sh" <<'LAGH'
           #!/bin/bash
           cd "$(dirname "$0")"
@@ -1150,8 +1037,6 @@ jobs:
             tail -5 "$D/live.log" 2>/dev/null || true
             echo '```'
           } > /tmp/issue-stare.md
-          # Starea traieste pe issue #68 (API + secret), nu in fisier nou in repo:
-          # asa diff-ul branch-ului nu mai creste la fiecare rulare.
           python3 - <<'PYIS'
           import json, os, pathlib, urllib.request
           body = pathlib.Path("/tmp/issue-stare.md").read_text(encoding="utf-8", errors="replace")

@@ -21,10 +21,6 @@
 //! four floats. `out` is at least `entity_count` bytes. A caller that gets the
 //! sizes wrong gets a negative code, not a partial write: `out` is only written
 //! after every length has been checked.
-// JNI entry points are named Java_<class>_<method> so the JVM can resolve
-// them; that identifier is not snake_case on purpose. -D warnings in
-// scripts/build.sh would otherwise fail clippy on every export.
-#![allow(non_snake_case)]
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 

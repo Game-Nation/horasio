@@ -4,28 +4,7 @@ import java.lang.instrument.ClassFileTransformer;
 import java.lang.instrument.Instrumentation;
 import java.security.ProtectionDomain;
 
-/**
- * The project's OWN class gate: plain ASM, no Mixin service, no refmap, no
- * Mohist mixin 0.8.4.
- *
- * <p><b>Why this exists (measured, 2026-12-22).</b> Every Mixin door tried on
- * Mohist cost tens of players: NetworkCompressMixin alone = 50/100,
- * VoxelShapeSweepMixin (applied) = 43/100, mixins off = 91/100 and 100/100.
- * The rewrite -- or the service performing it -- breaks Mohist's patched
- * classes, so the door itself has to change, not the mixin list.
- *
- * <p><b>What it does.</b> One narrow swap in one method: every
- * {@code Deflater.deflate([B)I} inside {@code NettyCompressionEncoder#encode}
- * (matched by descriptor, so an SRG-renamed method still matches) becomes a
- * call to {@code PacketCompressHook.redirectFromAgent} with an identical
- * stack shape -- no frame changes, no max-stack changes, one instruction.
- *
- * <p><b>The contract that makes it safe.</b> Any failure returns {@code null}
- * and the class loads exactly as vanilla would: the gate can decline, never
- * break. The hook itself falls back to {@code self.deflate(dst)} on every
- * negative or thrown outcome, which is the JDK producing the bytes as if the
- * gate were not there.
- */
+/* / | The project's OWN class gate: plain ASM, no Mixin service, no refmap, no | Mohist mixin 0.8.4. | <p><b>Why this exists (measured, 2026-12-22).</b> Every Mixin door tried on | Mohist cost tens of players: NetworkCompressMixin alone = 50/100, | VoxelShapeSweepMixin (applied) = 43/100, mixins off = 91/100 and 100/100. | The rewrite -- or the service performing it -- breaks Mohist's patched | classes, so the door itself has to change, not the mixin list. | <p><b>What it does.</b> One narrow swap in one method: every | {@code Deflater.deflate([B)I} inside {@code NettyCompressionEncoder#encode} | (matched by descriptor, so an SRG-renamed method still matches) becomes a | call to {@code PacketCompressHook.redirectFromAgent} with an identical | stack shape -- no frame changes, no max-stack changes, one instruction. | <p><b>The contract that makes it safe.</b> Any failure returns {@code null} | and the class loads exactly as vanilla would: the gate can decline, never | break. The hook itself falls back to {@code self.deflate(dst)} on every | negative or thrown outcome, which is the JDK producing the bytes as if the | gate were not there. | / */
 public final class OxiAgent {
     private OxiAgent() {
     }
@@ -57,8 +36,6 @@ public final class OxiAgent {
             }
             try {
                 org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
-                // 0 = no frame computation: the swap keeps stack in/out identical
-                // (Deflater, byte[] -> int both ways), so frames cannot change.
                 org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(cr, 0);
                 final int[] hits = {0};
                 cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
@@ -102,13 +79,7 @@ public final class OxiAgent {
         }
     }
 
-    /**
-     * Poarta XP: adauga {@code XpMergeHook.atTick(this)} la inceputul
-     * tick-ului orbilor de experienta. Injectia e doar {@code ALOAD 0 +
-     * INVOKESTATIC ...V} -- fara branch, fara frame nou, fara schimbare de
-     * max-stack pe care writer-ul n-o recalculeaza. Daca tinta sau metoda
-     * lipsesc: clasa ramane exact vanilla (contractul encode gate-ului).
-     */
+    /* / | Poarta XP: adauga {@code XpMergeHook.atTick(this)} la inceputul | tick-ului orbilor de experienta. Injectia e doar {@code ALOAD 0 + | INVOKESTATIC ...V} -- fara branch, fara frame nou, fara schimbare de | max-stack pe care writer-ul n-o recalculeaza. Daca tinta sau metoda | lipsesc: clasa ramane exact vanilla (contractul encode gate-ului). | / */
     static final class XpGate implements ClassFileTransformer {
         private static final String HOOK_OWNER = "ro/oxihybrid/core/xp/XpMergeHook";
         private static final String HOOK_NAME = "atTick";
@@ -124,8 +95,6 @@ public final class OxiAgent {
             }
             try {
                 org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
-                // COMPUTE_MAXS: max-stack-ul creste cu 1 (ALOAD), frame-urile
-                // raman cele originale -- Injectia nu creeaza niciun branch.
                 org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
                         cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
                 final boolean[] hit = {false};
@@ -176,20 +145,7 @@ public final class OxiAgent {
         }
     }
 
-    /**
-     * Poarta tracker: {@code ChunkManager$EntityTracker.func_219397_a(List)} --
-     * punctul de batch numit in AGENT-MEMORY (loop-ul per-tracker per-tick
-     * care apeleaza {@code func_219400_b(player)} pentru fiecare pereche; in
-     * profilul sub sarcina: 2.98%).
-     *
-     * <p>Injecteaza {@code TrackerDeltaHook.onUpdatePlayers(this, list)} la
-     * HEAD si {@code TrackerDeltaHook.onUpdateReturn()} inainte de fiecare
-     * RETURN. Faza 1 masoara (vanilla ruleaza tot timpul); nicio schimbare de
-     * flux, niciun frame nou -- doar ALOAD/INVOKESTATIC, max-stack-ul creste
-     * cu 2 si writer-ul il recalculeaza (COMPUTE_MAXS).
-     *
-     * <p>Daca clasa/metoda lipseste: null = clasa vanilla exact.
-     */
+    /* / | Poarta tracker: {@code ChunkManager$EntityTracker.func_219397_a(List)} -- | punctul de batch numit in AGENT-MEMORY (loop-ul per-tracker per-tick | care apeleaza {@code func_219400_b(player)} pentru fiecare pereche; in | profilul sub sarcina: 2.98%). | <p>Injecteaza {@code TrackerDeltaHook.onUpdatePlayers(this, list)} la | HEAD si {@code TrackerDeltaHook.onUpdateReturn()} inainte de fiecare | RETURN. Faza 1 masoara (vanilla ruleaza tot timpul); nicio schimbare de | flux, niciun frame nou -- doar ALOAD/INVOKESTATIC, max-stack-ul creste | cu 2 si writer-ul il recalculeaza (COMPUTE_MAXS). | <p>Daca clasa/metoda lipseste: null = clasa vanilla exact. | / */
     static final class TrackerGate implements ClassFileTransformer {
         private static final String TARGET = "net/minecraft/world/server/ChunkManager$EntityTracker";
         private static final String METHOD = "func_219397_a";
@@ -222,7 +178,6 @@ public final class OxiAgent {
                             @Override
                             public void visitCode() {
                                 super.visitCode();
-                                // this, players -> TrackerDeltaHook.onUpdatePlayers
                                 visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
                                 visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
                                 visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,

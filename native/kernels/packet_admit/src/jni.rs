@@ -6,10 +6,6 @@
 //! whether or not its body touches a handle. Writing that down here is what
 //! this project does with every kernel; see `net_stage/src/jni.rs` for the long
 //! form of the same note.
-// JNI entry points are named Java_<class>_<method> so the JVM can resolve
-// them; that identifier is not snake_case on purpose. -D warnings in
-// scripts/build.sh would otherwise fail clippy on every export.
-#![allow(non_snake_case)]
 
 #[path = "../../../jni_common.rs"]
 mod jni_common;

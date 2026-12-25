@@ -98,11 +98,6 @@ def main() -> int:
             continue
         try:
             fetch(url, dest)
-            # Towny 0.96.x (versiunea pentru MC 1.16.*) se publica DOAR ca
-            # .zip ("Towny.Advanced.0.96.7.0.zip"); jar-ul e inauntru. Un
-            # zip salvat ca Towny.jar = "Could not load 'plugins/Towny.jar'"
-            # la fiecare boot (masurat 24-25 dec: api-version 1.19 si forma
-            # gresita, rand pe rand).
             if url.endswith(".zip") or _is_zip(dest):
                 import zipfile
                 with zipfile.ZipFile(dest) as zf:

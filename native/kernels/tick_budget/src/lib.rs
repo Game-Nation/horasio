@@ -52,10 +52,6 @@
 //! Java side keeps one `int` per level and passes it in, then stores what comes
 //! back. Rust holds no state between calls, because a kernel that remembers
 //! something is a kernel that can disagree with the server after a reload.
-// JNI entry points are named Java_<class>_<method> so the JVM can resolve
-// them; that identifier is not snake_case on purpose. -D warnings in
-// scripts/build.sh would otherwise fail clippy on every export.
-#![allow(non_snake_case)]
 
 /// One LCG step, exactly as upstream: multiply by 3, add the constant.
 ///
