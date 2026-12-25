@@ -73,9 +73,9 @@ jobs:
           nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null | head -1 || true); nat=${nat:-0}
           gate=$(grep -c "gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); gate=${gate:-0}
           ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null | head -1 || true); ss=${ss:-0}
-          agent=$(grep -aE "OxiAgent|OxiTracker|UnsatisfiedLink|nativ" "$D/live.log" 2>/dev/null | tail -4 | tr '\n' '|' | cut -c1-350 || true)
-          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss | AGENT: ${agent:-niciunul inca} | $(grep -iE "oxihybrid|nativ activ" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-250)"
-          # XPGATE scos: randurile acelea sint acum in RUST | AGENT:
+          trk=$(grep -ac "tracker gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); trk=${trk:-0}
+          trkl=$(grep -a "tracker gate" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-160 || true)
+          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss tracker_gate=$trk | ${trkl:-fara linie tracker} | agent: ${agent:-niciunul}"          # XPGATE scos: randurile acelea sint acum in RUST | AGENT:
           # MODFETCH scos (QUANTIC nu mai exista) — fara notice: bugetul de
           # annotatii e ~10/nivel si celelalte conteaza mai mult.
           # REVIVE DOAR daca JVM-ul chiar a murit: un probe picat din cauza
