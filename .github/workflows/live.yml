@@ -391,11 +391,13 @@ jobs:
           # deci iese un jar doar-cu-Java. .so-urile sunt identice sursa cu
           # cele din release (nu am schimbat Rust-ul), deci se copiaza ca atare.
           if [ -s "$J" ]; then
-            nso0=$(unzip -l "$J" 2>/dev/null | grep -c 'natives/.*\.so$' || true)
-            if [ "${nso0:-0}" -eq 0 ]; then
-              echo "   jar local fara natives — injectez din release"
-              python3 - <<'PYNAT'
-          import pathlib, urllib.request, zipfile, io, sys
+          # NATIVII SE IAU DIN RELEASE, de fiecare data. build_mod.sh impacheteaza ce gaseste
+          # in native/target (pe runner: .so de debug, 67 MB) dar nu scrie si manifestul
+          # oxihybrid-native.properties pe care il citeste NativeProbe => serverul porneste
+          # "nativ indisponibil (jar fara parte nativa)" cu Rust-ul formal de fata.
+          # Release-ul joc-20261223-1912 are .so-urile dovedite + manifestul lor, identic ca surse.
+          python3 - <<'PYNAT'
+          import pathlib, urllib.request, zipfile
           rel = pathlib.Path("/tmp/oxi-release.jar")
           if not rel.exists() or rel.stat().st_size < 1000000:
               url = ("https://github.com/Game-Nation/horasio/releases/download/"
@@ -404,23 +406,27 @@ jobs:
               with urllib.request.urlopen(req, timeout=300) as r:
                   rel.write_bytes(r.read())
           jar = pathlib.Path("mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar")
+          if not jar.exists():
+              print("   jar local absent, sar sarirea peste nativi")
+              raise SystemExit
           with zipfile.ZipFile(rel) as src:
-              natives = [n for n in src.namelist() if n.startswith("natives/") and n.endswith(".so")]
-              data = {n: src.read(n) for n in natives}
+              keep = {n: src.read(n) for n in src.namelist()
+                      if (n.startswith("natives/") and n.endswith(".so")) or n == "oxihybrid-native.properties"}
           with zipfile.ZipFile(jar) as z:
-              existing = set(z.namelist())
-              items = [(i, z.read(i.filename)) for i in z.infolist()]
-          added = 0
-          for n in sorted(data):
-              if n not in existing:
-                  items.append((zipfile.ZipInfo(n), data[n]))
-                  added += 1
+              items = [(i, z.read(i.filename)) for i in z.infolist()
+                       if not (i.filename.startswith("natives/") and i.filename.endswith(".so"))
+                       and i.filename != "oxihybrid-native.properties"]
+          for n in sorted(keep):
+              zi = zipfile.ZipInfo(n)
+              zi.compress_type = zipfile.ZIP_DEFLATED
+              zi.external_attr = 0o644 << 16
+              items.append((zi, keep[n]))
           with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as out:
               for info, blob in items:
                   out.writestr(info, blob)
-          print("   natives injectate: %d (din release) -> total %d" % (added, len(data)))
+          ns = sum(1 for k in keep if k.endswith(".so"))
+          print("   nativi din release: %d .so, manifest=%s" % (ns, "da" if "oxihybrid-native.properties" in keep else "NU"))
           PYNAT
-            fi
           fi
           if [ ! -s "$J" ]; then
             # Buildul local a esuat (adesea: cargo lipsa pe runner). JAR-ul din
