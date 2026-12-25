@@ -105,13 +105,18 @@ jobs:
             # DISCOVER: un singur notice cu tot ce trebuie pentru urmatorul
             # fir de implementare (tracker_delta = urmatorul consumator mutat
             # in Rust; Towny = plugin-ul care nu se incarca).
-            # DISCOVER v2: fara 2>/dev/null — la v1 toate 3 au iesit "lipsa"
-            # si eroarea era inghitita. Se listeaza TOT ce tine de EntityTracker
-            # (câmpuri+metode) ca sa prindem range-ul de tracking si bucla
-            # exterioara pentru tracker_delta.
-            tk1=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$EntityTracker' 2>&1 | head -40 | tr '\n' '|' | cut -c1-900) || true
-            tk2=$("$JP" -p -cp "$D/server.jar" 'net.minecraft.world.server.ChunkManager$TrackedEntity' 2>&1 | head -20 | tr '\n' '|' | cut -c1-500) || true
-            tk3=$("$JP" -p -cp "$D/server.jar" net.minecraft.world.server.ChunkManager 2>&1 | grep -E "func_|List" | head -20 | tr '\n' '|' | cut -c1-600) || true
+            # DISCOVER v3: v2 a aratat adevarul — "class not found" pentru
+            # ChunkManager$EntityTracker. Numele reale se citesc din JAR
+            # (unzip -l), nu se ghicesc din memorie; apoi javap pe ele.
+            names=$(unzip -l "$D/server.jar" 2>/dev/null | grep -oE "[^ ]*(EntityTracker|ExperienceOrb|ChunkManager)[^ ]*\.class" | head -12 | tr '\n' ' ') || true
+            tk1="classes: ${names:-nimic}"
+            first=$(printf '%s' "$names" | awk '{print $1; exit}')
+            if [ -n "$first" ]; then
+              cn=$(printf '%s' "$first" | sed 's/\.class$//; s#/#.#g')
+              tk1="$tk1 // javap $cn => $("$JP" -p -cp "$D/server.jar" "$cn" 2>&1 | grep -E "func_|field_" | head -24 | tr '\n' '|' | cut -c1-700)"
+            fi
+            tk2="$tk1"
+            tk3=$(unzip -l "$D/server.jar" 2>/dev/null | grep -oE "[^ ]*ChunkManager[^ ]*\.class" | head -8 | tr '\n' ' ') || true
             xp=$("$JP" -p -cp "$D/server.jar" net.minecraft.entity.item.ExperienceOrb 2>/dev/null | grep -iE "collide|merge|apply" | head -5 | tr '\n' '|' | cut -c1-250) || true
             tw=$(grep -i "towny" "$D/live.log" 2>/dev/null | tail -3 | tr '\n' '|' | cut -c1-350 || true)
             disc="TRACKER: ${tk1:-lipsa} // TRACKED: ${tk2:-lipsa} // OUTER: ${tk3:-lipsa} // XP: ${xp:-x} // TOWNY: ${tw:-niciuna}"
@@ -466,7 +471,7 @@ jobs:
           # urmatorul boot murea pe session.lock. Oricine impinge doar
           # live.yml (status, notice-uri) NU trebuie sa atinga serverul.
           D="$HOME/live-server"
-          src_now="$(find mods/oxihybrid-core/src -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}')"
+          src_now="$(find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}')"
           src_boot="$(cat "$D/boot.src" 2>/dev/null || echo lipsa)"
           if kill -0 "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null \
              && python3 tools/live/probe.py 127.0.0.1 25574 >/dev/null 2>&1 \
@@ -698,7 +703,7 @@ jobs:
           # AMPRENTA SURSELOR la momentul boot-ului: garda din pasul 449
           # compară cu ea. SHA al continutului fisierelor (nu al jar-ului —
           # jar-ul are timestamp in zip si ar diferi la fiecare build identic).
-          find mods/oxihybrid-core/src -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
+          find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
           echo "boot.src=$(cat "$D/boot.src")"
           java_pid() { cat "$D/java.pid" 2>/dev/null; }
           for i in $(seq 1 20); do [ -s "$D/java.pid" ] && break; sleep 1; done
