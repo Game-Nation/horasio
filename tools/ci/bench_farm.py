@@ -113,43 +113,9 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
 
     log = open(game_dir / "boot.log", "wb")
     t0 = time.time()
-    if name == "mohist":
-        # Mohist 1.16.5 cannot boot with -jar (guava20 GameRules crash, measured
-        # 50828352118) and refuses bare -cp without the agent. Official recipe:
-        # -javaagent:<jar> + -cp guava31:failureaccess:<jar>, same heap/flags
-        # as every other candidate so the idle numbers stay comparable.
-        import urllib.request
-        # ABSOLUTE paths: the child runs with cwd=game_dir, so a relative
-        # ".live/bench/..." would resolve inside game_dir -> classpath entry
-        # missing -> guava20 wins -> GameRules crash (measured 4x, 17:21-18:02).
-        guava = (game_dir / "guava31.jar").resolve()
-        fa = (game_dir / "failureaccess.jar").resolve()
-        if not guava.exists():
-            urllib.request.urlretrieve(
-                "https://repo1.maven.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar",
-                guava,
-            )
-        if not fa.exists():
-            urllib.request.urlretrieve(
-                "https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
-                fa,
-            )
-        # Exact hold recipe (mf_hold.sh v7,100/100): BOTH -Xbootclasspath/a
-        # (so bootstrap delegation finds guava31) AND -cp-first. Without the
-        # bootclasspath flag Mohist still resolves guava20 -> GameRules crash
-        # (bench deaths 17:21/17:45 measured).
-        cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
-               f"-Xlog:class+load=info:file={(game_dir / 'classload.log').resolve()}:uptimemillis",
-               "-XX:+PrintCompilation",
-               f"-Xbootclasspath/a:{guava}:{fa}",
-               f"-javaagent:{jar.resolve()}",
-               "-cp", f"{guava}:{fa}:{jar.resolve()}",
-               "net.minecraftforge.server.ServerMain", "nogui"]
-    else:
-        cmd = [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
-               "-jar", str(jar.resolve()), "nogui"]
     proc = subprocess.Popen(
-        cmd,
+        [c.get("java", "java"), "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
+         "-jar", str(jar.resolve()), "nogui"],
         cwd=str(game_dir), stdout=log, stderr=subprocess.STDOUT,
         start_new_session=True,   # survives a signal to this process
     )
@@ -182,62 +148,10 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
     time.sleep(20)
     c0 = cpu_seconds(proc.pid)
     s0 = time.time()
-    # Snapshot the per-thread CPU at the MIDDLE of the window: the old
-    # end-of-window sample caught a quiet instant (255% average, top thread
-    # 8.3%) and named nobody. Mid-window is where the burn actually is.
-    time.sleep(max(1.0, seconds / 2.0))
-    try:
-        import subprocess as _sp
-        _top = _sp.run(["top", "-H", "-b", "-n", "1", "-p", str(proc.pid)],
-                       capture_output=True, text=True, timeout=10).stdout
-        _rows = [l for l in _top.splitlines() if l.strip()]
-        _rows = _rows[7:] if len(_rows) > 7 else _rows
-        result["idle_top_threads"] = [l.strip()[:170] for l in _rows[:12]]
-    except Exception:
-        result["idle_top_threads"] = None
-    # Names alone do not say WHY the burn happens: grab the full dump. The
-    # earlier filter duplicated headers and starved the very frames we needed
-    # (the caller of loadClass under ForgeInternalHandler.onServerTick).
-    try:
-        import subprocess as _sp
-        _j = _sp.run(["jcmd", str(proc.pid), "Thread.print"],
-                     capture_output=True, text=True, timeout=15)
-        _lines = [l.rstrip()[:170] for l in _j.stdout.splitlines()]
-        result["idle_jstack"] = _lines[:400]
-    except Exception as _e:
-        result["idle_jstack"] = ["jstack esuat: " + str(_e)[:80]]
-    time.sleep(max(1.0, seconds - seconds / 2.0))
+    time.sleep(seconds)
     c1 = cpu_seconds(proc.pid)
     s1 = time.time()
 
-    # The probes only count if they reach results: classload.log names the
-    # class defined every idle tick; PrintCompilation's "made not entrant"
-    # lines are the deoptimization churn behind C2 burning a core at idle.
-    try:
-        _cl = (game_dir / "classload.log")
-        if _cl.exists():
-            _lines = _cl.read_text(errors="replace").splitlines()
-            _settle = result.get("boot_seconds") or 0
-            _idle = [l for l in _lines if _idle_after(l, float(_settle or 0) + 20)]
-            result["classload_idle"] = _idle[-60:]
-            result["classload_idle_count"] = len(_idle)
-        else:
-            result["classload_idle"] = ["classload.log lipsa"]
-            result["classload_idle_count"] = -1
-    except Exception as _e:
-        result["classload_idle"] = ["eroare: " + str(_e)[:100]]
-        result["classload_idle_count"] = -2
-    try:
-        _log = (game_dir / "boot.log")
-        if _log.exists():
-            _jl = [l.rstrip()[:160] for l in _log.read_text(errors="replace").splitlines()
-                   if ("made not entrant" in l or "made zombie" in l
-                       or "deopt" in l.lower() or "COMPILE SKIPPED" in l)]
-            result["jit_churn"] = _jl[-40:]
-            result["jit_churn_count"] = len(_jl)
-    except Exception:
-        result["jit_churn"] = None
-        result["jit_churn_count"] = -1
     result["rss_mb"] = rss_mb(proc.pid)
     result["threads"] = threads(proc.pid)
     if c0 is not None and c1 is not None:
@@ -268,17 +182,6 @@ def run_one(c: dict, seconds: int, out_dir: Path) -> dict:
     result["state"] = "measured"
     return result
 
-
-
-def _idle_after(line: str, after_s: float) -> bool:
-    """class+load lines start with uptime millis in brackets after the tag."""
-    # format: [ 12345ms][info][class,load] ...
-    try:
-        head = line.split("]", 1)[0].lstrip("[")
-        ms = float(head.replace("ms", "").strip())
-        return ms >= after_s * 1000.0
-    except Exception:
-        return False
 
 def main() -> int:
     ap = argparse.ArgumentParser()

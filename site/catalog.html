@@ -398,23 +398,23 @@
 
   <section class="cl-overview">
     <p class="cl-kicker">Ultima versiune</p>
-    <h2>v0.43 — poarta ASM interceptează codul, iar CPU-ul gol are nume</h2>
+    <h2>v0.38 — nouă funcții native trăiau într-un arbore care nu intră în jar</h2>
     <p>
-      Rularea #674 a prins prima interceptare vie pe serverul real cu 100 de
-      jucători: <code>OxiAgent: encode gate aplicat</code>, jarul poartă cele 37
-      de clase ASM, magazinul off-heap răspunde, nativul e activ — și toate cele
-      patru shard-uri au ținut 25/25. În paralel, jstack-ul din fermă a numit
-      arsura de 232% CPU în gol: un <code>loadClass</code> în fiecare tick, venit
-      din <code>ForgeInternalHandler.onServerTick</code>.
+      Toate verificările din proiect citeau sursele; niciuna nu deschidea
+      jar-ul construit. Modul promitea în <code>mods.toml</code> un fișier de
+      mixin pe care build-ul nu-l copia, iar familia <code>net_stage</code> —
+      nouă metode native — trăia într-un arbore care nu intră în jar. Simbolurile
+      existau, apelanții nu, iar verificarea care trebuia să prindă asta citea
+      exact sursa greșită.
     </p>
     <p>
-      Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 44 de versiuni.
+      Verificatorul nou deschide artefactul; cele patru fișiere de clasă și două
+      jar-uri din propriul lui test au prins două bug-uri în el. Înainte:
+      <b>v0.36</b>, site-ul era live dar butoanele lui duceau în gol. Catalogul
+      are 39 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
-      <li><a href="#rel-37cdae2">v0.43 — poarta ASM e vie, iar golul de 232% are nume</a></li>
-      <li><a href="#rel-1de4b5e">v0.42 — compresia standard, FML2 pe trei surse</a></li>
       <li><a href="#rel-7c7e2d7">v0.41 — clasamentul urmăreşte profilul</a></li>
       <li><a href="#rel-62a4c8e">v0.40 — compresia, doar la hibrizi</a></li>
       <li><a href="#rel-8987589">v0.39 — şapte failuri pre-existente, reparate</a></li>
@@ -437,22 +437,12 @@
       <li><a href="#rel-301145e">v0.23 — testele se măsurau pe ele însele</a></li>
       <li><a href="#rel-586ba6d">v0.22 — prima cifră de RAM de pe un server real</a></li>
       <li><a href="#rel-dd1d540">v0.21 — RAM măsurat, nu recomandat</a></li>
-      <li class="cl-more"><a href="#toate">toate cele 44 de versiuni</a></li>
+      <li class="cl-more"><a href="#toate">toate cele 38 de versiuni</a></li>
     </ul>
   </section>
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
-      <a class="cl-card" href="#rel-37cdae2">
-        <span>v0.43</span>
-        <b>Poarta ASM e vie, iar golul de 232% are nume</b>
-        <code>37cdae2</code>
-      </a>
-      <a class="cl-card" href="#rel-1de4b5e">
-        <span>v0.42</span>
-        <b>Compresia standard, FML2 pe trei surse</b>
-        <code>1de4b5e</code>
-      </a>
       <a class="cl-card" href="#rel-7c7e2d7">
         <span>v0.41</span>
         <b>Clasamentul urmăreşte profilul</b>
@@ -678,39 +668,6 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
-    <div class="rel" id="rel-37cdae2" data-commit="37cdae2" data-date="2026-12-23">
-      <div class="rel-head">
-        <span class="rel-ver">v0.43</span>
-        <h3>Poarta ASM interceptează codul pe serverul real, iar CPU-ul gol are nume.</h3>
-        <code class="rel-sha">37cdae2</code>
-        <time>2026-12-23</time>
-      </div>
-      <h4 class="rel-group">ce a intrat</h4>
-      <ul class="rel-list">
-        <li><span class="tag dovedit">dovedit</span>rularea #674: <code>OxiAgent: encode gate aplicat</code> pe server real cu 100 de jucători, <code>asm classes=37</code> în jar, <code>static_store</code> off-heap confirmat, nativ ABI1; toate cele patru shard-uri au ținut 25/25 = 100/100, login n=100 med 4,1 s, CPU 1,0 nuclee, boot 78 s</li>
-        <li><span class="tag fix">reparat</span>rădăcina <code>asm classes=0</code>: buildul jarului folosește o listă albă care nu numea <code>org/objectweb/asm</code> — clasele ajungeau pe disc, dar nu în zip; arborele e acum numit, iar dovada post-zip oprește buildul dacă lipsește</li>
-        <li><span class="tag fix">reparat</span><code>TickRecorder</code>: <code>CREATE_NEW</code> pe un <code>ticks.csv</code> rămas ucidea premain-ul și JVM-ul murea înainte de boot (#673); acum truncate + <code>rm -f</code></li>
-        <li><span class="tag add">adăugat</span>metrica de bandă Horizon în fiecare rulare: <code>bandwidth: X KB per player</code> din delta <code>/proc/net/dev</code> (lo) pe fereastra de hold</li>
-        <li><span class="tag fix">reparat</span><code>mod-jar</code> roșu din 22 decembrie: <code>static_store</code> n-avea <code># Safety</code> la cele nouă funcții JNI și clippy cu <code>-D warnings</code> pică buildul; cele nouă secțiuni au fost adăugate, buildul albastru s-a întors</li>
-        <li><span class="tag dovedit">dovedit</span>ferma cu jstack: CPU-ul gol de 232% are nume — <code>Server thread</code> în <code>ClassLoader.defineClass1</code>, venit din <code>ForgeInternalHandler.onServerTick</code> (<code>WorldWorkerManager.tick</code>), iar C2 compilează neîncetat <code>org.objectweb.asm.Frame::pop</code>; rularea #163 adaugă <code>-Xlog:class+load</code> ca să numească clasa din fiecare tick</li>
-        <li><span class="tag add">adăugat</span>D-014/D-015: ce băgăm cel mai bun din proiectele Rust, cu licența la graniță (MIT/Apache/BSD = cod; GPL/AGPL/fără licență = idei) — cache de chunk-uri, delta-uri de tracking, login pregătit, lumină și salvare pe workers, secțiuni off-heap; ținta jumătate: RAM ≤ 2 035 MB, tick ≤ 16 ms, login ≤ 2,1 s, CPU gol ≤ 141%</li>
-      </ul>
-    </div>
-    <div class="rel" id="rel-1de4b5e" data-commit="1de4b5e" data-date="2026-12-19">
-      <div class="rel-head">
-        <span class="rel-ver">v0.42</span>
-        <h3>Compresia a devenit standardul, iar FML2 vorbe&#537;te pe trei surse.</h3>
-        <code class="rel-sha">1de4b5e</code>
-        <time>2026-12-19</time>
-      </div>
-      <h4 class="rel-group">ce a intrat</h4>
-      <ul class="rel-list">
-        <li><span class="tag add">ad&#259;ugat</span>compresia terminat&#259; (zlib-rs &#238;n fa&#539;&#259;, serverul f&#259;r&#259;) e default-ul rul&#259;rilor; perechea verde la 100 bots: modul &#8722;50% tick p50, &#8722;16% CPU load, boot 26 s</li>
-        <li><span class="tag fix">reparat</span>merge-ul nu mai m&#259;n&#259;nc&#259; r&#259;ndul proasp&#259;t al celulei rust (overlay per-variant&#259;), iar m&#259;sura propag&#259; e&#537;ecul: reason.txt ajunge &#238;n repo</li>
-        <li><span class="tag dovedit">dovedit</span><code>verify_fml_bytes</code> 10/10 + <code>verify_fml_handshake</code> 19/19: formatul FML2 e triplu-surs&#259; (traces, fml2.json, stevenarella)</li>
-        <li><span class="tag add">ad&#259;ugat</span>fast-anything 3.1.0 (verificatorul de unelte era ro&#537;u)</li>
-      </ul>
-    </div>
     <div class="rel" id="rel-7c7e2d7" data-commit="7c7e2d7" data-date="2026-12-16">
       <div class="rel-head">
         <span class="rel-ver">v0.41</span>

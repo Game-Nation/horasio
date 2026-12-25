@@ -23,22 +23,9 @@ on:
         required: false
         type: string
       recover_kind:
-        description: lithium-ab, lithium-debug, jfr-profile, rustchunk-summary, g1-2g-summary, g1-3g-summary, g1-refproc-2g-summary, g1-refproc-3g-summary, g1-region-2g-summary, g1-region-3g-summary or raw-receipt (any run's published receipt as annotations)
+        description: lithium-ab, lithium-debug, jfr-profile, rustchunk-summary, g1-2g-summary, g1-3g-summary, g1-refproc-2g-summary, g1-refproc-3g-summary, g1-region-2g-summary or g1-region-3g-summary
         required: false
         default: lithium-ab
-        type: string
-      receipt_grep:
-        description: raw-receipt slice - key (first matches) or tail (run sections, verdicts, config proof; beats the 10-annotation step cap)
-        required: false
-        default: key
-        type: string
-      recover_artifact:
-        # raw-receipt used to hardcode `--name steady-profile`, so recovering
-        # a HOLD run (artifact `mf-hold`) failed with exit 1 before printing
-        # anything (50816308742).
-        description: artifact name of the run being recovered (steady-profile | mf-hold | ...)
-        required: false
-        default: steady-profile
         type: string
 permissions:
   contents: read
@@ -659,33 +646,10 @@ jobs:
             source_jar="$GITHUB_WORKSPACE/build/rustnet/rustnet.jar"
           fi
           if [ -n "$candidate" ]; then
-            # fetch_server_mods is disabled by owner rule, so the pack mods
-            # directory no longer exists in a fresh checkout: every arm-B cp
-            # died here with exit 1 (attempts 50669826823, 50769205197,
-            # 50773924767). Create the parent before staging the candidate.
-            mkdir -p "$(dirname "$candidate")"
             test -s "$source_jar"
             test ! -e "$candidate"
+            trap 'rm -f "$candidate"' EXIT
           fi
-          # One EXIT trap: keep the candidate cleanup AND surface the exact
-          # dying line plus the redirected warmup/run hold logs as annotations
-          # when set -e fires. Attempts 50669826823 and 50769205197 died with
-          # exit 1 and zero annotations because every hold writes to a file.
-          experiment_exit_trap() {
-            ec=$?
-            if [ -n "${candidate:-}" ]; then rm -f "$candidate"; fi
-            if [ "$ec" -ne 0 ]; then
-              echo "::error title=experiment died::exit=$ec at bash line ${BASH_LINENO[0]:-?}"
-              for lg in "$base"/warmup.log "$base"/run-*.log; do
-                [ -f "$lg" ] || continue
-                t=$(tail -c 700 "$lg" | tr "\n" "|")
-                t=${t//"%"/"%25"}
-                echo "::notice title=tail ${lg##*/}::${t:0:600}"
-              done
-              echo "::notice title=gc-ab contents::$(ls "$base" 2>/dev/null | tr '\n' ' ')"
-            fi
-          }
-          trap experiment_exit_trap EXIT
           agent="--add-exports=java.base/jdk.internal.org.objectweb.asm=ALL-UNNAMED -javaagent:$GITHUB_WORKSPACE/build/tick-agent/tick-agent.jar=$d/ticks.csv -XX:+PrintCommandLineFlags"
           if [[ "$EXPERIMENT" = lithium-tracker-actions-* ]]; then
             # Same filtered Mixin export in A and B, before the timed hold.
@@ -693,11 +657,7 @@ jobs:
           fi
           export JAVA_EXTRA="$agent"
           echo '== generate isolated fixture, not a measured arm =='
-          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1 || true
-          if ! grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log"; then
-            echo '== warmup missed TICK_AGENT (boot/download flake) - one retry =='
-            bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1 || true
-          fi
+          bash tools/ci/mf_hold.sh 30 75 arclight-mods-plugins-perf > "$base/warmup.log" 2>&1
           grep -aq 'TICK_AGENT closed samples=' "$d/stdout.log" || { tail -100 "$base/warmup.log"; exit 1; }
           python3 tools/ci/bench_fixture.py capture "$d" "$base/fixture"
           sha256sum "$base/fixture/fixture-manifest.json" > "$base/fixture.sha256"
@@ -978,18 +938,7 @@ jobs:
           npm install --no-audit --no-fund mineflayer@4.20.1
           npm install --no-audit --no-fund 'https://github.com/PrismarineJS/node-minecraft-protocol-forge/tarball/3d86a35acbb50c5a56e8e0ca5db5496230ad4362'
       - name: Fetch server mod subset
-        # fetch_server_mods.py refuses by design (exit 2) since the owner mod
-        # rule -- use the owner release like hold.yml does.
-        env:
-          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
-        run: |
-          set -euo pipefail
-          rm -rf bench/lineup/modpack/mods
-          mkdir -p bench/lineup/modpack/mods
-          gh release download mods -R "${MODS_REPO:-iZentric/horasio-mods}" -D bench/lineup/modpack/mods --clobber
-          python3 tools/ci/owner_mod_set.py verify bench/lineup/modpack/mods
-          rm -f bench/lineup/modpack/mods/connectivity-*.jar
-          ls -1 bench/lineup/modpack/mods/*.jar | wc -l
+        run: python3 tools/ci/fetch_server_mods.py
       - name: Same fixture and load, matched G1 configuration ABBA
         env:
           EXPERIMENT: ${{ inputs.mode }}
@@ -1275,13 +1224,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RECOVER_RUN: ${{ inputs.recover_run }}
-          RECEIPT_GREP: ${{ inputs.receipt_grep }}
           RECOVER_KIND: ${{ inputs.recover_kind }}
-          RECOVER_ARTIFACT: ${{ inputs.recover_artifact || 'steady-profile' }}
         run: |
           set -euo pipefail
           [[ "$RECOVER_RUN" =~ ^[0-9]+$ ]]
-          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = jfr-profile || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary || "$RECOVER_KIND" = g1-refproc-2g-summary || "$RECOVER_KIND" = g1-refproc-3g-summary || "$RECOVER_KIND" = g1-region-2g-summary || "$RECOVER_KIND" = g1-region-3g-summary || "$RECOVER_KIND" = raw-receipt ]]
+          [[ "$RECOVER_KIND" = lithium-ab || "$RECOVER_KIND" = lithium-debug || "$RECOVER_KIND" = jfr-profile || "$RECOVER_KIND" = rustchunk-summary || "$RECOVER_KIND" = tracker-summary || "$RECOVER_KIND" = g1-2g-summary || "$RECOVER_KIND" = g1-3g-summary || "$RECOVER_KIND" = g1-refproc-2g-summary || "$RECOVER_KIND" = g1-refproc-3g-summary || "$RECOVER_KIND" = g1-region-2g-summary || "$RECOVER_KIND" = g1-region-3g-summary ]]
           if [[ "$RECOVER_KIND" = *-summary ]]; then
             case "$RECOVER_KIND" in
               rustchunk-summary|tracker-summary) artifact=steady-profile ;;
@@ -1298,92 +1245,6 @@ jobs:
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             find /tmp/recovered -name "${RECOVER_KIND}-${RECOVER_RUN}.txt" -type f -exec cp {} "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt" \;
             test -s "bench/profile/${RECOVER_KIND}-${RECOVER_RUN}.txt"
-          elif [ "$RECOVER_KIND" = raw-receipt ]; then
-            # Any run's published bench/profile receipt, echoed as annotations
-            # and a step summary: the artifact CDN is unreachable from the
-            # sandbox, so this job is the only reader for receipts of runs
-            # whose step logs need auth (mcmt-entity-debug 50775658855).
-            echo "::notice title=recover::artifact=$RECOVER_ARTIFACT run=$RECOVER_RUN"
-            gh run download "$RECOVER_RUN" --name "$RECOVER_ARTIFACT" --dir /tmp/recovered \
-              || { echo "::error::gh run download failed rc=$? (name=$RECOVER_ARTIFACT)"; exit 1; }
-            echo "::notice title=recover::downloaded: $(find /tmp/recovered -type f | head -5 | tr '\n' ' ')"
-            # Hold runs publish srv/mf/RAPORT.txt (and bench/hold/mf-*.txt);
-            # steady-profile runs publish *-<runid>.txt. Try run-id first.
-            f=$(find /tmp/recovered -name "*-${RECOVER_RUN}.txt" -type f | head -1)
-            # The hold artifact also carries OLD bench/hold/*.txt receipts from
-            # the checkout -- head -1 grabbed a 2026-12-10 file (808 bytes)
-            # instead of this run's. RAPORT.txt is written fresh every run;
-            # after it, the NEWEST mf-*.txt by mtime.
-            [ -n "$f" ] || f=$(find /tmp/recovered -name "RAPORT.txt" -type f | head -1)
-            if [ -z "$f" ]; then
-              f=$(find /tmp/recovered -name "mf-*.txt" -type f -printf '%T@ %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
-            fi
-            echo "::notice title=recover::found=${f:-NONE}"
-            test -n "$f"
-            cp "$f" "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
-            test -s "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
-            echo "::notice title=recover::copied $(stat -c%s "bench/profile/raw-receipt-${RECOVER_RUN}.txt") bytes"
-            if [ "${RECEIPT_GREP:-key}" = crash ]; then
-              # Position 5 of 10: the guava file map must survive the cap.
-              echo "::notice title=guava::$(find /tmp/recovered \( -iname '*guava*' -o -iname '*failureaccess*' \) -type f 2>/dev/null | head -10 | tr '\n' ' ')"
-              # The receipt carries only THREE cauza lines (mf_hold greps
-              # stdout.log with -m3). The real boot cause is the Caused-by
-              # CHAIN in the row's stdout.log, which is inside this artifact.
-              # Print it FIRST so the 10-annotation step cap cannot eat it.
-              so=$(find /tmp/recovered -path '*mohist-pack*' -name stdout.log -type f | head -1)
-              [ -n "$so" ] || so=$(find /tmp/recovered -name stdout.log -type f | head -1)
-              if [ -n "$so" ]; then
-                echo "::notice title=stdout::found $so ($(stat -c%s "$so") bytes)"
-                # 1) THE ANSWER FIRST, joined into single annotations so the
-                #    10-cap cannot eat the frames: the Caused-by line plus the
-                #    six frames under it = which class calls the missing method.
-                echo "::notice title=stack::$(grep -a -A6 -m1 'NoSuchMethodError' "$so" 2>/dev/null | tr '\n' '|' | cut -c1-1400)"
-                # parent exception + frames around the FIRST Caused-by (one
-                # joined notice): the CNFE line alone never names the plugin
-                # that threw it (51076272492 EssentialsLogger needed -B3).
-                echo "::notice title=cause-ctx::$(grep -a -B3 -A8 -m1 'Caused by' "$so" 2>/dev/null | tr '\n' '|' | cut -c1-1400)"
-                # 2) then the plain chain, three lines max (cap is 10)
-                if grep -qa "Caused by" "$so"; then
-                  grep -a "Caused by\|Exception in thread" "$so" | head -3 | while IFS= read -r l; do
-                    esc=${l//'%'='%25'}
-                    echo "::notice title=caused-by::${esc:0:500}"
-                  done
-                else
-                  # ONE joined notice: eight separate stdout-tail notices blew
-                  # the 10-annotation cap and ate the actual death lines
-                  # (A/B 51050130153 lost its tail after "Welcome to Mohist").
-                  echo "::notice title=stdout-tail::$(tail -n 8 "$so" | tr '\n' '|' | cut -c1-1400)"
-                fi
-              else
-                echo "::notice title=stdout::no stdout.log in artifact"
-              fi
-            fi
-            while IFS= read -r line; do
-              if [ "${RECEIPT_GREP:-key}" = crash ]; then
-                # Narrow slice for boot crashes: the 10-annotation step cap
-                # ate the cauza lines when tail printed section headers first.
-                case "$line" in
-                  *cauza*|*VERDICT*|*BROKE*|*held*|*"procesul a murit"*|*FATAL*|*Exception*|*Error*|*launcher:*|*sursa:*)
-                    esc=${line//'%'='%25'}
-                    echo "::notice title=crash::${esc:0:600}";;
-                esac
-              elif [ "${RECEIPT_GREP:-key}" = tail ]; then
-                case "$line" in
-                  *ceruți*|*VERDICT*|*INVALID*|*"valid arms"*|*"== run"*|*"== sampled"*|*paraMax*|*disableEntity*|*cauza*|*sursa*|*launcher*|*"procesul a murit"*|*mohist*|*heap:*|*jvm:*|*BOOT*|*guava*)
-                    esc=${line//'%'='%25'}
-                    echo "::notice title=receipt tail::${esc:0:600}";;
-                esac
-              else
-                case "$line" in
-                  *ceruți*|*cerut*|*VERDICT*|*INVALID*|*VALID*|*SAMPLED*|*consum*|*GC:*|*BOOT*|*MCMT*|*TICK_AGENT*|*kicked*|*BOTS*|*shard*|*"hash of mod"*|*"== run"*|*preflight*|*fixture*|*PrintCommandLineFlags*|*"experiment did not finish"*|*"valid arms"*)
-                    esc=${line//'%'='%25'}
-                    echo "::notice title=recovered receipt::${esc:0:600}";;
-                esac
-              fi
-            done < "bench/profile/raw-receipt-${RECOVER_RUN}.txt"
-            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-              { echo "### Recovered receipt ${RECOVER_RUN}"; cat "bench/profile/raw-receipt-${RECOVER_RUN}.txt"; } >> "$GITHUB_STEP_SUMMARY"
-            fi
           elif [ "$RECOVER_KIND" = jfr-profile ]; then
             gh run download "$RECOVER_RUN" --name steady-profile --dir /tmp/recovered
             jfr_file=$(find /tmp/recovered -type f -name '*.jfr' -print -quit)

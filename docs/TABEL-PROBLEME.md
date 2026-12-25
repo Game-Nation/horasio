@@ -8,7 +8,7 @@ generate din fișiere măsurate, nu scrise de mână.
 |---|---|---|
 | `docs/HOTSPOTS.csv` | 38 de hot spot-uri măsurate, cu procent, clasa și răspunsul Rust pentru fiecare | `tools/ci/hotspots.py`, din `bench/profile/catserver/RAPORT.txt` |
 | `docs/HIBRIZI-PROBLEME.csv` | 4 hibrizi măsurați, cu costul per jucător și defectul principal | `tools/ci/hybrid_problems.py`, din `bench/lineup/*/raw.csv` |
-| `docs/PROBLEMS.csv` | 20 promisiuni rupte, fiecare cu fișierul care o dovedește | `tools/ci/problems.py` |
+| `docs/PROBLEMS.csv` | 15 promisiuni rupte, fiecare cu fișierul care o dovedește | `tools/ci/problems.py` |
 
 Niciun procent din tabelele astea nu e scris de mine. Profilul e citit linie cu
 linie; dacă metoda nu apare în profil, nu primește rând. Un rând fără sursă nu
@@ -18,37 +18,37 @@ se scrie — și exact asta a ieșit la iveală mai jos, la coloana `shipped`.
 
 ## 1. Hot spot-urile, pe clase
 
-38 de metode, 37.28% din timpul propriu al tick-ului (suma rândurilor).
-Suma pe clase, din
+38 de metode, 100% din timpul propriu al tick-ului. Suma pe clase, din
 `docs/HOTSPOTS.csv`:
 
 | Clasă | % din tick | Ce e | Rust ajută? |
 |---|---|---|---|
-| **colecții** (`HashMap.getNode 1.84`, `Long2IntLinkedOpenHashMap.get 1.06`, `Arrays.copyOf 0.74`) | **7.29%** | hărți fastutil/Guava — **măsurat și respins** |
-| **chunk** (`ArrayPalette.func_186039_a 3.09`, `ServerChunkProvider.lambda$tickChunks 1.98`, `ChunkSection.func_177484_a 0.74`) | **7.20%** | palete, secțiuni, DAG-ul de tick — **parțial** |
-| **restul** (`BitArray.func_188142_a 1.24`, `ReentrantReadWriteLock$Sync.tryAcquir 1.06`, `String.equals 0.83`) | **7.15%** | metode fără clasă proprie; fiecare sub 1.3% |
-| **worldgen** (`LazyArea.func_202678_a 1.94`, `NoiseChunkGenerator.func_230352_b_ 1.94`, `WorldGenRegion.func_217353_a 1.47`) | **5.86%** | zgomot Perlin/simplex — **da, dar e cel mai mare port** |
-| **JIT/ASM** (`ClassReader.readCode 1.98`, `IAreaTransformer1.func_2027 0.65`, `ClassReader.readUtf 0.51`) | **3.14%** | Forge recitește clase — **nu**, ModernFix/FerriteCore deja acolo |
-| **citire de bloc** (`AbstractBlock$AbstractBlockState.func_204519 0.65`, `World.func_217353_a 0.65`, `func_229980 0.55`) | **2.36%** | obiect de stare per bloc — **nu prin kernel** |
-| **lumină** (`IForgeBlockState.getLightValue 1.84`) | **1.84%** | lumina din Starlight — **nu** |
-| **matematică** (`Math.min 1.66`) | **1.66%** | `Math.min` e deja o instrucțiune — **nu** |
-| **entități** (`ServerPlayerEntity.func_175149_v 0.78`) | **0.78%** | spawn — **`entityculling` e client-only** |
+| **colecții** (`HashMap.getNode 3.15`, `Long2IntLinkedOpenHashMap.get 1.11`, `HashBiMap.seekByValue 0.93`) | **8.70%** | hărți fastutil/Guava — **măsurat și respins** |
+| **worldgen** (`NoiseChunkGenerator.func_230352_b_ 3.54`, `LazyArea.func_202678_a 1.68`, `Heightmap.func_202270_a 0.58`) | **6.33%** | zgomot Perlin/simplex — **da, dar e cel mai mare port** |
+| **chunk** (`ServerTickList.func_205365_a 1.37`, `ServerChunkProvider.lambda$tickChunks 1.15`, `ServerChunkProvider.func_225315_a 0.89`) | **5.32%** | palete, secțiuni, lista de tick — **parțial** |
+| **citire de bloc** (`AbstractBlock$AbstractBlockState.func_204520 1.86`, `World.func_217353_a 0.93`, `IWorldReader.func_225526_b_ 0.49`) | **4.83%** | obiect de stare per bloc — **nu prin kernel** |
+| **restul** (`CustomTimingsHandler.startTiming 1.11`, `RegularImmutableSet.contains 0.89`, `AbstractQueuedSynchronizer.apparentlyFirstQueuedInExclusiveMode 0.66`) | **4.88%** | metode fără clasă proprie; fiecare sub 1.2% |
+| **matematică** (`Math.min 2.61`) | **2.61%** | `Math.min` e deja o instrucțiune — **nu** |
+| **fizică** (`VoxelShapeSpliterator.func_234878 1.95`) | **1.95%** | baleiaj AABB — **kernel scris, nechemat** |
+| **entități** (`WorldEntitySpawner.func_234967_a_ 0.84`, `ServerPlayerEntity.func_175149_v 0.80`, `ChunkManager$EntityTracker.func_22984 0.53`) | **2.17%** | spawn — **`entityculling` e client-only** |
+| **rețea** (`EntityDataManager.func_187225_a 0.97`, `GHASH.getLong 0.80`) | **1.77%** | AES-GCM + datasync — **`net_stage` scris, nechemat** |
+| **JIT/ASM** (`ClassReader.readCode 0.93`) | **0.93%** | Forge recitește clase — **nu**, ModernFix/FerriteCore deja acolo |
 
 Două lucruri sar în ochi, și amândouă contrazic ce credeam la început:
 
-**O parte din top 10 nu poate fi atinsă de un kernel.** `Math.min` e o
+**Jumătate din top 10 nu poate fi atinsă de un kernel.** `Math.min` e o
 instrucțiune. `AbstractBlockState` e un obiect Java pe care modurile îl cheamă —
 nu poți pune altceva în loc fără să schimbi ce returnează `getBlockState`. ASM
-citește clase în JVM. Total: **7.16% din tick (matematică + JIT + citire de
-bloc) e inaccesibil prin JNI**, oricât de bun ar fi Rust-ul.
+citește clase în JVM. Total: **~10% din tick e inaccesibil prin JNI**, oricât de
+bun ar fi Rust-ul.
 
-**Rețeaua nu mai apare deloc în top 38.** Nici `GHASH.getLong` (AES-GCM din
-handshake-ul de criptare), nici `PoolChunk.initBuf` (Netty) nu mai prind un
-rând în profilul din 19 decembrie. Marea promisiune a proiectului — „rețeaua e
-72% din problemă" — vine din `bench/tick_ledger.c`, un model C, nu dintr-un
-profil JVM. Pe serverul real, cu 60 de boți pe aceeași mașină, rețeaua nu e în
-top. Modelul poate avea dreptate la 300 de jucători și tot nu schimbă faptul că
-**nu a fost măsurat pe un JVM**.
+**Ce a rămas din rețea e 1.77%, și jumătate e criptografie.** `GHASH.getLong`
+(0.78) e AES-GCM din handshake-ul de criptare, nu buffer-ul de pachete;
+`PoolChunk.initBuf` (0.48) e Netty propriu-zis. Marea promisiune a
+proiectului — „rețeaua e 72% din problemă" — vine din `bench/tick_ledger.c`, un
+model C, nu dintr-un profil JVM. Pe serverul real, cu 60 de boți pe aceeași
+mașină, rețeaua nu apare în top. Modelul poate avea dreptate la 300 de jucători
+și tot nu schimbă faptul că **nu a fost măsurat pe un JVM**.
 
 ---
 
@@ -170,9 +170,9 @@ spune totul despre unde e proiectul:
 | Stare | Rânduri | Ce înseamnă |
 |---|---|---|
 | `shipped` | **0** | kernel scris + paritate + **chemat din Java** |
-| `written-not-wired` | 1 | kernel scris și testat, zero puncte de apel |
-| `measured-rejected` | 14 | măsurat, mai lent sau imposibil, cu dovada scrisă |
-| `not-started` | 23 | neatins |
+| `written-not-wired` | 7 | kernel scris și testat, zero puncte de apel |
+| `measured-rejected` | 17 | măsurat, mai lent sau imposibil, cu dovada scrisă |
+| `not-started` | 14 | neatins |
 
 **Zero la începutul zilei de 9 decembrie.** Ăsta era rezultatul, și era mai
 important decât orice cifră de mai sus. `REZULTAT-FINAL.md` o spunea deja pe 8
@@ -217,11 +217,11 @@ au o cale clară:
 
 | Ordine | Hot spot | % | De ce acum | Blocaj |
 |---|---|---|---|---|
-| **1** | fizică / AABB | nu e în top 38 | `spatial_hash` are paritate + 819 cazuri holdout, codul e scris | un mixin pe `VoxelShapeSpliterator` |
-| **2** | entități / activation range | 0.78 | `entity_cull` scris; Paper are deja ideea | același mixin problemă |
-| **3** | chunk / palete | 3.83 | `ArrayPalette`, `ChunkSection` sunt structuri simple | cere acces la câmpuri private |
-| **4** | worldgen | 5.86 | cel mai mare câștig rămas | **cel mai mare port**, nu e pentru runda asta |
-| — | rețea | nu e în top 38, 72% în model | `net_stage` scris, byte-identic | modelul nu e validat pe JVM |
+| **1** | fizică / AABB | 1.38 | `spatial_hash` are paritate + 819 cazuri holdout, codul e scris | un mixin pe `VoxelShapeSpliterator` |
+| **2** | entități / activation range | 1.98 | `entity_cull` scris; Paper are deja ideea | același mixin problemă |
+| **3** | chunk / palete | 4.59 | `ArrayPalette`, `ChunkSection` sunt structuri simple | cere acces la câmpuri private |
+| **4** | worldgen | 6.41 | cel mai mare câștig rămas | **cel mai mare port**, nu e pentru runda asta |
+| — | rețea | 0.48 profilat, 72% în model | `net_stage` scris, byte-identic | modelul nu e validat pe JVM |
 
 Primele două sunt singurele unde amândouă condițiile sunt îndeplinite: **cod
 scris și procent măsurat**. Restul e plan.

@@ -46,14 +46,8 @@ def check(what: str, ok: bool, detail: str = "") -> None:
 
 def main() -> int:
     if not PACK.exists():
-        # Owner rule (2026-12-04, .gitignore): the CUANTIC pack is not ours
-        # and must not come back into the repository. CI therefore can never
-        # have this manifest, and a hard failure here made every verify-all
-        # red for a file the repo is forbidden to contain. Report the skip
-        # honestly instead of failing for absent input.
-        print(f"SKIPPED: {PACK.name} is not in the repository (owner rule:")
-        print("         the CUANTIC pack is not ours); nothing to check here")
-        return 0
+        print(f"BLOCKED: {PACK} is missing")
+        return 2
     pack = json.loads(PACK.read_text())
     files = {f["file"]: f for f in pack["files"]}
 

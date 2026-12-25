@@ -86,37 +86,8 @@ def main() -> int:
     result: dict = {"name": a.name, "port": a.port, "state": "not-started"}
     log = open(work / "boot.log", "wb")
     t0 = time.time()
-    # Mohist 1.16.5 cannot boot with -jar: it extracts Guava 20 and dies on
-    # GameRules.toImmutableMap (measured, runs 50828352118/50835624114). The
-    # official -cp recipe from its own stdout, proven in A/B #9..#14:
-    #   -javaagent:<jar> -cp guava31:failureaccess:<jar> net.minecraftforge.server.ServerMain
-    # Everything else stays IDENTICAL to the other candidates (same flags,
-    # same heap, same world) so the idle numbers stay comparable.
-    if a.name == "mohist":
-        import urllib.request
-        guava = work / "guava31.jar"
-        fa = work / "failureaccess.jar"
-        if not guava.exists():
-            urllib.request.urlretrieve(
-                "https://repo1.maven.org/maven2/com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar",
-                guava,
-            )
-        if not fa.exists():
-            urllib.request.urlretrieve(
-                "https://repo1.maven.org/maven2/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar",
-                fa,
-            )
-        cmd = [
-            "java", "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC",
-            f"-javaagent:{jar}",
-            "-cp", f"{guava}:{fa}:{jar}",
-            "net.minecraftforge.server.ServerMain",
-            "nogui",
-        ]
-    else:
-        cmd = ["java", "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC", "-jar", str(jar), "nogui"]
     proc = subprocess.Popen(
-        cmd,
+        ["java", "-Xms512M", "-Xmx1500M", "-XX:+UseG1GC", "-jar", str(jar), "nogui"],
         cwd=str(work), stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
     )
 

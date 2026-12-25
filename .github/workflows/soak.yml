@@ -28,13 +28,6 @@ on:
   #
   # The paths include this file so that editing it triggers a run, which is
   # what makes the workflow exist as far as dispatch is concerned.
-  push:
-    # The trigger the comment above documents: without a push run, GitHub
-    # never registers this workflow and `gh workflow run soak.yml` answers 404.
-    paths:
-      - '.github/workflows/soak.yml'
-      - 'tools/ci/soak.sh'
-      - 'tools/ci/soak_compare.py'
   workflow_dispatch:
     inputs:
       hours:

@@ -2044,14 +2044,7 @@ def main() -> int:
         print(f"BLOCKED: {len(missing)} class(es) with no CSS: {', '.join(missing)}",
               file=sys.stderr)
         return 1
-    # easy_index has no published home since chart.py took index.html, and all
-    # three workflows invoke `board.py site/detalii.html` -- writing it to dst
-    # replaced the detail page with the retired front page (8.4 KB, no census,
-    # no "măsurat pe"), which is why the site gate has been red since the
-    # 2026-12-19 CSV appeared. Only the default invocation (dst=index.html)
-    # still writes it.
-    if dst.name == "index.html":
-        dst.write_text(html_out, encoding="utf-8")
+    dst.write_text(html_out, encoding="utf-8")
     scored = sum(1 for m in ranked.values() if m["total"] is not None)
     where = dst.relative_to(ROOT) if dst.is_relative_to(ROOT) else dst
     print(f"wrote {where} from {day_dir.name}: "

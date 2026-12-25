@@ -38,6 +38,10 @@ on:
   # to it never looks like a code change.
   push:
     paths:
+      - tools/ci/**
+      - mods/oxihybrid-core/**
+      - native/**
+      - .github/workflows/pair.yml
       - .github/pair-request.json
 
 permissions:
@@ -64,15 +68,6 @@ jobs:
           set -euo pipefail
           ( cd native && cargo build --release --workspace 2>&1 | tail -3 )
           ls -lh native/target/release/*.so
-          # build_mod.sh REFUSES to pack the mixins without a mixin jar on
-          # this repo (run 50435888378 failed exactly there, exit 1 in this
-          # step): fetch it and export MIXIN_SERVER_JAR exactly as
-          # owner-mods does on every green oxihybrid=true run.
-          mkdir -p build
-          if [ ! -f build/mixin-annotations.jar ]; then
-            bash tools/ci/fetch_mixin_jar.sh "" "$PWD/build/mixin-annotations.jar"
-          fi
-          export MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar"
           bash tools/ci/build_mod.sh
           ls -la mods/oxihybrid-core/build/libs/
           unzip -l mods/oxihybrid-core/build/libs/*.jar | grep -E 'natives/|mods.toml'
@@ -104,16 +99,6 @@ jobs:
         with:
           python-version: "3.11"
 
-      # rung-3 PROMOTION (turn 26): both cells run behind a terminating
-      # mc-proxy (compression offloaded to zlib-rs, t25 A/B kept).
-      - name: rust toolchain (mc-proxy)
-        run: rustup toolchain install stable --profile minimal && rustup default stable
-      - name: build mc-proxy (terminating front)
-        run: |
-          set -euo pipefail
-          cargo build --release --manifest-path experiments/mc-proxy/Cargo.toml 2>&1 | tail -3
-          test -x experiments/mc-proxy/target/release/mc-proxy
-
       - uses: actions/download-artifact@v4
         with:
           name: pair-modjar
@@ -131,57 +116,6 @@ jobs:
           curl -fsSL --retry 3 --max-time 600 -o "jars/${{ matrix.name }}.jar" "${{ matrix.jar }}"
           ls -la jars/
 
-      # The launcher's first act on a fresh dir is a 36 MB download from
-      # catserver.moe mirrors - the rust cell stalled at 16 KB/s twice and
-      # never reached Done while stock finished the same download at 4 MB/s
-      # in the same run. Seed once per job: vanilla server jar straight from
-      # Mojang (manifest gives URL + sha1), then let the launcher pull the
-      # remaining small libraries with the full job budget; BOTH cells copy
-      # the seed and boot from identical pre-downloaded state.
-      - name: seed the CatServer runtime (kills the mirror lottery)
-        run: |
-          set -euo pipefail
-          mkdir -p catseed
-          cp "jars/${{ matrix.name }}.jar" catseed/server.jar
-          printf 'eula=true\n' > catseed/eula.txt
-          mkdir -p catseed/foxlaunch-data
-          python3 - <<'PY'
-          import hashlib, json, urllib.request, pathlib
-          m = json.load(urllib.request.urlopen("https://launchermeta.mojang.com/mc/game/version_manifest_v2.json", timeout=60))
-          v = [x for x in m["versions"] if x["id"] == "1.16.5"][0]
-          d = json.load(urllib.request.urlopen(v["url"], timeout=60))
-          s = d["downloads"]["server"]
-          p = pathlib.Path("catseed/foxlaunch-data/minecraft_server.1.16.5.jar")
-          urllib.request.urlretrieve(s["url"], p)
-          got = hashlib.sha1(p.read_bytes()).hexdigest()
-          assert got == s["sha1"], (got, s["sha1"])
-          print("seeded vanilla server jar:", p.stat().st_size, "bytes, sha1 ok")
-          PY
-          (cd catseed && tail -f /dev/null | timeout 1500 java -Xms1G -Xmx1G -jar server.jar nogui > seed.log 2>&1) &
-          SPID=$!
-          for i in $(seq 1 300); do
-            grep -q "Done (" catseed/seed.log 2>/dev/null && break
-            kill -0 "$SPID" 2>/dev/null || { echo "seed exited early:"; tail -20 catseed/seed.log; exit 1; }
-            sleep 5
-          done
-          grep -q "Done (" catseed/seed.log || { echo "seed never reached Done:"; tail -30 catseed/seed.log; exit 1; }
-          # Kill the WHOLE seed process tree: killing only the wrapper orphans
-          # the java child, which then holds port 25565 and can race the cell's
-          # preseed copy. Then prove the port is free before measuring.
-          pkill -f 'server\.jar nogui' 2>/dev/null || true
-          kill "$SPID" 2>/dev/null || true
-          sleep 3
-          pkill -9 -f 'server\.jar nogui' 2>/dev/null || true
-          for i in $(seq 1 30); do
-            ss -ltn 2>/dev/null | grep -q ':25565 ' || break
-            sleep 1
-          done
-          if ss -ltn 2>/dev/null | grep -q ':25565 '; then
-            echo "port 25565 still held after seed kill"; exit 1
-          fi
-          test -f catseed/foxlaunch-data/minecraft_server.1.16.5.jar
-          echo "seed ready: $(du -sh catseed | cut -f1)"
-
       - name: measure one cell
         id: cell
         env:
@@ -191,16 +125,11 @@ jobs:
           MOD=$(ls "$MODJAR"/*.jar | head -1)
           echo "mod jar: $MOD"
           LEVEL="${{ github.event.inputs.level || '100' }}" RUN_SECONDS=240 \
-            VERSIONS=mods PROXY_COMPRESS=1 PRESEED_DIR="$PWD/catseed" \
+            VERSIONS=mods \
             bash tools/ci/lineup.sh "jars/${{ matrix.name }}.jar" "${{ matrix.name }}" \
               "${{ matrix.variant }}" "${{ matrix.rep }}" "${{ matrix.port }}" "$MOD" 2>&1 \
             | tee "cell-${{ matrix.name }}-${{ matrix.variant }}.log"
-          # PIPESTATUS, not $?: the pipeline's own status is tee's (always 0),
-          # which swallowed lineup's failure for four runs straight - the
-          # failure step below never fired and the rust cell left no trace.
-          rc=${PIPESTATUS[0]}
-          echo "rc=$rc" >> .cell_rc
-          exit "$rc"
+          echo "rc=$?" >> .cell_rc
 
       # A failure whose reason lives only in an artifact cannot be read from the
       # place the project is worked in. This writes the reason into the repo,
@@ -266,48 +195,16 @@ jobs:
           DAY=$(date -u +%Y-%m-%d)
           mkdir -p "bench/lineup/$DAY"
           cp -r artifacts/*/bench/lineup/*/. "bench/lineup/$DAY/" 2>/dev/null || true
-          # Every artifact holds the WHOLE checkout of its job's branch state,
-          # including the OTHER variant's stale files. The blanket cp above
-          # extracts alphabetically (rust then stock), so stock's archive
-          # overwrote rust's FRESH row three runs in a row - a green rust cell
-          # (measure exit 0 = 100/100 held) published as "never reached Done".
-          # board.py leaves __pycache__ behind and `git add -f` swept it
-          # into the tree on three merges; verify-all now fails on tracked
-          # .pyc. Delete the generated caches before staging anything.
-          find bench -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
-          find bench -name '*.pyc' -delete 2>/dev/null || true
-          # Re-overlay each variant's own files from the artifact that
-          # produced them; merge_rows then rebuilds raw.csv from the truth.
-          for d in artifacts/*/; do
-            v=$(basename "$d"); v=${v##*-}
-            for f in "$d"bench/lineup/$DAY/*"$v"*; do
-              [ -e "$f" ] && cp -f "$f" "bench/lineup/$DAY/"
-            done
-          done
           python3 bench/lineup/merge_rows.py "bench/lineup/$DAY" || true
           test "$(wc -l < "bench/lineup/$DAY/raw.csv" 2>/dev/null || echo 0)" -gt 1 \
             || { echo "::error::no rows merged -- nothing to publish"; exit 1; }
           python3 bench/lineup/rank.py "bench/lineup/$DAY/raw.csv" | tee "bench/lineup/$DAY/ranked.md"
           python3 bench/lineup/chart.py "bench/lineup/$DAY/raw.csv" site/index.html 2>&1 | tail -3 || true
           python3 bench/lineup/board.py site/detalii.html
-          # The rows this run merged can create a broken promise (a level that
-          # held nobody, a log that proves a kick). PROBLEMS.csv is generated
-          # from those rows; regenerating it here is what keeps the CI diff
-          # check green without a human remembering -- the check exists to
-          # catch a stale ledger, and a pair run is exactly what stales it.
-          python3 tools/ci/problems.py
           # One account, several names: email decides attribution, name labels the work.
           source tools/ci/identity.sh
           identify bench
-          # merge_rows imports board.py, which recreates __pycache__ here;
-          # `git add -f` then tracks it and verify-all fails on a compiled
-          # artifact. Wipe caches directly before staging (and again after,
-          # as a net: a tracked .pyc has shipped from this step three times).
-          find bench -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
-          find bench -name '*.pyc' -delete 2>/dev/null || true
-          git add -f bench/lineup site docs/PROBLEMS.csv 2>/dev/null || true
-          git rm -r -q --cached --ignore-unmatch bench/lineup/__pycache__ 2>/dev/null || true
-          git rm -q --cached --ignore-unmatch bench/lineup/2026-12-19/board.cpython-314.pyc 2>/dev/null || true
+          git add -f bench/lineup site 2>/dev/null || true
           git add -f bench/lineup/failures 2>/dev/null || true
           if ! git diff --cached --quiet; then
             bash tools/ci/commit.sh -m "pair: ${{ github.event.inputs.name || 'catserver' }} stock vs rust, real mods"

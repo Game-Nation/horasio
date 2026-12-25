@@ -39,26 +39,15 @@ gol»), atunci criteriul nu poate fi CPU per jucător, ci **cost per jucător la
 aceleași funcționalități** — și asta se măsoară cu aceleași moduri pe amândouă,
 ceea ce Fabric 1.16.5 nu poate rula.
 
-## Regula de curățenie — absolută, din 2026-12-25
+## Starea de azi
 
-Ownerul a oprit creșterea la `+105.333 / −912`. De atunci, în repozitoriu:
+`bench/lineup/2026-12-07/rule.txt`:
 
-1. **Niciun plus net fără minus.** Orice rând adăugat scoate un rând
-   învechit. Documentele se înlocuiesc, nu se adună.
-2. **Nimic crud în tree.** Fără log-uri de boot/gc/load, fără jar-uri, fără
-   artefacte `*.txt` de mii de linii — numele rămân în `raw.csv`, `row.csv`,
-   `facts.json`, atât ajunge.
-3. **Plafon fix pe tură: +150 linii net, maximum 3 fișiere atinse.** Ce trece
-   de plafon se șterge din altă parte în aceeași commit, sau nu se face.
-4. **Un singur fel de a arăta rezultatul:** cifre mici, în chat și în
-   `docs/LOOP.md`. Fără dif-uri uriașe, fără „versiuni” de rezervă.
-5. **Curățenia e parte din muncă, nu o tură separată** — la fiecare tură se
-   verifică `git diff --shortstat` și se aduce la zero surplusul.
+```
+REGULA NU E ÎNDEPLINITĂ: build-ul nostru nu e în măsurătoare.
+Clauza 1 pică. Un server care nu a rulat nu poate fi „mai bun”.
+```
 
-## Starea de azi (2026-12-25, linia `arena/3d03ff18-horasio`)
-
-`bench/lineup/2026-12-22/raw.csv`: **20 de moduri + 14 pluginuri, nivel 100 de
-jucători, tick p50 0,492 ms / p95 2,778 ms, TPS 20,000, 0 depășiri** pe
-Catserver+rust, iar hibridul nostru (Mohist + cei 15 nativi Rust) a încheiat
-de șase ori la 100/100. Regula nu mai e „build-ul lipsește din măsurătoare” —
-acum lipsește dovada de 24 de ore pe aceeași mașină, cu aceleași moduri.
+Runda următoare adaugă `oxihybrid` (Arclight 1.0.25 + modul nostru, variantele
+stock și rust, trei rulări fiecare) în aceeași linie, pe aceeași mașină. Atunci
+regula are ce judeca — și poate fi pierdută.

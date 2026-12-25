@@ -351,71 +351,6 @@ public @interface Mixin {
     Class<?>[] value() default {};
 }
 """,
-    "org/spongepowered/asm/mixin/Shadow.java": """
-package org.spongepowered.asm.mixin;
-
-import java.lang.annotation.*;
-
-@Retention(RetentionPolicy.RUNTIME)
-@Target({ElementType.FIELD, ElementType.METHOD})
-public @interface Shadow {
-}
-""",
-    "org/spongepowered/asm/mixin/Final.java": """
-package org.spongepowered.asm.mixin;
-
-import java.lang.annotation.*;
-
-@Retention(RetentionPolicy.RUNTIME)
-@Target({ElementType.FIELD, ElementType.METHOD})
-public @interface Final {
-}
-""",
-    "org/spongepowered/asm/mixin/Mutable.java": """
-package org.spongepowered.asm.mixin;
-
-import java.lang.annotation.*;
-
-@Retention(RetentionPolicy.RUNTIME)
-@Target({ElementType.FIELD, ElementType.METHOD})
-public @interface Mutable {
-}
-""",
-    "org/spongepowered/asm/mixin/injection/Redirect.java": """
-package org.spongepowered.asm.mixin.injection;
-
-import java.lang.annotation.*;
-
-@Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.METHOD)
-public @interface Redirect {
-    String[] method() default {};
-    At at();
-    int expect() default -1;
-    int require() default -1;
-    int allow() default -1;
-    boolean remap() default true;
-}
-""",
-    "org/spongepowered/asm/mixin/injection/callback/CallbackInfo.java": """
-package org.spongepowered.asm.mixin.injection.callback;
-
-public class CallbackInfo {
-    private final String id;
-    private final boolean cancellable;
-    private boolean cancelled;
-
-    public CallbackInfo(String id, boolean cancellable) {
-        this.id = id;
-        this.cancellable = cancellable;
-    }
-
-    public String getId() { return id; }
-    public boolean isCancelled() { return cancelled; }
-    public void cancel() { cancelled = true; }
-    public void setCancelled(boolean flag) { cancelled = flag; }
-}
-""",
     "org/spongepowered/asm/mixin/injection/At.java": """
 package org.spongepowered.asm.mixin.injection;
 
@@ -424,10 +359,7 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({})
 public @interface At {
-    String value() default "";
-    String target() default "";
-    boolean remap() default true;
-    int ordinal() default -1;
+    String value();
 }
 """,
     "org/spongepowered/asm/mixin/injection/Inject.java": """
@@ -440,8 +372,6 @@ import java.lang.annotation.*;
 public @interface Inject {
     String[] method();
     At[] at();
-    int require() default -1;
-    boolean cancellable() default false;
 }
 """,
     "org/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable.java": """
@@ -756,12 +686,6 @@ def check_every_kernel_proves_no_allocation() -> list[str]:
         "clumps_xp": "runs on XP orb merges, not every tick; not wired yet",
         "tick_loop": "replaces the tick loop; not wired yet",
         "tick_budget": "admission control; not wired yet",
-        "light": "not on the tick path -- its own module doc says do not "
-                 "enable until the LIGHT-02 server A/B, and propagate() "
-                 "allocates its 16 level buckets per call by design",
-        "tracker_delta": "written and parity-tested, zero call sites in the "
-                         "Java tree -- a no_alloc test would prove a kernel "
-                         "nothing calls",
     }
 
     problems = []
@@ -1826,22 +1750,9 @@ def check_gc_arm_exists():
 
 
 def main() -> int:
-    # The hook and net classes also import our own Minecraft-free classes
-    # (NativeLibrary, NativeProbe, NativePerf, the jni bindings). build_mod.sh
-    # compiles those in its FIRST javac pass and puts them on the second one's
-    # classpath; this checker has a single pass, so they join `sources` here.
-    # Without them javac answers "package ro.oxihybrid.jni does not exist" and
-    # "cannot find symbol: NativeLibrary" -- run 50514920595, 8 diagnostics.
-    own = (ROOT / "mods/oxihybrid-core/src/main/java/ro/oxihybrid")
     sources = (sorted(MIXIN_DIR.glob("*.java"))
                + sorted(HOOK_DIR.glob("*.java"))
-               + sorted(NET_DIR.glob("*.java"))
-               + [own / "core/NativeLibrary.java",
-                  own / "core/NativePerf.java",
-                  own / "core/NativeProbe.java",
-                  own / "core/backend/Backend.java",
-                  own / "core/backend/BackendSelector.java"]
-               + sorted((own / "jni").glob("*.java")))
+               + sorted(NET_DIR.glob("*.java")))
     ok(bool(sources), f"{len(sources)} source file(s) to compile")
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="mixincheck-"))

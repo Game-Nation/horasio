@@ -121,56 +121,6 @@ def pack_string(s: str) -> bytes:
     return varint(len(raw)) + raw
 
 
-# ---------------------------------------------------------------------------
-# PURE FML REPLY BUILDERS -- extracted so bench/verify_fml_bytes.py can pin
-# them byte-for-byte against the three independent sources that settled this
-# format (turn-22 live traces, minecraft-data fml2.json via PrismarineJS
-# node-minecraft-protocol-forge, and iceiix/stevenarella forge.rs, Apache-2.0).
-# Nothing here touches a socket; the Client methods below only send these.
-FML_HS_CHANNEL = "fml:handshake"
-
-
-def build_login_plugin_response(message_id: int, data: bytes) -> bytes:
-    """Body of login_plugin_response, serverbound 0x02 on protocol 754.
-
-    minecraft-data pc/1.16: {messageId: varint, data: option(restBuffer)}
-    -> messageId, 0x01 (present), then the data bytes with NO length prefix
-    of their own. stevenarella writes the same three fields
-    (LoginPluginResponse {message_id, successful: bool, data}).
-    """
-    return varint(message_id) + b"\x01" + data
-
-
-def build_loginwrapper_response(message_id: int, msg: int, payload: bytes,
-                                channel: str = FML_HS_CHANNEL) -> bytes:
-    """Reply to a LoginPluginRequest that arrived on fml:loginwrapper.
-
-    data = fml_loginwrapper {channel: string, data: buffer[varint]} per
-    fml2.json; forgeHandshake3.js builds exactly that with
-    createPacketBuffer(LOGINWRAPPER, {channel, data}); stevenarella writes
-    String + VarInt(len) + inner in write_fml2_handshake_plugin_message.
-    Inner handshake message = varint(discriminator) + payload, discriminator
-    set 1 ModList / 2 ModListReply / 3 ServerRegistry / 4 ConfigurationData
-    / 99 Acknowledgement (fml2.json mapper == stevenarella forge.rs ==
-    Forge NetworkInitialization ids cited in the Client FML block).
-    """
-    hs = varint(msg) + payload
-    inner = pack_string(channel) + varint(len(hs)) + hs
-    return build_login_plugin_response(message_id, inner)
-
-
-def build_direct_handshake_response(message_id: int, msg: int,
-                                    payload: bytes) -> bytes:
-    """Reply to a LoginPluginRequest that arrived ON fml:handshake itself.
-
-    Neither reference implements this path -- mpf3 logs "other channel" and
-    ignores it, stevenarella panics -- so this bare varint(discriminator)
-    + payload shape is loadbot's own, accepted by CatServer since turn-22.
-    verify_fml_bytes pins it so any drift is visible.
-    """
-    return build_login_plugin_response(message_id, varint(msg) + payload)
-
-
 def packet(pid: int, payload: bytes, threshold: int | None = None) -> bytes:
     """Frame one packet, compressing it if the connection has compression on.
 
@@ -235,11 +185,6 @@ class Client:
         self.framing_note = None
         self.threshold = 0             # the threshold that came with it
         self.compression_since = None  # when Set Compression arrived, for the report
-        # PAIR FIX (turn 22): did the server actually ANNOUNCE Set Compression,
-        # and which framing did its last inbound frame use? Outbound during
-        # login mirrors these instead of assuming (see _send).
-        self.compression_seen = False  # True only after a real 0x03 packet
-        self.inbound_framed = False    # framing of the last parsed inbound frame
         # (pid, frame length, first 8 bytes, threshold used) for the last few
         # outbound frames -- evidence for the report, never read by the logic.
         self.sent = []
@@ -307,22 +252,8 @@ class Client:
         # inbound framing here was the bug: the server's INBOUND and OUTBOUND
         # conventions are not the same, which is exactly what one round of real
         # evidence shows and no amount of reading the spec would have.
-        # PAIR FIX (turn 22): outbound framing during login MIRRORS the server
-        # instead of trusting the pre-arm at _login() entry. CatServer had NOT
-        # armed its decoder when our first fml:loginwrapper reply went out
-        # with a data_length prefix; it read the prefix 0x00 as a packet id --
-        # id 0 is CLoginStartPacket -- and failed with "found 30 bytes extra"
-        # (bench/lineup/2026-12-19/failures). Rule: after a real Set
-        # Compression (0x03) or after Login Success, keep today's behaviour
-        # (prefix whenever compression is on - the server enforces it then);
-        # before either, prefix only if the server's OWN last frame was
-        # framed (some hybrids frame without announcing).
-        if force_threshold is not None:
-            thr = force_threshold
-        elif self.compression_seen or self.joined:
-            thr = self.threshold if self.compression else None
-        else:
-            thr = self.threshold if (self.compression and self.inbound_framed) else None
+        thr = force_threshold if force_threshold is not None else (
+            self.threshold if self.compression else None)
         frame = packet(pid, payload, thr)
         # KEEP THE BYTES. Two runs in a row were diagnosed from the server's
         # complaint alone, and both times the diagnosis was wrong because the
@@ -421,7 +352,6 @@ class Client:
             # does not parse that way is one of the measured raw ones.
             framed = self._try_framed(data)
             if framed is not None:
-                self.inbound_framed = True
                 return framed
         # packet id is the first varint inside
         pid, off, shift = 0, 0, 0
@@ -431,7 +361,6 @@ class Client:
             off = i + 1
             if not byte & 0x80:
                 break
-        self.inbound_framed = False
         return pid, data[off:]
 
     def _login(self) -> None:
@@ -568,7 +497,6 @@ class Client:
                         f"(body={body[:8].hex()}); vanilla uses -1 for 'off' and "
                         f"a positive number for a real threshold")
                 self.compression = True
-                self.compression_seen = True
                 self.compression_since = time.time()
                 return self._login_compressed()
         self.error = "login timed out"
@@ -579,17 +507,6 @@ class Client:
         deadline = time.time() + 30
         while time.time() < deadline:
             pid, body = self._read_packet_auto()
-            # THE FML WRAPPER CAN ARRIVE AFTER SET COMPRESSION, AND DROPPING IT
-            # WAS A 10-SECOND SILENT STALL (scenario B of the turn-22 test):
-            # this loop used to know only Login Success and Disconnect, so a
-            # fml:loginwrapper here was read, ignored, and the server timed the
-            # connection out with EOFError. The wrapper handler is the same one
-            # the raw _login() loop uses.
-            if pid == 0x04 and self.fml:
-                if self._handle_fml_loginwrapper(body):
-                    continue
-                self._handle_fml_login(body)
-                continue
             if pid == 0x02:
                 # Login Success. A real client does not just sit there: it sends
                 # Client Settings (locale, view distance) immediately, and the
@@ -1004,15 +921,8 @@ class Client:
             if not inner_name:
                 i = save
 
-            # fml_loginwrapper.data = buffer[varint]: varint(len) + handshake msg
-            # (fml2/fml3.json: data type = ["buffer", {countType: varint}])
-            hsl, i = read_varint_bytes(body, i)
-            hs = body[i:i + hsl]
-            if not hs:
-                return False
-            i += hsl
-            msg, j = read_varint_bytes(hs, 0)
-            payload = hs[j:]
+            msg, i = read_varint_bytes(body, i)
+            payload = body[i:]
 
             print(f"[fml] index={index} inner={inner_name!r} msg={msg} "
                   f"payload={len(payload)}B", flush=True)
@@ -1060,7 +970,6 @@ class Client:
             if msg == 3:                   # REGISTRY: acknowledge and go on
                 print(f"[fml] REGISTRY acked ({len(payload)}B)", flush=True)
                 self._send_wrapper(prefix, index, 99, b"")
-                self.fml_acked += 1
                 return True
 
             if msg == 99:                  # ACK from the server: nothing to do
@@ -1084,12 +993,17 @@ class Client:
         The reply must have the same shape as the question: a server that sent a
         length-prefixed byte array reads a length-prefixed byte array back.
         """
-        # 0x02, not 0x04: 1.16 login.toServer = login_start 0x00,
-        # encryption_begin 0x01, login_plugin_response 0x02 (minecraft-data
-        # pc/1.16). 0x04 is the CLIENTBOUND request id; answering with it
-        # was an unknown packet on every strict server.
-        self._send(0x02, build_loginwrapper_response(index, msg, payload,
-                                                     self.FML_CHANNEL))
+        inner = bytearray()
+        inner += pack_string(self.FML_LOGINWRAPPER)
+        inner += varint(index)
+        inner += pack_string(self.FML_CHANNEL)
+        inner += varint(msg)
+        inner += payload
+        body = bytearray()
+        if prefix:                          # same kind of prefix, same meaning
+            body += varint(len(inner))
+        body += inner
+        self._send(0x04, bytes(body))
 
     def _handle_fml_login(self, body: bytes) -> None:
         i = 0
@@ -1143,10 +1057,11 @@ class Client:
         for k, v in self.fml_channels.items():
             out += pack_string(k) + pack_string(v)
         out += varint(0)
-        self._send(0x02, build_direct_handshake_response(idx, 2, bytes(out)))
+        # envelope: channel, index, message id 2, payload
+        self._send(0x04, pack_string(self.FML_CHANNEL) + varint(idx) + varint(2) + bytes(out))
 
     def _fml_ack(self, idx: int) -> None:
-        self._send(0x02, build_direct_handshake_response(idx, 99, b""))  # Ack=void
+        self._send(0x04, pack_string(self.FML_CHANNEL) + varint(idx) + varint(99) + varint(idx))
         self.fml_acked += 1
 
     def _send_client_settings(self, force_threshold: int | None = None) -> None:

@@ -1,7 +1,9 @@
 | server | boot s | idle CPU % | RAM MB | threads | state |
 |---|---|---|---|---|---|
-| mohist | 120.3 | 290.3 | 2058 | 74 | measured |
+| arclight-1023 | — | — | — | — | died |
+| arclight-1025 | 78.1 | 126.42 | 2021 | 58 | measured |
+| catserver | 102.4 | 111.72 | 1966 | 61 | measured |
 
 Idle cost only. Ticks per second under player load is **nemăsurat** — it needs simulated clients, which this does not have.
 
-**Winner:** mohist — lowest idle CPU (290.3%), 2058 MB RAM.
+**Winner:** catserver — lowest idle CPU (111.72%), 1966 MB RAM.

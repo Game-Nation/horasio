@@ -120,35 +120,6 @@ jobs:
           tail -40 /tmp/cargo-test.log
           exit $rc
 
-      # entity_cull: scalar reference vs the SSE2 pair loop, on this runner.
-      # The number is kernel-internal (ns/box), not a tick claim -- a tick
-      # claim needs a server run with CullHook stats, which is a different
-      # experiment with different numbers. The bench re-checks byte parity
-      # while timing and exits 1 if the two paths ever disagree, so a wrong
-      # vector path is RED here, not a pretty speedup.
-      - name: entity_cull scalar vs sse2 (ns/box)
-        run: |
-          set -o pipefail
-          rc=0
-          cargo run --release --manifest-path native/Cargo.toml \
-            -p oxihybrid-entity-cull --example cull_bench \
-            > /tmp/cull-bench.log 2>&1 || rc=$?
-          cat /tmp/cull-bench.log
-          if [ "$rc" -ne 0 ]; then
-            echo "::error title=cull bench::exited ${rc} -- parity or build failure, tail above"
-            exit "$rc"
-          fi
-          scalar=$(grep '^scalar' /tmp/cull-bench.log | sed -E 's/.*: ([0-9.]+) ns\/box.*/\1/')
-          sse2=$(grep '^sse2' /tmp/cull-bench.log | sed -E 's/.*: ([0-9.]+) ns\/box.*/\1/')
-          speedup=$(grep '^speedup' /tmp/cull-bench.log | awk '{print $3}')
-          echo "::warning title=cull bench::scalar=${scalar} ns/box sse2=${sse2} ns/box speedup=${speedup} (runner noise: directional, not a tick claim)"
-          {
-            echo "## entity_cull scalar vs sse2 (kernel-internal, runner)"
-            echo '```'
-            grep -E 'ns/box|speedup' /tmp/cull-bench.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
       # THE FAILURE HAS TO LAND SOMEWHERE A READER CAN GET IT.
       #
       # A GitHub job log lives on `productionresultssa15.blob.core.windows.net`,

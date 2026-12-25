@@ -28,7 +28,7 @@ if ! ls srv/plugins/EssentialsX*.jar >/dev/null 2>&1; then
   mkdir -p srv/plugins
   curl -fsSL --retry 3 --max-time 240 -o "$WORK/ess.zip" \
     "https://github.com/EssentialsX/Essentials/releases/download/2.20.1/EssentialsX-2.20.1.jar" \
-    || { echo "::error::FAILED: cannot download EssentialsX"; exit 1; }
+    || { echo "FAILED: cannot download EssentialsX"; exit 1; }
   cp "$WORK/ess.zip" srv/plugins/EssentialsX-2.20.1.jar
 fi
 ESS=$(ls srv/plugins/EssentialsX*.jar | head -1)
@@ -42,10 +42,8 @@ mkdir -p "$WORK/bridge-classes"
 # build tree would otherwise have to contain. It imports nothing from Bukkit,
 # which is why javac can compile it with only the plugin jar on the classpath.
 javac --release 8 -nowarn -cp "$ESS" -d "$WORK/bridge-classes" \
-  patches/essentialsx/files/com/earth2me/essentials/oxi/*.java 2>"$WORK/bridge-err.txt" || {
-    echo "::error::FAILED: the bridge does not compile against the real plugin jar"
-    sed 's/^/::error::javac: /' "$WORK/bridge-err.txt" | head -40
-    exit 1; }
+  patches/essentialsx/files/com/earth2me/essentials/oxi/*.java || {
+    echo "FAILED: the bridge does not compile against the real plugin jar"; exit 1; }
 echo "bridge compiled"
 
 echo
@@ -59,11 +57,7 @@ mkdir -p "$WORK/mod-classes"
 # Forge toolchain. Including it here compiled it against a stub @Mod and failed
 # with 20 "cannot find symbol" errors -- a red job pointing at the one file the
 # jar does not even carry. It is checked by tools/ci/verify_mixin_sources.py.
-# The agent is excluded for the same reason as the mixin: OxiAgent imports
-# org.objectweb.asm, which does not exist on this stub classpath. The agent is
-# compile-proven where it belongs -- build_mod.sh (the jar gate, asm classes=37)
-# and every hold run that prints "encode gate aplicat".
-find mods/oxihybrid-core/src/main/java -name '*.java' ! -path '*/mixin/*' ! -path '*/agent/*' > "$WORK/srcs.txt"
+find mods/oxihybrid-core/src/main/java -name '*.java' ! -path '*/mixin/*' > "$WORK/srcs.txt"
 javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" \
   @"$WORK/srcs.txt" 2>/dev/null || {
     echo "note: compiled against the @Mod stub is not available here; retrying with a generated stub"
@@ -72,10 +66,7 @@ javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" \
       > "$WORK/stub/net/minecraftforge/fml/common/Mod.java"
     javac --release 8 -nowarn -d "$WORK/stub-classes" "$WORK/stub/net/minecraftforge/fml/common/Mod.java"
     javac --release 8 -nowarn -cp "$WORK/stub-classes" -d "$WORK/mod-classes" @"$WORK/srcs.txt" \
-      2>"$WORK/mod-err.txt" || {
-        echo "::error::FAILED: the mod does not compile"
-        sed 's/^/::error::javac: /' "$WORK/mod-err.txt" | head -40
-        exit 1; }
+      || { echo "FAILED: the mod does not compile"; exit 1; }
   }
 echo "mod compiled"
 
@@ -136,12 +127,9 @@ EOF
 NATIVE=build/native-libs
 mkdir -p "$NATIVE"
 cp native/target/release/*.so "$NATIVE"/ 2>/dev/null || {
-  echo "::error::FAILED: no .so files -- build the kernels first"; exit 1; }
+  echo "FAILED: no .so files -- build the kernels first"; exit 1; }
 javac --release 8 -nowarn -cp "$WORK/bridge-classes" -d "$WORK/bridge-classes" "$WORK/Harness.java" \
-  2>"$WORK/harness-err.txt" || {
-    echo "::error::FAILED: harness does not compile against the bridge"
-    sed 's/^/::error::javac: /' "$WORK/harness-err.txt" | head -40
-    exit 1; }
+  || { echo "FAILED: harness does not compile against the bridge"; exit 1; }
 
 set +e
 java -Djava.library.path="$NATIVE" -cp "$WORK/bridge-classes:$WORK/mod-classes:$ESS" Harness
@@ -149,5 +137,4 @@ RC=$?
 set -e
 echo
 echo "harness exit=$RC"
-[ "$RC" -ne 0 ] && echo "::error::harness exit=$RC (bridge->provider->JNI->kernel chain)"
 exit $RC

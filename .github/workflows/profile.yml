@@ -75,21 +75,10 @@ jobs:
           node -e "require('mineflayer'); require('minecraft-protocol-forge'); console.log('bots ok')"
 
       - name: the server modpack, from the manifest
-        # fetch_server_mods.py refuses by design (exit 2) since the owner mod
-        # rule (2026-12-20) -- this step was red on every push since. Same
-        # switch hold.yml already uses: the owner release, sha-verified.
-        env:
-          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -euo pipefail
-          rm -rf bench/lineup/modpack/mods
-          mkdir -p bench/lineup/modpack/mods
-          gh release download mods -R "${MODS_REPO:-iZentric/horasio-mods}" -D bench/lineup/modpack/mods --clobber
-          python3 tools/ci/owner_mod_set.py verify bench/lineup/modpack/mods
-          rm -f bench/lineup/modpack/mods/connectivity-*.jar
-          n=$(ls -1 bench/lineup/modpack/mods/*.jar | wc -l)
-          echo "$n server mods from the owner release"
-          [ "$n" -ge 9 ] || { echo "::error::only $n server jars; nine are server-safe"; exit 1; }
+          python3 tools/ci/fetch_server_mods.py
+          ls -1 bench/lineup/modpack/mods/*.jar | wc -l
 
       - name: record under load
         timeout-minutes: 35

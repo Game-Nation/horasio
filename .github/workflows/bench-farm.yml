@@ -62,13 +62,10 @@ jobs:
           #   Cardboard -- Fabric only, and no 1.16.5 build.
           #
           # Arclight: two versions, to see whether the newer one costs more.
-          # PRUNED 2026-12-22 (owner order): only Mohist — the hybrid that maxes rust+mods+plugins. Arclight/CatServer/vanilla comparisons are eliminated (D-012: one winner, no more hybrid races).
-          # PRUNED 2026-12-22 (owner order): only Mohist — the hybrid that maxes rust+mods+plugins. Arclight/CatServer/vanilla comparisons are eliminated (D-012: one winner, no more hybrid races).
-          # PRUNED 2026-12-22 (owner order): only Mohist — the hybrid that maxes rust+mods+plugins. Arclight/CatServer/vanilla comparisons are eliminated (D-012: one winner, no more hybrid races).
-          # Mohist WAS missing here ("no public 1.16.5 jar") - stale: the official
-          # API has served build 362 all along (docs Mohist + our sha256 check).
-          get mohist "https://api.mohistmc.com/project/mohist/1.16.5/builds/362/download"
-          # PRUNED 2026-12-22 (owner order): only Mohist — the hybrid that maxes rust+mods+plugins. Arclight/CatServer/vanilla comparisons are eliminated (D-012: one winner, no more hybrid races).
+          get arclight-1025 "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar"
+          get arclight-1023 "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.23/arclight-forge-1.16.5-1.0.23.jar"
+          get catserver "https://github.com/Luohuayu/CatServer/releases/download/23.05.26-1/CatServer-1.16.5-1d8d6313-server.jar"
+          get vanilla   "https://piston-data.mojang.com/v1/objects/1b557e7b033b583cd96abb775cf9e79bcd4eb11b/server.jar"
           {
             echo "== jars"
             ls -l jars/ 2>&1

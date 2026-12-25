@@ -34,12 +34,7 @@ javac --release 8 -nowarn -d "$WORK/stub-classes" $(find "$WORK/stub" -name '*.j
 # Forge toolchain. Including it here compiled it against a stub @Mod and failed
 # with 20 "cannot find symbol" errors -- a red job pointing at the one file the
 # jar does not even carry. It is checked by tools/ci/verify_mixin_sources.py.
-# The agent joins the mixin on the exclusion list for the same reason:
-# OxiAgent imports org.objectweb.asm, which this stub classpath does not carry.
-# The agent is compile-proven by build_mod.sh (the jar gate: asm classes=37) and
-# by every hold run printing "encode gate aplicat". This find is what failed the
-# joc-20261223-1912 release build after the bridge test was already fixed.
-find mods/oxihybrid-core/src/main/java -name '*.java' ! -path '*/mixin/*' ! -path '*/agent/*' > "$WORK/srcs.txt"
+find mods/oxihybrid-core/src/main/java -name '*.java' ! -path '*/mixin/*' > "$WORK/srcs.txt"
 echo "compiling $(wc -l < "$WORK/srcs.txt") files against the stub"
 if javac --release 8 -encoding UTF-8 -Xlint:-options -d "$WORK/classes" \
       -cp "$WORK/stub-classes" @"$WORK/srcs.txt"; then

@@ -19,7 +19,7 @@ public final class TickRecorder {
     public static void init(String path) {
         try {
             output = Files.newBufferedWriter(Paths.get(path), StandardCharsets.UTF_8,
-                    StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE);
+                    StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
             output.write("start_epoch_ms,duration_ns\n");
         } catch (Exception e) { throw new IllegalStateException("tick recorder cannot open output", e); }
         Thread writer = new Thread(() -> {

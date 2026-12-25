@@ -292,17 +292,7 @@ def check_mixin_config_is_packed() -> list[str]:
     for name in named:
         if name not in on_disk:
             problems.append(f"{cfg_name} numeste {name}, care nu exista in {mixin_dir}")
-    # O exceptie scrisa, nu o scapare: un mixin absent din config trebuie sa
-    # spună în sursa lui de ce (marcatorul NOT IN THE CONFIG, aceeasi regula
-    # ca in verify_mixin_sources.py). Fara exceptia asta, PacketDeflateMixin
-    # era imposibil: verificarea de aici cerea fisierul in config, cealalta
-    # cerea fisierul pe disc pentru citirile lui de continut, iar fe0dbc1
-    # il scosese din config pe buna dreptate (joined 0/48).
     for name in sorted(on_disk - set(named)):
-        src = mixin_dir / f"{name}.java"
-        head = src.read_text(encoding="utf-8", errors="replace")[:4000]
-        if "NOT IN THE CONFIG" in head:
-            continue
         problems.append(f"{name} exista in {mixin_dir} dar nu e numit in {cfg_name}")
 
     build = pathlib.Path(__file__).resolve().parent.parent / "tools" / "ci" / "build_mod.sh"

@@ -87,19 +87,12 @@ jobs:
       # caveat rather than the number being quoted without it.
       - name: rebuild the server modpack from the manifest, hashes checked
         timeout-minutes: 15
-        env:
-          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -euo pipefail
           rm -rf bench/lineup/modpack/mods
-          mkdir -p bench/lineup/modpack/mods
-          # fetch_server_mods.py refuses by design (exit 2) since the owner mod
-          # rule -- same switch hold.yml uses: the owner release, sha-verified.
-          gh release download mods -R "${MODS_REPO:-iZentric/horasio-mods}" -D bench/lineup/modpack/mods --clobber
-          python3 tools/ci/owner_mod_set.py verify bench/lineup/modpack/mods
-          rm -f bench/lineup/modpack/mods/connectivity-*.jar
+          python3 tools/ci/fetch_server_mods.py
           n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l)
-          echo "$n server mods from the owner release"
+          echo "$n server mods from the manifest"
           ls -l bench/lineup/modpack/mods 2>/dev/null | tail -n +2 | awk '{print "  " $9, $5, "bytes"}' | head -40
           if [ "$n" -lt 9 ]; then
             echo "::error::only $n server jars; nine are server-safe after the three renderer jars are excluded. Capacity measured on this would be a measurement of a nearly empty server."

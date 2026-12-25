@@ -92,20 +92,6 @@ SETTINGS: list[tuple[str, str, dict[str, str], str]] = [
     ("bukkit.yml", "ticks-per.autosave", {"safe": "6000", "fast": "6000", "extreme": "0"},
      "0 disables periodic autosave. Only safe WITH the chunk write settings above and "
      "a scheduled restart; otherwise one crash is one lost day."),
-    # The triggered dump of 2026-12-20 caught the main thread inside
-    # WorldEntitySpawner over every loaded chunk while 100 players moved. The
-    # spawn pass costs what the limits allow it to cost: fewer entities per
-    # cap = fewer entities touched per cycle, and the caps are what a weak
-    # host is actually short of.
-    ("bukkit.yml", "spawn-limits.monsters", {"safe": "70", "fast": "50", "extreme": "30"},
-     "Vanilla default is 70 per world. 50 keeps nights dangerous with a hundred "
-     "players spread out; 30 is for a host that cannot tick the mobs it asks for."),
-    ("bukkit.yml", "spawn-limits.animals", {"safe": "10", "fast": "8", "extreme": "5"},
-     "Passive mobs are farmed, not fought: the cap mostly sets how many entities "
-     "the spawn pass and the activation range must walk every cycle."),
-    ("bukkit.yml", "spawn-limits.water-animals", {"safe": "15", "fast": "8", "extreme": "4"},
-     "The water pass runs on its own tick group; halving the cap halves what it "
-     "touches, and fish are the least missed mob on a roleplay server."),
 
     # ---- spigot.yml -------------------------------------------------------
     ("spigot.yml", "world-settings.default.view-distance", {"safe": "8", "fast": "6", "extreme": "4"},

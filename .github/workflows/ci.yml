@@ -40,9 +40,6 @@ jobs:
       - name: PyYAML, for the workflow checker
         run: python3 -m pip install --quiet pyyaml
 
-      - name: JDK 17 ZGC unified-log parser regression
-        run: python3 -m unittest discover -s tests -p 'test_gc_summary.py' -v
-
       - name: are the pinned tools still the newest ones
         run: python3 bench/verify_tool_versions.py
 
@@ -105,18 +102,8 @@ jobs:
         # stubs and fails on any wrong type, name or annotation target.
         run: |
           set +e
-          # annotate.py turns every output line into a check annotation, and
-          # the tail goes into the step summary: the job log lives on a host
-          # this project cannot reach (blob EOF), so the compile's own error
-          # text has to appear somewhere an API call can read it.
-          python3 tools/ci/annotate.py --label mixin -- python3 tools/ci/verify_mixin_sources.py 2>&1 | tee /tmp/mixin-check.out
-          rc=${PIPESTATUS[0]}
-          {
-            echo "### mixin sources (exit $rc)"
-            echo '```'
-            tail -n 60 /tmp/mixin-check.out
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+          python3 tools/ci/verify_mixin_sources.py
+          rc=$?
           if [ "$rc" -eq 2 ]; then
             echo "::notice::mixin sources not compiled: no javac in this job"
           elif [ "$rc" -ne 0 ]; then

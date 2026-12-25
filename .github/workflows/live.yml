@@ -867,8 +867,8 @@ jobs:
               || echo "   (dmesg nu se poate citi fara root, sau nu s-a intamplat nimic)"
             sudo -n journalctl -k --no-pager 2>/dev/null | grep -iE "oom|killed process" | tail -10 || true
             echo '```'
-          } > bench/live/MEMORY.md
-          cat bench/live/MEMORY.md
+          } > /tmp/MEMORY.md
+          cat /tmp/MEMORY.md
 
       - name: cat costa pluginurile langa moduri (A/B, aceeasi masina)
         continue-on-error: true
@@ -906,7 +906,6 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
-          mkdir -p bench/live
           {
             echo "# De ce nu a ajuns la Done"
             echo
@@ -958,8 +957,8 @@ jobs:
             cd "$D" || exit 0
             timeout 20 java -Xms1G -Xmx1G -jar server.jar nogui 2>&1 | head -30 || echo "(a expirat sau a esuat rc=$?)"
             echo '```'
-          } > bench/live/WHY-NOT-DONE.md
-          cat bench/live/WHY-NOT-DONE.md
+          } > /tmp/WHY-NOT-DONE.md
+          cat /tmp/WHY-NOT-DONE.md
 
       - name: de ce 'Loaded 0 plugin(s)' cu 14 jaruri in plugins/
         if: always()
@@ -967,7 +966,6 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
-          mkdir -p bench/live
           {
             echo "# De ce zero pluginuri, cu 14 jaruri pe disc"
             echo
@@ -1028,8 +1026,8 @@ jobs:
             echo '```'
             grep -iE "plugin" "$D/live.log" 2>/dev/null | grep -viE "^\s*$" | head -25 || echo "nimic"
             echo '```'
-          } > bench/live/WHY-NO-PLUGINS.md
-          cat bench/live/WHY-NO-PLUGINS.md
+          } > /tmp/WHY-NO-PLUGINS.md
+          cat /tmp/WHY-NO-PLUGINS.md
 
       - name: scrie starea in repo
         if: always()
@@ -1037,7 +1035,6 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
-          mkdir -p bench/live
           ip="$(curl -fsS --max-time 6 https://api.ipify.org 2>/dev/null || echo '?')"
           {
             echo "# Serverul live"
@@ -1072,8 +1069,8 @@ jobs:
             echo "- \`connection refused\` = nu asculta (uita-te in live.log)"
             echo "- \`connection timed out\` = asculta, dar firewall-ul opreste"
             echo "- \`not whitelisted\` = nick-ul nu e in whitelist.json"
-          } > bench/live/LIVE.md
-          cat bench/live/LIVE.md
+          } > /tmp/LIVE.md
+          cat /tmp/LIVE.md
           echo
           echo "== ultimele linii"
           tail -15 "$D/live.log" 2>/dev/null || true
@@ -1131,22 +1128,43 @@ jobs:
           ( crontab -l 2>/dev/null | grep -v -e resurrect.sh -e lag-hourly.sh || true; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1"; echo "17 * * * * $D/lag-hourly.sh >> $D/lag-hourly.log 2>&1" ) | crontab - || echo "crontab refuzat"
           echo "::notice::cron: $(crontab -l 2>/dev/null | grep -c resurrect | head -1 || true) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly | head -1 || true) lag-hourly | proba: $("$D/lag-hourly.sh" 2>/dev/null; tail -2 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ')"
 
-      - name: urca in repo
+      - name: posta starea pe issue, nu in repo
         if: always()
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -uo pipefail
-          source tools/ci/identity.sh 2>/dev/null || true
-          identify bench 2>/dev/null || true
-          git config user.email "${GITHUB_ACTOR:-live}@users.noreply.github.com" 2>/dev/null || true
-          git config user.name "${GITHUB_ACTOR:-live}" 2>/dev/null || true
-          for f in bench/live/LIVE.md bench/live/WHY-NOT-DONE.md bench/live/WHY-NO-PLUGINS.md bench/live/PLUGIN-COST.json bench/live/MEMORY.md; do
-            [ -f "$f" ] && git add -f "$f" 2>/dev/null || true
-          done
-          git commit -q -m "live: stare ($(date -u +%FT%TZ))" -- bench/live/ 2>/dev/null \
-            || bash tools/ci/commit.sh -m "live: serverul e sus ($(date -u +%FT%TZ))" 2>/dev/null \
-            || echo "::warning::starea nu s-a putut commita"
-          for a in 1 2 3 4 5; do
-            git push origin "HEAD:$GITHUB_REF_NAME" && break
-            sleep 4; git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" || true
-          done
+          D="$HOME/live-server"
+          ip="$(curl -fsS --max-time 6 https://api.ipify.org 2>/dev/null || echo '?')"
+          {
+            echo "## Rulare ${{ github.run_number }} — $(date -u +%FT%TZ)"
+            echo ""
+            echo "- adresa: \`$ip:25574\` | answering: $(cat "$D/answering" 2>/dev/null || echo '?')"
+            echo "- java.pid: $(cat "$D/java.pid" 2>/dev/null || echo '-') | watchdog: $(cat "$D/pid" 2>/dev/null || echo '-')"
+            echo "- moduri: $(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) | pluginuri: $(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l)"
+            echo "- memorie server: $(ps -o rss= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}' || echo '?')"
+            echo "- lag total: $(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true)"
+            echo ""
+            echo '```'
+            tail -5 "$D/live.log" 2>/dev/null || true
+            echo '```'
+          } > /tmp/issue-stare.md
+          # Starea traieste pe issue #68 (API + secret), nu in fisier nou in repo:
+          # asa diff-ul branch-ului nu mai creste la fiecare rulare.
+          python3 - <<'PYIS'
+          import json, os, pathlib, urllib.request
+          body = pathlib.Path("/tmp/issue-stare.md").read_text(encoding="utf-8", errors="replace")
+          tok = os.environ.get("GH_TOKEN", "")
+          url = "https://api.github.com/repos/Game-Nation/horasio/issues/68/comments"
+          req = urllib.request.Request(url, data=json.dumps({"body": body}).encode(), headers={
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + tok,
+              "Content-Type": "application/json",
+              "User-Agent": "horasio-live"}, method="POST")
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  print("issue #68: comentariu postat, HTTP", r.status)
+          except Exception as e:
+              print("issue post esuat, continuam:", e)
+          PYIS
