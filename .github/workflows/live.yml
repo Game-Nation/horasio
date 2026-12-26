@@ -39,6 +39,8 @@ on:
     # fiecare rulare a statusului masoara LAG/LOAD/TOP/CHAT si pune notice.
     - cron: "17 * * * *"
   push:
+    branches:
+      - "**"
     paths:
       - "live/START.json"
       - "live/START"

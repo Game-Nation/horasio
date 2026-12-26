@@ -17,6 +17,8 @@ name: lineup (every hybrid, stock vs rust, ranked)
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       # THE WHOLE LINEUP IS EXPENSIVE (18 cells x 3 levels, hours). It must not
       # be triggered by an edit to a tool both workflows share -- that is how a

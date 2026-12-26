@@ -37,6 +37,8 @@ on:
   # the pair runs with whatever it says. Keeping it a separate file means a push
   # to it never looks like a code change.
   push:
+    branches:
+      - "**"
     paths:
       - .github/pair-request.json
 

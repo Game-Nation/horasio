@@ -51,6 +51,8 @@ on:
   # and why the 404 survived it. fast-anything.yml was the proof: its paths
   # include its own filename, it ran when pushed, and it became dispatchable.
   push:
+    branches:
+      - "**"
     paths:
       # ONLY this file (2026-12-23, after #660/#662/#669 were murdered): a
       # push-triggered hold starts with EMPTY inputs, skips in under two

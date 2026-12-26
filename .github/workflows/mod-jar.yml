@@ -13,6 +13,8 @@ name: mod jar (build it and load it in a real server)
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       # Include every input to the clean-checkout artifact build. In particular,
       # `scripts/build.sh` is the documented clean-checkout entrypoint; changing

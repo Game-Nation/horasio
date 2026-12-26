@@ -23,6 +23,8 @@ name: kernel tests
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - native/**
       - .github/workflows/kernel-tests.yml

@@ -47,6 +47,8 @@ on:
         type: string
         default: ""
   push:
+    branches:
+      - "**"
     paths:
       - tools/ci/**
       - mods/oxihybrid-core/**
