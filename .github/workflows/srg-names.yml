@@ -26,24 +26,38 @@ jobs:
       - name: resolve + fetch the mappings
         run: |
           set -u
-          curl -sSL --retry 3 -o meta.xml \
-            https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/maven-metadata.xml
-          # latest version per channel; official matches the vanilla names.
-          latest() {
-            awk -F'[<>]' -v pat="$1" '$3 ~ pat { last=$3 } END { print last }' meta.xml
-          }
-          V=$(latest '1\.16\.5-official-[0-9]')
-          [ -z "$V" ] && V=$(latest '1\.16\.5-snapshot-[0-9]')
-          [ -z "$V" ] && V=$(latest '1\.16\.5-[0-9]{8}\.[0-9]{6}')
-          echo "resolved: $V"
-          curl -sSL --retry 3 -o maps.zip \
-            "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/mcp_mappings-$V.zip"
-          unzip -o -q maps.zip -d maps
-          curl -sSL --retry 3 -o mcp.zip \
-            https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5/mcp_config-1.16.5.zip
-          unzip -o -q mcp.zip -d mcp
-          ls maps/ | head -8
-          echo "$V" > .live-version.txt
+          mkdir -p .live
+          {
+            echo "== metadata.xml =="
+            curl -sSL --retry 3 -o meta.xml \
+              https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/maven-metadata.xml \
+              || echo "(metadata download failed)"
+            echo "== last 8 versions listed =="
+            grep -o '<version>[^<]*' meta.xml 2>/dev/null | tail -8
+            # latest version per channel; official matches the vanilla names.
+            latest() {
+              awk -F'[<>]' -v pat="$1" '$3 ~ pat { last=$3 } END { print last }' meta.xml 2>/dev/null
+            }
+            V=$(latest '1\.16\.5-official-[0-9]')
+            [ -z "$V" ] && V=$(latest '1\.16\.5-snapshot-[0-9]')
+            [ -z "$V" ] && V=$(latest '1\.16\.5-[0-9]{8}\.[0-9]{6}')
+            echo "== resolved: $V =="
+            echo "$V" > .live-version.txt
+            if [ -n "${V:-}" ]; then
+              curl -sSL --retry 3 -o maps.zip \
+                "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/mcp_mappings-$V.zip" \
+                || echo "(maps download failed)"
+              unzip -o -q maps.zip -d maps || echo "(maps unzip failed)"
+              ls maps/ 2>/dev/null | head -8
+            fi
+            curl -sSL --retry 3 -o mcp.zip \
+              https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5/mcp_config-1.16.5.zip \
+              || echo "(mcp_config download failed)"
+            unzip -o -q mcp.zip -d mcp || echo "(mcp unzip failed)"
+            echo "== files ready =="
+            ls maps/methods.csv mcp/config/joined.tsrg 2>/dev/null
+          } > .live/srg-names.txt 2>&1
+          cat .live/srg-names.txt
 
       - name: join methods.csv with joined.tsrg
         run: |
