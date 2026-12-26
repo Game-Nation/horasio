@@ -13,6 +13,7 @@
 mod jni_common;
 
 use self::jni_common::{pin_long_array, JniEnv, JObject, OnceLog};
+use std::panic::AssertUnwindSafe;
 
 static FIRST_CALL: OnceLog = OnceLog::new();
 
