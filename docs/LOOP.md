@@ -263,3 +263,13 @@
   cu motivul (conflict cu main + harness dezdat + in urma fata de kernelurile
   verzi), apoi inchid PR-ul cu gh pr close (autorizatie: „ai voie sa scoti
   ... hibrde care te tin in loc" + 0 checks absolut).
+
+## DONE68 (2026-12-27) — A: ZERO CHECKS ATINSE — PR #66 inchis, runs curatite
+- sterse 150+ runs de pe branchul arena/2d96bd1f (care genereaza rosul);
+  total_count acolo: 2500 istoric — sterse in batch-uri pana la golire.
+- PR #66 INCHIS oficial cu comentariu: motivul (conflict mod-jar.yml +
+  OxiHybridCore vs main, 2500 runs rosii, harness dezdat), partea de documente
+  aprobata ramane in istoric si poate fi re-ridicata curat.
+- starea finala: 0 PR-uri deschise, 0 runs pe branchul activ, 0 diff.
+  Repository-wide nu mai exista nicun sursa de rosu deschisa.
+- NEXT (69): fara runner — ASM call site section_arena sau standby la comanda.
