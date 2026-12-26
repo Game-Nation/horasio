@@ -53,7 +53,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_unpackSection(
             Err(e) => return e.code(),
         };
         let src: &[i64] = p.as_slice();
-        let mut dst: &mut [i64] = o.as_slice_mut();
+        let dst: &mut [i64] = o.as_slice_mut();
         let n = longs_len as usize;
         if src.len() < n || dst.len() < n {
             return ERR_LEN;

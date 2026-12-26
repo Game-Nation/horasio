@@ -403,3 +403,4 @@
 - fix: AssertUnwindSafe import lipsa (E0425) in jni.rs.
 - fix2: clippy pe jni (needless_mut prin iter_mut, paranteze inutile, # Safety
   pe toate 4 unsafe fn) — aceleasi reguli ca la restul kernelurilor.
+- fix3: ultimul needless_mut (dst nu trebuie mut la binding).
