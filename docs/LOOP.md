@@ -230,3 +230,10 @@
 - rezultat (51983032481): **HELD all 25 × 4 = 100/100, 1800 s**, CPU 6%,
   RSS 3828 MB plat, boot 133 s, login med 27.8 s (flood 100 simultan).
 - scara: 420 ✓ + 900 ✓ + 1800 ✓ = 3/3. NEXT (66): 3600 s × 2, apoi 24 h pe VPS.
+
+## REGULA STATULUI (2026-12-27, owner) — TOTUL DOAR PE GITHUB
+- agentul nu are memorie proprie si nu pastreaza nimic local: dupa fiecare
+  prompt el porneste de la zero si citeste DOAR GitHub-ul (LOOP.md, tag-urile
+  backup/*, releases, issues). Nimic „salvat in agent".
+- ce nu e pe GitHub, nu exista. Verificare: `gh run list` = 0, `git status` curat,
+  starea vie trăiește în tag-uri + releases, nu în chat.
