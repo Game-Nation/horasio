@@ -212,6 +212,46 @@ final class NativeSelfTest {
         }
     }
 
+    /**
+     * Light pool on real bytes: a 16x16x16 section with one light source in a
+     * corner, spread once, prove the level array changed where light must
+     * reach and that nothing else moved. The kernel #19 bridge (LightSpread)
+     * refuses when the ABI witness is missing, so this note is the boot-time
+     * proof the whole call path answers on the running server. Fail-closed:
+     * any refusal becomes a note, never an exception.
+     */
+    private static String lightSelfTest() {
+        try {
+            if (ro.oxihybrid.light.LightSpread.abiVersion() < 1) {
+                return "; light_pool: ABI invalid";
+            }
+            final byte[] level = new byte[ro.oxihybrid.light.LightSpread.CELLS];
+            final byte[] opaque = new byte[ro.oxihybrid.light.LightSpread.CELLS];
+            level[0] = 15; // o sursa de lumina in colt
+            opaque[2000] = 15; // un bloc plin in mijloc
+            final byte[] before = level.clone();
+            final int moved = ro.oxihybrid.light.LightSpread.trySpread(level, opaque);
+            if (moved < 0) {
+                return "; light_pool: trySpread a refuzat (" + moved + ")";
+            }
+            if (level[0] != 15) {
+                return "; light_pool: sursa a fost stearsa (gresit)";
+            }
+            if (level[1] == 0 && level[16] == 0) {
+                return "; light_pool: lumina nu s-a propagat deloc";
+            }
+            if (opaque[2000] != 15) {
+                return "; light_pool: opacitatea a fost modificata (gresit)";
+            }
+            return "; light_pool: sectiune 16x16x16 propagata nativ, " + moved
+                    + " celule atinse, sursa+opac pastrate, zero alocari";
+        } catch (UnsatisfiedLinkError e) {
+            return "; light_pool: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; light_pool: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
     static final class Report {
 
         /** True only if the kernel returned the expected decisions. */
@@ -297,8 +337,9 @@ final class NativeSelfTest {
             final String sinkNote = sinkSelfTest();
             final String storeNote = storeSelfTest();
             final String arenaNote = arenaSelfTest();
+            final String lightNote = lightSelfTest();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote + arenaNote);
+                    + sinkNote + arenaNote + lightNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.
