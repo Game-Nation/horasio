@@ -52,10 +52,12 @@ jobs:
             echo
             if [ ! -d "$D/mods" ]; then echo "nu exista $D/mods pe acest runner ($(whoami)@$(hostname))"; exit 0; fi
             mkdir -p /tmp/stage && rm -f /tmp/stage/jar
+            # asset-ul are nume fix, asa ca iau URL-ul de download direct: mai putini
+            # pasi, fara dublu API call, si box-ul ajunge la github.com (de acolo isi ia jarurile)
+            ASSET=oxihybrid-core-0.1.0.jar
             code=$(curl -sS -L --max-time 240 -o /tmp/stage/jar -w "%{http_code}" \
-              -H "Authorization: Bearer $GITHUB_TOKEN" \
-              -H "Accept: application/octet-stream" \
-              "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$(curl -sS --max-time 60 -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TGT" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((a["id"] for a in d.get("assets",[]) if a["name"].endswith(".jar") and not a["name"].endswith(".sha256")), ""))' 2>/dev/null)")
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/$TGT/$ASSET" 2>/tmp/stage/curl.err)
+            echo "curl HTTP $code · stderr: $(head -c 160 /tmp/stage/curl.err 2>/dev/null)"
             if [ "$code" != "200" ] || [ ! -s /tmp/stage/jar ]; then
               echo "descarcare esuata: HTTP $code, marime $(wc -c < /tmp/stage/jar 2>/dev/null || echo 0) B"
               echo '```'; ls -l /tmp/stage 2>&1 | tail -3; echo '```'; exit 0
@@ -97,7 +99,7 @@ jobs:
             echo '```'
           } > /tmp/stage-report.md 2>&1
           cat /tmp/stage-report.md
-          if grep -q "SCHIMBAT:" /tmp/stage-report.md || grep -q "RESPINS:" /tmp/stage-report.md; then
+          if [ -s /tmp/stage-report.md ]; then
             cat /tmp/stage-report.md > "$SOAK_BODY"
             python3 tools/live/soak-post.py || true
           fi
