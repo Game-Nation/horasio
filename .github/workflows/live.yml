@@ -721,6 +721,9 @@ jobs:
             serial) OXI_GCFLAGS="-Xmx2G -Xms512m -XX:+UseSerialGC" ;;
             *) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=384m" ;;
           esac
+          # GC-ul trebuie masurat, nu banuit: Java 11 scrie pauzele si
+          # reclaim-ul in gc.log (5 fisiere x 16 MB, se rotesc singure).
+          OXI_GCFLAGS="$OXI_GCFLAGS -Xlog:gc:file=$D/gc.log:time,uptime:filecount=5,filesize=16m"
           # Niciun steag gresit nu are voie sa opreasca serverul: il intrebam pe
           # java insusi inainte sa-i dam drumul la lume, si cadem pe linia sigura.
           JVBIN="$(cat "$D/java-path" 2>/dev/null || echo java)"
@@ -1078,7 +1081,16 @@ jobs:
               straini=$(( straini + $(ps -o rss= -p "$orf" 2>/dev/null | tr -d ' ' || echo 0) / 1024 ))
             fi
           done
-          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
+          # GC, in aceeasi rigla cu lag_total: contori cumulative din gc.log.
+          # Diferenta a doua linii = ce s-a intamplat intr-o ora.
+          gcn=0; gtot=0; gmax=0; greal=0
+          if [ -s gc.log ]; then
+            gcn=$(grep -c "Pause" gc.log 2>/dev/null | head -1 || true); gcn=${gcn:-0}
+            gtot=$(grep -oE "[0-9]+\.[0-9]+ms" gc.log 2>/dev/null | sed 's/ms//' | awk '{x+=$1} END{printf "%.0f", x+0}')
+            gmax=$(grep -oE "[0-9]+\.[0-9]+ms" gc.log 2>/dev/null | sed 's/ms//' | sort -g | tail -1 || true); gmax=${gmax:-0}
+            greal=$(grep -oE "[0-9]+M->[0-9]+M" gc.log 2>/dev/null | sed 's/M->/ /;s/M//;s/[^0-9 ]//g' | awk '{a=$1-$2; if(a>0) s+=a} END{printf "%d", s+0}')
+          fi
+          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg) gc_pauze_nr=$gcn gc_pauze_ms=$gtot gc_pauza_maxa_ms=$gmax gc_recoltat_mb=$greal" >> lag-history.txt
           tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
           LAGH
           chmod +x "$D/lag-hourly.sh"
@@ -1102,6 +1114,7 @@ jobs:
             echo "- moduri: $(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) | pluginuri: $(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l)"
             echo "- memorie server: $(ps -o rss= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}' || echo '?')"
             echo "- lag total: $(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true)"
+            echo "- gc: $(tail -1 "$D/lag-history.txt" 2>/dev/null | tr ' ' '\n' | grep -E "^gc_" | sed 's/^gc_//' | paste -sd' ' - || echo 'fara gc.log') | fisier: $(du -m "$D/gc.log" 2>/dev/null | cut -f1 || echo 0) MB"""
             echo ""
             echo '```'
             tail -5 "$D/live.log" 2>/dev/null || true
