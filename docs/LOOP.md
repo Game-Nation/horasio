@@ -426,3 +426,12 @@
   / longi), 8 intrari REALE citite prin PaletteCodec.tryGetEntry (kernel #20).
 - contoare noi in wiringSelfTest: palete citite x sectiuni, bits max vazut.
 - Același run de CI dovedește si fereastra CDN (cache plantat + zi noua).
+
+## DONE81 (2026-12-27) — B: umbra paleta reala compilata in jar; CDN inca bloc (negativ onest, ziua 2)
+- commit 558c6eab9: jar ✓ (shadowPalette compilat), bridge ✓, cargo/fetch ✓.
+- CDN forge la 23:37 UTC inca 403 pe server.jar (~30MB) — a doua zi de
+  bloc; cache-ul ramane plantat, umbra+paleta pornesc impreuna la prima
+  fereastra verde. Nu mai consum rerunuri pe CDN.
+- Contoarele noi (palete citite, bits max) merg in wiringSelfTest — se vor
+  vedea in annotations la primul boot verde, o data cu censul.
+- % functional: ~85%.
