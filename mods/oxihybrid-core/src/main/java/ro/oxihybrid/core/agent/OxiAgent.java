@@ -14,7 +14,8 @@ public final class OxiAgent {
             inst.addTransformer(new EncodeGate(), false);
             inst.addTransformer(new XpGate(), false);
             inst.addTransformer(new TrackerGate(), false);
-            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker gates)");
+            inst.addTransformer(new RegionProbe(), false);
+            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker gates + region probe)");
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }
@@ -215,4 +216,66 @@ public final class OxiAgent {
             }
         }
     }
+
+    /* Sondeaza IO-ul de regiuni: acelasi schimb de instructiune ca EncodeGate, dar
+       pe Descriptorul cu ([BII)I, in clasele de chunk (RegionFile + inner ChunkBuffer).
+       Nu schimba comportamentul: metoda noastra apeleaza inapoi aceeasi metoda JDK. */
+    static final class RegionProbe implements ClassFileTransformer {
+        private static final String TARGET_A = "net/minecraft/world/storage/RegionFile";
+        private static final String TARGET_B = "net/minecraft/world/storage/RegionFile$ChunkBuffer";
+        private static final String HOOK_OWNER = "ro/oxihybrid/core/storage/RegionZipProbe";
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (!TARGET_A.equals(className) && !TARGET_B.equals(className)) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(cr, 0);
+                final int[] dz = {0};
+                final int[] iz = {0};
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                      String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv = super.visitMethod(access, name, desc, signature, exceptions);
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitMethodInsn(int opcode, String owner, String mname, String mdesc, boolean isInterface) {
+                                if (opcode == org.objectweb.asm.Opcodes.INVOKEVIRTUAL
+                                        && "([BII)I".equals(mdesc) && !isInterface) {
+                                    if ("java/util/zip/Deflater".equals(owner) && "deflate".equals(mname)) {
+                                        dz[0]++;
+                                        super.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC, HOOK_OWNER,
+                                                "deflate", "(Ljava/util/zip/Deflater;[BII)I", false);
+                                        return;
+                                    }
+                                    if ("java/util/zip/Inflater".equals(owner) && "inflate".equals(mname)) {
+                                        iz[0]++;
+                                        super.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC, HOOK_OWNER,
+                                                "inflate", "(Ljava/util/zip/Inflater;[BII)I", false);
+                                        return;
+                                    }
+                                }
+                                super.visitMethodInsn(opcode, owner, mname, mdesc, isInterface);
+                            }
+                        };
+                    }
+                }, 0);
+                if (dz[0] + iz[0] > 0) {
+                    System.out.println("OxiAgent: region probe aplicat pe " + className
+                            + ", " + dz[0] + " deflate si " + iz[0] + " inflate blocate");
+                    return cw.toByteArray();
+                }
+                System.out.println("OxiAgent: " + className + " nu are deflate/inflate ([BII)I vizibil");
+                return null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: region probe refuza clasa " + className + ": " + t);
+                return null;
+            }
+        }
+    }
+
 }
