@@ -163,3 +163,31 @@ fn sursa_mai_tare_dupa_propagare_tot_urca() {
         assert_eq!(diferenta(&citeste(&g), &oracle), None, "seed {}: a doua pasa de lumina gresita", seed);
     }
 }
+
+#[test]
+fn drumul_nativ_canta_cu_oracle_pe_acelasi_byte_array() {
+    // Calea JNI prinde formatul pe care il vede Java: siruri de 4096 de octeti,
+    // niveluri in si niveluri afara, acelasi buffer. Testul apasa exact aceiasi
+    // intrare prin load_from/write_to si o compara cu oracle-ul.
+    for seed in 0..10u64 {
+        let (mut g, nivel, opac) = cladeste(seed * 211 + 3, 70, seed % 2 == 0);
+        let mut oracle = nivel.clone();
+        bruteforce(&mut oracle, &opac);
+        let bytes_opac: Vec<u8> = opac.iter().map(|o| if *o { 1 } else { 0 }).collect();
+        let mut gazda = nivel.clone();
+        assert!(g.load_from(&gazda, &bytes_opac), "load_from a respins o sectiune valida");
+        g.spread_serial();
+        assert!(g.write_to(&mut gazda), "write_to a respins un buffer valid");
+        assert_eq!(diferenta(&gazda, &oracle), None, "seed {}: calea nativa difera de oracle", seed);
+    }
+}
+
+#[test]
+fn o_intrare_gresita_nu_panicheaza() {
+    let mut g = LightGrid::new();
+    assert!(!g.load_from(&[0u8; 10], &[0u8; 10]), "sectiune mai mica trebuie refuzata");
+    let mut buffer = vec![0u8; 3];
+    assert!(!g.write_to(&mut buffer), "iesire mai mica trebuie refuzata");
+    assert!(g.load_from(&vec![0u8; CELLS], &vec![0u8; CELLS]), "sectiuna valida trebuie acceptata");
+    assert_eq!(g.spread_serial(), 0, "o lume fara lumina nu are ce propaga");
+}

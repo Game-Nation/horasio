@@ -106,6 +106,35 @@ fn main() {
         esantion.push((n, per_lot));
     }
     let baza = esantion[0].1;
+
+    // drumul nativ exact cum il vede JVM-ul: aceiasi byte[4096], in si afara
+    let mut nivel = vec![0u8; 4096];
+    let mut opac = vec![0u8; 4096];
+    let mut nativ = LightGrid::new();
+    nativ.load_from(&nivel, &opac);
+    nativ.spread_serial();
+    let inainte2 = ALLOCS.load(Ordering::Relaxed);
+    let t2 = Instant::now();
+    const APELE: usize = 4000;
+    let mut munci_nativ = 0usize;
+    for s in 0..APELE {
+        for (i, v) in nivel.iter_mut().enumerate() {
+            *v = if i % 97 == 0 { 14 } else { 0 };
+        }
+        for (i, v) in opac.iter_mut().enumerate() {
+            *v = if i % 4093 == 0 { 1 } else { 0 };
+        }
+        let _ = s;
+        if nativ.load_from(&nivel, &opac) {
+            munci_nativ += nativ.spread_serial();
+        }
+        let _ = nativ.write_to(&mut nivel);
+    }
+    let d_nativ = t2.elapsed().as_nanos() as f64 / APELE as f64 / 1000.0;
+    let aloc_nativ = ALLOCS.load(Ordering::Relaxed).saturating_sub(inainte2);
+    raporte(format!("apel_nativ_microsecunde: {:.2}", d_nativ));
+    raporte(format!("apel_nativ_celule_ultimele: {}", munci_nativ));
+    raporte(format!("alocari_4000_apele_nativ: {}", aloc_nativ));
     raporte(format!("sectiuni_per_lot: {}", SECTIUNI));
     raporte(format!("suma_lumina_referinta: {}", suma_referinta));
     raporte(format!("suma_lumina_serial: {}", suma_serial));

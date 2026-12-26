@@ -16,6 +16,9 @@
 //! Lumina intre sectiuni ramane in Java pana cand contractul JNI duce si
 //! frontierele; altfel as masura un castig pe jumatate din problema.
 
+pub mod jni;
+
+
 /// latura unei sectiuni
 pub const SECTION: usize = 16;
 /// celule intr-o sectiune
@@ -257,4 +260,43 @@ pub fn spread_parallel(grids: &mut [LightGrid], muncitori: usize) -> usize {
 /// s-a oprit unde trebuie, nu unde mi-a convenit mie.
 pub fn reached(grid: &LightGrid) -> usize {
     (0..CELLS).filter(|i| grid.level(*i) > 0).count()
+}
+
+impl LightGrid {
+    /// Incarca o sectiune asa cum o vede JVM-ul: `level` cu nivelurile curente
+    /// (0 = intuneric) si `opaque` masca de blocuri. Fara alocare dupa
+    /// incalzire -- `reset` pastreaza capacitatea bucketurilor, iar sursele
+    /// rezulta din nivelurile existente, deci Java nu mai trimite o lista de
+    /// surse separat.
+    pub fn load_from(&mut self, level: &[u8], opaque: &[u8]) -> bool {
+        if level.len() != CELLS || opaque.len() != CELLS {
+            return false;
+        }
+        self.reset();
+        let mut max = 0u8;
+        for (i, (&l, &o)) in level.iter().zip(opaque.iter()).enumerate() {
+            self.level[i] = l;
+            self.opaque[i] = o != 0;
+            if l > max {
+                max = l;
+            }
+        }
+        self.max_level = max;
+        for i in 0..CELLS {
+            let l = self.level[i];
+            if l > 0 && !self.opaque[i] {
+                self.push(i, l);
+            }
+        }
+        true
+    }
+
+    /// Scrierezultatul in sirul dat de JVM, la loc in aceeasi sectiune de memorie.
+    pub fn write_to(&self, out: &mut [u8]) -> bool {
+        if out.len() != CELLS {
+            return false;
+        }
+        out.copy_from_slice(&self.level);
+        true
+    }
 }
