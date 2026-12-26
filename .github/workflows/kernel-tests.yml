@@ -126,6 +126,24 @@ jobs:
       # experiment with different numbers. The bench re-checks byte parity
       # while timing and exits 1 if the two paths ever disagree, so a wrong
       # vector path is RED here, not a pretty speedup.
+      # section_arena: arena (off-heap block, reused) vs the heap shape
+      # (512 fresh sections per round = the churn a collector must reclaim).
+      # Same byte work, same round count; the printed number is the per-round
+      # cost in microseconds on this runner. Kernel-internal, not a tick claim.
+      - name: section_arena arena vs heap churn (us/round)
+        if: always()
+        run: |
+          set -o pipefail
+          rc=0
+          cargo test --manifest-path native/Cargo.toml -p oxihybrid-section-arena \
+            --release -- --nocapture bench_arena_vs_heap_churn \
+            > /tmp/arena-bench.log 2>&1 || rc=$?
+          grep SECTION_ARENA_BENCH /tmp/arena-bench.log | while IFS= read -r l; do
+            echo "::notice title=section_arena bench::$l"
+          done
+          grep SECTION_ARENA_BENCH /tmp/arena-bench.log || true
+          exit $rc
+
       - name: entity_cull scalar vs sse2 (ns/box)
         run: |
           set -o pipefail

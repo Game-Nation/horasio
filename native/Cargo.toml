@@ -18,6 +18,11 @@ members = [
     # positions, which is the shape that makes Rust win instead of losing to
     # JNI crossing cost (see spatial_hash at 0.59x for the losing shape).
     "kernels/cramming",
+    # section_arena is the ForgeRust SectionArena/ChunkCompact plan,
+    # reimplemented as an idea: chunk-section bytes live off-heap, GC-invisible,
+    # with stable handles, compact and trim. Nothing here touches a tick path;
+    # the win it targets is old-gen GC work on a 24-hour server.
+    "kernels/section_arena",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",

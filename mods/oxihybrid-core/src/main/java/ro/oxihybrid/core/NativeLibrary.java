@@ -110,6 +110,16 @@ public final class NativeLibrary {
      */
     public static native int packetBound(int inputLen);
 
+    /**
+     * The whole section-arena surface in one opcode-dispatched call: off-heap
+     * chunk-section storage with stable handles (the ForgeRust plan,
+     * reimplemented). Returns {@code >= 0} on success (created id, new handle,
+     * byte count, moved count or new capacity) and {@code < 0} on refusal.
+     * {@code arg} is the arena id, or {@code (id << 32) | handle} for the ops
+     * that take both.
+     */
+    public static native long sectionArena(int op, long arg, byte[] data, int[] out);
+
     // ---------------------------------------------------------------------
     // State the performance kernels need. Deliberately not a getter chain:
     // three fields and one counter, because a fallback that is never counted is
