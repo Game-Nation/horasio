@@ -219,3 +219,15 @@
   injectie ALOAD0+INVOKESTATIC fara branch/frame), javadoc `*/` care strica
   mod-jar build (prins de runul celuilalt agent, corectat afa538f).
 - n=66 cele2 exit1 = pasii A/B (coe) — jobul per total SUCCESS.
+
+## DONE63 (2026-12-26) — D: TEST CERUT DE OWNER — Mohist+rust 100/100 HELD, CPU 12%
+- doua hold-uri dispatch-uite pe aceeasi retea (mohist-pack-perf, rampa 30-60-100,
+  walk, heap 3G, spacing500, 7 min hold la varf):
+  (1) mineflayer: BROKE la shard 25, 63/100 conectati (bot-side, discriminatorul
+  cunoscut din loop 33), CPU 21%, login med 4.4s, boot 82s.
+  (2) protocol bots: **HELD all 25 x4 shards = 100/100, 420s**, 100 conectati,
+  CPU **12%** (0.5/4 nuclee), RSS 3.8 GB, login med 5.7s p95 14s, boot 128s,
+  ASM gates active (xp gate pe ExperienceOrbEntity) — run 51967345593.
+- RASPUNS owner: cel mai bun = **Mohist + rust (mohist-pack-perf)**; 24h
+  endurance = uratoarea replica (runuri consecutive de 7-20 min + VPS).
+- runs sterse la final (regula 0 checks); numerele raman aici.
