@@ -120,8 +120,35 @@ fn grila_canta_cu_oracle_pe_intrari_aleatorii() {
 
         assert_eq!(p.count.iter().sum::<i32>(), total_inainte, "conservare runda {}", runda);
         assert_eq!(c_or.iter().sum::<i32>(), total_inainte, "conservare oracle runda {}", runda);
-        assert_eq!(plan_grid.iter().map(|m| m.delta).sum::<i32>(),
-                   oracle.iter().map(|m| m.delta).sum::<i32>(),
-                   "grila a contopit alt volum ca oracle, runda {}", runda);
+        // MODE_VANILLA: amandoi iau PRIMUL candidat care incapa, dar ordinea
+        // candidatilor difera (grila pe celule, oracle pe index global), deci
+        // volumul nu e comparabil; ceea ce e comparabil e LEGALITATEA si faptul
+        // ca grila nu rateaza un vecin pe care oracle-ul il vede.
+        for m in &plan_grid {
+            assert_ne!(m.to, m.from, "self-merge runda {}", runda);
+            assert_eq!(item[m.to as usize], item[m.from as usize], "id diferit runda {}", runda);
+            assert_eq!(tag[m.to as usize], tag[m.from as usize], "NBT diferit runda {}", runda);
+            assert!((x[m.to as usize] - x[m.from as usize]).abs() <= 1.0 + 1e-9, "prea departe runda {}", runda);
+            assert!((z[m.to as usize] - z[m.from as usize]).abs() <= 1.0 + 1e-9, "prea departe runda {}", runda);
+        }
+        assert_eq!(plan_grid.is_empty(), oracle.is_empty(), "grila rateaza un vecin, runda {}", runda);
+        // MODE_CAP umple fiecare tinta pana la limita, deci ordinea candidatului
+        // nu mai schimba totalul: aici volumul SE compara batat-cu-bat.
+        let mut cg = count.clone();
+        let mut mg = vec![-1i32; n];
+        let mut pc = Pen { x: x.clone(), y: y.clone(), z: z.clone(), w: w.clone(), h: h.clone(),
+                           item: item.clone(), tag: tag.clone(), age: age.clone(), alive: al.clone(),
+                           max_stack: mx.clone(), count: cg.clone(), merged: mg.clone() };
+        let plan_cap = go(&mut pc, MODE_CAP);
+        let mut co = count.clone();
+        let mut mo = vec![-1i32; n];
+        let mut it2 = Items { x: &x, y: &y, z: &z, w: &w, h: &h, item: &item, tag: &tag, age: &age,
+                              alive: &al, max_stack: &mx, count: &mut co, merged_into: &mut mo };
+        let mut oracle_cap = Vec::new();
+        bruteforce(&mut it2, MODE_CAP, &mut oracle_cap);
+        assert_eq!(plan_cap.iter().map(|m| m.delta).sum::<i32>(),
+                   oracle_cap.iter().map(|m| m.delta).sum::<i32>(),
+                   "cap-mode: volum diferit fata de oracle, runda {}", runda);
+        assert_eq!(pc.count.iter().sum::<i32>(), total_inainte, "conservare cap runda {}", runda);
     }
 }
