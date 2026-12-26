@@ -632,9 +632,17 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
+          # skip-restart e o optiune de confort, nu o garantie. Daca java nu traieste,
+          # sari peste el oricum: un server mort nu se ignora pentru ca un fisier
+          # a ramas pe disc. (01:15: am lasat serverul jos cu un steag GC stramb.)
+          JP="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
           if [ -f "$D/skip-restart" ]; then
-            echo "skip-restart: serverul deja ruleaza, surse neschimbate — pasul de boot se sare"
-            exit 0
+            if [ "$JP" != "0" ] && kill -0 "$JP" 2>/dev/null; then
+              echo "skip-restart: java live (pid $JP), surse neschimbate"
+              exit 0
+            fi
+            echo "skip-restart IGNORAT: java pid ${JP} nu traieste — porneste oricum"
+            rm -f "$D/skip-restart"
           fi
           find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
           echo "boot.src=$(cat "$D/boot.src")"
@@ -687,8 +695,17 @@ jobs:
           export OXI_CP="$D/guava31.jar:$D/failureaccess.jar:$D/server.jar"
           export OXI_MAIN=net.minecraftforge.server.ServerMain
           OXI_AGENT=""
+          # Un jar de mod NU e automat si agent. Fara Premain-Class in manifest,
+          # -javaagent opreste JVM-ul inainte de "Loading libraries":
+          #   Failed to find Premain-Class manifest attribute / agent library failed to init
+          # si serverul nu porneste deloc (02:13: a fost exact asta, 20 de minute jos).
+          # Decii il intreb pe manifest inainte; daca nu e agent, il las ca mod si
+          # serverul porneste oricum — un agent absent e mai bun decat un server mort.
           for cand in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
-            if [ -s "$cand" ]; then
+            if [ ! -s "$cand" ]; then
+              continue
+            fi
+            if python3 "$GITHUB_WORKSPACE/tools/live/has-premain.py" "$cand" >/dev/null 2>&1; then
               OXI_AGENT="-javaagent:$cand"
               for other in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
                 [ "$other" = "$cand" ] && continue
@@ -696,9 +713,37 @@ jobs:
               done
               break
             fi
+            echo "   AVERTISMENT: $(basename "$cand") nu are Premain-Class in manifest — NU-l pun ca -javaagent"
           done
           echo "OXI_AGENT=${OXI_AGENT:-nu gasit in mods/}"
-          export OXI_FLAGS="-Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=384m -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
+          # GC-ul se alege din fisierul live/GC al ref-ului, ca sa putem face A/B
+          # pe aceeasi masina fara sa atingem branchul: g1 ( curent, dovedit) sau
+          # zgc / shenandoah (pauze sub 1 ms, pretul platit in throughput).
+          # Citim din checkout, NU din $D: in pasul acesta cwd-ul e $HOME/live-server,
+          # deci un "cat live/GC" relative intoarce gol si cade in cazual g1.
+          GC="$(cat "$GITHUB_WORKSPACE/live/GC" 2>/dev/null || echo g1)"
+          # Java 11 cere -XX:+UnlockExperimentalVMOptions INAINTE de G1NewSizePercent;
+          # altfel JVM-ul refuzsa sa se creeze si serverul nu mai pornea deloc.
+          UNLOCK="-XX:+UnlockExperimentalVMOptions"
+          case "$GC" in
+            zgc) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseZGC" ;;
+            shenandoah) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseShenandoahGC" ;;
+            serial) OXI_GCFLAGS="-Xmx2G -Xms512m -XX:+UseSerialGC" ;;
+            *) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=384m" ;;
+          esac
+          # GC-ul trebuie masurat, nu banuit: Java 11 scrie pauzele si
+          # reclaim-ul in gc.log (5 fisiere x 16 MB, se rotesc singure).
+          OXI_GCFLAGS="$OXI_GCFLAGS -Xlog:gc:file=$D/gc.log:time,uptime:filecount=5,filesize=16m"
+          # Niciun steag gresit nu are voie sa opreasca serverul: il intrebam pe
+          # java insusi inainte sa-i dam drumul la lume, si cadem pe linia sigura.
+          JVBIN="$(cat "$D/java-path" 2>/dev/null || echo java)"
+          if ! "$JVBIN" $OXI_GCFLAGS -version >/dev/null 2>&1; then
+            echo "steagurile GC pentru '$GC' au fost RESINSE de JVM — revin la linia sigura dovedita"
+            GC="sigur"
+            OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50"
+          fi
+          echo "colector GC: $GC"
+          export OXI_FLAGS="$OXI_GCFLAGS -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
           setsid nohup "$D/run-live.sh" >/dev/null 2>&1 < /dev/null &
           # `$!` e PID-ul procesului setsid, care devine run-live.sh (un bash
           # de ~3 MB). JVM-ul e copilul LUI. De aceea "memorie: 3 MB" aparea
@@ -1046,7 +1091,16 @@ jobs:
               straini=$(( straini + $(ps -o rss= -p "$orf" 2>/dev/null | tr -d ' ' || echo 0) / 1024 ))
             fi
           done
-          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
+          # GC, in aceeasi rigla cu lag_total: contori cumulative din gc.log.
+          # Diferenta a doua linii = ce s-a intamplat intr-o ora.
+          gcn=0; gtot=0; gmax=0; greal=0
+          if [ -s gc.log ]; then
+            gcn=$(grep -c "Pause" gc.log 2>/dev/null | head -1 || true); gcn=${gcn:-0}
+            gtot=$(grep -oE "[0-9]+\.[0-9]+ms" gc.log 2>/dev/null | sed 's/ms//' | awk '{x+=$1} END{printf "%.0f", x+0}')
+            gmax=$(grep -oE "[0-9]+\.[0-9]+ms" gc.log 2>/dev/null | sed 's/ms//' | sort -g | tail -1 || true); gmax=${gmax:-0}
+            greal=$(grep -oE "[0-9]+M->[0-9]+M" gc.log 2>/dev/null | sed 's/M->/ /;s/M//;s/[^0-9 ]//g' | awk '{a=$1-$2; if(a>0) s+=a} END{printf "%d", s+0}')
+          fi
+          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg) gc_pauze_nr=$gcn gc_pauze_ms=$gtot gc_pauza_maxa_ms=$gmax gc_recoltat_mb=$greal" >> lag-history.txt
           tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
           LAGH
           chmod +x "$D/lag-hourly.sh"
@@ -1070,6 +1124,7 @@ jobs:
             echo "- moduri: $(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) | pluginuri: $(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l)"
             echo "- memorie server: $(ps -o rss= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}' || echo '?')"
             echo "- lag total: $(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true)"
+            echo "- gc: $(tail -1 "$D/lag-history.txt" 2>/dev/null | tr ' ' '\n' | grep -E "^gc_" | sed 's/^gc_//' | paste -sd' ' - || echo 'fara gc.log') | fisier: $(du -m "$D/gc.log" 2>/dev/null | cut -f1 || echo 0) MB"""
             echo ""
             echo '```'
             tail -5 "$D/live.log" 2>/dev/null || true
