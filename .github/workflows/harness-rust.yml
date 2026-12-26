@@ -27,6 +27,15 @@ jobs:
             cargo test --manifest-path native/Cargo.toml -p "$CRATA" 2>&1 | tail -40
             echo "### clippy $CRATA (aceasi rigla ca CI: -D warnings)"
             cargo clippy --manifest-path native/Cargo.toml -p "$CRATA" --lib 2>&1 | tail -30
+            nume=${CRATA#oxihybrid-}
+            dir=native/kernels/${nume//-/_}
+            for ex in "$dir"/examples/*.rs; do
+              [ -e "$ex" ] || continue
+              ne=$(basename "$ex" .rs)
+              echo "--- exemplu: $ne"
+              cargo run --release --manifest-path native/Cargo.toml -p "$CRATA" --example "$ne" 2>&1 | tail -20
+            done
+          } > /tmp/harness.txt 2>&1
           } > /tmp/harness.txt 2>&1
           tail -3 /tmp/harness.txt
       - name: publica rezultatul pe issue 68
