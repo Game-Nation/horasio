@@ -182,13 +182,17 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_item_ItemStackMerge_abiVersion(
     1
 }
 
-/// Simbolul plat pe care build_mod.sh il probeaza inainte sa puna lib-ul in jar.
-/// Fara el, libraria e ignorata (a fost motivul pentru care 9 `.so` au fost
-/// impachetati si niciunul incarcat).
+/// Martorul de ABI pe care `tools/ci/build_mod.sh` il cauta in fiecare `.so`.
+/// Fara simbolul asta lib-ul ajunge in jar dar nu poate fi incarcat de
+/// `NativeProbe`, si boot-ul anunta „backend EROARE, ruleaza pe Java pur”.
+/// Numele e impus de clasa care declanseaza incarcarea, nu de acest crate.
 ///
 /// # Safety
-/// Apelat de C prin `dlsym`; nu atinge nada.
+/// Apelat de JVM; intoate o constanta, nu dereferentzeaza nimic.
 #[no_mangle]
-pub unsafe extern "C" fn nativeAbiVersion() -> i32 {
+pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion(
+    _env: JniEnv,
+    _clazz: JObject,
+) -> i32 {
     1
 }
