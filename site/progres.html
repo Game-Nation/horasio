@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Progres real, verificat · OxiHybrid</title>
+<meta name="description" content="Starea masurata a proiectului: 19 nuclee Rust intr-un jar, racheta de performanta pe box, ce e dovedit si ce nu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg2:#0e131a; --panel:#121821; --line:#1d2733; --line2:#26313f;
+  --fg:#f2f6fa; --fg2:#b9c5d3; --dim:#6f7d8f;
+  --accent:#6db8ff; --rust:#ff8f5e; --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font-family:'Bricolage Grotesque',ui-sans-serif,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1100px 550px at 50% -200px,rgba(255,143,94,.09),transparent 70%);}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
+  background:rgba(10,13,18,.82);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16.5px;letter-spacing:-.02em;margin-right:auto;text-decoration:none}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 14px var(--rust)}
+.nav a.lnk{color:var(--dim);text-decoration:none;font-size:13.5px;font-weight:600;white-space:nowrap}
+.nav a.lnk:hover{color:var(--fg)}
+.nav a.lnk[aria-current]{color:var(--accent)}
+@media(max-width:820px){.nav a.lnk.hide-sm{display:none}}
+.hero{padding:66px 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+  letter-spacing:.09em;text-transform:uppercase;color:var(--rust);
+  border:1px solid rgba(255,143,94,.28);background:rgba(255,143,94,.07);
+  padding:6px 13px;border-radius:999px;margin-bottom:22px}
+h1{font-size:clamp(32px,5.4vw,58px);line-height:1.04;letter-spacing:-.042em;margin:0 0 18px;font-weight:800}
+h1 .grad{background:linear-gradient(100deg,#ff8f5e,#6db8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(16.5px,2.1vw,20px);color:var(--fg2);max-width:62ch;margin:0 0 12px;line-height:1.55}
+section{padding:56px 0}
+h2{font-size:clamp(24px,3.4vw,36px);line-height:1.13;letter-spacing:-.033em;margin:0 0 12px;font-weight:800}
+h2 + .lede2{color:var(--fg2);font-size:16.5px;max-width:62ch;margin:0 0 30px}
+h3{font-size:18px;letter-spacing:-.015em;margin:0 0 9px;font-weight:700}
+p{margin:0 0 14px;color:var(--fg2)}
+p b{color:var(--fg)}
+code{font-family:var(--mono);font-size:12.8px;background:#0d131a;padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.g3{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:660px){.g2,.g3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:22px}
+.card p{font-size:14.5px;margin:0;line-height:1.55}
+.card .badge{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 9px;
+  border-radius:5px;margin-bottom:11px;font-weight:500}
+.badge.done{background:rgba(74,222,128,.12);color:var(--ok);border:1px solid rgba(74,222,128,.25)}
+.badge.part{background:rgba(251,191,36,.12);color:var(--warn);border:1px solid rgba(251,191,36,.25)}
+.badge.next{background:rgba(111,125,143,.12);color:var(--dim);border:1px solid var(--line2)}
+.note{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--warn);
+  border-radius:10px;padding:17px 20px;margin:24px 0;color:var(--fg2);font-size:14.5px;line-height:1.6}
+.note.ok{border-left-color:var(--ok)}
+.note.bad{border-left-color:var(--bad)}
+.note.rust{border-left-color:var(--rust)}
+.note b{color:var(--fg)}
+.note p:last-child{margin-bottom:0}
+pre{background:#06090d;border:1px solid var(--line);border-radius:11px;padding:17px 19px;
+  overflow-x:auto;font-family:var(--mono);font-size:12.7px;line-height:1.7;color:#c4d2e2;margin:0 0 16px}
+pre .c{color:#526175}
+pre .g{color:var(--ok)}
+pre .r{color:var(--rust)}
+pre .b{color:var(--accent)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:none}
+th{color:var(--dim);font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;background:#0c1117;}
+td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:40px 0 52px;color:var(--dim);font-size:13.5px}
+footer a{color:var(--dim);text-decoration:none}
+footer a:hover{color:var(--fg)}
+.fbot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12.5px}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="/">⛏ OxiHybrid</a>
+  <a href="/server.html">Serverul</a>
+  <a href="/">Rezultate</a>
+  <a href="/detalii.html">Detalii</a>
+  <a href="/masurat.html">Măsurat</a>
+  <a href="/rust.html">Rust vs moduri</a>
+  <a href="/progres.html" aria-current="page">Progres</a>
+  <a href="/catalog.html">Catalog</a>
+</div></nav>
+<main><div class="wrap">
+
+<section id="p-cifre"><h2>Cifrele de acum, luate de pe masina</h2>
+<p class="lead">Fiecare rand are o sursa cita in dreapta. Ce nu e masurat scrie explicit „nedovedit" — nu e ascuns in jos de pagina.</p>
+<table class="t"><thead><tr><th>masuratoare</th><th>valoare</th><th>unde e dovada</th></tr></thead><tbody>
+<tr><td>lag nou pe ora („Can't keep up")</td><td><b>0</b> pe 17+ ore</td><td><a href="https://github.com/Game-Nation/horasio/issues/68">issue #68, rapoartele ## SOAK 24H</a></td></tr>
+<tr><td>timp GC ca % din timpul serverului</td><td><b>0,000 %</b> pe fereastra de 5 h (0,557 % pe o ora cu boot)</td><td>tools/ci/ratchet.py, rulat pe box</td></tr>
+<tr><td>GC la boot, inainte / dupa heap adaptiv</td><td>20.870 ms → <b>5.619 ms (−73 %)</b></td><td>Rularea 166 / 167, #68</td></tr>
+<tr><td>pauza maxima GC</td><td>2266 ms → <b>1246 ms (−45 %)</b></td><td>acelasi gc.log</td></tr>
+<tr><td>RSS serverul nostru (userul lui)</td><td><b>2.047 MB</b> cu Xmx2G, 5.296 MB cu Xmx12G (ales, nu scapat)</td><td>RAM java pe user, posted by soak-loop</td></tr>
+<tr><td>moduri + pluginuri functionale</td><td><b>100/100 ×6</b> (20 moduri, 14 pluginuri)</td><td>joc-20261223-1912, #68</td></tr>
+<tr><td>boot</td><td><b>78 s</b></td><td>acelasi raport</td></tr>
+</tbody></table>
+</section>
+
+<section id="p-jar"><h2>Jarul cu tot Rust-ul, intr-un singur fisier</h2>
+<p><code>v-final-7</code> = <b>19 nuclee Rust</b>, <b>17 biblioteci <code>.so</code></b> declarate in manifest, <b>45 de intrari JNI</b>, marime <b>19.691.537 B</b>, sha256 <code>16bc202512ddabcc…</code>. Build verde pas cu pas: <a href="https://github.com/Game-Nation/horasio/actions/runs/52016921732">run 52016921732</a>, publicat: <a href="https://github.com/Game-Nation/horasio/releases/tag/v-final-7">release v-final-7</a>.</p>
+<p>Jarul a fost <b>pus pe server fara restart</b> de acelasi workflow care face rapoartele (verificare Premain-Class si numar de librarii inainte de swap, backup <code>.bak-16</code>): <a href="https://github.com/Game-Nation/horasio/actions/runs/52018570149">run 52018570149</a>. Urmatoarea pornire il ia automat.</p>
+</section>
+
+<section id="p-racheta"><h2>Racheta: nu avem voie sa fim mai inceti ca ieri</h2>
+<p><code>docs/RACHETA.md</code> pune pragurile, <code>tools/ci/ratchet.py</code> le verifica pe <code>lag-history.txt</code> la fiecare raport orar si le posteaza. Prima sentinta reala (23:06Z): lag 0, GC 0 ms/ora, swap 0 MB — singurele incalcari au fost <b>memoria altcuiva de pe aceiasi CPU</b> (20.671 MB in 6 JVM-uri, din care ai nostri 2.047 MB). De atunci masuratoarea are camp <code>rss_al_mei_mb</code>, ca vina sa cada pe cine trebuie.</p>
+</section>
+
+<section id="p-urmeaza"><h2>Ce nu e dovedit, scris inainte sa fie</h2>
+<ul>
+<li><b>2× / 3× jucatori</b> fata de un hibrid fara Rust: testul A/B cu boți pe aceiasi masina ruleaza acum (<a href="https://github.com/Game-Nation/horasio/actions/runs/52020641374">run 52020641374</a>), receipt-ul e in artefactul <code>mf-hold</code> (505 MB), cifrele se posteaza cand jobul de procesare le scoate.</li>
+<li><b>mspt</b>: Mohist nu-l scrie in <code>live.log</code>; vine din boti sau din spark.</li>
+<li><b>8 nuclee fara portă de agent</b> (<code>item_stack</code>, <code>light_pool</code>, <code>stove_cook</code>, <code>spatial_hash</code>, <code>entity_cull</code>, <code>long_map</code>, <code>packet_admit</code>, <code>worldgen_noise</code>): cifrele lor sunt de banc, nu de server, pana la hook.</li>
+</ul>
+</section>
+
+<section id="p-meriti"><h2>Cine a meritat mentionat</h2>
+<p>Ideile luate din proiectele cu Rust sint semnate: <b>ForgeRust</b> (ASTROBLASE) pentru compactorul de chunk-uri reci si sweep-ul sub presiune, <b>PureForgeRust</b> (SlimefunNewHorizons) pentru decompresia in jumatatea timpului si „lasa GC-ul sa scaneze mai putin", <b>FerrumC</b> pentru hash spatial, <b>MCMT</b> si <b>guava</b> pentru poarta de compresie, <b>RustForgeX</b> pentru testul de fundatie (o masuratoare fara document aprinde build-ul). Fisa completa: <code>docs/study/</code>.</p>
+</section>
+
+</div></main>
+
+<footer><div class="wrap">
+  <div class="fbot">
+    <span><a href="index.html">← Acasă</a> · <a href="masurat.html">Măsurători</a> · <a href="rust.html">Rust vs moduri</a></span>
+    <span>Cod: <code>native/kernels/</code> · Issue: <code>#68</code></span>
+  </div>
+</div></footer>
+
+</body>
+</html>

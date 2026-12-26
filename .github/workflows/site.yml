@@ -91,3 +91,24 @@ jobs:
           echo "  python3 tools/ci/problems.py"
           echo "and commit the result. Then publish with the Vercel tools; this"
           echo "repository does not deploy on push."
+
+  deploy:
+    # Pages a fost scos cand has_pages era false si jobul pica la configure-pages.
+    # Acum Pages e pornit: pagina trebuie sa arate cifrele de pe box, nu o promisiune.
+    needs: verify
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4
