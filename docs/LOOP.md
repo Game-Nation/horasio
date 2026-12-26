@@ -219,3 +219,14 @@
   injectie ALOAD0+INVOKESTATIC fara branch/frame), javadoc `*/` care strica
   mod-jar build (prins de runul celuilalt agent, corectat afa538f).
 - n=66 cele2 exit1 = pasii A/B (coe) — jobul per total SUCCESS.
+
+## DONE65 (2026-12-26) — D: ENDURANCE LADDER 30 MIN — 100/100 x 1800s, CPU 6%
+- cercetarea: hold 1800 s a pierdut 33 boti (51973697459) la 'client timed out
+  after 30000 ms' — CPU 4%, RSS plat, zero lag warnings = watchdog-ul
+  harness-ului, nu serverul. keepAlive:false a testat greșit (51978158071):
+  library-ul nu mai răspundea deloc → serverul a dat 100/100 afară ('Timed out').
+  sursa library-ului citită: răspunsul se scrie în același handler cu watchdogul.
+- fix: checkTimeoutInterval 120 s, keepAlive true (commit de18ec1).
+- rezultat (51983032481): **HELD all 25 × 4 = 100/100, 1800 s**, CPU 6%,
+  RSS 3828 MB plat, boot 133 s, login med 27.8 s (flood 100 simultan).
+- scara: 420 ✓ + 900 ✓ + 1800 ✓ = 3/3. NEXT (66): 3600 s × 2, apoi 24 h pe VPS.
