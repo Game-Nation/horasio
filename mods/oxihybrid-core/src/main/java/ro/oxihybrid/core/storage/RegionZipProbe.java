@@ -2,6 +2,7 @@ package ro.oxihybrid.core.storage;
 
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.zip.Deflater;
+import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
 /**
