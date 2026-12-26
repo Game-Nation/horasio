@@ -45,7 +45,11 @@ jobs:
         run: |
           set +e
           D="$HOME/live-server"
-          TGT=v-final-7
+          # TGT nu se mai scrie de mana: cel mai nou release `v-final-*`. Fara asta,
+          # staging-ul de pe box ramane blocat pe un tag vechi in ziua in care iese altul.
+          TGT=$(curl -sS --max-time 60 "https://api.github.com/repos/$GITHUB_REPOSITORY/releases?per_page=30" \
+            | python3 -c 'import json,sys; rs=[r["tag_name"] for r in json.load(sys.stdin) if r["tag_name"].startswith("v-final-")]; print(rs[0] if rs else "v-final-7")' 2>/dev/null)
+          [ -n "$TGT" ] || TGT=v-final-7
           ZI=$(date -u +%FT%TZ)
           {
             echo "## STAGING $TGT — $ZI"
