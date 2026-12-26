@@ -43,6 +43,9 @@ public final class SectionShadow {
     private static volatile long shadowNanos;
     private static volatile long kernelCalls;
     private static volatile long kernelRefused;
+    private static volatile long paletteSections;
+    private static volatile long paletteEntriesRead;
+    private static volatile int paletteBitsMaxSeen;
     private static volatile long fails;
 
     private static final ThreadLocal<byte[]> LEVEL = ThreadLocal.withInitial(() -> new byte[4096]);
@@ -176,6 +179,20 @@ public final class SectionShadow {
                     break;
                 }
             }
+            // si PALETA de BLOCURI a primei sectiuni: gasim recursiv un obiect
+            // care tine un long[] (BitArray/Palette de 1.16.5) si citim 8
+            // intrari reale prin kernelul #20 (PaletteCodec.getEntry) --
+            // dovedeste ca kernelul mananca LongArray REAL de blocuri, nu
+            // banc. SRG-proof: cautare dupa TIP (long[]), nu dupa nume.
+            for (Object s2 : sections) {
+                if (s2 == null) {
+                    continue;
+                }
+                if (shadowPalette(s2)) {
+                    paletteSections++;
+                }
+                break;
+            }
             return done;
         } catch (Throwable t) {
             fails++;
@@ -185,8 +202,75 @@ public final class SectionShadow {
         }
     }
 
+    /**
+     * Cauta recursiv (adancime 1) un long[] intr-un obiect al sectiunii si
+     * citeste pana la 8 intrari reale prin kernelul #20. intoarce true daca
+     * a citit cel putin o intrare. Toate greselile sunt numarate, nu aruncate.
+     */
+    private static boolean shadowPalette(Object section) {
+        try {
+            for (Field f1 : section.getClass().getDeclaredFields()) {
+                f1.setAccessible(true);
+                Object holder = f1.get(section);
+                if (holder == null) {
+                    continue;
+                }
+                for (Field f2 : holder.getClass().getDeclaredFields()) {
+                    if (f2.getType() != long[].class) {
+                        continue;
+                    }
+                    f2.setAccessible(true);
+                    Object v = f2.get(holder);
+                    if (!(v instanceof long[])) {
+                        continue;
+                    }
+                    long[] storage = (long[]) v;
+                    if (storage.length == 0) {
+                        continue;
+                    }
+                    // estimeaza bitwidth-ul 1.16.5 din lungime: 4096 intrari
+                    // impachetate in `storage.length` longi => epl = 4096/len
+                    int epl = Math.max(1, 4096 / storage.length);
+                    int bits = Math.max(4, 64 / epl);
+                    if (bits > 13) {
+                        bits = 13;
+                    }
+                    if (bits > paletteBitsMaxSeen) {
+                        paletteBitsMaxSeen = bits;
+                    }
+                    int read = 0;
+                    for (int idx = 0; idx < 8; idx++) {
+                        int val = ro.oxihybrid.palette.PaletteCodec.tryGetEntry(storage, bits, idx);
+                        if (val >= 0) {
+                            paletteEntriesRead++;
+                            read++;
+                        } else {
+                            kernelRefused++;
+                        }
+                    }
+                    return read > 0;
+                }
+            }
+        } catch (Throwable t) {
+            fails++;
+        }
+        return false;
+    }
+
     public static long chunksSeen() {
         return chunksSeen;
+    }
+
+    public static long paletteSections() {
+        return paletteSections;
+    }
+
+    public static long paletteEntriesRead() {
+        return paletteEntriesRead;
+    }
+
+    public static int paletteBitsMaxSeen() {
+        return paletteBitsMaxSeen;
     }
 
     public static long sectionsFound() {

@@ -419,6 +419,9 @@ final class NativeSelfTest {
                     + ", umbra kernel x" + shadowed
                     + " (chunkuri " + ro.oxihybrid.core.light.SectionShadow.chunksSeen()
                     + ", nibble-uri reale " + ro.oxihybrid.core.light.SectionShadow.nibblesReal()
+                    + ", palete citite x" + ro.oxihybrid.core.light.SectionShadow.paletteEntriesRead()
+                    + " pe " + ro.oxihybrid.core.light.SectionShadow.paletteSections()
+                    + " sectiuni, bits max " + ro.oxihybrid.core.light.SectionShadow.paletteBitsMaxSeen()
                     + ", refuzate " + ro.oxihybrid.core.light.SectionShadow.kernelRefused() + ")";
         } catch (Throwable t) {
             return " | wiring: contoare indisponibile (" + t.getClass().getSimpleName() + ")";

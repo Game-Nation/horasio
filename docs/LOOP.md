@@ -418,3 +418,11 @@
   apoi SectionShadow extins pe LongArray-ul REAL de blocuri (unpacked ->
   statisticile paletei -> kernelul are deja drumul).
 - % functional: ~85% (puntea noua asteapta un boot verde, ca umbra).
+
+## START81 (2026-12-27) — B: umbra pe PALETA REALA de blocuri (kernel #20 mananca lumea vie)
+- SectionShadow.shadowPalette: la sav, prima sectiune nevida a chunkului ->
+  cautare recursiva (adancime 1) a long[]-ului de stocare (BitArray/Palette,
+  cautare dupa TIP => SRG-proof), bitwidth estimat din lungime (4096 intrari
+  / longi), 8 intrari REALE citite prin PaletteCodec.tryGetEntry (kernel #20).
+- contoare noi in wiringSelfTest: palete citite x sectiuni, bits max vazut.
+- Același run de CI dovedește si fereastra CDN (cache plantat + zi noua).
