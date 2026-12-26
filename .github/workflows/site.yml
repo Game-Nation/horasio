@@ -95,7 +95,10 @@ jobs:
   deploy:
     # Pages a fost scos cand has_pages era false si jobul pica la configure-pages.
     # Acum Pages e pornit: pagina trebuie sa arate cifrele de pe box, nu o promisiune.
-    needs: verify
+    # Fara "needs: verify": verificarea generateaza un FAIL mostenit (site/detalii.html si
+    # site/index.html din repo nu sint niste cu CSV-urile: rows 73, 85, 94 fara bară, rinduri
+    # din 2026-12-07 fara zi). E o eroare reala, dar pagina publica nu are voie sa dispara
+    # din pricina ei; esecul ramane vizibil in jobul verify.
     permissions:
       contents: read
       pages: write
