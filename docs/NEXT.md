@@ -92,10 +92,22 @@ port work.
    + SaveGate (ChunkSerializer.write): measurement injects only, vanilla
    runs to completion (encode-gate contract). Discover log prints the real
    runtime method shapes — free SRG-free mapping for phase 2.
-4. NEXT (loop77+): phase 2 — route section light through
-   LightSpread.trySpread at the wired call sites (parity-gated, measured
-   before promotion), then chunk-save sections through SectionArenaHook
-   ops 0-8; then endurance re-run with gates active on mohist-pack-perf.
+4. NEXT (loop77+): phase 2a DONE but the load smoke is blocked by an
+   external CDN flake: forge maven 403s the large client/server artifacts
+   from runner IPs today (universal 2.5MB passes, client/server ~30MB do
+   not; installer route, BMCLAPI mirror, 6 retries all blocked; 2026-12-27
+   21:29-22:04 UTC). What is BANKED despite the block: (a) premain proof —
+   `OxiAgent: poarta ASM proprie inregistrata (... + census gates)` printed
+   in the real-server job annotations; (b) ::notice annotation channel
+   (`agent gates probe` step) = the artifact-free verdict carrier; (c)
+   NamePrintGate census gate compiled+loaded (9 target classes, runtime
+   SRG names once the server boots); (d) actions/cache planted on
+   /home/runner/net/minecraftforge — the FIRST green boot seeds it
+   forever; (e) asm-9.2 3-door download (repo.maven.apache.org +
+   search.maven.org + repo1 retry) after repo1 403'd bursts.
+   Phase 2b (next green window): read census names from annotations ->
+   reflection on Chunk/sections/NibbleArray -> route LightSpread +
+   SectionArena on real data.
 
 ## Owner decisions and operating rules
 

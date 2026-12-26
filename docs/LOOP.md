@@ -320,3 +320,17 @@
   forge 403-e fisierele mari de la IP-uri de runner azi; universal (2.5MB)
   trece, client/server (~30MB) nu. O data ce CDN lasa un run verde, cache-ul
   il tine pentru totdeauna.
+
+## DONE77 (final, 2026-12-27) — B: faza 2a Bancata; load smoke blocat de CDN extern (negativ onest)
+- BANCAT: (a) premain dovedit in serverul real — "poarta ASM proprie
+  inregistrata (... + census gates)" in annotations de job; (b) canal de
+  verdict ::notice fara artifacte; (c) NamePrintGate (cens SRG, 9 clase)
+  compilat+incarcat; (d) cache forge plantat — primul boot verde il
+  semeneaza pentru totdeauna; (e) asm 3-usi. Cens Rust MC 22 proiecte.
+- BLOC extern, 3 incercari oneste + oglinzi + installer: forge maven
+  403-eaza client/server (~30MB) de la IP-uri de runner azi (universal
+  2.5MB trece). Nu e metoda noastra — e infra. Cache asteapta fereastra
+  verde. Urmatorul pas: faza 2b citeste numele din annotations.
+- agentul paralel lucreaza ACUM pe harness-rust-41 (run in_progress lasat
+  sa ruleze — nu ne incurcam); harness-rust-35 cancelled sters.
+- branch final: 0 runs; N=78.
