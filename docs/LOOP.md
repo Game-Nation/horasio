@@ -391,3 +391,12 @@
 - Urmatorul pas: JNI + punte Java pentru palette_codec, apoi SectionShadow
   citeste LongArray-ul REAL de blocuri (drumul nibble->kernel deja dovedit).
 - % functional: ~85% (al 20-lea kernel adus din proiecte externe si dovedit).
+
+## START80 (2026-12-27) — B: punte JNI pentru palette_codec + boot-proof
+- jni.rs (kernel #20): unpackSection/packSection/getEntry + abiVersion 2001,
+  pin_long_array din jni_common, catch_unwind, coduri de familie (-1/-6/-9);
+  0 alocari in Java (long[] refolosite).
+- punte: ro.oxihybrid.palette.PaletteCodec (tryUnpackSection/tryGetEntry cu
+  gărzile -2/-6/-9 ca la LightSpread); paletteSelfTest in NativeSelfTest:
+  pack 16 valori -> 1 long (bits=4), unpack egal bit-cu-bit, getEntry(7) manual.
+- verify_jni_names.py scaneaza automat .java/.rs — numele noi intra in garda.

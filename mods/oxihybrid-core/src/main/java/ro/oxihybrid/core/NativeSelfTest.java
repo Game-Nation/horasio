@@ -338,9 +338,10 @@ final class NativeSelfTest {
             final String storeNote = storeSelfTest();
             final String arenaNote = arenaSelfTest();
             final String lightNote = lightSelfTest();
+            final String paletteNote = paletteSelfTest();
             final String wiringNote = wiringSelfTest();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote + arenaNote + lightNote + wiringNote);
+                    + sinkNote + arenaNote + lightNote + paletteNote + wiringNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.
@@ -351,6 +352,48 @@ final class NativeSelfTest {
             // stop the server from booting.
             return Report.failed("apelul nativ a aruncat " + t.getClass().getSimpleName()
                     + (t.getMessage() == null ? "" : ": " + t.getMessage()));
+        }
+    }
+
+    /**
+     * Kernel #20 palette_codec pe drumul real dus-intors: 16 valori de proba
+     * impachetate de kernel cu regula 1.16.5 (bits=4, fara span), redescpachetate
+     * de kernel si comparate, plus getEntry pe index calculat manual. Fail-closed:
+     * refuzul devine nota, nu exceptie.
+     */
+    private static String paletteSelfTest() {
+        try {
+            final int abi = ro.oxihybrid.palette.PaletteCodec.abiVersion();
+            if (abi != 2001) {
+                return "; palette: ABI gresit (" + abi + ")";
+            }
+            long[] vals = new long[16];
+            for (int i = 0; i < vals.length; i++) {
+                vals[i] = (i * 5 + 3) & 15;
+            }
+            long[] packed = new long[2]; // bits=4 => 16 intrari pe long
+            int written = ro.oxihybrid.palette.PaletteCodec.packSection(vals, vals.length, 4, packed, packed.length);
+            if (written != 1) {
+                return "; palette: pack a scris " + written + " (asteptat 1 long)";
+            }
+            long[] back = new long[vals.length];
+            int n = ro.oxihybrid.palette.PaletteCodec.unpackSection(packed, written, 4, back, back.length);
+            boolean equal = n == vals.length;
+            for (int i = 0; equal && i < n; i++) {
+                equal = back[i] == vals[i];
+            }
+            if (!equal) {
+                return "; palette: dus-intors difera la " + n + " intrari";
+            }
+            int v7 = ro.oxihybrid.palette.PaletteCodec.getEntry(packed, written, 4, 7);
+            if (v7 != vals[7]) {
+                return "; palette: getEntry(7)=" + v7 + " != " + vals[7];
+            }
+            return "; palette: 16 intrari pack->unpack egale bit-cu-bit (1 long), getEntry manual ✓";
+        } catch (UnsatisfiedLinkError e) {
+            return "; palette: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; palette: " + t.getClass().getSimpleName() + ": " + t.getMessage();
         }
     }
 

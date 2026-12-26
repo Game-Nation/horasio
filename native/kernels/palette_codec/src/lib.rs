@@ -220,3 +220,6 @@ mod tests {
         assert!(out.iter().all(|v| *v == 0));
     }
 }
+
+/// Suprafata JNI (vezi jni.rs; numele decurg din ro.oxihybrid.palette.PaletteCodec).
+pub mod jni;
