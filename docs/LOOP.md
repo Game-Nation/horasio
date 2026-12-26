@@ -219,3 +219,12 @@
   injectie ALOAD0+INVOKESTATIC fara branch/frame), javadoc `*/` care strica
   mod-jar build (prins de runul celuilalt agent, corectat afa538f).
 - n=66 cele2 exit1 = pasii A/B (coe) — jobul per total SUCCESS.
+
+## DONE64 (2026-12-26) — D: CONFIG DECLARAT — Mohist+rust 100/100 x 900s, CPU 8%
+- replica #2 (run 51971053852): rampa directa 100, hold 900 s, protocol bots:
+  **HELD all 25 x 4 shards = 100/100, 900 s**, 100 conectati, CPU **8%**
+  (0.3/4 nuclee), RSS 3826 MB stabil, boot 78 s, login med 13.6 s (flood 100
+  simultan), rust activ in log (static_store off-heap, GC nu le vede).
+- scara endurance: 420 s ✓ (DONE63) + 900 s ✓ (aici) = **configul este declarat**:
+  mohist-pack-perf, heap 3G, spacing500, protocol-bots-verdict, 2/2 replici.
+- NEXT (65): 1800 s sau 3 replici consecutive; apoi mutarea pe VPS live.
