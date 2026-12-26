@@ -34,10 +34,19 @@ javac --release 8 -nowarn -d "$WORK/stub-classes" $(find "$WORK/stub" -name '*.j
 # Forge toolchain. Including it here compiled it against a stub @Mod and failed
 # with 20 "cannot find symbol" errors -- a red job pointing at the one file the
 # jar does not even carry. It is checked by tools/ci/verify_mixin_sources.py.
+# ASM este pe classpath pentru ca OxiAgent foloseste org.objectweb.asm.* cu nume
+# complet. Fara el, javac da 38 de "cannot find symbol" si banda de jar pica, exact
+# ce s-a vazut pe 87652e8 (fara niciun Java nou) si pe v-final-1.
+ASM_JAR="$WORK/asm-9.2.jar"
+if [ ! -s "$ASM_JAR" ]; then
+  curl -fsSL --retry 3 -o "$ASM_JAR" "https://repo1.maven.org/maven2/org/ow2/asm/asm/9.2/asm-9.2.jar" \
+    || { echo "FAILED: asm-9.2.jar download"; exit 1; }
+fi
+echo "ASM: $(wc -c < "$ASM_JAR") octeti"
 find mods/oxihybrid-core/src/main/java -name '*.java' ! -path '*/mixin/*' > "$WORK/srcs.txt"
 echo "compiling $(wc -l < "$WORK/srcs.txt") files against the stub"
 if javac --release 8 -encoding UTF-8 -Xlint:-options -d "$WORK/classes" \
-      -cp "$WORK/stub-classes" @"$WORK/srcs.txt"; then
+      -cp "$WORK/stub-classes:$ASM_JAR" @"$WORK/srcs.txt"; then
   echo "OK: the Java compiles (rule checks and syntax agree)"
 else
   echo "FAILED: the Java does not compile -- fix before touching the bench"
