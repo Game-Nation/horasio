@@ -242,3 +242,16 @@
   pentru continutul document/bench, nu pentru harness-ul dezdat).
 - actiune: comentario pe #66 cu starea exacta + ce conflicteaza, ca ownerul
   sa poata decide; nu merg cu forta pe branchul lui.
+
+## DONE67 (2026-12-27) — D: SURSA „CHECKS ROSII" PENTRU OWNER GASITA
+- branchul meu (arena/6a72ba04): 0 runs, 0 diff, 0 PR = nu genereaza nimic.
+- singurul PR deschis = #66 (agentul paralel, arena/2d96bd1f): acolo sunt
+  10+ runs pe push — startup_failure x2 (pr labels), failure la hold/bench
+  parallel/owner pack/site/profile, success doar fetch/bench farm/mod jar.
+- PR #66 e CONFLICTING cu main (mod-jar.yml 162 linii + OxiHybridCore) si
+  e in urma: nu are section_arena, self-test, verdict smoke separat.
+- actiune: comentariu detaliat pe #66 (link in LOOP) cu ce conflictuieste si
+  ce-i verde alurea; decizia merge/force/close ramane la owner (munca lui
+  e aprobata partial de owner la 12-17, nu forțez).
+- NEXT (68): daca ownerul zice „rebase/close #66", rezolv; pana atunci
+  branchul meu ramane curat si merg pe ASM call site (fara runner).
