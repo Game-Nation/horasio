@@ -1,0 +1,215 @@
+package ro.oxihybrid.core.light;
+
+import ro.oxihybrid.core.NativeLibrary;
+
+import java.lang.reflect.Field;
+
+/**
+ * Faza 2b-alfa a cablarii lumina -> kernel: UMBRA pe date REALE.
+ *
+ * <p>Cand poarta save vede un {@code Chunk} viu, umbrim sectiunile lui:
+ * extragem prin reflexie vectorii REALI de lumina (NibbleArray -> byte[])
+ * si ii dam kernelului {@code light_pool} sa-i prelucreze pe o copie.
+ * Vanilla nu primeste inapoi nimic -- kernelul e spectator, nu decident,
+ * pana la masuratori si paritate pe fluxul real. Ce dovedeste: lantul
+ * JNI mananca date de Minecraft vii, nu doar vectori de banc.
+ *
+ * <p>De ce e SRG-PROOF: reflexia nu cauta NICIODATA dupa nume (numele de
+ * campuri sunt field_1234 pe runtime), ci dupa TIP -- Chunk -> ChunkSection[],
+ * ChunkSection -> NibbleArray, NibbleArray -> byte[]. Tipurile nu sunt
+ * renumite niciodata, deci lucraza identic pe Mohist/Forge, cu sau fara
+ * mapping-uri. Clasele se rezolva dupa numele oficial (clasele nu sunt SRG
+ * in 1.16.5 Forge).
+ *
+ * <p>Fail-closed ca restul familiei: orice gresit intoarce implicit, e
+ * numarat si nu arunca nimic in tick; umbra e limitata la primele
+ * {@value #CAP} chunkuri salvate ca sa nu coste CPU pe servere reale.
+ * Opaque-ul e zero-sintetic in aceasta faza (niveluri reale, fara
+ * blocanţi) -- onest declarat in contor, nu ascuns.
+ */
+public final class SectionShadow {
+    private SectionShadow() {
+    }
+
+    /** cate chunkuri salvate umbraim maximum (esantion, nu tot fluxul). */
+    public static final int CAP = 12;
+
+    private static volatile boolean resolved;
+    private static volatile boolean resolveFailed;
+    private static Field chunkSectionsField;
+    private static volatile long chunksSeen;
+    private static volatile long sectionsFound;
+    private static volatile long nibblesReal;
+    private static volatile long shadowNanos;
+    private static volatile long kernelCalls;
+    private static volatile long kernelRefused;
+    private static volatile long fails;
+
+    private static final ThreadLocal<byte[]> LEVEL = ThreadLocal.withInitial(() -> new byte[4096]);
+    private static final ThreadLocal<byte[]> OPAQUE = ThreadLocal.withInitial(() -> new byte[4096]);
+
+    /** Numara si imbraca orice eroare: umbra nu poate rupe un sav. */
+    static void noteFail(Throwable t) {
+        fails++;
+    }
+
+    private static boolean resolve() {
+        if (resolved) {
+            return chunkSectionsField != null;
+        }
+        if (resolveFailed) {
+            return false;
+        }
+        try {
+            Class<?> chunk = Class.forName("net.minecraft.world.chunk.Chunk");
+            Class<?> section = Class.forName("net.minecraft.world.chunk.ChunkSection");
+            Class<?> nibble = Class.forName("net.minecraft.world.chunk.NibbleArray");
+            for (Field f : chunk.getDeclaredFields()) {
+                if (f.getType() == Class.forName("[Lnet.minecraft.world.chunk.ChunkSection;")) {
+                    f.setAccessible(true);
+                    chunkSectionsField = f;
+                }
+            }
+            if (chunkSectionsField == null) {
+                // fallback: primul camp de tip vector cu tipul de baza ChunkSection
+                for (Field f : chunk.getDeclaredFields()) {
+                    if (f.getType().isArray() && f.getType().getComponentType() == section) {
+                        f.setAccessible(true);
+                        chunkSectionsField = f;
+                        break;
+                    }
+                }
+            }
+            if (chunkSectionsField == null) {
+                resolveFailed = true;
+                return false;
+            }
+            resolved = true;
+            return true;
+        } catch (Throwable t) {
+            resolveFailed = true;
+            return false;
+        }
+    }
+
+    private static Object[] sectionsOf(Object chunk) throws IllegalAccessException {
+        Object v = chunkSectionsField.get(chunk);
+        if (v instanceof Object[]) {
+            return (Object[]) v;
+        }
+        return null;
+    }
+
+    /** Extrage byte[]-ul dintr-un NibbleArray viu, dupa TIP (SRG-proof). */
+    private static byte[] nibbleData(Object nibble) {
+        if (nibble == null) {
+            return null;
+        }
+        try {
+            for (Field f : nibble.getClass().getDeclaredFields()) {
+                if (f.getType() == byte[].class) {
+                    f.setAccessible(true);
+                    Object v = f.get(nibble);
+                    return (v instanceof byte[]) ? (byte[]) v : null;
+                }
+            }
+        } catch (Throwable t) {
+            fails++;
+        }
+        return null;
+    }
+
+    /** Despacheteaza un nibble 4-bit (2048 B) in 4096 de niveluri 0..15. */
+    private static void unpack(byte[] nib, byte[] out) {
+        for (int i = 0; i < 4096; i++) {
+            int b = nib[i >> 1] & 0xFF;
+            out[i] = (byte) ((i & 1) == 0 ? (b & 0xF) : ((b >> 4) & 0xF));
+        }
+    }
+
+    /**
+     * Umbra un chunk salvat: sectiuni reale -> niveluri reale -> kernel.
+     * intoarce numarul de sectiuni prelucrate de kernel (>=0) sau negativ.
+     */
+    public static int shadowChunk(Object chunk) {
+        long t0 = System.nanoTime();
+        try {
+            if (chunksSeen >= CAP || !NativeLibrary.isLoaded() || !resolve()) {
+                return -1;
+            }
+            chunksSeen++;
+            Object[] sections = sectionsOf(chunk);
+            if (sections == null) {
+                return -2;
+            }
+            int done = 0;
+            byte[] opaque = OPAQUE.get();
+            for (Object s : sections) {
+                if (s == null) {
+                    continue;
+                }
+                sectionsFound++;
+                boolean sectionReal = false;
+                for (Field f : s.getClass().getDeclaredFields()) {
+                    if (f.getType() != Class.forName("net.minecraft.world.chunk.NibbleArray")) {
+                        continue;
+                    }
+                    f.setAccessible(true);
+                    byte[] data = nibbleData(f.get(s));
+                    if (data == null || data.length < 2048) {
+                        continue;
+                    }
+                    nibblesReal++;
+                    sectionReal = true;
+                    byte[] level = LEVEL.get();
+                    unpack(data, level);
+                    int r = ro.oxihybrid.light.LightSpread.trySpread(level, opaque);
+                    if (r >= 0) {
+                        kernelCalls++;
+                        done++;
+                    } else {
+                        kernelRefused++;
+                    }
+                }
+                if (sectionReal) {
+                    // primul nibble real al sectiunii e destul pentru faza-alfa
+                    break;
+                }
+            }
+            return done;
+        } catch (Throwable t) {
+            fails++;
+            return -3;
+        } finally {
+            shadowNanos += System.nanoTime() - t0;
+        }
+    }
+
+    public static long chunksSeen() {
+        return chunksSeen;
+    }
+
+    public static long sectionsFound() {
+        return sectionsFound;
+    }
+
+    public static long nibblesReal() {
+        return nibblesReal;
+    }
+
+    public static long shadowNanos() {
+        return shadowNanos;
+    }
+
+    public static long kernelCalls() {
+        return kernelCalls;
+    }
+
+    public static long kernelRefused() {
+        return kernelRefused;
+    }
+
+    public static long fails() {
+        return fails;
+    }
+}
