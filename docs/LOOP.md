@@ -315,3 +315,8 @@
   client.jar (minecraft resources 1.16.5-20210115.111550) — adaugat direct
   maven->BMCLAPI. Failurile boot a hybrid/boot-and-join = pachetul de moduri
   de pe Drive a dat pagina HTML (flac externa), nu codul nostru.
+- v6: actions/cache pe /home/runner/net/minecraftforge (cheia forge-1.16.5-36.2.39)
+  + 3 incercari cu pauza 40s pentru fisierele mari (client/server). CDN-ul
+  forge 403-e fisierele mari de la IP-uri de runner azi; universal (2.5MB)
+  trece, client/server (~30MB) nu. O data ce CDN lasa un run verde, cache-ul
+  il tine pentru totdeauna.

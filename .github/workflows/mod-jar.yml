@@ -193,6 +193,14 @@ jobs:
           name: oxihybrid-core-jar
           path: modjar
 
+      - name: cache forge install (CDN-ul mare 403-e azi; o data verde, veșnic din cache)
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/net/minecraftforge
+          key: forge-1.16.5-36.2.39
+          restore-keys: |
+            forge-1.16.5-36.2
+
       - name: run arclight with the mod in mods/
         run: |
           set +e
@@ -308,14 +316,22 @@ jobs:
               cp -f forge-1.16.5-36.2.39-server.jar "$FORGE_DIR/" 2>/dev/null || true
               cp -f forge-1.16.5-36.2.39-client.jar "$FORGE_DIR/" 2>/dev/null || true
             fi
-            # 2) direct supplements for anything the installer missed
+            # 2) direct supplements for anything the installer missed, cu
+            #    pauze intre incercari: CDN-ul 403-e pe fisierele mari exact
+            #    cand IP-urile de runner lovesc in salba; o fereastra mai
+            #    calma trece adesea.
             for F in universal server client; do
               T="$FORGE_DIR/forge-1.16.5-36.2.39-$F.jar"
               if [ ! -s "$T" ]; then
-                curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$T" \
-                  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-$F.jar" || true
-                [ -s "$T" ] || curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$T" \
-                  "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-$F.jar" || true
+                for TRY in 1 2 3; do
+                  sleep 40
+                  curl -fL --retry 2 --retry-delay 6 --max-time 420 -o "$T" \
+                    "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-$F.jar" || true
+                  [ -s "$T" ] && break
+                  curl -fL --retry 2 --retry-delay 6 --max-time 420 -o "$T" \
+                    "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-$F.jar" || true
+                  [ -s "$T" ] && break
+                done
               fi
             done
             if [ -s "$UNIVERSAL" ]; then echo "::notice title=forge pre-install::universal ok"; fi
