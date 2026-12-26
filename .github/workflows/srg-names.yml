@@ -1,0 +1,82 @@
+name: srg names
+
+# METHOD 4 -- what ForgeGradle itself does (the previous three attempts failed:
+# bare joined.tsrg has no readable names, and the coordinateless
+# mcp_mappings-1.16.5.zip is a 404). ForgeGradle resolves a TIMESTAMPED
+# mcp_mappings version from maven-metadata.xml, then joins:
+#   methods.csv  : searge, name (the readable Mojang name), side, desc
+#   joined.tsrg  : class -> method srg
+# so `tickCramming` -> searge -> class + descriptor. No guessing.
+
+on:
+  push:
+    paths: [".github/workflows/srg-names.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  srg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: resolve + fetch the mappings
+        run: |
+          set -u
+          curl -sSL --retry 3 -o meta.xml \
+            https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/maven-metadata.xml
+          # latest version per channel; official matches the vanilla names.
+          latest() {
+            awk -F'[<>]' -v pat="$1" '$3 ~ pat { last=$3 } END { print last }' meta.xml
+          }
+          V=$(latest '1\.16\.5-official-[0-9]')
+          [ -z "$V" ] && V=$(latest '1\.16\.5-snapshot-[0-9]')
+          [ -z "$V" ] && V=$(latest '1\.16\.5-[0-9]{8}\.[0-9]{6}')
+          echo "resolved: $V"
+          curl -sSL --retry 3 -o maps.zip \
+            "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/mcp_mappings-$V.zip"
+          unzip -o -q maps.zip -d maps
+          curl -sSL --retry 3 -o mcp.zip \
+            https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5/mcp_config-1.16.5.zip
+          unzip -o -q mcp.zip -d mcp
+          ls maps/ | head -8
+          echo "$V" > .live-version.txt
+
+      - name: join methods.csv with joined.tsrg
+        run: |
+          set -u
+          mkdir -p .live
+          {
+            echo "== version =="
+            cat .live-version.txt
+            echo "== methods.csv exists? =="
+            wc -l maps/methods.csv 2>/dev/null || echo "(missing)"
+            echo "== tickCramming (cramming suppression point) =="
+            grep -i "tickcramming" maps/methods.csv | head -5 || echo "(not found)"
+            echo "== its class + obf from joined.tsrg (with the class line above) =="
+            SE=$(grep -i "tickcramming" maps/methods.csv | head -1 | cut -d, -f1)
+            if [ -n "${SE:-}" ] && [ "$SE" != "searge" ]; then
+              grep -B1 "$SE" mcp/config/joined.tsrg | head -6 || echo "(not in tsrg)"
+            fi
+            echo "== world tick: tick(BooleanSupplier) candidates =="
+            grep -E ",tick,\(Ljava/util/function/BooleanSupplier;\)V" maps/methods.csv | head -8
+            echo "== each candidate's class =="
+            for s in $(grep -E ",tick,\(Ljava/util/function/BooleanSupplier;\)V" maps/methods.csv | cut -d, -f1 | head -8); do
+              grep -B1 " $s$" mcp/config/joined.tsrg | grep -E "^net/.* ->" | head -2
+            done
+          } > .live/srg-names.txt 2>&1
+          cat .live/srg-names.txt
+
+      - name: publish
+        run: |
+          set -u
+          git add -f .live/srg-names.txt
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git -c user.name=ci -c user.email=ci@local commit -m "srg-names: join methods.csv x joined.tsrg (metoda ForgeGradle)"
+          git push
