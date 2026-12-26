@@ -71,16 +71,20 @@ jobs:
               exit 0
             fi
             unzip -p /tmp/stage/jar oxihybrid-native.properties > /tmp/stage/nat.txt 2>/dev/null
-            N=$(grep -cE '^lib[0-9]+=' /tmp/stage/nat.txt 2>/dev/null || echo 0)
+            N=$(sed -n 's/^library.count=//p' /tmp/stage/nat.txt 2>/dev/null | head -1); N=${N:-0}
+            # regula corecta: jar-ul declare only bibliotecile cu intrari JNI;
+            # nucleele fara Java_* sint librarii Rust inline-uite, nu .so separate
+            JNI=$(git ls-tree -r --name-only HEAD native/kernels 2>/dev/null | grep -c 'src/jni.rs'); JNI=${JNI:-0}
             echo "librariri declarate in manifest: $N"
             # 2. hook-urile care conteaza sant intr-adevar in jar
             for c in core/agent/OxiAgent core/storage/RegionZipProbe core/net/PacketCompressHook; do
               unzip -l /tmp/stage/jar | grep -q "ro/oxihybrid/$c.class" && echo "  prezenta: $c" || echo "  LIPSA: $c"
             done
-            if [ "$N" -lt 19 ]; then
-              echo "RESPINS: manifestul declare $N librarii, arborele $TGT are 19 nuclee"
+            if [ "$N" -lt "$JNI" ] 2>/dev/null; then
+              echo "RESPINS: manifestul declare $N librarii, dar $JNI nuclee au src/jni.rs (ar insemna ca un nucleu cu portile nu a fost impachetat)"
               exit 0
             fi
+            echo "manifest: $N librarii impachetate din $JNI nuclee cu intrari JNI"
             VECHI=$(ls -1 "$D"/mods/oxihybrid-core-*.jar 2>/dev/null | head -1)
             if [ -n "$VECHI" ]; then
               VECE_M=$(wc -c < "$VECHI" | tr -d ' ')
