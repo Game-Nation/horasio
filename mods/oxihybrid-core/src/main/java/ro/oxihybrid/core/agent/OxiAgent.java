@@ -37,7 +37,8 @@ public final class OxiAgent {
             inst.addTransformer(new TrackerGate(), false);
             inst.addTransformer(new LightGate(), false);
             inst.addTransformer(new SaveGate(), false);
-            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save gates)");
+            inst.addTransformer(new NamePrintGate(), false);
+            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save + census gates)");
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }
@@ -434,6 +435,84 @@ public final class OxiAgent {
                 return null;
             } catch (Throwable t) {
                 System.out.println("OxiAgent: save gate esuat, vanilla: " + t);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Poarta-cens (doar citire, niciodata nu modifica): tipareste O SINGURA
+     * data pe clasa numele REALE de runtime ale metodelor si campurilor din
+     * clasele-tinta ale fazei 2 (chunk, sectiuni, nibble-uri de lumina,
+     * motoare de lumina, serializer, tracker). Pe 1.16.5 numele de runtime
+     * sunt SRG (func_/field_) si harta externa a dat 404 permanent — cens-ul
+     * e harta gratuita, citita direct din bytecode-ul care chiar ruleaza sub
+     * Mohist + Forge, deci includ TOATE renumarile pe care mixin-ul
+     * Mohistului le aplica. Returneaza mereu null: clasa pleaca exact cum a
+     * intrat, zero octeti rescrisi.
+     *
+     * <p>Asta e faza 2a a cablarii: cu numele din cens, faza 2b construieste
+     * reflexia pe campuri (sectiuni, NibbleArray.data, storage-ul de lumina)
+     * si routeaza LightSpread/SectionArena pe datele REALE.
+     */
+    static final class NamePrintGate implements ClassFileTransformer {
+        private static final String[] TARGETS = {
+                "net/minecraft/world/chunk/Chunk",
+                "net/minecraft/world/chunk/ChunkSection",
+                "net/minecraft/world/chunk/NibbleArray",
+                "net/minecraft/world/lighting/LightEngine",
+                "net/minecraft/world/lighting/LevelLightEngine",
+                "net/minecraft/world/lighting/BlockLightEngine",
+                "net/minecraft/world/lighting/SkyLightEngine",
+                "net/minecraft/world/chunk/ChunkSerializer",
+                "net/minecraft/world/server/ChunkManager$EntityTracker",
+        };
+        private static final java.util.Set<String> done =
+                java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (className == null) {
+                return null;
+            }
+            boolean wanted = false;
+            for (String t : TARGETS) {
+                if (t.equals(className)) {
+                    wanted = true;
+                    break;
+                }
+            }
+            if (!wanted || !done.add(className)) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                final StringBuilder fs = new StringBuilder();
+                final StringBuilder ms = new StringBuilder();
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                    @Override
+                    public org.objectweb.asm.FieldVisitor visitField(int access, String name, String desc,
+                                                                     String signature, Object value) {
+                        if (fs.length() < 2600) {
+                            fs.append(' ').append(name).append(':').append(desc);
+                        }
+                        return null;
+                    }
+
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        if (ms.length() < 3800) {
+                            ms.append(' ').append(name).append(desc);
+                        }
+                        return null;
+                    }
+                }, 0);
+                System.out.println("OxiAgent: census " + className + " F:" + fs + " M:" + ms);
+                return null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: census esuat " + className + ": " + t);
                 return null;
             }
         }

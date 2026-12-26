@@ -271,3 +271,15 @@
   loop73. Verdictul = concluziile joburilor (4/4 apoi 3/3 success, load
   server real), nu tail-ul; liniile "gate aplicat" se citesc din excerpt
   la urmatoarea rulare.
+
+## START77 (2026-12-27) — B: faza 2a a cablarii = cens-ul de nume la runtime + curatenie probleme-1
+- NamePrintGate in OxiAgent: citeste NUMAI bytecode-ul (intoarce mereu null,
+  zero modificari) si tipareste o data pe clasa numele REALE de runtime
+  (SRG inclus) ale metodelor+campurilor din cele 9 clase-tinta ale fazei 2b
+  (Chunk, ChunkSection, NibbleArray, LightEngine x4, ChunkSerializer,
+  EntityTracker) — harta SRG care a dat 404 permanent, acum gratis din
+  bytecode-ul care chiar ruleaza sub Mohist+Forge.
+- cens Rust MC 2026: toate cele 22 de proiecte de pe
+  dayssincelastrustmcserver.com verificate in docs/study
+  (docs/study/rust-mc-census-2026.md, cu licente + clasament de recoltare).
+- curatenie: runs rele/active non-soak pe probleme-1 anulate+sterse.
