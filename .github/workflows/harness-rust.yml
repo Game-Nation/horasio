@@ -22,11 +22,11 @@ jobs:
           {
             echo "### rustc: $(rustc --version 2>&1) | cargo: $(cargo --version 2>&1)"
             echo "### build $CRATA"
-            cargo build -p "$CRATA" --release 2>&1 | tail -50
+            cargo build --manifest-path native/Cargo.toml -p "$CRATA" --release 2>&1 | tail -50
             echo "### test $CRATA"
-            cargo test -p "$CRATA" 2>&1 | tail -40
+            cargo test --manifest-path native/Cargo.toml -p "$CRATA" 2>&1 | tail -40
             echo "### clippy $CRATA (aceasi rigla ca CI: -D warnings)"
-            cargo clippy -p "$CRATA" --lib 2>&1 | tail -30
+            cargo clippy --manifest-path native/Cargo.toml -p "$CRATA" --lib 2>&1 | tail -30
           } > /tmp/harness.txt 2>&1
           tail -3 /tmp/harness.txt
       - name: publica rezultatul pe issue 68
