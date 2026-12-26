@@ -632,9 +632,17 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
+          # skip-restart e o optiune de confort, nu o garantie. Daca java nu traieste,
+          # sari peste el oricum: un server mort nu se ignora pentru ca un fisier
+          # a ramas pe disc. (01:15: am lasat serverul jos cu un steag GC stramb.)
+          JP="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
           if [ -f "$D/skip-restart" ]; then
-            echo "skip-restart: serverul deja ruleaza, surse neschimbate — pasul de boot se sare"
-            exit 0
+            if [ "$JP" != "0" ] && kill -0 "$JP" 2>/dev/null; then
+              echo "skip-restart: java live (pid $JP), surse neschimbate"
+              exit 0
+            fi
+            echo "skip-restart IGNORAT: java pid ${JP} nu traieste — porneste oricum"
+            rm -f "$D/skip-restart"
           fi
           find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
           echo "boot.src=$(cat "$D/boot.src")"
@@ -701,13 +709,26 @@ jobs:
           # GC-ul se alege din fisierul live/GC al ref-ului, ca sa putem face A/B
           # pe aceeasi masina fara sa atingem branchul: g1 ( curent, dovedit) sau
           # zgc / shenandoah (pauze sub 1 ms, pretul platit in throughput).
-          GC="$(cat live/GC 2>/dev/null || echo g1)"
+          # Citim din checkout, NU din $D: in pasul acesta cwd-ul e $HOME/live-server,
+          # deci un "cat live/GC" relative intoarce gol si cade in cazual g1.
+          GC="$(cat "$GITHUB_WORKSPACE/live/GC" 2>/dev/null || echo g1)"
+          # Java 11 cere -XX:+UnlockExperimentalVMOptions INAINTE de G1NewSizePercent;
+          # altfel JVM-ul refuzsa sa se creeze si serverul nu mai pornea deloc.
+          UNLOCK="-XX:+UnlockExperimentalVMOptions"
           case "$GC" in
-            zgc) OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UnlockExperimentalVMOptions -XX:+UseZGC" ;;
-            shenandoah) OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UnlockExperimentalVMOptions -XX:+UseShenandoahGC" ;;
+            zgc) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseZGC" ;;
+            shenandoah) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseShenandoahGC" ;;
             serial) OXI_GCFLAGS="-Xmx2G -Xms512m -XX:+UseSerialGC" ;;
-            *) OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=384m" ;;
+            *) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=384m" ;;
           esac
+          # Niciun steag gresit nu are voie sa opreasca serverul: il intrebam pe
+          # java insusi inainte sa-i dam drumul la lume, si cadem pe linia sigura.
+          JVBIN="$(cat "$D/java-path" 2>/dev/null || echo java)"
+          if ! "$JVBIN" $OXI_GCFLAGS -version >/dev/null 2>&1; then
+            echo "steagurile GC pentru '$GC' au fost RESINSE de JVM — revin la linia sigura dovedita"
+            GC="sigur"
+            OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50"
+          fi
           echo "colector GC: $GC"
           export OXI_FLAGS="$OXI_GCFLAGS -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
           setsid nohup "$D/run-live.sh" >/dev/null 2>&1 < /dev/null &
