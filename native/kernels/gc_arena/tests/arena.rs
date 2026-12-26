@@ -1,7 +1,7 @@
 use oxihybrid_gc_arena::{Arena, Slots, DEFAULT_WORDS, NIL};
 
 #[test]
-fn arena_da_si ia la loc_fara_a_aloca() {
+fn arena_da_si_ia_inapoi_fara_a_aloca() {
     let mut a = Arena::with_capacity(64);
     let before = a.capacity();
     let h1 = a.alloc(8);
@@ -28,7 +28,7 @@ fn cand_nu_mai_e_loc_nu_se_aloca_nimic() {
 }
 
 #[test]
-fn citirea_in_afara_limitelor_este_cand_este_in_afara_limitelor() {
+fn citirea_in_afara_limitelor_nu_apanicheaza() {
     let a = Arena::with_capacity(8);
     assert!(a.slice(6, 8).is_empty());
     assert!(a.slice(0, 0).is_empty());
@@ -49,7 +49,7 @@ fn sloturile_refuza_handle_versi() {
 }
 
 #[test]
-fn sloturi_pline_intoate_nicfara_nu_apanicheaza() {
+fn sloturi_pline_nu_apanicheaza() {
     let mut s = Slots::with_capacity(2);
     let a = s.insert(1);
     let b = s.insert(2);
