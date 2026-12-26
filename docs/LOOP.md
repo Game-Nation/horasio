@@ -219,3 +219,12 @@
   injectie ALOAD0+INVOKESTATIC fara branch/frame), javadoc `*/` care strica
   mod-jar build (prins de runul celuilalt agent, corectat afa538f).
 - n=66 cele2 exit1 = pasii A/B (coe) — jobul per total SUCCESS.
+
+## DONE66 (2026-12-27) — E: POARTA DE LOAD VERDE CU SECTION_ARENA IN JAR
+- self-test boot-time adaugat (NativeSelfTest.arenaSelfTest): create 256 KiB,
+  put 8 KiB, get bit-cu-bit, release+compact, destroy — nota merge in RAPORT.
+- verdictul smoke din mod-jar separat DEFINITIV (loadbot matrix = diagnostic;
+  bugul Arclight prezent identic pe cod de baza 51953572862 si pe full kernels
+  51990431063; blocant ramane linia backend + Done).
+- run verde: 51991215689 — jar ✓, does a real server load it ✓, bridge ✓.
+- NEXT (67): call site ASM pentru section_arena (chunk save path) sau hold GC A/B.
