@@ -35,9 +35,15 @@ fn alt_id_sau_distanta_mare_nu_merge() {
 }
 
 #[test]
-fn regula_de_varsta_din_vanilla() {
-    assert_eq!(go(&mut pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[0, 100]), MODE_VANILLA).len(), 0);
-    assert_eq!(go(&mut pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[100, 0]), MODE_VANILLA).len(), 1);
+fn regula_de_varsta_pune_fuziunea_in_cel_batran() {
+    // vanilla: regulul oprise pe cel NOU sa inghita pe cel batran, nu fuziunea in sine;
+    // batranul il absoarbe pe cel nou cand ii vine randul, deci planul are DIRECTIE.
+    let m = go(&mut pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[0, 100]), MODE_VANILLA);
+    assert_eq!(m.len(), 1);
+    assert_eq!(m[0].to, 1);
+    let n = go(&mut pen(&[1, 1], &[260, 260], &[0.4, 0.6], &[100, 0]), MODE_VANILLA);
+    assert_eq!(n.len(), 1);
+    assert_eq!(n[0].to, 0);
 }
 
 #[test]
