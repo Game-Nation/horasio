@@ -308,3 +308,6 @@
   ("poarta ASM proprie inregistrata ... + census gates" in annotations) —
   agentul incarcat cu -javaagent e DOVADIT. Seed acum pre-instaleaza forge
   cu curl retry + copiaza universal.jar exact unde Arclight il cauta.
+- CAUZA RADACINA a celor 2 failuri: repo1.maven.org 403 pe jaruri izolate
+  (asm-9.2) -> fara artifact -> load job "Artifact not found". Build acum
+  are 3 usi (repo.maven.apache.org, search.maven.org, repo1 retry).

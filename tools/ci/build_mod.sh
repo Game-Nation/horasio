@@ -76,9 +76,22 @@ CP="$WORK/stub-classes"
 # build from Maven Central -- the same reachable host the guava fix uses.
 ASM_JAR="$PWD/$WORK/asm-9.2.jar"
 if [ ! -s "$ASM_JAR" ]; then
-  curl -fsSL --retry 3 -o "$ASM_JAR" \
-    "https://repo1.maven.org/maven2/org/ow2/asm/asm/9.2/asm-9.2.jar" \
-    || { echo "FAILED: asm-9.2.jar download"; exit 1; }
+  # repo1.maven.org started 403-ing bursts of runner traffic (2026-12-27);
+  # try the canonical alt hostname, then search.maven.org remotecontent,
+  # then a sleep-and-retry on repo1 — three independent doors before giving up.
+  ASM_OK=""
+  for ASM_URL in \
+    "https://repo.maven.apache.org/maven2/org/ow2/asm/asm/9.2/asm-9.2.jar" \
+    "https://search.maven.org/remotecontent?filepath=org/ow2/asm/asm/9.2/asm-9.2.jar" \
+    "https://repo1.maven.org/maven2/org/ow2/asm/asm/9.2/asm-9.2.jar"; do
+    sleep 2
+    if curl -fsSL --retry 4 --retry-delay 5 -o "$ASM_JAR" "$ASM_URL"; then
+      ASM_OK="$ASM_URL"
+      break
+    fi
+  done
+  [ -n "$ASM_OK" ] || { echo "FAILED: asm-9.2.jar download (toate cele 3 usi)"; exit 1; }
+  echo "asm-9.2.jar from: $ASM_OK"
 fi
 CP="$CP:$ASM_JAR"
 echo "the stub is compile-only; the shipped jar does not contain it, because at"
