@@ -404,3 +404,17 @@
 - fix2: clippy pe jni (needless_mut prin iter_mut, paranteze inutile, # Safety
   pe toate 4 unsafe fn) — aceleasi reguli ca la restul kernelurilor.
 - fix3: ultimul needless_mut (dst nu trebuie mut la binding).
+
+## DONE80 (2026-12-27) — B: punte JNI palette_codec VERDE — kernelul #20 e acum in jar cu boot-proof
+- CI pe b21755fd4: jar ✓ (simbolurile + puntea compilate), cargo test ✓
+  (paritatea bit-cu-bit), bridge ✓, profile ✓. Singurul fail ramane load pe
+  server real = blocul extern CDN forge (server.jar 403), neatins de noi.
+- Roata completa pentru kernel #20: lib (paritate vs oracle) -> jni.rs
+  (unpack/pack/getEntry, ABI 2001, zero-alloc, catch_unwind) -> punte Java
+  (tryUnpack/tryGetEntry cu gărzile familiei) -> paletteSelfTest la boot
+  (pack 16 -> 1 long bits=4, unpack egal bit-cu-bit, getEntry manual).
+-verify_jni_names.py acopera automat simbolurile noi.
+- Urmatorul pas: cand CDN cedeaza -> boot-proof vizibil in annotations;
+  apoi SectionShadow extins pe LongArray-ul REAL de blocuri (unpacked ->
+  statisticile paletei -> kernelul are deja drumul).
+- % functional: ~85% (puntea noua asteapta un boot verde, ca umbra).

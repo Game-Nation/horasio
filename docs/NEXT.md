@@ -108,6 +108,11 @@ port work.
    Phase 2b (next green window): read census names from annotations ->
    reflection on Chunk/sections/NibbleArray -> route LightSpread +
    SectionArena on real data.
+   Loop79-80 DONE: kernel #20 palette_codec (codecul 1.16.5 luat DIN
+   FerrumC MIT) + puntea JNI completa (unpack/pack/getEntry, ABI 2001,
+   zero-alloc) + paletteSelfTest la boot — jar verde, cargo test verde
+   (paritate bit-cu-bit vs oracle, 4096 x 7 bitwidths). Asteapta aceeasi
+   fereastra verde CDN pentru boot-proof pe serverul real.
 
 ## Owner decisions and operating rules
 
