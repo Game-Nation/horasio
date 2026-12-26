@@ -242,3 +242,12 @@
   pentru continutul document/bench, nu pentru harness-ul dezdat).
 - actiune: comentario pe #66 cu starea exacta + ce conflicteaza, ca ownerul
   sa poata decide; nu merg cu forta pe branchul lui.
+
+## DONE73 (2026-12-27) — D: light_pool BOOT-TIME PROOF — verde, in jar, pe serverul real
+- LightSpread.java (bridge) restabilit din harness-rust-33 + self-test nou in
+  NativeSelfTest: sursa de lumina 15 in colt, bloc opac la 2000, trySpread ->
+  verificare sursa pastrata + lumina propagata + opac nemodificat.
+- CI 51998985444: jar ✓, load ✓, bridge ✓ (totul verde, kernel #19 ruleaza la
+  boot in autotest alaturi de section_arena + static_store).
+- NEXT (74): call site ASM real pentru light_pool (chef-urile de light engine)
+  sau masuratoare tick A/B.
