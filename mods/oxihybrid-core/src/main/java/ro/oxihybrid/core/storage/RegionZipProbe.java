@@ -52,12 +52,17 @@ public final class RegionZipProbe {
     }
 
     /** Inlocuieste {@code inflater.inflate(buf, off, len)}. */
-    public static int inflate(Inflater self, byte[] buf, int off, int len) {
+    public static int inflate(Inflater self, byte[] buf, int off, int len)
+            throws java.util.zip.DataFormatException {
+        // java.util.zip.Inflater#inflate(byte[],int,int) arunca exceaptie VERIFICATA
+        // DataFormatException. Metoda originala din bytecode o declara si apelantul o
+        // prinde ca sa zica "chunk-ul nu e comprimat"; de aceeasi exceptie trebuie sa
+        // treaca sisonda, altfel clientul primeste altceva decat ar fi primit fara ea.
         long t0 = System.nanoTime();
         int n;
         try {
             n = self.inflate(buf, off, len);
-        } catch (RuntimeException t) {
+        } catch (DataFormatException t) {
             THROWN.incrementAndGet();
             throw t;
         }
