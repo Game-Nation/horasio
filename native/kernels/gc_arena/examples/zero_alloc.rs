@@ -1,6 +1,6 @@
 //! Cate alocari cere un tick de server: masurat cu un allocator care numara.
-use std::alloc:{GlobalAlloc, Layout, System};
-use std::sync::atomic:{AtomicUsize, Ordering};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 use oxihybrid_gc_arena::{Arena, Slots, NIL};
