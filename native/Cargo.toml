@@ -27,6 +27,11 @@ members = [
     # grila de lumina thread_local, un byte[4096] in si afara, zero alocari,
     # 1.47 ms/tick la 64 sectiuni pe 2 nuclee (masurat, nu promisiune).
     "kernels/light_pool",
+    # palette_codec (kernel #20, din FerrumC MIT + BeichenMC world model --
+    # docs/study/): codecul bit-exact al paletelor de sectiune 1.16.5
+    # (regula fara span, bits>=4, direct 13 la blocuri). Fundatia caii de
+    # sav/load: unpack/pack fara alocari, paritate vs oracle brutefort.
+    "kernels/palette_codec",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",

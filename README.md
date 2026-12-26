@@ -38,7 +38,7 @@ ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 | A/B mod jar vs stock, 100 boti, sub proxy-compress | **tick p50 −50% (0.929 vs 1.874 ms), CPU −16%, boot −32%** | [50489938059](https://github.com/Game-Nation/horasio/actions/runs/50489938059) |
 | SIMD (SSE2) în kernelul de culling — identic bit-cu-bit cu vanilla | **14.48 → 3.80 ns/box = 3.81×** (clippy 0/0) | [50795707612](https://github.com/Game-Nation/horasio/actions/runs/50795707612) |
 | Frame-cache SharedFrames (harvested din horizon) în `packet_zlib` | 1×deflate + N×(hash+memcmp+memcpy) la broadcast; 5 teste bit-parity | [50795707612](https://github.com/Game-Nation/horasio/actions/runs/50795707612) |
-| Toate suitele Rust | 16 kerneluri, `test result: ok`, zero upcall `Call*Method` (R-700) | [kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml) |
+| Toate suitele Rust | 20 kerneluri, `test result: ok`, zero upcall `Call*Method` (R-700) | [kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml) |
 | Mohist 1.16.5 swap (item7m) — build oficial, sha256 verificat | build **362**, 8 704 146 B, `fbc20c8f…` | [50812929768](https://github.com/Game-Nation/horasio/actions/runs/50812929768) |
 
 | **Release-ul `joc-20261223-1912`** — jarul complet cu toți kernelii Rust + poarta ASM, publicat pe GitHub | `oxihybrid-core-0.1.0.jar` **17 417 079 B** + sha256 | [release](https://github.com/Game-Nation/horasio/releases/tag/joc-20261223-1912) |
@@ -63,10 +63,12 @@ hibrid 1.16.5  ──  oxihybrid / arclight / mohist / forge / catserver
 mods/oxihybrid-core  ──  mixin hooks (PacketCompressHook, CullHook, …)
         │                o singură traversare JNI pe pachet/tick
         ▼
-native/kernels/* (Rust, MIT)  ——  16 kerneluri:
+native/kernels/* (Rust, MIT)  ——  20 kerneluri:
    packet_zlib (deflate + frame-cache) · entity_cull (SSE2) ·
    cramming (14 ms → 0.03 ms) · net_stage (−47%/72% memorie per-tick) ·
-   spatial_hash · worldgen_noise · light · …
+   light_pool (1.47 ms/tick, în jar cu boot-proof) · section_arena (2.80×) ·
+   palette_codec (codecul 1.16.5 din FerrumC MIT) · spatial_hash ·
+   worldgen_noise · light · …
 ```
 
 Măsurătorile de sus vin din **bench hold** cu jucători reali pe aceeași mașină
@@ -109,6 +111,9 @@ cod ARR/nelicențiat doar reimplementat ca idee):
 | **[ForgeRust](https://github.com/AbdelrahmanKaoud007/ForgeRust)** (Abdelrahman Kaoud) | planul de off-heap: SectionArena + ChunkCompact, `trim_process_memory`, stats peste tot (`*_stats`), worldgen pe DirectByteBuffer — ținta GC-invisible | All Rights Reserved → doar idei, reimplementat |
 | **[horizon-rust/horizon](https://github.com/horizon-rust/horizon)** | `docs/server-next.md`: SharedFrames (făcut, D-010), tracker deltas, light 18.7%→0.3%, anti-lessons (region ticking = 0 gain) | LGPL (citit) |
 | **horizon-simd** | SSE2: dispatch în afara buclei, strict IEEE fără FMA, demotion cu histerereză → `entity_cull/simd.rs` (3.81×) | LGPL (citit) |
+| **[FerrumC](https://github.com/ferrumc-rs/ferrumc)** | **palette_codec (kernel #20, cod luat direct — MIT)**: codecul bit-exact al paletelor de secțiune 1.16.5 (fără span, bits≥4, direct 13) + ECS/multithreaded ca direcție de arhitectură | MIT (cod + idei) |
+| **[BeichenMC](https://github.com/BeichenMC)** | modelul de world: sections, paletted containers, heightmaps, light — regulile de packing verificate în `docs/study/ARCHITECTURE-beichenmc.md` | (studiat) |
+| **[Valence](https://github.com/valence-rs/valence)** | primitive de packet/entitate pentru API-ul de kerneluri | MIT |
 | **[Pumpkin](https://github.com/Pumpkin-MC/Pumpkin)** | batching per-tick per-client + tracker deltas (PR #4638) — traduse în kerneluri | GPL-3.0 (citit) |
 | **[MCHPRS](https://github.com/MCHPR/MCHPRS)** | redstone pe Rust, patternuri de tick | MIT |
 | **[RustForgeX](https://github.com/search?q=RustForgeX)** | R-700 (zero `Call*Method` upcalls), H-04 (JNI 20–100 ns), proof-gate/R-660 (nimic publicat nemăsurat) | Apache-2.0 |

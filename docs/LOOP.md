@@ -365,3 +365,14 @@
   orice fereastra viitoare va dovedi censul + umbra in acelasi run.
 - paritate pe formatul real de nibble = VERDE in CI ("cargo test" ✓ pe
   50d3c3564).
+
+## START79 (2026-12-27) — B: kernel #20 palette_codec (luat DIN FerrumC MIT + BeichenMC) + atribuiri publice
+- mina de aur: codecul de palete 1.16.5 (fara span, bits>=4, direct 13 la
+  blocuri) luat DIN FerrumC (MIT — cod direct, nu doar idee) cu regulile
+  verificate din modelul BeichenMC; fundatia caii de sav/load exact unde
+  SectionShadow va citi LongArray-ul REAL de blocuri.
+- unpack/pack/get zero-alloc; paritate vs oracle brutefort bit-cu-bit pe
+  4096 intrari x 7 bitwidth-uri (4..9+13) + exemplu calculat manual +
+  invariantul fara span pe fiecare bitwidth + refuz fara panica.
+- README: tabelul de recunostinta are acum FerrumC/BeichenMC/Valence;
+  16 -> 20 kerneluri. Atribuirea publica = regula ownerului.
