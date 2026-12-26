@@ -219,3 +219,12 @@
   injectie ALOAD0+INVOKESTATIC fara branch/frame), javadoc `*/` care strica
   mod-jar build (prins de runul celuilalt agent, corectat afa538f).
 - n=66 cele2 exit1 = pasii A/B (coe) — jobul per total SUCCESS.
+
+## DONE62 (2026-12-26) — D: MĂSURĂTOARE — arena off-heap vs heap-churn: 2.87x
+- bench in CI (kernel-tests, notice publicat): 512 sectiuni x 8 KiB/runda x 50:
+  heap=1570 us/runda (alocare proaspata = churn-ul pe care GC-ul il plateste),
+  arena=547 us/runda (bloc reutilizat, zero malloc dupa warmup) -> 2.87x.
+- calea pana la verde: E0435 fixat (lungime constanta), apoi pasul de CI ucis
+  de bash -e -o pipefail al GitHub (grep fara match = exit 1) -> set +e.
+- run verde: 51963328317 (cargo test every kernel ✓ + bench ✓). Tag backup/loop62.
+- NEXT: ASM call site (sweep-uri > 64 boxes sau arena pe chunk save), hold GC A/B.
