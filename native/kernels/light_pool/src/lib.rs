@@ -103,12 +103,8 @@ impl LightGrid {
     /// golim grila pastrand tot ce a alocat (capacitati, vectori, totul).
     /// Asta e diferenta fata de "construim o sectiune noua la fiecare tick".
     pub fn reset(&mut self) {
-        for i in 0..CELLS {
-            self.level[i] = 0;
-        }
-        for q in &mut self.queued {
-            *q = 0;
-        }
+        self.level.fill(0);
+        self.queued.fill(0);
         for b in &mut self.buckets {
             b.clear();
         }

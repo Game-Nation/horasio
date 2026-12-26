@@ -3,7 +3,7 @@ use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
-use oxihybrid_light_pool::{index, spread_parallel, LightGrid, MAX_LIGHT, SECTION};
+use oxihybrid_light_pool::{index, LightGrid, MAX_LIGHT, SECTION};
 
 static ALLOCS: AtomicUsize = AtomicUsize::new(0);
 
@@ -86,7 +86,7 @@ fn main() {
     // Si acum paralelismul cum il foloseste de fapt JVM-ul: o grila per thread,
     // threadurile sunt deja pornite (costul unui spawn la fiecare lot l-am masurat
     // separat si el ucige orice castig).
-    let mut esantion = Vec::new();
+    let mut esantion = Vec::with_capacity(4);
     for n in [1usize, 2, 4, 8] {
         let start = Instant::now();
         std::thread::scope(|s| {
