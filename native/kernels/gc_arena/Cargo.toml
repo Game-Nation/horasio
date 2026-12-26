@@ -1,0 +1,13 @@
+[package]
+name = "oxihybrid-gc-arena"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Bump arena plus generational slot table: the memory a tick needs, allocated once, never handed to the JVM garbage collector."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_gc_arena"
+
+[dependencies]
+# zero dependinte: orice crate e o suprafata de atac intr-o lib care intra in JVM
