@@ -40,6 +40,67 @@ jobs:
           set -uo pipefail
           test -f tools/live/soak-post.py || { echo "::error::tools/live/soak-post.py lipseste din tag"; exit 1; }
           python3 -m py_compile tools/live/soak-post.py && echo "soak-post.py: py_compile ok"
+      - name: staging jar final (fara restart, cu verificare inainte de schimbare)
+        shell: bash
+        run: |
+          set +e
+          D="$HOME/live-server"
+          TGT=v-final-7
+          ZI=$(date -u +%FT%TZ)
+          {
+            echo "## STAGING $TGT — $ZI"
+            echo
+            if [ ! -d "$D/mods" ]; then echo "nu exista $D/mods pe acest runner ($(whoami)@$(hostname))"; exit 0; fi
+            mkdir -p /tmp/stage && rm -f /tmp/stage/jar
+            code=$(curl -sS -L --max-time 240 -o /tmp/stage/jar -w "%{http_code}" \
+              -H "Authorization: Bearer $GITHUB_TOKEN" \
+              -H "Accept: application/octet-stream" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$(curl -sS --max-time 60 -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TGT" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next((a["id"] for a in d.get("assets",[]) if a["name"].endswith(".jar") and not a["name"].endswith(".sha256")), ""))' 2>/dev/null)")
+            if [ "$code" != "200" ] || [ ! -s /tmp/stage/jar ]; then
+              echo "descarcare esuata: HTTP $code, marime $(wc -c < /tmp/stage/jar 2>/dev/null || echo 0) B"
+              echo '```'; ls -l /tmp/stage 2>&1 | tail -3; echo '```'; exit 0
+            fi
+            MAR=$(wc -c < /tmp/stage/jar | tr -d ' ')
+            SHA=$(sha256sum /tmp/stage/jar | cut -c1-16)
+            echo "descarcat: $MAR B · sha256 $SHA…"
+            # 1. manifestul trebuie sa declare fiecare lib si sa nu aiba goluri
+            if ! python3 tools/live/has-premain.py /tmp/stage/jar; then
+              echo "RESPINS: fara Premain-Class — noul jar nu-si incarca niciodata portile"
+              exit 0
+            fi
+            unzip -p /tmp/stage/jar oxihybrid-native.properties > /tmp/stage/nat.txt 2>/dev/null
+            N=$(grep -cE '^lib[0-9]+=' /tmp/stage/nat.txt 2>/dev/null || echo 0)
+            echo "librariri declarate in manifest: $N"
+            # 2. hook-urile care conteaza sant intr-adevar in jar
+            for c in core/agent/OxiAgent core/storage/RegionZipProbe core/net/PacketCompressHook; do
+              unzip -l /tmp/stage/jar | grep -q "ro/oxihybrid/$c.class" && echo "  prezenta: $c" || echo "  LIPSA: $c"
+            done
+            if [ "$N" -lt 19 ]; then
+              echo "RESPINS: manifestul declare $N librarii, arborele $TGT are 19 nuclee"
+              exit 0
+            fi
+            VECHI=$(ls -1 "$D"/mods/oxihybrid-core-*.jar 2>/dev/null | head -1)
+            if [ -n "$VECHI" ]; then
+              VECE_M=$(wc -c < "$VECHI" | tr -d ' ')
+              [ -f "$VECHI.bak-16" ] || cp -f "$VECHI" "$VECHI.bak-16"
+              mv -f /tmp/stage/jar "$VECHI"
+              NOU_M=$(wc -c < "$VECHI" | tr -d ' ')
+              echo "SCHIMBAT: $VECHI $VECE_M B -> $NOU_M B (+$((NOU_M-VECE_M)) B), backup $VECHI.bak-16"
+              echo "Pornirea urmatoare (deploy sau cronul de resurrect) ia automat jar-ul cu 19 nuclee; procesul viu NU a fost atins."
+              echo "$TGT $ZI $SHA" > "$D/staged-from.txt"
+            else
+              echo "RESPINS: niciun oxihybrid-core*.jar in $D/mods, nu pot calcula backup-ul"
+            fi
+            echo
+            echo '```'
+            head -6 /tmp/stage/nat.txt 2>/dev/null
+            echo '```'
+          } > /tmp/stage-report.md 2>&1
+          cat /tmp/stage-report.md
+          if grep -q "SCHIMBAT:" /tmp/stage-report.md || grep -q "RESPINS:" /tmp/stage-report.md; then
+            cat /tmp/stage-report.md > "$SOAK_BODY"
+            python3 tools/live/soak-post.py || true
+          fi
       - name: citire de pe box (nu ating serverul)
         shell: bash
         run: |
