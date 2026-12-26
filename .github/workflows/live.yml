@@ -729,6 +729,20 @@ jobs:
             zgc) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseZGC" ;;
             shenandoah) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseShenandoahGC" ;;
             serial) OXI_GCFLAGS="-Xmx2G -Xms512m -XX:+UseSerialGC" ;;
+            g1adapt)
+              # Heap-ul se alege dupa cat RAM e cu adevarat liber PE BOXUL ALA,
+              # nu dupa o presupunere dintr-un fisier de note. Masina noastra are
+              # 48 GB (masurat 03:08), iar cu 2G heap am platit 20,8 s de pauze GC
+              # la boot si o pauza maxima de 2266 ms — G1 face munca de 6 ori mai
+              # des decat trebuie doar ca sa incapa in 2G.
+              AVAIL_MB=$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+              if [ "$AVAIL_MB" -ge 24576 ]; then HEAP=12
+              elif [ "$AVAIL_MB" -ge 12288 ]; then HEAP=6
+              elif [ "$AVAIL_MB" -ge 8192 ]; then HEAP=4
+              else HEAP=2
+              fi
+              OXI_GCFLAGS="$UNLOCK -Xms${HEAP}G -Xmx${HEAP}G -XX:+UseG1GC -XX:MaxGCPauseMillis=100 -XX:G1NewSizePercent=25 -XX:G1MaxNewSizePercent=55 -XX:InitiatingHeapOccupancyPercent=40 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=512m"
+              echo "heap adaptiv: ${HEAP}G (MemAvailable ${AVAIL_MB} MB)";;
             *) OXI_GCFLAGS="$UNLOCK -Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=384m" ;;
           esac
           # GC-ul trebuie masurat, nu banuit: Java 11 scrie pauzele si
@@ -1140,7 +1154,8 @@ jobs:
             echo "- moduri: $(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) | pluginuri: $(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l)"
             echo "- memorie server: $(ps -o rss= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}' || echo '?')"
             echo "- lag total: $(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true)"
-            echo "- memorie masina: $(awk '/^MemTotal:/{printf "%d MB total", int($2/1024)}' /proc/meminfo 2>/dev/null) | $(free -m 2>/dev/null | awk '/^Swap:/{printf "%d MB swap folosit", $3}') | java: $(cat "$D/java-path" 2>/dev/null | xargs -r -I{} {} -version 2>&1 | head -1)"
+            echo "- memorie masina: $(awk '/^MemTotal:/{printf "%d MB total", int($2/1024)}' /proc/meminfo 2>/dev/null) | $(free -m 2>/dev/null | awk '/^Swap:/{printf "%d MB swap folosit", $3}') | cpu: $(nproc 2>/dev/null || echo '?') | java: $(jv="$(cat "$D/java-path" 2>/dev/null || echo java)"; "$jv" -version 2>&1 | head -1)"
+            echo "- heap in uz: $(grep -oE 'Xm[sx][0-9]+G' "$D/oxi.env" 2>/dev/null | paste -sd' ' - || echo 'oxi.env lipa') | disponibil acum: $(awk '/^MemAvailable:/{printf "%d MB", int($2/1024)}' /proc/meminfo 2>/dev/null)"
             echo "- flags reale: $(grep -oE "Use[A-Za-z0-9]*GC|Xm[sx][0-9]+G" "$D/oxi.env" 2>/dev/null | paste -sd' ' - || echo 'oxi.env lipsa') | agent: $(grep -c javaagent "$D/oxi.env" 2>/dev/null || echo 0)"
             echo "- gc: $(tail -1 "$D/lag-history.txt" 2>/dev/null | tr ' ' '\n' | grep -E "^gc_" | sed 's/^gc_//' | paste -sd' ' - || echo 'fara gc.log') | fisier: $(du -m "$D/gc.log" 2>/dev/null | cut -f1 || echo 0) MB"""
             echo ""
