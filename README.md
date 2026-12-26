@@ -7,6 +7,23 @@ Jucătorii intră cu client Forge normal. Modurile și pluginurile rămân insta
 > fișier în spate. Ce nu e dovedit scrie „nemăsurat". Dacă un număr nu are dovadă,
 > nu e în README.
 
+
+---
+
+## Starea de acum, 2026-12-26 22:52Z (ce s-a schimbat fata de tabelele de mai jos)
+
+Tabelele de mai sus au fost scrise pe branch-ul `545da0c` si sint acum depasite pe 4 puncturi. Fiecare rand are dovada lui.
+
+**1. „11 crate-uri, niciunul pe o cale de tick” — fals.** Sint **19 nuclee** si **3 porti de agent active pe serverul real**, numarate in jurnalul de boot: `nativ_activ=2 encode_gate=3 static_store=6 tracker_gate=1` (issue #68, Rularea 167). Portile: `EncodeGate` pe `NettyCompressionEncoder` (retea), `TrackerGate` pe `ChunkManager$EntityTracker` (urmarire entitati = calea de tick), `XpGate` (clumps de experienta) + `RegionProbe` (sonda pe `RegionFile`). Jarul final: `v-final-7` → https://github.com/Game-Nation/horasio/releases/tag/v-final-7 (19.691.537 B, 17 `.so` in manifest, `the jar is what it claims to be` verde, run https://github.com/Game-Nation/horasio/actions/runs/52016921732).
+
+**2. „Vreun castig de viteza, in % — nemasurat” — partial fals.** Masurat cu rigla: `cramming` 14 ms → 0,03 ms · `item_stack` **44,0×** (−97,7 %) · `entity_cull` **3,81×** · `net_stage` **−47 % timp / −72 % memorie** · `light_pool` **38,87 μs/sectiune, 0,03 alocari/apel, 2,02×** · `gc_arena` **0 alocari / 200.000 tick**. Pe server, A/B pe acelasi build: GC la boot **20.870 → 5.619 ms (−73 %)**, pauze **62 → 20 (−68 %)**, pauza maxima **2266 → 1246 ms (−45 %)**. Rigla si sursa fiecarui numar: `docs/CATALOG-MASURI.md`; testul de fundatie opreste build-ul daca un nucleu apare fara cifra lui.
+
+**3. Serverul real, pe box:** 20 moduri + 14 pluginuri, **100/100 functional ×6**, boot 78 s, **lag total 0** si **0 linii „Can't keep up” pe 17+ ore** de istoric orar, **RSS 5.291 MB** cu heap `Xms12G Xmx12G` (pazit de `soak-loop.yml`, grup propriu, fara restart la fiecare raport).
+
+**4. Ce NU e dovedit inca (si nu-l ascund):** **2×/3× jucatori** — A/B-ul pe care README-ul il cere (`hold.yml`, `jars=arclight-pack,oxihybrid`, 60 de boti, ramp 30/60, motion walk) ruleaza ACUM: https://github.com/Game-Nation/horasio/actions/runs/52020641374 · **mspt** (Mohist nu-l scoate in `live.log`, vine din boti) · **8 nuclee fara hook** (`item_stack`, `light_pool`, `stove_cook`, `spatial_hash`, `entity_cull`, `long_map`, `packet_admit`, `worldgen_noise`) · `packet_zlib` ramane oprit intentionat (al doilea zlib peste zlib) pana la probe pe pachet real.
+
+**5. Workflow-urile nu mai sint patru.** Sint 24, iar banda de dovada e separata de banda de deploy: `soak-loop.yml` (grup `live-status`) nu mai poate fi anulat de un deploy din `live-server` si face si staging la jar fara restart.
+
 ---
 
 ## Ce e dovedit, azi
