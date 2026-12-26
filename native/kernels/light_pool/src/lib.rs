@@ -37,18 +37,17 @@ fn coord(i: usize) -> (usize, usize, usize) {
     (x, rest / SECTION, rest % SECTION)
 }
 
-/// cei 6 vecini direcati ale unei celule, cu usize::MAX pentru locurile libere
+/// cei 6 vecini direcati ai unei celule, cu usize::MAX unde nu mai e bloc
 pub fn neighbours(i: usize) -> [usize; 6] {
     let (x, y, z) = coord(i);
-    let mut out = [usize::MAX; 6];
-    let mut n = 0;
-    if x > 0 { out[n] = index(x - 1, y, z); n += 1; }
-    if x + 1 < SECTION { out[n] = index(x + 1, y, z); n += 1; }
-    if y > 0 { out[n] = index(x, y - 1, z); n += 1; }
-    if y + 1 < SECTION { out[n] = index(x, y + 1, z); n += 1; }
-    if z > 0 { out[n] = index(x, y, z - 1); n += 1; }
-    if z + 1 < SECTION { out[n] = index(x, y, z + 1); n += 1; }
-    out
+    [
+        if x > 0 { index(x - 1, y, z) } else { usize::MAX },
+        if x + 1 < SECTION { index(x + 1, y, z) } else { usize::MAX },
+        if y > 0 { index(x, y - 1, z) } else { usize::MAX },
+        if y + 1 < SECTION { index(x, y + 1, z) } else { usize::MAX },
+        if z > 0 { index(x, y, z - 1) } else { usize::MAX },
+        if z + 1 < SECTION { index(x, y, z + 1) } else { usize::MAX },
+    ]
 }
 
 /// O sectiune: niveluri de lumina, masca de opacitate si bucketurile de lucru.
@@ -56,7 +55,12 @@ pub struct LightGrid {
     level: Vec<AtomicU8>,
     opaque: Vec<bool>,
     buckets: Vec<Vec<u16>>,
-    purtate: Vec<u64>,
+    /// cat de sus a fost bagata ultima oara celula intr-un bucket; citeasca
+    /// corectitudinea: o sursa mai puternica trebuie sa apuce sa urce
+    queued: Vec<u8>,
+    /// bufferul de lucru al lui `pas` -- isi pastreaza capacitatea, de aceea
+    /// propagarea de echilibru nu aloaca deloc
+    spare: Vec<u16>,
     max_level: u8,
 }
 
@@ -72,7 +76,8 @@ impl LightGrid {
             level: (0..CELLS).map(|_| AtomicU8::new(0)).collect(),
             opaque: vec![false; CELLS],
             buckets: vec![Vec::new(); MAX_LIGHT as usize + 1],
-            purtate: vec![0; (CELLS + 63) / 64],
+            queued: vec![0; CELLS],
+            spare: Vec::new(),
             max_level: 0,
         }
     }
@@ -91,6 +96,22 @@ impl LightGrid {
     /// suma nivelurilor: ca sa pot compara doua grile fara sa tipar 4096 numere
     pub fn sum(&self) -> u64 {
         (0..CELLS).map(|i| u64::from(self.level(i))).sum()
+    }
+
+    /// golim grila pastrand tot ce a alocat (capacitati, vectori, totul).
+    /// Asta e diferenta fata de "construim o sectiune noua la fiecare tick".
+    pub fn reset(&mut self) {
+        for i in 0..CELLS {
+            self.level[i].store(0, Ordering::Relaxed);
+        }
+        for q in &mut self.queued {
+            *q = 0;
+        }
+        for b in &mut self.buckets {
+            b.clear();
+        }
+        self.spare.clear();
+        self.max_level = 0;
     }
 
     pub fn pending(&self) -> usize {
@@ -116,23 +137,14 @@ impl LightGrid {
     }
 
     fn push(&mut self, i: usize, level: u8) {
-        let cuvant = i / 64;
-        let bit = 1u64 << (i % 64);
-        if self.purtate[cuvant] & bit != 0 {
+        // Aici a fost bugul pe care oracle-ul l-a prins: un bitset pe celula
+        // oprea sursa noua, mai puternica, sa urce in bucketul ei, iar lumina
+        // raminea blocata la nivelul vechi.
+        if self.queued[i] >= level {
             return;
         }
-        self.purtate[cuvant] |= bit;
+        self.queued[i] = level;
         self.buckets[usize::from(level)].push(i as u16);
-    }
-
-    fn goala(&mut self, level: usize) -> Vec<u16> {
-        let mut out = Vec::new();
-        std::mem::swap(&mut out, &mut self.buckets[level]);
-        for i in &out {
-            let i = usize::from(*i);
-            self.purtate[i / 64] &= !(1u64 << (i % 64));
-        }
-        out
     }
 
     /// un singur pas: tot ce e la `level` imprastie `level - 1`
@@ -140,13 +152,18 @@ impl LightGrid {
         if level == 0 {
             return;
         }
-        let dar = self.goala(level);
+        // swap, nu take: `spare` isi tine capacitatea, `buckets[level]` ia
+        // capacitatea lui `spare` -- dupa incalzire niciunul mai aloaca
+        self.spare.clear();
+        std::mem::swap(&mut self.spare, &mut self.buckets[level]);
         let out = level as u8 - 1;
-        if out == 0 {
-            return;
-        }
-        for i in dar {
-            let i = usize::from(i);
+        let mut k = 0usize;
+        while k < self.spare.len() {
+            let i = usize::from(self.spare[k]);
+            k += 1;
+            if out == 0 {
+                continue;
+            }
             for nb in neighbours(i) {
                 if nb == usize::MAX || self.opaque[nb] {
                     continue;
@@ -216,7 +233,7 @@ pub fn spread_parallel(grids: &mut [LightGrid], muncitori: usize) -> usize {
     if n == 1 {
         return grids.iter_mut().map(LightGrid::spread_serial).sum();
     }
-    let per = (grids.len() + n - 1) / n;
+    let per = grids.len().div_ceil(n);
     let mut total = 0usize;
     std::thread::scope(|s| {
         let mut manere = Vec::with_capacity(n);

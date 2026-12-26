@@ -49,6 +49,11 @@ fn citeste(g: &LightGrid) -> Vec<u8> {
     (0..CELLS).map(|i| g.level(i)).collect()
 }
 
+/// prima celula care difera, ca sa nu arunc cu 4096 numere in logul runnerului
+fn diferenta(a: &[u8], b: &[u8]) -> Option<usize> {
+    (0..a.len().min(b.len())).find(|i| a[*i] != b[*i])
+}
+
 #[test]
 fn sursa_simplea_imprastie_cu_un_nivel_pe_bloc() {
     let mut g = LightGrid::new();
@@ -70,7 +75,7 @@ fn opacul_opreste_lumina_si_oracleul_la_fel() {
     let mut oracle = nivel.clone();
     bruteforce(&mut oracle, &opac);
     let grila = citeste(&g);
-    assert_eq!(grila, oracle, "grila cu zid nu canta cu oracle-ul");
+    assert_eq!(diferenta(&grila, &oracle), None, "grila cu zid nu canta cu oracle-ul");
     assert!(reached(&g) > 0);
 }
 
@@ -81,7 +86,7 @@ fn grila_canta_cu_oracle_pe_intrari_aleatorii() {
         g.spread_serial();
         let mut oracle = nivel.clone();
         bruteforce(&mut oracle, &opac);
-        assert_eq!(citeste(&g), oracle, "seed {} : grila != oracle", seed);
+        assert_eq!(diferenta(&citeste(&g), &oracle), None, "seed {}: grila != oracle", seed);
     }
 }
 
@@ -102,7 +107,7 @@ fn paralel_canta_cu_serial_cellula_cu_cellula() {
 
         assert_eq!(munci_par, munci_serial * 8, "seed {}: diferenta de celule mutate", seed);
         for (n, g) in lot.iter().enumerate() {
-            assert_eq!(citeste(g), referinta, "seed {}: sectiunea {} difera pe calea paralela", seed, n);
+            assert_eq!(diferenta(&citeste(g), &referinta), None, "seed {}: sectiunea {} difera pe calea paralela", seed, n);
         }
     }
 }
@@ -127,4 +132,34 @@ fn reciclarea_nu_lasa_munca_neterminata() {
         assert_eq!(g.pending(), 0, "rotunda {} lasă bucketuri pline", r);
     }
     assert!(g.sum() > 0);
+}
+
+#[test]
+fn sursa_mai_tare_dupa_propagare_tot_urca() {
+    // Asta e invarianta pe care bitsetul vechi o incalca: o celula deja in
+    // bucket la nivelul 4 nu avea voie sa urce la 15, deci lumina ramanea
+    // blocata si grila arata mai intunecat decat oracle-ul.
+    for seed in 0..8u64 {
+        let (mut g, nivel, opac) = cladeste(seed * 131 + 7, 90, true);
+        g.spread_serial();
+        // adaug inca o serie de surse, mai puternice, peste grila deja propagata
+        let (mut h, _, _) = cladeste(seed * 131 + 7, 90, true);
+        h.spread_serial();
+        let tarie = citeste(&h);
+        for i in 0..CELLS {
+            if tarie[i] > 0 {
+                let (x, y, z) = (i % SECTION, (i / SECTION) / SECTION, (i / SECTION) % SECTION);
+                g.add_light(x, y, z, tarie[i]);
+            }
+        }
+        g.spread_serial();
+        let mut oracle = nivel.clone();
+        for i in 0..CELLS {
+            if oracle[i] < tarie[i] {
+                oracle[i] = tarie[i];
+            }
+        }
+        bruteforce(&mut oracle, &opac);
+        assert_eq!(diferenta(&citeste(&g), &oracle), None, "seed {}: a doua pasa de lumina gresita", seed);
+    }
 }
