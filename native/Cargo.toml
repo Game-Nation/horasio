@@ -20,6 +20,7 @@ members = [
     "kernels/clumps_xp",
     "kernels/gc_arena",
     "kernels/item_stack",
+    "kernels/light_pool",
     "kernels/tick_budget",
     "kernels/tick_loop",
     "kernels/long_map",

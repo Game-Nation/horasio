@@ -1,0 +1,130 @@
+//! Grila trebuie sa eacha acelasi lucru cu oracle-ul si cu sine insasi,
+//! pe aceleasi intrari, de cate ori ruleaza.
+use oxihybrid_light_pool::{bruteforce, index, reached, spread_parallel, LightGrid, CELLS, MAX_LIGHT, SECTION};
+
+struct Lcg(u64);
+impl Lcg {
+    fn next(&mut self) -> u64 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.0 >> 33
+    }
+    fn below(&mut self, n: u64) -> usize {
+        (self.next() % n) as usize
+    }
+}
+
+fn cladeste(seed: u64, surse: usize, zid: bool) -> (LightGrid, Vec<u8>, Vec<bool>) {
+    let mut g = LightGrid::new();
+    let mut nivel = vec![0u8; CELLS];
+    let mut opac = vec![false; CELLS];
+    let mut r = Lcg(seed);
+    if zid {
+        // un zid opac la jumatate, cu o gaura de trecere
+        for y in 0..SECTION {
+            for z in 0..SECTION {
+                if z != 8 {
+                    let i = index(8, y, z);
+                    g.set_opaque(i);
+                    opac[i] = true;
+                }
+            }
+        }
+    }
+    for _ in 0..surse {
+        let x = r.below(SECTION as u64);
+        let y = r.below(SECTION as u64);
+        let z = r.below(SECTION as u64);
+        let l = 1 + r.below(MAX_LIGHT as u64);
+        if g.add_light(x, y, z, l as u8) {
+            let i = index(x, y, z);
+            if !opac[i] && nivel[i] < l as u8 {
+                nivel[i] = l as u8;
+            }
+        }
+    }
+    (g, nivel, opac)
+}
+
+fn citeste(g: &LightGrid) -> Vec<u8> {
+    (0..CELLS).map(|i| g.level(i)).collect()
+}
+
+#[test]
+fn sursa_simplea_imprastie_cu_un_nivel_pe_bloc() {
+    let mut g = LightGrid::new();
+    assert!(g.add_light(4, 4, 4, 15));
+    let munci = g.spread_serial();
+    assert_eq!(g.level(index(4, 4, 4)), 15, "sursa isi pastreaza nivelul");
+    assert_eq!(g.level(index(5, 4, 4)), 14, "vecinul pierde un nivel");
+    assert_eq!(g.level(index(6, 4, 4)), 13, "doi vecini pierd doua niveluri");
+    assert_eq!(g.level(index(15, 15, 15)), 0, "la distanta 33 lumina a murit");
+    assert_eq!(g.pending(), 0, "dupa propagare nu mai ramane nimic de facut");
+    assert!(munci > 0);
+}
+
+#[test]
+fn opacul_opreste_lumina_si_oracleul_la_fel() {
+    let (mut g, nivel, opac) = cladeste(7, 40, true);
+    let munci = g.spread_serial();
+    assert!(munci > 0, "sursele trebuie sa fi miscat ceva");
+    let mut oracle = nivel.clone();
+    bruteforce(&mut oracle, &opac);
+    let grila = citeste(&g);
+    assert_eq!(grila, oracle, "grila cu zid nu canta cu oracle-ul");
+    assert!(reached(&g) > 0);
+}
+
+#[test]
+fn grila_canta_cu_oracle_pe_intrari_aleatorii() {
+    for seed in 0..12u64 {
+        let (mut g, nivel, opac) = cladeste(seed * 97 + 11, 60, seed % 2 == 0);
+        g.spread_serial();
+        let mut oracle = nivel.clone();
+        bruteforce(&mut oracle, &opac);
+        assert_eq!(citeste(&g), oracle, "seed {} : grila != oracle", seed);
+    }
+}
+
+#[test]
+fn paralel_canta_cu_serial_cellula_cu_cellula() {
+    for seed in 0..6u64 {
+        let (mut a, _, _) = cladeste(seed * 31 + 5, 80, seed % 2 == 0);
+        let munci_serial = a.spread_serial();
+        let referinta = citeste(&a);
+
+        let mut lot: Vec<LightGrid> = (0..8)
+            .map(|_| {
+                let (mut g, _, _) = cladeste(seed * 31 + 5, 80, seed % 2 == 0);
+                g
+            })
+            .collect();
+        let munci_par = spread_parallel(&mut lot, 4);
+
+        assert_eq!(munci_par, munci_serial * 8, "seed {}: diferenta de celule mutate", seed);
+        for (n, g) in lot.iter().enumerate() {
+            assert_eq!(citeste(g), referinta, "seed {}: sectiunea {} difera pe calea paralela", seed, n);
+        }
+    }
+}
+
+#[test]
+fn o_sursa_slaba_nu_stinge_pe_cea_tare() {
+    let mut g = LightGrid::new();
+    assert!(g.add_light(3, 3, 3, 15));
+    g.spread_serial();
+    let dupa_tare = g.sum();
+    assert!(!g.add_light(3, 3, 3, 4), "sursa slaba nu trebuie sa schimbe nimic");
+    assert_eq!(g.sum(), dupa_tare, "nivelul existent a fost alterat");
+    assert!(g.add_light(3, 3, 3, 15) == false, "repetarea aceleiasi surse e noop");
+}
+
+#[test]
+fn reciclarea_nu_lasa_munca_neterminata() {
+    let mut g = LightGrid::new();
+    for r in 1..=20u64 {
+        g.add_light((r as usize) % SECTION, 2, 2, 15);
+        g.spread_serial();
+        assert_eq!(g.pending(), 0, "rotunda {} lasă bucketuri pline", r);
+    }
+    assert!(g.sum() > 0);
+}
