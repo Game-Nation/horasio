@@ -176,9 +176,19 @@ jobs:
           mkdir -p rel
           cp mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar rel/
           sha256sum rel/*.jar | tee rel/oxihybrid-core-0.1.0.jar.sha256
-          DAY=$(ls -1d bench/lineup/20*-*-* | sort | tail -1)
-          cp "$DAY/raw.csv" "rel/raw-$(basename "$DAY").csv"
-          cp "$DAY/ranked.md" "rel/ranked-$(basename "$DAY").md" 2>/dev/null || true
+          DAY=$(ls -1d bench/lineup/20*-*-* 2>/dev/null | sort | tail -1 || true)
+          if [ -n "${DAY:-}" ] && [ -s "$DAY/raw.csv" ]; then
+            cp "$DAY/raw.csv" "rel/raw-$(basename "$DAY").csv"
+            cp "$DAY/ranked.md" "rel/ranked-$(basename "$DAY").md" 2>/dev/null || true
+            echo "randuri de lineup: $DAY"
+          else
+            # bench/lineup e ignovat in git: pe un checkout proaspat nu exista.
+            # Release-ul trebuie tot sa aiba niste numere, altfel ar trimite un
+            # jar fara nicio masuratoare atasata.
+            cp docs/CATALOG-MASURI.md "rel/masuratori-$(date -u +%F).md"
+            cp docs/PROBLEME-HIBRIZI.md "rel/probleme-$(date -u +%F).md" 2>/dev/null || true
+            echo "fara lineup local: release-ul car cataloagele de masuratori in loc de raw.csv"
+          fi
           ls -l rel
 #
       - name: publish
