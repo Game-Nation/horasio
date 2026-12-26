@@ -38,12 +38,43 @@ jobs:
           set -uo pipefail
           D="$HOME/live-server"
           echo "::notice::LOAD $(cat /proc/loadavg) nproc=$(nproc)"
-          echo "::notice::CRON $(crontab -l 2>/dev/null | grep -c resurrect) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly) lag-hourly"
           jp="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
           echo "::notice::JAVA pid=$jp alive=$(kill -0 "$jp" 2>/dev/null && echo da || echo NU) uptime=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1fh", $1/3600}') rss=$(ps -o rss= -p "$jp" 2>/dev/null | awk '{printf "%.0fMB", $1/1024}')"
           python3 tools/live/probe.py 127.0.0.1 25574 2>&1 | head -3 || true
+          MOTIV=""
+          # 1. Scriptul de masurare vine din repo, nu dintr-un heredoc uitat.
+          if [ -f tools/live/lag-hourly.sh ]; then
+            if ! cmp -s tools/live/lag-hourly.sh "$D/lag-hourly.sh" 2>/dev/null; then
+              cp -f tools/live/lag-hourly.sh "$D/lag-hourly.sh" && chmod +x "$D/lag-hourly.sh"
+              echo "lag-hourly.sh inlocuit cu varianta din repo"
+            fi
+          fi
+          # 2. Cronul se auto-repara: fara el nu exista 24 de ore de date.
+          ( crontab -l 2>/dev/null | grep -v -e resurrect.sh -e lag-hourly.sh || true
+            echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1"
+            echo "17 * * * * $D/lag-hourly.sh >> $D/lag-hourly.log 2>&1" ) | crontab - 2>/dev/null || MOTIV="crontab a refuzat instalarea"
+          echo "::notice::CRON $(crontab -l 2>/dev/null | grep -c resurrect) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly) lag-hourly"
+          # 3. Daca ultimul rand e vechi de peste 75 de minute, completam acum.
+          ultim=$(tail -1 "$D/lag-history.txt" 2>/dev/null | cut -c1-17 || true)
+          varv=$(date -u -d "${ultim}Z" +%s 2>/dev/null || echo 0)
+          acum=$(date -u +%s)
+          if [ "$varv" -eq 0 ] || [ $(( acum - varv )) -gt 4500 ]; then
+            ( cd "$D" && ./lag-hourly.sh >> lag-hourly.log 2>&1 ) || MOTIV="${MOTIV:-lag-hourly.sh a esuat}"
+          fi
           if [ ! -s "$D/lag-history.txt" ]; then
-            echo "istoricul e gol: cronul lag-hourly inca nu a scris"
+            {
+              echo "## SOAK 24H — $(date -u +%FT%TZ) · istoric incă gol"
+              echo
+              echo "Motiv: ${MOTIV:-nu s-a adunat inca o ora de la reinstalare}."
+              echo
+              echo '```'
+              ls -l "$D"/lag-hourly.sh "$D"/lag-history.txt 2>&1 | head -4
+              tail -5 "$D"/lag-hourly.log 2>/dev/null || echo "(lag-hourly.log gol)"
+              crontab -l 2>&1 | tail -3
+              echo '```'
+            } > /tmp/soak-body.md
+            python3 tools/live/soak-post.py
+            echo "istoricul e gol: am postat diagnostica in loc de tabel"
             exit 0
           fi
           awk '
@@ -56,7 +87,7 @@ jobs:
               rss[n]=v["rss_mb"]+0; load[n]=v["load"]
             }
             END {
-              if (n < 2) { print "| (o singura linie: diferenta apare de la a doua ora) | | | | |"; exit }
+              if (n < 2) { print "| (o singura linie: diferenta apare de la a doua ora) | | | | | |"; exit }
               for (i=2; i<=n; i++) {
                 dl=lag[i]-lag[i-1]; dm=pms[i]-pms[i-1]; dr=real[i]-real[i-1]
                 if (dl<0) dl=0; if (dm<0) dm=0; if (dr<0) dr=0
@@ -74,7 +105,7 @@ jobs:
             echo "|---|---|---|---|---|---|---|"
             cat /tmp/soak-rows.md
             echo
-            echo "Linii in istoric: $(wc -l < "$D/lag-history.txt" | tr -d ' ') · $D/lag-hourly.sh scrie la fiecare ora la minutul 17."
+            echo "Linii in istoric: $(wc -l < "$D/lag-history.txt" | tr -d ' ') · $D/lag-hourly.sh scrie la fiecare ora, minutul 17; acest job ii repara cronul daca dispare."
             echo
             echo '```'
             tail -2 "$D/lag-history.txt"
