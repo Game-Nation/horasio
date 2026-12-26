@@ -491,6 +491,8 @@ jobs:
             echo "== our line (the whole point)"
             grep -a 'OxiHybrid backend' boot.log || echo "MISSING: no 'OxiHybrid backend' line in the log"
             echo
+            echo "== OxiAgent: poartele ASM aplicate + descoperiri (light/save gates)"
+            grep -a 'OxiAgent:' boot.log | head -20 || echo "none"
             echo "== how many mods Forge constructed"
             grep -aE 'constructed [0-9]+ mods|Loading [0-9]+ mods|mods specified' boot.log || echo "none"
             echo

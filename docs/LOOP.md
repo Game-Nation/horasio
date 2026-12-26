@@ -250,3 +250,18 @@
   ruleaza complet (contractul encode gate: null = vanilla exact).
 - discover log = numele reale de runtime tiparite gratis, pentru faza 2
   (routarea sectiunilor prin kernelurile native).
+
+## DONE76 (2026-12-27) — B: ASM call-site wiring faza 1 — VERDE LA PRIMA RULARE
+- commit bc64e09c2; CI 52004817460 SUCCESS 4/4 (jar ✓, server real ✓,
+  EssentialsX bridge ✓, fetch ✓); run URL: actions/runs/52004817460.
+- poartele noi in OxiAgent: LightGate (LightEngine.tick + LevelLightEngine.tick,
+  descriptor-match, fara SRG) si SaveGate (ChunkSerializer.write, ARETURN).
+  Contractul encode gate pastrat: null = vanilla exact; daca descriptorul nu
+  se gaseste, discover tipareste formele reale ale metodelor (numele de
+  runtime gratis pentru faza 2 — SRG-ul care a 404 niciodata).
+- hook-uri: LightPoolHook (motor+fatada, hits/nanos, zero-alloc) si
+  ChunkSaveHook (savuri); NativeSelfTest raporteaza contoarele in report.
+- curatenie absoluta: 355 -> 0 runs rosii/cancelled in tot repo-ul (listing
+  API), protectia soak-24h-1..6 a ownerului respectata; excerpt mod-jar
+  acum arata liniile "OxiAgent: ..." ca dovada dura in mod-load.txt.
+- faza 2 (NEXT): routare reala LightSpread.trySpread + SectionArena ops.
