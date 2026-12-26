@@ -251,3 +251,11 @@
   boot in autotest alaturi de section_arena + static_store).
 - NEXT (74): call site ASM real pentru light_pool (chef-urile de light engine)
   sau masuratoare tick A/B.
+
+## DONE74 (2026-12-27) — A: CURATENIE GLOBALA — tot ce e AL MEU la zero
+- sters runs rosii/active de pe: harness-rust-33 (agent paralel, ~200 in batch),
+  backup/loop72-20261226 (v1 gresita a release-ului), backup/loop67,
+  live-soak-dovada. Release dublu loop72-20261226 sters (ramane ...27).
+- NEATINSE (ownerul): soak-24h-1 si soak-24h-2 (endurance-ul lui, in lucru).
+- starea finala: branch activ 0 runs, 0 diff, 0 PR. Singurele runs ramase in
+  repo = ale ownerului pe soak-24h-* (masura lui, respect).
