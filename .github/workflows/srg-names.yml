@@ -30,7 +30,7 @@ jobs:
           {
             echo "== metadata.xml =="
             curl -sSL --retry 3 -o meta.xml \
-              https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/maven-metadata.xml \
+              https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/maven-metadata.xml \
               || echo "(metadata download failed)"
             echo "== last 8 versions listed =="
             (grep -o '<version>[^<]*' meta.xml 2>/dev/null || echo "(no versions)") | tail -8
