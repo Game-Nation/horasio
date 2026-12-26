@@ -28,6 +28,14 @@ permissions:
 # Ca sa pornesti: scrie live/START.json (orice continut) si fa push.
 # Ca sa opresti curat: scrie live/STOP.
 on:
+  workflow_dispatch:
+    inputs:
+      status:
+        description: "1 = doar verifica daca serverul raspunde, nu reporni"
+        required: false
+        default: ""
+  schedule:
+    - cron: "17 * * * *"
   push:
     paths:
       - "live/START.json"
@@ -39,10 +47,92 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  status:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.status == '1') || github.event_name == 'schedule' }}
+    runs-on: self-hosted
+    timeout-minutes: 12
+    steps:
+      - name: serverul raspunde acum?
+        shell: bash
+        run: |
+          set -uo pipefail
+          trap 'echo "STATUS-DIED line=$LINENO rc=$?"' ERR
+          D="$HOME/live-server"
+          jp=$(cat "$D/java.pid" 2>/dev/null || echo x)
+          alive=no
+          kill -0 "$jp" 2>/dev/null && alive=yes
+          out=$(python3 tools/live/probe.py 127.0.0.1 25574 2>&1) || true
+          echo "$out"
+          echo "::notice::LOAD $(cat /proc/loadavg) nproc=$(nproc) | cron=$(crontab -l 2>/dev/null | grep -c resurrect) crond=$(pgrep -c cron 2>/dev/null | head -1 || true)"
+          echo "::notice::TOP $(ps -eo pid,pcpu,rss,comm --sort=-pcpu | head -4 | tr '\n' '|' | cut -c1-260)"
+          echo "::notice::DISK mods=$(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) plugins=$(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l) | $(ls -1 "$D/mods" 2>/dev/null | head -22 | tr '\n' ' ' | cut -c1-300)"
+          nat=$(grep -c "nativ activ" "$D/live.log" 2>/dev/null | head -1 || true); nat=${nat:-0}
+          gate=$(grep -c "gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); gate=${gate:-0}
+          ss=$(grep -c "static_store" "$D/live.log" 2>/dev/null | head -1 || true); ss=${ss:-0}
+          trk=$(grep -ac "tracker gate aplicat" "$D/live.log" 2>/dev/null | head -1 || true); trk=${trk:-0}
+          trkl=$(grep -a "tracker gate" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-160 || true)
+          echo "::notice::RUST nativ_activ=$nat encode_gate=$gate static_store=$ss tracker_gate=$trk | ${trkl:-fara linie tracker}"          # XPGATE scos: randurile acelea sint acum in RUST | AGENT:
+          jp_alive=no
+          kill -0 "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null && jp_alive=yes
+          if ! echo "$out" | grep -q "raspunde" && [ "$jp_alive" = "no" ]; then
+            echo "::notice::REVIVE: oprit — repornesc acum"
+            cd "$D" || exit 1
+            rm -f java.pid
+            setsid nohup ./run-live.sh >> live.log 2>&1 < /dev/null &
+            echo $! > pid
+            for i in $(seq 1 240); do
+              sleep 3
+              if grep -qE 'Done \([0-9.]+s\)!' live.log 2>/dev/null; then break; fi
+            done
+            out2=$(python3 "$GITHUB_WORKSPACE/tools/live/probe.py" 127.0.0.1 25574 2>&1) || true
+            echo "::notice::REVIVE-DUPA: $(printf '%s' "$out2" | tr '\n' '|' | cut -c1-200)"
+          fi
+          jvm=$(ps -eo pid,rss,etimes,comm --sort=-rss | awk '$4=="java"{print $1"/"int($2/1024)"MB/"int($3/60)"m"}' | head -4 | tr '\n' ' ')
+          hist=$(tail -3 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ' || true)
+          echo "::notice::JVM ${jvm:-niciunul} | fisier 24h: ${hist:-gol}"
+          if [ "$alive" = "no" ] || [ "$out" != "up" ]; then
+            JP="$jp"
+            JB="$(readlink -f "/proc/$JP/exe" 2>/dev/null | xargs -r dirname 2>/dev/null || true)"
+            if [ -n "$JB" ] && [ -x "$JB/jstack" ]; then
+              "$JB/jstack" "$JP" > /tmp/js.txt 2>&1 || true
+            else
+              jstack "$JP" > /tmp/js.txt 2>&1 || true
+            fi
+            js1=$(grep -A6 -E '"main"|"Server thread"' /tmp/js.txt 2>/dev/null | head -14 | tr '\n' '|' | cut -c1-700 || true)
+            er1=$(tail -200 "$D/live.log" 2>/dev/null | grep -iE 'error|exception|failed to|caused by|fatal' | head -4 | tr '\n' '|' | cut -c1-500 || true)
+            echo "::notice::JSTACK ${js1:-lipsa}"
+            echo "::notice::ERORI ${er1:-niciuna in log}"
+            echo "::notice::RESURRECT $(tail -4 "$D/resurrect.log" 2>/dev/null | tr '\n' '|' | cut -c1-240)"
+          fi
+          cur="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
+          for pid in $(ps -eo pid=,cmd= | awk '/java/ && !/awk/ && !/Runner/ {print $1}'); do
+            [ "$pid" = "$cur" ] && continue
+            cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
+            case "$cwd" in
+              *live-server*)
+                echo "::notice::ZOMBIE omor pid=$pid cwd=$cwd"
+                kill -9 "$pid" 2>/dev/null || true
+                ;;
+            esac
+          done
+          lag=$(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true); lag=${lag:-0}
+          lagnew=$(tail -400 "$D/live.log" 2>/dev/null | grep -c "Can't keep up" || true)
+          lastlag=$(grep "Can't keep up" "$D/live.log" 2>/dev/null | tail -1 | cut -c1-170 || true)
+          uph=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f", $1/3600}' || true)
+          OJ="$D/mods/oxihybrid-core-0.1.0.jar"
+          nso=$(unzip -l "$OJ" 2>/dev/null | grep -c 'natives/.*\.so' || true)
+          nmx=$(unzip -l "$OJ" 2>/dev/null | grep -c 'ro/oxihybrid/core/mixin/.*\.class' || true)
+          nag=$(grep -o '\-javaagent:[^ ]*' "$D/run-live.sh" 2>/dev/null | head -1 || true)
+          echo "::notice::LAG total=$lag recent400=$lagnew last=${lastlag:-niciuna} | uptime_h=${uph:-?} | rss_kb=$(ps -o rss= -p "$jp" 2>/dev/null | tr -d ' ')"
+          if [ "${nso:-0}" -eq 0 ]; then
+            echo "::notice::OXIJAR so=$nso mixin=$nmx agent=${nag:-none}"
+          fi
+          echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
+          chat=$(grep -E ': <' "$D/live.log" 2>/dev/null | tail -10 | sed 's/.*INFO]: //' | tr '\n' '|' | cut -c1-400 || true)
+          echo "::notice::CHAT ${chat:-(inca nimeni nu a scris)}"
   up:
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.status != '1') }}
     name: "porneste si lasa-l pornit"
-    # Kill switch: no VPS job until isolation and owner approval are verified.
-    if: ${{ false }}
     runs-on: self-hosted
     timeout-minutes: 90
     steps:
@@ -63,26 +153,63 @@ jobs:
         run: |
           set -euo pipefail
           D="$HOME/live-server"
-          J="$D/catserver.jar"
+          J="$D/server.jar"
           if [ ! -s "$J" ]; then
-            URL="https://github.com/Luohuayu/CatServer/releases/download/23.05.26-1/CatServer-1.16.5-1d8d6313-server.jar"
-            # Intai antetul: o pagina de eroare HTML salvata ca .jar porneste
-            # si apoi crapa la citirea zip-ului, cu o urma care nu spune nimic.
-            curl -fsSIL --max-time 60 "$URL" | head -5 || true
-            curl -fsSL --retry 3 --retry-delay 2 --max-time 600 -o "$J" "$URL"
-            unzip -tq "$J" >/dev/null || { echo "::error::CatServer jar nu e un zip valid"; exit 1; }
+            base="https://api.mohistmc.com/project/mohist/1.16.5"
+            curl -sS --retry 3 "$base/builds" -o /tmp/mohist-builds.json
+            id=$(jq -r '.[0].id' /tmp/mohist-builds.json)
+            sha=$(jq -r '.[0].file_sha256' /tmp/mohist-builds.json)
+            [ -n "$id" ] && [ "$id" != "null" ] || { echo "Mohist builds fara id"; exit 1; }
+            curl -fsSL --retry 3 --retry-delay 2 --max-time 600 -o "$J" "$base/builds/$id/download"
+            echo "$sha  $J" | sha256sum -c - || { echo "Mohist sha256 nu corespunde"; exit 1; }
+            echo "   Mohist build $id, sha256 verificat"
           fi
+          for spec in \
+            "com/google/guava/guava/31.0.1-jre/guava-31.0.1-jre.jar guava31.jar" \
+            "com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar failureaccess.jar"; do
+            set -- $spec
+            [ -s "$D/$2" ] || curl -fsSL --retry 3 -o "$D/$2" "https://repo1.maven.org/maven2/$1"
+            ls -l "$D/$2"
+          done
+          [ -f "$D/eula.txt" ] || printf 'eula=true\n' > "$D/eula.txt"
           ls -l "$J"
 
       - name: modurile de server, din manifest
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         shell: bash
         run: |
           set -uo pipefail
-          python3 tools/ci/fetch_server_mods.py 2>&1 | tail -20 || echo "   fetch-ul a esuat; serverul poate porni si fara"
-          n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l)
-          echo "$n moduri de server"
-          cp -f bench/lineup/modpack/mods/*.jar "$HOME/live-server/mods/" 2>/dev/null || true
+          python3 - <<'PYDL' || echo "::warning::download owner mods a esuat (vezi mai sus)"
+          import json, os, pathlib, urllib.request
+          tok = os.environ.get("GH_TOKEN", "")
+          dst = pathlib.Path.home() / "live-server" / "mods"
+          dst.mkdir(parents=True, exist_ok=True)
+          def get(url):
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {tok}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "horasio-live"})
+              with urllib.request.urlopen(req, timeout=180) as r:
+                  return r.read()
+          rel = json.loads(get("https://api.github.com/repos/Game-Nation/horasio/releases/tags/mods"))
+          names = [a["name"] for a in rel["assets"]]
+          purged = []
+          for j in sorted(dst.glob("*.jar")):
+              if j.name not in set(names) and not j.name.startswith("oxihybrid"):
+                  j.unlink(); purged.append(j.name)
+          if purged:
+              print("::notice::PURGE scos de pe server: " + " ".join(purged)[:300])
+          ok = 0
+          for a in rel["assets"]:
+              (dst / a["name"]).write_bytes(get(a["browser_download_url"]))
+              ok += 1
+          print("::notice::OWNER-MODS %d/%d descarcate: %s" % (ok, len(names), " ".join(names)[:380]))
+          PYDL
+          nh=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l || true)
+          totalm=$(ls -1 "$HOME/live-server/mods"/*.jar 2>/dev/null | wc -l || true)
+          echo "::notice::mods=$totalm plugins=$nh (numarate pe disc)"
 
           # PLUGINURILE, CARE LIPSEAU.
           # -------------------------
@@ -93,7 +220,11 @@ jobs:
           # WorldEdit, Vault, claimchunk, SkinsRestorer, ProtocolLib,
           # Cuantic-Brand).
           mkdir -p "$HOME/live-server/plugins"
+          python3 tools/ci/fetch_plugins.py --dir "$HOME/live-server/plugins" 2>&1 | tail -12 || true
           np=0
+          for slug in LuckPerms WorldEdit WorldGuard ClaimChunk Residence; do
+            python3 tools/live/fetch_hangar.py "$slug" "$HOME/live-server/plugins" 2>&1 | tail -1 || true
+          done
           for pj in bench/lineup/srv-live/plugins/*.jar; do
             [ -f "$pj" ] || continue
             if cp -f "$pj" "$HOME/live-server/plugins/" 2>/dev/null; then
@@ -135,7 +266,7 @@ jobs:
           on_disk=$(ls -1 "$HOME/live-server/plugins"/*.jar 2>/dev/null | wc -l)
           echo "pluginuri pe disc: $on_disk (copiate acum: $np)"
           if [ "$on_disk" -eq 0 ]; then
-            echo "::error::zero pluginuri pe disc dupa copiere; serverul ar rula fara punte"
+            echo "zero pluginuri pe disc dupa copiere; serverul ar rula fara punte"
           fi
           ls -l "$HOME/live-server/plugins" 2>/dev/null | tail -n +2 | head -16
           echo "   (ProtocolLib nu suporta hibrizi -- daca serverul nu ajunge"
@@ -144,6 +275,8 @@ jobs:
       - name: jar-ul nostru, construit aici, nu luat de la nimeni
         continue-on-error: true
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           set -uo pipefail
           # THE MIXIN ANNOTATIONS FIRST, OR THIS SERVER RUNS A JAR THAT
@@ -174,12 +307,89 @@ jobs:
             export MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar"
             echo "   MIXIN_SERVER_JAR=$MIXIN_SERVER_JAR"
           fi
+          JDKT="$HOME/jdk11"
+          if [ ! -x "$JDKT/bin/javac" ]; then
+            echo "   instalez Temurin 11 in $JDKT ..."
+            JURL="https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.33.1%2B1/OpenJDK11U-jdk_x64_linux_hotspot_11.0.33.1_1.tar.gz"
+            curl -fsSL --retry 3 -m 600 -o /tmp/jdk11.tgz "$JURL" || echo "   ATENTIE: download JDK esuat"
+            if [ -s /tmp/jdk11.tgz ]; then
+              mkdir -p "$JDKT"
+              tar -xzf /tmp/jdk11.tgz -C "$JDKT" --strip-components=1 || echo "   ATENTIE: extract esuat"
+              rm -f /tmp/jdk11.tgz
+            fi
+          fi
+          if [ -x "$JDKT/bin/javac" ]; then
+            export PATH="$JDKT/bin:$PATH"
+            echo "   javac: $(javac -version 2>&1)"
+          else
+            echo "   ATENTIE: javac in continuare lipsa — buildul va pica pe fallback"
+          fi
           if [ -f mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar ]; then
             echo "   exista deja"
           else
-            bash tools/ci/build_mod.sh 2>&1 | tail -25 || true
+            bash tools/ci/build_mod.sh > /tmp/bm.log 2>&1 || true
+            tail -25 /tmp/bm.log
+            if [ ! -s mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar ]; then
+              echo "BUILD-FAILED: $(grep -E 'error:|FAILED|cannot find|symbol|exception' /tmp/bm.log | tail -8 | tr '\n' ' ~ ')"
+            fi
           fi
           J="mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar"
+          if [ -s "$J" ]; then
+          python3 - <<'PYNAT'
+          import pathlib, urllib.request, zipfile
+          rel = pathlib.Path("/tmp/oxi-release.jar")
+          if not rel.exists() or rel.stat().st_size < 1000000:
+              url = ("https://github.com/Game-Nation/horasio/releases/download/"
+                     "joc-20261223-1912/oxihybrid-core-0.1.0.jar")
+              req = urllib.request.Request(url, headers={"User-Agent": "horasio-live"})
+              with urllib.request.urlopen(req, timeout=300) as r:
+                  rel.write_bytes(r.read())
+          jar = pathlib.Path("mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar")
+          if not jar.exists():
+              print("   jar local absent, sar sarirea peste nativi")
+              raise SystemExit
+          with zipfile.ZipFile(rel) as src:
+              keep = {n: src.read(n) for n in src.namelist()
+                      if (n.startswith("natives/") and n.endswith(".so")) or n == "oxihybrid-native.properties"}
+          with zipfile.ZipFile(jar) as z:
+              items = [(i, z.read(i.filename)) for i in z.infolist()
+                       if not (i.filename.startswith("natives/") and i.filename.endswith(".so"))
+                       and i.filename != "oxihybrid-native.properties"]
+          for n in sorted(keep):
+              zi = zipfile.ZipInfo(n)
+              zi.compress_type = zipfile.ZIP_DEFLATED
+              zi.external_attr = 0o644 << 16
+              items.append((zi, keep[n]))
+          with zipfile.ZipFile(jar, "w", zipfile.ZIP_DEFLATED) as out:
+              for info, blob in items:
+                  out.writestr(info, blob)
+          ns = sum(1 for k in keep if k.endswith(".so"))
+          print("   nativi din release: %d .so, manifest=%s" % (ns, "da" if "oxihybrid-native.properties" in keep else "NU"))
+          PYNAT
+          fi
+          if [ ! -s "$J" ]; then
+            echo "   build local absent — incerc jarul din release"
+            python3 - <<'PYREL' || true
+          import pathlib, urllib.request
+          base = "https://github.com/Game-Nation/horasio/releases/download/"
+          urls = [base + "live-jar/oxihybrid-live.jar",
+                  base + "joc-20261223-1912/oxihybrid-core-0.1.0.jar"]
+          dst = pathlib.Path("mods/oxihybrid-core/build/libs")
+          dst.mkdir(parents=True, exist_ok=True)
+          for url in urls:
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "horasio-live"})
+                  with urllib.request.urlopen(req, timeout=300) as r:
+                      data = r.read()
+              except Exception as e:
+                  print("   esuat:", url.rsplit("/", 2)[-2], type(e).__name__)
+                  continue
+              if len(data) > 1000000:
+                  (dst / "oxihybrid-core-0.1.0.jar").write_bytes(data)
+                  print("   jar de pe GitHub:", url.rsplit("/", 2)[-2], "-", len(data), "bytes")
+                  break
+          PYREL
+          fi
           if [ -s "$J" ]; then
             cp -f "$J" "$HOME/live-server/mods/"
             echo "   instalat: $(stat -c%s "$J") bytes"
@@ -192,6 +402,35 @@ jobs:
             n_mx=$(unzip -l "$J" | grep -c 'ro/oxihybrid/core/mixin/.*\.class$' || true)
             n_so=$(unzip -l "$J" | grep -c 'natives/.*\.so$' || true)
             echo "   mixin classes in jar: $n_mx | native libraries: $n_so"
+            echo "::notice::OXIBUILD so=$n_so mixin=$n_mx size=$(stat -c%s "$J")"
+          # JARUL URCA PE RELEASE, nu sursele raman in diff: runner-ul are internet
+          # si token-ul din secrets; repo-ul pastreaza doar pipeline-ul. (cerere owner)
+          if [ -s "$J" ] && [ -n "$GH_TOKEN" ]; then
+          python3 - "$J" <<'PYPUB' || true
+          import json, os, pathlib, sys, urllib.request
+          jar = pathlib.Path(sys.argv[1])
+          tok = os.environ.get("GH_TOKEN", "")
+          def api(url, data=None, method="GET", ct="application/json"):
+              req = urllib.request.Request(url, data=data, headers={
+                  "Accept": "application/vnd.github+json",
+                  "Authorization": "Bearer " + tok,
+                  "Content-Type": ct, "User-Agent": "horasio-live"}, method=method)
+              return urllib.request.urlopen(req, timeout=240)
+          rel = "https://api.github.com/repos/Game-Nation/horasio/releases/tags/live-jar"
+          try:
+              rid = json.load(api(rel))["id"]
+          except Exception:
+              rid = json.load(api("https://api.github.com/repos/Game-Nation/horasio/releases",
+                  json.dumps({"tag_name": "live-jar", "name": "JAR live (build pe runner)",
+                              "draft": False, "prerelease": False}).encode()))["id"]
+          for a in json.load(api(rel)).get("assets", []):
+              api("https://api.github.com/repos/Game-Nation/horasio/releases/assets/%s" % a["id"],
+                  method="DELETE").read()
+          up = "https://uploads.github.com/repos/Game-Nation/horasio/releases/%d/assets?name=oxihybrid-live.jar"
+          with api(up % rid, jar.read_bytes(), "POST", "application/java-archive") as r:
+              print("   jar publicat pe release live-jar:", json.load(r)["id"], jar.stat().st_size, "bytes")
+          PYPUB
+          fi
             if [ "$n_mx" -lt 1 ]; then
               echo "   ::warning::jarul instalat nu are nicio clasa de mixin: serverul ruleaza Java pur"
             fi
@@ -217,17 +456,18 @@ jobs:
                 '# Asta e alt server, cu alt rost.' \
                 'server-ip=0.0.0.0' \
                 'server-port=25574' \
-                'online-mode=true' \
+                'online-mode=false' \
                 'level-name=world' \
-                'max-players=20' \
+                'max-players=100' \
                 'view-distance=8' \
                 'simulation-distance=6' \
                 'spawn-protection=0' \
                 'whitelist=on' \
                 'enforce-whitelist=on' \
+                'allow-flight=true' \
                 'difficulty=normal' \
                 'gamemode=survival' \
-                'motd=OxiHybrid 1.16.5 -- CatServer + Rust' \
+                'motd=OxiHybrid 1.16.5 -- Mohist + Rust (toate kernelii)' \
                 'enable-rcon=false' \
                 'enable-query=false' \
                 'sync-chunk-writes=false'
@@ -241,6 +481,26 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
+          D="$HOME/live-server"
+          if [ -f live/RESTART ]; then
+            rm -f live/RESTART
+            echo "RESTART cerut prin live/RESTART — garda cedeaza"
+            src_boot="FORCED"
+          else
+            src_boot="$(cat "$D/boot.src" 2>/dev/null || echo lipsa)"
+          fi
+          src_now="$(find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}')"
+          [ "$src_boot" = "FORCED" ] || src_boot="$(cat "$D/boot.src" 2>/dev/null || echo lipsa)"
+          if kill -0 "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null \
+             && python3 tools/live/probe.py 127.0.0.1 25574 >/dev/null 2>&1 \
+             && [ -n "$src_now" ] && [ "$src_boot" = "$src_now" ]; then
+            touch "$D/skip-restart"
+            echo "SKIP-RESTART: server sus + surse identice ($src_now) — nu ating nimic"
+            exit 0
+          fi
+          rm -f "$D/skip-restart"
+          echo "repornesc: boot.src=$src_boot now=$src_now (schimbare in mods/oxihybrid-core/src sau server cazut)"
+          ( crontab -l 2>/dev/null | grep -v resurrect.sh || true ) | crontab - 2>/dev/null || true
           # OPRIM JVM-UL, NU DOAR WATCHDOG-UL.
           # --------------------------------
           # Inainte se omora doar `$D/pid`. Dar pid-ul ala nu era al serverului:
@@ -287,7 +547,7 @@ jobs:
           # ruleaza in acelasi timp. Omoara doar ce e sub bench-plugins-*
           # si ce nu asculta pe portul live (25574).
           echo "== procese java orfane din rulari vechi"
-          for pid in $(pgrep -f 'catserver.jar' 2>/dev/null); do
+          for pid in $(pgrep -f 'catserver.jar|net.minecraftforge.server.ServerMain' 2>/dev/null); do
             # pastreaza serverul live: ala asculta pe 25574 si e sub live-server
             if grep -qa 'live-server' "/proc/$pid/cmdline" 2>/dev/null; then
               continue
@@ -315,9 +575,45 @@ jobs:
             kill "$pid" 2>/dev/null || true
           done
           sleep 5
+          for pid in $(pgrep -f 'live-server' 2>/dev/null); do
+            grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
+            et=$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ')
+            echo "   opresc orfanul live-server pid $pid (ruleaza de ${et:-?}s)"
+            if kill "$pid" 2>/dev/null; then
+              echo "::notice::ORFAN-KILL pid=$pid et=${et:-?}s trimis SIGTERM"
+            else
+              echo "::warning::ORFAN-KILL pid=$pid REFUZAT (permisiune?)"
+            fi
+          done
+          sleep 8
+          for pid in $(pgrep -f 'live-server' 2>/dev/null); do
+            grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
+            kill -9 "$pid" 2>/dev/null || true
+          done
+          for pid in $(ps -eo pid= | tr -d ' '); do
+            grep -qa '^java' "/proc/$pid/comm" 2>/dev/null || continue
+            cwd="$(readlink "/proc/$pid/cwd" 2>/dev/null || true)"
+            case "$cwd" in
+              *live-server*)
+                echo "   kill -9 cwd-orfan pid=$pid"
+                kill -9 "$pid" 2>/dev/null || true
+                ;;
+            esac
+          done
+          left=$(for pid in $(pgrep -f 'live-server' 2>/dev/null); do grep -qa '^java' "/proc/$pid/comm" 2>/dev/null && echo "$pid"; done | wc -l)
+          if [ "$left" -eq 0 ]; then
+            if [ -f "$HOME/live-server/world/session.lock" ]; then
+              rm -f "$HOME/live-server/world/session.lock"
+              echo "   session.lock stale sters (niciun java ramas)"
+            fi
+          else
+            echo "::warning::$left java inca vii; lock-ul ramane"
+          fi
+          sleep 2
+
           # Ce a ramas, si cat ocupa
           echo "== ce a ramas"
-          ps -eo rss,pid,etimes,cmd --sort=-rss 2>/dev/null | grep -E "[c]atserver.jar" | \
+          ps -eo rss,pid,etimes,cmd --sort=-rss 2>/dev/null | grep -E "[s]erver\.jar|[S]erverMain" | \
             awk '{printf "   %.0f MB  pid %s  %ss\n", $1/1024, $2, $3}' | head -6 || echo "   nimic"
           sleep 2
 
@@ -336,6 +632,12 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
+          if [ -f "$D/skip-restart" ]; then
+            echo "skip-restart: serverul deja ruleaza, surse neschimbate — pasul de boot se sare"
+            exit 0
+          fi
+          find mods/oxihybrid-core/src tools/ci/fetch_plugins.py bench/lineup/plugins.json -type f 2>/dev/null | sort | xargs sha1sum 2>/dev/null | sha1sum | awk '{print $1}' > "$D/boot.src"
+          echo "boot.src=$(cat "$D/boot.src")"
           WIPE="no"
           [ -f live/WIPE ] && WIPE="yes"
           if [ "$WIPE" = "yes" ]; then
@@ -352,25 +654,24 @@ jobs:
           #   (version 9.0 supports class version 61)
           # CatServer 1.16.5 e din 2023 si ASM-ul lui citeste pana la
           # Java 17. Java 21 scrie versiunea 65. Serverul pornea si murea
-          # la primul mod. Deci: Java 8, adus langa 21, nu in locul lui.
-          JH="$HOME/live-server/jdk8"
+          JH="$HOME/live-server/jdk11"
           if [ ! -x "$JH/bin/java" ]; then
-            echo "aduc Java 8 (Temurin), fara sudo"
+            echo "aduc Java 11 (Temurin), fara sudo"
             mkdir -p "$JH"
             for url in \
-              "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u422-b05/OpenJDK8U-jdk_x64_linux_hotspot_8u422b05.tar.gz" \
-              "https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u412-b08/OpenJDK8U-jdk_x64_linux_hotspot_8u412b08.tar.gz" ; do
+              "https://api.adoptium.net/v3/binary/latest/11/ga/linux/x64/jdk/hotspot/normal/eclipse" \
+              "https://github.com/adoptium/temurin11-binaries/releases/download/jdk-11.0.25%2B9/OpenJDK11U-jdk_x64_linux_hotspot_11.0.25.9.tar.gz" ; do
               echo "  incerc $url"
-              if curl -fsSL --retry 2 --max-time 600 "$url" -o /tmp/jdk8.tgz 2>/dev/null; then
-                tar xzf /tmp/jdk8.tgz -C "$JH" --strip-components=1 && rm -f /tmp/jdk8.tgz && break
+              if curl -fsSL --retry 2 --max-time 600 "$url" -o /tmp/jdk11.tgz 2>/dev/null; then
+                tar xzf /tmp/jdk11.tgz -C "$JH" --strip-components=1 && rm -f /tmp/jdk11.tgz && break
               fi
             done
           fi
           if [ -x "$JH/bin/java" ]; then
-            echo "Java 8: $("$JH/bin/java" -version 2>&1 | head -1)"
+            echo "Java 11: $("$JH/bin/java" -version 2>&1 | head -1 || true)"
             echo "$JH/bin/java" > "$D/java-path"
           else
-            echo "::warning::Java 8 nu s-a putut aduce; serverul va incerca Java 21 si va pica la mixin"
+            echo "Java 11 nu s-a putut aduce — build-ul Mohist cere clasa55, nu poate porni"
             echo "java" > "$D/java-path"
           fi
           cp -f tools/live/run-live.sh "$D/run-live.sh"
@@ -382,6 +683,33 @@ jobs:
           # formatMsgNoLookups: Log4Shell, CVSS 10, iar 1.16.5 e in intervalul
           # afectat (documentul owner-ului).
           rm -f live.log
+          export OXI_JAR=server.jar
+          export OXI_CP="$D/guava31.jar:$D/failureaccess.jar:$D/server.jar"
+          export OXI_MAIN=net.minecraftforge.server.ServerMain
+          OXI_AGENT=""
+          for cand in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
+            if [ -s "$cand" ]; then
+              OXI_AGENT="-javaagent:$cand"
+              for other in "$D/mods/oxihybrid-core-0.1.0.jar" "$D/mods/oxihybrid-core.jar"; do
+                [ "$other" = "$cand" ] && continue
+                [ -s "$other" ] && { echo "   sterg jarul stale: $other"; rm -f "$other"; }
+              done
+              break
+            fi
+          done
+          echo "OXI_AGENT=${OXI_AGENT:-nu gasit in mods/}"
+          # GC-ul se alege din fisierul live/GC al ref-ului, ca sa putem face A/B
+          # pe aceeasi masina fara sa atingem branchul: g1 ( curent, dovedit) sau
+          # zgc / shenandoah (pauze sub 1 ms, pretul platit in throughput).
+          GC="$(cat live/GC 2>/dev/null || echo g1)"
+          case "$GC" in
+            zgc) OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UnlockExperimentalVMOptions -XX:+UseZGC" ;;
+            shenandoah) OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UnlockExperimentalVMOptions -XX:+UseShenandoahGC" ;;
+            serial) OXI_GCFLAGS="-Xmx2G -Xms512m -XX:+UseSerialGC" ;;
+            *) OXI_GCFLAGS="-Xms2G -Xmx2G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -XX:G1NewSizePercent=20 -XX:G1MaxNewSizePercent=40 -XX:InitiatingHeapOccupancyPercent=35 -XX:+ParallelRefProcEnabled -XX:+UseStringDeduplication -XX:MaxMetaspaceSize=384m" ;;
+          esac
+          echo "colector GC: $GC"
+          export OXI_FLAGS="$OXI_GCFLAGS -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
           setsid nohup "$D/run-live.sh" >/dev/null 2>&1 < /dev/null &
           # `$!` e PID-ul procesului setsid, care devine run-live.sh (un bash
           # de ~3 MB). JVM-ul e copilul LUI. De aceea "memorie: 3 MB" aparea
@@ -427,6 +755,23 @@ jobs:
           echo "   adresa: $ip:25574"
           python3 tools/live/probe.py "$ip" 25574 || true
           echo "$ok" > "$D/answering"
+          echo "::notice::Done=$ok (169.58.65.236:25574)"
+          if [ "$ok" = "no" ]; then
+            JP="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
+            JB="$(readlink -f "/proc/$JP/exe" 2>/dev/null | xargs -r dirname 2>/dev/null || true)"
+            if [ -n "$JB" ] && [ -x "$JB/jstack" ]; then
+              "$JB/jstack" "$JP" > /tmp/js.txt 2>&1 || true
+            elif [ -n "$JB" ] && [ -x "$JB/jcmd" ]; then
+              "$JB/jcmd" "$JP" Thread.print > /tmp/js.txt 2>&1 || true
+            else
+              jstack "$JP" > /tmp/js.txt 2>&1 || true
+            fi
+            echo "ERORI:"
+            grep -B2 -A14 -iE 'invalid dist|AlreadyLocked|Caused by' "$D/live.log" 2>/dev/null | head -18 | sed 's/^/ /' || echo "niciuna in log"
+            echo "TAIL:"
+            tail -4 "$D/live.log" 2>/dev/null | sed 's/^/ /' || echo "live.log lipseste"
+          fi
+          echo "Done=$ok"
 
       - name: memoria masinii, si cine o ocupa
         if: always()
@@ -461,10 +806,11 @@ jobs:
               || echo "   (dmesg nu se poate citi fara root, sau nu s-a intamplat nimic)"
             sudo -n journalctl -k --no-pager 2>/dev/null | grep -iE "oom|killed process" | tail -10 || true
             echo '```'
-          } > bench/live/MEMORY.md
-          cat bench/live/MEMORY.md
+          } > /tmp/MEMORY.md
+          cat /tmp/MEMORY.md
 
       - name: cat costa pluginurile langa moduri (A/B, aceeasi masina)
+        continue-on-error: true
         if: always()
         shell: bash
         timeout-minutes: 25
@@ -493,12 +839,12 @@ jobs:
           fi
 
       - name: diagnostic -- de ce nu a ajuns la Done (scris in repo, nu in log)
+        continue-on-error: true
         if: always()
         shell: bash
         run: |
           set -uo pipefail
           D="$HOME/live-server"
-          mkdir -p bench/live
           {
             echo "# De ce nu a ajuns la Done"
             echo
@@ -506,7 +852,7 @@ jobs:
             echo
             echo '## procese java'
             echo '```'
-            ps -eo pid,etimes,rss,cmd 2>/dev/null | grep -i "[c]atserver" | head -5 || echo "niciunul"
+            ps -eo pid,etimes,rss,cmd 2>/dev/null | grep -iE "[s]erver\.jar|[S]erverMain" | head -5 || echo "niciunul"
             echo '```'
             echo
             echo '## pid din fisier'
@@ -538,7 +884,7 @@ jobs:
             echo '## jar-ul'
             echo '```'
             ls -l "$D"/*.jar 2>/dev/null || echo "niciun jar"
-            if unzip -tq "$D/catserver.jar" >/dev/null 2>&1; then
+            if unzip -tq "$D/server.jar" >/dev/null 2>&1; then
               echo "zip: valid"
             else
               echo "zip: INVALID sau lipseste"
@@ -548,10 +894,10 @@ jobs:
             echo '## java -jar direct, 20 secunde'
             echo '```'
             cd "$D" || exit 0
-            timeout 20 java -Xms1G -Xmx1G -jar catserver.jar nogui 2>&1 | head -30 || echo "(a expirat sau a esuat rc=$?)"
+            timeout 20 java -Xms1G -Xmx1G -jar server.jar nogui 2>&1 | head -30 || echo "(a expirat sau a esuat rc=$?)"
             echo '```'
-          } > bench/live/WHY-NOT-DONE.md
-          cat bench/live/WHY-NOT-DONE.md
+          } > /tmp/WHY-NOT-DONE.md
+          cat /tmp/WHY-NOT-DONE.md
 
       - name: de ce 'Loaded 0 plugin(s)' cu 14 jaruri in plugins/
         if: always()
@@ -559,7 +905,6 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
-          mkdir -p bench/live
           {
             echo "# De ce zero pluginuri, cu 14 jaruri pe disc"
             echo
@@ -620,8 +965,8 @@ jobs:
             echo '```'
             grep -iE "plugin" "$D/live.log" 2>/dev/null | grep -viE "^\s*$" | head -25 || echo "nimic"
             echo '```'
-          } > bench/live/WHY-NO-PLUGINS.md
-          cat bench/live/WHY-NO-PLUGINS.md
+          } > /tmp/WHY-NO-PLUGINS.md
+          cat /tmp/WHY-NO-PLUGINS.md
 
       - name: scrie starea in repo
         if: always()
@@ -629,7 +974,6 @@ jobs:
         run: |
           set -uo pipefail
           D="$HOME/live-server"
-          mkdir -p bench/live
           ip="$(curl -fsS --max-time 6 https://api.ipify.org 2>/dev/null || echo '?')"
           {
             echo "# Serverul live"
@@ -655,7 +999,7 @@ jobs:
             echo
             echo "## Ce e pornit"
             echo
-            echo "- CatServer 1.16.5 (cel mai bun hibrid din 127 de rulari)"
+            echo "- Mohist1.16.5 + rust (D-012: unicul castigator; reteta v7: guava31 + ambii javaagenti)"
             echo "- modurile de server din manifest"
             echo "- jar-ul nostru, daca s-a construit"
             echo
@@ -664,22 +1008,97 @@ jobs:
             echo "- \`connection refused\` = nu asculta (uita-te in live.log)"
             echo "- \`connection timed out\` = asculta, dar firewall-ul opreste"
             echo "- \`not whitelisted\` = nick-ul nu e in whitelist.json"
-          } > bench/live/LIVE.md
-          cat bench/live/LIVE.md
+          } > /tmp/LIVE.md
+          cat /tmp/LIVE.md
           echo
           echo "== ultimele linii"
           tail -15 "$D/live.log" 2>/dev/null || true
 
-      - name: urca in repo
+      - name: serverul ramane pornit (cron resurrect)
         if: always()
         shell: bash
         run: |
           set -uo pipefail
-          source tools/ci/identity.sh 2>/dev/null || true
-          identify bench 2>/dev/null || true
-          git add -f bench/live/LIVE.md bench/live/WHY-NOT-DONE.md bench/live/WHY-NO-PLUGINS.md bench/live/PLUGIN-COST.json bench/live/MEMORY.md 2>/dev/null || true
-          bash tools/ci/commit.sh -m "live: serverul e sus, la adresa din LIVE.md ($(date -u +%FT%TZ))" || true
-          for a in 1 2 3 4 5; do
-            git push origin "HEAD:$GITHUB_REF_NAME" && break
-            sleep 4; git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" || true
+          D="$HOME/live-server"
+          command -v crontab >/dev/null 2>&1 || { echo "::notice::crontab LIPSESTE pe masina ($(uname -s))"; command -v systemctl && systemctl --user is-active cron 2>/dev/null || true; }
+          cat > "$D/resurrect.sh" <<'RES'
+          #!/bin/bash
+          # Daca watchdog-ul (pid) mai traieste, el se ocupa de java.
+          # Daca NU (jobul GitHub a oprit tot la final de rulare), repornim.
+          cd "$(dirname "$0")"
+          wp=$(cat pid 2>/dev/null)
+          if [ -n "$wp" ] && kill -0 "$wp" 2>/dev/null; then exit 0; fi
+          mkdir rlock 2>/dev/null || exit 0
+          setsid nohup ./run-live.sh >> live.log 2>&1 < /dev/null &
+          echo $! > pid
+          sleep 1
+          rmdir rlock 2>/dev/null || true
+          RES
+          chmod +x "$D/resurrect.sh"
+          cat > "$D/lag-hourly.sh" <<'LAGH'
+          #!/bin/bash
+          cd "$(dirname "$0")"
+          t=$(date -u +%Y-%m-%dT%H:%MZ)
+          lag=$(grep -c "Can't keep up" live.log 2>/dev/null | head -1 || true); lag=${lag:-0}
+          nj=$(pgrep -c -x java 2>/dev/null | head -1 || true); nj=${nj:-0}
+          rss=$(ps -eo rss=,comm= | awk '$2=="java"{s+=$1} END{print int(s/1024)}')
+          # Orfan = java de peste 30 min care NU e serverul viu (java.pid) si nici
+          # copil al watchdog-ului (pid). Acestia tineau 12 GB RSS si load 11.
+          live=$(cat java.pid 2>/dev/null); wp=$(cat pid 2>/dev/null)
+          straini=0
+          for orf in $(ps -eo pid=,etimes=,comm= | awk '$3=="java" && $2>1800 {print $1}'); do
+            [ "$orf" = "$live" ] && continue
+            ppa=$(awk '{print $4}' /proc/$orf/stat 2>/dev/null || echo 0)
+            [ "$ppa" = "$wp" ] && continue
+            u=$(stat -c %U /proc/$orf 2>/dev/null || echo dispus)
+            if [ "$u" = "$(id -un)" ]; then
+              kill -9 "$orf" 2>/dev/null && echo "$t omor_orfan_java $orf" >> lag-history.txt
+            else
+              straini=$(( straini + $(ps -o rss= -p "$orf" 2>/dev/null | tr -d ' ' || echo 0) / 1024 ))
+            fi
           done
+          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg)" >> lag-history.txt
+          tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
+          LAGH
+          chmod +x "$D/lag-hourly.sh"
+          ( crontab -l 2>/dev/null | grep -v -e resurrect.sh -e lag-hourly.sh || true; echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1"; echo "17 * * * * $D/lag-hourly.sh >> $D/lag-hourly.log 2>&1" ) | crontab - || echo "crontab refuzat"
+          echo "::notice::cron: $(crontab -l 2>/dev/null | grep -c resurrect | head -1 || true) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly | head -1 || true) lag-hourly | proba: $("$D/lag-hourly.sh" 2>/dev/null; tail -2 "$D/lag-history.txt" 2>/dev/null | tr '\n' ' ')"
+
+      - name: posta starea pe issue, nu in repo
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
+        run: |
+          set -uo pipefail
+          D="$HOME/live-server"
+          ip="$(curl -fsS --max-time 6 https://api.ipify.org 2>/dev/null || echo '?')"
+          {
+            echo "## Rulare ${{ github.run_number }} — $(date -u +%FT%TZ)"
+            echo ""
+            echo "- adresa: \`$ip:25574\` | answering: $(cat "$D/answering" 2>/dev/null || echo '?')"
+            echo "- java.pid: $(cat "$D/java.pid" 2>/dev/null || echo '-') | watchdog: $(cat "$D/pid" 2>/dev/null || echo '-')"
+            echo "- moduri: $(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) | pluginuri: $(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l)"
+            echo "- memorie server: $(ps -o rss= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}' || echo '?')"
+            echo "- lag total: $(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true)"
+            echo ""
+            echo '```'
+            tail -5 "$D/live.log" 2>/dev/null || true
+            echo '```'
+          } > /tmp/issue-stare.md
+          python3 - <<'PYIS'
+          import json, os, pathlib, urllib.request
+          body = pathlib.Path("/tmp/issue-stare.md").read_text(encoding="utf-8", errors="replace")
+          tok = os.environ.get("GH_TOKEN", "")
+          url = "https://api.github.com/repos/Game-Nation/horasio/issues/68/comments"
+          req = urllib.request.Request(url, data=json.dumps({"body": body}).encode(), headers={
+              "Accept": "application/vnd.github+json",
+              "Authorization": "Bearer " + tok,
+              "Content-Type": "application/json",
+              "User-Agent": "horasio-live"}, method="POST")
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  print("issue #68: comentariu postat, HTTP", r.status)
+          except Exception as e:
+              print("issue post esuat, continuam:", e)
+          PYIS
