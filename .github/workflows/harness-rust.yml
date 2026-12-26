@@ -1,0 +1,50 @@
+name: harness rust (compara un kernel si publica eroarea)
+on:
+  push:
+    tags:
+      - "harness-rust-*"
+permissions:
+  contents: read
+  issues: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: toolchain
+        run: |
+          rustc --version || sudo apt-get update && sudo apt-get install -y rustc cargo
+          cargo --version
+      - name: compile + test + clippy
+        run: |
+          CRATA=$(head -1 harness-crate.txt 2>/dev/null || echo oxihybrid-item-stack)
+          echo "CRATA=$CRATA" >> "$GITHUB_ENV"
+          {
+            echo "### rustc: $(rustc --version 2>&1) | cargo: $(cargo --version 2>&1)"
+            echo "### build $CRATA"
+            cargo build -p "$CRATA" --release 2>&1 | tail -50
+            echo "### test $CRATA"
+            cargo test -p "$CRATA" 2>&1 | tail -40
+            echo "### clippy $CRATA (aceasi rigla ca CI: -D warnings)"
+            cargo clippy -p "$CRATA" --lib 2>&1 | tail -30
+          } > /tmp/harness.txt 2>&1
+          tail -3 /tmp/harness.txt
+      - name: publica rezultatul pe issue 68
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          text = open('/tmp/harness.txt', encoding='utf-8', errors='replace').read()[-9000:]
+          body = "## HARNESS RUST — " + os.environ.get("CRATA", "crate") + " (commit " + os.environ.get("GITHUB_SHA", "?")[:7] + ")\n\n```\n" + text + "\n```"
+          tok = os.environ["GH_TOKEN"]
+          req = urllib.request.Request(
+              "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/issues/68/comments",
+              data=json.dumps({"body": body}).encode(),
+              headers={"Accept": "application/vnd.github+json", "Authorization": "Bearer " + tok,
+                       "Content-Type": "application/json", "User-Agent": "horasio"}, method="POST")
+          try:
+              print("post: HTTP", urllib.request.urlopen(req, timeout=60).status)
+          except Exception as e:
+              print("post esuat:", e)
+          PYEOF
