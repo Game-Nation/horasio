@@ -57,12 +57,14 @@ jobs:
           set -uo pipefail
           {
             echo "### javac: $(javac -version 2>&1)"
-            bash tools/ci/javac_check.sh 2>&1 | tail -45
-            echo "### javac_check rc=${PIPESTATUS[0]:-?}"
+            bash tools/ci/javac_check.sh > /tmp/javac.out 2>&1
+            echo "### javac_check rc=$?"
+            tail -45 /tmp/javac.out
           } >> /tmp/harness.txt 2>&1
-          tail -22 /tmp/harness.txt
+          true
 
       - name: publica rezultatul pe issue 68
+        if: always()
         if: always()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
