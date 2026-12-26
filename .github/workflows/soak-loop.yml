@@ -83,6 +83,8 @@ jobs:
           # Regula: doar procese ale aceluasi user, doar ale caror parinti nu sunt live-serverul,
           # doar de peste 30 de minute, si niciodata java.pid. Fiecare omor e inregistrat.
           ELIB=0; OMORI=0; VIU=$(cat "$D/java.pid" 2>/dev/null || echo 0); WPID=$(cat "$D/pid" 2>/dev/null || echo 0)
+          # cine strangea RAM-ul, pe user: cifrele de mai devreme (14.5 GB) erau toti java, nu ai mei
+          USERI=$(ps -eo user=,rss=,comm= | awk '$3=="java"{s[$1]+=$2} END{for(u in s) printf "%s=%dMB ", u, s[u]/1024}' 2>/dev/null || echo '-')
           for o in $(ps -eo pid=,etimes=,user=,rss=,comm= | awk -v me="$(id -un)" '$5=="java" && $2>1800 && $3==me {print $1}'); do
             [ "$o" = "$VIU" ] && continue
             ppa=$(awk '{print $4}' /proc/$o/stat 2>/dev/null || echo 0)
@@ -168,6 +170,7 @@ jobs:
             echo '```'
             tail -2 "$D/lag-history.txt"
             echo '```'
+            echo "RAM java pe user: $USERI"
             echo "Vanzator de orfani: $ORDBG"
             echo "Pazitor de heap: $HEAPDBG"
             grep -ac "Can't keep up" "$D/live.log" 2>/dev/null | sed 's/^/ linii Can.t keep up in live.log: /'
