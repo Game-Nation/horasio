@@ -461,3 +461,13 @@
   paritate vs oracle pe 256 valori xorshift + exemplu manual + invariantul
   bitului liber + refuzuri fara panica. workspace member adaugat.
 - clippy manual_div_ceil: div_ceil in ambele locuri (lectia de la kernel 20).
+
+## DONE83 (2026-12-27) — B: kernel #21 heightmap_codec VERDE in jar (familia de la FerrumC creste)
+- CI pe 6b08b201b: jar ✓ cargo test ✓ bridge ✓ profile ✓ (paritate vs
+  oracle pe 256 valori + exemplu manual 300/511 + invariantul bitului 64
+  liber + refuzuri fara panica). Singurul fail = CDN load (ziua 2, cunoscut).
+- Calea de sav 1.16.5 are acum ambele tipuri acoperite: paleta blocurilor
+  (kernel #20) + heightmap (kernel #21), ambele citite dupa TIP.
+- Urmatorul pas: punte JNI pentru #21 + umbra pe heightmap real (aceleasi
+  reguli ca la #20).
+- % functional: ~85%.
