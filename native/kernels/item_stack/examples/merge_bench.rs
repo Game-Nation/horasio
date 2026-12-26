@@ -23,7 +23,7 @@ fn campuri() -> Campuri {
     }
 }
 
-fn numara(c: &Campuri, count: &mut Vec<i32>, merged: &mut Vec<i32>) -> Items {
+fn numara<'a>(c: &'a Campuri, count: &'a mut Vec<i32>, merged: &'a mut Vec<i32>) -> Items<'a> {
     Items { x: &c.x, y: &c.y, z: &c.z, w: &c.w, h: &c.h, item: &c.item, tag: &c.tag,
             age: &c.age, alive: &c.alive, max_stack: &c.max_stack, count, merged_into: merged }
 }
