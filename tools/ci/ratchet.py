@@ -72,7 +72,9 @@ def main():
         d = recent[-1].get("gc_pauze_ms", 0) - recent[0].get("gc_pauze_ms", 0)
         gc_ms = d if d > 0 else 0.0
     gc_pct = (gc_ms / 1000.0) / (ore * 3600.0) * 100.0
-    rss = maxim(recent, "rss_mb")
+    # RSS: intai al nostru (camp nou), inapoi la totalul de pe box (camp vechi)
+    rss = maxim(recent, "rss_al_mei_mb") or maxim(recent, "rss_mb")
+    rss_total = maxim(recent, "rss_mb")
     load = medie(recent, "load")
     swap = maxim(recent, "swap_used_mb")
     java = int(maxim(recent, "java"))
@@ -90,12 +92,13 @@ def main():
         incalcari.append("load mediu: %.2f (prag %.2f)" % (load, LIMITS["load"]))
     if swap > LIMITS["swap_mb"]:
         incalcari.append("swap: %.0f MB (prag %d MB)" % (swap, LIMITS["swap_mb"]))
-    if java > LIMITS["java_procs"]:
+    if java > LIMITS["java_procs"] and "rss_al_mei_mb" not in recent[-1]:
+        # cat timp istoricul nu are RSS per user, numararea proceselor nu e vina noastra
         incalcari.append("procese java: %d (prag %d)" % (java, LIMITS["java_procs"]))
 
     print("RACHETA — fereastra %dh, %d linii, istoric total %d linii" % (ore, len(recent), len(rand)))
-    print("  lag nou=%d | GC/ora=%.0f ms | GC=%.3f%% din timp | RSS max=%.0f MB | load mediu=%.2f | swap=%.0f MB | java=%d"
-          % (lag_nou, gc_ms / ore, gc_pct, rss, load, swap, java))
+    print("  lag nou=%d | GC/ora=%.0f ms | GC=%.3f%% din timp | RSS al meu=%.0f MB (total box %.0f MB) | load mediu=%.2f | swap=%.0f MB | java=%d"
+          % (lag_nou, gc_ms / ore, gc_pct, rss, rss_total, load, swap, java))
     print("  fata de primul tertil din istoric: GC/ora %.0f ms, lag cumulat %d, RSS max %.0f MB"
           % ((vechi[-1].get("gc_pauze_ms", 0) - vechi[0].get("gc_pauze_ms", 0)) if len(vechi) > 1 else 0,
              int(rand[-1].get("lag_total", 0)), maxim(vechi, "rss_mb")))

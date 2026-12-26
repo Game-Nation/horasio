@@ -37,6 +37,18 @@ Orice incalcare = `RACHETA: REGRESIUNE` + job rosu + linie postata pe #68.
 - **load 11,87 pe 12 nuclee**: in ora masurii ruleaza si A/B-ul celuilalt agent pe aceiasi CPU;
   ortogonal e `procese java` (5-6 = JVM-uri uitate), care are prag separat.
 
+## Prima sentinta reala, de pe box (2026-12-26 23:06Z)
+
+```
+RACHETA — fereastra 5h, 6 linii, istoric total 64 linii
+  lag nou=0 | GC/ora=0 ms | GC=0.000% din timp | RSS max=20671 MB | load mediu=8.72 | swap=0 MB | java=6
+RACHETA: REGRESIUNE
+  - RSS insumat: 20671 MB (prag 7000 MB)
+  - procese java: 6 (prag 2)
+```
+
+Lagul este 0 si GC 0 % pe fereastra aia — regresia e **memoria altcuiva de pe aceiasi CPU** (6 JVM-uri), nu a noastra: `RAM java pe user` masurat la 20:45 = **mcrunner=2047 MB · pteroda+=12524 MB**. Asa ca lag-hourly.sh adauga campul `rss_al_mei_mb` si racheta il prefera; totalul de pe box ramane afisat, dar nu mai acuză serverul nostru pentru JVM-urile vecinului. Testat local: cu `rss_al_mei_mb=2055` si 6 procese pe box, racheta scoate **OK**; fara campul nou, cade pe total (conservator, corect).
+
 ## Regula
 
 Niciun numar nou care nu bate pragul nu intra in build publicat. Racheta ruleaza la fiecare

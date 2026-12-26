@@ -29,7 +29,10 @@ if [ -s gc.log ]; then
   greal=$(grep -oE "[0-9]+M->[0-9]+M" gc.log 2>/dev/null | sed 's/M->/ /;s/M//;s/[^0-9 ]//g' | awk '{a=$1-$2; if(a>0) s+=a} END{printf "%d", s+0}')
 fi
 mspt=$(grep -oE "Mean tick time: [0-9]+\\.[0-9]+ ms" live.log 2>/dev/null | tail -1 | grep -oE "[0-9]+\\.[0-9]+" | head -1 || true); mspt=${mspt:-0}
+# RSS doar al meu, ca sa nu plateasca serverul nostru pentru JVM-urile altcuiva
+# de pe aceiasi masina (masurat: mcrunner=2047MB, pteroda+=12524MB).
+rsalm=$(ps -eo user=,rss=,comm= | awk -v me="$(id -un)" '$3=="java" && $1==me {s+=$2} END{printf "%d", s/1024}')
 ramt=$(awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
 swapu=$(free -m 2>/dev/null | awk '/^Swap:/{print $3}' || echo 0)
-echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg) gc_pauze_nr=$gcn gc_pauze_ms=$gtot gc_pauza_maxa_ms=$gmax gc_recoltat_mb=$greal ram_total_mb=$ramt swap_used_mb=${swapu:-0} mspt=$mspt" >> lag-history.txt
+echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg) gc_pauze_nr=$gcn gc_pauze_ms=$gtot gc_pauza_maxa_ms=$gmax gc_recoltat_mb=$greal ram_total_mb=$ramt swap_used_mb=${swapu:-0} mspt=$mspt rss_al_mei_mb=${rsalm:-0}" >> lag-history.txt
 tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
