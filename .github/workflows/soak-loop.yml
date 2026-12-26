@@ -79,6 +79,27 @@ jobs:
           if [ "${varv:-0}" -eq 0 ] || [ $(( $(date -u +%s) - ${varv:-0} )) -gt 4500 ]; then
             ( cd "$D" && bash ./lag-hourly.sh >> lag-hourly.log 2>&1 ) || MOTIV="${MOTIV:-lag-hourly.sh a esuat}"
           fi
+          # pazitor de heap: urmatoarea pornire (si-a si cron-ul de resurrect) primeste
+          # heap-ul adaptiv masurat (GC boot 20870 -> 5619 ms, pauza 2266 -> 1246 ms).
+          # Nu ating procesul viu: editez doar fisierul de mediu, fara restart.
+          MA=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+          TINTA=4; [ "$MA" -gt 12000 ] && TINTA=8; [ "$MA" -gt 20000 ] && TINTA=12
+          HEAPDBG="heap neschimbat"
+          if [ -f "$D/oxi.env" ]; then
+            CURENT=$(grep -oE 'Xmx[0-9]+[GgMm]' "$D/oxi.env" 2>/dev/null | head -1 | tr -dc '0-9')
+            if [ "${CURENT:-0}" -lt "$TINTA" ]; then
+              cp -f "$D/oxi.env" "$D/oxi.env.bak-soak"
+              sed -i -E "s/Xms[0-9]+[GgMm]/Xms${TINTA}G/; s/Xmx[0-9]+[GgMm]/Xmx${TINTA}G/" "$D/oxi.env"
+              if bash -c 'unset OXI_FLAGS; . ./oxi.env; [ -n "$OXI_FLAGS" ]' _ 2>/dev/null; then
+                cd "$D" && . ./oxi.env && cd - >/dev/null
+                HEAPDBG="heap ${CURENT:-?}G -> ${TINTA}G pentru urmatoarea pornire (MemAvailable ${MA} MB, oxi.env reincercat cu succes, backup oxi.env.bak-soak)"
+              else
+                mv -f "$D/oxi.env.bak-soak" "$D/oxi.env"; HEAPDBG="am dat inapoi oxi.env: nu se mai incarca dupa sed"
+              fi
+            fi
+          else
+            HEAPDBG="fara $D/oxi.env"
+          fi
           NDOC=$(wc -l < "$D/lag-history.txt" 2>/dev/null | tr -d ' '); NDOC=${NDOC:-0}
           if [ "$NDOC" -lt 2 ]; then MOTIV="${MOTIV:-istoricul are $NDOC linii — tabelul apare de la a 2-a ora}"; diag; exit 1; fi
           awk '
@@ -127,6 +148,7 @@ jobs:
             echo '```'
             tail -2 "$D/lag-history.txt"
             echo '```'
+            echo "Pazitor de heap: $HEAPDBG"
             grep -ac "Can't keep up" "$D/live.log" 2>/dev/null | sed 's/^/ linii Can.t keep up in live.log: /'
             [ -n "$MOTIV" ] && echo "AVERTISMENT: $MOTIV"
             tail -3 /tmp/soak-err.txt | sed 's/^/err: /'
