@@ -163,7 +163,7 @@ public final class SectionShadow {
                     sectionReal = true;
                     byte[] level = LEVEL.get();
                     unpack(data, level);
-                    int r = LightSpread.trySpread(level, opaque);
+                    int r = ro.oxihybrid.light.LightSpread.trySpread(level, opaque);
                     if (r >= 0) {
                         kernelCalls++;
                         done++;
