@@ -107,6 +107,24 @@ jobs:
             cat /tmp/stage-report.md > "$SOAK_BODY"
             python3 tools/live/soak-post.py || true
           fi
+      - name: racheta de performanta (niciun prag incalcat = verde)
+        shell: bash
+        run: |
+          set +e
+          LAG="$HOME/live-server/lag-history.txt"
+          python3 tools/ci/ratchet.py "$LAG" | tee /tmp/racheta.txt
+          RC=${PIPESTATUS[0]}
+          {
+            echo "## RACHETA — $(date -u +%FT%TZ)"
+            echo
+            echo '```'
+            cat /tmp/racheta.txt
+            echo '```'
+            echo
+            echo "Pragurile si linia timpului: docs/RACHETA.md. Verificarea: tools/ci/ratchet.py, rulat pe $LAG."
+          } > "$SOAK_BODY"
+          python3 tools/live/soak-post.py || true
+          exit $RC
       - name: citire de pe box (nu ating serverul)
         shell: bash
         run: |
