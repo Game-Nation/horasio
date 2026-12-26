@@ -40,6 +40,7 @@ pub struct Merge {
 #[derive(Default)]
 pub struct Planner {
     head: Vec<i32>,
+    tail: Vec<i32>,
     next: Vec<i32>,
     keys: Vec<u32>,
     /// planul ultimului tick; traieste in Planner ca path-ul steady sa nu aloce
@@ -84,15 +85,27 @@ impl Planner {
         if self.head.len() != TABLE {
             // prima folosinta: capul de lant trebuie sa existe inainte de indexare
             self.head = vec![-1; TABLE];
+            self.tail = vec![-1; TABLE];
         } else {
             for h in self.head.iter_mut() {
                 *h = -1;
             }
+            for t in self.tail.iter_mut() {
+                *t = -1;
+            }
         }
+        // inseriese in ordinea indexului: lantul iese ascendent, deci planul e
+        // identic cu cel al fortzei brute (aceeasi alegere), nu doar legal.
         for i in 0..n {
             let slot = self.keys[i] as usize;
-            self.next[i] = self.head[slot];
-            self.head[slot] = i as i32;
+            self.next[i] = -1;
+            let h = self.head[slot];
+            if h < 0 {
+                self.head[slot] = i as i32;
+            } else {
+                self.next[self.tail[slot] as usize] = i as i32;
+            }
+            self.tail[slot] = i as i32;
         }
     }
 
