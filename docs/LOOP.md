@@ -265,3 +265,9 @@
   API), protectia soak-24h-1..6 a ownerului respectata; excerpt mod-jar
   acum arata liniile "OxiAgent: ..." ca dovada dura in mod-load.txt.
 - faza 2 (NEXT): routare reala LightSpread.trySpread + SectionArena ops.
+- corectie onesta la DONE76 (commit 3): grep-ul OxiAgent din excerpt e in
+  workflow de la 69bea7849, dar tail-commit-ul jobului a scris iar
+  mod-load.txt stale (5762B, fara sectiunea noua) — bug-ul cunoscut din
+  loop73. Verdictul = concluziile joburilor (4/4 apoi 3/3 success, load
+  server real), nu tail-ul; liniile "gate aplicat" se citesc din excerpt
+  la urmatoarea rulare.
