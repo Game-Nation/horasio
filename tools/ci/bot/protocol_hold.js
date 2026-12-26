@@ -27,7 +27,14 @@ function join (i) {
   return new Promise(resolve => {
     let done = false, timer
     const finish = result => { if (!done) { done = true; clearTimeout(timer); resolve(result) } }
-    const client = mc.createClient({ host, port: Number(port), username: 'OxiBot' + shard + String(i).padStart(2, '0'), auth: 'offline', version: false, hideErrors: true })
+    // keepAlive: false = the LIBRARY's own 30 s watchdog is off. The library
+    // still answers every SERVER keep_alive automatically, so the server keeps
+    // its own kick path -- what dies here is only the harness's death sentence.
+    // Evidence for this change: the 1800 s hold (run 51973697459) lost 33 bots
+    // with 'client timed out after 30000 milliseconds' while the server sat at
+    // 4% CPU, flat RSS and zero 'Can't keep up' warnings -- the measured
+    // keepalive gap peaked at 30471 ms, i.e. the watchdog boundary itself.
+    const client = mc.createClient({ host, port: Number(port), username: 'OxiBot' + shard + String(i).padStart(2, '0'), auth: 'offline', version: false, hideErrors: true, keepAlive: false })
     const c = { client, dead: false, spawned: false, position: null, step: 0 }
     clients.push(c)
     const start = Date.now()

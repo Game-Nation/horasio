@@ -232,6 +232,12 @@ function spawnOne(i) {
       // setProtocol runs. See the note at the top of this file.
       version: false,
       hideErrors: true,
+      // keepAlive: false = mineflayer's own 30 s watchdog is off (same
+      // evidence as protocol_hold.js: the 1800 s hold lost bots to
+      // 'keepAliveError' at CPU 4% and zero server lag warnings -- a harness
+      // death sentence, not server capacity). The library still answers the
+      // server's keep_alives; the server's kick path is untouched.
+      keepAlive: false,
     })
     if (bot._client && typeof bot._client.prependListener === 'function') {
       installVelocityCompatibility(bot._client)
