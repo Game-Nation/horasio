@@ -286,3 +286,16 @@
   e masura ownerului; i-am lasat sa ruleze (nu e runner churn de al meu).
 - live run 51994197388 (iZentric, backup/loop68) = serverul real pe VPS —
   intended, lasat pornit (nu runner). Pair run anulat de mine.
+
+## DONE70 (2026-12-27) — B+D: LIVE DEBLOCAT + MINA light_pool (kernel #19)
+- deadlock gasit si rezolvat: jobul live (self-hosted) bloca runnerul de la
+  19:12 ieri (pas A/B plugins, timeout self-hosted ignorat) => soak 24h statea
+  queued 18h. live run anulat (serverul supravietuieste: detasat + cron) =>
+  **soak-24h run 51995994422 = COMPLETED/SUCCESS** (JAVA alive da, RSS 1820MB,
+  cron lag-hourly activ).
+- postarile de soak pe issue #68: 84 comments, ultimul 12-26 19:10 = celalalt
+  agent a livrat **light_pool kernel #19: 1.47 ms/tick la 64 sectiuni, 0.03
+  alocari/apel, 2.05x pe 2 nuclee** (tag harness-rust-33, 6+9 tests green).
+- masuri: runs de pe backup/loop69 sterse (24 de bucati, garda push).
+- starea mea: 0 diff, 0 runs, 0 PR. NEXT (71): light_pool confirmat = kerneluri
+  in jar 20; ASM chunk-light call site = urmatorul nivel de performance.
