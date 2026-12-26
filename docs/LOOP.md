@@ -460,3 +460,4 @@
 - kernel #21 heightmap_codec: 9 biti fara span, 7 valori/long, 37 longi;
   paritate vs oracle pe 256 valori xorshift + exemplu manual + invariantul
   bitului liber + refuzuri fara panica. workspace member adaugat.
+- clippy manual_div_ceil: div_ceil in ambele locuri (lectia de la kernel 20).

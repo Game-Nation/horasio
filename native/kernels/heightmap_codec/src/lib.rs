@@ -39,7 +39,7 @@ pub fn unpack_map(longs: &[i64], out: &mut [u16]) -> bool {
         return false;
     }
     let epl = values_per_long(HEIGHT_BITS);
-    let needed = (MAP_VALUES + epl - 1) / epl;
+    let needed = MAP_VALUES.div_ceil(epl);
     if longs.len() < needed {
         return false;
     }
@@ -59,7 +59,7 @@ pub fn pack_map(values: &[u16], out: &mut Vec<i64>) {
         return;
     }
     let epl = values_per_long(HEIGHT_BITS);
-    let needed = (MAP_VALUES + epl - 1) / epl;
+    let needed = MAP_VALUES.div_ceil(epl);
     out.resize(needed, 0);
     let mask = (1u64 << HEIGHT_BITS) - 1;
     for (i, v) in values.iter().enumerate() {
