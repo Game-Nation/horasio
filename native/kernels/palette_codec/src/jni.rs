@@ -44,7 +44,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_unpackSection(
         return ERR_LEN;
     }
     let rc = std::panic::catch_unwind(AssertUnwindSafe(|| {
-        let mut p = match pin_long_array(env, longs) {
+        let p = match pin_long_array(env, longs) {
             Ok(a) => a,
             Err(e) => return e.code(),
         };
@@ -96,7 +96,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_packSection(
         return ERR_ARGS;
     }
     let rc = std::panic::catch_unwind(AssertUnwindSafe(|| {
-        let mut v = match pin_long_array(env, values) {
+        let v = match pin_long_array(env, values) {
             Ok(a) => a,
             Err(e) => return e.code(),
         };
@@ -149,7 +149,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_getEntry(
         return ERR_ARGS;
     }
     let rc = std::panic::catch_unwind(AssertUnwindSafe(|| {
-        let mut p = match pin_long_array(env, longs) {
+        let p = match pin_long_array(env, longs) {
             Ok(a) => a,
             Err(e) => return e.code(),
         };
