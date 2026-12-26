@@ -191,3 +191,56 @@ fn o_intrare_gresita_nu_panicheaza() {
     assert!(g.load_from(&vec![0u8; CELLS], &vec![0u8; CELLS]), "sectiuna valida trebuie acceptata");
     assert_eq!(g.spread_serial(), 0, "o lume fara lumina nu are ce propaga");
 }
+
+#[test]
+fn formatul_real_nibble_din_java_pastreaza_paritatea() {
+    // Mirroring SectionShadow (faza 2b-alfa): Java despacheteaza nibble-ul
+    // de 2048 B in 4096 de niveluri cu regula: even = low nibble,
+    // odd = high nibble. Testul impacheteaza niveluri aleatoare cu ACEEASI
+    // regula, le redescpacheteaza exact cum face Java si verifica ca
+    // kernelul pe rezultat = oracle pe nivelurile originale.
+    let mut xorshift = 0x9E3779B97F4A7C15u64;
+    for seed in 0..16u64 {
+        xorshift ^= xorshift << 13;
+        xorshift ^= xorshift >> 7;
+        xorshift ^= xorshift << 17;
+        xorshift = xorshift.wrapping_add(seed);
+        // niveluri de start reale: cateva surse in 0..=15 pe sectiune
+        let mut nivel = vec![0u8; CELLS];
+        for s in 0..8 {
+            let poz = ((xorshift >> (s * 5)) as usize) % CELLS;
+            nivel[poz] = ((xorshift >> (s * 3)) & 15) as u8;
+        }
+        // impachetare + redescpachetare EXACT ca in SectionShadow.java
+        let mut packed = vec![0u8; CELLS / 2];
+        for i in 0..CELLS {
+            let v = nivel[i] & 15;
+            if i & 1 == 0 {
+                packed[i >> 1] |= v;
+            } else {
+                packed[i >> 1] |= v << 4;
+            }
+        }
+        let mut unpacked = vec![0u8; CELLS];
+        for i in 0..CELLS {
+            let b = packed[i >> 1];
+            unpacked[i] = if i & 1 == 0 { b & 0xF } else { (b >> 4) & 0xF };
+        }
+        // paritate: kernelul pe unpacked == bruteforce pe nivelurile initiale
+        let mut opac = vec![false; CELLS];
+        let mut oracle = nivel.clone();
+        bruteforce(&mut oracle, &opac);
+        let bytes_opac: Vec<u8> = opac.iter().map(|o| if *o { 1 } else { 0 }).collect();
+        let mut g = LightGrid::new();
+        assert!(g.load_from(&unpacked, &bytes_opac), "seed {}: load_from a respins", seed);
+        g.spread_serial();
+        let mut gazda = unpacked.clone();
+        assert!(g.write_to(&mut gazda), "seed {}: write_to a respins", seed);
+        assert_eq!(
+            diferenta(&gazda, &oracle),
+            None,
+            "seed {}: drumul nibble real (Java) -> kernel difera de oracle",
+            seed
+        );
+    }
+}

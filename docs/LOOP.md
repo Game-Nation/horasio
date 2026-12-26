@@ -345,3 +345,16 @@
   da kernelului light_pool pe copie (umbra: vanilla primeste nimic inapoi,
   kernel = spectator). Cap 12 chunkuri (esantion), fail-closed total,
   opaque zero-sintetic declarat onest in contoare.
+
+## DONE78 (2026-12-27) — B: faza 2b-alfa in jar + paritate pe formatul real de nibble
+- SectionShadow compilat in jar (jar ✓ run de pe 92465a6af); load smoke INCA
+  blocat de CDN forge (server.jar 403 si la 22:20; installer+BMCLAPI+cache+
+  rerun = nu trece de 30MB de la IP-uri de runner). Rulele rerun au refuzat
+  ("workflow may be broken") — nu mai consum pe CDN azi; cache asteapta.
+- Noi: test de paritate pe formatul REAL de nibble (impachetare Java -> 
+  redescpachetare -> kernel == oracle, 16 seeduri) — drumul exact pe care
+  vor veni datele reale; se valideaza in CI de kerneli.
+- Urmatorul pas cand CDN cedeaza (orice run de load verde): citesc censul
+  din annotations si contoarele umbrei; faza 2b-beta = routing pe real.
+- % functional: ~84% (kernelul deja in jar cu boot-proof; umbra asteapta
+  un boot verde de server).
