@@ -53,7 +53,7 @@ pub fn unpack(longs: &[i64], bits: u8, out: &mut [u16]) -> bool {
     }
     let epl = (64u32 / bits as u32) as usize;
     let mask = (1u64 << bits) - 1;
-    let longs_needed = (out.len() + epl - 1) / epl;
+    let longs_needed = out.len().div_ceil(epl);
     if longs.len() < longs_needed {
         return false;
     }
@@ -72,7 +72,7 @@ pub fn pack(values: &[u16], bits: u8, out: &mut Vec<i64>) {
         return;
     }
     let epl = (64u32 / bits as u32) as usize;
-    let longs_needed = (values.len() + epl - 1) / epl;
+    let longs_needed = values.len().div_ceil(epl);
     out.resize(longs_needed, 0);
     let mask = (1u64 << bits) - 1;
     for (i, v) in values.iter().enumerate() {
@@ -184,7 +184,7 @@ mod tests {
             let mut packed = Vec::new();
             pack(&vals, bits, &mut packed);
             let epl = entries_per_long(bits);
-            let longs_needed = (4096 + epl - 1) / epl;
+            let longs_needed = 4096usize.div_ceil(epl);
             assert_eq!(packed.len(), longs_needed);
             // kernel vs oracle, toate cele 4096 intrari
             for i in 0..4096usize {

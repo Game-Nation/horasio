@@ -378,3 +378,5 @@
   16 -> 20 kerneluri. Atribuirea publica = regula ownerului.
 - fix: masca pe u64 fara cast la u16 in mijloc (E0277/E0308/E0606), |= pe
   i64 prin cast la final; paritatea rămâne aceeași (doar tipuri).
+- clippy manual_div_ceil: .div_ceil(epl) in toate 3 locurile (toolchainul
+  CI are 1.73+); cargo test deja VERDE (paritatea dovedita).
