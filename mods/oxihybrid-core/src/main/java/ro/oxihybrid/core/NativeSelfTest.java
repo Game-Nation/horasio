@@ -165,6 +165,53 @@ final class NativeSelfTest {
         }
     }
 
+    /**
+     * Off-heap section arena on real bytes: create 256 KiB, put 8 KiB, read
+     * every byte back bit-for-bit, release, compact, destroy.
+     *
+     * <p>The arena existed with a Java hook (SectionArenaHook) and no boot-time
+     * consumer; this self-test is the proof that the whole opcode surface
+     * answers on the running server, and its note is what the receipt greps so
+     * RAPORT carries the compaction count. Fail-closed like every test here:
+     * any refusal becomes a note, never an exception.
+     */
+    private static String arenaSelfTest() {
+        try {
+            final long id = ro.oxihybrid.core.hook.SectionArenaHook.create(256 * 1024);
+            if (id <= 0) {
+                return "; section_arena: create a refuzat (" + id + ")";
+            }
+            final byte[] blob = new byte[8192];
+            for (int i = 0; i < blob.length; i++) {
+                blob[i] = (byte) (i * 11 + 3);
+            }
+            final long h = ro.oxihybrid.core.hook.SectionArenaHook.put(id, blob);
+            if (h < 0) {
+                ro.oxihybrid.core.hook.SectionArenaHook.destroy(id);
+                return "; section_arena: put a refuzat (" + h + ")";
+            }
+            final byte[] back = new byte[blob.length];
+            final int n = ro.oxihybrid.core.hook.SectionArenaHook.get(id, h, back);
+            boolean equal = n == blob.length;
+            for (int i = 0; equal && i < n; i++) {
+                equal = back[i] == blob[i];
+            }
+            ro.oxihybrid.core.hook.SectionArenaHook.release(id, h);
+            ro.oxihybrid.core.hook.SectionArenaHook.compact(id);
+            final int[] st = ro.oxihybrid.core.hook.SectionArenaHook.stats(id);
+            ro.oxihybrid.core.hook.SectionArenaHook.destroy(id);
+            if (!equal) {
+                return "; section_arena: get a intors " + n + " bytes sau difera (copy gresit)";
+            }
+            return "; section_arena: 8 KiB put/get egal bit-cu-bit, compact "
+                    + (st == null ? "?" : st[6]) + "x, bytes pe bloc off-heap, GC nu le vede";
+        } catch (UnsatisfiedLinkError e) {
+            return "; section_arena: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; section_arena: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
     static final class Report {
 
         /** True only if the kernel returned the expected decisions. */
@@ -249,8 +296,9 @@ final class NativeSelfTest {
             // checks it at the cheapest point we have.
             final String sinkNote = sinkSelfTest();
             final String storeNote = storeSelfTest();
+            final String arenaNote = arenaSelfTest();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote);
+                    + sinkNote + arenaNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.
