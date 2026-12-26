@@ -298,3 +298,8 @@
   (func_/field_ pe cele 9 clase-tinta) — harta pentru faza 2b (reflexie).
 - StaticChunkSerializer.write(ServerWorld,Chunk) e static: ALOAD 0/1 = world,
   chunk direct — SaveGate corect si pentru static (slots incep la 0).
+- A DOUA MINA DE AUR (aceeasi tura): jobul de load din CI pornise serverul
+  FARA -javaagent — OxiAgent nu rula deloc in smoke, deci "gate aplicat" nu
+  putea aparea niciodata acolo. Adaugat -javaagent:$MODJAR_PATH la
+  server-startup (tiparul dovedit in harness: acelasi jar = agent + mod).
+  Urmatorul run = PRIMA dovada reala a poartelor + censului in server.

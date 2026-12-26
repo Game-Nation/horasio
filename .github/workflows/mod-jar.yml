@@ -294,7 +294,14 @@ jobs:
           # moving entity), then SIGTERM -- which runs the shutdown hook that
           # prints the counter. The mixin's own verdict is that line.
           STAGE="server-startup"
+          # -javaagent e MACAZUL principal: premain-ul OxiAgent trebuie sa
+          # ruleze INAINTE ca Forge sa aplice clasele, altfel poartele ASM
+          # (encode + light + save + cens) nu exista in serverul real si
+          # boot.log-ul nu poate dovedi nimic despre ele. Acelasi jar si ca
+          # agent si ca mod — tiparul verificat in harness (hold.yml).
+          MODJAR_PATH=$(find mods -name 'oxihybrid-core-*.jar' -type f | head -1)
           java -Xmx1400M \
+            -javaagent:"$MODJAR_PATH" \
             -Xlog:gc*:file=gc.log:time,uptime,level,tags \
             -jar server.jar nogui > boot.log 2>&1 &
           SRV=$!
