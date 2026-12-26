@@ -228,3 +228,17 @@
   51990431063; blocant ramane linia backend + Done).
 - run verde: 51991215689 — jar ✓, does a real server load it ✓, bridge ✓.
 - NEXT (67): call site ASM pentru section_arena (chunk save path) sau hold GC A/B.
+
+## START67 (2026-12-27) — D: PR #66 (agent paralel) — inspectie + decizie
+- PR #66 = agentul paralel, head 4ad96ca5, created 12-17, updated 12-26:
+  restore PROJECT-*.json + raw.csv + variante harness (skip_core/core_mode)
+  + profil tick. NO section_arena, NO noile noastre kerneluri.
+- starea lui vs main: mergeable CONFLICTING/DIRTY pe mod-jar.yml (162 linii)
+  si OxiHybridCore.java. Branchul nostru (arena/6a72ba04) nu are PR deschis
+  si nu intra in cititorul „checks" al ownerului; singurul PR rosu/verde
+  vizibil e #66.
+- regula ownerului „daca celalalt greseste il corectezi" + „lucrezi in paralel,
+  nu va incurcati": NU ii inchid PR-ul (munca lui e aprobata de owner la 12-17
+  pentru continutul document/bench, nu pentru harness-ul dezdat).
+- actiune: comentario pe #66 cu starea exacta + ce conflicteaza, ca ownerul
+  sa poata decide; nu merg cu forta pe branchul lui.
