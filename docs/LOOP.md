@@ -401,3 +401,5 @@
   pack 16 valori -> 1 long (bits=4), unpack egal bit-cu-bit, getEntry(7) manual.
 - verify_jni_names.py scaneaza automat .java/.rs — numele noi intra in garda.
 - fix: AssertUnwindSafe import lipsa (E0425) in jni.rs.
+- fix2: clippy pe jni (needless_mut prin iter_mut, paranteze inutile, # Safety
+  pe toate 4 unsafe fn) — aceleasi reguli ca la restul kernelurilor.

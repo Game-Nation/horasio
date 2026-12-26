@@ -53,7 +53,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_unpackSection(
             Err(e) => return e.code(),
         };
         let src: &[i64] = p.as_slice();
-        let dst: &mut [i64] = o.as_slice_mut();
+        let mut dst: &mut [i64] = o.as_slice_mut();
         let n = longs_len as usize;
         if src.len() < n || dst.len() < n {
             return ERR_LEN;
@@ -65,10 +65,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_unpackSection(
         if src.len() < longs_needed {
             return ERR_LEN;
         }
-        for i in 0..n {
+        for (i, slot) in dst[..n].iter_mut().enumerate() {
             let li = i / epl;
             let shift = (i % epl) * bits_u8 as usize;
-            dst[i] = (((src[li] as u64 >> shift) & mask) as i64);
+            *slot = ((src[li] as u64 >> shift) & mask) as i64;
         }
         FIRST_CALL.log("palette", "unpackSection: primul apel real raspuns");
         n as i32
@@ -77,7 +77,11 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_unpackSection(
 }
 
 /// Encodheaza `values` (o valoare pe long) in formatul 1.16.5 fara span.
-/// intoarce numarul de longi scriși in `out` (>= 0) sau cod negativ.
+/// intoarce numarul de longi scrisi in `out` (>= 0) sau cod negativ.
+///
+/// # Safety
+/// Chemat de JVM: `env` si `clazz` pe primele doua pozitii, array-urile sunt
+/// handles din apelul curent.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_packSection(
     env: JniEnv,
@@ -116,10 +120,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_packSection(
         for slot in dst[..longs_needed].iter_mut() {
             *slot = 0;
         }
-        for i in 0..n {
+        for (i, val) in src[..n].iter().enumerate() {
             let li = i / epl;
             let shift = (i % epl) * bits_u8 as usize;
-            dst[li] |= (((src[i] as u64) & mask) << shift) as i64;
+            dst[li] |= ((*val as u64 & mask) << shift) as i64;
         }
         longs_needed as i32
     }));
@@ -128,6 +132,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_packSection(
 
 /// O singura intrare, citita direct din LongArray (drumul de citire la sav).
 /// intoarce valoarea (>= 0) sau cod negativ (index in afara = ERR_LEN).
+///
+/// # Safety
+/// Chemat de JVM: `env` si `clazz` pe primele doua pozitii, array-urile sunt
+/// handles din apelul curent.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_getEntry(
     env: JniEnv,
@@ -154,12 +162,15 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_getEntry(
         }
         let mask = (1u64 << bits_u8) - 1;
         let shift = ((idx as usize) % epl) * bits_u8 as usize;
-        (((src[li] as u64 >> shift) & mask) as i32)
+        ((src[li] as u64 >> shift) & mask) as i32
     }));
     rc.unwrap_or(ERR_PANIC)
 }
 
 /// martor de ABI: prima linie pe care self-testul o cauta la boot.
+///
+/// # Safety
+/// Chemat de JVM; nu atinge nimic nesigur.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_palette_PaletteCodec_abiVersion(
     _env: JniEnv,
