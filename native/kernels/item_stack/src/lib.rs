@@ -81,8 +81,13 @@ impl Planner {
         if self.next.len() < n {
             self.next.resize(n * 2 + 8, -1);
         }
-        for h in self.head.iter_mut() {
-            *h = -1;
+        if self.head.len() != TABLE {
+            // prima folosinta: capul de lant trebuie sa existe inainte de indexare
+            self.head = vec![-1; TABLE];
+        } else {
+            for h in self.head.iter_mut() {
+                *h = -1;
+            }
         }
         for i in 0..n {
             let slot = self.keys[i] as usize;
