@@ -45,7 +45,6 @@ jobs:
               cargo run --release --manifest-path native/Cargo.toml -p "$CRATA" --example "$ne" 2>&1 | tail -24 || echo "exemplul nu a rulat"
             done
           } > /tmp/harness.txt 2>&1
-          } > /tmp/harness.txt 2>&1
           tail -3 /tmp/harness.txt
       - name: publica rezultatul pe issue 68
         if: always()
