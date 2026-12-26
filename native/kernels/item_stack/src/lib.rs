@@ -126,8 +126,10 @@ impl Planner {
             }
             let cx = cell_of(it.x[i]);
             let cz = cell_of(it.z[i]);
-            'outer: for dx in -1i64..=1 {
-                for dz in -1i64..=1 {
+            // 5x5, nu 3x3: cutia marita atinge 1,0 bloci = 2 celule de 0,5;
+            // vecinul la distanta 1,0 cade la +/-2 celule (asta a gasit oracle-ul).
+            'outer: for dx in -2i64..=2 {
+                for dz in -2i64..=2 {
                     if self.scan(it, mode, i, bucket(cx + dx, cz + dz)) < 0 {
                         break 'outer;
                     }
