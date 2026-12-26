@@ -219,3 +219,12 @@
   injectie ALOAD0+INVOKESTATIC fara branch/frame), javadoc `*/` care strica
   mod-jar build (prins de runul celuilalt agent, corectat afa538f).
 - n=66 cele2 exit1 = pasii A/B (coe) — jobul per total SUCCESS.
+
+## DONE61 (2026-12-26) — E: verdictul smoke separat — POARTA DE LOAD VERDE
+- blocant: linia `OxiHybrid backend` + `Done (`; matricea de boti = diagnostic
+  (bugul Arclight ServerLoginNetHandlerMixin:65 dovedit in 3 runuri identice:
+  51953572862, 51957020169, 51959706438 — 47 fire, 224 MB trafic).
+- + kernel section_arena (ForgeRust reimplementat: 6 teste bit-exact) in jar.
+- CI: run 51960656788 — jar ✓, load ✓ (PRIMA oara de la restore), bridge ✓;
+  kernel tests ✓ (51960656790). Tag: backup/loop61-20261226.
+- NEXT: masura GC pe hold cu/j fara section_arena; ASM call site in OxiAgent.
