@@ -358,3 +358,10 @@
   din annotations si contoarele umbrei; faza 2b-beta = routing pe real.
 - % functional: ~84% (kernelul deja in jar cu boot-proof; umbra asteapta
   un boot verde de server).
+- precizare onesta: rerun-ul "succes" a fost doar fetch (rerun partial);
+  CDN forge inca 403 pe server.jar la 22:29. 3 cale oneste epuizate azi
+  (installer, direct+BMCLAPI, cache+sleeps+rerun) — per regula ownerului
+  NU mai consum pe CDN azi; cache-ul si pasul ::notice raman plantate si
+  orice fereastra viitoare va dovedi censul + umbra in acelasi run.
+- paritate pe formatul real de nibble = VERDE in CI ("cargo test" ✓ pe
+  50d3c3564).
