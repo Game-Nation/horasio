@@ -62,11 +62,11 @@ fn main() {
     let d_oracle = t2.elapsed().as_nanos() as f64 / 3.0;
     let volum: i64 = planner.run(&mut numara(&c, &mut cg, &mut mg), MODE_CAP)
         .iter().map(|m| m.delta as i64).sum();
-    print!(("obiecte_pe_tick: {}\n", N);
-    print!(("bucati_totala: {}\n", total);
-    print!(("grila_us_pe_tick: {:.1}\n", d_grila);
-    print!(("cautare_liniara_us_pe_tick: {:.1}\n", d_oracle);
-    print!(("de_ori_mai_repede_decat_O_n2: {:.1}\n", d_oracle / d_grila);
-    print!(("fuziuni_grila: {} | fuziuni_liniar: {}\n", fuziuni_grila, fuziuni_oracle);
-    print!(("bucati_mutate_de_grila: {}\n", volum);
+    print!("obiecte_pe_tick: {}\n", N);
+    print!("bucati_totala: {}\n", total);
+    print!("grila_us_pe_tick: {:.1}\n", d_grila);
+    print!("cautare_liniara_us_pe_tick: {:.1}\n", d_oracle);
+    print!("de_ori_mai_repede_decat_O_n2: {:.1}\n", d_oracle / d_grila);
+    print!("fuziuni_grila: {} | fuziuni_liniar: {}\n", fuziuni_grila, fuziuni_oracle);
+    print!("bucati_mutate_de_grila: {}\n", volum);
 }
