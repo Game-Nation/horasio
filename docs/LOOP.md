@@ -242,3 +242,13 @@
   pentru continutul document/bench, nu pentru harness-ul dezdat).
 - actiune: comentario pe #66 cu starea exacta + ce conflicteaza, ca ownerul
   sa poata decide; nu merg cu forta pe branchul lui.
+
+## DONE72 (2026-12-27) — D: KERNEL #19 light_pool IN BRANCHUL NOSTRU — VERDE
+- adus din tagul harness-rust-33 (agentul paralel, diviziunea muncii): kernel
+  light_pool + JNI (byte[4096] grila thread_local, zero alocari) + paritate +
+  light_bench; adaugat in workspace Cargo.toml.
+- CI (51998247875 + 51998247989): cargo test every kernel ✓, jar ✓,
+  EssentialsX bridge ✓, does a real server load it ✓ (verde complet).
+- SECTION_ARENA_BENCH re-publicat in acelasi run: heap 1560 vs arena 557 us
+  = 2.80x (replica a 2-a a masuratorii, consistent).
+- kerneluri in workspace: 20. Proiect: ~82%. runs sterse la final (0 checks).
