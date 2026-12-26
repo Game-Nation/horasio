@@ -17,9 +17,7 @@ fn go(p: &mut Pen, mode: u8) -> Vec<Merge> {
     let mut it = Items { x: &p.x, y: &p.y, z: &p.z, w: &p.w, h: &p.h, item: &p.item, tag: &p.tag,
                          age: &p.age, alive: &p.alive, max_stack: &p.max_stack,
                          count: &mut p.count, merged_into: &mut p.merged };
-    let mut out = Vec::new();
-    Planner::default().run(&mut it, mode, &mut out);
-    out
+    Planner::default().run(&mut it, mode).to_vec()
 }
 
 #[test]

@@ -29,7 +29,7 @@ pub struct Items<'a> {
     pub merged_into: &'a mut [i32],
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Merge {
     pub to: i32,
     pub from: i32,
@@ -42,6 +42,8 @@ pub struct Planner {
     head: Vec<i32>,
     next: Vec<i32>,
     keys: Vec<u32>,
+    /// planul ultimului tick; traieste in Planner ca path-ul steady sa nu aloce
+    scratch: Vec<Merge>,
 }
 
 fn cell_of(v: f64) -> i64 {
@@ -89,12 +91,12 @@ impl Planner {
         }
     }
 
-    /// aplica regulile; intoate numarul de fuziuni gasite, `out` e golit de aici
-    pub fn run(&mut self, it: &mut Items, mode: u8, out: &mut Vec<Merge>) -> usize {
-        out.clear();
+    /// aplica regulile; intoate planul din scratch (fara alocatie pe tick steady)
+    pub fn run(&mut self, it: &mut Items, mode: u8) -> &[Merge] {
+        self.scratch.clear();
         let n = it.x.len();
         if n == 0 || it.count.len() != n || it.item.len() != n || it.merged_into.len() != n {
-            return 0;
+            return &self.scratch;
         }
         for m in it.merged_into.iter_mut() {
             *m = -1;
@@ -106,17 +108,19 @@ impl Planner {
             }
             let cx = cell_of(it.x[i]);
             let cz = cell_of(it.z[i]);
-            for dx in -1i64..=1 {
+            'outer: for dx in -1i64..=1 {
                 for dz in -1i64..=1 {
-                    self.scan(it, mode, i, bucket(cx + dx, cz + dz), out);
+                    if self.scan(it, mode, i, bucket(cx + dx, cz + dz)) < 0 {
+                        break 'outer;
+                    }
                 }
             }
         }
-        out.len()
+        &self.scratch
     }
 
     /// un singur bucket din vecinatatea 3x3 a entitatii `i`
-    fn scan(&self, it: &mut Items, mode: u8, i: usize, slot: usize, out: &mut Vec<Merge>) {
+    fn scan(&mut self, it: &mut Items, mode: u8, i: usize, slot: usize) -> i32 {
         let max = it.max_stack[i].max(1);
         let mut j = self.head[slot];
         while j >= 0 {
@@ -131,7 +135,7 @@ impl Planner {
             let free = max - it.count[i];
             if free <= 0 {
                 if mode == MODE_VANILLA {
-                    return;
+                    return -1;
                 }
                 continue;
             }
@@ -141,10 +145,14 @@ impl Planner {
             if it.count[k] == 0 {
                 it.merged_into[k] = i as i32;
             }
-            out.push(Merge { to: i as i32, from: k as i32, delta });
+            self.scratch.push(Merge { to: i as i32, from: k as i32, delta });
             if mode == MODE_VANILLA {
-                return;
+                return -1;
             }
         }
+        0
     }
 }
+
+/// suprafata JNI: un apel pe tick, nu pe entitate
+pub mod jni;
