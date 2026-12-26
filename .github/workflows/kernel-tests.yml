@@ -146,6 +146,10 @@ jobs:
           grep SECTION_ARENA_BENCH /tmp/arena-bench.log | while IFS= read -r l; do
             echo "::notice title=section_arena bench::$l"
           done
+          # when the step is red, its tail is the only evidence that reaches us
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=arena bench tail::$(tail -c 700 /tmp/arena-bench.log | tr '\n' ' ')"
+          fi
           exit $rc
 
       - name: entity_cull scalar vs sse2 (ns/box)
