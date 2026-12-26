@@ -648,6 +648,23 @@ jobs:
           fi
           exit 0
 
+      - name: agent gates probe (the OxiAgent lines, annotation-readable)
+        if: always()
+        run: |
+          f="$GITHUB_WORKSPACE/srv/boot.log"
+          if [ -f "$f" ]; then
+            # Poartele aplicate + cens-ul de nume la runtime pleaca ca ::notice:
+            # annotatiile sunt singurul canal care nu mino (artifactele EOF,
+            # .live/mod-load.txt nu e comis niciodata de CI — ultima versiune
+            # comisa e de la baza branchului). Linile cens pot fi lungi,
+            # se taie la 3000 de caractere ca sa nu le manance limita de
+            # dimensiune a annotatiilor.
+            grep -a "OxiAgent:" "$f" | tail -n 14 | while IFS= read -r l; do echo "::notice title=oxi-agent::$(printf '%s' "$l" | cut -c1-3000)"; done
+          else
+            echo "::notice title=oxi-agent::no boot.log"
+          fi
+          exit 0
+
       - name: Upload log artifact
         uses: actions/upload-artifact@v4
         if: always()

@@ -283,3 +283,18 @@
   dayssincelastrustmcserver.com verificate in docs/study
   (docs/study/rust-mc-census-2026.md, cu licente + clasament de recoltare).
 - curatenie: runs rele/active non-soak pe probleme-1 anulate+sterse.
+
+## DONE77 (2026-12-27) — B: faza 2a pus in productie + descoperita buba .live
+- commit 17766317b verde 4/4 (run 52007028003: jar ✓, load ✓, bridge ✓,
+  fetch ✓) — NamePrintGate compilat si incarcat in serverul real.
+- DESCOPERIRE (minat): .live/mod-load.txt NU a fost niciodata comis de CI —
+  ultimul commit pe el e de la baza branchului (d926d76e4); tail-commiturile
+  "build log tail" scriu .live/mod-jar-tail.txt, nu mod-load. Asa ca excerptul
+  din repo era vechi de saptamani, nu "stale de ieri". Canalul care nu minte:
+  ANNOTATIILE (::notice, API-readable) — adaugat pasul "agent gates probe"
+  in mod-jar.yml care scoate liniile OxiAgent (gates + cens SRG) ca ::notice
+  taiate la 3000 chari.
+- urmatorul run de CI = prima citire valida a cens-ului de nume runtime
+  (func_/field_ pe cele 9 clase-tinta) — harta pentru faza 2b (reflexie).
+- StaticChunkSerializer.write(ServerWorld,Chunk) e static: ALOAD 0/1 = world,
+  chunk direct — SaveGate corect si pentru static (slots incep la 0).
