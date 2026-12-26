@@ -259,3 +259,13 @@
 - NEATINSE (ownerul): soak-24h-1 si soak-24h-2 (endurance-ul lui, in lucru).
 - starea finala: branch activ 0 runs, 0 diff, 0 PR. Singurele runs ramase in
   repo = ale ownerului pe soak-24h-* (masura lui, respect).
+
+## DONE75 (2026-12-27) — A: VERIFICARE ZILNICA + DIAGNOSTIC SOAK V4 PENTRU OWNER
+- curat absolut: branchul meu 0 runs/0 diff/0 PR; rosu/activ non-soak = 0
+  (verificat prin API count). Soak-urile ownerului (v1..v4) = neatinse.
+- DIAGNOSTIC NOU postat pe issue #68 (comment 8102391999): soak v4 stare-24h
+  queued 11h+ din ACELASI deadlock ca ieri — live job (in_progress) tine
+  runnerul self-hosted. Nu am atins run-urile ownerului; ii las solutia
+  (anulare live => soak porneste, serverul supravietuieste prin cron).
+- ownerul a iterat soak la v4 singur: GH_TOKEN explicit, diag(), cron
+  auto-repair — citit din tag soak-24h-4, doar citire.
