@@ -242,3 +242,12 @@
   pentru continutul document/bench, nu pentru harness-ul dezdat).
 - actiune: comentario pe #66 cu starea exacta + ce conflicteaza, ca ownerul
   sa poata decide; nu merg cu forta pe branchul lui.
+
+## DONE71 (2026-12-27) — A: FIX LA SURSA — tagurile backup/* NU MAI DECLANSEAZA CI
+- cauza rosului repetat: 58 workflows cu push FARA branches filter => orice
+  tag backup/loop* rula TOATA garda (11+ runs/tag).
+- fix: branches: ["**"] adaugat la 24 workflows cu push (filterul branches
+  exclude tags implicit) => tagurile de salvare devin mute pentru CI.
+- dovedit pe push-ul fixului: garda s-a pornit pe branch (așteptat), runs
+  anulate+sterse imediat (0 consum). De acum, orice tag nou = zero runs.
+- starea: 0 diff, 0 runs, 0 PR. NEXT (72): call site ASM light_pool/section_arena.
