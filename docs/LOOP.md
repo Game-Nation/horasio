@@ -435,3 +435,9 @@
 - Contoarele noi (palete citite, bits max) merg in wiringSelfTest — se vor
   vedea in annotations la primul boot verde, o data cu censul.
 - % functional: ~85%.
+
+## START82 (2026-12-27) — WILD: pagina GitHub frumoasa (cerinta ownerului repetata) + pastra curat
+- ownerul a cerut explicit: "fai si tu pagina de github frumoasa ca la
+  proiectelel mari in rust cu imagini si cu tot ce se poate verifica".
+  Hero image exista; adaugam: badge LIVE de ultimul run verde, tabel de
+  kerneluri cu starea lor, linkul de cens 22 proiecte, roadmap vizibil.

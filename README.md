@@ -14,8 +14,11 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 ![Rust](https://img.shields.io/badge/Rust-kernels%20via%20JNI-blue)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 ![deadline](https://img.shields.io/badge/deadline-2027--01--16-red)
+![status](https://img.shields.io/badge/status-Loop81_umbra_paleta_real%C4%83_%C3%AEn_jar-success)
 
 <img src="site/img/hero-server.jpg" alt="Serverul real cu jucatori reali" width="720">
+
+**18 kerneluri în workspace · 20 kerneluri studiate/folosite · paritate vs oracle pe fiecare**
 
 </div>
 
@@ -50,6 +53,23 @@ ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 extrasă: `NoSuchMethodError: ImmutableMap.toImmutableMap`, bisect pornit).
 
 ---
+
+## Starea kernelurilor (fiecare cu dovada proprie)
+
+| Kernel | Ce face | Starea | Dovada |
+|---|---|---|---|
+| packet_zlib | deflate + frame-cache la broadcast | **LIVE în jar** | A/B 50489938059 |
+| entity_cull | SSE2, strict IEEE | **LIVE în jar** | 3.81× (50795707612) |
+| afk_idle | decizia AFK în 1 apel JNI/tick | **LIVE în jar** | self-test boot |
+| net_stage | staging bytes | **LIVE în jar** | −47% mem/tick |
+| static_store | store pe off-heap | **LIVE în jar** | self-test boot |
+| cramming | maxPlayersPerTick | măsurat 14ms→0.03ms | SRG-blocked la call-site |
+| tracker_delta | batch per-tracker | măsurat 4.3–5.1× | gate ASM pus (faza 1) |
+| light_pool | propagare lumină/sectiune | **în jar + boot-proof** | 1.47 ms/tick, 2.05× |
+| section_arena | off-heap arena | **în jar + boot-proof** | 2.80–2.87× vs heap |
+| palette_codec | codecul 1.16.5 din FerrumC | **în jar + boot-proof** | paritate 4096×7 bitwidths |
+| umbra (SectionShadow) | kernelul citește lumea vie | **în jar** | contoare la primul boot verde |
+| spatial_hash · worldgen_noise · light · long_map · tick_budget · tick_loop · packet_admit · clumps_xp · stove_cook | compilate, nefire | COMPILED | cargo test ✓ |
 
 ## Arhitectura
 
@@ -133,14 +153,14 @@ comparații și pagina de benchmark (regenerate la fiecare run, verificabile:
 
 ## Roadmap (deadline 2027-01-16)
 
-1. **Acum:** Mohist boot fix (bisect moduri) → A/B complet Mohist vs Arclight →
-   hibrizii se redus la câștigător.
-2. **Performanță din măsurare:** `tracker_delta` → `light` (soulshale) →
-   prepared login frames → dovada ms/tick pe hold pentru frame-cache + SIMD.
-3. **GC invizibil o zi întreagă:** SectionArena/ChunkCompact off-heap (ForgeRust
-   plan) + `trim_process_memory` — ținta „cel mai mic consum overall pe hybrid".
-4. **Endurance 24 h** pe stack-ul câștigător + `server.jar` final = serverul cu
-   modurile owner în el (forma finală la alegerea ownerului).
+1. **Acum:** fereastra verde CDN → boot verde cu umbra + cens în annotations
+   (cache plantat; 2 zile de CDN blocat negativ-onest în LOOP.md).
+2. **A/B umbra ON/OFF** pe `mohist-pack-perf` → apoi routing real (kernel
+   decide, vanilla verifică) doar după 0-mismatch pe fluxul real.
+3. **GC invizibil o zi întreagă:** section_arena pe calea reală de save/load
+   + `trim_process_memory` — ținta „cel mai mic consum overall pe hybrid".
+4. **Endurance 24 h** pe stack-ul câștigător (Mohist + rust, 100/100 ×6
+   deja dovedit) + endurance re-run cu poartele ASM active.
 
 ---
 

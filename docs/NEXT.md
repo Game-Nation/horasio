@@ -113,6 +113,14 @@ port work.
    zero-alloc) + paletteSelfTest la boot — jar verde, cargo test verde
    (paritate bit-cu-bit vs oracle, 4096 x 7 bitwidths). Asteapta aceeasi
    fereastra verde CDN pentru boot-proof pe serverul real.
+   Loop81 DONE: umbra pe PALETA REALA de blocuri (SectionShadow.shadowPalette:
+   stocarea long[] gasita dupa TIP, 8 intrari citite prin kernelul #20,
+   bitwidth estimat din lungime) — compilata in jar, verde; CDN inca 403
+   ziua 2. Queue activa pentru fereastra verde CDN: (1) boot verde ->
+   cens SRG + contoare umbra in annotations; (2) extinde umbra pe toate
+   sectiunile (nu doar prima), cu esantionare; (3) A/B cu umbra ON/OFF pe
+   mohist-pack-perf; (4) apoi routing real (kernel decide, vanilla
+   verifica) doar dupa 0-mismatch pe fluxul real.
 
 ## Owner decisions and operating rules
 
