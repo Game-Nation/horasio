@@ -81,13 +81,8 @@ impl Planner {
         if self.next.len() < n {
             self.next.resize(n * 2 + 8, -1);
         }
-        if self.head.len() != TABLE {
-            // prima folosinta: capul de lant trebuie sa existe inainte de indexare
-            self.head = vec![-1; TABLE];
-        } else {
-            for h in self.head.iter_mut() {
-                *h = -1;
-            }
+        for h in self.head.iter_mut() {
+            *h = -1;
         }
         for i in 0..n {
             let slot = self.keys[i] as usize;
@@ -157,6 +152,50 @@ impl Planner {
         }
         0
     }
+}
+
+/// Oracle: aceleasi reguli, fara grila (O(n^2)). Grila e optimizarea, asta e definitia.
+pub fn bruteforce(it: &mut Items, mode: u8, out: &mut Vec<Merge>) -> usize {
+    out.clear();
+    let n = it.x.len();
+    for m in it.merged_into.iter_mut() {
+        *m = -1;
+    }
+    for i in 0..n {
+        if it.alive[i] == 0 || it.count[i] <= 0 {
+            continue;
+        }
+        let max = it.max_stack[i].max(1);
+        for k in 0..n {
+            if k == i || it.alive[k] == 0 || it.count[k] <= 0 || it.item[k] != it.item[i] || it.tag[k] != it.tag[i] {
+                continue;
+            }
+            if !overlaps(it, i, k) {
+                continue;
+            }
+            if mode == MODE_VANILLA && !age_ok(it.age[i], it.age[k]) {
+                continue;
+            }
+            let free = max - it.count[i];
+            if free <= 0 {
+                if mode == MODE_VANILLA {
+                    break;
+                }
+                continue;
+            }
+            let delta = free.min(it.count[k]);
+            it.count[i] += delta;
+            it.count[k] -= delta;
+            if it.count[k] == 0 {
+                it.merged_into[k] = i as i32;
+            }
+            out.push(Merge { to: i as i32, from: k as i32, delta });
+            if mode == MODE_VANILLA {
+                break;
+            }
+        }
+    }
+    out.len()
 }
 
 /// suprafata JNI: un apel pe tick, nu pe entitate

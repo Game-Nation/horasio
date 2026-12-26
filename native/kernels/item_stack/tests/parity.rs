@@ -76,3 +76,52 @@ fn zece_mii_de_obiecte_conserva_totalul_si_nu_depasesc_stiva() {
     assert!(m.len() > 0 && m.len() <= n);
     assert_eq!(p.merged.iter().filter(|&&v| v >= 0).count(), p.count.iter().filter(|&&c| c == 0).count());
 }
+/// LCG determinist: testul ramane rosu sau verde la fel in fiecare rulare.
+struct Rng(u64);
+
+impl Rng {
+    fn next(&mut self, m: u64) -> u64 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        (self.0 >> 33) % m
+    }
+}
+
+#[test]
+fn grila_canta_cu_oracle_pe_intrari_aleatorii() {
+    let mut rng = Rng(0x5eed_1234_beef);
+    for runda in 0..12u64 {
+        let n = 12 + rng.next(24) as usize;
+        let x: Vec<f64> = (0..n).map(|_| rng.next(64) as f64 * 0.5).collect();
+        let y: Vec<f64> = (0..n).map(|_| rng.next(4) as f64).collect();
+        let z: Vec<f64> = (0..n).map(|_| rng.next(64) as f64 * 0.5).collect();
+        let item: Vec<i32> = (0..n).map(|_| 258 + rng.next(4) as i32).collect();
+        let tag: Vec<i64> = (0..n).map(|_| rng.next(3) as i64).collect();
+        let age: Vec<i32> = (0..n).map(|_| rng.next(200) as i32).collect();
+        let count: Vec<i32> = (0..n).map(|_| 1 + rng.next(30) as i32).collect();
+        let w = vec![0.25; n];
+        let h = vec![0.25; n];
+        let mx = vec![64; n];
+        let al = vec![1u8; n];
+        let total_inainte: i32 = count.iter().sum();
+
+        let mut c_grid = count.clone();
+        let mut mg_grid = vec![-1i32; n];
+        let mut p = Pen { x: x.clone(), y: y.clone(), z: z.clone(), w: w.clone(), h: h.clone(),
+                          item: item.clone(), tag: tag.clone(), age: age.clone(), alive: al.clone(),
+                          max_stack: mx.clone(), count: c_grid, merged: mg_grid };
+        let plan_grid = go(&mut p, MODE_VANILLA);
+
+        let mut c_or = count.clone();
+        let mut mg_or = vec![-1i32; n];
+        let mut it = Items { x: &x, y: &y, z: &z, w: &w, h: &h, item: &item, tag: &tag, age: &age,
+                             alive: &al, max_stack: &mx, count: &mut c_or, merged_into: &mut mg_or };
+        let mut oracle = Vec::new();
+        bruteforce(&mut it, MODE_VANILLA, &mut oracle);
+
+        assert_eq!(p.count.iter().sum::<i32>(), total_inainte, "conservare runda {}", runda);
+        assert_eq!(c_or.iter().sum::<i32>(), total_inainte, "conservare oracle runda {}", runda);
+        assert_eq!(plan_grid.iter().map(|m| m.delta).sum::<i32>(),
+                   oracle.iter().map(|m| m.delta).sum::<i32>(),
+                   "grila a contopit alt volum ca oracle, runda {}", runda);
+    }
+}
