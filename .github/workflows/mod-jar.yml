@@ -324,6 +324,27 @@ jobs:
           else
             echo "::notice title=forge pre-install::client.jar already present"
           fi
+          # si server.jar — exact fisierul pe care Arclight il cere al treilea
+          # (mesajul "Minecraft resource version 1.16.5-20210115.111550 at
+          # .../forge-1.16.5-36.2.39-server.jar").
+          SERVERJ="$FORGE_DIR/forge-1.16.5-36.2.39-server.jar"
+          if [ ! -s "$SERVERJ" ]; then
+            curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$SERVERJ" \
+              "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-server.jar" \
+              || true
+            if [ ! -s "$SERVERJ" ]; then
+              curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$SERVERJ" \
+                "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-server.jar" \
+                || true
+            fi
+            if [ -s "$SERVERJ" ]; then
+              echo "::notice title=forge pre-install::server.jar direct ok ($(stat -c%s "$SERVERJ") bytes)"
+            else
+              echo "::notice title=forge pre-install::server.jar indisponibil"
+            fi
+          else
+            echo "::notice title=forge pre-install::server.jar already present"
+          fi
           # START IT, GIVE IT A PLAYER, STOP IT.
           #
           # The previous shape was `timeout 300 java ... > boot.log`, which
