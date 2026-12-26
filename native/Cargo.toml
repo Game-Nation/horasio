@@ -23,6 +23,10 @@ members = [
     # with stable handles, compact and trim. Nothing here touches a tick path;
     # the win it targets is old-gen GC work on a 24-hour server.
     "kernels/section_arena",
+    # light_pool (kernel #19, de la agentul paralel, tag harness-rust-33):
+    # grila de lumina thread_local, un byte[4096] in si afara, zero alocari,
+    # 1.47 ms/tick la 64 sectiuni pe 2 nuclee (masurat, nu promisiune).
+    "kernels/light_pool",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",
