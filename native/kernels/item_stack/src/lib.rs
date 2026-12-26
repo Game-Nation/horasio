@@ -5,6 +5,9 @@
 #![allow(clippy::needless_range_loop)]
 
 pub const CELL: f64 = 0.5;
+/// celula de indexare = raza maxima de cautare (0,25 + 0,5 + 0,25), ca vecinatatea
+/// sa fie 3x3 si nu 5x5
+pub const BUCKET: f64 = 1.0;
 /// 1:1 cu vanilla: o entitate incearca o singura fuziune pe tick
 pub const MODE_VANILLA: u8 = 0;
 /// ca zItemStacker: umple stivele pana la limita, mai multe fuziuni
@@ -48,7 +51,7 @@ pub struct Planner {
 }
 
 fn cell_of(v: f64) -> i64 {
-    (v / CELL).floor() as i64
+    (v / BUCKET).floor() as i64
 }
 
 fn bucket(cx: i64, cz: i64) -> usize {
