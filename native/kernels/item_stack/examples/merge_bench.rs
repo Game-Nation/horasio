@@ -12,9 +12,9 @@ struct Campuri {
 
 fn campuri() -> Campuri {
     Campuri {
-        x: (0..N).map(|i| (i % 512) as f64 * 0.5).collect(),
+        x: (0..N).map(|i| (i % 64) as f64 * 0.25).collect(),
         y: vec![0.5; N],
-        z: (0..N).map(|i| (i / 512) as f64 * 0.5).collect(),
+        z: (0..N).map(|i| (i / 64) as f64 * 0.25).collect(),
         w: vec![0.25; N], h: vec![0.25; N],
         item: (0..N).map(|i| 258 + (i % 4) as i32).collect(),
         tag: (0..N).map(|i| (i % 3) as i64).collect(),
@@ -47,7 +47,7 @@ fn main() {
         cg = initial.clone();
         mg = vec![-1i32; N];
     }
-    let d_grila = t.elapsed().as_nanos() as f64 / 50.0;
+    let d_grila = t.elapsed().as_nanos() as f64 / 50.0 / 1000.0;
 
     let mut co = initial.clone();
     let mut mo = vec![-1i32; N];
@@ -59,13 +59,13 @@ fn main() {
         co = initial.clone();
         mo = vec![-1i32; N];
     }
-    let d_oracle = t2.elapsed().as_nanos() as f64 / 3.0;
+    let d_oracle = t2.elapsed().as_nanos() as f64 / 3.0 / 1000.0;
     let volum: i64 = planner.run(&mut numara(&c, &mut cg, &mut mg), MODE_CAP)
         .iter().map(|m| m.delta as i64).sum();
     print!("obiecte_pe_tick: {}\n", N);
     print!("bucati_totala: {}\n", total);
-    print!("grila_us_pe_tick: {:.1}\n", d_grila);
-    print!("cautare_liniara_us_pe_tick: {:.1}\n", d_oracle);
+    print!("grila_microsecunde_pe_tick: {:.1}\n", d_grila);
+    print!("liniar_microsecunde_pe_tick: {:.1}\n", d_oracle);
     print!("de_ori_mai_repede_decat_O_n2: {:.1}\n", d_oracle / d_grila);
     print!("fuziuni_grila: {} | fuziuni_liniar: {}\n", fuziuni_grila, fuziuni_oracle);
     print!("bucati_mutate_de_grila: {}\n", volum);
