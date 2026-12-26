@@ -1,0 +1,13 @@
+[package]
+name = "oxihybrid-light-pool"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Propagare de lumina intr-o sectiune cu buckets pe nivel,串行 ca sa fie zerou de alocari, si un pool de muncitori persistent ca cele 12 nuclee ale boxului sa lucreze, nu unul singur."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_light_pool"
+
+[dependencies]
+# zero dependinte: lib intra in JVM, orice crate e suprafata de atac
