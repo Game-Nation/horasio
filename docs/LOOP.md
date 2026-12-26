@@ -449,3 +449,14 @@
   invizibil, endurance cu portile ASM). CI: 0 checks rulate = doc-only.
 - Queue activa in NEXT.md actualizata (4 pasi pentru fereastra verde).
 - % functional: ~85%.
+
+## START83 (2026-12-27) — B: paleta de save-path VERDE in kernel, urmatorul inel: HeightMap
+- paleta REALA deja citita la sav (kernel #20 din FerrumC). Urmatorul tip
+  din calea de sav 1.16.5, tot dupa TIP (SRG-proof): HeightMap — Chunk
+  tine un map/field de HeightMap (long[7 x 256] intern la 1.16.5 = 36 biti
+  pe valoare), folosit la fiecare sav NBT. Kernel #21: heightmap_codec —
+  codec pentru formatul 7x256 (9 biti x 7 valori pe long in 1.16.5:
+  regula fara span, 9*7=63 biti utili).
+- kernel #21 heightmap_codec: 9 biti fara span, 7 valori/long, 37 longi;
+  paritate vs oracle pe 256 valori xorshift + exemplu manual + invariantul
+  bitului liber + refuzuri fara panica. workspace member adaugat.

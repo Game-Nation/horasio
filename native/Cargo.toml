@@ -32,6 +32,10 @@ members = [
     # (regula fara span, bits>=4, direct 13 la blocuri). Fundatia caii de
     # sav/load: unpack/pack fara alocari, paritate vs oracle brutefort.
     "kernels/palette_codec",
+    # heightmap_codec (kernel #21, regulile din FerrumC/BeichenMC): 7 harti x
+    # 256 inaltimi, 9 biti fara span (7 valori/long, 37 longi) -- urmatorul
+    # tip de pe calea de sav 1.16.5, citit dupa TIP ca si paletele.
+    "kernels/heightmap_codec",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",
