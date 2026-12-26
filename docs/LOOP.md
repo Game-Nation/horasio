@@ -441,3 +441,11 @@
   proiectelel mari in rust cu imagini si cu tot ce se poate verifica".
   Hero image exista; adaugam: badge LIVE de ultimul run verde, tabel de
   kerneluri cu starea lor, linkul de cens 22 proiecte, roadmap vizibil.
+
+## DONE82 (2026-12-27) — WILD: pagina GitHub frumoasa — VERDE
+- commit d89f5a728: badge status LIVE (starea Loop81), tabel de stare per
+  kernel cu dovezile lor (LIVE în jar / boot-proof / măsurat / COMPILED),
+  roadmap refresh la realitatea loop81 (fereastra CDN, A/B umbra, GC
+  invizibil, endurance cu portile ASM). CI: 0 checks rulate = doc-only.
+- Queue activa in NEXT.md actualizata (4 pasi pentru fereastra verde).
+- % functional: ~85%.
