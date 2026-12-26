@@ -52,7 +52,7 @@ pub fn unpack(longs: &[i64], bits: u8, out: &mut [u16]) -> bool {
         return false;
     }
     let epl = (64u32 / bits as u32) as usize;
-    let mask = ((1u64 << bits) - 1) as u16;
+    let mask = (1u64 << bits) - 1;
     let longs_needed = (out.len() + epl - 1) / epl;
     if longs.len() < longs_needed {
         return false;
@@ -60,7 +60,7 @@ pub fn unpack(longs: &[i64], bits: u8, out: &mut [u16]) -> bool {
     for (i, slot) in out.iter_mut().enumerate() {
         let long = longs[i / epl] as u64;
         let shift = (i % epl) * bits as usize;
-        *slot = ((long >> shift) & mask as u64) as u16;
+        *slot = ((long >> shift) & mask) as u16;
     }
     true
 }
@@ -74,11 +74,11 @@ pub fn pack(values: &[u16], bits: u8, out: &mut Vec<i64>) {
     let epl = (64u32 / bits as u32) as usize;
     let longs_needed = (values.len() + epl - 1) / epl;
     out.resize(longs_needed, 0);
-    let mask = ((1u64 << bits) - 1) as u64;
+    let mask = (1u64 << bits) - 1;
     for (i, v) in values.iter().enumerate() {
         let li = i / epl;
         let shift = (i % epl) * bits as usize;
-        out[li] |= ((v as u64) & mask) << shift;
+        out[li] |= (((*v as u64) & mask) << shift) as i64;
     }
 }
 
@@ -93,7 +93,7 @@ pub fn get(longs: &[i64], bits: u8, idx: usize) -> Option<u16> {
     if li >= longs.len() {
         return None;
     }
-    let mask = ((1u64 << bits) - 1) as u64;
+    let mask = (1u64 << bits) - 1;
     let shift = (idx % epl) * bits as usize;
     Some(((longs[li] as u64 >> shift) & mask) as u16)
 }

@@ -376,3 +376,5 @@
   invariantul fara span pe fiecare bitwidth + refuz fara panica.
 - README: tabelul de recunostinta are acum FerrumC/BeichenMC/Valence;
   16 -> 20 kerneluri. Atribuirea publica = regula ownerului.
+- fix: masca pe u64 fara cast la u16 in mijloc (E0277/E0308/E0606), |= pe
+  i64 prin cast la final; paritatea rămâne aceeași (doar tipuri).
