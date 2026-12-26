@@ -116,8 +116,15 @@ jobs:
         run: |
           set +e
           LAG="$HOME/live-server/lag-history.txt"
-          python3 tools/ci/ratchet.py "$LAG" | tee /tmp/racheta.txt
-          RC=${PIPESTATUS[0]}
+          python3 tools/ci/ratchet.py "$LAG" > /tmp/racheta.txt 2>&1
+          RC=$?
+          # Niciodata un bloc gol: la 23:43Z comentariul a plecat cu ``` ```
+          # pentru ca stderr-ul (urma de crash) nu intra in fisier si iesirea
+          # standard era goalta. Un raport gol = monitorizare oarba.
+          if [ ! -s /tmp/racheta.txt ]; then
+            echo "RACHETA: FARA IESIRE — $LAG lipseste sau nu are linii cu lag_nou= (verifica pasul care scrie istoricul)" > /tmp/racheta.txt
+            [ "$RC" = "0" ] && RC=1
+          fi
           {
             echo "## RACHETA — $(date -u +%FT%TZ)"
             echo
