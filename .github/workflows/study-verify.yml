@@ -6,6 +6,7 @@ name: study-verify
 on:
   workflow_dispatch:
   push:
+    branches: ["**"]
     paths:
       - "tools/ci/study_repos.tsv"
       - "tools/ci/study_verify.py"
