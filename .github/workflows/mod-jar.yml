@@ -288,62 +288,41 @@ jobs:
           # single point of failure for the whole job.
           FORGE_DIR="$HOME/net/minecraftforge/forge/1.16.5-36.2.39"
           UNIVERSAL="$FORGE_DIR/forge-1.16.5-36.2.39-universal.jar"
-          if [ ! -f "$UNIVERSAL" ]; then
-            mkdir -p "$FORGE_DIR"
-            # Direct universal first (the exact jar Arclight's check names),
-            # maven first, BMCLAPI second — installer only as last resort.
-            curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$UNIVERSAL" \
-              "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-universal.jar" \
-              || true
-            if [ ! -s "$UNIVERSAL" ]; then
-              curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$UNIVERSAL" \
-                "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-universal.jar" \
-                || true
-            fi
-            if [ -s "$UNIVERSAL" ]; then
-              echo "::notice title=forge pre-install::universal.jar direct ok ($(stat -c%s "$UNIVERSAL") bytes)"
-            fi
-          fi
-          # si client.jar (minecraft resources, 1.16.5-20210115.111550): urmatorul
-          # lucru pe care installatorul intern al Arclight il cere dupa universal.
-          CLIENT="$FORGE_DIR/forge-1.16.5-36.2.39-client.jar"
-          if [ ! -s "$CLIENT" ]; then
-            curl -fL --retry 3 --retry-delay 4 --max-time 600 -o "$CLIENT" \
-              "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-client.jar" \
-              || true
-            if [ ! -s "$CLIENT" ]; then
-              curl -fL --retry 3 --retry-delay 4 --max-time 600 -o "$CLIENT" \
-                "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-client.jar" \
-                || true
-            fi
-            if [ -s "$CLIENT" ]; then
-              echo "::notice title=forge pre-install::client.jar direct ok ($(stat -c%s "$CLIENT") bytes)"
-            else
-              echo "::notice title=forge pre-install::client.jar indisponibil, Arclight incearca singur"
-            fi
-          else
-            echo "::notice title=forge pre-install::client.jar already present"
-          fi
-          # si server.jar — exact fisierul pe care Arclight il cere al treilea
-          # (mesajul "Minecraft resource version 1.16.5-20210115.111550 at
-          # .../forge-1.16.5-36.2.39-server.jar").
           SERVERJ="$FORGE_DIR/forge-1.16.5-36.2.39-server.jar"
+          CLIENT="$FORGE_DIR/forge-1.16.5-36.2.39-client.jar"
           if [ ! -s "$SERVERJ" ]; then
-            curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$SERVERJ" \
-              "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-server.jar" \
-              || true
-            if [ ! -s "$SERVERJ" ]; then
-              curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$SERVERJ" \
-                "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-server.jar" \
-                || true
+            mkdir -p "$FORGE_DIR"
+            # 1) INSTALLER always (in ITS OWN JVM, without the agent): it fills
+            #    server.jar + client.jar + libraries — the files Arclight's own
+            #    in-process installer would fetch (and which maven now 403s for
+            #    some paths). Direct downloads stay as supplements.
+            curl -fL --retry 4 --retry-delay 5 --max-time 600 -o /tmp/forge-installer.jar \
+              "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-installer.jar" || true
+            [ -s /tmp/forge-installer.jar ] || curl -fL --retry 4 --retry-delay 5 --max-time 600 -o /tmp/forge-installer.jar \
+              "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-installer.jar" || true
+            if [ -s /tmp/forge-installer.jar ]; then
+              echo "::notice title=forge pre-install::installer.jar ok ($(stat -c%s /tmp/forge-installer.jar) bytes), ruleaza --installServer"
+              (java -jar /tmp/forge-installer.jar --installServer . > forge-install.log 2>&1 || true)
+              tail -3 forge-install.log 2>/dev/null | head -3
+              cp -f forge-1.16.5-36.2.39-universal.jar "$FORGE_DIR/" 2>/dev/null || true
+              cp -f forge-1.16.5-36.2.39-server.jar "$FORGE_DIR/" 2>/dev/null || true
+              cp -f forge-1.16.5-36.2.39-client.jar "$FORGE_DIR/" 2>/dev/null || true
             fi
-            if [ -s "$SERVERJ" ]; then
-              echo "::notice title=forge pre-install::server.jar direct ok ($(stat -c%s "$SERVERJ") bytes)"
-            else
-              echo "::notice title=forge pre-install::server.jar indisponibil"
-            fi
+            # 2) direct supplements for anything the installer missed
+            for F in universal server client; do
+              T="$FORGE_DIR/forge-1.16.5-36.2.39-$F.jar"
+              if [ ! -s "$T" ]; then
+                curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$T" \
+                  "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-$F.jar" || true
+                [ -s "$T" ] || curl -fL --retry 3 --retry-delay 4 --max-time 420 -o "$T" \
+                  "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-$F.jar" || true
+              fi
+            done
+            if [ -s "$UNIVERSAL" ]; then echo "::notice title=forge pre-install::universal ok"; fi
+            if [ -s "$SERVERJ" ]; then echo "::notice title=forge pre-install::server ok"; else echo "::notice title=forge pre-install::server.jar LIPSA — Arclight va cadea"; fi
+            if [ -s "$CLIENT" ]; then echo "::notice title=forge pre-install::client ok"; fi
           else
-            echo "::notice title=forge pre-install::server.jar already present"
+            echo "::notice title=forge pre-install::deja instalat"
           fi
           # START IT, GIVE IT A PLAYER, STOP IT.
           #
