@@ -29,23 +29,20 @@ jobs:
           mkdir -p .live
           {
             echo "== metadata.xml =="
-            curl -sSL --retry 3 -o meta.xml \
-              https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/maven-metadata.xml \
-              || echo "(metadata download failed)"
-            echo "== last 8 versions listed =="
-            (grep -o '<version>[^<]*' meta.xml 2>/dev/null || echo "(no versions)") | tail -8
-            # latest version per channel; official matches the vanilla names.
-            latest() {
-              awk -F'[<>]' -v pat="$1" '$3 ~ pat { last=$3 } END { print last }' meta.xml 2>/dev/null
-            }
-            V=$(latest '1\.16\.5-official-[0-9]')
-            [ -z "$V" ] && V=$(latest '1\.16\.5-snapshot-[0-9]')
-            [ -z "$V" ] && V=$(latest '1\.16\.5-[0-9]{8}\.[0-9]{6}')
+            # the Forge maven exposes a plain directory listing; no metadata.
+            curl -sSLf --retry 3 -o index.html \
+              https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/ \
+              || echo "(listing download failed)"
+            echo "== first 6 entries =="
+            (grep -oE 'mcp_mappings-1\.16\.5-[a-z0-9.]*\.zip' index.html 2>/dev/null || echo "(no zips listed)") | head -6
+            Z=$((grep -oE 'mcp_mappings-1\.16\.5-official-[0-9.]*\.zip' index.html 2>/dev/null || true) | tail -1)
+            [ -z "$Z" ] && Z=$((grep -oE 'mcp_mappings-1\.16\.5-snapshot-[0-9.]*\.zip' index.html 2>/dev/null || true) | tail -1)
+            V=${Z#mcp_mappings-}; V=${V%.zip}
             echo "== resolved: $V =="
             echo "$V" > .live-version.txt
             if [ -n "${V:-}" ]; then
-              curl -sSL --retry 3 -o maps.zip \
-                "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/mcp_mappings-$V.zip" \
+              curl -sSLf --retry 3 -o maps.zip \
+                "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/$Z" \
                 || echo "(maps download failed)"
               unzip -o -q maps.zip -d maps || echo "(maps unzip failed)"
               ls maps/ 2>/dev/null | head -8 || true
