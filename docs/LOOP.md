@@ -311,3 +311,7 @@
 - CAUZA RADACINA a celor 2 failuri: repo1.maven.org 403 pe jaruri izolate
   (asm-9.2) -> fara artifact -> load job "Artifact not found". Build acum
   are 3 usi (repo.maven.apache.org, search.maven.org, repo1 retry).
+- universal.jar: GASIT de Arclight (pre-install a mers). Urmatorul ce lipseste:
+  client.jar (minecraft resources 1.16.5-20210115.111550) — adaugat direct
+  maven->BMCLAPI. Failurile boot a hybrid/boot-and-join = pachetul de moduri
+  de pe Drive a dat pagina HTML (flac externa), nu codul nostru.

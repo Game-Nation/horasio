@@ -302,20 +302,27 @@ jobs:
             fi
             if [ -s "$UNIVERSAL" ]; then
               echo "::notice title=forge pre-install::universal.jar direct ok ($(stat -c%s "$UNIVERSAL") bytes)"
+            fi
+          fi
+          # si client.jar (minecraft resources, 1.16.5-20210115.111550): urmatorul
+          # lucru pe care installatorul intern al Arclight il cere dupa universal.
+          CLIENT="$FORGE_DIR/forge-1.16.5-36.2.39-client.jar"
+          if [ ! -s "$CLIENT" ]; then
+            curl -fL --retry 3 --retry-delay 4 --max-time 600 -o "$CLIENT" \
+              "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-client.jar" \
+              || true
+            if [ ! -s "$CLIENT" ]; then
+              curl -fL --retry 3 --retry-delay 4 --max-time 600 -o "$CLIENT" \
+                "https://bmclapi2.bangbang93.com/maven/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-client.jar" \
+                || true
+            fi
+            if [ -s "$CLIENT" ]; then
+              echo "::notice title=forge pre-install::client.jar direct ok ($(stat -c%s "$CLIENT") bytes)"
             else
-              curl -fL --retry 3 --retry-delay 4 --max-time 600 -o /tmp/forge-installer.jar \
-                "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-installer.jar" || true
-              if [ -s /tmp/forge-installer.jar ]; then
-                (java -jar /tmp/forge-installer.jar --installServer . > forge-install.log 2>&1 || true)
-                cp -f forge-1.16.5-36.2.39-universal.jar "$FORGE_DIR/" 2>/dev/null || true
-                if [ -s "$UNIVERSAL" ]; then
-                  echo "::notice title=forge pre-install::universal via installer"
-                fi
-              fi
-              [ -s "$UNIVERSAL" ] || echo "::notice title=forge pre-install::both mirrors failed, Arclight tries its own"
+              echo "::notice title=forge pre-install::client.jar indisponibil, Arclight incearca singur"
             fi
           else
-            echo "::notice title=forge pre-install::universal.jar already present"
+            echo "::notice title=forge pre-install::client.jar already present"
           fi
           # START IT, GIVE IT A PLAYER, STOP IT.
           #
