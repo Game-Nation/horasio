@@ -280,6 +280,29 @@ jobs:
           # subject is always present. `-1` here would silently disable the
           # only code path two of the three mixins exist for.
           printf 'server-port=25598\nserver-ip=\nonline-mode=false\nlevel-type=FLAT\nview-distance=4\nmax-players=5\nnetwork-compression-threshold=256\nsync-chunk-writes=false\n' > server.properties
+          # FORGE PRE-INSTALL (mirror-proof): Arclight's internal forge
+          # download died twice in a row today ("Failed to find forge version
+          # 36.2.39", maven.minecraftforge.net flaking). Installing forge
+          # ourselves with curl retries gives Arclight its libraries locally,
+          # so its internal downloader becomes a no-op check instead of the
+          # single point of failure for the whole job.
+          FORGE_DIR="$HOME/net/minecraftforge/forge/1.16.5-36.2.39"
+          if [ ! -f "$FORGE_DIR/forge-1.16.5-36.2.39-universal.jar" ]; then
+            mkdir -p "$FORGE_DIR"
+            curl -fL --retry 5 --retry-delay 4 --max-time 600 \
+              -o /tmp/forge-installer.jar \
+              "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.39/forge-1.16.5-36.2.39-installer.jar" \
+              || echo "forge installer download failed; falling back to Arclight's own"
+            if [ -s /tmp/forge-installer.jar ]; then
+              (java -jar /tmp/forge-installer.jar --installServer . > forge-install.log 2>&1 \
+                || echo "forge installer rc!=0; Arclight will try its own way")
+              tail -4 forge-install.log 2>/dev/null || true
+              # Arclight cauta universal.jar fix la $HOME/net/.../1.16.5-36.2.39/
+              # (mesajul "Failed to find"). il punem acolo exact, ca verificarea
+              # lui sa treaca indiferent de unde installer-ul le-a lasat.
+              cp -f forge-1.16.5-36.2.39-universal.jar "$FORGE_DIR/" 2>/dev/null || true
+            fi
+          fi
           # START IT, GIVE IT A PLAYER, STOP IT.
           #
           # The previous shape was `timeout 300 java ... > boot.log`, which

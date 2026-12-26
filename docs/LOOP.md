@@ -303,3 +303,8 @@
   putea aparea niciodata acolo. Adaugat -javaagent:$MODJAR_PATH la
   server-startup (tiparul dovedit in harness: acelasi jar = agent + mod).
   Urmatorul run = PRIMA dovada reala a poartelor + censului in server.
+- "Missing forge! 36.2.39" in load job = flacara maven.minecraftforge.net
+  azi (2 rerunuri identice); premain-ul OxiAgent s-a DUS in serverul real
+  ("poarta ASM proprie inregistrata ... + census gates" in annotations) —
+  agentul incarcat cu -javaagent e DOVADIT. Seed acum pre-instaleaza forge
+  cu curl retry + copiaza universal.jar exact unde Arclight il cauta.
