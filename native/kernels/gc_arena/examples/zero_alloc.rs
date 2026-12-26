@@ -37,7 +37,7 @@ fn un_tick(arena: &mut Arena, slots: &mut Slots) {
 }
 
 fn raportez(line: String) {
-    print!(&format!("{}\n", line));
+    print!("{}", line);
 }
 
 fn main() {
