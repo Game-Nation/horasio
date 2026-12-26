@@ -15,6 +15,15 @@ jobs:
         run: |
           rustc --version || sudo apt-get update && sudo apt-get install -y rustc cargo
           cargo --version
+      - name: testul de fundatie (catalog de masuratori)
+        shell: bash
+        run: |
+          set -uo pipefail
+          if ! python3 tools/ci/catalog-gate.py; then
+            echo "::error::FUNDATIE: exista nuclee fara masuratoare documentata (valoare + rigla + sursa)"
+            exit 1
+          fi
+
       - name: compile + test + clippy
         run: |
           CRATA=$(head -1 harness-crate.txt 2>/dev/null || echo oxihybrid-item-stack)
