@@ -133,7 +133,11 @@ jobs:
       - name: section_arena arena vs heap churn (us/round)
         if: always()
         run: |
-          set -o pipefail
+          # GitHub starts every run step with `bash -e -o pipefail`: the first
+          # grep with no match would abort the step BEFORE the evidence is
+          # published (proven by two red runs with no annotations). set +e
+          # cancels that, and rc carries the real result instead.
+          set +e
           rc=0
           cargo test --manifest-path native/Cargo.toml -p oxihybrid-section-arena \
             --release -- --nocapture bench_arena_vs_heap_churn \
