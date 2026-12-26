@@ -35,7 +35,9 @@ public final class OxiAgent {
             inst.addTransformer(new EncodeGate(), false);
             inst.addTransformer(new XpGate(), false);
             inst.addTransformer(new TrackerGate(), false);
-            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker gates)");
+            inst.addTransformer(new LightGate(), false);
+            inst.addTransformer(new SaveGate(), false);
+            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save gates)");
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }
@@ -256,6 +258,182 @@ public final class OxiAgent {
                 return null;
             } catch (Throwable t) {
                 System.out.println("OxiAgent: tracker gate esuat, vanilla: " + t);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Poarta lumina: {@code LightEngine.tick(BooleanSupplier, boolean)}
+     * (motorul per canal) si fatada {@code LevelLightEngine.tick} — punctele
+     * prin care trece TOTA lumina de la un tick la altul.
+     *
+     * <p>Metoda e gasita dupa DESCRIPTOR, nu dupa nume, deci un nume SRG sau
+     * Mojang o prinde la fel — lectia din encode gate. Faza 1 e doar
+     * masuratoare: ALOAD 0 + INVOKESTATIC la HEAD, INVOKESTATIC () la fiecare
+     * RETURN; vanilla continua sa raspunda de lumina. Daca descriptorul nu se
+     * gaseste: null = clasa vanilla exacta, iar descoperirea tipareste o
+     * singura data formele reale ale metodelor — numele de runtime, gratis,
+     * fara nicio mapare externa (SRG-ul pe care nu l-am putut lua niciodata).
+     */
+    static final class LightGate implements ClassFileTransformer {
+        private static final String ENGINE = "net/minecraft/world/lighting/LightEngine";
+        private static final String FACADE = "net/minecraft/world/lighting/LevelLightEngine";
+        private static final String TICK_DESC = "(Ljava/util/function/BooleanSupplier;Z)V";
+        private static final String HOOK = "ro/oxihybrid/core/light/LightPoolHook";
+        private static volatile boolean engineAnnounced = false;
+        private static volatile boolean facadeAnnounced = false;
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (className == null || (!ENGINE.equals(className) && !FACADE.equals(className))) {
+                return null;
+            }
+            final boolean facade = FACADE.equals(className);
+            final String headName = facade ? "onFacadeTick" : "onEngineTick";
+            final String retName = facade ? "onFacadeReturn" : "onEngineReturn";
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
+                        cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                final boolean[] hit = {false};
+                final StringBuilder shape = new StringBuilder();
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv =
+                                super.visitMethod(access, name, desc, signature, exceptions);
+                        shape.append(' ').append(name).append(desc);
+                        if (!TICK_DESC.equals(desc) || hit[0]) {
+                            return mv;
+                        }
+                        hit[0] = true;
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitCode() {
+                                super.visitCode();
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                                visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                        HOOK, headName, "(Ljava/lang/Object;)V", false);
+                            }
+
+                            @Override
+                            public void visitInsn(int opcode) {
+                                if (opcode == org.objectweb.asm.Opcodes.RETURN) {
+                                    visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                            HOOK, retName, "()V", false);
+                                }
+                                super.visitInsn(opcode);
+                            }
+                        };
+                    }
+                }, 0);
+                if (hit[0]) {
+                    if (!(facade ? facadeAnnounced : engineAnnounced)) {
+                        if (facade) {
+                            facadeAnnounced = true;
+                        } else {
+                            engineAnnounced = true;
+                        }
+                        System.out.println("OxiAgent: light gate aplicat pe " + className
+                                + " (tick head+return -> LightPoolHook masoara)");
+                    }
+                    return cw.toByteArray();
+                }
+                if (!(facade ? facadeAnnounced : engineAnnounced)) {
+                    if (facade) {
+                        facadeAnnounced = true;
+                    } else {
+                        engineAnnounced = true;
+                    }
+                    System.out.println("OxiAgent: light discover (fara tick(BooleanSupplier;Z)) "
+                            + className + " metode:" + shape);
+                }
+                return null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: light gate esuat, vanilla: " + t);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Poarta de salvare: {@code ChunkSerializer.write(ServerWorld, Chunk)}
+     * — locul unde fiecare chunk e desfacut in NBT la save, cu lumină și
+     * secțiuni. Descriptor-match ca toate portile; faza 1 masoară, vanilla
+     * scrie tot. E perechea Java a arenei native (SectionArenaHook): faza 2
+     * mută desfacerea secțiunilor pe off-heap în același punct.
+     */
+    static final class SaveGate implements ClassFileTransformer {
+        private static final String TARGET = "net/minecraft/world/chunk/ChunkSerializer";
+        private static final String WRITE_DESC =
+                "(Lnet/minecraft/world/server/ServerWorld;Lnet/minecraft/world/chunk/Chunk;)"
+                        + "Lnet/minecraft/nbt/CompoundNBT;";
+        private static final String HOOK = "ro/oxihybrid/core/hook/ChunkSaveHook";
+        private static volatile boolean announced = false;
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (!TARGET.equals(className)) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
+                        cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                final boolean[] hit = {false};
+                final StringBuilder shape = new StringBuilder();
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv =
+                                super.visitMethod(access, name, desc, signature, exceptions);
+                        shape.append(' ').append(name).append(desc);
+                        if (!WRITE_DESC.equals(desc) || hit[0]) {
+                            return mv;
+                        }
+                        hit[0] = true;
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitCode() {
+                                super.visitCode();
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+                                visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                        HOOK, "onWrite", "(Ljava/lang/Object;Ljava/lang/Object;)V", false);
+                            }
+
+                            @Override
+                            public void visitInsn(int opcode) {
+                                if (opcode == org.objectweb.asm.Opcodes.ARETURN) {
+                                    visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                            HOOK, "onWriteReturn", "()V", false);
+                                }
+                                super.visitInsn(opcode);
+                            }
+                        };
+                    }
+                }, 0);
+                if (hit[0]) {
+                    if (!announced) {
+                        announced = true;
+                        System.out.println("OxiAgent: save gate aplicat pe " + className
+                                + " (write head+return -> ChunkSaveHook masoara)");
+                    }
+                    return cw.toByteArray();
+                }
+                if (!announced) {
+                    announced = true;
+                    System.out.println("OxiAgent: save discover (fara write(ServerWorld;Chunk)) "
+                            + className + " metode:" + shape);
+                }
+                return null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: save gate esuat, vanilla: " + t);
                 return null;
             }
         }

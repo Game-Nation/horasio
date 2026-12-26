@@ -74,41 +74,28 @@ or E?** If not, skip it. Lightweight oracle checks and microbenchmarks are
 valid gates; do not wait for 100-bot or 24-hour runs before continuing other
 port work.
 
-## QUEUE (refreshed 2026-12-19, turn 28 — CI GREEN 50518134183, first ever)
+## QUEUE (refreshed 2026-12-27, loop 76 — ASM call-site wiring pushed)
 
-1. DONE (t25): rung-3 compression-termination A/B - KEEP. Server CPU 94.5 -> 57.5 median
-   (-39%, no overlap at n=2), proxy +21, net -17%, tick/RSS parity, 48/48 x4.
-   Runs 50475341533 / 50475939033 / 50476581718 / 50477086020.
-2. DONE (t26): promotion SHIPPED as the default (lineup `PROXY_COMPRESS` env-gated,
-   both pair cells, owner-mods `proxy_compress` default true - pass false for direct
-   arms) + GREEN PAIR at 100 bots under it, run 50489938059: both arms 100/100 joined,
-   240 s held, bad_packets 0, FML complete. rust(mod): boot 26 s, tps 20.000,
-   tick p50 0.929 / p95 4.224 ms, load CPU 15.80%, kernel apelat. stock: boot 38 s,
-   p50 1.874 / p95 5.282 ms, load CPU 18.70%. Mod wins tick p50 -50%, p95 -20%,
-   CPU -16%, boot -32%, RSS parity (1627 vs 1628 MB). Keep.
-   Supporting infra this turn (all pushed): seed step (Mojang sha1 vanilla + launcher
-   rest, full job budget) killed the 36 MB CatServer mirror stall that ate 3 rust
-   cells; `-Dcatserver.skipCheckLibraries=true` over a complete seed; seed
-   process-tree kill + port-25565-free proof; PIPESTATUS fix so the failure step
-   finally fires (reason.txt in repo); merge-overwrite fix (stock's archive was
-   eating rust's fresh row 3 runs straight - overlay each variant's own files).
-3. DONE (t27): stevenarella FML2 byte-diff - TRIPLE-SOURCED. All three
-   sources agree on wrapper frame, discriminator set 1/2/3/4/99, ModList
-   shape, void-ack, 0x01+rest response. One divergence kept on purpose
-   (ModListReply registries=0: the two references disagree with each other
-   on entry shape, empty decodes under both, green since turn-22) + two
-   documented (stevenarella drops marker in reply; direct fml:handshake
-   path has no reference). Pinned by bench/verify_fml_bytes.py (10/10) in
-   verify-all; verify_fml_handshake 19/19 (60 bots), packets ok.
-   Pair rust-cell boot-readiness RESOLVED (t26, boot 26 s) - do not
-   re-litigate it.
-4. NEXT (plugin bisect): the showdown (run 50618328306) proved the 14 Bukkit plugins are the bottleneck — oxihybrid-perf 7/100 and arclight-mods-plugins 4/100 with GC 13-14 s vs 5-6 s without them, while the same oxihybrid with mods only held 100/100 (50613731364). Add a PLUGIN_EX knob to hold.yml (skip-glob over the plugins dir, same shape as mods_ex), run halves 7+7 on oxihybrid-perf, keep the innocent ones, name the killer, re-run full set. Then endurance (24 h) on the surviving full stack.
-   (milestone 2026-12-19: ci.yml run 50518134183 SUCCESS — the first green
-   proofs run in the repo's history; every verify-all gate, the mixin stub
-   compile, site/chart/PROBLEMS/HOTSPOTS regeneration and the 2-behind
-   catalog rule are now enforced on every push.)
-   (proxy_compress=true, 24 h no-lag evidence for the goal), then STUDY
-   ledger, WILD offload continuation (Infrarust = ideas only, AGPL).
+1. DONE (loop63-65): best hybrid decided by measurement = Mohist + rust mod
+   (`mohist-pack-perf`): 100/100 x6 with the owner's 19 mods + 14 plugins;
+   ranking: Mohist w/o rust 41, oxihybrid/Arclight 7/100. Endurance ladder:
+   420 s CPU 12%, 900 s CPU 8%, 1800 s CPU 6% RSS 3828 MB (protocol bots,
+   heap 3G). The owner's own 24 h soak lives on his branches (protected,
+   read-only); agent = zero long holds without explicit go.
+2. DONE (loop61-73): section_arena + light_pool kernels native in the jar,
+   boot-time self-tests in NativeSelfTest (arena 2.80-2.87x vs heap;
+   light 1.47 ms/tick, 2.05x @2 cores, zero-alloc). CI green: kernel tests,
+   jar, real-server load, bridges. Tag-CI fix proven (24 workflows +
+   release.yml: push fires nothing on tags).
+3. DONE (loop76): ASM call-site wiring phase 1 — OxiAgent LightGate
+   (LightEngine.tick + LevelLightEngine.tick, descriptor-matched, no SRG)
+   + SaveGate (ChunkSerializer.write): measurement injects only, vanilla
+   runs to completion (encode-gate contract). Discover log prints the real
+   runtime method shapes — free SRG-free mapping for phase 2.
+4. NEXT (loop77+): phase 2 — route section light through
+   LightSpread.trySpread at the wired call sites (parity-gated, measured
+   before promotion), then chunk-save sections through SectionArenaHook
+   ops 0-8; then endurance re-run with gates active on mohist-pack-perf.
 
 ## Owner decisions and operating rules
 

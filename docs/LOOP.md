@@ -242,3 +242,11 @@
   pentru continutul document/bench, nu pentru harness-ul dezdat).
 - actiune: comentario pe #66 cu starea exacta + ce conflicteaza, ca ownerul
   sa poata decide; nu merg cu forta pe branchul lui.
+
+## START76 (2026-12-27) — B: ASM call-site wiring faza 1 (light + chunk-save prin OxiAgent)
+- poarta lumina: LightEngine.tick + LevelLightEngine.tick (descriptor-match,
+  fara SRG) -> LightPoolHook masoara motorul real de lumina; poarta save:
+  ChunkSerializer.write -> ChunkSaveHook masoara calea de sav; vanilla
+  ruleaza complet (contractul encode gate: null = vanilla exact).
+- discover log = numele reale de runtime tiparite gratis, pentru faza 2
+  (routarea sectiunilor prin kernelurile native).

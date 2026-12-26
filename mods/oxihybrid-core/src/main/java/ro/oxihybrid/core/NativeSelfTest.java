@@ -338,8 +338,9 @@ final class NativeSelfTest {
             final String storeNote = storeSelfTest();
             final String arenaNote = arenaSelfTest();
             final String lightNote = lightSelfTest();
+            final String wiringNote = wiringSelfTest();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote + arenaNote + lightNote);
+                    + sinkNote + arenaNote + lightNote + wiringNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.
@@ -350,6 +351,29 @@ final class NativeSelfTest {
             // stop the server from booting.
             return Report.failed("apelul nativ a aruncat " + t.getClass().getSimpleName()
                     + (t.getMessage() == null ? "" : ": " + t.getMessage()));
+        }
+    }
+
+    /**
+     * Contoarele poartelor ASM light/save — dovada ca OxiAgent a cablat
+     * apelurile REALE de runtime, nu doar ca poarta compileaza. Informativ,
+     * nu fatal: la boot self-testul poate alerga inainte de primul tick de
+     * lumina / primul sav; versetul „inca nu a vazut" nu e o eroare, e
+     * timp. Linia „gate aplicat" din logul serverului e doza dura.
+     */
+    private static String wiringSelfTest() {
+        try {
+            long engineHits = ro.oxihybrid.core.light.LightPoolHook.engineHits();
+            long facadeHits = ro.oxihybrid.core.light.LightPoolHook.facadeHits();
+            long saveHits = ro.oxihybrid.core.hook.ChunkSaveHook.saveHits();
+            if (engineHits + facadeHits == 0 && saveHits == 0) {
+                return " | wiring: portile ASM inregistreaza, dar inca nu au vazut tick/sav";
+            }
+            long engineMs = ro.oxihybrid.core.light.LightPoolHook.engineNanos() / 1_000_000L;
+            return " | wiring OK: tick lumina x" + engineHits + "/" + facadeHits
+                    + " (motor " + engineMs + "ms), savuri x" + saveHits;
+        } catch (Throwable t) {
+            return " | wiring: contoare indisponibile (" + t.getClass().getSimpleName() + ")";
         }
     }
 }
