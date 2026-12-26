@@ -1,0 +1,88 @@
+name: union check (workspace build + jar, hosted, cu log citibil)
+
+# Release-ul pe tagul v-final-8 a picat pe runner-ul propriu, al carui log nu
+# pot sa-l citesc de aici. Jobul asta face ACELASI lucru pe un runner gazduit:
+# construieste tot workspace-ul, ruleaza toate testele, clippy, javac si
+# build_mod.sh, si posteaza coada fiecarui esec pe #68. Asa aflu cauza reala
+# in loc sa ghicesc.
+on:
+  push:
+    tags:
+      - 'union-*'
+
+permissions:
+  contents: read
+
+jobs:
+  union:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: cargo build --workspace --release
+        shell: bash
+        run: |
+          cd native
+          cargo build --workspace --release > /tmp/cargo-build.out 2>&1
+          echo "rc=$?" >> /tmp/cargo-build.out
+          tail -6 /tmp/cargo-build.out
+
+      - name: cargo test --workspace
+        shell: bash
+        run: |
+          cd native
+          cargo test --workspace > /tmp/cargo-test.out 2>&1
+          echo "rc=$?" >> /tmp/cargo-test.out
+          grep -cE "test result: ok" /tmp/cargo-test.out || true
+          grep -E "test result: FAILED|error\[|panicked" /tmp/cargo-test.out | head -6 || true
+
+      - name: clippy (fara sa opreasca raportul)
+        shell: bash
+        run: |
+          cd native
+          cargo clippy --workspace --all-targets -- -D warnings > /tmp/clippy.out 2>&1 || true
+          grep -cE "^error" /tmp/clippy.out || true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: javac + jar (aceleasi scripturi ca la release)
+        shell: bash
+        run: |
+          bash tools/ci/javac_check.sh > /tmp/javac.out 2>&1 || true
+          echo "javac rc=$?" >> /tmp/javac.out
+          bash tools/ci/build_mod.sh > /tmp/buildmod.out 2>&1 || true
+          echo "build_mod rc=$?" >> /tmp/buildmod.out
+          tail -20 /tmp/javac.out
+          echo "--- .so in jar ---"
+          ls -1 native/target/release/*.so 2>/dev/null | wc -l
+
+      - name: raportul pe #68, cu cozile de log
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOAK_ISSUE: "68"
+        shell: bash
+        run: |
+          {
+            echo "## UNIUNE 21 DE CRATE — de ce a picat release-ul pe ${{ github.ref_name }}"
+            echo
+            echo '### cargo build --workspace'
+            echo '```'; grep -E "^error|error\[|rc=" /tmp/cargo-build.out | tail -20; echo '```'
+            echo '### cargo test --workspace'
+            echo '```'; grep -E "test result|FAILED|error\[|panicked|rc=" /tmp/cargo-test.out | tail -20; echo '```'
+            echo '### clippy'
+            echo '```'; grep -E "^error" /tmp/clippy.out | tail -10; echo '```'
+            echo '### javac'
+            echo '```'; tail -25 /tmp/javac.out; echo '```'
+            echo '### build_mod.sh'
+            echo '```'; tail -25 /tmp/buildmod.out; echo '```'
+          } > /tmp/union-body.md
+          SOAK_BODY=/tmp/union-body.md python3 tools/live/soak-post.py || true
