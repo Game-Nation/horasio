@@ -149,7 +149,13 @@ impl Planner {
             if k == i || it.alive[k] == 0 || it.count[k] <= 0 || it.item[k] != it.item[i] || it.tag[k] != it.tag[i] {
                 continue;
             }
-            if mode == MODE_VANILLA && (!age_ok(it.age[i], it.age[k]) || !overlaps(it, i, k)) {
+            // distanta e obligatorie in AMBELE moduri (fara ea, cap-mode contopea
+            // obiecte de la 20 de bloci — prins de testul cu oracle); varsta doar
+            // in vanilla, ca zItemStacker ignora regula de varsta in mod intentionat.
+            if !overlaps(it, i, k) {
+                continue;
+            }
+            if mode == MODE_VANILLA && !age_ok(it.age[i], it.age[k]) {
                 continue;
             }
             let free = max - it.count[i];
