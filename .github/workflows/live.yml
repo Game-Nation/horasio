@@ -744,6 +744,20 @@ jobs:
           fi
           echo "colector GC: $GC"
           export OXI_FLAGS="$OXI_GCFLAGS -Xbootclasspath/a:$D/guava31.jar:$D/failureaccess.jar -javaagent:$D/server.jar $OXI_AGENT -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8"
+          # Mediul de start se scrie pe disc. Watchdog-ul si cron-ul de resurrect
+          # il citesc, ca sa nu existe doua feluri de a pornire acelasi server.
+          {
+            echo "export OXI_JAR='$OXI_JAR'"
+            echo "export OXI_CP='$OXI_CP'"
+            echo "export OXI_MAIN='$OXI_MAIN'"
+            echo "export OXI_JAVA='$(cat "$D/java-path" 2>/dev/null || echo java)'"
+            echo "export OXI_FLAGS='$OXI_FLAGS'"
+          } > "$D/oxi.env"
+          if bash -c 'unset OXI_FLAGS OXI_JAR OXI_CP OXI_MAIN OXI_JAVA; cd "$1"; . ./oxi.env; [ -n "$OXI_FLAGS" ] && [ -n "$OXI_CP" ]' _ "$D" 2>/dev/null; then
+            echo "oxi.env e citit si de un shell goal: resurrect-ul va folosi aceleasi steaguri"
+          else
+            echo "FARA oxi.env functionabil -- resurrect-ul ar porni cu altceva decat am masurat"
+          fi
           setsid nohup "$D/run-live.sh" >/dev/null 2>&1 < /dev/null &
           # `$!` e PID-ul procesului setsid, care devine run-live.sh (un bash
           # de ~3 MB). JVM-ul e copilul LUI. De aceea "memorie: 3 MB" aparea
@@ -1100,7 +1114,9 @@ jobs:
             gmax=$(grep -oE "[0-9]+\.[0-9]+ms" gc.log 2>/dev/null | sed 's/ms//' | sort -g | tail -1 || true); gmax=${gmax:-0}
             greal=$(grep -oE "[0-9]+M->[0-9]+M" gc.log 2>/dev/null | sed 's/M->/ /;s/M//;s/[^0-9 ]//g' | awk '{a=$1-$2; if(a>0) s+=a} END{printf "%d", s+0}')
           fi
-          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg) gc_pauze_nr=$gcn gc_pauze_ms=$gtot gc_pauza_maxa_ms=$gmax gc_recoltat_mb=$greal" >> lag-history.txt
+          ramt=$(awk '/^MemTotal:/{print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+          swapu=$(free -m 2>/dev/null | awk '/^Swap:/{print $3}' || echo 0)
+          echo "$t lag_total=$lag java=$nj rss_mb=${rss:-0} straini_externi_mb=$straini load=$(cut -d' ' -f1 /proc/loadavg) gc_pauze_nr=$gcn gc_pauze_ms=$gtot gc_pauza_maxa_ms=$gmax gc_recoltat_mb=$greal ram_total_mb=$ramt swap_used_mb=${swapu:-0}" >> lag-history.txt
           tail -n 400 lag-history.txt > lag-history.tmp 2>/dev/null && mv -f lag-history.tmp lag-history.txt || true
           LAGH
           chmod +x "$D/lag-hourly.sh"
@@ -1124,6 +1140,8 @@ jobs:
             echo "- moduri: $(ls -1 "$D/mods"/*.jar 2>/dev/null | wc -l) | pluginuri: $(ls -1 "$D/plugins"/*.jar 2>/dev/null | wc -l)"
             echo "- memorie server: $(ps -o rss= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}' || echo '?')"
             echo "- lag total: $(grep -c "Can't keep up" "$D/live.log" 2>/dev/null | head -1 || true)"
+            echo "- memorie masina: $(awk '/^MemTotal:/{printf "%d MB total", int($2/1024)}' /proc/meminfo 2>/dev/null) | $(free -m 2>/dev/null | awk '/^Swap:/{printf "%d MB swap folosit", $3}') | java: $(cat "$D/java-path" 2>/dev/null | xargs -r -I{} {} -version 2>&1 | head -1)"
+            echo "- flags reale: $(grep -oE "Use[A-Za-z0-9]*GC|Xm[sx][0-9]+G" "$D/oxi.env" 2>/dev/null | paste -sd' ' - || echo 'oxi.env lipsa') | agent: $(grep -c javaagent "$D/oxi.env" 2>/dev/null || echo 0)"
             echo "- gc: $(tail -1 "$D/lag-history.txt" 2>/dev/null | tr ' ' '\n' | grep -E "^gc_" | sed 's/^gc_//' | paste -sd' ' - || echo 'fara gc.log') | fisier: $(du -m "$D/gc.log" 2>/dev/null | cut -f1 || echo 0) MB"""
             echo ""
             echo '```'

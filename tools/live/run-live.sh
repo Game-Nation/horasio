@@ -10,6 +10,15 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 
+# Cron-ul de resurrect apeleaza acest script dintr-un shell GOAL, fara vreo
+# variabila pe care live.yml o exporta. Fara oxi.env, un restart neinsotit
+# ajungea la „JAVA = java” si „-jar catserver.jar” cu 4G de heap: adica un
+# server care repornea gresit si murea de MAX_STARTS ori, iar eu citeam
+# apoi „answering: no” fara sa stiu ca watchdog-ul e cel vinovat.
+if [ -f oxi.env ]; then
+  . ./oxi.env
+fi
+
 FLAGS="${OXI_FLAGS:--Xms4G -Xmx4G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -Dlog4j2.formatMsgNoLookups=true -Dfile.encoding=UTF-8}"
 JAR="${OXI_JAR:-catserver.jar}"
 # Calea catre java vine din live.yml: Java 8 pentru 1.16.5, nu Java 21.
