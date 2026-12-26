@@ -334,3 +334,14 @@
 - agentul paralel lucreaza ACUM pe harness-rust-41 (run in_progress lasat
   sa ruleze — nu ne incurcam); harness-rust-35 cancelled sters.
 - branch final: 0 runs; N=78.
+
+## START78 (2026-12-27) — B: faza 2b-alfa = UMBRA pe date REALE (tipuri, nu nume => SRG-proof)
+- MINA DE AUR nr.3: reflexia NU are nevoie de numele SRG deloc — cauta
+  campurile dupa TIP (Chunk->ChunkSection[], ChunkSection->NibbleArray,
+  NibbleArray->byte[]); tipurile nu sunt renumite niciodata. Faza 2b nu
+  mai asteapta censul din annotations.
+- SectionShadow.java: la sav (poarta SaveGate existenta), extrage nibble-urile
+  REALE de lumina din chunkul viu, despacheteaza 2048B->4096 niveluri si le
+  da kernelului light_pool pe copie (umbra: vanilla primeste nimic inapoi,
+  kernel = spectator). Cap 12 chunkuri (esantion), fail-closed total,
+  opaque zero-sintetic declarat onest in contoare.

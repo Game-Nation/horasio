@@ -366,12 +366,17 @@ final class NativeSelfTest {
             long engineHits = ro.oxihybrid.core.light.LightPoolHook.engineHits();
             long facadeHits = ro.oxihybrid.core.light.LightPoolHook.facadeHits();
             long saveHits = ro.oxihybrid.core.hook.ChunkSaveHook.saveHits();
-            if (engineHits + facadeHits == 0 && saveHits == 0) {
+            long shadowed = ro.oxihybrid.core.light.SectionShadow.kernelCalls();
+            if (engineHits + facadeHits == 0 && saveHits == 0 && shadowed == 0) {
                 return " | wiring: portile ASM inregistreaza, dar inca nu au vazut tick/sav";
             }
             long engineMs = ro.oxihybrid.core.light.LightPoolHook.engineNanos() / 1_000_000L;
             return " | wiring OK: tick lumina x" + engineHits + "/" + facadeHits
-                    + " (motor " + engineMs + "ms), savuri x" + saveHits;
+                    + " (motor " + engineMs + "ms), savuri x" + saveHits
+                    + ", umbra kernel x" + shadowed
+                    + " (chunkuri " + ro.oxihybrid.core.light.SectionShadow.chunksSeen()
+                    + ", nibble-uri reale " + ro.oxihybrid.core.light.SectionShadow.nibblesReal()
+                    + ", refuzate " + ro.oxihybrid.core.light.SectionShadow.kernelRefused() + ")";
         } catch (Throwable t) {
             return " | wiring: contoare indisponibile (" + t.getClass().getSimpleName() + ")";
         }

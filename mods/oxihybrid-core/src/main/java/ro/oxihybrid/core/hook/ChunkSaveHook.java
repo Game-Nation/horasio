@@ -26,6 +26,11 @@ public final class ChunkSaveHook {
     /** Poartă la HEAD-ul {@code ChunkSerializer.write}. */
     public static void onWrite(Object world, Object chunk) {
         saveStart = System.nanoTime();
+        if (chunk != null) {
+            // Faza 2b-alfa: umbra pe date REALE (tipuri, nu nume => SRG-proof).
+            // Nu arunca nimic; vanilla scrie chunkul indiferent de umbra.
+            ro.oxihybrid.core.light.SectionShadow.shadowChunk(chunk);
+        }
     }
 
     /** Poartă la fiecare ARETURN din {@code ChunkSerializer.write}. */
