@@ -33,7 +33,7 @@ jobs:
               https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/maven-metadata.xml \
               || echo "(metadata download failed)"
             echo "== last 8 versions listed =="
-            grep -o '<version>[^<]*' meta.xml 2>/dev/null | tail -8
+            (grep -o '<version>[^<]*' meta.xml 2>/dev/null || echo "(no versions)") | tail -8
             # latest version per channel; official matches the vanilla names.
             latest() {
               awk -F'[<>]' -v pat="$1" '$3 ~ pat { last=$3 } END { print last }' meta.xml 2>/dev/null
@@ -48,41 +48,42 @@ jobs:
                 "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_mappings/1.16.5/mcp_mappings-$V.zip" \
                 || echo "(maps download failed)"
               unzip -o -q maps.zip -d maps || echo "(maps unzip failed)"
-              ls maps/ 2>/dev/null | head -8
+              ls maps/ 2>/dev/null | head -8 || true
             fi
             curl -sSL --retry 3 -o mcp.zip \
               https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5/mcp_config-1.16.5.zip \
               || echo "(mcp_config download failed)"
             unzip -o -q mcp.zip -d mcp || echo "(mcp unzip failed)"
             echo "== files ready =="
-            ls maps/methods.csv mcp/config/joined.tsrg 2>/dev/null
+            ls maps/methods.csv mcp/config/joined.tsrg 2>/dev/null || echo "(maps csv missing)" 
           } > .live/srg-names.txt 2>&1
           cat .live/srg-names.txt
 
       - name: join methods.csv with joined.tsrg
         run: |
           set -u
-          mkdir -p .live
           {
-            echo "== version =="
-            cat .live-version.txt
+            echo "== join =="
+            cat .live-version.txt 2>/dev/null || echo "(no version)"
             echo "== methods.csv exists? =="
             wc -l maps/methods.csv 2>/dev/null || echo "(missing)"
             echo "== tickCramming (cramming suppression point) =="
-            grep -i "tickcramming" maps/methods.csv | head -5 || echo "(not found)"
-            echo "== its class + obf from joined.tsrg (with the class line above) =="
-            SE=$(grep -i "tickcramming" maps/methods.csv | head -1 | cut -d, -f1)
+            (grep -i "tickcramming" maps/methods.csv || true) | head -5 || echo "(not found)"
+            echo "== its class + obf from joined.tsrg (class line above) =="
+            SE=$((grep -i "tickcramming" maps/methods.csv || true) | head -1 | cut -d, -f1)
             if [ -n "${SE:-}" ] && [ "$SE" != "searge" ]; then
-              grep -B1 "$SE" mcp/config/joined.tsrg | head -6 || echo "(not in tsrg)"
+              (grep -B1 "$SE" mcp/config/joined.tsrg || true) | head -6 || echo "(not in tsrg)"
+            else
+              echo "(searge empty)"
             fi
             echo "== world tick: tick(BooleanSupplier) candidates =="
-            grep -E ",tick,\(Ljava/util/function/BooleanSupplier;\)V" maps/methods.csv | head -8
+            (grep -E ",tick,\(Ljava/util/function/BooleanSupplier;\)V" maps/methods.csv || true) | head -8 || echo "(none)"
             echo "== each candidate's class =="
-            for s in $(grep -E ",tick,\(Ljava/util/function/BooleanSupplier;\)V" maps/methods.csv | cut -d, -f1 | head -8); do
-              grep -B1 " $s$" mcp/config/joined.tsrg | grep -E "^net/.* ->" | head -2
+            for s in $((grep -E ",tick,\(Ljava/util/function/BooleanSupplier;\)V" maps/methods.csv || true) | cut -d, -f1 | head -8); do
+              (grep -B1 " $s$" mcp/config/joined.tsrg || true) | grep -E "^net/.* ->" | head -2 || true
             done
-          } > .live/srg-names.txt 2>&1
-          cat .live/srg-names.txt
+          } >> .live/srg-names.txt 2>&1
+          cat .live/srg-names.txt || true
 
       - name: publish
         run: |
