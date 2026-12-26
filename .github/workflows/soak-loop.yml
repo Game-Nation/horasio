@@ -90,8 +90,7 @@ jobs:
             if [ "${CURENT:-0}" -lt "$TINTA" ]; then
               cp -f "$D/oxi.env" "$D/oxi.env.bak-soak"
               sed -i -E "s/Xms[0-9]+[GgMm]/Xms${TINTA}G/; s/Xmx[0-9]+[GgMm]/Xmx${TINTA}G/" "$D/oxi.env"
-              if bash -c 'unset OXI_FLAGS; . ./oxi.env; [ -n "$OXI_FLAGS" ]' _ 2>/dev/null; then
-                cd "$D" && . ./oxi.env && cd - >/dev/null
+              if bash -c 'unset OXI_FLAGS OXI_JAR OXI_CP; cd "$1" || exit 1; . ./oxi.env; [ -n "$OXI_FLAGS" ] && [ -n "$OXI_JAR" ]' _ "$D" 2>/dev/null; then
                 HEAPDBG="heap ${CURENT:-?}G -> ${TINTA}G pentru urmatoarea pornire (MemAvailable ${MA} MB, oxi.env reincercat cu succes, backup oxi.env.bak-soak)"
               else
                 mv -f "$D/oxi.env.bak-soak" "$D/oxi.env"; HEAPDBG="am dat inapoi oxi.env: nu se mai incarca dupa sed"
