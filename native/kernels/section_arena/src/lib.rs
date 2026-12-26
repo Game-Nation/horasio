@@ -573,8 +573,9 @@ mod bench {
 
         assert_eq!(sum_heap, sum_arena, "both shapes did the same work");
         // bit-exactness AFTER the churn: every surviving read is intact
-        let h = arena.put(&vec![7u8; sec]).expect("put");
-        assert_eq!(arena.get(h).expect("get"), &[7u8; sec][..]);
+        let refill: Vec<u8> = vec![7u8; sec];
+        let h = arena.put(&refill).expect("put");
+        assert_eq!(arena.get(h).expect("get"), refill.as_slice());
 
         println!(
             "SECTION_ARENA_BENCH heap_us_per_round={} arena_us_per_round={} sections_per_round={} section_bytes={} note=heap_allocates_every_section_arena_reuses_block",
