@@ -73,7 +73,7 @@ impl Default for LightGrid {
 impl LightGrid {
     pub fn new() -> Self {
         LightGrid {
-            level: (0..CELLS).map(|_| AtomicU8::new(0)).collect(),
+            level: vec![AtomicU8::new(0); CELLS],
             opaque: vec![false; CELLS],
             buckets: vec![Vec::new(); MAX_LIGHT as usize + 1],
             queued: vec![0; CELLS],

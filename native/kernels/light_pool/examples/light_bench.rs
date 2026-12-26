@@ -66,17 +66,14 @@ fn raporte(t: String) {
 }
 
 fn main() {
-    let mut lot = sectiuni();
-    let munti = lot.iter_mut().map(LightGrid::spread_serial).sum::<usize>();
-    let suma_referinta: u64 = lot.iter().map(LightGrid::sum).sum();
-
-    // incalzim bucketurile, masuram calea steady, nu primul apel
-    let mut cald = sectiuni();
-    for _ in 0..5 {
-        lot_de_tick(&mut cald);
-    }
-
     const ROTUNDE: usize = 500;
+
+    // un lot, incalzit de el insusi: altfel masor prima crestere a bucketurilor
+    let mut lot = sectiuni();
+    for _ in 0..8 {
+        lot_de_tick(&mut lot);
+    }
+    let suma_referinta: u64 = lot.iter().map(LightGrid::sum).sum();
     let inainte = ALLOCS.load(Ordering::Relaxed);
     let t0 = Instant::now();
     for _ in 0..ROTUNDE {
@@ -86,36 +83,44 @@ fn main() {
     let aloc_serial = ALLOCS.load(Ordering::Relaxed).saturating_sub(inainte);
     let suma_serial: u64 = lot.iter().map(LightGrid::sum).sum();
 
-    let t1 = Instant::now();
-    let mut suma_paralel = 0u64;
-    for _ in 0..ROTUNDE {
-        let mut l2 = sectiuni();
-        for g in &mut l2 {
-            g.reset();
-        }
-        for (s, g) in l2.iter_mut().enumerate() {
-            surse(g, s);
-        }
-        spread_parallel(&mut l2, 4);
-        suma_paralel = l2.iter().map(LightGrid::sum).sum();
+    // Si acum paralelismul cum il foloseste de fapt JVM-ul: o grila per thread,
+    // threadurile sunt deja pornite (costul unui spawn la fiecare lot l-am masurat
+    // separat si el ucige orice castig).
+    let mut esantion = Vec::new();
+    for n in [1usize, 2, 4, 8] {
+        let start = Instant::now();
+        std::thread::scope(|s| {
+            for _ in 0..n {
+                s.spawn(|| {
+                    let mut loturi = sectiuni();
+                    for _ in 0..8 {
+                        lot_de_tick(&mut loturi);
+                    }
+                    for _ in 0..ROTUNDE / n {
+                        lot_de_tick(&mut loturi);
+                    }
+                });
+            }
+        });
+        let per_lot = start.elapsed().as_nanos() as f64 / (ROTUNDE as f64) / 1000.0;
+        esantion.push((n, per_lot));
     }
-    let d_paralel = t1.elapsed().as_nanos() as f64 / ROTUNDE as f64 / 1000.0;
-    let aloc_paralel = ALLOCS.load(Ordering::Relaxed).saturating_sub(inainte).saturating_sub(aloc_serial);
-
+    let baza = esantion[0].1;
     raporte(format!("sectiuni_per_lot: {}", SECTIUNI));
-    raporte(format!("celule_mutate_primal_lot: {}", munti));
     raporte(format!("suma_lumina_referinta: {}", suma_referinta));
-    raporte(format!("suma_lumina_serial: {} | paralel: {}", suma_serial, suma_paralel));
+    raporte(format!("suma_lumina_serial: {}", suma_serial));
     raporte(format!("serial_microsecunde_per_lot: {:.1}", d_serial));
-    raporte(format!("paralel4_microsecunde_per_lot: {:.1}", d_paralel));
-    raporte(format!("castig_threaduri: {:.2}x", d_serial / d_paralel));
     raporte(format!("alocari_serial_{}: {}", ROTUNDE, aloc_serial));
-    raporte(format!("alocari_paralel_{}: {}", ROTUNDE, aloc_paralel));
-    if suma_serial == suma_paralel && aloc_serial == 0 {
-        raporte("verdict: aceeasi lumina, zero alocari pe calea steady".to_string());
-    } else if suma_serial != suma_paralel {
-        raporte("verdict: LUMINA DIFERA -- paralelul nu e sigur".to_string());
-    } else {
-        raporte("verdict: inca aloca pe calea steady, de sapat".to_string());
+    for (n, per_lot) in &esantion {
+        raporte(format!("threaduri_{}_microsecunde_per_lot: {:.1} | scalare: {:.2}x", n, per_lot, baza / per_lot));
     }
+    let aloc_per_lot = aloc_serial as f64 / ROTUNDE as f64;
+    if suma_serial == suma_referinta && aloc_serial == 0 {
+        raporte("verdict: aceeasi lumina, zero alocari pe calea steady".to_string());
+    } else if aloc_serial == 0 {
+        raporte("verdict: zero alocari, dar suma s-a schimbat -- de verificat".to_string());
+    } else {
+        raporte(format!("verdict: inca {} alocari pe lot, de sapat", aloc_per_lot));
+    }
+    raporte(format!("alocari_pe_lot: {:.2}", aloc_per_lot));
 }
