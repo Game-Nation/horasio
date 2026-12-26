@@ -130,6 +130,48 @@ jobs:
           echo "::notice::STATUS watchdog=$alive | $(printf '%s' "$out" | tr '\n' '|' | cut -c1-200)"
           chat=$(grep -E ': <' "$D/live.log" 2>/dev/null | tail -10 | sed 's/.*INFO]: //' | tr '\n' '|' | cut -c1-400 || true)
           echo "::notice::CHAT ${chat:-(inca nimeni nu a scris)}"
+
+      - name: posta dovada de 24h pe issue
+        shell: bash
+        run: |
+          set -uo pipefail
+          D="$HOME/live-server"
+          awk '
+            {
+              ts=$1; delete v;
+              for (i=2; i<=NF; i++) { e=index($i,"="); if (e>0) v[substr($i,1,e-1)]=substr($i,e+1) }
+              n++;
+              t[n]=ts; lag[n]=v["lag_total"]+0; pmax[n]=v["gc_pauza_maxa_ms"]+0;
+              pms[n]=v["gc_pauze_ms"]+0; real[n]=v["gc_recoltat_mb"]+0; load[n]=v["load"]
+            }
+            END {
+              if (n < 2) { print "| (istoric prea scurt) | | | | | |"; exit }
+              for (i=2; i<=n; i++) {
+                dl=lag[i]-lag[i-1]; dm=pms[i]-pms[i-1]; dr=real[i]-real[i-1]
+                if (dl<0) dl=0; if (dm<0) dm=0; if (dr<0) dr=0
+                rata=(dr>3600 ? dr/3600.0 : 0)
+                printf "| %s | %d | %.0f ms | %.0f ms | %d MB (%.2f MB/s) | %s |\n", substr(t[i],12,2) ":00", dl, dm, pmax[i], dr, rata, load[i]
+              }
+            }
+          ' "$D/lag-history.txt" 2>/dev/null | tail -26 > /tmp/soak-rows.md
+          {
+            echo "## SOAK 24H — dovada din fisier, nu din vorbe ($(date -u +%FT%TZ))"
+            echo
+            echo "Instanta: java.pid $(cat "$D/java.pid" 2>/dev/null || echo '-') | uptime $(ps -o etimes= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.1f h", $1/3600}') | heap $(grep -oE 'Xm[sx][0-9]+G' "$D/oxi.env" 2>/dev/null | paste -sd' ' - || echo '-') | RSS $(ps -o rss= -p "$(cat "$D/java.pid" 2>/dev/null)" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}')"
+            echo
+            echo "| ora UTC | lag nou | timp GC in ora | pauza maxima | MB colectat | load |"
+            echo "|---|---|---|---|---|---|"
+            cat /tmp/soak-rows.md
+            echo
+            echo "Linii in istoric: $(wc -l < "$D/lag-history.txt" 2>/dev/null | tr -d ' ') (una pe ora, scrisa de cron-ul $D/lag-hourly.sh)."
+            echo
+            echo '```'
+            tail -1 "$D/lag-history.txt" 2>/dev/null || echo "gol"
+            echo '```'
+          } > /tmp/soak-body.md
+          python3 "$GITHUB_WORKSPACE/tools/live/soak-post.py"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   up:
     if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.status != '1') }}
     name: "porneste si lasa-l pornit"
