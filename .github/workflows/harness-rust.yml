@@ -66,9 +66,13 @@ jobs:
             echo "### javac: $(javac -version 2>&1)"
             echo "### ASM pe disk: $(find / -name 'asm-9.2.jar' 2>/dev/null | head -1)"
             ls -l mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/agent/ 2>&1 | tail -3
-            bash tools/ci/javac_check.sh > /tmp/javac.out 2>&1
+            bash tools/ci/javac_check.sh > /tmp/javac.out 2>&1 || true
             echo "### javac_check rc=$?"
+            bash tools/ci/build_mod.sh > /tmp/buildmod.out 2>&1 || true
+            echo "### build_mod rc=$?"
             tail -45 /tmp/javac.out
+            echo "### build_mod (ultimele 35 linii):"
+            tail -35 /tmp/buildmod.out
           } >> /tmp/harness.txt 2>&1
           true
 
