@@ -380,3 +380,14 @@
   i64 prin cast la final; paritatea rămâne aceeași (doar tipuri).
 - clippy manual_div_ceil: .div_ceil(epl) in toate 3 locurile (toolchainul
   CI are 1.73+); cargo test deja VERDE (paritatea dovedita).
+
+## DONE79 (2026-12-27) — B: kernel #20 palette_codec VERDE (luat DIN FerrumC MIT)
+- commituri de83b9ac9 (kernel+atribuiri), fix tipuri, fix clippy -> 3a582c0dc
+- CI pe 3a582c0dc: cargo test ✓ (paritate bit-cu-bit vs oracle, 7 bitwidth-uri,
+  4096 intrari + exemplu manual + invariant fara span), jar ✓, bridge ✓,
+  profile ✓. Singurul fail = "does a real server load it" = blocul extern
+  CDN forge (server.jar 403), nemodificat de noi, 3 cale epuizate ieri.
+- FerrumC/BeichenMC/Valence in tabelul public de recunostinta din README.
+- Urmatorul pas: JNI + punte Java pentru palette_codec, apoi SectionShadow
+  citeste LongArray-ul REAL de blocuri (drumul nibble->kernel deja dovedit).
+- % functional: ~85% (al 20-lea kernel adus din proiecte externe si dovedit).
