@@ -873,3 +873,15 @@ tolerant B-arm validator. No live server, world or private pack was touched.
 - The sandbox `gh` login (token GH_TOKEN, user iZentric) has no access to iZentric/horasio-mods (404); the Actions secret does. So server runs go through Actions only.
 - Earlier "mods repo gone" diagnosis (runs 50346928554, 50345053201) is withdrawn: those were run-level failures of the download step; the same step passes now.
 - Numbers are a single run; noise across identical runs was ~5x (see the noise section), so no gain is claimed.
+
+## 2026-12-26 23:48Z — unirea celor doua linii de Rust (tag `union-2` = `c9dc03b`)
+
+- **Ce am aflat citind GitHub, nu din memorie:** pagina principala (`main` = `08b9b65`, "saptamana trecuta") are 16 nuclee si 6 runuri citate — **toate 6 exista si sint verzi** (`50655143467`, `50613731364`, `50489938059`, `50795707612`, `50812929768`, `50824992005`), deci cifrele de acolo sint reale, dar vechi de 4-6 zile.
+- **Linia paralela a mers inainte pe altceva decie mine:** tag `backup/loop80-20261227` = `3b9f5aa` aduce `palette_codec` (#20, FerrumC), `section_arena`, `static_store` + 4 unelte de masurare. Linia mea aduce `gc_arena`, `item_stack` si portile de agent reparate. **Niciuna nu le are pe toate.**
+- **Unirea:** `native/Cargo.toml` cu **21 de crate-uri declarate** (22 nuclee pe disc, `light` ramane afara intentionat — sparge clippy din `scripts/build_mod.sh`, nu e pe calea de tick), 15 nuclee cu `jni.rs` fata de 12 citate pina azi. Verificat pe runner gazduit (`union-2`, run `52026749918`): `cargo build --workspace --release` ✅, `cargo test --workspace` ✅, clippy ✅, `javac + jar` ✅ — adica **unirea se compileaza si trece testele**.
+- **Ce nu e inca facut:** release-ul `v-final-8` (acelasi arbore) a picat pe runner-ul propriu, care are log-uri necitibile de aici, si raportul de pe #68 al jobului gazduit n-a fost postat pentru ca jobului ii lipsea `issues: write`. Reparat in `union-3`.
+
+## Urmatorul pas blocant
+1. `union-3` → citeste raportul gazduit pe #68 (cate `.so` iese din 21 de crate-uri).
+2. `v-final-9` (acelasi arbore) → release; daca pică iar pe box, cauza e de mediu (cargo fara retea / CDN), nu de cod — si atunci se rezolva cu un job gazduit care construieste jarul si il pune ca asset.
+3. restart prin `live.yml` ca jarul cu 21 de crate-uri sa fie cel viu, apoi cifrele de la `hold` 52020641374 (505 MB de receipt-uri cu boti) in `docs/RACHETA.md`.

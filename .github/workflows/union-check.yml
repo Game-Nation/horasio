@@ -12,6 +12,10 @@ on:
 
 permissions:
   contents: read
+  issues: write
+  # Fara issues: write, pasul de raport da 403 cu GITHUB_TOKEN-ul implicit si
+  # ramane in urma unui job verde — exact ce s-a intamplat pe union-2 (build,
+  # test, clippy, javac+jar toate `success`, doar postarea a picat).
 
 jobs:
   union:
