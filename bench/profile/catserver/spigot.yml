@@ -19,18 +19,18 @@ messages:
   outdated-server: Outdated server! I'm still on {0}
   restart: Server is restarting
 settings:
+  save-user-cache-on-stop-only: false
   timeout-time: 60
   restart-on-crash: true
   restart-script: ./start.sh
-  netty-threads: 4
-  moved-too-quickly-multiplier: 10.0
-  log-villager-deaths: true
   bungeecord: false
   sample-count: 12
   player-shuffle: 0
   user-cache-size: 1000
   moved-wrongly-threshold: 0.0625
-  save-user-cache-on-stop-only: false
+  moved-too-quickly-multiplier: 10.0
+  log-villager-deaths: true
+  netty-threads: 4
   debug: false
   attribute:
     maxHealth:
@@ -39,12 +39,9 @@ settings:
       max: 2048.0
     attackDamage:
       max: 2048.0
-advancements:
+stats:
   disable-saving: false
-  disabled:
-  - minecraft:story/disabled
-players:
-  disable-saving: false
+  forced-stats: {}
 commands:
   tab-complete: 0
   send-namespaced: true
@@ -57,9 +54,12 @@ commands:
   - summon
   - testforblock
   - tellraw
-stats:
+advancements:
   disable-saving: false
-  forced-stats: {}
+  disabled:
+  - minecraft:story/disabled
+players:
+  disable-saving: false
 world-settings:
   default:
     verbose: false
@@ -85,11 +85,11 @@ world-settings:
     mob-spawn-range: 6
     wither-spawn-sound-radius: 0
     view-distance: default
-    item-despawn-rate: 6000
     enable-zombie-pigmen-portal-spawns: true
+    item-despawn-rate: 6000
+    hanging-tick-frequency: 100
     arrow-despawn-rate: 1200
     trident-despawn-rate: 1200
-    hanging-tick-frequency: 100
     zombie-aggressive-towards-villager: true
     nerf-spawner-mobs: false
     end-portal-sound-radius: 0
