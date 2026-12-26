@@ -138,10 +138,14 @@ jobs:
           cargo test --manifest-path native/Cargo.toml -p oxihybrid-section-arena \
             --release -- --nocapture bench_arena_vs_heap_churn \
             > /tmp/arena-bench.log 2>&1 || rc=$?
+          # evidence first: a compile error here shows up as annotations, not
+          # as a log on a blob store this repo cannot read
+          grep -E "error(\[|:)|FAILED|panicked at" /tmp/arena-bench.log | head -3 | while IFS= read -r l; do
+            echo "::error title=arena bench detail::$l"
+          done
           grep SECTION_ARENA_BENCH /tmp/arena-bench.log | while IFS= read -r l; do
             echo "::notice title=section_arena bench::$l"
           done
-          grep SECTION_ARENA_BENCH /tmp/arena-bench.log || true
           exit $rc
 
       - name: entity_cull scalar vs sse2 (ns/box)
