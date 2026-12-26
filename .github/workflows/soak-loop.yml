@@ -79,6 +79,27 @@ jobs:
           if [ "${varv:-0}" -eq 0 ] || [ $(( $(date -u +%s) - ${varv:-0} )) -gt 4500 ]; then
             ( cd "$D" && bash ./lag-hourly.sh >> lag-hourly.log 2>&1 ) || MOTIV="${MOTIV:-lag-hourly.sh a esuat}"
           fi
+          # --- vanzatorul de orfani: JVM-uri uitate pe box, fara legatura cu serverul viu ---
+          # Regula: doar procese ale aceluasi user, doar ale caror parinti nu sunt live-serverul,
+          # doar de peste 30 de minute, si niciodata java.pid. Fiecare omor e inregistrat.
+          ELIB=0; OMORI=0; VIU=$(cat "$D/java.pid" 2>/dev/null || echo 0); WPID=$(cat "$D/pid" 2>/dev/null || echo 0)
+          for o in $(ps -eo pid=,etimes=,user=,rss=,comm= | awk -v me="$(id -un)" '$5=="java" && $2>1800 && $3==me {print $1}'); do
+            [ "$o" = "$VIU" ] && continue
+            ppa=$(awk '{print $4}' /proc/$o/stat 2>/dev/null || echo 0)
+            [ "$ppa" = "$WPID" ] && continue
+            rl=$(awk '/VmRSS/{printf "%.0f", $2}' /proc/$o/status 2>/dev/null | head -1)
+            [ -z "$rl" ] && continue
+            kill -TERM "$o" 2>/dev/null || continue
+            OMORI=$((OMORI+1)); echo "$(date -u +%FT%TZ) am oprit orfanul pid=$o rss=${rl}MB parinte=$ppa" >> "$D/orphan-kill.log"
+            for i in 1 2 3 4 5; do sleep 2; kill -0 "$o" 2>/dev/null || break; done
+            if kill -0 "$o" 2>/dev/null; then kill -KILL "$o" 2>/dev/null && echo "$(date -u +%FT%TZ) orfanul $o a refuzat TERM, am dat KILL" >> "$D/orphan-kill.log"; fi
+            ELIB=$((ELIB+rl))
+          done
+          # eliberarea proper-zisa: cat RAM liber a adus vanzatorul
+          MA0=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+          [ "$OMORI" -gt 0 ] && sleep 5
+          MA1=$(awk '/MemAvailable/{print int($2/1024)}' /proc/meminfo)
+          ORDBG="orfani opriti $OMORI (inel $ELIB MB din ps, MemAvailable $MA0 -> $MA1 MB, jurnal $D/orphan-kill.log)"
           # pazitor de heap: urmatoarea pornire (si-a si cron-ul de resurrect) primeste
           # heap-ul adaptiv masurat (GC boot 20870 -> 5619 ms, pauza 2266 -> 1246 ms).
           # Nu ating procesul viu: editez doar fisierul de mediu, fara restart.
@@ -136,7 +157,7 @@ jobs:
           {
             echo "## SOAK 24H — $(date -u +%FT%TZ) · citit din $D/lag-history.txt, nu din capul meu"
             echo
-            echo "Instanta: java.pid $jp · alive=$(kill -0 "$jp" 2>/dev/null && echo da || echo NU) · uptime $(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f h", $1/3600}') · RSS $(ps -o rss= -p "$jp" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}') · heap $(grep -oE 'Xm[sx][0-9]+G' "$D/oxi.env" 2>/dev/null | paste -sd' ' -) · load $(cut -d' ' -f1 /proc/loadavg) · procese java $(pgrep -c -x java 2>/dev/null)"
+            echo "Instanta: java.pid $jp · alive=$(kill -0 "$jp" 2>/dev/null && echo da || echo NU) · uptime $(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f h", $1/3600}') · RSS $(ps -o rss= -p "$jp" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}') · heap $(grep -oE 'Xm[sx][0-9]+G' "$D/oxi.env" 2>/dev/null | paste -sd' ' -) · load $(cut -d' ' -f1 /proc/loadavg) · procese java $(pgrep -c -x java 2>/dev/null) · mspt $(tail -1 "$D/lag-history.txt" | tr ' ' '\\n' | grep -oE "mspt=[0-9.]+" || echo mspt=0)"
             echo
             echo "| ora UTC | lag nou | timp GC in ora | pauza maxima | MB colectat | RSS | load |"
             echo "|---|---|---|---|---|---|---|"
@@ -147,6 +168,7 @@ jobs:
             echo '```'
             tail -2 "$D/lag-history.txt"
             echo '```'
+            echo "Vanzator de orfani: $ORDBG"
             echo "Pazitor de heap: $HEAPDBG"
             grep -ac "Can't keep up" "$D/live.log" 2>/dev/null | sed 's/^/ linii Can.t keep up in live.log: /'
             [ -n "$MOTIV" ] && echo "AVERTISMENT: $MOTIV"
