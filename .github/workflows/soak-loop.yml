@@ -1,0 +1,84 @@
+# Starea de 24 de ore, la ceas, FARA restart si FARA grupul live-server.
+# --------------------------------------------------------------------------
+# De ce exista fisierul asta: dovada masurata (lag_total, timp GC, pauza
+# maxima, MB colectati pe ora) statea intr-un grup de concurenta cu jobul de
+# deploy. Regula GitHub e ca un run in asteptare din acelasi grup se anuleaza
+# cand apare altul, deci ori de cate ori impingea un deploy, raportul meu de
+# soak era victima colaterala. Aici e acelasi read, pe grup propriu.
+#
+# Trigger: push pe taguri soak-* (un workflow nu are nevoie sa existe pe
+# branch ca sa ruleze din tagul lui) + dispatch. Nimic din ce face jobul asta
+# nu atinge serverul: citeste fisiere, face diferente, posteaza pe issue #68.
+name: stare 24h (grup propriu, fara restart)
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "soak-*"
+
+concurrency:
+  group: live-status
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  raport:
+    name: citeste lag-history si posteaza dovada
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: citire de pe box (nu ating serverul)
+        shell: bash
+        run: |
+          set -uo pipefail
+          D="$HOME/live-server"
+          echo "::notice::LOAD $(cat /proc/loadavg) nproc=$(nproc)"
+          echo "::notice::CRON $(crontab -l 2>/dev/null | grep -c resurrect) resurrect + $(crontab -l 2>/dev/null | grep -c lag-hourly) lag-hourly"
+          jp="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
+          echo "::notice::JAVA pid=$jp alive=$(kill -0 "$jp" 2>/dev/null && echo da || echo NU) uptime=$(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1fh", $1/3600}') rss=$(ps -o rss= -p "$jp" 2>/dev/null | awk '{printf "%.0fMB", $1/1024}')"
+          python3 tools/live/probe.py 127.0.0.1 25574 2>&1 | head -3 || true
+          if [ ! -s "$D/lag-history.txt" ]; then
+            echo "istoricul e gol: cronul lag-hourly inca nu a scris"
+            exit 0
+          fi
+          awk '
+            {
+              ts=$1; delete v;
+              for (i=2; i<=NF; i++) { e=index($i,"="); if (e>0) v[substr($i,1,e-1)]=substr($i,e+1) }
+              n++;
+              t[n]=ts; lag[n]=v["lag_total"]+0; pmax[n]=v["gc_pauza_maxa_ms"]+0;
+              pms[n]=v["gc_pauze_ms"]+0; real[n]=v["gc_recoltat_mb"]+0;
+              rss[n]=v["rss_mb"]+0; load[n]=v["load"]
+            }
+            END {
+              if (n < 2) { print "| (o singura linie: diferenta apare de la a doua ora) | | | | |"; exit }
+              for (i=2; i<=n; i++) {
+                dl=lag[i]-lag[i-1]; dm=pms[i]-pms[i-1]; dr=real[i]-real[i-1]
+                if (dl<0) dl=0; if (dm<0) dm=0; if (dr<0) dr=0
+                rata=(dr>3600 ? dr/3600.0 : 0)
+                printf "| %s | %d | %.0f ms | %.0f ms | %d MB (%.2f MB/s) | %d MB | %s |\n", substr(t[i],12,2) ":00", dl, dm, pmax[i], dr, rata, rss[i], load[i]
+              }
+            }
+          ' "$D/lag-history.txt" | tail -25 > /tmp/soak-rows.md
+          {
+            echo "## SOAK 24H — $(date -u +%FT%TZ) · citit din $D/lag-history.txt, nu din capul meu"
+            echo
+            echo "Instanta: java.pid $jp · uptime $(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f h", $1/3600}') · RSS $(ps -o rss= -p "$jp" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}') · heap $(grep -oE 'Xm[sx][0-9]+G' "$D/oxi.env" 2>/dev/null | paste -sd' ' - || echo '-') · load $(cut -d' ' -f1 /proc/loadavg)"
+            echo
+            echo "| ora UTC | lag nou | timp GC in ora | pauza maxima | MB colectat | RSS | load |"
+            echo "|---|---|---|---|---|---|---|"
+            cat /tmp/soak-rows.md
+            echo
+            echo "Linii in istoric: $(wc -l < "$D/lag-history.txt" | tr -d ' ') · $D/lag-hourly.sh scrie la fiecare ora la minutul 17."
+            echo
+            echo '```'
+            tail -2 "$D/lag-history.txt"
+            echo '```'
+            grep -a "Can't keep up" "$D/live.log" 2>/dev/null | tail -2 | cut -c1-150 || echo "niciun 'Can't keep up' in live.log"
+          } > /tmp/soak-body.md
+          python3 tools/live/soak-post.py
