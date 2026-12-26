@@ -41,88 +41,93 @@ jobs:
       - name: citire de pe box (nu ating serverul)
         shell: bash
         run: |
-          set -uo pipefail
+          set +e
+          exec 2>/tmp/soak-err.txt
           D="$HOME/live-server"
           MOTIV=""
-          # sursele de masurare vin din repo, nu dintr-un eredaram uitat
-          if [ -f tools/live/lag-hourly.sh ] && ! cmp -s tools/live/lag-hourly.sh "$D/lag-hourly.sh" 2>/dev/null; then
-            cp -f tools/live/lag-hourly.sh "$D/lag-hourly.sh" && chmod +x "$D/lag-hourly.sh" && echo "lag-hourly.sh inlocuit din repo"
-          fi
-          # cronul se auto-repara: fara el nu exista 24 de ore de date
-          ( crontab -l 2>/dev/null | grep -v -e resurrect.sh -e lag-hourly.sh || true
-            echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1"
-            echo "17 * * * * $D/lag-hourly.sh >> $D/lag-hourly.log 2>&1" ) | crontab - 2>/dev/null || MOTIV="crontab a refuzat instalarea"
-          ultim=$(tail -1 "$D/lag-history.txt" 2>/dev/null | cut -c1-17 || true)
-          varv=$(date -u -d "${ultim}Z" +%s 2>/dev/null || echo 0)
-          if [ "$varv" -eq 0 ] || [ $(( $(date -u +%s) - varv )) -gt 4500 ]; then
-            ( cd "$D" && ./lag-hourly.sh >> lag-hourly.log 2>&1 ) || MOTIV="${MOTIV:-lag-hourly.sh a esuat}"
-          fi
-          if [ ! -s "$D/lag-history.txt" ]; then
+          diag() {
             {
-              echo "## SOAK 24H — $(date -u +%FT%TZ) · istoric incă gol"
-              echo
-              echo "Motiv: ${MOTIV:-nu s-adunat inca o ora de la reinstalare}."
-              echo
+              echo "## SOAK 24H — $(date -u +%FT%TZ) · citire esuata pe box"
+              echo "runner: $(whoami)@$(hostname) · HOME=$HOME · pwd=$(pwd)"
+              echo "motiv anuntat: ${MOTIV:-niciun motiv, vezi stderr}"
               echo '```'
-              ls -l "$D"/lag-hourly.sh "$D"/lag-history.txt 2>&1 | head -4
-              tail -5 "$D"/lag-hourly.log 2>/dev/null || echo "(lag-hourly.log gol)"
+              ls -l "$D"/lag-history.txt "$D"/lag-hourly.sh 2>&1 | head -3
+              wc -l "$D"/lag-history.txt 2>/dev/null
+              tail -6 /tmp/soak-err.txt
+              tail -4 "$D"/lag-hourly.log 2>/dev/null
               crontab -l 2>&1 | tail -3
               echo '```'
             } > "$SOAK_BODY"
-            python3 tools/live/soak-post.py || echo "::warning::dovada nu a ajuns pe issue"
-            exit 0
+            python3 tools/live/soak-post.py
+            echo "am postat diagnosticsa in loc de tabel"
+          }
+          if [ ! -d "$D" ]; then MOTIV="nu exista $D pe acest runner"; diag; exit 1; fi
+          # sursele de masurare vin din repo, nu dintr-o copie uitata pe box
+          if [ -f tools/live/lag-hourly.sh ] && ! cmp -s tools/live/lag-hourly.sh "$D/lag-hourly.sh" 2>/dev/null; then
+            cp -f tools/live/lag-hourly.sh "$D/lag-hourly.sh"; chmod +x "$D/lag-hourly.sh"
           fi
+          ( crontab -l 2>/dev/null | grep -v -e resurrect.sh -e lag-hourly.sh || true
+            echo "* * * * * $D/resurrect.sh >> $D/resurrect.log 2>&1"
+            echo "17 * * * * $D/lag-hourly.sh >> $D/lag-hourly.log 2>&1" ) | crontab - 2>/dev/null \
+            || MOTIV="crontab a refuzat instalarea"
+          ultim=$(tail -1 "$D/lag-history.txt" 2>/dev/null | cut -c1-17)
+          varv=$(date -u -d "${ultim}Z" +%s 2>/dev/null || echo 0)
+          if [ "${varv:-0}" -eq 0 ] || [ $(( $(date -u +%s) - ${varv:-0} )) -gt 4500 ]; then
+            ( cd "$D" && bash ./lag-hourly.sh >> lag-hourly.log 2>&1 ) || MOTIV="${MOTIV:-lag-hourly.sh a esuat}"
+          fi
+          NDOC=$(wc -l < "$D/lag-history.txt" 2>/dev/null | tr -d ' '); NDOC=${NDOC:-0}
+          if [ "$NDOC" -lt 2 ]; then MOTIV="${MOTIV:-istoricul are $NDOC linii — tabelul apare de la a 2-a ora}"; diag; exit 1; fi
           awk '
+            function mini(t) { return (substr(t,12,2)+0)*60 + (substr(t,15,2)+0) }
             {
-              ts=$1; delete v;
+              ts=$1; delete v
               for (i=2; i<=NF; i++) { e=index($i,"="); if (e>0) v[substr($i,1,e-1)]=substr($i,e+1) }
-              n++;
-              t[n]=ts; lag[n]=v["lag_total"]+0; pmax[n]=v["gc_pauza_maxa_ms"]+0;
-              pms[n]=v["gc_pauze_ms"]+0; real[n]=v["gc_recoltat_mb"]+0;
-              rss[n]=v["rss_mb"]+0; load[n]=v["load"]+0; ramt[n]=v["ram_total_mb"]+0;
-              swapu[n]=v["swap_used_mb"]+0; straini[n]=v["straini"]+0; nj[n]=v["java"]+0
+              n++; t[n]=ts; lag[n]=v["lag_total"]+0; pmax[n]=v["gc_pauza_maxa_ms"]+0
+              pms[n]=v["gc_pauze_ms"]+0; real[n]=v["gc_recoltat_mb"]+0
+              rss[n]=v["rss_mb"]+0; load[n]=v["load"]+0; ramt[n]=v["ram_total_mb"]+0; nj[n]=v["java"]+0
             }
             END {
-              if (n < 2) { print "| (o singura linie: diferenta apare de la a doua ora) | | | | | |"; exit }
               for (i=2; i<=n; i++) {
                 dl=lag[i]-lag[i-1]; dm=pms[i]-pms[i-1]; dr=real[i]-real[i-1]
                 if (dl<0) dl=0; if (dm<0) dm=0; if (dr<0) dr=0
-                ore=(substr(t[i],12,2)-substr(t[i-1],12,2)); if (ore<1) ore=1
-                printf "| %s | %d | %.0f ms | %.0f ms | %d MB (%.2f MB/s) | %d MB | %s |\n", substr(t[i],12,2) ":00", dl, dm, pmax[i], dr, dr/3600.0, rss[i], load[i]
+                printf "| %s | %d | %.0f ms | %.0f ms | %d MB | %d MB | %s |\n", substr(t[i],12,2) ":00", dl, dm, pmax[i], dr, rss[i], load[i]
               }
-              t0=mksubstr=0
-              # agregat: citim timestamp-urile in epoch pentru orele acoperite
-              s0=t[1]; s9=t[n]
-              gsub(/[TZ]/," ",s0); gsub(/[TZ]/," ",s9)
-              e0=mktime(s0 " 00"); e9=mktime(s9 " 00")
-              ore=(e9-e0)/3600.0; if (ore<1) ore=1
-              dg=pms[n]-pms[1]; dr=real[n]-real[1]
-              if (dg<0) dg=0; if (dr<0) dr=0
+              mini_ore=mini(t[n])-mini(t[1]); if (mini_ore<=0) mini_ore+=1440
+              ore=(n-1 > 0 ? n-1 : 1)
+              if (mini_ore/60.0 > 0.5 && (mini_ore/60.0 < ore*2.5)) ore=mini_ore/60.0
+              dg=pms[n]-pms[1]; dr=real[n]-real[1]; if (dg<0) dg=0; if (dr<0) dr=0
               printf "AGREGAT|%.1f|%d|%d|%d|%d|%d|%d|%d\n", ore, lag[n], dg, dr, pmax[n], rss[n], ramt[n], nj[n]
-              printf "PROCENTA_GC|%.3f\n", (dg/1000.0)/(ore*3600.0)*100.0
+              printf "PROCENTA|%.3f\n", (dg/1000.0)/(ore*3600.0)*100.0
             }
-          ' "$D/lag-history.txt" > /tmp/soak-awk.txt
-          grep '^AGREGAT|' /tmp/soak-awk.txt | tail -1 | cut -d'|' -f2- > /tmp/soak-agr.txt
-          grep '^PROCENTA_GC|' /tmp/soak-awk.txt | tail -1 | cut -d'|' -f2 > /tmp/soak-pct.txt
-          grep -v '|' /tmp/soak-awk.txt | tail -25 > /tmp/soak-rows.md
-          IFS='|' read -r ORE LAGFIN GCTOT GCR MBMAX RSSFIN RAMFIN NJFIN < /tmp/soak-agr.txt
-          PCT=$(cat /tmp/soak-pct.txt 2>/dev/null || echo 0)
-          jp="$(cat "$D/java.pid" 2>/dev/null || echo 0)"
+          ' "$D/lag-history.txt" >/tmp/soak-awk.txt
+          AGR=$(grep '^AGREGAT|' /tmp/soak-awk.txt | tail -1)
+          PCT=$(grep '^PROCENTA|' /tmp/soak-awk.txt | tail -1 | cut -d'|' -f2)
+          grep -v '^AGREGAT|' /tmp/soak-awk.txt | grep -v '^PROCENTA|' | tail -25 >/tmp/soak-rows.md
+          if [ -z "$AGR" ]; then MOTIV="awk nu a scos randul AGREGAT"; diag; exit 1; fi
+          ORE=$(echo "$AGR" | cut -d'|' -f2); LAGFIN=$(echo "$AGR" | cut -d'|' -f3)
+          GCTOT=$(echo "$AGR" | cut -d'|' -f4); GCR=$(echo "$AGR" | cut -d'|' -f5)
+          MBMAX=$(echo "$AGR" | cut -d'|' -f6); RSSFIN=$(echo "$AGR" | cut -d'|' -f7)
+          RAMFIN=$(echo "$AGR" | cut -d'|' -f8); NJFIN=$(echo "$AGR" | cut -d'|' -f9)
+          jp=$(cat "$D/java.pid" 2>/dev/null || echo 0)
           {
             echo "## SOAK 24H — $(date -u +%FT%TZ) · citit din $D/lag-history.txt, nu din capul meu"
             echo
-            echo "Instanta: java.pid $jp · alive=$(kill -0 "$jp" 2>/dev/null && echo da || echo NU) · uptime $(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f h", $1/3600}') · RSS $(ps -o rss= -p "$jp" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}') · heap $(grep -oE 'Xm[sx][0-9]+G' "$D/oxi.env" 2>/dev/null | paste -sd' ' - || echo '-') · load $(cut -d' ' -f1 /proc/loadavg) · java procese $(pgrep -c -x java 2>/dev/null || echo 0)"
+            echo "Instanta: java.pid $jp · alive=$(kill -0 "$jp" 2>/dev/null && echo da || echo NU) · uptime $(ps -o etimes= -p "$jp" 2>/dev/null | awk '{printf "%.1f h", $1/3600}') · RSS $(ps -o rss= -p "$jp" 2>/dev/null | awk '{printf "%.0f MB", $1/1024}') · heap $(grep -oE 'Xm[sx][0-9]+G' "$D/oxi.env" 2>/dev/null | paste -sd' ' -) · load $(cut -d' ' -f1 /proc/loadavg) · procese java $(pgrep -c -x java 2>/dev/null)"
             echo
             echo "| ora UTC | lag nou | timp GC in ora | pauza maxima | MB colectat | RSS | load |"
             echo "|---|---|---|---|---|---|---|"
             cat /tmp/soak-rows.md
             echo
-            echo "**Sumar pe $(printf '%.1f' "${ORE:-0}") ore de istoric:** lag total $LAGFIN · timp GC $GCTOT ms · $GCR MB colectati · pauza maxima $MBMAX ms · RSS final $RSSFIN MB din $RAMFIN MB RAM · procese java $NJFIN · **GC a costat ${PCT:-?}% din timpul serverului**"
+            echo "**Sumar pe ${ORE} h de istoric:** lag total $LAGFIN · timp GC $GCTOT ms · $GCR MB colectati · pauza maxima ${MBMAX} ms · RSS final ${RSSFIN} MB din ${RAMFIN} MB · procese java ${NJFIN} · **GC = ${PCT}% din timpul serverului**"
             echo
             echo '```'
             tail -2 "$D/lag-history.txt"
             echo '```'
-            grep -a "Can't keep up" "$D/live.log" 2>/dev/null | tail -2 | cut -c1-150 || echo "niciun 'Can't keep up' in live.log"
+            grep -ac "Can't keep up" "$D/live.log" 2>/dev/null | sed 's/^/ linii Can.t keep up in live.log: /'
             [ -n "$MOTIV" ] && echo "AVERTISMENT: $MOTIV"
+            tail -3 /tmp/soak-err.txt | sed 's/^/err: /'
           } > "$SOAK_BODY"
           python3 tools/live/soak-post.py
+          RC=$?
+          [ $RC -ne 0 ] && diag
+          exit $RC
