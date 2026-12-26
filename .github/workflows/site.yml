@@ -103,6 +103,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
+      issues: write
     environment:
       name: github-pages
       url: ${{ steps.pages.outputs.url }}
@@ -115,3 +116,19 @@ jobs:
           path: site
       - id: pages
         uses: actions/deploy-pages@v4
+      - name: ce a zis Pages cand a esuat (sa nu ramanem cu „a picat” si atat)
+        if: failure()
+        shell: bash
+        run: |
+          set +e
+          {
+            echo "## PAGINA — deploy esuat, iata ce raspunde Pages"
+            echo '```'
+            gh api "repos/$GITHUB_REPOSITORY/pages" 2>&1 | head -20
+            echo "--- deploy log local ---"
+            ls -l _site 2>/dev/null | head -4
+            echo "artefact: $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=3" --jq ".artifacts[]|\(.name) \(.size_in_bytes)B" 2>&1 | head -4)"
+            echo '```'
+            echo "Site-ul traieste tot: https://game-nation.github.io/horasio/ (build_type workflow). Paginile din tag: progres.html, rust.html, masurat.html."
+          } > /tmp/soak-body.md
+          SOAK_BODY=/tmp/soak-body.md SOAK_ISSUE=68 GITHUB_REPOSITORY="$GITHUB_REPOSITORY" python3 tools/live/soak-post.py || true
