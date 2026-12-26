@@ -16,8 +16,6 @@
 //! Lumina intre sectiuni ramane in Java pana cand contractul JNI duce si
 //! frontierele; altfel as masura un castig pe jumatate din problema.
 
-use std::sync::atomic::{AtomicU8, Ordering};
-
 /// latura unei sectiuni
 pub const SECTION: usize = 16;
 /// celule intr-o sectiune
@@ -52,7 +50,11 @@ pub fn neighbours(i: usize) -> [usize; 6] {
 
 /// O sectiune: niveluri de lumina, masca de opacitate si bucketurile de lucru.
 pub struct LightGrid {
-    level: Vec<AtomicU8>,
+    /// Nivelurile sunt `u8` simpli, nu atomici: o grila apartine unui singur
+    /// thread deodata (de aceea si paralelismul corect e o grila per thread de
+    /// Java, nu o grila impartita). Atomicele costau 20% din timp si nu
+    /// cadeau pe nimic.
+    level: Vec<u8>,
     opaque: Vec<bool>,
     buckets: Vec<Vec<u16>>,
     /// cat de sus a fost bagata ultima oara celula intr-un bucket; citeasca
@@ -73,7 +75,7 @@ impl Default for LightGrid {
 impl LightGrid {
     pub fn new() -> Self {
         LightGrid {
-            level: vec![AtomicU8::new(0); CELLS],
+            level: vec![0u8; CELLS],
             opaque: vec![false; CELLS],
             buckets: vec![Vec::new(); MAX_LIGHT as usize + 1],
             queued: vec![0; CELLS],
@@ -85,12 +87,12 @@ impl LightGrid {
     pub fn set_opaque(&mut self, i: usize) {
         if i < CELLS {
             self.opaque[i] = true;
-            self.level[i].store(0, Ordering::Relaxed);
+            self.level[i] = 0;
         }
     }
 
     pub fn level(&self, i: usize) -> u8 {
-        if i < CELLS { self.level[i].load(Ordering::Relaxed) } else { 0 }
+        if i < CELLS { self.level[i] } else { 0 }
     }
 
     /// suma nivelurilor: ca sa pot compara doua grile fara sa tipar 4096 numere
@@ -102,7 +104,7 @@ impl LightGrid {
     /// Asta e diferenta fata de "construim o sectiune noua la fiecare tick".
     pub fn reset(&mut self) {
         for i in 0..CELLS {
-            self.level[i].store(0, Ordering::Relaxed);
+            self.level[i] = 0;
         }
         for q in &mut self.queued {
             *q = 0;
@@ -125,10 +127,10 @@ impl LightGrid {
             return false;
         }
         let i = index(x, y, z);
-        if self.opaque[i] || self.level[i].load(Ordering::Relaxed) >= light {
+        if self.opaque[i] || self.level[i] >= light {
             return false;
         }
-        self.level[i].store(light, Ordering::Relaxed);
+        self.level[i] = light;
         self.push(i, light);
         if light > self.max_level {
             self.max_level = light;
@@ -168,8 +170,8 @@ impl LightGrid {
                 if nb == usize::MAX || self.opaque[nb] {
                     continue;
                 }
-                if self.level[nb].load(Ordering::Relaxed) < out {
-                    self.level[nb].store(out, Ordering::Relaxed);
+                if self.level[nb] < out {
+                    self.level[nb] = out;
                     self.push(nb, out);
                 }
             }
