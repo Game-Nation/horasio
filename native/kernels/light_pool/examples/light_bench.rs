@@ -83,7 +83,7 @@ fn main() {
         suma_par += lot.iter().map(LightGrid::sum).sum::<u64>();
     }
     let d_par = t1.elapsed().as_nanos() as f64 / rotunde as f64 / 1000.0;
-    let aloc_par = ALLOCS.load(Ordering::Relaxed).saturating_sub(inainte) - aloc_serial;
+    let aloc_par = ALLOCS.load(Ordering::Relaxed).saturating_sub(inainte).saturating_sub(aloc_serial);
 
     raporte(format!("sectiuni_per_lot: {}", SECTIUNI));
     raporte(format!("celule_mutate_serial: {}", munti_serial));

@@ -26,7 +26,7 @@ pub const CELLS: usize = SECTION * SECTION * SECTION;
 pub const MAX_LIGHT: u8 = 15;
 
 #[inline]
-fn index(x: usize, y: usize, z: usize) -> usize {
+pub fn index(x: usize, y: usize, z: usize) -> usize {
     (y * SECTION + z) * SECTION + x
 }
 
