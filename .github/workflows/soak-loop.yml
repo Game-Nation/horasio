@@ -30,6 +30,8 @@ jobs:
     env:
       SOAK_ISSUE: "68"
       SOAK_BODY: /tmp/soak-body.md
+      # acelasi lant de exceptii folosit de joburile care posteaza cu succes din 25 dec
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - name: scriptul de postare exista si compileaza
@@ -61,6 +63,8 @@ jobs:
             python3 tools/live/soak-post.py
             echo "am postat diagnosticsa in loc de tabel"
           }
+          echo "bataie: runner $(whoami)@$(hostname) HOME=$HOME pwd=$(pwd) python=$(command -v python3) D=$D existe=$([ -d "$D" ] && echo da || echo NU) token_var=${GH_TOKEN:+set}${GITHUB_TOKEN:+github}" > "$SOAK_BODY"
+          python3 tools/live/soak-post.py || MOTIV="canalul de postare e stricat"
           if [ ! -d "$D" ]; then MOTIV="nu exista $D pe acest runner"; diag; exit 1; fi
           # sursele de masurare vin din repo, nu dintr-o copie uitata pe box
           if [ -f tools/live/lag-hourly.sh ] && ! cmp -s tools/live/lag-hourly.sh "$D/lag-hourly.sh" 2>/dev/null; then

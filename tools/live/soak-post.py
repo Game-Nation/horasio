@@ -12,7 +12,10 @@ import urllib.request
 
 BODY = os.environ.get("SOAK_BODY", "/tmp/soak-body.md")
 ISSUE = os.environ.get("SOAK_ISSUE", "68")
-TOKEN_VARSE = ("GH_TOKEN", "GITHUB_TOKEN")
+# ordinea conteaza: pe runner-ul self-hosted GITHUB_TOKEN mosteneste permisiunile
+# declarate in fisier, care pentru un workflow apelat pe tag nu ajung intotdeauna la
+# issues:write; secretul mostenit de live.yml (PAT) functioneaza din 2026-12-25.
+TOKEN_VARSE = ("GH_TOKEN", "SOAK_TOKEN", "GITHUB_TOKEN")
 
 
 def token():
@@ -56,6 +59,7 @@ def main():
     if not tok:
         print("soak: niciun token in %s" % ", ".join(TOKEN_VARSE), file=sys.stderr)
         return 1
+    print("soak: folosesc %s (lungime %d)" % (nume_var, len(tok)))
     url = "https://api.github.com/repos/%s/issues/%s/comments" % (repo, ISSUE_NUM)
     req = urllib.request.Request(
         url,
