@@ -31,16 +31,8 @@ jobs:
         run: |
           set +e
           : > result.txt
-          javac -d out Bench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out Bench 100000 7 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
-          fi
-          if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out Bench 1000000 7 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
-          fi
-          if [ $rc -eq 0 ]; then
-            javac -d out HeavyBench.java >> result.txt 2>&1; rc=$?
-          fi
+          # Bench.java (light kernel) already measured in run 52137534131 and not repeated here.
+          javac -d out HeavyBench.java >> result.txt 2>&1; rc=$?
           if [ $rc -eq 0 ]; then
             java --enable-native-access=ALL-UNNAMED -cp out HeavyBench 100000 15 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
@@ -48,7 +40,7 @@ jobs:
             java --enable-native-access=ALL-UNNAMED -cp out HeavyBench 1000000 15 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
           # surface the tail as check annotations (log download is unreliable)
-          tail -n 40 result.txt | sed 's/^/::notice::/'
+          grep -E "HEAVY|median|sink|n=" result.txt | sed 's/^/::notice::/'
           exit $rc
       - name: summary
         if: always()
