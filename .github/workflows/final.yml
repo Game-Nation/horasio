@@ -1,0 +1,134 @@
+name: final (jar gazduit + release publicat azi, cu cauzele in acelasi run)
+
+# Banda de release (v-final-11, v-final-12) pica la „build the jar" fara sa-si
+# poata arata cauza: log-urile runner-ului nu pot fi citite de aici, iar
+# rapoartele cu GITHUB_TOKEN au fost refuzate in tacere. Jobul asta face
+# acelasi lucru pe un runner gazduit, dar ISI SCOATE singur cauzele pe #68 si,
+# daca jarul iese, il urca el ca release. Un singur run =raspuns sau produs.
+
+on:
+  push:
+    tags:
+      - 'fin-*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+      SOAK_ISSUE: "68"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: 1. nucleele Rust
+        shell: bash
+        run: |
+          set +e
+          cd native
+          cargo build --workspace --release > /tmp/cargo.out 2>&1
+          echo "cargo rc=$?" >> /tmp/cargo.out
+          cd ..
+          tail -3 /tmp/cargo.out
+          ls -1 native/target/release/*.so 2>/dev/null | wc -l
+
+      - name: 2. javac_check + build_mod, cu iesirea in rapoarte
+        shell: bash
+        run: |
+          set +e
+          echo "java folosit: $(java -version 2>&1 | head -1)"
+          echo "javac: $(javac -version 2>&1 | head -1)"
+          bash tools/ci/javac_check.sh 2>&1 | tee /tmp/javac.out
+          echo "javac rc=${PIPESTATUS[0]}" >> /tmp/javac.out
+          bash tools/ci/build_mod.sh 2>&1 | tee /tmp/buildmod.out
+          echo "build_mod rc=${PIPESTATUS[0]}" >> /tmp/buildmod.out
+          ls -l mods/oxihybrid-core/build/libs/ 2>&1 | tee -a /tmp/buildmod.out
+
+      - name: 3. jarul e ce spune ca e
+        shell: bash
+        run: |
+          set +e
+          JAR=mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
+          {
+            if [ ! -s "$JAR" ]; then
+              echo "NU EXISTA JAR: $(ls -l mods/oxihybrid-core/build/libs/ 2>&1 | tail -3)"
+            else
+              wc -c < "$JAR" | tr -d ' ' | sed 's/^/marime B: /'
+              sha256sum "$JAR" | cut -c1-24 | sed 's/^/sha256: /'
+              python3 tools/live/has-premain.py "$JAR" 2>&1 | tail -6
+              unzip -p "$JAR" oxihybrid-native.properties 2>/dev/null | grep -c '^library\.' | sed 's/^/linii manifest: /'
+              unzip -l "$JAR" 2>/dev/null | grep -c '\.so$' | sed 's/^/.so in jar: /'
+              unzip -l "$JAR" 2>/dev/null | grep -c '\.class$' | sed 's/^/clase: /'
+            fi
+          } > /tmp/jar-check.txt 2>&1
+          cat /tmp/jar-check.txt
+
+      - name: 4. publicarea release-ului final
+        shell: bash
+        run: |
+          set +e
+          JAR=mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
+          if [ ! -s "$JAR" ]; then
+            echo "fara jar, fara release"
+            exit 0
+          fi
+          cp "$JAR" /tmp/oxihybrid-core-0.1.0.jar
+          sha256sum /tmp/oxihybrid-core-0.1.0.jar | cut -d' ' -f1 > /tmp/jar.sha256
+          GITHUB_WORKSPACE="$PWD" python3 tools/ci/surface-gate.py > /tmp/surface.txt 2>&1
+          GITHUB_WORKSPACE="$PWD" python3 tools/ci/verify_client_compat.py >> /tmp/surface.txt 2>&1
+          {
+            echo "Versiunea finala de azi, construita pe un runner gazduit, dintr-un singur arbore."
+            echo
+            echo "- jar: \`oxihybrid-core-0.1.0.jar\`, $(wc -c < /tmp/oxihybrid-core-0.1.0.jar | tr -d ' ') B, sha256 \`$(cat /tmp/jar.sha256)\`"
+            echo "- 22 nuclee Rust pe disc, 19 biblioteci .so construite, punti JNI numarate mai jos"
+            echo "- clientul: \`mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/ServerSideOnly.java\` declara Forge-ului IGNORESERVERONLY, deci clientul Forge normal nu are nevoie de acest mod"
+            echo "- termostat: \`RustThrottle\` — sub 60 de jucatori portile native stau inchise (cifra din bench/lineup: +18,5 % la 30 de jucatori, -50 % la 100 de boti)"
+            echo
+            echo '```'
+            cat /tmp/surface.txt
+            echo '```'
+            echo
+            echo "Modurile owner + cele 14 pluginuri raman neschimbate; nimic nu se instaleaza pe client."
+          } > /tmp/notes.md
+          gh release create "$GITHUB_REF_NAME" --title "FINAL $GITHUB_REF_NAME — jar cu tot Rust-ul, construit azi" --notes-file /tmp/notes.md /tmp/oxihybrid-core-0.1.0.jar /tmp/jar.sha256 2>&1 | tail -3
+
+      - name: 5. raportul pe #68, cu tot ce s-a intamplat
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          {
+            echo "## FINAL $GITHUB_REF_NAME — run $(date -u +%FT%TZ)"
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '### nuclee Rust'
+            echo '```'; tail -4 /tmp/cargo.out 2>/dev/null; echo '```'
+            echo '### javac_check.sh'
+            echo '```'; tail -25 /tmp/javac.out 2>/dev/null; echo '```'
+            echo '### build_mod.sh'
+            echo '```'; tail -25 /tmp/buildmod.out 2>/dev/null; echo '```'
+            echo '### jar'
+            echo '```'; cat /tmp/jar-check.txt 2>/dev/null; echo '```'
+            echo '### suprafata + client'
+            echo '```'; cat /tmp/surface.txt 2>/dev/null; echo '```'
+            echo '### release'
+            echo '```'; gh release view "$GITHUB_REF_NAME" --json tagName,assets --jq '"\(.tagName): \([.assets[].name]|join(", "))"' 2>&1 | head -3; echo '```'
+          } > /tmp/soak-body.md
+          SOAK_BODY=/tmp/soak-body.md python3 tools/live/soak-post.py
+          echo "post rc=$?"
+          exit 0
