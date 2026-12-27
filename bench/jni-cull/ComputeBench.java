@@ -33,6 +33,7 @@ public final class ComputeBench {
         int warm = args.length > 4 ? Integer.parseInt(args[4]) : 5;
         if (args.length > 5) CHUNK = Integer.parseInt(args[5]);
         if (args.length > 6) PAD = Integer.parseInt(args[6]);
+        if (args.length > 7) ALIGN = Long.parseLong(args[7]);
         Random r = new Random(5);
         double[] d = new double[n], s = new double[n], c = new double[n];
         for (int i = 0; i < n; i++) { d[i] = r.nextDouble() * 4; s[i] = r.nextDouble(); c[i] = r.nextDouble() * 2 - 1; }
@@ -47,8 +48,8 @@ public final class ComputeBench {
             ad = new MemorySegment[chunks]; asx = new MemorySegment[chunks]; ac = new MemorySegment[chunks]; ao = new MemorySegment[chunks];
             for (int k = 0; k < chunks; k++) {
                 int from = k * CHUNK, len = Math.min(CHUNK, n - from);
-                ad[k] = arena.allocate((long) len * 8, 64); asx[k] = arena.allocate((long) len * 8, 64);
-                ac[k] = arena.allocate((long) len * 8, 64); ao[k] = arena.allocate(len, 64);
+                ad[k] = arena.allocate((long) len * 8, ALIGN); asx[k] = arena.allocate((long) len * 8, ALIGN);
+                ac[k] = arena.allocate((long) len * 8, ALIGN); ao[k] = arena.allocate(len, ALIGN);
                 MemorySegment.copy(d, from, ad[k], JAVA_DOUBLE, 0, len);
                 MemorySegment.copy(s, from, asx[k], JAVA_DOUBLE, 0, len);
                 MemorySegment.copy(c, from, ac[k], JAVA_DOUBLE, 0, len);
@@ -82,11 +83,12 @@ public final class ComputeBench {
             t[q] = (System.nanoTime() - t0) / (double) n;
         }
         java.util.Arrays.sort(t);
-        System.out.printf("COMPUTE mode=%s chunk=%d pad=%d n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, CHUNK, PAD, n, reps, t[reps / 2], k, sink);
+        System.out.printf("COMPUTE mode=%s chunk=%d pad=%d align=%d n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, CHUNK, PAD, ALIGN, n, reps, t[reps / 2], k, sink);
     }
 
     static int CHUNK = 16384;
     static int PAD = 0;
+    static long ALIGN = 64;
     static MemorySegment pd, ps, pc, po;
     static MemorySegment[] ad, asx, ac, ao;
 
