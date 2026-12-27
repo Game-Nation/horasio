@@ -514,3 +514,15 @@
 - fix2: numele crate-ului la kerneluri are cratima (oxihybrid-palette-codec,
   ca la entity-cull/section-arena) — cargo il mapeaza la underscore in cod.
   Pasul de bench cauta acum numele corect.
+
+## DONE86 (2026-12-27) — B: PRIMUL NUMAR REAL de pe paleta: 1.00-1.01x — kernel si trivial la fel (numar onest, nu mina)
+- bench A/B pe 512 sectiuni x bits 4/8/13 (CI, ::notice): kernel 7.7 ns/
+  intrare ~ trivial 7.7 ns/intrare => castig 1.00-1.01x. NUMAR ONEST: pe
+  un flux secvential de unpack, compilatorul Rust face ambele la fel —
+  LECTIA long_map: castigul vine din LAYOUT (cache, off-heap, o linie),
+  nu din bucla mai stransa. Concluzie: unpack standalone NU e un kernel
+  castigator pe calea de sav; valoarea lui #20/#21 ramane ca LIMBĂ de
+  citire pentru umbre + pentru pack la off-heap arena (pasul urmator).
+- fix1: crate-type duplicat; fix2: nume crate cu cratima (conventie).
+- CI verde: jar ✓ cargo ✓ bridge ✓ profile ✓; CDN load inca bloc (ziua 2).
+- % functional: ~85%.
