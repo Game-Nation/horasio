@@ -219,7 +219,7 @@ mod tests {
         assert_eq!(&ubuf[..n], &body[..]);
         // small bodies stay raw BUT carry the declared-size prefix (0)
         let small = frame_zlib(0x00, b"hi");
-        assert_eq!(small, vec![0x03, 0x00, 0x00, b'h', b'i']);
+        assert_eq!(small, vec![0x04, 0x00, 0x00, b'h', b'i']);
     }
 
     #[test]
