@@ -123,7 +123,7 @@ mod tests {
         for (value, expected) in cases {
             let mut buf = Vec::new();
             write_varint(&mut buf, *value);
-            assert_eq!(&buf[..], *expected, "varint {}", value);
+            assert_eq!(buf[..], expected[..], "varint {}", value);
         }
     }
 
@@ -144,7 +144,7 @@ mod tests {
         assert_eq!(len, f.len() - pos);
         let id = read_varint(&f, &mut pos).unwrap();
         assert_eq!(id, 0x00);
-        assert_eq!(&f[pos..], &[0x01, 0x02, 0x03]);
+        assert_eq!(f[pos..], [0x01u8, 0x02, 0x03][..]);
     }
 
     #[test]
@@ -161,7 +161,7 @@ mod tests {
         // ends with the compound end tag.
         let c = DIMENSION_CODEC;
         assert_eq!(c[0], 0x0A);
-        assert_eq!(&c[1..3], &[0x00, 0x00]); // root name: empty
+        assert_eq!(c[1..3], [0x00u8, 0x00][..]); // root name: empty
         let needle = |name: &str| {
             let mut pat = (name.len() as u16).to_be_bytes().to_vec();
             pat.extend_from_slice(name.as_bytes());
