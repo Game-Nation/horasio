@@ -31,16 +31,16 @@ jobs:
         run: |
           set +e
           : > result.txt
-          # 100k rust-only with full C2 compilation (-XX:-TieredCompilation), 3 JVMs, warm-up 5 and 50.
+          # 100k java-only with full C2 (-XX:-TieredCompilation), warm-up 5 and 50, 3 JVMs each. Same flags as the rust-only run.
           javac -d out PipelineBench.java NoCopyBench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 50 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 50 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 50 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java 50 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java 50 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java 50 >> result.txt 2>&1; rc=$?; fi
           # surface the tail as check annotations (log download is unreliable)
-          grep -E "NOCOPY-ISO mode=rust n=100000|rror" result.txt | sed 's/^/::notice::/'
+          grep -E "NOCOPY-ISO mode=java n=100000|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
       - name: summary
         if: always()
