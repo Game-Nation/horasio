@@ -8,3 +8,6 @@ license = "Apache-2.0"
 crate-type = ["rlib"]
 
 [dependencies]
+
+[dev-dependencies]
+oxihybrid-section-arena = { path = "../section_arena" }

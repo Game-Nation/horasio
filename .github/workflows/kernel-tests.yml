@@ -175,6 +175,23 @@ jobs:
           fi
           exit 0
 
+      - name: palette pack into arena vs heap (layout A/B)
+        run: |
+          set -o pipefail
+          rc=0
+          cargo run --release --manifest-path native/Cargo.toml \
+            -p oxihybrid-palette-codec --example palette_arena_bench \
+            > /tmp/palette-arena-bench.log 2>&1 || rc=$?
+          cat /tmp/palette-arena-bench.log
+          grep PALETTE-ARENA-BENCH /tmp/palette-arena-bench.log | while IFS= read -r l; do
+            echo "::notice title=palette arena bench::$l"
+          done
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=palette arena bench tail::$(tail -c 700 /tmp/palette-arena-bench.log | tr '\n' ' ')"
+            exit "$rc"
+          fi
+          exit 0
+
       - name: entity_cull scalar vs sse2 (ns/box)
         run: |
           set -o pipefail

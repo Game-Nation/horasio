@@ -526,3 +526,12 @@
 - fix1: crate-type duplicat; fix2: nume crate cu cratima (conventie).
 - CI verde: jar ✓ cargo ✓ bridge ✓ profile ✓; CDN load inca bloc (ziua 2).
 - % functional: ~85%.
+
+## START87 (2026-12-27) — B: pasul unde LAYOUT castiga = umbra scrie in arena (kernel #21 -> section_arena)
+- lectia loop86 (unpack==trivial) arata ca castigul vine din LAYOUT. Pasul
+  urmator masurata exact asta: bench A/B 'paleta in arena vs paleta in
+  heap' — aceeasi munca (512 sectiuni x pack bits 4), o data cu blocul de
+  8 KiB din section_arena (off-heap, reutilizat), o data cu Vec::with_
+  capacity per sectiune (heap churn pe care GC-ul trebuie sa-l adune).
+- asteptare onesta: acelasi tip de castig ca la section_arena (2.80x pe
+  churn), nu 2.80x pe unpack pur.
