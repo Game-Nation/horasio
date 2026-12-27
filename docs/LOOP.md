@@ -480,3 +480,4 @@
   bit-cu-bit, getHeight pe index calculat manual.
 - heightmapSelfTest adaugat la NativeSelfTest (pack 256->37, unpack egal,
   getHeight(42) manual).
+- fix: pin-ul de iesire are nevoie de mut (E0596).

@@ -42,7 +42,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_HeightMapCodec_unpackMap(
             Ok(a) => a,
             Err(e) => return e.code(),
         };
-        let o = match pin_long_array(env, out) {
+        let mut o = match pin_long_array(env, out) {
             Ok(a) => a,
             Err(e) => return e.code(),
         };
@@ -89,7 +89,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_HeightMapCodec_packMap(
             Ok(a) => a,
             Err(e) => return e.code(),
         };
-        let o = match pin_long_array(env, out) {
+        let mut o = match pin_long_array(env, out) {
             Ok(a) => a,
             Err(e) => return e.code(),
         };
