@@ -1027,3 +1027,18 @@
 - site/README.md documenteaza noile asset-uri; 9 pagini primind brand exact + css.
 - % functional: ~99.8% (neschimbat — prezentare + fix vizual).
 - NEXT (112): worldgen wiring sau redstone.
+
+## START112 (2026-12-27) — cerinta owner: logo + imaginea intreaga PE PAGINA DE GITHUB a proiectului
+
+## DONE112 (2026-12-27) — README cu logo centrat + site LIVE pe GitHub Pages (deploy din arborele cu logo+hero)
+- README: logo gear-fox centrat deasupra titlului (site/img/logo.png) + hero intreaga
+  (de la 111) — pagina proiectului arata acum logo + banner + tabel rezultate.
+- Descoperit: Pages e ACTIV (build_type=workflow) dar niciun workflow nu-l mai
+  alimenteaza (site.yml de pe main a renuntat la deploy cand has_pages=false;
+  cauza a disparut intre timp). Nou: .github/workflows/site-pages.yml (tag-trigger
+  backup/*, deploy-pages@v4, gate test site/index.html + logo + hero) -> github.io
+  live cu arborele care contine logo.png + hero-rust-server.jpg.
+- Site Vercel al agentului-2 (oxihybrid-status.vercel.app) ramane neatinse — nu
+  se incurca: github.io e oglinda cu noile asseturi, vercel e statusul lor.
+- % functional: ~99.8% (neschimbat).
+- NEXT (113): worldgen wiring / redstone.

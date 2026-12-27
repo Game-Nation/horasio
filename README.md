@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="site/img/logo.png" alt="OxiHybrid — logo gear-fox" width="110">
+
 # OxiHybrid — Minecraft 1.16.5 Forge, cu performanța în Rust
 
 **Modurile originale + cele 14 pluginuri Bukkit rămân. Tot ce e pe calea fierbinți —
