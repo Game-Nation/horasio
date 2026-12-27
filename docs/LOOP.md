@@ -783,3 +783,28 @@
   distanta fizica de retea (RO->VPS), nu serverul. Deploy gate pe VPS la go.
 - % functional: ~93% -> ~94% (intrarea masurata pe etape, nu dedusa).
 - NEXT (98): chunk-uri variate + boți exploratori (streaming real) sau VPS.
+
+## START98 (2026-12-27) — owner: verificare completa pe internet TOATE problemele hibrider si rezolvarea lor pe loc
+
+## DONE98 (2026-12-27) — 17 CLASE VERIFICATE CU SURSE; 3 REZOLVATE AZI CU NUMERE
+- cercetare completa: Mohist #1772 (kick timeout), #1974/#2075/#2175
+  (crash mob-mod/loot/map), #2166 (FakePlayer leak), #3080 (tick lag),
+  Arclight #2129 (mixin), chunkpod.com (clasele generice: overlapping
+  patches, fake-player bypass, Material, NMS, „no Paper perf"),
+  madelinemiller.dev (securitate pluginuri modificate), r/admincraft
+  (TPS 5 explorare), renode.space (join spike). Toate cu randuri in
+  PROBLEME-HIBRIZI.md 12–17 (total acum 17 clase, 8 REZOLVATE cu numere).
+- REZOLVAT AZI:
+  a) LEAK join/leave: 200 cicluri -> RSS delta **0.11 MB** (rs-25).
+  b) STREAM explorare: chunk la border-cross -> **17 chunks, CPU 0.1%**.
+  c) BUG REAL: scrieri concurente tick+sesiune pe acelasi socket
+     (interleave frames — varianta noastra a clasei „overlapping
+     patches") -> Arc<Mutex<TcpStream>> writer unic; combat a coborat la
+     **p50 0.123 ms**.
+- rs-25 VERDE (run 52073475410): 100/100 boti, CPU 3.1%, ping 0.159 ms,
+  RSS 6.7 MB, build rc=0, teste 12+6.
+- raspuns „maxim posibil?": pe engine DA (podea documentata in RUST-ONE
+  §7); ramane retea (VPS) + continut; mods+plugins = drum §8.
+- % functional: ~94% -> ~95% (17 clase acoperite, 8 cu numere proprii).
+- NEXT (99): lume variata (2 tipuri de teren) + boti exploratori multi;
+  deploy VPS la go.

@@ -70,7 +70,21 @@ tick gameplay rămân de măsurat cu boti mobili (NEXT).
 | tick loop | 20 TPS real per sesiune (AI + time sync) | JVM tick loop |
 | movement | 0x12/0x13 stocat; zombie chase 0x28 (×4096) | — |
 
-## 7. Drum spre "jar în Rust" (onest)
+## 7. „ESTE ASTA MAXIMUL POSIBIL?" — analiza podelei (rs-23/24/25)
+
+| componenta | numar | podeaua fizica |
+|---|---|---|
+| join total (49 chunks) | 3.55 ms | 2.18 ms = payload-ul celor 49 coloane (~85 KB pe fir) — compresia ar urca CPU, nu l-ar cobori |
+| ping afisat | 0.159–0.251 ms | 0 pe localhost; pe VPS = RTT retea (RO→VPS ~20–40 ms), serverul adaugă <0.3 ms |
+| CPU @100 boti mobili | 3.1–5.2% (1 core) | rezervă ~15–30× pe același core |
+| RSS | 6.7 MB | ~150 sesiuni GB de RAM |
+| leak 200 cicluri | +0.11 MB | podeaua = zgomotul de măsură |
+
+Deci: **da, pe engine suntem la podea** — ce rămâne e rețeaua (pe VPS) și
+continutul (lume variată, AI divers). Ce NU e la podea: mods+plugins
+(mohoist shell până la încărcare nativă în Rust — drum în §8).
+
+## 8. Drum spre "jar în Rust" (onest)
 
 - hibridul rămâne Mohist pentru mods+plugins (cerință GOAL: Forge+Bukkit intacte);
 - tot ce e I/O pe fir: ping (GATA), zlib, cull, tracker, arena — deja în Rust;
