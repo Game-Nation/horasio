@@ -596,3 +596,10 @@
   verificarile astea, iar ceva ce ruleaza CI se anuleaza+sterge in acelasi
   raspuns — de acum, si runs-urile "in_progress" de la celelalte branchuri
   se verifica explicit, nu doar cele fail/queued.
+
+## START90 (2026-12-27) — D: OxiMC reparat ca sa se compileze (prima poarta spre "hibrid in Rust")
+- minimizat consola: rust-server/src/main.rs scrie in a.out cu structuri
+  console::Console => schimbat in eprintln!. Scopul run-ului: rc=0 la
+  build, apoi client real (mineflayer 1.16.5) la testul din rust-hybrid.yml.
+- regula statului respectata: totul pe GitHub, nimic salvat in agent;
+  fiecare raspuns = verificare 0/0/0/0 prin API.
