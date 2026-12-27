@@ -167,3 +167,5 @@ comparații și pagina de benchmark (regenerate la fiecare run, verificabile:
 *EULA acceptată de owner (eula=true doar pe bench/test, offline-mode, niciun
 premium auth). JAR-uri terțe nu se commituiesc niciodată; se descarcă la rulare
 cu hash verificat.*
+
+**OxiMC (rust-server)**: compilabil pe runner host (rc=0, rs-4, [run 52039162360](https://github.com/Game-Nation/horasio/actions/runs/52039162360)) — fix E0282 1 linie; pas spre hibrid Rust. Client real 1.16.5 = urmatorul pas.

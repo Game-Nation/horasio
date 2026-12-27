@@ -598,11 +598,17 @@
   se verifica explicit, nu doar cele fail/queued.
 
 ## START90 (2026-12-27) — D: prima poarta spre "hibrid in Rust" = OxiMC compilabil + client real
-- audit local OxiMC: main.rs curat (println/eprintln, fara Console), md5
-  local exista (pub mod, testat). Codul arata compilabil local — eroarea
-  rc=101 din rh-1/rh-3 (union + rh) nu e inca citita (grep-ul meu din
-  workflow nu prindea codurile ANSI). Deci pasul: kernel-tests ruleaza
-  cargo build pe rust-server si prinde eroarea cu curatare ANSI in
-  ::notice; apoi client real (mineflayer 1.16.5) prin rust-hybrid.yml.
-- commitul c2dd018 e doar nota LOOP — il las (fara tag, fara CI).
-- regula statului: totul pe GitHub, nimic in agent; 0/0/0/0 la final.
+
+## DONE90 (2026-12-27) — OxiMC COMPILABIL pe runner host: rc=0
+- workflow nou `.github/workflows/rust-server-hosted.yml` (tag rs-*):
+  build OxiMC cu erori curate (fara ANSI), vizibil prin API annotations
+  (blob logs blocate din sandbox — lecitie: PIPESTATUS, nu $?).
+- rs-3 → rc=101 + eroarea exacta: E0282 chunk.rs:108 `block_count`
+  (16*16*4, tip ambiguu la to_be_bytes). rs-4 → **rc=0** VERDE:
+  https://github.com/Game-Nation/horasio/actions/runs/52039162360
+- fix 1 linie pe chunk.rs (`: i32`) = corectie pe lane-ul celuilalt agent
+  (mandat: "corecteaza-l daca e gresit, nu te certa"); raport pe #68:
+  https://github.com/Game-Nation/horasio/issues/68#issuecomment-8108882616
+- warning ramas: entity_id never read (benign).
+- % functional: ~85% → ~86% (compilare OxiMC = pas spre hibrid Rust).
+- NEXT (91): client real 1.16.5 contra OxiMC pe runner (protocol 754).
