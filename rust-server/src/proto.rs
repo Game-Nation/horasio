@@ -88,27 +88,33 @@ pub const COMPRESSION_THRESHOLD: usize = 256;
 /// our kernel (zlib-rs + frame cache); small bodies stay raw, same as
 /// vanilla.
 pub fn frame_zlib(id: i32, body: &[u8]) -> Vec<u8> {
+    // After Set Compression EVERY play frame carries the VarInt uncompressed
+    // size: 0 when the body stayed raw (below threshold), the real size when
+    // it is zlib. A raw frame() here would corrupt the client's stream --
+    // its zlib reader would eat the packet id as a size (the Z_DATA_ERROR
+    // we saw). The fail-closed path prefixes the raw body too.
+    let mut inner = Vec::with_capacity(body.len() + 10);
     if body.len() < COMPRESSION_THRESHOLD {
-        return frame(id, body);
+        write_varint(&mut inner, 0);
+        write_varint(&mut inner, id);
+        inner.extend_from_slice(body);
+    } else {
+        let bound = oxihybrid_packet_zlib::output_bound(body.len());
+        let mut zbuf = vec![0u8; bound];
+        let zlen = match oxihybrid_packet_zlib::deflate(body, &mut zbuf) {
+            Some(n) => n,
+            None => {
+                // Compression failed: declared size = real size, raw body.
+                write_varint(&mut inner, body.len() as i32);
+                write_varint(&mut inner, id);
+                inner.extend_from_slice(body);
+            }
+        };
+        write_varint(&mut inner, body.len() as i32);
+        write_varint(&mut inner, id);
+        inner.extend_from_slice(&zbuf[..zlen]);
     }
-    let bound = oxihybrid_packet_zlib::output_bound(body.len());
-    let mut zbuf = vec![0u8; bound];
-    let zlen = match oxihybrid_packet_zlib::deflate(body, &mut zbuf) {
-        Some(n) => n,
-        None => return frame(id, body), // fail-closed: trimitem necomprimat
-    };
-    let mut out = Vec::with_capacity(zlen + body.len() / 8 + 10);
-    // packet length = varint(body-size) + varint(id) + zlib data
-    let inner_len_len = {
-        let mut n = 1;
-        let mut v = body.len() as u32;
-        while v >= 0x80 { v >>= 7; n += 1; }
-        n
-    };
-    let mut inner = Vec::with_capacity(zlen + 5);
-    write_varint(&mut inner, body.len() as i32);
-    write_varint(&mut inner, id);
-    inner.extend_from_slice(&zbuf[..zlen]);
+    let mut out = Vec::with_capacity(inner.len() + 5);
     write_varint(&mut out, inner.len() as i32);
     out.extend_from_slice(&inner);
     out
@@ -212,9 +218,9 @@ mod tests {
         };
         assert_eq!(n, body.len());
         assert_eq!(&ubuf[..n], &body[..]);
-        // small bodies stay raw
+        // small bodies stay raw BUT carry the declared-size prefix (0)
         let small = frame_zlib(0x00, b"hi");
-        assert_eq!(small, frame(0x00, b"hi"));
+        assert_eq!(small, vec![0x03, 0x00, 0x00, b'h', b'i']);
     }
 
     #[test]
