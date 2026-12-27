@@ -290,7 +290,7 @@ jobs:
             echo '--- motor (stats+stream) ---'; grep -E "stats:|stream chunk" /tmp/oximc.log 2>/dev/null | tail -14
             echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
             echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
-            echo '--- bot ---'; tail -8 /tmp/bot.out 2>/dev/null
+            echo '--- bot ---'; grep -m1 -B1 -A6 -E "Error|error|kicked" /tmp/bot.out 2>/dev/null || tail -8 /tmp/bot.out 2>/dev/null
             echo '```'
             echo ''
             echo 'Binare: artefact `oximc-bins-linux-x64` + release `oximc-bins-20261227`.'

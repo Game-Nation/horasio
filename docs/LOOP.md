@@ -1141,3 +1141,17 @@
   salvare vanilla nu stocheaza block_count, deci derivarea e singura cale — fail-closed).
 - Lectie: payload-ul NBT si wire-ul au contracte DIFERITE (NBT nu are block_count) — roundtrip
   = decodare reala, nu recompletare din context.
+
+## FIX118c (2026-12-27) — reproduce LOCAL cu prismarine-chunk (npm permis): wire-ul NOU e CORECT, crash-ul = spawn ingropat
+- De-ce crash-a mineflayer pe rs-72/74: REPRODUS local (npm minecraft-protocol + prismarine-chunk,
+  replica exacta a encoderului in JS): wire-ul nostru multi-sectiune se DECODIFICA PERFECT
+  (80/80 verificari pe 5 chunk-uri cu coordonate negative: grass/stone/bedrock/air la
+  inaltimile generate; Int16/BE/4bpp varint/uint32 pairs toate corecte).
+- CAUZA REALA: 0x35 position trimitea y=5.0 hardcodat (teren vechi flat) + zombie la y=4 —
+  cu dealuri (col (8,8) pana la 32) jucatorul spawneaza INGROPAT -> fizica mineflayer moare.
+  FIX: practice_ground_y() = column_heights(0,0)[8*16+8] pentru 0x35, zombie, player_pos;
+  0x42 Spawn Position corectat z<<26 -> z<<12 (wiki.vg; busola punea z gresit).
+- Bonus proba: encoderul nostru 4bpp = vanilla-compatible (4|64, fara padding; BitArrayNoSpan
+  LSB-first per long confirmat citind sursa prismarine — ce foloseste mineflayer).
+- Lectie consemnata: terenul nou NU poate schimba doar chunk-uri — spawn-ul clientului
+  trebuie sa calareasca pe worldgen (y = coloana, nu constanta).

@@ -51,6 +51,15 @@ pub struct Session {
 pub const ZOMBIE_TYPE: i32 = 102;
 pub const ZOMBIE_ID: i32 = 9001;
 
+/// Feet Y for anything spawning at the practice spot: one above the grass
+/// block of the noise terrain. With the flat stand-in this was a constant 5;
+/// with real hills the spawn must ride the worldgen or clients spawn buried
+/// (mineflayer physics dies on a player inside blocks).
+fn practice_ground_y() -> f64 {
+    crate::chunk::column_heights(0, 0)[8 * 16 + 8] as f64
+}
+
+
 #[derive(PartialEq, Debug)]
 pub enum State {
     Handshaking,
@@ -123,7 +132,7 @@ impl Session {
             entity_id: 1,
             mob_hits: 0,
             last_keepalive: std::time::Instant::now(),
-            player_pos: std::sync::Arc::new(std::sync::Mutex::new((8.5, 5.0, 8.5))),
+            player_pos: std::sync::Arc::new(std::sync::Mutex::new((8.5, practice_ground_y(), 8.5))),
             running: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
             sent_chunks: std::collections::HashSet::new(),
             out: Vec::with_capacity(16 * 1024),
@@ -368,7 +377,7 @@ impl Session {
         // world until it is told where it is standing.
         let mut b = Vec::new();
         b.extend_from_slice(&8.5f64.to_be_bytes()); // x
-        b.extend_from_slice(&5.0f64.to_be_bytes()); // y (above the grass at 4)
+        b.extend_from_slice(&practice_ground_y().to_be_bytes()); // feet on the noise terrain
         b.extend_from_slice(&8.5f64.to_be_bytes()); // z
         b.extend_from_slice(&0f32.to_be_bytes()); // yaw
         b.extend_from_slice(&0f32.to_be_bytes()); // pitch
@@ -379,7 +388,10 @@ impl Session {
         // 0x42 Spawn Position -- where a death respawns to; clients use it to
         // settle the compass before chunks arrive.
         let mut b = Vec::new();
-        let pos = ((8i64 & 0x3FF_FFFF) << 38) | ((8i64 & 0x3FF_FFFF) << 26) | (4i64 & 0xFFF);
+        // wiki.vg Set Spawn Position: x<<38 | z<<12 | y&0xFFF (the old z<<26
+        // put the compass in the wrong spot; x/z are 26-bit, y 12-bit).
+        let gy = crate::chunk::column_heights(0, 0)[8 * 16 + 8] as i64 - 1;
+        let pos = ((8i64 & 0x3FF_FFFF) << 38) | ((8i64 & 0x3FF_FFFF) << 12) | (gy & 0xFFF);
         write_long(&mut b, pos);
         self.send(0x42, &b)?;
 
@@ -445,7 +457,7 @@ impl Session {
         let running = std::sync::Arc::clone(&self.running);
         let comp_shared = std::sync::Arc::clone(&self.comp_shared);
         std::thread::spawn(move || {
-            let mut zombie = (10.5f64, 4.0f64, 8.5f64);
+            let mut zombie = (10.5f64, practice_ground_y(), 8.5f64);
             let mut tick: u64 = 0;
             while running.load(std::sync::atomic::Ordering::SeqCst) {
                 std::thread::sleep(std::time::Duration::from_millis(50));
@@ -498,7 +510,7 @@ impl Session {
         write_uuid(&mut b, most, least);
         write_varint(&mut b, ZOMBIE_TYPE);
         b.extend_from_slice(&10.5f64.to_be_bytes());
-        b.extend_from_slice(&4.0f64.to_be_bytes());
+        b.extend_from_slice(&practice_ground_y().to_be_bytes());
         b.extend_from_slice(&8.5f64.to_be_bytes());
         b.push(0); // yaw
         b.push(0); // pitch
