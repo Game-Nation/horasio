@@ -43,6 +43,12 @@ jobs:
           cargo test --release > /tmp/oximc-test.out 2>&1
           echo "test rc=$?" >> /tmp/oximc-test.out
           cd ..
+          # OxiMC NU se compileaza pe toolchain-ul de azi (build rc=101 la rh-1),
+          # iar cauza trebuie sa fie in raport, nu intr-un log pe care nu-l pot citi.
+          grep -aE "^error|^warning: unused|--&gt;|expected|cannot find|mismatched" /tmp/oximc-build.out | head -28 > /tmp/oximc-eroare.txt
+          # OxiMC NU se compileaza pe toolchain-ul de azi (build rc=101 la rh-1),
+          # cauza trebuie sa vina in raport, nu intr-un log nefolosibil.
+          grep -aE '^error|^warning|-->' /tmp/oximc-build.out | head -30 > /tmp/oximc-eroare.txt
           tail -3 /tmp/oximc-build.out
           grep -E "test result" /tmp/oximc-test.out | tail -3
 
@@ -110,6 +116,8 @@ jobs:
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             echo
+            echo '### de ce nu se compileaza OxiMC'
+            echo '\'
             echo '### build + test'
             echo '```'; tail -3 /tmp/oximc-build.out 2>/dev/null; grep -E "test result" /tmp/oximc-test.out 2>/dev/null | tail -2; echo '```'
             echo '### proba cu client'
