@@ -43,7 +43,7 @@ public final class ComputeBench {
         MemorySegment.copy(d, 0, nd, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(s, 0, ns, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(c, 0, nc, JAVA_DOUBLE, 0, n);
-        if (mode.equals("rustchunkalloc")) {
+        if (mode.equals("rustchunkalloc") || mode.equals("ffionly")) {
             int chunks = (n + CHUNK - 1) / CHUNK;
             ad = new MemorySegment[chunks]; asx = new MemorySegment[chunks]; ac = new MemorySegment[chunks]; ao = new MemorySegment[chunks];
             for (int k = 0; k < chunks; k++) {
@@ -81,6 +81,13 @@ public final class ComputeBench {
             long t0 = System.nanoTime();
             k = run(mode, d, s, c, hout, h, nd, ns, nc, no, n, 0.6);
             t[q] = (System.nanoTime() - t0) / (double) n;
+        }
+        if (mode.equals("ffionly")) {
+            k = 0;
+            for (int q = 0; q < ao.length; q++) {
+                int len = Math.min(CHUNK, n - q * CHUNK);
+                for (int i = 0; i < len; i++) k += ao[q].get(JAVA_BYTE, i);
+            }
         }
         java.util.Arrays.sort(t);
         System.out.printf("COMPUTE mode=%s chunk=%d pad=%d align=%d n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, CHUNK, PAD, ALIGN, n, reps, t[reps / 2], k, sink);
@@ -141,6 +148,14 @@ public final class ComputeBench {
                     for (int i = 0; i < len; i++) k += ao[q].get(JAVA_BYTE, i);
                 }
                 return k;
+            }
+            case "ffionly": {
+                // FFI calls only inside the timer; the checksum sum is computed outside the timer by the caller.
+                for (int q = 0; q < ad.length; q++) {
+                    int len = Math.min(CHUNK, n - q * CHUNK);
+                    h.invokeExact(ad[q], asx[q], ac[q], ao[q], (long) len, maxV);
+                }
+                return 0;
             }
             default: throw new IllegalArgumentException(mode);
         }

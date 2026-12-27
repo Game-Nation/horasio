@@ -32,14 +32,18 @@ jobs:
           set +e
           : > result.txt
           # Compute-dense kernel (32 sqrt steps per entity): see arms below.
-          # New arms only: diagnostic for missing warm-up-50 arm of 52143710633. Runs 8k per-block warm-up 50 x3, each output to its own file w50_N.txt, prints exit code and last 3 lines as notices. Nothing else.
+          # New arms only: FFI-only timing (sum moved outside the timer), per-block allocation, native lib, 1M. 8k warm-up 5 and 50, 16k warm-up 5, 3 JVMs each. Tests whether the Java sum loop caused the 33-65 ns spread.
           RUSTFLAGS="-C target-cpu=native" cargo build --release --manifest-path rust/Cargo.toml --target-dir rust/target-native >> result.txt 2>&1; rc=$?
           javac -d out PipelineBench.java NoCopyBench.java ChunkBench.java ComputeBench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 50 8192 0 64 > w50_1.txt 2>&1; rc=$?; echo "::notice::W50_1 RC=$rc"; tail -n 3 w50_1.txt | sed "s/^/W50_1: /" | cut -c1-200; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 50 8192 0 64 > w50_2.txt 2>&1; rc=$?; echo "::notice::W50_2 RC=$rc"; tail -n 3 w50_2.txt | sed "s/^/W50_2: /" | cut -c1-200; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 50 8192 0 64 > w50_3.txt 2>&1; rc=$?; echo "::notice::W50_3 RC=$rc"; tail -n 3 w50_3.txt | sed "s/^/W50_3: /" | cut -c1-200; fi
-          for f in w50_1.txt w50_2.txt w50_3.txt; do echo "::notice::FILE $f"; grep -a -E "COMPUTE|rror|xception" $f | cut -c1-160 | sed "s/^/::notice::/"; done
-          true
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 5 8192 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 5 8192 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 5 8192 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 50 8192 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 50 8192 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 50 8192 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 5 16384 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 5 16384 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so ffionly 5 16384 0 64 > ffo.txt 2>&1; rc=$?; grep -a -E "COMPUTE|rror|xception" ffo.txt | cut -c1-170 | sed "s/^/::notice::/"; fi
           exit $rc
       - name: summary
         if: always()
