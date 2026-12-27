@@ -34,9 +34,13 @@ forma finală (fără mods Java):          forma de tranziție (cu mods+plugins 
   TRANZIȚIE — prin el curg kernel-urile Rust în serverul tău cu 20 mods + 14 plugins.
 - **Punctul de sfârșit**: motorul OxiMC încarcă direct **moduri native Rust**
   (kernels = deja 21) și lumea proprie; Mohist rămâne doar până acolo.
-- **Launcher-jar subțire** (opțional, pentru hosturi care cer un .jar): un shim
-  de o clasă care pornește binarul nativ — implementabil într-un loop; nu e
-  serverul, doar ambalajul.
+- **Launcher-jar subțire — GATA, TESTAT** (rs-31, run 52076878278):
+  `oximc-launcher.jar` (la release `oximc-bins-20261227`) — un shim de o
+  clasă care pornește binarul nativ, îl ține viu (restart la crash la 3 s),
+  acceptă port gol (25567 -> 0.0.0.0:25567) și poate porni și gate-ul pe
+  portul public (OXI_GATE_BIN/OXI_GATE_PORT). Test în CI: javac ok, jar ok,
+  motorul nativ pornit prin jar: port open=1. Hosturile care cer un .jar
+  primesc ambalajul; motorul rămâne Rust.
 
 ## 3. „Este maximul în Rust?" — onest: NU încă
 

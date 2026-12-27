@@ -873,3 +873,19 @@
   drum clar: compresie wiring, worldgen, save/load, redstone, mods
   native, catch-up. Ordine + regulă: fiecare = loop cu număr.
 - NEXT (103): compresie wiring (packet_zlib kernel, −39% CPU) în OxiMC.
+
+## START103 (2026-12-27) — owner: alt program... de ex .jar? ambalajul jar pentru hosturi
+
+## DONE103 (2026-12-27) — LAUNCHER JAR SUBȚIRE: GATA, TESTAT (rs-31)
+- întrebarea: dacă produsul = binar nativ, ce primesc hosturile care cer
+  un .jar? Răspuns: oximc-launcher.jar — shim de o clasă: pornește
+  binarul nativ, îl ține viu (restart la crash la 3 s), normalizează
+  portul gol (25567 -> 0.0.0.0:25567), poate porni gate-ul pe portul
+  public (env OXI_GATE_BIN/OXI_GATE_PORT).
+- rs-31 VERDE (run 52076878278): javac ok, jar construit, motorul
+  nativ pornit PRIN jar: port open=1; 2 fixuri pe drum (args pasate la
+  binar, port gol -> adresă). Jarul e la release oximc-bins-20261227.
+- răspunsul complet în FINAL-FORM.md §2: tranziția = gate binar + jar
+  Mohist; finalul = binar nativ (+ jar subțire opțional).
+- % functional: ~98% -> ~98.5% (ambalajul jar există și e testat).
+- NEXT (104): compresie wiring (packet_zlib kernel, minus 39% CPU) în OxiMC.
