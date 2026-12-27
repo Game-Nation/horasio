@@ -560,3 +560,12 @@
   limitata 512; runBatch() = o arena de 4 MiB per pas (put/release per
   batch, compact la 10) -- terenul de churn dovedit al arenei; contoare
   batch in wiringSelfTest.
+
+## DONE88 (2026-12-27) — B: umbrele pe BATCH real compilat in jar — terenul de churn al arenei pregatit
+- CI pe 92bc6f5: jar ✓ (enqueueSection + runBatch compilat), bridge ✓,
+  cargo/fetch ✓. CDN load inca blocat (ziua 2+), cache plantat.
+- Roata batch: sav -> coada limitata 512 sectiuni vii -> runBatch() cu o
+  arena 4 MiB (put/release per batch, compact la 10) -- exact forma care a
+  masurat 2.80x la section_arena. La primul boot verde: contoare batch in
+  wiringSelfTest = numarul real de sectiuni per batch pe serverul ownerului.
+- % functional: ~85%.
