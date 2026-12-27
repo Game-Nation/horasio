@@ -16,6 +16,10 @@ edition = "2021"
 name = "oxi-mc-server"
 path = "src/main.rs"
 
+[[bin]]
+name = "oxi-ping-gate"
+path = "src/bin/ping_gate.rs"
+
 [profile.release]
 lto = true
 codegen-units = 1

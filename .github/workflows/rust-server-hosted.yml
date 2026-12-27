@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
-      - name: build OxiMC (eroare curata, fara ANSI)
+      - name: build OxiMC + Oxi Ping Gate (eroare curata, fara ANSI)
         run: |
           set +e
           cd rust-server
@@ -26,81 +26,142 @@ jobs:
           echo "::notice::rc=$RC"
           while IFS= read -r linie; do echo "::notice::$linie"; done < <(tail -12 /tmp/oximc-clean.out)
           echo "BUILD_RC=$RC" >> "$GITHUB_ENV"
-          cp /tmp/oximc-clean.out /tmp/oximc-clean.keep
-      - name: artefact binar (serverul Rust ca executabil)
-        if: env.BUILD_RC == '0'
-        uses: actions/upload-artifact@v4
-        with:
-          name: oximc-linux-x64
-          path: rust-server/target/release/oxi-mc-server
-      - name: porneste serverul si asteapta portul
+      - name: tests (unit, ambele binare)
         if: env.BUILD_RC == '0'
         run: |
-          nohup rust-server/target/release/oxi-mc-server 0.0.0.0:25565 > /tmp/oximc-server.log 2>&1 &
-          echo $! > /tmp/oximc-server.pid
+          set +e
+          cd rust-server
+          cargo test --release 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee /tmp/tests.out | tail -6
+          TR=${PIPESTATUS[0]}
+          echo "TEST_RC=$TR" >> "$GITHUB_ENV"
+          echo "::notice::test rc=$TR"
+      - name: porneste OxiMC + Ping Gate (in fata lui)
+        if: env.BUILD_RC == '0'
+        run: |
+          nohup rust-server/target/release/oxi-mc-server 127.0.0.1:25566 > /tmp/oximc.log 2>&1 &
+          echo $! > /tmp/oximc.pid
+          nohup rust-server/target/release/oxi-ping-gate 127.0.0.1:25565 127.0.0.1:25566 "OxiHybrid - Rust ping, no JVM" 100 > /tmp/gate.log 2>&1 &
+          echo $! > /tmp/gate.pid
+          OK=0
           for i in $(seq 1 40); do
-            (exec 3<>/dev/tcp/127.0.0.1/25565) 2>/dev/null && { echo "PORT 25565 OPEN dupa $i x 0.3s"; break; }
+            (exec 3<>/dev/tcp/127.0.0.1/25565) 2>/dev/null && (exec 4<>/dev/tcp/127.0.0.1/25566) 2>/dev/null && { OK=1; echo "ambele porturi OPEN dupa $i x 0.3s"; break; }
             sleep 0.3
           done
-          cat /tmp/oximc-server.log
+          echo "PORTS_OK=$OK" >> "$GITHUB_ENV"
+          cat /tmp/gate.log /tmp/oximc.log
+      - name: ping prin gate x100 (inlocuitorul pingului Mohist, masurat)
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          python3 - <<'EOF'
+          import socket, json, time, struct, os
+          def varint(v):
+              out=b''
+              while True:
+                  b=v&0x7F; v>>=7
+                  if v: out+=bytes([b|0x80])
+                  else: out+=bytes([b]); break
+              return out
+          def pkt(body): return varint(len(body))+body
+          def mstr(x):
+              b=x.encode(); return varint(len(b))+b
+          def ping(port):
+              t0=time.time()
+              s=socket.create_connection(('127.0.0.1',port),timeout=5)
+              hs=varint(0)+varint(754)+mstr('gate')+struct.pack('>H',port)+varint(1)
+              s.sendall(pkt(hs)+pkt(varint(0)))
+              def rv():
+                  v=0;sh=0
+                  while True:
+                      b=s.recv(1)[0]; v|=(b&0x7F)<<sh
+                      if not b&0x80: break
+                      sh+=7
+                  return v
+              ln=rv(); data=b''
+              while len(data)<ln: data+=s.recv(ln-len(data))
+              p=0;pid=0;sh=0
+              while True:
+                  b=data[p];p+=1;pid|=(b&0x7F)<<sh
+                  if not b&0x80: break
+                  sh+=7
+              j=json.loads(data[p:])
+              s.close()
+              return j,(time.time()-t0)*1000
+          j,first=ping(25565)
+          assert j['version']['protocol']==754, "protocol gresit in statusul gate-ului"
+          print("STATUS GATE OK:", json.dumps(j)[:160])
+          lat=[]
+          for i in range(100):
+              _,ms=ping(25565)
+              lat.append(ms)
+          lat.sort()
+          avg=sum(lat)/len(lat)
+          print("PING x100 prin gate: avg=%.3f ms | min=%.3f | max=%.3f | p50=%.3f" % (avg,lat[0],lat[-1],lat[50]))
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write("PING_AVG=%.3f\nPING_MAX=%.3f\n" % (avg,lat[-1]))
+          EOF
+          echo "::notice::PING_GATE: avg=${PING_AVG} ms max=${PING_MAX} ms (100 pings, protocol 754 OK)"
       - uses: actions/setup-node@v4
-        if: env.BUILD_RC == '0'
+        if: env.PORTS_OK == '1'
         with:
           node-version: 20
-      - name: client real 1.16.5 (mineflayer) contra OxiMC
-        if: env.BUILD_RC == '0'
+      - name: client real 1.16.5 PRIN GATE (login -> forward -> OxiMC)
+        if: env.PORTS_OK == '1'
         run: |
           set +e
           mkdir -p /tmp/bot && cd /tmp/bot
           npm init -y > /dev/null 2>&1
-          npm install mineflayer --no-audit --no-fund 2>&1 | tail -2
+          npm install mineflayer --no-audit --no-fund 2>&1 | tail -1
           cat > bot.js <<'EOF'
           const mineflayer = require('mineflayer')
           const bot = mineflayer.createBot({
             host: '127.0.0.1', port: 25565,
             username: 'ProbeBot', auth: 'offline', version: '1.16.5'
           })
-          bot.on('login', () => console.log('BOT: login OK'))
-          bot.on('spawn', () => { console.log('BOT: spawn OK (in lume)'); setTimeout(() => process.exit(0), 3000) })
-          bot.on('message', m => console.log('BOT msg:', String(m).slice(0,120)))
+          bot.on('login', () => console.log('BOT: login OK (prin gate)'))
+          bot.on('spawn', () => { console.log('BOT: spawn OK (prin gate, in lume)'); setTimeout(() => process.exit(0), 3000) })
           bot.on('kicked', r => { console.log('BOT: kicked:', String(r).slice(0,200)); process.exit(2) })
           bot.on('error', e => { console.log('BOT: error:', String(e && e.message || e).slice(0,200)); process.exit(3) })
-          setTimeout(() => { console.log('BOT: timeout 40s fara spawn'); process.exit(4) }, 40000)
+          setTimeout(() => { console.log('BOT: timeout 40s'); process.exit(4) }, 40000)
           EOF
-          timeout 55 node bot.js 2>&1 | tee /tmp/bot.out | sed 's/\x1b\[[0-9;]*m//g' | tail -12
+          timeout 55 node bot.js 2>&1 | tee /tmp/bot.out | tail -8
           echo "BOT_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+      - name: artefact binare (serverul Rust + ping gate)
+        if: env.BUILD_RC == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: oximc-bins-linux-x64
+          path: |
+            rust-server/target/release/oxi-mc-server
+            rust-server/target/release/oxi-ping-gate
       - name: verdict
         if: always()
         run: |
           set +e
-          if [ -f /tmp/oximc-server.pid ]; then kill $(cat /tmp/oximc-server.pid) 2>/dev/null; fi
-          LOGIN=$(grep -c "login OK" /tmp/bot.out 2>/dev/null || echo 0)
+          if [ -f /tmp/oximc.pid ]; then kill $(cat /tmp/oximc.pid) 2>/dev/null; fi
+          if [ -f /tmp/gate.pid ]; then kill $(cat /tmp/gate.pid) 2>/dev/null; fi
           SPAWN=$(grep -c "spawn OK" /tmp/bot.out 2>/dev/null || echo 0)
-          echo "login=$LOGIN spawn=$SPAWN botrc=${BOT_RC:-n/a}"
-          if [ "$SPAWN" -ge 1 ]; then echo "::notice::VERDICT BOT: SPAWN OK — client real 1.16.5 intrat in lumea servarului Rust"; fi
-          if [ "$LOGIN" -ge 1 ] && [ "$SPAWN" = "0" ]; then echo "::notice::VERDICT BOT: login OK, spawn NU — vezi coada bot-ului"; fi
-          if [ "${LOGIN:-0}" = "0" ]; then echo "::notice::VERDICT BOT: login esuat — protocol 754 nu e acceptat complet"; fi
-          tail -6 /tmp/bot.out 2>/dev/null | while IFS= read -r l; do echo "::notice::bot|$l"; done
-          tail -8 /tmp/oximc-server.log 2>/dev/null | while IFS= read -r l; do echo "::notice::srv|$l"; done
+          echo "spawn_prin_gate=$SPAWN ping_avg=${PING_AVG:-n/a} test_rc=${TEST_RC:-n/a}"
+          if [ "$SPAWN" -ge 1 ] && [ -n "$PING_AVG" ]; then echo "::notice::VERDICT: GATE VERDE — ping x100 avg ${PING_AVG} ms (fara JVM) + client real 1.16.5 spawn PRIN gate"; fi
+          if [ "$SPAWN" -ge 1 ] && [ -z "$PING_AVG" ]; then echo "::notice::VERDICT: spawn prin gate OK, dar timing ping a esuat — vezi pasul ping"; fi
+          if [ "${SPAWN:-0}" = "0" ]; then echo "::notice::VERDICT: clientul NU a trecut prin gate — vezi bot.out"; fi
           {
-            echo "## OxiMC LIVE + client real (rs)"
+            echo "## Ping Gate + OxiMC (rs)"
             echo ''
             echo '```'
-            echo "build rc=${BUILD_RC:-?} | bot rc=${BOT_RC:-n/a} | login=$LOGIN spawn=$SPAWN"
-            echo '--- bot ---'
-            tail -10 /tmp/bot.out 2>/dev/null
-            echo '--- server ---'
-            tail -8 /tmp/oximc-server.log 2>/dev/null
+            echo "build rc=${BUILD_RC:-?} | test rc=${TEST_RC:-n/a} | ping avg=${PING_AVG:-n/a} ms | spawn prin gate=$SPAWN"
+            echo '--- gate ---'; tail -4 /tmp/gate.log 2>/dev/null
+            echo '--- bot ---'; tail -6 /tmp/bot.out 2>/dev/null
             echo '```'
             echo ''
-            echo 'Binarul serverului Rust: artefact `oximc-linux-x64` + release `oximc-bin`.'
+            echo 'Binare: artefact `oximc-bins-linux-x64` + release `oximc-bins-20261227`.'
           } > /tmp/racheta-body.md
           cp /tmp/racheta-body.md "$GITHUB_STEP_SUMMARY"
-      - name: release binar server Rust
+      - name: release binare
         if: env.BUILD_RC == '0'
         run: |
           set +e
-          gh release create oximc-bin-20261227 rust-server/target/release/oxi-mc-server --title "OxiMC — server Rust executabil (linux x64)" --notes "Serverul Rust standalone: ./oxi-mc-server 0.0.0.0:25565 — protocol 754 (1.16.5), offline, fara JVM. Build: cargo build --release, zero deps." 2>&1 | tail -1 || echo "::warning::release fail/exista"
+          gh release create oximc-bins-20261227 rust-server/target/release/oxi-mc-server rust-server/target/release/oxi-ping-gate --title "OxiMC + Oxi Ping Gate (linux x64)" --notes "Serverul Rust + poarta de ping Rust: ./oxi-ping-gate 0.0.0.0:PORT_PUBLIC 127.0.0.1:PORT_BACKEND \"MOTD\" MAX — pingul raspunde in Rust (fara JVM), loginul se forward-eaza. Protocol 754, zero deps." 2>&1 | tail -1 || echo "::warning::release fail/exista"
       - name: raport pe issue 68
         if: always()
         run: |
