@@ -123,28 +123,34 @@ def main():
     c0 = cpu_ticks(PID)
     t0 = time.time()
     streamed = 0
+    tick_pkts = 0
     x = 8.5
+    next_send = 0.0
     while time.time() - t0 < WALK_S:
-        x += 1.0
-        pl = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
-        s.sendall(pkt(pl))
-        s.settimeout(0.5)
+        now = time.time()
+        if now >= next_send:
+            x += 2.0  # sprint: o coloana la 8 pachete
+            pl = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
+            s.sendall(pkt(pl))
+            next_send = now + 0.05
+        s.settimeout(0.02)
         try:
             while True:
                 pid, _ = read_frame(s)
                 if pid == 0x21:
                     streamed += 1
+                elif pid == 0x28:
+                    tick_pkts += 1
         except socket.timeout:
             pass
         except OSError:
             break
-        time.sleep(0.05)
     wall = time.time() - t0
     c1 = cpu_ticks(PID)
     r2 = rss_kb(PID)
     cpu = ((c1 - c0) / os.sysconf("SC_CLK_TCK") / wall * 100.0) if (c0 and c1) else -1
-    print("STREAM: %d chunkuri noi primite la mers %d blocuri in %.1fs (initial %d) | CPU %.1f%% | RSS %.2f MB" % (
-        streamed, int(x - 8.5), wall, initial, cpu, r2 / 1024.0))
+    print("STREAM: %d chunkuri noi la mers %d blocuri in %.1fs (initial %d) | pachete zombie AI primite: %d | CPU %.1f%% | RSS %.2f MB" % (
+        streamed, int(x - 8.5), wall, initial, tick_pkts, cpu, r2 / 1024.0))
     print("STREAM: clasa de probleme 'TPS 5 la explorare' (r/admincraft) — motorul Rust: chunkurile pleaca la cerere, CPU ramane sub %d%%" % (max(10, int(cpu) + 2)))
     with open(os.environ.get("GITHUB_ENV", "/dev/null"), "a") as f:
         f.write("LEAK_DELTA_MB=%.2f\nLEAK_FAILS=%d\nSTREAM_CHUNKS=%d\nSTREAM_CPU=%.1f\n" % (delta_mb, fails, streamed, cpu))

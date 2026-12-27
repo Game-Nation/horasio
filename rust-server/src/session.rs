@@ -12,7 +12,11 @@ use std::net::TcpStream;
 pub const PROTOCOL_754: i32 = 754;
 
 pub struct Session {
-    pub stream: TcpStream,
+    /// The client socket behind one mutex: the session thread and the tick
+    /// thread both write, and TCP frames must never interleave mid-frame.
+    /// (The hybrid analogue of "overlapping patches" -- here it is one lock,
+    /// not two projects editing the same file.)
+    pub stream: std::sync::Arc<std::sync::Mutex<TcpStream>>,
     pub state: State,
     pub username: String,
     pub entity_id: i32,
@@ -79,7 +83,7 @@ fn read_packet(stream: &mut TcpStream) -> std::io::Result<Option<(i32, Vec<u8>)>
 impl Session {
     pub fn new(stream: TcpStream) -> Self {
         Session {
-            stream,
+            stream: std::sync::Arc::new(std::sync::Mutex::new(stream)),
             state: State::Handshaking,
             username: String::new(),
             entity_id: 1,
@@ -92,16 +96,21 @@ impl Session {
     }
 
     fn send(&mut self, id: i32, body: &[u8]) -> std::io::Result<()> {
+        use crate::proto::frame;
         let packet = frame(id, body);
-        self.stream.write_all(&packet)?;
-        self.stream.flush()
+        let mut s = self.stream.lock().unwrap();
+        s.write_all(&packet)?;
+        s.flush()
     }
 
     /// The whole conversation. Returns when the client leaves or the stream ends.
     pub fn run(mut self) -> std::io::Result<()> {
         let _guard = RunGuard(std::sync::Arc::clone(&self.running));
+        // The read side is this thread's own clone; the write side goes
+        // through the shared mutex, from here and from the tick thread.
+        let mut reader = self.stream.lock().unwrap().try_clone()?;
         loop {
-            let (id, body) = match read_packet(&mut self.stream)? {
+            let (id, body) = match read_packet(&mut reader)? {
                 Some(p) => p,
                 None => return Ok(()),
             };
@@ -330,11 +339,10 @@ impl Session {
         // ticks the client gets 0x4E so its clock never drifts. This is the
         // smallest real engine loop a server can have -- and the CPU it burns
         // is what the mobile-bot bench measures.
-        let stream = self.stream.try_clone()?;
+        let stream = std::sync::Arc::clone(&self.stream);
         let player_pos = std::sync::Arc::clone(&self.player_pos);
         let running = std::sync::Arc::clone(&self.running);
         std::thread::spawn(move || {
-            let mut tick_stream = stream;
             let mut zombie = (10.5f64, 4.0f64, 8.5f64);
             let mut tick: u64 = 0;
             while running.load(std::sync::atomic::Ordering::SeqCst) {
@@ -365,13 +373,16 @@ impl Session {
                     b.push(0); // yaw
                     b.push(0); // pitch
                     b.push(1); // on ground
-                    let _ = write_all_frame(&mut tick_stream, 0x28, &b);
+                    let mut guard = stream.lock().unwrap();
+                    let _ = write_all_frame(&mut guard, 0x28, &b);
+                    drop(guard);
                 }
                 if tick % 20 == 0 {
                     let mut b = Vec::new();
                     write_long(&mut b, tick as i64); // world age
                     write_long(&mut b, 6000); // noon, forever
-                    let _ = write_all_frame(&mut tick_stream, 0x4E, &b);
+                    let mut guard = stream.lock().unwrap();
+                    let _ = write_all_frame(&mut guard, 0x4E, &b);
                 }
             }
         });
@@ -460,6 +471,7 @@ impl Session {
             let cx = x.div_euclid(16.0) as i32;
             let cz = z.div_euclid(16.0) as i32;
             if self.sent_chunks.insert((cx, cz)) {
+                eprintln!("[oximc] stream chunk ({}, {}) catre {}", cx, cz, self.username);
                 let body = chunk::chunk_data_body(cx, cz);
                 self.send(0x21, &body)?;
                 let mut b = Vec::new();
