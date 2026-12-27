@@ -177,3 +177,5 @@ cu hash verificat.*
 **COST CURVE (rs-27/28, loop100-101)**: **5 jucători = +0.02 MB** față de 1; **per-cap SCADE**: 6.406 → 1.283 → 0.333 → **0.148 MB/jucător** la 50 (43× mai ieftin); CPU/cap 0.125% → 0.072%. Mohist: 76 MB/cap la 100 = **515× mai scump per cap**. RSS revine exact după deconectări.
 
 **FORMA FINALĂ (loop102)**: vezi [`docs/FINAL-FORM.md`](docs/FINAL-FORM.md) — binar nativ Rust + oximc-launcher.jar subțire gata-testat (pornește motorul prin jar, restart-on-crash, gate pe portul public; la release oximc-bins-20261227). Hosturile care cer .jar primesc ambalajul; motorul rămâne Rust.
+
+**AUDIT COMPLET (rs-32, loop104)**: [`docs/BENCH-INDEX.md`](docs/BENCH-INDEX.md) — toate măsurătorile în 1 loc (motor live 13 run-uri verificate success + kernels + shell), 42 releases / 196 tags / 21 kernels / 3 binare. **Lume variată** (surface_height per chunk) = pas worldgen 1.

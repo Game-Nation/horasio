@@ -889,3 +889,21 @@
   Mohist; finalul = binar nativ (+ jar subțire opțional).
 - % functional: ~98% -> ~98.5% (ambalajul jar există și e testat).
 - NEXT (104): compresie wiring (packet_zlib kernel, minus 39% CPU) în OxiMC.
+
+## START104 (2026-12-27) — owner: verifică toate releases/bench-uri/proiecte/tags = tot în 1; Mohist rămâne? dacă da, facem treaba
+
+## DONE104 (2026-12-27) — AUDIT COMPLET VERDE + BENCH-INDEX + LUME VARIATĂ (pas worldgen)
+- audit prin API: **42 releases, 196 tags, 21 kernels, 3 binare** la
+  release (server+gate+launcher-jar); **10 run-uri cheie reverificate =
+  success**. Consolidație în `docs/BENCH-INDEX.md` — TOATE măsurătorile
+  în 1 tabel pe categorii (motor live / kernels / shell), fiecare cu run.
+- răspunsul Mohist: **DA, hibridul rămâne fixat pe shell Mohist** pentru
+  mods+plugins (ale tale, neatinse) — gate în față + agent kernels; asta
+  e TRANZIȚIA documentată în FINAL-FORM. Facem treaba = pas worldgen:
+  **lume variată** — surface_height(cx,cz) = 4..6 deterministic per chunk
+  (0,0 rămâne 4), biome-urile și înălțimile variază; spawn flows neatinse.
+- rs-32 VERDE (run 52078068218): 13+6 teste (test nou: coloane diferite =
+  bytes diferite), 100/100 boti, RSS 6.6 MB, ping 0.198 ms, join/combat/
+  leak/curve păstrate. Build rc=0.
+- % functional: ~98.5% -> ~99% (audit închis + worldgen pas 1).
+- NEXT (105): wiring compresie (packet_zlib) sau save/load region.
