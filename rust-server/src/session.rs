@@ -263,8 +263,8 @@ impl Session {
                 if name.is_empty() || name.len() > 16 {
                     return Ok(());
                 }
-                self.username = name;
                 println!("[oximc] login start: user={}", name);
+                self.username = name;
                 // Offline mode: the uuid is derived from the name by the same
                 // rule the client uses, so skins and shaders do not fight it.
                 // Set Compression (0x03, login): declares the threshold the
