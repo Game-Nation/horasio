@@ -44,6 +44,7 @@ on:
 #
 permissions:
   contents: write
+  issues: write
 #
 jobs:
   release:
@@ -111,6 +112,38 @@ jobs:
           bash tools/ci/build_mod.sh
           ls -l mods/oxihybrid-core/build/libs/
 #
+      - name: cauzele, postate pe #68
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+          SOAK_ISSUE: "68"
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set +e
+          {
+            echo "## RELEASE ${GITHUB_REF_NAME} — de ce a picat banda de jar"
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '### javac_check.sh (tail)'
+            echo '```'; tail -40 /tmp/javac.out 2>/dev/null; echo '```'
+            echo '### build_mod.sh (tail)'
+            echo '```'; tail -40 /tmp/buildmod.out 2>/dev/null; echo '```'
+            echo '### ce vede runner-ul'
+            echo '```'
+            echo "java: $(java -version 2>&1 | head -1)"
+            echo "fisiere java in mod: $(find mods/oxihybrid-core/src/main/java -name '*.java' | wc -l)"
+            echo "crate-uri: $(ls -1d native/kernels/*/ 2>/dev/null | wc -l)"
+            echo ".so construite: $(ls -1 native/target/release/*.so 2>/dev/null | wc -l)"
+            ls -1 native/target/release/*.so 2>/dev/null | sed 's#.*/##' | tr '\n' ' '
+            echo
+            echo '```'
+          } > /tmp/soak-body.md
+          SOAK_BODY=/tmp/soak-body.md python3 tools/live/soak-post.py
+          echo "post rc=$?"
+          exit 0
+
       - name: the jar is what it claims to be
         run: |
           JAR=mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar

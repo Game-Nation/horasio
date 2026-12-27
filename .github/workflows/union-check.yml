@@ -105,6 +105,9 @@ jobs:
       - name: raportul pe #68, cu cozile de log
         if: always()
         shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+          SOAK_ISSUE: "68"
         run: |
           set +e
           {
