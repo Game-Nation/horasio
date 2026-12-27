@@ -103,15 +103,12 @@ fn read_packet(stream: &mut TcpStream) -> io::Result<Option<Packet>> {
     Ok(Some(Packet { raw, id, payload: body[p..].to_vec() }))
 }
 
-/// Handshake payload: id 0x00, protocol VarInt, server address (string),
-/// port (u16 BE), next state (VarInt). Returns (protocol, next_state).
-/// The address is skipped: the gate does not route by hostname.
+/// Handshake payload, WITH the packet id already stripped by read_packet:
+/// protocol VarInt, server address (string), port (u16 BE), next state
+/// (VarInt). Returns (protocol, next_state). The address is skipped: the
+/// gate does not route by hostname.
 fn parse_handshake(payload: &[u8]) -> Option<(i32, i32)> {
     let mut p = 0usize;
-    if payload.is_empty() || payload[0] != 0x00 {
-        return None;
-    }
-    p += 1;
     let mut varint_at = |p: &mut usize| -> Option<i32> {
         let mut value: i32 = 0;
         let mut shift = 0u32;
@@ -298,8 +295,8 @@ mod tests {
 
     #[test]
     fn handshake_login_parses() {
-        // id 0x00, protocol 754, "gate", port 25565, next 2 (login)
-        let mut p = vec![0x00];
+        // payload dupa id: protocol 754, "gate", port 25565, next 2 (login)
+        let mut p = Vec::new();
         p.extend_from_slice(&varint_bytes(754));
         let addr = b"gate";
         p.extend_from_slice(&(addr.len() as u16).to_be_bytes());
@@ -311,7 +308,7 @@ mod tests {
 
     #[test]
     fn handshake_status_parses() {
-        let mut p = vec![0x00];
+        let mut p = Vec::new();
         p.extend_from_slice(&varint_bytes(754));
         let addr = b"gate";
         p.extend_from_slice(&(addr.len() as u16).to_be_bytes());
@@ -323,9 +320,9 @@ mod tests {
 
     #[test]
     fn handshake_truncated_is_rejected() {
-        assert_eq!(parse_handshake(&[0x00]), None);
         assert_eq!(parse_handshake(&[]), None);
-        assert_eq!(parse_handshake(&[0x01, 0xF2, 0x05]), None); // wrong id
+        assert_eq!(parse_handshake(&[0xF2]), None); // protocol truncated
+        assert_eq!(parse_handshake(&[0xF2, 0x05]), None); // no address
     }
 
     #[test]

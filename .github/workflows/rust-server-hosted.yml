@@ -143,7 +143,8 @@ jobs:
           set +e
           if [ -f /tmp/oximc.pid ]; then kill $(cat /tmp/oximc.pid) 2>/dev/null; fi
           if [ -f /tmp/gate.pid ]; then kill $(cat /tmp/gate.pid) 2>/dev/null; fi
-          SPAWN=$(grep -c "spawn OK" /tmp/bot.out 2>/dev/null || echo 0)
+          SPAWN=$(grep -ac "spawn OK" /tmp/bot.out 2>/dev/null)
+          SPAWN="${SPAWN:-0}"
           echo "spawn_prin_gate=$SPAWN ping_avg=${PING_AVG:-n/a} test_rc=${TEST_RC:-n/a}"
           if [ "$SPAWN" -ge 1 ] && [ -n "$PING_AVG" ]; then echo "::notice::VERDICT: GATE VERDE — ping x100 avg ${PING_AVG} ms (fara JVM) + client real 1.16.5 spawn PRIN gate"; fi
           if [ "$SPAWN" -ge 1 ] && [ -z "$PING_AVG" ]; then echo "::notice::VERDICT: spawn prin gate OK, dar timing ping a esuat — vezi pasul ping"; fi
