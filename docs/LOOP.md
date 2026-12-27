@@ -1264,3 +1264,5 @@
 
 ## START133 (2026-12-27) — owner: șterge cel vechi, pune tot în rust + pluginurile, pornește serverul (169.58.65.236:25574)
 - 25574 ACCESIBIL din sandbox (TCP OK) — serverul e pornit; lista runnerelor 403 (permisiune) → dispatch pe self-hosted ca sondă.
+
+## FIX133 — 404 la dispatch: capcana cunoscută din hold.yml (dispatch-only nedistribuibil) → push trigger pe propriul fișier

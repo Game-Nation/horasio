@@ -6,6 +6,9 @@ concurrency:
   group: live-deploy
   cancel-in-progress: false
 on:
+  push:
+    paths:
+      - ".github/workflows/live-deploy.yml"
   workflow_dispatch:
     inputs:
       mode:
