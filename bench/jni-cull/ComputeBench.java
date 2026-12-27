@@ -9,8 +9,12 @@ import static java.lang.foreign.ValueLayout.*;
 // Timer covers the kernel only; data staged outside the timer. C2 (-XX:-TieredCompilation) recommended.
 public final class ComputeBench {
     static long javaKernel(double[] d, double[] s, double[] c, byte[] out, int n, double maxV) {
+        return javaRange(d, s, c, out, 0, n, maxV);
+    }
+
+    static long javaRange(double[] d, double[] s, double[] c, byte[] out, int from, int to, double maxV) {
         long k = 0;
-        for (int i = 0; i < n; i++) {
+        for (int i = from; i < to; i++) {
             double sc = s[i] * c[i];
             double x = d[i];
             double di = d[i] * 0.01;
@@ -41,17 +45,44 @@ public final class ComputeBench {
                 FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE));
         long sink = 0;
         for (int w = 0; w < warm; w++) {
-            sink += mode.equals("java") ? javaKernel(d, s, c, hout, n, 0.6) : rustKernel(h, nd, ns, nc, no, n, 0.6);
+            sink += run(mode, d, s, c, hout, h, nd, ns, nc, no, n, 0.6);
         }
         double[] t = new double[reps];
         long k = 0;
         for (int q = 0; q < reps; q++) {
             long t0 = System.nanoTime();
-            k = mode.equals("java") ? javaKernel(d, s, c, hout, n, 0.6) : rustKernel(h, nd, ns, nc, no, n, 0.6);
+            k = run(mode, d, s, c, hout, h, nd, ns, nc, no, n, 0.6);
             t[q] = (System.nanoTime() - t0) / (double) n;
         }
         java.util.Arrays.sort(t);
         System.out.printf("COMPUTE mode=%s n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, n, reps, t[reps / 2], k, sink);
+    }
+
+    static final int CHUNK = 16384;
+
+    // "java"/"rust": one call over all n. "javachunk"/"rustchunk": same work split into 16k blocks (cache test).
+    static long run(String mode, double[] d, double[] s, double[] c, byte[] hout, MethodHandle h,
+                    MemorySegment nd, MemorySegment ns, MemorySegment nc, MemorySegment no, int n, double maxV) throws Throwable {
+        switch (mode) {
+            case "java": return javaKernel(d, s, c, hout, n, maxV);
+            case "rust": return rustKernel(h, nd, ns, nc, no, n, maxV);
+            case "javachunk": {
+                long k = 0;
+                for (int from = 0; from < n; from += CHUNK) k += javaRange(d, s, c, hout, from, Math.min(n, from + CHUNK), maxV);
+                return k;
+            }
+            case "rustchunk": {
+                long k = 0;
+                for (int from = 0; from < n; from += CHUNK) {
+                    int len = Math.min(CHUNK, n - from);
+                    h.invokeExact(nd.asSlice((long) from * 8, (long) len * 8), ns.asSlice((long) from * 8, (long) len * 8),
+                                  nc.asSlice((long) from * 8, (long) len * 8), no.asSlice(from, len), (long) len, maxV);
+                }
+                for (int i = 0; i < n; i++) k += no.get(JAVA_BYTE, i);
+                return k;
+            }
+            default: throw new IllegalArgumentException(mode);
+        }
     }
 
     static long rustKernel(MethodHandle h, MemorySegment d, MemorySegment s, MemorySegment c, MemorySegment out, int n, double maxV) throws Throwable {

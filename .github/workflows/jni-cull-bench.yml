@@ -32,18 +32,15 @@ jobs:
           set +e
           : > result.txt
           # Compute-dense kernel (32 sqrt steps per entity): see arms below.
-          # New arms only: rust built with target-cpu=native (AVX2 where present), 100k x3 and 1M x3; java 1M x3 for same-size comparison. Java 100k is unchanged by the rust flag and was already measured (52141809019), so not repeated.
+          # New arms only: 1M split into 16k blocks (cache test), rust native lib. Java-chunk and rust-chunk, 3 JVMs each. Earlier arms (52141983716) not repeated.
           RUSTFLAGS="-C target-cpu=native" cargo build --release --manifest-path rust/Cargo.toml --target-dir rust/target-native >> result.txt 2>&1; rc=$?
           javac -d out PipelineBench.java NoCopyBench.java ChunkBench.java ComputeBench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target-native/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target-native/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target-native/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so javachunk 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so javachunk 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so javachunk 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 >> result.txt 2>&1; rc=$?; fi
           # surface the tail as check annotations (log download is unreliable)
           grep -E "COMPUTE|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
