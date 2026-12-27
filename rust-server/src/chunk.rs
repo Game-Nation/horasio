@@ -105,7 +105,7 @@ pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
         // Section 0: y 0-15. Layers: bedrock y0, dirt y1-2, grass y3, air y4-15.
         // Palette: index 0 = air, 1 = bedrock, 2 = dirt, 3 = grass.
         // 4 bits per block is the minimum for a 4-entry palette.
-        let block_count = 16 * 16 * 4; // 1024 non-air blocks
+        let block_count: i32 = 16 * 16 * 4; // 1024 non-air blocks
         data.extend_from_slice(&block_count.to_be_bytes());
         data.push(4); // bits per block
         write_varint(&mut data, 4); // palette length (indirect palette)
