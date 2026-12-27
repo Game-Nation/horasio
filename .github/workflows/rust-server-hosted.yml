@@ -178,6 +178,12 @@ jobs:
           set +e
           BENCH_PORT=25565 SCALE_HOLD=8 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/cost_curve.py 2>&1 | tee /tmp/curve.out
           echo "::notice::CURVE: per-cap la 50 = ${CURVE_50_RSS:-?} MB ${CURVE_50_CPU:-?}% — de ${CURVE_DROP:-?}x mai ieftin per cap decat la 1"
+      - name: SYSCALLS - batch writer (Valence-style), syscw pe fir
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/join_syscalls.py 2>&1 | tee /tmp/sysc.out
+          echo "::notice::SYSCALLS: spawn burst = ${SYSCW_SPAWN:-?} write-syscalls (per-packet flush ar fi ~106)"
       - name: launcher jar subtire (pentru hosturi care cer .jar) + test
         if: env.BUILD_RC == '0'
         run: |
@@ -197,18 +203,12 @@ jobs:
               (exec 3<>/dev/tcp/127.0.0.1/25567) 2>/dev/null && { LOK=1; break; }
               sleep 0.3
             done
-            kill $LPID 2>/dev/null; pkill -f oxi-mc-server 2>/dev/null
+            kill $LPID 2>/dev/null; pkill -f "oxi-mc-server 0.0.0.0:25567" 2>/dev/null
             echo "LAUNCHER_OK=$LOK" >> "$GITHUB_ENV"
             echo "::notice::LAUNCHER JAR: javac ok, jar construit, porneste motorul nativ: port 25567 open=$LOK"
             head -3 /tmp/launch.out
             cp /tmp/oximc-launcher.jar "$GITHUB_WORKSPACE/oximc-launcher.jar"
           fi
-      - name: SYSCALLS - batch writer (Valence-style), syscw pe fir
-        if: env.PORTS_OK == '1'
-        run: |
-          set +e
-          BENCH_PORT=25565 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/join_syscalls.py 2>&1 | tee /tmp/sysc.out
-          echo "::notice::SYSCALLS: spawn burst = ${SYSCW_SPAWN:-?} write-syscalls (per-packet flush ar fi ~106)"
       - name: artefact binare (serverul Rust + ping gate + launcher jar)
         if: env.BUILD_RC == '0'
         uses: actions/upload-artifact@v4

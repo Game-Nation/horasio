@@ -95,7 +95,7 @@ impl Session {
             player_pos: std::sync::Arc::new(std::sync::Mutex::new((8.5, 5.0, 8.5))),
             running: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
             sent_chunks: std::collections::HashSet::new(),
-            out: Vec::with_capacity(64 * 1024),
+            out: Vec::with_capacity(16 * 1024),
         }
     }
 
@@ -110,13 +110,18 @@ impl Session {
     }
 
     /// One syscall for everything queued since the last dispatch boundary.
+    /// The buffer is taken out and replaced with a small fresh one so the
+    /// spawn-burst capacity does not stay parked per session (a hundred
+    /// idle sessions would otherwise hold ~15 MB of capacity).
     fn flush_out(&mut self) -> std::io::Result<()> {
-        if self.out.is_empty() {
+        let mut buf = std::mem::take(&mut self.out);
+        if buf.is_empty() {
             return Ok(());
         }
         let mut s = self.stream.lock().unwrap();
-        let res = s.write_all(&self.out).and_then(|_| s.flush());
-        self.out.clear();
+        let res = s.write_all(&buf).and_then(|_| s.flush());
+        drop(buf);
+        self.out = Vec::with_capacity(16 * 1024);
         res
     }
 
