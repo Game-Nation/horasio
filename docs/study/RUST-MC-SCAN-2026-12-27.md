@@ -34,3 +34,21 @@ Open the Apache/MIT server candidates (MorrowMC/Morrow, i098/ferrocraft, Lucasld
 - **Lucasldab/ichr** (Apache-2.0; Rust): terminal launcher for Minecraft Java. Launcher, not server. No performance relevance.
 
 Verdict for this pass: no server-side Rust code to take for 1.16.5 Forge. Next: look for a Rust Forge-1.16 or Bukkit-plugin-bridge repo; if none, record the negative result.
+
+## Pass 2: Forge/Bukkit/Paper bridges (GitHub search 2026-12-27, metadata only)
+
+Queries: forge 1.16.5 rust; bukkit plugin rust jni; minecraft server jni rust tick; spigot rust native; paper plugin rust.
+
+Most relevant to our goal (Forge 1.16.5 hybrid with Bukkit plugins, Rust for speed):
+
+| repo | stars | licence | what it is | use for us |
+|---|---|---|---|---|
+| RanggaGibran/gatotkacas | 4 | MIT | Paper 1.21+ plugin, entity culling with optional Rust JNI accelerator | MIT: copy allowed with NOTICE; **closest match** to our "Rust JNI for hot loop" idea. Version differs (1.21 vs 1.16.5): reimplement the culling logic, measure on our 1.16.5 |
+| DasEtwas/waterjet | 6 | LGPL-3.0 | Rust plugin generator and safe abstraction for Bukkit plugins (2020) | LGPL: idea only (link not copy); shows the safe-wrapper pattern |
+| xornusafe/rustlite | 0 | none | "Rust-inspired" Forge 1.16.5 mod | no licence: idea only; not a Rust-native implementation |
+| PLANETA9091/CRUSSTY | 6 | MIT | native C plugin platform, JVMTI agent, hot-patch | MIT; JVMTI route is not in our current design: study only |
+| chunkwake/core, SelaDevelopment/magnetite | 3 each | GPL-3.0 | Rust servers running Paper/Folia plugins | GPL: no copy; study the scheduling idea only |
+| SuperCoolMinecraftDevs/OmniRuntime | 1 | MIT | WASM host for Paper plugins | MIT; WASM route is a different architecture: study only |
+| rorychatt/rustmc-server | 2 | MIT | Rust server with Paper plugin compatibility | MIT; check whether it runs 1.16.5 before any use |
+
+Still no server that runs Forge 1.16.5 with Rust in the tick path. Next: read gatotkacas's JNI boundary code (MIT) and list the calls that cross it, then decide what to reimplement for our tick path.
