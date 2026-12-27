@@ -1261,3 +1261,6 @@
 ## START132 (2026-12-27) — owner: pune versiunea finală pe serverul nostru cu tot rust
 
 ## DONE132 (2026-12-27) — deploy/final: SERVER-FINAL-DEPLOY.md + deploy-final.sh + FINAL-PLUGIN-CHECKLIST.txt (43+6−11); release final-rp-20261227; sandbox fără ieșire la 169.58.65.236 (network policy) → owner execută 1 script; rollback 30s documentat
+
+## START133 (2026-12-27) — owner: șterge cel vechi, pune tot în rust + pluginurile, pornește serverul (169.58.65.236:25574)
+- 25574 ACCESIBIL din sandbox (TCP OK) — serverul e pornit; lista runnerelor 403 (permisiune) → dispatch pe self-hosted ca sondă.
