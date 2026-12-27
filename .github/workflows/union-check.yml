@@ -86,6 +86,14 @@ jobs:
           } > /tmp/throttle.out 2>&1
           tail -14 /tmp/throttle.out
 
+      - name: suprafata Rust masurata din simboluri JNI
+        shell: bash
+        run: |
+          set +e
+          GITHUB_WORKSPACE="$PWD" python3 tools/ci/surface-gate.py > /tmp/surface.out 2>&1
+          echo "surface rc=$?" >> /tmp/surface.out
+          tail -6 /tmp/surface.out
+
       - name: raportul pe #68, cu cozile de log
         if: always()
         shell: bash
@@ -104,6 +112,8 @@ jobs:
             echo '```'; tail -18 /tmp/javac.out 2>/dev/null; echo '```'
             echo '### build_mod.sh (cat (.so in jar)'
             echo '```'; tail -18 /tmp/buildmod.out 2>/dev/null; echo '```'
+            echo '### suprafata Rust (numarata din simboluri JNI)'
+            echo '```'; cat /tmp/surface.out 2>/dev/null; echo '```'
             echo '### poarta termica, test fara server'
             echo '```'; cat /tmp/throttle.out 2>/dev/null; echo '```'
           } > /tmp/union-body.md
