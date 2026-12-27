@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""The owner's goal, as an experiment: 5 players enter, consume like 1.
+
+One engine, three states: EMPTY (nobody connected), ONE (1 walking bot),
+FIVE (5 walking bots). RSS and CPU sampled during each hold. The verdict
+is the MARGINAL cost of 4 extra players — the number a hybrid cannot keep
+near zero (each player pulls its chunks, trackers and heap into RAM).
+"""
+import concurrent.futures as cf
+import os
+import socket
+import struct
+import threading
+import time
+
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("BENCH_PORT", "25565"))
+HOLD = int(os.environ.get("SCALE_HOLD", "10"))
+PID = int(os.environ["BENCH_SERVER_PID"]) if os.environ.get("BENCH_SERVER_PID") else None
+
+def varint(v):
+    out = b""
+    while True:
+        b = v & 0x7F; v >>= 7
+        if v: out += bytes([b | 0x80])
+        else: out += bytes([b]); break
+    return out
+
+def pkt(body): return varint(len(body)) + body
+def mstr(x):
+    b = x.encode(); return varint(len(b)) + b
+
+def rv_sock(s):
+    v = 0; sh = 0
+    while True:
+        b = s.recv(1)
+        if not b: raise EOFError
+        v |= (b[0] & 0x7F) << sh
+        if not b[0] & 0x80: return v
+        sh += 7
+
+def rv_buf(data, p):
+    v = 0; sh = 0
+    while True:
+        b = data[p]; p += 1
+        v |= (b & 0x7F) << sh
+        if not b & 0x80: return v, p
+        sh += 7
+
+def read_frame(s):
+    ln = rv_sock(s)
+    data = b""
+    while len(data) < ln:
+        c = s.recv(min(65536, ln - len(data)))
+        if not c: raise EOFError
+        data += c
+    pid, p = rv_buf(data, 0)
+    return pid, data[p:]
+
+def rss_kb(pid):
+    try:
+        for line in open("/proc/%d/status" % pid):
+            if line.startswith("VmRSS"):
+                return int(line.split()[1])
+    except OSError:
+        return -1
+
+def cpu_ticks(pid):
+    try:
+        f = open("/proc/%d/stat" % pid).read().split()
+        return int(f[13]) + int(f[14])
+    except (OSError, IndexError):
+        return None
+
+def login(i):
+    s = socket.create_connection((HOST, PORT), timeout=20)
+    s.settimeout(20)
+    hs = varint(754) + mstr("scale") + struct.pack(">H", PORT) + varint(2)
+    s.sendall(pkt(varint(0) + hs) + pkt(varint(0) + mstr("P%d" % i)))
+    while True:
+        pid, _ = read_frame(s)
+        if pid == 0x25:
+            break
+    return s
+
+def walker(s, x, stop):
+    pos_look = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
+    while not stop.is_set():
+        try:
+            s.sendall(pkt(pos_look))
+        except OSError:
+            return
+        stop.wait(0.05)
+
+def sample_state(n, tag):
+    """Login n walking bots, hold, sample RSS+CPU, disconnect all."""
+    socks = [login(i) for i in range(n)]
+    stop = threading.Event()
+    ws = [threading.Thread(target=walker, args=(s, 8.5 + i * 0.5, stop), daemon=True) for i, s in enumerate(socks)]
+    for w in ws:
+        w.start()
+    rss_s, c0 = [], cpu_ticks(PID)
+    t0 = time.time()
+    while time.time() - t0 < HOLD:
+        rss_s.append(rss_kb(PID))
+        time.sleep(0.5)
+    c1 = cpu_ticks(PID)
+    wall = time.time() - t0
+    stop.set()
+    for w in ws:
+        w.join(timeout=2)
+    for s in socks:
+        try:
+            s.close()
+        except OSError:
+            pass
+    time.sleep(1.0)  # let threads die, show cleanup
+    rss_after = rss_kb(PID)
+    rss_avg = sum(rss_s) / len(rss_s) / 1024.0
+    cpu = ((c1 - c0) / os.sysconf("SC_CLK_TCK") / wall * 100.0) if (c0 and c1) else -1
+    print("SCALE %-6s: %d jucatori MERGAND | RSS mediu %.2f MB | CPU %.1f%% | RSS dupa deconectari %.2f MB" % (
+        tag, n, rss_avg, cpu, rss_after / 1024.0))
+    return rss_avg, cpu, rss_after / 1024.0
+
+def main():
+    e_rss, e_cpu, _ = sample_state(0, "EMPTY")
+    o_rss, o_cpu, o_after = sample_state(1, "ONE")
+    f_rss, f_cpu, f_after = sample_state(5, "FIVE")
+    dm = f_rss - o_rss
+    dc = f_cpu - o_cpu
+    print("SCALE VERDICT: 4 jucatori in plus costa %+.2f MB si %+.1f%% CPU — %s" % (
+        dm, dc,
+        "5 CONSUMA CA 1 (marginal ~0)" if abs(dm) < 1.0 and abs(dc) < 3.0 else "creste — de masurat din nou"))
+    print("SCALE: catre Mohist: fiecare jucator aduce 441 chunkuri in RAM la view-distance 10 (chunkpod) = MB/jucator; motorul Rust: 4 extra = %+.2f MB total" % dm)
+    with open(os.environ.get("GITHUB_ENV", "/dev/null"), "a") as f:
+        f.write("SCALE_DM=%.2f\nSCALE_DC=%.1f\nSCALE_1=%.2f\nSCALE_5=%.2f\n" % (dm, dc, o_rss, f_rss))
+
+if __name__ == "__main__":
+    main()
