@@ -10,6 +10,7 @@ library, no JVM: raw protocol 754, the same bytes a 1.16.5 client sends.
 
 import socket
 import struct
+import zlib
 import statistics
 import time
 import os
@@ -51,6 +52,16 @@ def read_varint_sock(s):
             return v
         sh += 7
 
+THRESH = [None]
+
+def rv_buf(data, p):
+    v = 0; sh = 0
+    while True:
+        b = data[p]; p += 1
+        v |= (b & 0x7F) << sh
+        if not b & 0x80: return v, p
+        sh += 7
+
 def read_frame(s):
     ln = read_varint_sock(s)
     if ln > 2_097_151:
@@ -61,17 +72,14 @@ def read_frame(s):
         if not chunk:
             raise EOFError("closed mid-frame")
         data += chunk
+    if THRESH[0] is not None:
+        p0 = 0
+        declared, p0 = rv_buf(data, p0)
+        if declared != 0:
+            data = zlib.decompress(data[p0:])
     p = 0
     pid = 0
     sh = 0
-    while True:
-        b = data[p]
-        p += 1
-        pid |= (b & 0x7F) << sh
-        if not b & 0x80:
-            break
-        sh += 7
-    return pid, data[p:]
 
 def login_bot(i):
     """Real path: handshake(next=2) + Login Start -> Login Success -> Join Game."""
@@ -83,6 +91,8 @@ def login_bot(i):
     s.sendall(pkt(varint(0) + hs) + pkt(varint(0) + mstr("Bot%03d" % i)))
     while True:  # login state
         pid, _ = read_frame(s)
+        if pid == 0x03:  # Set Compression: threshold already consumed by read_frame
+            continue
         if pid == 0x02:  # Login Success
             break
     joined = False

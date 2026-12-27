@@ -12,6 +12,7 @@
 import os
 import socket
 import struct
+import zlib
 import time
 
 HOST = "127.0.0.1"
@@ -49,6 +50,8 @@ def rv_buf(data, p):
         if not b & 0x80: return v, p
         sh += 7
 
+THRESH = [None]
+
 def read_frame(s):
     ln = rv_sock(s)
     data = b""
@@ -56,7 +59,18 @@ def read_frame(s):
         c = s.recv(min(65536, ln - len(data)))
         if not c: raise EOFError
         data += c
+    if THRESH[0] is not None:
+        p0 = 0
+        declared, p0 = rv_buf(data, p0)
+        if declared != 0:
+            data = zlib.decompress(data[p0:])
     pid, p = rv_buf(data, 0)
+    if pid == 0x03 and THRESH[0] is None and p < len(data):
+        try:
+            thr, _ = rv_buf(data, p)
+            THRESH[0] = thr
+        except Exception:
+            pass
     return pid, data[p:]
 
 def rss_kb(pid):
