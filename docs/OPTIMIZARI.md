@@ -71,3 +71,10 @@ read-only; ARR (ForgeRust) = doar idei. Auditul complet: [LICENSE-AUDIT.md](stud
   [matricea harvest→perf](study/HARVEST-TO-PERF-matrix.md) — fiecare proiect are README/LICENSE/AGENTS în [docs/study/](study/).
 - Read-only (fără copiat): Oxide, Coral, Infrarust, Pumpkin, SteelMC, Calcite, Temper (AGPL/GPL), KittyMC (no license), ForgeRust (ARR).
 - Copiat cu licență permisivă + atribuit: Valence (batching), FerrumC (arena/reuse), Horizon (zlib-rs disciplină), MCHPRS (net batch), Ferrite (item/cramming), R-700/RustForgeX (batch JNI discipline).
+
+## Plugin host v1 (loop119, rs-77)
+
+| piesa | sursa ideii | test | run |
+|---|---|---|---|
+| trait Plugin + registry + 6 comenzi | Valence (MIT) command dispatch + BeichenMC (MIT) plugin-host model | unit: fiecare comanda advertisement raspunde; unknown=None | rs-77 |
+| clientbound 0x0E System Message | wiki.vg 1.16.5 (ID confirmat din minecraft-data) | bench plugin_chat.py: /ping -> pong prin gate | rs-77 |

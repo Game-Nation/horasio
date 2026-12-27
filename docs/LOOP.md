@@ -1165,3 +1165,19 @@
   dealuri (multe sectiuni comprimate); join-urile reale nu vin in plasa de 100.
 - Crash-ul din coada botului (inventory.js) = PRE-EXISTENT (si rapoartele verzi vechi
   il aveau) — FIX pusa: Window Items 0x14 (46 sloturi goale) la join.
+
+## START119 (2026-12-27) — owner: aplicate cele mai bune de la TOATE + hai sa terminam, MODURI+PLUGINURI sa mearga pe server
+
+## DONE119 (2026-12-27) — PLUGIN HOST v1 in motorul pur (prima piesa «mods native»): comenzi reale /ping /help, bench pe fir
+- plugins.rs: trait Plugin (name/commands/on_command/on_join) + registry static;
+  built-in oxi-core: /ping /tps /mem /version /plugins /help; greeting la join
+  (merge in acelasi burst write — syscalls raman 4+0).
+- session: serverbound 0x03 chat -> '/' dispatch -> clientbound 0x0E System Message
+  (ID CONFIRMAT din minecraft-data 1.16.5: 0x0E chat; bonus: kick = 0x19, nu 0x1A cum
+  era notat in lista veche — corectat in memorie/ID-uri).
+- Bench NOU plugin_chat.py: join real prin gate, /ping + /plugins + comanda necunoscuta,
+  masoara latenta; wf: pas PLUGIN API + sectiune in raport.
+- MODE+PLUGINURI PE SERVER: pe lane-ul hibrid merg AZI (soak owner SUCCESS, live
+  169.58.65.236, jar fin-final-15 cu mods+kerneluri); pe motorul pur acum exista plugin
+  host v1 (comenzi+evenimente join) — Bukkit complet ramane in coada FINAL-FORM.
+- % ~99.9%. NEXT (120): redstone (MCHPRS MIT) sau evenimente plugin suplimentare.

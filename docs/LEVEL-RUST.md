@@ -24,6 +24,7 @@ Răspuns scurt: **DA pe infrastructură (rețea/compresie/persist/RAM/latență)
 | **Worldgen teren** | Pumpkin (GPL idei) / FerrumC (MIT) | ~~teren simplu~~ → **REPARAT (118)**: perlin clean-room 3 octave, dealuri 4..=32, layering vanilla, heightmaps pe coloane | **GATA (rs-69/70)**; paritatea vanilla completă (structuri/biome) = catch-up |
 | **Redstone** | MCHPRS (serverul de redstone din Rust, plot-uri pe thread) | zero redstone în motor | paritate minimă (repeater/torch/lampă) după MCHPRS-style |
 | **Mob AI completă** | Pumpkin (mob-ai vanilla 1.21) | doar zombie chase 20/s | pathfinding simplu + mai multe tipuri |
+| **Mods native (plugin host)** | BeichenMC (MIT) / Valence (MIT) | comenzi plugin v1 (ping/tps/mem/version/plugins/help) + on_join | **V1 GATA (rs-77)**; Bukkit complet = coada |
 | **Inventar / blocuri interact** | FerrumC/Pumpkin | chestii minime | sloturi + open/close container |
 | **Light engine complet** | Horizon (18.7%→0.3% la ei) | burst simplu la spawn, fără propagare continuă | kernel light_pool wiring în motor |
 | **Store eviction** | MCHPRS (plot-uri la disc) | store crește nelimitat cu lumea explorată (49 chunks OK; ore de mers = problema) | LRU chunk → disc, cap RAM |

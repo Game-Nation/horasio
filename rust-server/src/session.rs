@@ -457,6 +457,10 @@ impl Session {
         // Players hit it and the hurt status comes back with no artificial
         // delay: the whole round trip is one socket write.
         self.spawn_zombie()?;
+        // Plugin host greeting: rides the same spawn burst write (syscalls stay 4+0).
+        for line in crate::plugins::join_greeting(&self.username) {
+            self.system_message(&line)?;
+        }
         // The whole spawn burst (~100 packets) leaves in ONE write syscall.
         self.flush_out()?;
 
@@ -516,6 +520,18 @@ impl Session {
         Ok(())
     }
 
+    /// Clientbound 0x0E System Message (wiki.vg 1.16.5: chat 0x0E):
+    /// JSON text component + position (1 = system). The JSON is a flat
+    /// {"text": "..."} object -- mineflayer and the real client parse it.
+    fn system_message(&self, text: &str) -> std::io::Result<()> {
+        let safe = text.replace('\\', "\\\\").replace('"', "\\\""); 
+        let json = format!("{{\"text\":\"{}\"}}", safe);
+        let mut b = Vec::new();
+        write_string(&mut b, &json);
+        write_varint(&mut b, 1);
+        self.send(0x0E, &b)
+    }
+
     fn spawn_zombie(&mut self) -> std::io::Result<()> {
         let (most, least) = offline_uuid("zombie");
         let mut b = Vec::new();
@@ -564,6 +580,23 @@ impl Session {
     }
 
     fn on_play(&mut self, id: i32, body: &[u8]) -> std::io::Result<()> {
+        // Serverbound 0x03 chat: commands ("/x") go to the plugin host, the
+        // reply leaves as clientbound 0x0E System Message (wiki.vg 1.16.5).
+        // Plain chat stays unhandled for now (no broadcast bus yet).
+        if id == 0x03 {
+            let mut cp = 0;
+            if let Some(msg) = read_string(body, &mut cp) {
+                if let Some(rest) = msg.strip_prefix('/') {
+                    let mut parts = rest.split_whitespace();
+                    let cmd = parts.next().unwrap_or("");
+                    let args: Vec<&str> = parts.collect();
+                    if let Some(resp) = crate::plugins::dispatch(cmd, &args) {
+                        self.system_message(&resp)?;
+                        self.flush_out()?;
+                    }
+                }
+            }
+        }
         // The client answers a keep-alive with the same id. 0x10 is the
         // serverbound id; the answer goes back out as 0x20, clientbound.
         if id == 0x10 {

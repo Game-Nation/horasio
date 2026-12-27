@@ -15,6 +15,7 @@
 //! runtime, not terrain gen.
 
 mod chunk;
+mod plugins;
 mod proto;
 mod session;
 mod world;
@@ -108,7 +109,7 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-fn rss_mb() -> u64 {
+pub fn rss_mb() -> u64 {
     match std::fs::read_to_string("/proc/self/status") {
         Ok(t) => t
             .lines()
