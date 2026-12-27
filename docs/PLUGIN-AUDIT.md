@@ -54,3 +54,9 @@ MyCommand, PlugManX, spark (debug JVM), Chunky-scot deja.
 
 Comanda `/spawn` (nouă, în motor): teleport absolut la spawn (0x35, y = worldgen adaptiv)
 + mesaj 0x0E. Bench `plugin_chat.py` o verifică pe fir (citește 0x35 după /spawn).
+
+## DECIZII FINALE (owner a delegat — rs-81): vezi docs/PLUGIN-FINAL.md
+- Chat: ChatManager (scot EssentialsXChat). Imagini: ImageMaps (scot ImageFrame).
+- Lumi: RAMÂN Multiverse-Core+Inventories (hub/RP/resurse = norma serverelor mari).
+- ADĂUGATE: CoreProtect, DiscordSRV, FastAsyncWorldEdit (înlocuiește WorldEdit stock),
+  Plan, Jobs Reborn. Bilanț: 76 -> ~64 jars.

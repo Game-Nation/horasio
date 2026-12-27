@@ -1203,3 +1203,19 @@
 - /spawn NATIV (rs-80): teleport absolut 0x35 cu y de pe worldgen (bucata EssentialsSpawn
   pe motorul pur) + bench plugin_chat verifica 0x35 pe fir.
 - % ~99.9%. NEXT (121): redstone (MCHPRS MIT) / events plugin (block break/place).
+
+## START121 (2026-12-27) — owner a delegat: alege TU cel mai bun set pentru comunitate mare + adaug ce mai trebuie (experienta = serverele mari)
+
+## DONE121 (2026-12-27) — docs/PLUGIN-FINAL.md: setul final decis (76 -> ~64 jars) + 5 adaugate standard marile servere
+- DECIZII: ChatManager ramane (scot EssentialsXChat — formate per-grup PAPI, standart RP),
+  ImageMaps ramane (scot ImageFrame — harti, zero entitati), Multiverse Core+Inventories
+  RAMAN (hub/RP/resurse = norma serverelor mari; motorul pur = overworld).
+- SCOT definitiv 17 (nativ: PixelMOTD/Chunky/ClearLag/ConsoleSpamFix/telemetrie x4/
+  EssentialsXSpawn->/spawn rs-80; duplicate: Votifier/CmdSigns/CommandSigns/
+  HolographicDisplays; cele de mai sus).
+- ADĂUGATE (standart marile servere, lipsau): CoreProtect (rollback #1), DiscordSRV
+  (comunitate = Discord), FastAsyncWorldEdit (10-100x WorldEdit, scot stock), Plan
+  (analytics owner), Jobs Reborn (bucla economica). Opționale notate: EliteMobs, mcMMO.
+- Bilanț: 76 -> ~64 jars, JVM mai mic; tot gameplay RP + infra mare rămâne (LuckPerms/
+  Vault/WorldGuard/GriefDefender/Vulcan/LiteBans/AuthMe/Citizens/...).
+- % ~99.9%. NEXT (122): redstone (MCHPRS MIT) / events plugin (block break/place).
