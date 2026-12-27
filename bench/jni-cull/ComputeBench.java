@@ -41,21 +41,21 @@ public final class ComputeBench {
                 FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE));
         long sink = 0;
         for (int w = 0; w < warm; w++) {
-            sink += mode.equals("java") ? javaKernel(d, s, c, hout, n, 2.0) : rustKernel(h, nd, ns, nc, no, n);
+            sink += mode.equals("java") ? javaKernel(d, s, c, hout, n, 1.0) : rustKernel(h, nd, ns, nc, no, n, 1.0);
         }
         double[] t = new double[reps];
         long k = 0;
         for (int q = 0; q < reps; q++) {
             long t0 = System.nanoTime();
-            k = mode.equals("java") ? javaKernel(d, s, c, hout, n, 2.0) : rustKernel(h, nd, ns, nc, no, n);
+            k = mode.equals("java") ? javaKernel(d, s, c, hout, n, 1.0) : rustKernel(h, nd, ns, nc, no, n, 1.0);
             t[q] = (System.nanoTime() - t0) / (double) n;
         }
         java.util.Arrays.sort(t);
         System.out.printf("COMPUTE mode=%s n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, n, reps, t[reps / 2], k, sink);
     }
 
-    static long rustKernel(MethodHandle h, MemorySegment d, MemorySegment s, MemorySegment c, MemorySegment out, int n) throws Throwable {
-        h.invokeExact(d, s, c, out, (long) n, 2.0);
+    static long rustKernel(MethodHandle h, MemorySegment d, MemorySegment s, MemorySegment c, MemorySegment out, int n, double maxV) throws Throwable {
+        h.invokeExact(d, s, c, out, (long) n, maxV);
         long k = 0;
         for (int i = 0; i < n; i++) k += out.get(JAVA_BYTE, i);
         return k;
