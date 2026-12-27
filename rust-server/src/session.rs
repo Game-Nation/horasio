@@ -364,7 +364,7 @@ impl Session {
         // load the measurement used on the hybrid.
         for cx in -3..=3 {
             for cz in -3..=3 {
-                let body = chunk::chunk_data_body(cx, cz);
+                let body = crate::world::chunk_body(cx, cz);
                 self.send(0x21, &body)?;
             }
         }
@@ -544,7 +544,7 @@ impl Session {
             let cz = z.div_euclid(16.0) as i32;
             if self.sent_chunks.insert((cx, cz)) {
                 eprintln!("[oximc] stream chunk ({}, {}) catre {}", cx, cz, self.username);
-                let body = chunk::chunk_data_body(cx, cz);
+                let body = crate::world::chunk_body(cx, cz);
                 self.send(0x21, &body)?;
                 let mut b = Vec::new();
                 write_varint(&mut b, cx);

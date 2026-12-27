@@ -17,6 +17,7 @@
 mod chunk;
 mod proto;
 mod session;
+mod world;
 
 use std::io::Write;
 use std::net::{TcpListener, TcpStream};
@@ -38,7 +39,25 @@ fn main() -> std::io::Result<()> {
         addr,
         start.elapsed().as_millis()
     );
-    println!("[oximc] protocol 754 / Minecraft 1.16.5, offline mode, no compression");
+    println!("[oximc] protocol 754 / Minecraft 1.16.5, offline mode, compression threshold 256 (kernel packet_zlib)");
+
+    // World persistence (loop107): chunks loaded from Anvil region files at
+    // boot, generated chunks stored and flushed to disk on a 5 s timer.
+    let world_dir = std::path::PathBuf::from(
+        std::env::var("OXI_WORLD").unwrap_or_else(|_| "world".to_string()),
+    );
+    let loaded = world::init(&world_dir);
+    println!(
+        "[oximc] world: {} chunks loaded from {} (OXI_WORLD)",
+        loaded,
+        world_dir.display()
+    );
+    std::thread::spawn(|| {
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(5));
+            world::flush_if_dirty();
+        }
+    });
 
     let online = Arc::new(AtomicUsize::new(0));
 

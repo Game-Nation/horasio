@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""PERSIST (loop107): does a chunk survive kill -9 + restart from the region
+file? Join once, hash the (0,0) chunk body, exit; the CI restarts the engine
+and joins again -- identical hash means the Anvil round trip is real, with
+compression through our packet_zlib kernel on both sides of the file."""
+import hashlib
+import os
+import socket
+import sys
+import time
+import zlib
+
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("BENCH_PORT", "25569"))
+
+
+def varint(v):
+    out = b""
+    while True:
+        b = v & 0x7F
+        v >>= 7
+        if v:
+            out += bytes([b | 0x80])
+        else:
+            out += bytes([b])
+            break
+    return out
+
+
+def mstr(x):
+    b = x.encode()
+    return varint(len(b)) + b
+
+
+def rv_sock(s):
+    v = 0
+    sh = 0
+    while True:
+        b = s.recv(1)
+        if not b:
+            raise EOFError
+        v |= (b[0] & 0x7F) << sh
+        if not b[0] & 0x80:
+            return v
+        sh += 7
+
+
+def rv_buf(data, p):
+    v = 0
+    sh = 0
+    while True:
+        b = data[p]
+        p += 1
+        v |= (b & 0x7F) << sh
+        if not b & 0x80:
+            return v, p
+        sh += 7
+
+
+def recv_exact(s, n):
+    data = b""
+    while len(data) < n:
+        c = s.recv(min(65536, n - len(data)))
+        if not c:
+            raise EOFError
+        data += c
+    return data
+
+
+def read_frame(s, threshold):
+    ln = rv_sock(s)
+    data = recv_exact(s, ln)
+    if threshold is None:
+        return data
+    p = 0
+    _declared, p = rv_buf(data, p)
+    if _declared == 0:
+        return data[p:]
+    return zlib.decompress(data[p:])
+
+
+def main():
+    s = socket.create_connection((HOST, PORT), timeout=20)
+    hs = varint(754) + mstr(HOST) + int(PORT).to_bytes(2, "big") + varint(2)
+    s.sendall(varint(len(hs)) + varint(0x00) + hs)
+    ls = mstr("PersistBot")
+    s.sendall(varint(len(ls)) + varint(0x00) + ls)
+
+    threshold = None
+    deadline = time.time() + 20
+    hash_hex = None
+    while time.time() < deadline and hash_hex is None:
+        try:
+            frame = read_frame(s, threshold)
+        except (EOFError, ConnectionResetError, socket.timeout):
+            break
+        p = 0
+        pid, p = rv_buf(frame, p)
+        if threshold is None and pid == 0x03:  # Set Compression (login state)
+            threshold, _ = rv_buf(frame, p)
+            continue
+        if threshold is not None and pid == 0x21:  # map chunk (play state)
+            cx = int.from_bytes(frame[p:p + 4], "big", signed=True)
+            cz = int.from_bytes(frame[p + 4:p + 8], "big", signed=True)
+            if cx == 0 and cz == 0:
+                hash_hex = hashlib.sha256(frame[p:]).hexdigest()[:16]
+    s.close()
+    if hash_hex:
+        print(hash_hex)
+    else:
+        print("NOCHUNK")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

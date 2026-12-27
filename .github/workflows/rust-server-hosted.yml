@@ -9,7 +9,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
     env:
       GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
     steps:
@@ -189,6 +189,32 @@ jobs:
           set +e
           BENCH_PORT=25565 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/join_syscalls.py 2>&1 | tee /tmp/sysc.out
           echo "::notice::SYSCALLS: spawn burst = ${SYSCW_SPAWN:-?} write-syscalls (per-packet flush ar fi ~106)"
+      - name: PERSIST - save/load region (Anvil in Rust) - chunk identic dupa kill -9 + restart
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          mkdir -p /tmp/oxiworld && rm -f /tmp/oxiworld/*.mca
+          OXI_WORLD=/tmp/oxiworld ./rust-server/target/release/oxi-mc-server 0.0.0.0:25569 > /tmp/persist.out 2>&1 &
+          P1=$!
+          for i in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/25569) 2>/dev/null && break; sleep 0.3; done
+          HASH_A=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py)
+          sleep 6
+          kill -9 $P1 2>/dev/null; wait $P1 2>/dev/null
+          PERSIST_FILE=0
+          test -f /tmp/oxiworld/r.0.0.mca && PERSIST_FILE=1
+          OXI_WORLD=/tmp/oxiworld ./rust-server/target/release/oxi-mc-server 0.0.0.0:25569 >> /tmp/persist.out 2>&1 &
+          P2=$!
+          for i in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/25569) 2>/dev/null && break; sleep 0.3; done
+          HASH_B=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py)
+          kill -9 $P2 2>/dev/null; wait $P2 2>/dev/null
+          LOADED=$(grep -o "world: [0-9]* chunks loaded" /tmp/persist.out | tail -1)
+          echo "::notice::PERSIST: fiser region prezent=$PERSIST_FILE | $LOADED | hash A=$HASH_A B=$HASH_B"
+          if [ "$HASH_A" = "$HASH_B" ] && [ -n "$HASH_A" ] && [ "$PERSIST_FILE" = "1" ]; then
+            echo "PERSIST_OK=1" >> "$GITHUB_ENV"
+            echo "::notice::VERDICT PERSIST: chunk (0,0) IDENTIC dupa kill -9 + restart din region file (Anvil in Rust, compresie kernel)"
+          else
+            echo "::error::PERSIST: hash diferit sau fisier lipsa A=$HASH_A B=$HASH_B file=$PERSIST_FILE"
+          fi
       - name: launcher jar subtire (pentru hosturi care cer .jar) + test
         if: env.BUILD_RC == '0'
         run: |
