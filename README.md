@@ -44,6 +44,7 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 **Status: ~99.8% funcțional** — motorul Rust: compresie kernel, lume persistentă (Anvil), combat,
 tick 20 TPS, streaming, 50/100 boti verde. Piesele rămase: worldgen wiring → redstone → mods native.
 Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
+**Catalogul complet al optimizărilor** (fiecare cu sursa, testul și numărul ei): [docs/OPTIMIZARI.md](docs/OPTIMIZARI.md).
 
 ---
 
