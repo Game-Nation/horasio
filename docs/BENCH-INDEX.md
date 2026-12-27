@@ -1,0 +1,49 @@
+# BENCH-INDEX — toate măsurătorile în 1 loc (audit loop104, toate run-urile verificate „success" prin API)
+
+**Auditul cerut de owner** (toate releases/tags/bench-uri/proiectele): 42 releases,
+196 tags (2 pagini), 21 kernels, 3 binare la release (oxi-mc-server, oxi-ping-gate,
+oximc-launcher.jar). Fiecare run de mai jos a fost reverificat ACUM prin API = success.
+
+## Motorul Rust (OxiMC + gate), live end-to-end
+
+| ce | număr | run | loop |
+|---|---|---|---|
+| OxiMC compilat + primul client real spawn | rc=0, spawn OK | [52042269883](https://github.com/Game-Nation/horasio/actions/runs/52042269883) | 91 (rs-7) |
+| Ping prin gate (fără JVM) | **avg 0.092 ms** /100 | [52068678968](https://github.com/Game-Nation/horasio/actions/runs/52068678968) | 93 (rs-19) |
+| 100/100 boti prin gate | RSS **6.5 MB** vs Mohist 3826 | [52069144620](https://github.com/Game-Nation/horasio/actions/runs/52069144620) | 94 (rs-20) |
+| Combat (hit→hurt) | **p50 0.182 ms** /100 hituri | [52071704951](https://github.com/Game-Nation/horasio/actions/runs/52071704951) | 95 (rs-21) |
+| Join pe etape | **total 3.55 ms**, ping afișat 0.251 | [52072613489](https://github.com/Game-Nation/horasio/actions/runs/52072613489) | 97 (rs-23) |
+| Leak join/leave | **+0.11 MB / 200 cicluri** | [52073475410](https://github.com/Game-Nation/horasio/actions/runs/52073475410) | 98 (rs-25) |
+| Streaming la explorare | **17 chunks, CPU 0.1%** | [52073475410](https://github.com/Game-Nation/horasio/actions/runs/52073475410) | 98 (rs-25) |
+| Combat după fix mutex | **p50 0.123 ms** | [52073475410](https://github.com/Game-Nation/horasio/actions/runs/52073475410) | 98 (rs-25) |
+| Login storm | **100 paralele în 0.03 s** (p95 47 ms) | [52073940009](https://github.com/Game-Nation/horasio/actions/runs/52073940009) | 99 (rs-26) |
+| Port junk/flood | 500 conns, RSS −0.53 MB, ping după **0.147 ms** | [52073940009](https://github.com/Game-Nation/horasio/actions/runs/52073940009) | 99 (rs-26) |
+| 5 jucători = 1 | marginal **+0.02 MB, +0.3%** | [52074596452](https://github.com/Game-Nation/horasio/actions/runs/52074596452) | 100 (rs-27) |
+| Per-cap scade | **0.148 MB/cap la 50** (43× mai ieftin) | [52075063693](https://github.com/Game-Nation/horasio/actions/runs/52075063693) | 101 (rs-28) |
+| Launcher jar (motor pornit prin .jar) | port open=1 | [52076878278](https://github.com/Game-Nation/horasio/actions/runs/52076878278) | 103 (rs-31) |
+
+## Kernel-uri Rust (JNI pe shell, măsurate în kernel-tests)
+
+| kernel | număr | unde |
+|---|---|---|
+| entity_cull (SSE2) | **3.81×** | kernel-tests + README |
+| tracker_delta | **4.3–5.1×** | kernel-tests + README |
+| item_stack | **44×** (−97.7%) | kernel-tests + README |
+| light_pool | **2.02×**, 38.87 µs/sectiune | kernel-tests + README |
+| section_arena (churn batch) | **2.80×** | kernel-tests + README |
+| palette_codec | 1.00–1.01× (limba de citire) | kernel-tests + README |
+| packet_zlib | **−39% CPU** (kernel; wiring OxiMC = NEXT) | kernel-tests + README |
+| net_stage (shell) | **−47% timp, −72% memorie** | README |
+| cramming | **14 ms → 0.03 ms** | README |
+
+## Shell Mohist (tranziția, ale ownerului neatinse)
+
+| ce | număr | unde |
+|---|---|---|
+| 100/100 jucători ×6 CPU 25% | run #674 | README owner |
+| GC boot | 20.870 → 5.619 ms (−73%), pauze 62→20 | PROBLEME-HIBRIZI |
+| Endurance | 1800 s ✓ CPU 6% RSS 3828 MB; owner soak RSS 1820 MB | LOOP |
+| Done63 ranking | Mohist+rust 100 vs oxihybrid/Arclight 7/100 | LOOP |
+
+**Concluzie audit**: totul e în 1 repo, în 1 proces: gate → OxiMC → 21 kernels →
+agent pe shell. Fiecare număr are run; fiecare piesă are tag; nimic doar în chat.

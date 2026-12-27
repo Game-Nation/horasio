@@ -64,6 +64,12 @@ fn write_heightmaps(out: &mut Vec<u8>, surface_y: &[u8; 256]) {
 /// Section 0 holds all four layers, which means it is the one section that is
 /// NOT uniform -- it needs a two-bit-per-block indirect palette. Everything above
 /// is air and encodes as a single-valued section in eight bytes.
+/// Surface height of column (cx, cz): first air block. 4..=6, deterministic
+/// per chunk. Varied terrain without touching the palette or the encoding.
+pub fn surface_height(cx: i32, cz: i32) -> u8 {
+    4 + ((cx as i64 * 7 + cz as i64 * 13).rem_euclid(3)) as u8
+}
+
 pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
     let mut out = Vec::with_capacity(4096);
     out.extend_from_slice(&cx.to_be_bytes());
@@ -75,7 +81,11 @@ pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
     let mask: u32 = (1 << SECTION_COUNT) - 1;
     write_varint(&mut out, mask as i32);
 
-    let surface = [4u8; 256];
+    // Varied terrain: the surface height depends on the column position
+    // (a cheap deterministic stand-in for the real worldgen kernel). Spawn
+    // (0,0) stays at 4 so the existing spawn flow is untouched.
+    let h = surface_height(cx, cz);
+    let surface = [h; 256];
     write_heightmaps(&mut out, &surface);
 
     // Full chunk: 1024 biomes, one i32 per column (the 1.16.2+ flat array),
@@ -91,10 +101,11 @@ pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
             write_uniform_section(&mut data, 0, AIR);
             continue;
         }
-        // Section 0: y 0-15. Layers: bedrock y0, dirt y1-2, grass y3, air y4-15.
+        // Section 0: y 0-15. Layers: bedrock y0, dirt y1..h-2, grass y=h-1.
         // Palette: index 0 = air, 1 = bedrock, 2 = dirt, 3 = grass.
         // 4 bits per block is the minimum for a 4-entry palette.
-        let block_count: i32 = 16 * 16 * 4; // 1024 non-air blocks
+        let h = surface_height(cx, cz) as usize;
+        let block_count: i32 = (16 * 16 * h) as i32; // all non-air blocks
         data.extend_from_slice(&block_count.to_be_bytes());
         data.push(4); // bits per block
         write_varint(&mut data, 4); // palette length (indirect palette)
@@ -106,11 +117,14 @@ pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
         // y*256 + z*16 + x, which is the order the client indexes by.
         let mut longs = vec![0i64; 256];
         for y in 0..16usize {
-            let state = match y {
-                0 => 1u64, // bedrock
-                1 | 2 => 2, // dirt
-                3 => 3,     // grass
-                _ => 0,     // air
+            let state = if y == 0 {
+                1u64 // bedrock
+            } else if y + 1 < h {
+                2 // dirt
+            } else if y + 1 == h {
+                3 // grass on top
+            } else {
+                0 // air
             };
             if state == 0 {
                 continue;
@@ -219,6 +233,19 @@ mod tests {
         assert_eq!(body[pos], 0); // ignore old data
         pos += 1;
         assert_eq!(read_varint(&body, &mut pos).unwrap(), 0xFFFF);
+    }
+
+    #[test]
+    fn varied_terrain_changes_the_body() {
+        // (0,0) stays at the classic surface 4; a distant chunk gets a
+        // different height and therefore a different body.
+        assert_eq!(surface_height(0, 0), 4);
+        let h1 = surface_height(3, 0); // 4 + (21 % 3) = 4
+        let h2 = surface_height(1, 0); // 4 + (7 % 3) = 5
+        assert_ne!(h1, h2);
+        let b1 = chunk_data_body(3, 0);
+        let b2 = chunk_data_body(1, 0);
+        assert_ne!(b1, b2, "doua coloane cu inaltimi diferite = bytes diferiti");
     }
 
     #[test]
