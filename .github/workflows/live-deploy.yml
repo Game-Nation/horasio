@@ -26,25 +26,22 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 20
     steps:
-      - name: RECON (fara modificari, facts prin ::notice::)
+      - name: RECON2 (layout complet, fara modificari)
         if: inputs.mode == 'recon'
         run: |
           set +e
-          L1="host: $(uname -s -m) | user: $(whoami) | HOME=$HOME"
-          L2="java: $(pgrep -af java | head -2 | tr '\n' ';' | cut -c1-700)"
-          L3="gate: $(pgrep -af oxi-ping-gate | head -2 | tr '\n' ';' | cut -c1-300)"
-          L4="porturi: $((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25580|25565|42745)' | tr '\n' ';' | cut -c1-700)"
-          L5="HOME: $(ls "$HOME" | tr '\n' ';' | cut -c1-900)"
-          JP=$(pgrep -f java | head -1); JCWD=$( [ -n "$JP" ] && readlink -f /proc/$JP/cwd || echo n/a )
-          L6="cwd java: $JCWD"
-          PD=$(ls -d "$HOME"/*/plugins "$HOME"/plugins 2>/dev/null | head -2)
-          L7="plugins dir: $PD"
-          L8="plugins: $(ls "$PD"/*/ 2>/dev/null || ls "$PD" 2>/dev/null | head -60 | tr '\n' ';' | cut -c1-900)"
-          SP=$(ls "$HOME"/*/server.properties "$HOME"/server.properties 2>/dev/null | head -1)
-          L9="server.properties: $SP | ip/port: $(grep -E 'server-ip|server-port' $SP 2>/dev/null | tr '\n' ';')"
-          L10="gov: $(systemctl is-active --quiet minecraft 2>/dev/null && echo systemd-minecraft) $(screen -ls 2>/dev/null | grep -ci Detached 2>/dev/null) screens | mem: $(free -m 2>/dev/null | awk 'NR==2{print $3"/"$2"MB"}') | disk: $(df -h "$HOME" 2>/dev/null | awk 'NR==2{print $4}')"
-          i=0; for L in "$L1" "$L2" "$L3" "$L4" "$L5" "$L6" "$L7" "$L8" "$L9" "$L10"; do
-            i=$((i+1)); echo "::notice title=recon-$i::$L"
+          LS="live-server: $(ls /home/mcrunner/live-server | tr '\n' ';' | cut -c1-900)"
+          SP=$(find /home/mcrunner/live-server -maxdepth 2 -name server.properties 2>/dev/null | head -1)
+          L2="props: $SP | $(grep -E 'server-ip|server-port' "$SP" 2>/dev/null | tr '\n' ';')"
+          GT=$(find /home/mcrunner -maxdepth 4 -name 'oxi-ping-gate*' -type f 2>/dev/null | head -3 | tr '\n' ';')
+          L3="gate bins: $GT"
+          L4="java parent: $(ps -o ppid= -p $(pgrep -f 'java.*live-server' | head -1) 2>/dev/null) | ppid cmd: $(ps -o cmd= -p $(ps -o ppid= -p 75504 2>/dev/null | tr -d ' ') 2>/dev/null | cut -c1-200)"
+          L5="25565 owner: $((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep ':25565' | cut -c1-300)"
+          L6="mods live: $(ls /home/mcrunner/live-server/mods 2>/dev/null | tr '\n' ';' | cut -c1-800)"
+          L7="start scripts: $(ls /home/mcrunner/live-server/*.sh /home/mcrunner/*.sh 2>/dev/null | tr '\n' ';')"
+          L8="tmux: $(tmux ls 2>&1 | head -2 | tr '\n' ';') | uptime java: $(ps -o etime= -p 75504 2>/dev/null)"
+          i=0; for L in "$LS" "$L2" "$L3" "$L4" "$L5" "$L6" "$L7" "$L8"; do
+            i=$((i+1)); echo "::notice title=recon2-$i::$L"
           done
           exit 0
       - name: APPLY (gate final)

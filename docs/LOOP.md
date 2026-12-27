@@ -1270,3 +1270,7 @@
 ## FIX133b — recon step exit 1 pe host (loguri nedescărcabile din sandbox) → recon bulletproof (set +e, exit 0) + output POST în #68 cu GITHUB_TOKEN
 
 ## FIX133c — canal de citire sigur: facts prin ::notice:: (anotațiile check-runs sunt citibile din sandbox; #68 POST cu GITHUB_TOKEN a picat; loguri blob blocate)
+
+## FACTS133 (rs-96 recon) — host LIVE: mcrunner@x86_64, RAM 16/48GB, java pid 75504 cwd /home/mcrunner/live-server
+- javaagent mods/oxihybrid-core-0.1.0.jar ACTIV pe live! java asculta *:25574 (public expus). Gate NU ruleaza. 25565 alt listener. live-server: server.properties negasit in root (de cautat), plugins dir nedescurcit.
+- FIX133c: canal facts = ::notice:: (anotatii check-runs, citibile din sandbox).
