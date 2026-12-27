@@ -48,6 +48,14 @@ public final class SectionShadow {
     private static volatile int paletteBitsMaxSeen;
     private static volatile long heightMapsRead;
     private static volatile long heightValuesRead;
+    // BATCH: terenul dovedit al arenei (loop87: 1 sectiune/runda = 0.22x;
+    // churn real = 2.80x). Sav-urile vi vin in batch: colectam sectiunile
+    // reale si le dam arena o singura data per pas de sav.
+    private static final java.util.ArrayDeque<byte[]> BATCH = new java.util.ArrayDeque<>();
+    private static final int BATCH_LIMIT = 512;
+    private static volatile long batchesRun;
+    private static volatile long batchSections;
+    private static volatile long batchNanos;
     private static volatile long fails;
 
     private static final ThreadLocal<byte[]> LEVEL = ThreadLocal.withInitial(() -> new byte[4096]);
@@ -154,6 +162,7 @@ public final class SectionShadow {
                     continue;
                 }
                 sectionsFound++;
+                enqueueSection(s);
                 boolean sectionReal = false;
                 for (Field f : s.getClass().getDeclaredFields()) {
                     if (f.getType() != Class.forName("net.minecraft.world.chunk.NibbleArray")) {
@@ -308,6 +317,137 @@ public final class SectionShadow {
 
     public static long heightValuesRead() {
         return heightValuesRead;
+    }
+
+    public static long batchesRun() {
+        return batchesRun;
+    }
+
+    public static long batchSections() {
+        return batchSections;
+    }
+
+    public static long batchNanos() {
+        return batchNanos;
+    }
+
+    public static int batchQueueSize() {
+        synchronized (BATCH) {
+            return BATCH.size();
+        }
+    }
+
+    /**
+     * Pune o sectiune reala (serializata simplu, primii bytes ai ei) in
+     * coada de batch, fara sa blocheze niciodata sav-ul. Coada e limitata:
+     * la depasire se pierde cea mai veche (esantion, nu arhiva).
+     */
+    private static void enqueueSection(Object section) {
+        try {
+            // seciunea viua nu-i un byte[]; extragem primul long[] gasit
+            // (stocarea paletei) ca proxy de dimensiune + continut real
+            byte[] probe = firstLongsAsBytes(section);
+            if (probe == null || probe.length == 0) {
+                return;
+            }
+            synchronized (BATCH) {
+                if (BATCH.size() >= BATCH_LIMIT) {
+                    BATCH.poll();
+                }
+                BATCH.add(probe);
+            }
+        } catch (Throwable t) {
+            fails++;
+        }
+    }
+
+    private static byte[] firstLongsAsBytes(Object section) {
+        try {
+            for (Field f1 : section.getClass().getDeclaredFields()) {
+                f1.setAccessible(true);
+                Object l1 = f1.get(section);
+                if (l1 == null) {
+                    continue;
+                }
+                for (Field f2 : l1.getClass().getDeclaredFields()) {
+                    if (f2.getType() != long[].class) {
+                        continue;
+                    }
+                    f2.setAccessible(true);
+                    Object v = f2.get(l1);
+                    if (v instanceof long[] && ((long[]) v).length > 0) {
+                        long[] storage = (long[]) v;
+                        byte[] out = new byte[storage.length * 8];
+                        for (int i = 0; i < storage.length; i++) {
+                            long x = storage[i];
+                            out[i * 8] = (byte) x;
+                            out[i * 8 + 1] = (byte) (x >> 8);
+                            out[i * 8 + 2] = (byte) (x >> 16);
+                            out[i * 8 + 3] = (byte) (x >> 24);
+                            out[i * 8 + 4] = (byte) (x >> 32);
+                            out[i * 8 + 5] = (byte) (x >> 40);
+                            out[i * 8 + 6] = (byte) (x >> 48);
+                            out[i * 8 + 7] = (byte) (x >> 56);
+                        }
+                        return out;
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            fails++;
+        }
+        return null;
+    }
+
+    /**
+     * RULEAZA batch-ul acum: dam arena intreaga coada (put/release per batch,
+     * compact la 10 runde) si intoarcem numarul de sectiuni procesate.
+     * Chemat de self-test la boot si de oricine vrea sa vada churn-ul real.
+     */
+    public static int runBatch() {
+        long t0 = System.nanoTime();
+        int done = 0;
+        try {
+            long id = ro.oxihybrid.core.hook.SectionArenaHook.create(4 * 1024 * 1024);
+            if (id <= 0) {
+                return -1;
+            }
+            byte[] buf = new byte[4096];
+            java.util.ArrayList<Long> handles = new java.util.ArrayList<>(BATCH_LIMIT);
+            int round = 0;
+            while (true) {
+                byte[] sec;
+                synchronized (BATCH) {
+                    sec = BATCH.poll();
+                }
+                if (sec == null) {
+                    break;
+                }
+                long h = ro.oxihybrid.core.hook.SectionArenaHook.put(id, sec);
+                if (h > 0) {
+                    handles.add(h);
+                } else {
+                    fails++;
+                }
+                done++;
+                round++;
+                if (round % 10 == 0) {
+                    ro.oxihybrid.core.hook.SectionArenaHook.maybeCompact(id);
+                }
+                for (Long hh : handles) {
+                    ro.oxihybrid.core.hook.SectionArenaHook.release(id, hh);
+                }
+                handles.clear();
+            }
+            ro.oxihybrid.core.hook.SectionArenaHook.destroy(id);
+            batchesRun++;
+            batchSections += done;
+            batchNanos += System.nanoTime() - t0;
+            return done;
+        } catch (Throwable t) {
+            fails++;
+            return -2;
+        }
     }
 
     /**

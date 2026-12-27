@@ -549,3 +549,14 @@
   citire. Niciodata nu promovam un kernel pe un numar de sub 1x.
 - CI verde: jar ✓ cargo ✓ bridge ✓ profile ✓; CDN load inca bloc (ziua 2).
 - % functional: ~85%.
+
+## START88 (2026-12-27) — B: umbrele pe BATCH real de sav (terenul de churn al arenei)
+- lectia loop87: arena pierde la 1 sectiune/runda. Terenul ei dovedit
+  (2.80x): BATCH de sectiuni per sav. Pasul: SectionShadow cap de 12
+  chunkuri devine BATCH — colectam sectiunile REAL din chunkurile salvate
+  intr-o singura instanta de arena per pas de sav (put/relese per batch,
+  compact la 10), cu contoare de batch + us per batch.
+- SectionShadow BATCH: sectiunile reale (long[] serializat) intra in coada
+  limitata 512; runBatch() = o arena de 4 MiB per pas (put/release per
+  batch, compact la 10) -- terenul de churn dovedit al arenei; contoare
+  batch in wiringSelfTest.
