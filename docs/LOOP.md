@@ -1284,3 +1284,5 @@
 
 ## FACTS134 — LIVE = MOHIST confirmat (banner: com.mohistmc, mohistVersion 754b578e, Forge 36.2.42, MC 1.16.5; server.jar Dec 23 = Mohist, catserver.jar vechi Dec 12) — GOAL-ul ownerului (Mohist = shell) RE-CONFIRMAT; continuitate restaurata (0.0.0.0 + restart, public 25574 DESCHIS); release oximc-bins-20261227 assets: oxi-mc-server, oxi-ping-gate, oximc-launcher.jar
 ## FIX133f (rs-101) — v5: artifact zip 18003882022 + release asset oxi-ping-gate direct + ELF-detect + probe public din sandbox
+
+## DONE134 (2026-12-27, rs-104) — DECIZIE-FINALA.md: census complet 28+1 (100% toate proiectele Rust MC din lume monitorizate); max Rust = 3 straturi proprii; hybrid castigator D-012 = MOHIST+Rust (CatServer arhivat); REGULA PERMANENTA owner: VPS niciodata vechi — folder sters si build nou direct cu mods+pluginuri noi
