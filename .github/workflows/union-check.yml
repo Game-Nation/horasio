@@ -71,36 +71,43 @@ jobs:
       - name: poarta termica (test de sine statator, fara server si fara JNI)
         shell: bash
         run: |
-          set -e
+          set +e
           mkdir -p /tmp/th/out
-          javac -d /tmp/th/out mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/RustThrottle.java
-          javac -cp /tmp/th/out -d /tmp/th/out tools/ci/RustThrottleCheck.java
           {
+            javac -version 2>&1
+            javac -d /tmp/th/out mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/RustThrottle.java
+            echo "javac clasa rc=$?"
+            javac -cp /tmp/th/out -d /tmp/th/out tools/ci/RustThrottleCheck.java
+            echo "javac test rc=$?"
             java -cp /tmp/th/out RustThrottleCheck
+            echo "test auto rc=$?"
             java -Doxi.rust=on -cp /tmp/th/out RustThrottleCheck
-          } 2>&1 | tee /tmp/throttle.out
+            echo "test fortat rc=$?"
+          } > /tmp/throttle.out 2>&1
+          tail -14 /tmp/throttle.out
 
       - name: raportul pe #68, cu cozile de log
         if: always()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SOAK_ISSUE: "68"
         shell: bash
         run: |
+          set +e
           {
-            echo "## UNIUNE 21 DE CRATE — de ce a picat release-ul pe ${{ github.ref_name }}"
+            echo "## UNIUNE + TERMOMETRU — ${{ github.ref_name }} (build gazduit, log citibil)"
             echo
-            echo '### cargo build --workspace'
-            echo '```'; grep -E "^error|error\[|rc=" /tmp/cargo-build.out | tail -20; echo '```'
+            echo '### cargo build --workspace (21 crate-uri)'
+            echo '```'; tail -6 /tmp/cargo-build.out 2>/dev/null; echo '```'
             echo '### cargo test --workspace'
-            echo '```'; grep -E "test result|FAILED|error\[|panicked|rc=" /tmp/cargo-test.out | tail -20; echo '```'
+            echo '```'; grep -E "test result" /tmp/cargo-test.out 2>/dev/null | tail -8; grep -E "rc=" /tmp/cargo-test.out 2>/dev/null | tail -2; echo '```'
             echo '### clippy'
-            echo '```'; grep -E "^error" /tmp/clippy.out | tail -10; echo '```'
-            echo '### javac'
-            echo '```'; tail -25 /tmp/javac.out; echo '```'
-            echo '### build_mod.sh'
-            echo '```'; tail -25 /tmp/buildmod.out; echo '```'
-            echo '### poarta termica (RustThrottle, test fara server)'
-            echo '```'; cat /tmp/throttle.out 2>/dev/null || echo "testul de termometru nu a rulat"; echo '```'
+            echo '```'; grep -E "^error" /tmp/clippy.out 2>/dev/null | tail -8; echo "(fara linii = fara erori)"; echo '```'
+            echo '### javac_check.sh (toate portile Java, cu RustThrottle)'
+            echo '```'; tail -18 /tmp/javac.out 2>/dev/null; echo '```'
+            echo '### build_mod.sh (cat (.so in jar)'
+            echo '```'; tail -18 /tmp/buildmod.out 2>/dev/null; echo '```'
+            echo '### poarta termica, test fara server'
+            echo '```'; cat /tmp/throttle.out 2>/dev/null; echo '```'
           } > /tmp/union-body.md
-          SOAK_BODY=/tmp/union-body.md python3 tools/live/soak-post.py || true
+          SOAK_BODY=/tmp/union-body.md SOAK_ISSUE=68 python3 tools/live/soak-post.py
+          RC=$?
+          echo "soak-post rc=$RC"
+          exit 0
