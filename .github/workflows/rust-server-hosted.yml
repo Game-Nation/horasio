@@ -35,7 +35,7 @@ jobs:
           TR=${PIPESTATUS[0]}
           echo "TEST_RC=$TR" >> "$GITHUB_ENV"
           echo "test rc=$TR"; tail -20 /tmp/tests.out
-          TF=$(grep -aE "^error|error\[|^ *-->|test result:|FAILED|panicked" /tmp/tests.out | head -6 | tr '\n' ' ' | cut -c1-380)
+          TF=$(awk '/^error/,/^warning/' /tmp/tests.out | grep -aE "^error|error\[|^ *-->|cannot|expected|compare" | head -8 | tr '\n' ' ' | cut -c1-400)
           echo "::notice::test rc=$TR ${TF}"
           if [ "$TR" != "0" ]; then echo "::error::testele au esuat (rc=$TR)"; fi
       - name: porneste OxiMC + Ping Gate (in fata lui)
