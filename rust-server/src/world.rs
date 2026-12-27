@@ -579,8 +579,28 @@ mod tests {
         for cx in -2..3i32 {
             for cz in -2..3i32 {
                 let payload = chunk_payload(cx, cz);
+                // Staged parse: the panic message names the exact stage that
+                // broke, so one CI run pinpoints the bug.
+                let root = match read_nbt(&payload) {
+                    Some(r) => r,
+                    None => panic!("STAGE read_nbt failed at ({},{}) len={}", cx, cz, payload.len()),
+                };
+                let level = match root.iter().find(|(n, _)| n == "Level") {
+                    Some((_, Tag::Compound(f))) => f,
+                    _ => panic!("STAGE no Level compound at ({},{})", cx, cz),
+                };
+                match level.iter().find(|(n, _)| n == "Sections") {
+                    Some((_, Tag::List(_, items))) if items.len() == 16 => {}
+                    Some((_, Tag::List(_, items))) => panic!(
+                        "STAGE sections count {} at ({},{})",
+                        items.len(),
+                        cx,
+                        cz
+                    ),
+                    _ => panic!("STAGE no Sections list at ({},{})", cx, cz),
+                }
                 let wire = wire_from_payload(&payload)
-                    .unwrap_or_else(|| panic!("payload for ({},{}) did not parse", cx, cz));
+                    .unwrap_or_else(|| panic!("STAGE wire_from_payload None at ({},{})", cx, cz));
                 assert_eq!(
                     wire,
                     chunk_data_body(cx, cz),
