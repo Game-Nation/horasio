@@ -178,7 +178,32 @@ jobs:
           set +e
           BENCH_PORT=25565 SCALE_HOLD=8 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/cost_curve.py 2>&1 | tee /tmp/curve.out
           echo "::notice::CURVE: per-cap la 50 = ${CURVE_50_RSS:-?} MB ${CURVE_50_CPU:-?}% — de ${CURVE_DROP:-?}x mai ieftin per cap decat la 1"
-      - name: artefact binare (serverul Rust + ping gate)
+      - name: launcher jar subtire (pentru hosturi care cer .jar) + test
+        if: env.BUILD_RC == '0'
+        run: |
+          set +e
+          mkdir -p /tmp/launcher && cd tools/launcher
+          javac ro/oxihybrid/launcher/OxiMcLauncher.java -d /tmp/launcher 2>&1 | tee /tmp/ljavac.out
+          LRC=${PIPESTATUS[0]}
+          echo "javac rc=$LRC"
+          echo "::notice::launcher javac rc=$LRC"
+          if [ "$LRC" = "0" ]; then
+            cd /tmp/launcher && jar cfe /tmp/oximc-launcher.jar ro.oxihybrid.launcher.OxiMcLauncher ro/oxihybrid/launcher/*.class
+            # TEST REAL: jarul trebuie sa porneasca motorul nativ
+            OXIMC_BIN=$GITHUB_WORKSPACE/rust-server/target/release/oxi-mc-server nohup java -jar /tmp/oximc-launcher.jar 25567 > /tmp/launch.out 2>&1 &
+            LPID=$!
+            LOK=0
+            for i in $(seq 1 30); do
+              (exec 3<>/dev/tcp/127.0.0.1/25567) 2>/dev/null && { LOK=1; break; }
+              sleep 0.3
+            done
+            kill $LPID 2>/dev/null; pkill -f oxi-mc-server 2>/dev/null
+            echo "LAUNCHER_OK=$LOK" >> "$GITHUB_ENV"
+            echo "::notice::LAUNCHER JAR: javac ok, jar construit, porneste motorul nativ: port 25567 open=$LOK"
+            head -3 /tmp/launch.out
+            cp /tmp/oximc-launcher.jar "$GITHUB_WORKSPACE/oximc-launcher.jar"
+          fi
+      - name: artefact binare (serverul Rust + ping gate + launcher jar)
         if: env.BUILD_RC == '0'
         uses: actions/upload-artifact@v4
         with:
@@ -186,6 +211,7 @@ jobs:
           path: |
             rust-server/target/release/oxi-mc-server
             rust-server/target/release/oxi-ping-gate
+            oximc-launcher.jar
       - name: verdict
         if: always()
         run: |
@@ -227,7 +253,8 @@ jobs:
         if: env.BUILD_RC == '0'
         run: |
           set +e
-          gh release create oximc-bins-20261227 rust-server/target/release/oxi-mc-server rust-server/target/release/oxi-ping-gate --title "OxiMC + Oxi Ping Gate (linux x64)" --notes "Serverul Rust + poarta de ping Rust: ./oxi-ping-gate 0.0.0.0:PORT_PUBLIC 127.0.0.1:PORT_BACKEND \"MOTD\" MAX — pingul raspunde in Rust (fara JVM), loginul se forward-eaza. Protocol 754, zero deps." 2>&1 | tail -1 || echo "::warning::release fail/exista"
+          gh release create oximc-bins-20261227 rust-server/target/release/oxi-mc-server rust-server/target/release/oxi-ping-gate --title "OxiMC + Oxi Ping Gate (linux x64)" --notes "Serverul Rust + poarta de ping Rust: ./oxi-ping-gate 0.0.0.0:PORT_PUBLIC 127.0.0.1:PORT_BACKEND \"MOTD\" MAX — pingul raspunde in Rust (fara JVM), loginul se forward-eaza. Protocol 754, zero deps." 2>&1 | tail -1 || true
+          if [ -f oximc-launcher.jar ]; then gh release upload oximc-bins-20261227 oximc-launcher.jar --clobber 2>&1 | tail -1 || echo "::warning::upload launcher fail"; fi
       - name: raport pe issue 68
         if: always()
         run: |
