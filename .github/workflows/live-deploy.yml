@@ -48,8 +48,13 @@ jobs:
           if [ "$UP" != "1" ]; then R boot "java nu e pe localhost inca: $((ss -tln 2>/dev/null) | grep 25574)"; exit 0; fi
           # gate din artefactul CI (rs-79) cu token
           mkdir -p "$HOME/oximc-bin"; cd "$HOME/oximc-bin"
-          AT=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" | grep -B4 '"name": *"oximc-bins-linux-x64"' | grep -o '"archive_download_url": *"[^"]*"' | head -1 | cut -d'"' -f4)
-          if [ -n "$AT" ]; then curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "$AT" -o /tmp/a.zip && (python3 -m zipfile -e /tmp/a.zip "$HOME/oximc-bin" 2>/dev/null || unzip -o /tmp/a.zip -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && cd "$HOME/oximc-bin" && jar xf /tmp/a.zip)); fi
+          AT="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18003882022/zip"
+          REL="https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate"
+          curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "$AT" -o /tmp/a.zip
+          [ -s /tmp/a.zip ] || curl -sL "$REL" -o /tmp/a.tgz
+          for A in /tmp/a.zip /tmp/a.tgz; do [ -s "$A" ] || continue; case "$A" in *.zip) python3 -m zipfile -e "$A" "$HOME/oximc-bin" 2>/dev/null || unzip -o "$A" -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && cd "$HOME/oximc-bin" && jar xf "$A");; *) tar -xzf "$A" -C "$HOME/oximc-bin" 2>/dev/null;; esac; done
+          if [ -s /tmp/a.tgz ] && head -c4 /tmp/a.tgz | grep -q "$(printf '\x7fELF')"; then cp /tmp/a.tgz "$HOME/oximc-bin/oxi-ping-gate"; fi
+          R zip-list "$(find "$HOME/oximc-bin" -type f | head -10 | tr '\n' ';' | cut -c1-600)"
           GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
           R gate-bin "artifact-url: ${AT:0:60} | zip: $(ls -la /tmp/a.zip 2>/dev/null | awk '{print $5}') | gate: $GT"
           cd /home/mcrunner/live-server

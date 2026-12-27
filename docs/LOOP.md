@@ -1281,3 +1281,6 @@
 - LIVE pack diferit de release Plugin: Towny/ClaimChunk/Cuantic-Brand/EssentialsX 2.19.7 — sync set final = pas separat urmator.
 
 ## FIX133e (rs-100) — APPLY rs-99: java e pe localhost OK ([::ffff:127.0.0.1]:25574, pid 181445) DAR public mort (gate bins download picat pe runner) -> v4: gate din artefact CI rs-79 (curl+token+zip) SAU rollback 0.0.0.0 continuitate + WHICH-SHELL (Mohist/CatServer: run-live.sh+manifest+banner)
+
+## FACTS134 — LIVE = MOHIST confirmat (banner: com.mohistmc, mohistVersion 754b578e, Forge 36.2.42, MC 1.16.5; server.jar Dec 23 = Mohist, catserver.jar vechi Dec 12) — GOAL-ul ownerului (Mohist = shell) RE-CONFIRMAT; continuitate restaurata (0.0.0.0 + restart, public 25574 DESCHIS); release oximc-bins-20261227 assets: oxi-mc-server, oxi-ping-gate, oximc-launcher.jar
+## FIX133f (rs-101) — v5: artifact zip 18003882022 + release asset oxi-ping-gate direct + ELF-detect + probe public din sandbox
