@@ -1002,3 +1002,18 @@
   (arena cap 2; join-urile reale nu vin in plasa de 100 simultane).
 - % functional: ~99.7% -> ~99.8% (STREAM + LEAK inchise din coada).
 - NEXT (110): worldgen wiring (kernel compilat) sau pagina GitHub; refresh binare --clobber.
+
+## START110 (2026-12-27) — pagina GitHub frumoasa (cerinta owner x2) + inventar update-uri de la agentul-2
+
+## DONE110 (2026-12-27) — README ca la proiectele mari Rust: hero generat + tabel rezultate + arhitectura + lineage
+- Hero nou generat (site/img/hero-rust-server.jpg, gear-fox + chunk luminos), comprimat
+  2.2MB -> ~300KB; badge-urile vechi pastrate.
+- Tabel "Rezultate in 30 de secunde": 9 metrici OxiHybrid vs Mohist cu run-uri (ping ~300x,
+  join 100x, RAM ~590x, cost per cap scade monoton, persist byte-identic, 4 syscalls).
+- Diagrama arhitecturii pe o linie (gate -> motor -> jar lane) + sectiune Liniaje
+  (Valence/FerrumC/Horizon cu linkuri + census 23/23 + ForgeRust).
+- Inventar agentul-2 (fara coliziune): lane jar `oxihybrid-core-0.1.0.jar` (22 kerneluri,
+  19 .so, release fin-final-15), microbench FFI cull (~65-75 ns/kernel, docs-only),
+  diag ping live pe VPS (.live/ping-*.txt), issue #69 reguli (0 diff/checks/consum).
+- % functional: ~99.8% (neschimbat — tura de prezentare public).
+- NEXT (111): worldgen wiring sau redstone; refresh binare --clobber ramane in coada.
