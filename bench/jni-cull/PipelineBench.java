@@ -47,14 +47,14 @@ public final class PipelineBench {
                 n, reps, tj[reps / 2], tr[reps / 2], kj, kr, kj == kr, sink);
     }
 
-    static void snapshot(double[] fd, double[] fs, double[] fc, int[] fi, double[] d, double[] s, double[] c, int[] idx) {
+    public static void snapshot(double[] fd, double[] fs, double[] fc, int[] fi, double[] d, double[] s, double[] c, int[] idx) {
         System.arraycopy(fd, 0, d, 0, fd.length);
         System.arraycopy(fs, 0, s, 0, fs.length);
         System.arraycopy(fc, 0, c, 0, fc.length);
         System.arraycopy(fi, 0, idx, 0, fi.length);
     }
 
-    static long javaTick(double[] d, double[] s, double[] c, int[] idx, double[] table, byte[] out, int n) {
+    public static long javaTick(double[] d, double[] s, double[] c, int[] idx, double[] table, byte[] out, int n) {
         long k = 0;
         for (int i = 0; i < n; i++) {
             double x = d[i] * table[idx[i] & 4095];
