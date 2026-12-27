@@ -1279,3 +1279,5 @@
 
 ## FIX133d — apply v3: wait java 14 min (CatServer boot lent), gate bins din release oximc-bins-20261227 (asset real), fallback rollback 0.0.0.0 daca gate lipsa (continuitate public), probe gate bash /dev/tcp
 - LIVE pack diferit de release Plugin: Towny/ClaimChunk/Cuantic-Brand/EssentialsX 2.19.7 — sync set final = pas separat urmator.
+
+## FIX133e (rs-100) — APPLY rs-99: java e pe localhost OK ([::ffff:127.0.0.1]:25574, pid 181445) DAR public mort (gate bins download picat pe runner) -> v4: gate din artefact CI rs-79 (curl+token+zip) SAU rollback 0.0.0.0 continuitate + WHICH-SHELL (Mohist/CatServer: run-live.sh+manifest+banner)

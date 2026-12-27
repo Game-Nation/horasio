@@ -26,55 +26,46 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 20
     steps:
-      - name: RECON2 (layout complet, fara modificari)
-        if: inputs.mode == 'recon'
+      - name: WHICH-SHELL (Mohist sau CatServer?)
+        if: inputs.mode != 'x'
         run: |
           set +e
-          LS="live-server: $(ls /home/mcrunner/live-server | tr '\n' ';' | cut -c1-900)"
-          SP=$(find /home/mcrunner/live-server -maxdepth 2 -name server.properties 2>/dev/null | head -1)
-          L2="props: $SP | $(grep -E 'server-ip|server-port' "$SP" 2>/dev/null | tr '\n' ';')"
-          GT=$(find /home/mcrunner -maxdepth 4 -name 'oxi-ping-gate*' -type f 2>/dev/null | head -3 | tr '\n' ';')
-          L3="gate bins: $GT"
-          L4="java parent: $(ps -o ppid= -p $(pgrep -f 'java.*live-server' | head -1) 2>/dev/null) | ppid cmd: $(ps -o cmd= -p $(ps -o ppid= -p 75504 2>/dev/null | tr -d ' ') 2>/dev/null | cut -c1-200)"
-          L5="25565 owner: $((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep ':25565' | cut -c1-300)"
-          L6="mods live: $(ls /home/mcrunner/live-server/mods 2>/dev/null | tr '\n' ';' | cut -c1-800)"
-          L7="start scripts: $(ls /home/mcrunner/live-server/*.sh /home/mcrunner/*.sh 2>/dev/null | tr '\n' ';')"
-          L8="tmux: $(tmux ls 2>&1 | head -2 | tr '\n' ';') | uptime java: $(ps -o etime= -p 75504 2>/dev/null)"
-          i=0; for L in "$LS" "$L2" "$L3" "$L4" "$L5" "$L6" "$L7" "$L8"; do
-            i=$((i+1)); echo "::notice title=recon2-$i::$L"
-          done
+          R(){ echo "::notice title=$1::$2"; }
+          cd /home/mcrunner/live-server 2>/dev/null || { R err "live-server lipsa"; exit 0; }
+          R shell-runlive "$(grep -vE '^\s*(#|$)' run-live.sh 2>/dev/null | tr '\n' ';' | cut -c1-800)"
+          R shell-jars "$(ls -la server.jar catserver.jar 2>/dev/null | tr '\n' ';')"
+          R shell-manifest "$(unzip -p server.jar META-INF/MANIFEST.MF 2>/dev/null | head -10 | tr '\n' ';' | cut -c1-600)"
+          R shell-mtimes "$(stat -c '%n %y' catserver.yml mohist-config catserver.jar 2>/dev/null | tr '\n' ';')"
+          R shell-banner "$(grep -im2 -E 'mohist|catserver|arclight|starting server' logs/latest.log 2>/dev/null | head -2 | tr '\n' ';' | cut -c1-500)"
           exit 0
-      - name: APPLY (wait java + gate bins reale + fallback continuitate)
+      - name: APPLY (gate din artefact CI sau rollback continuitate)
         if: inputs.mode == 'apply'
         run: |
           set +e
           R(){ echo "::notice title=$1::$2"; }
           cd /home/mcrunner/live-server || { R err "live-server lipsa"; exit 0; }
-          UP=0; for i in $(seq 1 168); do (ss -tln 2>/dev/null || netstat -tln 2>/dev/null) | grep -q '127.0.0.1:25574' && UP=1 && break; sleep 5; done
-          RJ="java-up=$UP pid=$(pgrep -f 'java.*live-server' | head -1) props=$(grep server-ip server.properties | tr -d '\n')"
+          UP=0; (ss -tln 2>/dev/null || netstat -tln 2>/dev/null) | grep -qE '127\.0\.0\.1:25574|\[::ffff:127\.0\.0\.1\]:25574' && UP=1
+          if [ "$UP" != "1" ]; then R boot "java nu e pe localhost inca: $((ss -tln 2>/dev/null) | grep 25574)"; exit 0; fi
+          # gate din artefactul CI (rs-79) cu token
           mkdir -p "$HOME/oximc-bin"; cd "$HOME/oximc-bin"
-          gh release download oximc-bins-20261227 -R "$GITHUB_REPOSITORY" -p '*' -D "$HOME/oximc-bin" --clobber 2>&1 | tail -1
-          LS=$(ls -la "$HOME/oximc-bin" | tr '\n' ';' | cut -c1-500)
-          for A in "$HOME/oximc-bin"/*; do case "$A" in *.tar*|*.tgz) tar -xf "$A" -C "$HOME/oximc-bin" 2>/dev/null;; *.zip) (command -v unzip >/dev/null && unzip -o "$A" -d "$HOME/oximc-bin") || python3 -m zipfile -e "$A" "$HOME/oximc-bin";; *.gz) tar -xzf "$A" -C "$HOME/oximc-bin" 2>/dev/null;; esac; done
+          AT=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" | grep -B4 '"name": *"oximc-bins-linux-x64"' | grep -o '"archive_download_url": *"[^"]*"' | head -1 | cut -d'"' -f4)
+          if [ -n "$AT" ]; then curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "$AT" -o /tmp/a.zip && (python3 -m zipfile -e /tmp/a.zip "$HOME/oximc-bin" 2>/dev/null || unzip -o /tmp/a.zip -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && cd "$HOME/oximc-bin" && jar xf /tmp/a.zip)); fi
           GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
-          R gate-bin "artifact: $LS | gasit: $GT"
+          R gate-bin "artifact-url: ${AT:0:60} | zip: $(ls -la /tmp/a.zip 2>/dev/null | awk '{print $5}') | gate: $GT"
           cd /home/mcrunner/live-server
-          if [ "$UP" = "1" ] && [ -n "$GT" ]; then
+          if [ -n "$GT" ]; then
             chmod +x "$GT"
             pkill -f oxi-ping-gate 2>/dev/null; sleep 1
             nohup "$GT" "0.0.0.0:${{ inputs.public_port }}" "127.0.0.1:${{ inputs.backend_port }}" "OxiRP - cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
             sleep 3
-            PG=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-200)
-            (echo > /dev/tcp/127.0.0.1/25574) 2>/dev/null && PUB="TCP-OK" || PUB="TCP-ERR"
-            R gate-live "pid=$PG | probe=$PUB"
-          elif [ "$UP" = "1" ]; then
+            PG=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)
+            (echo > /dev/tcp/127.0.0.1/${{ inputs.public_port }}) 2>/dev/null && PUB="PUBLIC-TCP-OK" || PUB="PUBLIC-TCP-ERR"
+            R gate-live "pid=$PG | probe=$PUB | binar=$GT"
+          else
             sed -i 's/^server-ip=.*/server-ip=0.0.0.0/' server.properties
             OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 6
             pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
-            R fallback "gate lipsa -> rollback server-ip=0.0.0.0 + java restartat (public direct)"
-          else
-            R boot-wait "java inca nu e sus la 14 min: $RJ | log tail: $(tail -c 300 live.log 2>/dev/null | tr '\n' ';')"
+            R fallback-restored "gate negasit -> server-ip=0.0.0.0 + java restartat (public direct, continuitate)"
           fi
-          R java-state "$RJ"
           R ports-final "$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-500)"
           exit 0
