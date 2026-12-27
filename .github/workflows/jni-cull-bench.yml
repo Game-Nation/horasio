@@ -32,12 +32,18 @@ jobs:
           set +e
           : > result.txt
           # Compute-dense kernel (32 sqrt steps per entity): see arms below.
-          # New arms only: 16k chunks, each chunk its own native allocation (no padding, no shared buffer), 1M, native lib, 3 JVMs. Tests whether 16k slow point (31 vs 28 ns) is from shared-buffer layout.
+          # New arms only: per-block native allocation at 8k, 64k and one block of 1M (= no chunking), 1M total, native lib, 3 JVMs each. Tests whether per-block allocation is the general rule. 16k per-block already run (52143146009).
           RUSTFLAGS="-C target-cpu=native" cargo build --release --manifest-path rust/Cargo.toml --target-dir rust/target-native >> result.txt 2>&1; rc=$?
           javac -d out PipelineBench.java NoCopyBench.java ChunkBench.java ComputeBench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 16384 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 16384 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 16384 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 8192 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 8192 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 8192 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 65536 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 65536 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 65536 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 1000000 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 1000000 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkalloc 5 1000000 >> result.txt 2>&1; rc=$?; fi
           # surface the tail as check annotations (log download is unreliable)
           grep -E "COMPUTE|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
