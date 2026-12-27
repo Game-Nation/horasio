@@ -1,0 +1,515 @@
+Exploratory A/B 49433686249 revision 12d898ebe60f592367432b02fb6f3b71f2646a25 on one hosted runner, ABBA order.
+A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump drains the main-thread queue at the MCMT barrier, forwards synchronous events, and changes async-catcher waiting. Pump suppresses per-access warnings in both arms but leaves block mode enabled. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.
+Upstream warns that mods or vanilla may break; do not deploy on a live world.
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  build/candidate/mcmt.jar
+30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.
+Tue Dec 15 01:15:00 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+== preflight ==
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+NET_AGENT matched=1
+TICK_AGENT closed samples=12 dropped=0
+NET_AGENT sampled=2 mean_ns=8051 p95_upper_ns=16384 sample_rate=1/64 wall_time=true
+tick agent test: 12 instrumented method calls passed
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+MCMT_EVENT replaced=1
+MCMT_PUMP replaced=1
+MCMT_PUMP first barrier
+MCMT_ASYNC replaced=1
+MCMT_PUMP_TEST 100 worker events and async waits dispatched on server thread
+TICK_AGENT closed samples=0 dropped=0
+NET_AGENT sampled=0 mean_ns=0 p95_upper_ns=0 sample_rate=1/64 wall_time=true
+MCMT_BRIDGE barriers=100 events=100 waits=100
+== fixture SHA256 ==
+1678a6428282290673a078797a0a5929d0a55a2e36597a631a0bac7aeb2c1488  /home/runner/work/horasio/horasio/build/gc-ab/fixture/fixture-manifest.json
+valid arms: A=2 B=2
+== run 1 arm A ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[0m[01:00:39] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:58]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[01:01:33] [Netty Epoll Server IO #1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:90]: NET_AGENT matched=1
+[m[0m[01:03:45] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2691 dropped=0
+[m[0m[01:03:45] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=48072 mean_ns=8858 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+== bridge activation ==
+[m[0m[01:00:39] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:58]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[01:03:45] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2691 dropped=0
+== sampled MCMT/server thread excerpts ==
+SAMPLED FULL POPULATION 30 bots, 2366 completed ticks, 118.31s between status snapshots; tick-method duration ms p50=11.698, p95=24.958, p99=34.528, max=111.025; tick-method calls/s=19.998; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 185, "total_ms": 4138.502, "max_ms": 186.752, "p50_ms": 11.647, "p95_ms": 81.19, "by_phase": {"Pause Young (Concurrent Start": 30, "Pause Remark 12M->12M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Remark 71M->71M(2048M": 1, "Pause Cleanup 75M->75M(2048M": 1, "Pause Young (Normal": 81, "Pause Remark 158M->158M(2048M": 1, "Pause Cleanup 186M->186M(2048M": 1, "Pause Remark 199M->199M(2048M": 1, "Pause Cleanup 249M->249M(2048M": 1, "Pause Remark 562M->562M(2048M": 1, "Pause Cleanup 702M->702M(2048M": 1, "Pause Remark 859M->859M(2048M": 1, "Pause Cleanup 352M->352M(2048M": 1, "Pause Remark 701M->701M(2048M": 1, "Pause Cleanup 949M->949M(2048M": 1, "Pause Remark 871M->871M(2048M": 1, "Pause Cleanup 1135M->1135M(2048M": 1, "Pause Remark 865M->865M(2048M": 1, "Pause Cleanup 333M->333M(2048M": 1, "Pause Remark 528M->528M(2048M": 1, "Pause Cleanup 1136M->1136M(2048M": 1, "Pause Remark 864M->864M(2048M": 1, "Pause Cleanup 1376M->1376M(2048M": 1, "Pause Remark 1494M->1494M(2048M": 1, "Pause Cleanup 729M->729M(2048M": 1, "Pause Remark 1275M->1275M(2048M": 1, "Pause Cleanup 1258M->1258M(2048M": 1, "Pause Remark 1535M->1535M(2048M": 1, "Pause Cleanup 906M->906M(2048M": 2, "Pause Young (Prepare Mixed": 7, "Pause Young (Mixed": 7, "Pause Remark 1199M->1199M(2048M": 1, "Pause Cleanup 1427M->1427M(2048M": 1, "Pause Remark 834M->834M(2048M": 1, "Pause Cleanup 1036M->1036M(2048M": 1, "Pause Remark 869M->869M(2048M": 1, "Pause Cleanup 799M->799M(2048M": 1, "Pause Remark 861M->861M(2048M": 1, "Pause Cleanup 1006M->1006M(2048M": 1, "Pause Remark 1515M->1515M(2048M": 1, "Pause Cleanup 841M->841M(2048M": 1, "Pause Remark 1340M->1340M(2048M": 1, "Pause Cleanup 1396M->1396M(2048M": 1, "Pause Remark 798M->798M(2048M": 1, "Pause Cleanup 897M->897M(2048M": 1, "Pause Remark 999M->999M(2048M": 1, "Pause Cleanup 825M->825M(2048M": 1, "Pause Remark 1250M->1250M(2048M": 1, "Pause Cleanup 1167M->1167M(2048M": 1, "Pause Remark 1220M->1220M(2048M": 1, "Pause Cleanup 1048M->1048M(2048M": 1, "Pause Remark 1081M->1081M(2048M": 1, "Pause Cleanup 1103M->1103M(2048M": 1, "Pause Remark 837M->837M(2048M": 1, "Pause Remark 885M->885M(2048M": 1, "Pause Cleanup 953M->953M(2048M": 1, "Pause Remark 875M->875M(2048M": 1, "Pause Cleanup 934M->934M(2048M": 1, "Pause Remark 855M->855M(2048M": 1, "Pause Cleanup 899M->899M(2048M": 1}, "lines": 2353}
+  benchmark fixture: restored and verified
+  consum: CPU 0.5 nuclee (14% din 4 nuclee; mediană eșantioane proces) | RSS 2655 MB | 46 eșantioane în 2.2 min
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     185 total      4138.502 ms 
+== run 2 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[33m[01:04:09] [main/WARN] [o.j.m.m.FastUtilTransformerService/LOCATE]: Found /jmt_mcmt-1.16.5-0.22.87-modcore.jar
+[m[0m[01:04:09] [main/INFO] [o.j.m.m.FastUtilTransformerService/LOCATE]: Found target jar: /jmt_mcmt-1.16.5-0.22.87-modcore.jar
+[m[0m[01:04:11] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformAsyncCatcher:119]: MCMT_ASYNC replaced=1
+[m[0m[01:04:12] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] OnCollisionPATCH Transformer Called
+[m[0m[01:04:12] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] OnCollisionPATCH Transformer Complete
+[0m[01:04:12] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashSets Transforming
+[m[0m[01:04:12] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashSets Transforming
+[0m[01:04:12] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerWorldOnBlockStateChange Transformer Called
+[m[0m[01:04:12] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerWorldOnBlockStateChange Transformer Complete
+[m[0m[01:04:12] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Entity Transformer Called
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Entity Transformer Complete
+[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Called
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Complete
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Called
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Complete
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Called
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Complete
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Called
+[m[0m[01:04:13] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Complete
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TemplateManagerHashMap Transformer Called
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashMaps Transforming
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TemplateManagerHashMap Transformer Complete
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] InitialChunkCountBypass Transformer Called
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] InitialChunkCountBypass Transformer Complete
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] World Transformer Called
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: YOU ARE USING 1.16 - Says coremods (if this is wrong something borked)
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] FOUND TARGET INSNS
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] World Transformer Complete
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerExecutionThread Transformer Called
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240784_a_ (Ljava/util/function/Function;)Lnet/minecraft/server/MinecraftServer;
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method <init> (Ljava/lang/Thread;Lnet/minecraft/util/registry/DynamicRegistries$Impl;Lnet/minecraft/world/storage/SaveFormat$LevelSave;Lnet/minecraft/world/storage/IServerConfiguration;Lnet/minecraft/resources/ResourcePackList;Ljava/net/Proxy;Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/resources/DataPackRegistries;Lcom/mojang/authlib/minecraft/MinecraftSessionService;Lcom/mojang/authlib/GameProfileRepository;Lnet/minecraft/server/management/PlayerProfileCache;Lnet/minecraft/world/chunk/listener/IChunkStatusListenerFactory;)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213204_a (Lnet/minecraft/world/storage/DimensionSavedDataManager;)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71197_b ()Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240777_a_ (Lnet/minecraft/world/storage/SaveFormat$LevelSave;)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240800_l__ ()V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_230543_p_ ()V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240787_a_ (Lnet/minecraft/world/chunk/listener/IChunkStatusListener;)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240786_a_ (Lnet/minecraft/world/server/ServerWorld;Lnet/minecraft/world/storage/IServerWorldInfo;ZZZ)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240778_a_ (Lnet/minecraft/world/storage/IServerConfiguration;)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213186_a (Lnet/minecraft/world/chunk/listener/IChunkStatusListener;)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_175584_a ()V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71265_f ()Lnet/minecraft/world/GameType;
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71199_h ()Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_110455_j ()I
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_223707_k ()I
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_195569_l ()Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213211_a (ZZZ)Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method close ()V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71260_j ()V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71211_k ()Ljava/lang/String;
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71189_e (Ljava/lang/String;)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71278_l ()Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71263_m (Z)V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240802_v_ ()V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212379_aT ()Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213202_o ()V
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212875_d_ (Ljava/lang/Runnable;)Lnet/minecraft/util/concurrent/TickDelayedTask;
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212874_c_ (Lnet/minecraft/util/concurrent/TickDelayedTask;)Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213168_p ()Z
+[m[0m[01:04:14] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213205_aW ()Z
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-mcmt.jar
+== bridge activation ==
+[m[0m[01:04:11] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformAsyncCatcher:119]: MCMT_ASYNC replaced=1
+[m[0m[01:04:20] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:58]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[01:04:23] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformMcmt:177]: MCMT_PUMP replaced=1
+[m[0m[01:04:26] [Server thread/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformPluginManager:148]: MCMT_EVENT replaced=1
+[m[0m[01:05:09] [Server thread/INFO] [STDOUT/]: [ro.oxihybrid.bench.McmtBridge:arriveAndPump:30]: MCMT_PUMP first barrier
+[m[0m[01:05:17] [MCMT-Pool-Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformAsyncCatcher:119]: MCMT_ASYNC replaced=1
+[m[0m[01:07:27] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2611 dropped=0
+[m[0m[01:07:27] [Thread-10/INFO] [STDOUT/]: [ro.oxihybrid.bench.McmtBridge:lambda$static$0:16]: MCMT_BRIDGE barriers=2611 events=55489 waits=587809
+== sampled MCMT/server thread excerpts ==
+"Server thread" #94 prio=5 os_prio=0 cpu=31977.80ms elapsed=95.58s tid=0x000076ca6093d000 nid=0x132d waiting on condition  [0x000076ca341fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000adc6c578> (a java.lang.String)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@11.0.33.1/LockSupport.java:234)
+	at net.minecraft.util.concurrent.ThreadTaskExecutor.func_223705_bi(SourceFile:521)
+	at net.minecraft.util.concurrent.ThreadTaskExecutor.func_213161_c(SourceFile:129)
+	at net.minecraft.server.MinecraftServer.func_213202_o(MinecraftServerMixin.java:697)
+	at net.minecraft.server.MinecraftServer.func_240802_v_(MinecraftServerMixin.java:1921)
+	at net.minecraft.server.MinecraftServer.func_240783_a_(MinecraftServerMixin.java:232)
+	at net.minecraft.server.MinecraftServer$$Lambda$4963/0x0000000101107440.run(Unknown Source)
+	at java.lang.Thread.run(java.base@11.0.33.1/Thread.java:829)
+
+"DestroyJavaVM" #97 prio=5 os_prio=0 cpu=11051.59ms elapsed=95.57s tid=0x000076ca60029000 nid=0x1288 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"ObjectCleanerThread" #99 daemon prio=1 os_prio=0 cpu=0.37ms elapsed=95.37s tid=0x000076c9d40bd000 nid=0x132f in Object.wait()  [0x000076c9cfffe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+	at java.lang.Object.wait(java.base@11.0.33.1/Native Method)
+--
+"MCMT-Pool-Thread-0" #200 daemon prio=5 os_prio=0 cpu=2037.00ms elapsed=44.98s tid=0x000076c9d5b4b000 nid=0x1419 waiting on condition  [0x000076c9b46fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000adffdb18> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-1" #201 daemon prio=5 os_prio=0 cpu=2136.63ms elapsed=44.97s tid=0x000076c9d5b4c800 nid=0x141a waiting on condition  [0x000076c9b45fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000adffdb18> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@11.0.33.1/LockSupport.java:275)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1619)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"Craft Scheduler Thread - 15" #227 daemon prio=5 os_prio=0 cpu=3.52ms elapsed=40.62s tid=0x000076c9d5ae8800 nid=0x144a waiting on condition  [0x000076c9b43fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x000000008c802a78> (a java.util.concurrent.SynchronousQueue$TransferStack)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@11.0.33.1/LockSupport.java:234)
+	at java.util.concurrent.SynchronousQueue$TransferStack.awaitFulfill(java.base@11.0.33.1/SynchronousQueue.java:462)
+	at java.util.concurrent.SynchronousQueue$TransferStack.transfer(java.base@11.0.33.1/SynchronousQueue.java:361)
+	at java.util.concurrent.SynchronousQueue.poll(java.base@11.0.33.1/SynchronousQueue.java:937)
+	at java.util.concurrent.ThreadPoolExecutor.getTask(java.base@11.0.33.1/ThreadPoolExecutor.java:1053)
+	at java.util.concurrent.ThreadPoolExecutor.runWorker(java.base@11.0.33.1/ThreadPoolExecutor.java:1114)
+	at java.util.concurrent.ThreadPoolExecutor$Worker.run(java.base@11.0.33.1/ThreadPoolExecutor.java:628)
+
+[general]
+	#Globally disable all toggleable functionality
+	disabled = false
+
+	[general.parallelism]
+		#Other modes for paraMax
+		#Override: Standard but without the CoreCount Ceiling (So you can have 64k threads if you want)
+		#Reduction: Parallelism becomes Math.max(CoreCount-paramax, 2), if paramax is set to be -1, it's treated as 0
+		#Todo: add more
+		#Allowed Values: Standard, Override, Reduction
+		paraMaxMode = "Standard"
+		#Thread count config; In standard mode: will never create more threads
+		#than there are CPU threads (as that causeses Context switch churning)
+		#Values <=1 are treated as 'all cores'
+		#Range: > -1
+		paraMax = 2
+
+[world]
+	#Disable world parallelisation
+	disableWorld = true
+	#Disable world post tick parallelisation
+	disableWorldPostTick = true
+
+	[world.chunk]
+		#Disable world prallel chunk loading
+		disableMultiChunk = true
+
+[entity]
+	#Disable entity parallelisation
+	disableEntity = false
+
+[te]
+	#Use chunklocks for any unknown (i.e. modded) tile entities
+	#Chunklocking means we prevent multiple tile entities a 1 chunk radius of eachother being ticked to limit concurrency impacts
+	chunkLockModded = true
+	#Disable tile entity parallelisation
+	disableTileEntity = true
+	#List of tile entity classes that will always be fully parallelised
+	#This will occur even when chunkLockModded is set to true
+	#Adding pistons to this will not parallelise them
+	teWhiteList = []
+	#List of tile entity classes that will always be chunklocked
+	#This will occur even when chunkLockModded is set to false
+	teBlackList = []
+
+[misc]
+	#Disable environment (plant ticks, etc.) parallelisation
+	disableEnvironment = true
+	#Disable parallelised chunk caching; doing this will result in much lower performance with little to no gain
+	disableChunkProvider = true
+
+[debug]
+
+	#Here is where all the wierd diagnostic and hack options go to live
+	[debug.load-forcing]
+		#Enable chunk loading timeouts; this will forcably kill any chunks that fail to load in sufficient time
+		#may allow for loading of damaged/corrupted worlds
+		enableChunkTimeout = false
+		#Attempts to re-load timed out chunks; Seems to work
+		enableTimeoutReload = false
+		#Simply returns a new empty chunk instead of a re-generating fully
+		enableBlankReturn = false
+		#Ammount of workless iterations to wait before declaring a chunk load attempt as timed out
+		#This is in ~100us itterations (plus minus yield time) so timeout >= timeoutCount*100us
+		#Range: 500 ~ 500000
+		timeoutCount = 5000
+
+	[debug.ops-tracing]
+		#Enable ops tracing; this will probably have a performance impact, but allows for better debugging
+		opsTracing = false
+
+	[debug.logcap]
+		#Maximum time between MCMT presence alerts in 10ms steps
+		#Range: > 15000
+		logcap = 720000
+
+SAMPLED FULL POPULATION 30 bots, 2393 completed ticks, 119.16s between status snapshots; tick-method duration ms p50=18.073, p95=74.093, p99=116.713, max=175.691; tick-method calls/s=20.083; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 179, "total_ms": 3956.454, "max_ms": 151.886, "p50_ms": 12.75, "p95_ms": 76.328, "by_phase": {"Pause Young (Concurrent Start": 28, "Pause Remark 20M->20M(2048M": 1, "Pause Cleanup 20M->20M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Young (Normal": 81, "Pause Remark 83M->83M(2048M": 1, "Pause Cleanup 91M->91M(2048M": 1, "Pause Remark 119M->119M(2048M": 1, "Pause Cleanup 130M->130M(2048M": 1, "Pause Remark 212M->212M(2048M": 1, "Pause Cleanup 300M->300M(2048M": 1, "Pause Remark 342M->342M(2048M": 1, "Pause Cleanup 390M->390M(2048M": 1, "Pause Remark 822M->822M(2048M": 1, "Pause Cleanup 1038M->1038M(2048M": 1, "Pause Remark 927M->927M(2048M": 1, "Pause Cleanup 348M->348M(2048M": 1, "Pause Remark 929M->929M(2048M": 1, "Pause Cleanup 1129M->1129M(2048M": 1, "Pause Remark 788M->788M(2048M": 1, "Pause Cleanup 1048M->1048M(2048M": 1, "Pause Remark 904M->904M(2048M": 1, "Pause Cleanup 667M->667M(2048M": 1, "Pause Remark 908M->908M(2048M": 1, "Pause Cleanup 1304M->1304M(2048M": 1, "Pause Remark 734M->734M(2048M": 1, "Pause Cleanup 806M->806M(2048M": 1, "Pause Remark 1045M->1045M(2048M": 1, "Pause Cleanup 1025M->1025M(2048M": 1, "Pause Remark 1317M->1317M(2048M": 1, "Pause Cleanup 1461M->1461M(2048M": 1, "Pause Remark 805M->805M(2048M": 1, "Pause Cleanup 907M->907M(2048M": 1, "Pause Remark 1498M->1498M(2048M": 1, "Pause Cleanup 1032M->1032M(2048M": 1, "Pause Young (Prepare Mixed": 7, "Pause Young (Mixed": 7, "Pause Remark 990M->990M(2048M": 1, "Pause Cleanup 1560M->1560M(2048M": 1, "Pause Remark 890M->890M(2048M": 1, "Pause Cleanup 974M->974M(2048M": 1, "Pause Remark 1516M->1516M(2048M": 1, "Pause Cleanup 775M->775M(2048M": 1, "Pause Remark 773M->773M(2048M": 1, "Pause Cleanup 1172M->1172M(2048M": 1, "Pause Remark 1495M->1495M(2048M": 1, "Pause Cleanup 958M->958M(2048M": 1, "Pause Remark 817M->817M(2048M": 1, "Pause Cleanup 805M->805M(2048M": 1, "Pause Remark 1448M->1448M(2048M": 1, "Pause Cleanup 1388M->1388M(2048M": 1, "Pause Remark 969M->969M(2048M": 1, "Pause Cleanup 896M->896M(2048M": 1, "Pause Remark 926M->926M(2048M": 1, "Pause Cleanup 1493M->1493M(2048M": 1, "Pause Remark 1116M->1116M(2048M": 1, "Pause Cleanup 818M->818M(2048M": 1, "Pause Remark 827M->827M(2048M": 1, "Pause Cleanup 880M->880M(2048M": 1}, "lines": 2279}
+  benchmark fixture: restored and verified
+  consum: CPU 0.4 nuclee (10% din 4 nuclee; mediană eșantioane proces) | RSS 2679 MB | 46 eșantioane în 2.2 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     179 total      3956.454 ms 
+== run 3 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[33m[01:07:51] [main/WARN] [o.j.m.m.FastUtilTransformerService/LOCATE]: Found /jmt_mcmt-1.16.5-0.22.87-modcore.jar
+[m[0m[01:07:51] [main/INFO] [o.j.m.m.FastUtilTransformerService/LOCATE]: Found target jar: /jmt_mcmt-1.16.5-0.22.87-modcore.jar
+[m[0m[01:07:53] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformAsyncCatcher:119]: MCMT_ASYNC replaced=1
+[m[0m[01:07:54] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] OnCollisionPATCH Transformer Called
+[m[0m[01:07:55] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] OnCollisionPATCH Transformer Complete
+[0m[01:07:55] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashSets Transforming
+[m[0m[01:07:55] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashSets Transforming
+[0m[01:07:55] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerWorldOnBlockStateChange Transformer Called
+[m[0m[01:07:55] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerWorldOnBlockStateChange Transformer Complete
+[m[0m[01:07:55] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Entity Transformer Called
+[m[0m[01:07:55] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Entity Transformer Complete
+[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Complete
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Complete
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Complete
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Complete
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TemplateManagerHashMap Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashMaps Transforming
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TemplateManagerHashMap Transformer Complete
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] InitialChunkCountBypass Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] InitialChunkCountBypass Transformer Complete
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] World Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: YOU ARE USING 1.16 - Says coremods (if this is wrong something borked)
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] FOUND TARGET INSNS
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] World Transformer Complete
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerExecutionThread Transformer Called
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240784_a_ (Ljava/util/function/Function;)Lnet/minecraft/server/MinecraftServer;
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method <init> (Ljava/lang/Thread;Lnet/minecraft/util/registry/DynamicRegistries$Impl;Lnet/minecraft/world/storage/SaveFormat$LevelSave;Lnet/minecraft/world/storage/IServerConfiguration;Lnet/minecraft/resources/ResourcePackList;Ljava/net/Proxy;Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/resources/DataPackRegistries;Lcom/mojang/authlib/minecraft/MinecraftSessionService;Lcom/mojang/authlib/GameProfileRepository;Lnet/minecraft/server/management/PlayerProfileCache;Lnet/minecraft/world/chunk/listener/IChunkStatusListenerFactory;)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213204_a (Lnet/minecraft/world/storage/DimensionSavedDataManager;)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71197_b ()Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240777_a_ (Lnet/minecraft/world/storage/SaveFormat$LevelSave;)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240800_l__ ()V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_230543_p_ ()V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240787_a_ (Lnet/minecraft/world/chunk/listener/IChunkStatusListener;)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240786_a_ (Lnet/minecraft/world/server/ServerWorld;Lnet/minecraft/world/storage/IServerWorldInfo;ZZZ)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240778_a_ (Lnet/minecraft/world/storage/IServerConfiguration;)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213186_a (Lnet/minecraft/world/chunk/listener/IChunkStatusListener;)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_175584_a ()V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71265_f ()Lnet/minecraft/world/GameType;
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71199_h ()Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_110455_j ()I
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_223707_k ()I
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_195569_l ()Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213211_a (ZZZ)Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method close ()V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71260_j ()V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71211_k ()Ljava/lang/String;
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71189_e (Ljava/lang/String;)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71278_l ()Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71263_m (Z)V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240802_v_ ()V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212379_aT ()Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213202_o ()V
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212875_d_ (Ljava/lang/Runnable;)Lnet/minecraft/util/concurrent/TickDelayedTask;
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212874_c_ (Lnet/minecraft/util/concurrent/TickDelayedTask;)Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213168_p ()Z
+[m[0m[01:07:56] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213205_aW ()Z
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-mcmt.jar
+== bridge activation ==
+[m[0m[01:07:53] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformAsyncCatcher:119]: MCMT_ASYNC replaced=1
+[m[0m[01:08:03] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:58]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[01:08:06] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformMcmt:177]: MCMT_PUMP replaced=1
+[m[0m[01:08:08] [Server thread/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformPluginManager:148]: MCMT_EVENT replaced=1
+[m[0m[01:08:57] [Server thread/INFO] [STDOUT/]: [ro.oxihybrid.bench.McmtBridge:arriveAndPump:30]: MCMT_PUMP first barrier
+[m[0m[01:09:06] [MCMT-Pool-Thread-1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformAsyncCatcher:119]: MCMT_ASYNC replaced=1
+[m[0m[01:11:15] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2685 dropped=0
+[m[0m[01:11:15] [Thread-10/INFO] [STDOUT/]: [ro.oxihybrid.bench.McmtBridge:lambda$static$0:16]: MCMT_BRIDGE barriers=2685 events=101396 waits=882850
+== sampled MCMT/server thread excerpts ==
+"Server thread" #93 prio=5 os_prio=0 cpu=32910.16ms elapsed=100.86s tid=0x0000701756dd1800 nid=0x179f runnable  [0x0000701728afc000]
+   java.lang.Thread.State: RUNNABLE
+	at net.minecraft.advancements.PlayerAdvancements.func_192746_d(PlayerAdvancementsMixin.java:387)
+	at net.minecraft.advancements.PlayerAdvancements.func_192746_d(PlayerAdvancementsMixin.java:391)
+	at net.minecraft.advancements.PlayerAdvancements.func_192738_c(PlayerAdvancementsMixin.java:362)
+	at net.minecraft.advancements.PlayerAdvancements.ensureVisibilityDfs(PlayerAdvancementsMixin.java:1033)
+	at net.minecraft.advancements.PlayerAdvancements.ensureVisibilityDfs(PlayerAdvancementsMixin.java:1052)
+	at net.minecraft.advancements.PlayerAdvancements.func_192742_b(PlayerAdvancementsMixin.java:1063)
+	at net.minecraft.advancements.PlayerAdvancements.func_192750_a(PlayerAdvancementsMixin.java:218)
+	at net.minecraft.advancements.ICriterionTrigger$Listener.func_192159_a(SourceFile:35)
+	at net.minecraft.advancements.criterion.AbstractCriterionTrigger.func_235959_a_(SourceFile:72)
+	at net.minecraft.advancements.criterion.EnterBlockTrigger.func_192193_a(SourceFile:44)
+	at net.minecraft.entity.player.ServerPlayerEntity.func_191955_a(ServerPlayerEntityMixin.java:346)
+	at net.minecraft.entity.Entity.func_145775_I(EntityMixin.java:846)
+	at net.minecraft.entity.Entity.func_213315_a(EntityMixin.java:597)
+	at net.minecraft.entity.LivingEntity.func_233633_a_(LivingEntityMixin.java:2055)
+	at net.minecraft.entity.LivingEntity.func_213352_e(LivingEntityMixin.java:2016)
+	at net.minecraft.entity.player.PlayerEntity.func_213352_e(PlayerEntityMixin.java:1368)
+	at net.minecraft.entity.LivingEntity.func_70636_d(LivingEntityMixin.java:2451)
+--
+"MCMT-Pool-Thread-0" #200 daemon prio=5 os_prio=0 cpu=1844.81ms elapsed=44.72s tid=0x00007016b9b87800 nid=0x18e0 waiting on condition  [0x00007016a52fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000adc94390> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-1" #201 daemon prio=5 os_prio=0 cpu=1946.57ms elapsed=44.71s tid=0x00007016b9b8b800 nid=0x18e1 waiting on condition  [0x00007016a51fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000adc94390> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@11.0.33.1/LockSupport.java:275)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1619)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"ForkJoinPool-7-worker-1" #241 daemon prio=5 os_prio=0 cpu=1.54ms elapsed=36.41s tid=0x00007016ec032000 nid=0x192a waiting on condition  [0x0000701729cfe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x0000000092114060> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@11.0.33.1/LockSupport.java:275)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1619)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"Attach Listener" #250 daemon prio=9 os_prio=0 cpu=0.22ms elapsed=0.11s tid=0x000070170c008800 nid=0x19b5 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+
+[general]
+	#Globally disable all toggleable functionality
+	disabled = false
+
+	[general.parallelism]
+		#Other modes for paraMax
+		#Override: Standard but without the CoreCount Ceiling (So you can have 64k threads if you want)
+		#Reduction: Parallelism becomes Math.max(CoreCount-paramax, 2), if paramax is set to be -1, it's treated as 0
+		#Todo: add more
+		#Allowed Values: Standard, Override, Reduction
+		paraMaxMode = "Standard"
+		#Thread count config; In standard mode: will never create more threads
+		#than there are CPU threads (as that causeses Context switch churning)
+		#Values <=1 are treated as 'all cores'
+		#Range: > -1
+		paraMax = 2
+
+[world]
+	#Disable world parallelisation
+	disableWorld = true
+	#Disable world post tick parallelisation
+	disableWorldPostTick = true
+
+	[world.chunk]
+		#Disable world prallel chunk loading
+		disableMultiChunk = true
+
+[entity]
+	#Disable entity parallelisation
+	disableEntity = false
+
+[te]
+	#Use chunklocks for any unknown (i.e. modded) tile entities
+	#Chunklocking means we prevent multiple tile entities a 1 chunk radius of eachother being ticked to limit concurrency impacts
+	chunkLockModded = true
+	#Disable tile entity parallelisation
+	disableTileEntity = true
+	#List of tile entity classes that will always be fully parallelised
+	#This will occur even when chunkLockModded is set to true
+	#Adding pistons to this will not parallelise them
+	teWhiteList = []
+	#List of tile entity classes that will always be chunklocked
+	#This will occur even when chunkLockModded is set to false
+	teBlackList = []
+
+[misc]
+	#Disable environment (plant ticks, etc.) parallelisation
+	disableEnvironment = true
+	#Disable parallelised chunk caching; doing this will result in much lower performance with little to no gain
+	disableChunkProvider = true
+
+[debug]
+
+	#Here is where all the wierd diagnostic and hack options go to live
+	[debug.load-forcing]
+		#Enable chunk loading timeouts; this will forcably kill any chunks that fail to load in sufficient time
+		#may allow for loading of damaged/corrupted worlds
+		enableChunkTimeout = false
+		#Attempts to re-load timed out chunks; Seems to work
+		enableTimeoutReload = false
+		#Simply returns a new empty chunk instead of a re-generating fully
+		enableBlankReturn = false
+		#Ammount of workless iterations to wait before declaring a chunk load attempt as timed out
+		#This is in ~100us itterations (plus minus yield time) so timeout >= timeoutCount*100us
+		#Range: 500 ~ 500000
+		timeoutCount = 5000
+
+	[debug.ops-tracing]
+		#Enable ops tracing; this will probably have a performance impact, but allows for better debugging
+		opsTracing = false
+
+	[debug.logcap]
+		#Maximum time between MCMT presence alerts in 10ms steps
+		#Range: > 15000
+		logcap = 720000
+
+SAMPLED FULL POPULATION 30 bots, 2393 completed ticks, 118.19s between status snapshots; tick-method duration ms p50=28.124, p95=68.976, p99=121.405, max=229.095; tick-method calls/s=20.247; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 201, "total_ms": 4279.169, "max_ms": 150.058, "p50_ms": 10.642, "p95_ms": 69.701, "by_phase": {"Pause Young (Concurrent Start": 33, "Pause Remark 20M->20M(2048M": 1, "Pause Cleanup 20M->20M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Young (Normal": 94, "Pause Remark 76M->76M(2048M": 1, "Pause Cleanup 80M->80M(2048M": 1, "Pause Remark 118M->118M(2048M": 1, "Pause Cleanup 134M->134M(2048M": 1, "Pause Remark 358M->358M(2048M": 1, "Pause Cleanup 378M->378M(2048M": 1, "Pause Remark 329M->329M(2048M": 1, "Pause Cleanup 377M->377M(2048M": 1, "Pause Remark 1021M->1021M(2048M": 1, "Pause Cleanup 481M->481M(2048M": 1, "Pause Remark 1122M->1122M(2048M": 1, "Pause Cleanup 623M->623M(2048M": 1, "Pause Remark 984M->984M(2048M": 1, "Pause Cleanup 414M->414M(2048M": 1, "Pause Remark 401M->401M(2048M": 1, "Pause Cleanup 484M->484M(2048M": 1, "Pause Remark 1067M->1067M(2048M": 1, "Pause Cleanup 991M->991M(2048M": 1, "Pause Remark 1041M->1041M(2048M": 1, "Pause Cleanup 841M->841M(2048M": 1, "Pause Remark 829M->829M(2048M": 1, "Pause Cleanup 753M->753M(2048M": 1, "Pause Remark 1317M->1317M(2048M": 1, "Pause Cleanup 1116M->1116M(2048M": 1, "Pause Remark 1350M->1350M(2048M": 1, "Pause Cleanup 1433M->1433M(2048M": 1, "Pause Remark 1274M->1274M(2048M": 1, "Pause Cleanup 1379M->1379M(2048M": 1, "Pause Remark 1192M->1192M(2048M": 1, "Pause Cleanup 1438M->1438M(2048M": 1, "Pause Remark 988M->988M(2048M": 1, "Pause Cleanup 1268M->1268M(2048M": 1, "Pause Young (Prepare Mixed": 4, "Pause Young (Mixed": 4, "Pause Remark 1175M->1167M(2048M": 1, "Pause Cleanup 1382M->1382M(2048M": 1, "Pause Remark 1440M->1440M(2048M": 1, "Pause Cleanup 1285M->1285M(2048M": 1, "Pause Remark 1508M->1508M(2048M": 1, "Pause Cleanup 764M->764M(2048M": 1, "Pause Remark 748M->748M(2048M": 1, "Pause Cleanup 837M->837M(2048M": 1, "Pause Remark 812M->812M(2048M": 1, "Pause Cleanup 934M->934M(2048M": 1, "Pause Remark 1379M->1379M(2048M": 1, "Pause Cleanup 874M->874M(2048M": 1, "Pause Remark 892M->892M(2048M": 1, "Pause Cleanup 984M->984M(2048M": 1, "Pause Remark 781M->781M(2048M": 1, "Pause Cleanup 831M->831M(2048M": 1, "Pause Remark 1535M->1535M(2048M": 1, "Pause Cleanup 929M->929M(2048M": 1, "Pause Remark 1425M->1425M(2048M": 1, "Pause Cleanup 1462M->1462M(2048M": 1, "Pause Remark 1161M->1161M(2048M": 1, "Pause Cleanup 1088M->1088M(2048M": 1, "Pause Remark 867M->867M(2048M": 1, "Pause Cleanup 930M->930M(2048M": 1, "Pause Remark 860M->860M(2048M": 1, "Pause Cleanup 923M->923M(2048M": 1, "Pause Remark 843M->843M(2048M": 1, "Pause Cleanup 915M->915M(2048M": 1, "Pause Remark 872M->872M(2048M": 1, "Pause Cleanup 940M->940M(2048M": 1}, "lines": 2555}
+  benchmark fixture: restored and verified
+  consum: CPU 0.6 nuclee (14% din 4 nuclee; mediană eșantioane proces) | RSS 2672 MB | 46 eșantioane în 2.2 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     201 total      4279.169 ms 
+== run 4 arm A ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[0m[01:11:49] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:58]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[01:12:44] [Netty Epoll Server IO #1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:90]: NET_AGENT matched=1
+[m[0m[01:14:57] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2708 dropped=0
+[m[0m[01:14:57] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=44359 mean_ns=8762 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+== bridge activation ==
+[m[0m[01:11:49] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:58]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[01:14:57] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2708 dropped=0
+== sampled MCMT/server thread excerpts ==
+SAMPLED FULL POPULATION 30 bots, 2377 completed ticks, 118.43s between status snapshots; tick-method duration ms p50=11.342, p95=25.722, p99=35.649, max=74.485; tick-method calls/s=20.071; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 196, "total_ms": 4104.473, "max_ms": 136.212, "p50_ms": 11.072, "p95_ms": 67.893, "by_phase": {"Pause Young (Concurrent Start": 31, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 46M->46M(2048M": 1, "Pause Cleanup 46M->46M(2048M": 1, "Pause Remark 71M->71M(2048M": 1, "Pause Cleanup 79M->79M(2048M": 1, "Pause Young (Normal": 89, "Pause Remark 133M->133M(2048M": 1, "Pause Cleanup 149M->149M(2048M": 1, "Pause Remark 203M->203M(2048M": 1, "Pause Cleanup 235M->235M(2048M": 1, "Pause Remark 424M->424M(2048M": 1, "Pause Cleanup 648M->648M(2048M": 1, "Pause Remark 690M->690M(2048M": 1, "Pause Cleanup 858M->858M(2048M": 1, "Pause Remark 811M->811M(2048M": 2, "Pause Cleanup 339M->339M(2048M": 1, "Pause Remark 1120M->1120M(2048M": 1, "Pause Cleanup 553M->553M(2048M": 1, "Pause Remark 783M->783M(2048M": 2, "Pause Cleanup 1059M->1059M(2048M": 1, "Pause Remark 665M->665M(2048M": 1, "Pause Cleanup 800M->800M(2048M": 1, "Pause Remark 880M->880M(2048M": 1, "Pause Cleanup 679M->679M(2048M": 1, "Pause Remark 1085M->1085M(2048M": 1, "Pause Cleanup 1033M->1033M(2048M": 1, "Pause Remark 1500M->1500M(2048M": 1, "Pause Cleanup 1376M->1376M(2048M": 1, "Pause Remark 1305M->1305M(2048M": 1, "Pause Cleanup 1317M->1317M(2048M": 1, "Pause Remark 782M->782M(2048M": 1, "Pause Cleanup 1038M->1038M(2048M": 1, "Pause Cleanup 880M->880M(2048M": 1, "Pause Young (Prepare Mixed": 7, "Pause Young (Mixed": 7, "Pause Remark 1204M->1204M(2048M": 1, "Pause Cleanup 885M->885M(2048M": 1, "Pause Remark 1553M->1553M(2048M": 1, "Pause Cleanup 998M->998M(2048M": 1, "Pause Cleanup 955M->955M(2048M": 1, "Pause Remark 1279M->1279M(2048M": 1, "Pause Cleanup 736M->736M(2048M": 1, "Pause Remark 868M->868M(2048M": 1, "Pause Cleanup 895M->895M(2048M": 1, "Pause Remark 1280M->1280M(2048M": 1, "Pause Cleanup 1402M->1402M(2048M": 1, "Pause Remark 1269M->1269M(2048M": 1, "Pause Cleanup 1447M->1447M(2048M": 1, "Pause Remark 779M->779M(2048M": 1, "Pause Cleanup 779M->779M(2048M": 1, "Pause Remark 1439M->1439M(2048M": 1, "Pause Cleanup 1364M->1364M(2048M": 1, "Pause Remark 1400M->1400M(2048M": 1, "Pause Cleanup 1271M->1271M(2048M": 1, "Pause Remark 1178M->1178M(2048M": 1, "Pause Cleanup 1106M->1106M(2048M": 1, "Pause Remark 908M->908M(2048M": 1, "Pause Cleanup 811M->811M(2048M": 1, "Pause Remark 850M->850M(2048M": 1, "Pause Cleanup 914M->914M(2048M": 1, "Pause Remark 856M->856M(2048M": 1, "Pause Cleanup 932M->932M(2048M": 1}, "lines": 2494}
+  benchmark fixture: restored and verified
+  consum: CPU 0.5 nuclee (13% din 4 nuclee; mediană eșantioane proces) | RSS 2660 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     196 total      4104.473 ms 
+== hash of mod/plugin jars in final run ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+d0e39d8bb2032e53a23ef9c9fc19bc2b8d0c08a130e28a77a9754089b4a1ccc3  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar

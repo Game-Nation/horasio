@@ -1,0 +1,205 @@
+# Release, built from the tag itself
+#
+# WHY THIS WORKFLOW EXISTS
+# ------------------------
+# The jar can only be compiled where there is a JDK and a Rust toolchain. The
+# agent's sandbox has neither, and a jar hand-assembled somewhere else would be a
+# file nobody can reproduce. So the release is built here, from the tag, with the
+# same two scripts the lineup uses -- which makes "the jar in the release" and "the
+# jar every measured row ran with" the same jar by construction rather than by
+# promise.
+#
+# WHAT GOES IN THE RELEASE
+# ------------------------
+#   * oxihybrid-core-0.1.0.jar        the mod, with all four Rust libraries inside
+#   * bench/lineup/2026-12-07/raw.csv the measured rows that release describes
+#   * the notes from docs/releases/vX.Y.md
+#
+# WHAT IS NOT HERE
+# ----------------
+# Mojang's server, Forge's installer, Arclight, CatServer: none of them are
+# redistributed. The scripts that download them at run time are in the repo, which
+# is the licence rule from the brief.
+name: release (jar + measured rows, from the tag)
+#
+concurrency:
+  # ONE RUN PER WORKFLOW, AND THE OLD ONE DIES.
+  # Twenty-one of these files had no concurrency block, so every push
+  # started a run and no run ever yielded: the queue reached nine and the
+  # one that matters -- hold, the only workflow that boots a server with
+  # the kernel in it -- waited behind kernels and mod-jar from two commits
+  # ago. A result about a revision nobody is on is not a result.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "tag to build and release"
+        required: true
+#
+permissions:
+  contents: write
+#
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref }}
+#
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+#
+      - name: tag this build reports
+        id: meta
+        run: |
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          NOTES="docs/releases/$TAG.md"
+          if [ -f "$NOTES" ]; then
+            echo "notes=$NOTES" >> "$GITHUB_OUTPUT"
+          else
+            echo "notes=" >> "$GITHUB_OUTPUT"
+            echo "::warning::no $NOTES; the release body will be the commit list"
+          fi
+#
+      - name: build the native kernels
+        run: |
+          cd native && cargo build --release --workspace 2>&1 | tail -5 && cd ..
+          ls -1sh target/release/*.so || ls -1sh native/target/release/*.so
+#
+      # THE MIXIN ANNOTATIONS, BEFORE THE JAR, BECAUSE A JAR WITHOUT THEM IS A
+      # JAR THAT REPORTS "native active" AND NEVER CALLS THE KERNEL.
+      # ---------------------------------------------------------------------
+      # `build_mod.sh` compiles `core/mixin/*.java` only when it is given a jar
+      # that really contains `org.spongepowered.asm.mixin.Mixin`. Without one it
+      # prints "no MIXIN_SERVER_JAR: ... this build will produce a jar WITHOUT
+      # it", sets MIXIN_OK=0, and ships anyway -- the reachability check then
+      # fails the build on purpose.
+      #
+      # This workflow released v0.1 and v0.2 without this step. Whether those
+      # jars carried the mixins depends on whether MIXIN_SERVER_JAR happened to
+      # be set in the environment, and nothing here set it. That is the exact
+      # ambiguity `tools/ci/build_mod.sh` was rewritten to make impossible.
+      - name: the Mixin annotations, from a jar that really has them
+        run: |
+          set -uo pipefail
+          bash tools/ci/fetch_mixin_jar.sh "" build/mixin-annotations.jar
+          test -s build/mixin-annotations.jar \
+            || { echo "::error::no Mixin annotations; the jar would ship without mixins"; exit 1; }
+          unzip -l build/mixin-annotations.jar \
+            | grep -q 'org/spongepowered/asm/mixin/Mixin.class' \
+            || { echo "::error::the jar fetched has no Mixin.class"; exit 1; }
+          echo "MIXIN_SERVER_JAR=$PWD/build/mixin-annotations.jar" >> "$GITHUB_ENV"
+#
+      - name: build the jar
+        run: |
+          # Same two scripts the lineup's mod job runs. If they disagree with
+          # what was measured, this is where it shows, not in a release nobody
+          # can reproduce.
+          bash tools/ci/javac_check.sh
+          bash tools/ci/build_mod.sh
+          ls -l mods/oxihybrid-core/build/libs/
+#
+      - name: the jar is what it claims to be
+        run: |
+          JAR=mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
+          unzip -p "$JAR" oxihybrid-native.properties | tee /tmp/nat.txt
+          # THE COUNT IS NOT A CONSTANT, AND IT USED TO BE.
+          # --------------------------------------------
+          # This line read `-eq 4` for four days. It was true on the day it was
+          # written; the tree now packs nine libraries. A tag cut against this
+          # file would have failed here with "manifest does not name all four
+          # libraries" while the manifest named all nine correctly -- a check
+          # that measures the past instead of the artifact.
+          #
+          # So the expected count comes from the manifest itself: every index the
+          # manifest names must have both a .name and a .platform, and the
+          # highest index must equal count-1 with no gaps. A missing library
+          # still fails; a tenth library added tomorrow does not.
+          python3 - <<'PY'
+          import re, subprocess, sys, zipfile
+          JAR = 'mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar'
+          txt = open('/tmp/nat.txt', encoding='utf-8').read()
+          count = re.search(r'^native\.count=(\d+)$', txt, re.M)
+          names = {int(m.group(1)): m.group(2) for m in
+                   re.finditer(r'^library\.(\d+)\.name=(\S+)$', txt, re.M)}
+          plats = {int(m.group(1)): m.group(2) for m in
+                   re.finditer(r'^library\.(\d+)\.platform=(\S+)$', txt, re.M)}
+          if not count:
+              sys.exit("FAILED: no native.count in the manifest")
+          n = int(count.group(1))
+          if n < 1:
+              sys.exit("FAILED: native.count is %d" % n)
+          missing = [i for i in range(n) if i not in names or i not in plats]
+          if missing:
+              sys.exit("FAILED: native.count=%d but indices %r have no name/platform"
+                       % (n, missing))
+          extra = [i for i in names if i >= n]
+          if extra:
+              sys.exit("FAILED: native.count=%d but indices %r exist" % (n, extra))
+          in_jar = {n_.rsplit('/', 1)[-1]
+                    for n_ in zipfile.ZipFile(JAR).namelist()
+                    if n_.startswith('natives/') and n_.endswith('.so')}
+          not_packed = [names[i] for i in range(n) if names[i] not in in_jar]
+          if not_packed:
+              sys.exit("FAILED: manifest names %r, jar does not contain them"
+                       % not_packed)
+          print("manifest and jar agree on %d libraries: %s"
+                % (n, ", ".join(names[i] for i in range(n))))
+          PY
+          grep -q '^library.0.name=' /tmp/nat.txt \
+            || { echo "FAILED: no index 0 in the manifest"; exit 1; }
+          # The first library must really export the ABI symbol. This is the
+          # check whose absence cost two rounds of 'nativ' that never ran.
+          FIRST=$(sed -n 's/^library\.0\.name=//p' /tmp/nat.txt | tr -d '\r')
+          mkdir -p /tmp/x && cd /tmp/x && unzip -o -q "$GITHUB_WORKSPACE/$JAR" "natives/$FIRST"
+          nm -D --defined-only "natives/$FIRST" \
+            | grep -q 'Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion' \
+            || { echo "FAILED: library.0 ($FIRST) does not export nativeAbiVersion"; exit 1; }
+          echo "library.0 = $FIRST exports nativeAbiVersion: ok"
+#
+      # The results file is copied, not regenerated: a release must ship the
+      # numbers that were measured, byte for byte, or it ships a new claim.
+      - name: stage the release files
+        run: |
+          mkdir -p rel
+          cp mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar rel/
+          sha256sum rel/*.jar | tee rel/oxihybrid-core-0.1.0.jar.sha256
+          DAY=$(ls -1d bench/lineup/20*-*-* | sort | tail -1)
+          cp "$DAY/raw.csv" "rel/raw-$(basename "$DAY").csv"
+          cp "$DAY/ranked.md" "rel/ranked-$(basename "$DAY").md" 2>/dev/null || true
+          ls -l rel
+#
+      - name: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          NOTES="${{ steps.meta.outputs.notes }}"
+          BODY=/tmp/body.md
+          if [ -n "$NOTES" ]; then
+            cat "$NOTES" > "$BODY"
+          else
+            { echo "Files built from $TAG."; echo; echo "## Commits at this tag"; echo;
+              git log --oneline -20 | sed 's/^/- /'; } > "$BODY"
+          fi
+          # --verify-tag: a release must point at a tag that exists, so the
+          # numbers and the jar in it can be rebuilt from that exact commit.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" rel/* --clobber
+            gh release edit "$TAG" --notes-file "$BODY"
+            echo "updated existing release $TAG"
+          else
+            gh release create "$TAG" rel/* --verify-tag --title "$TAG" --notes-file "$BODY"
+          fi

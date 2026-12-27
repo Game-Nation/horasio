@@ -1,0 +1,347 @@
+Crash reproduction 49428932970 revision 700b3d149fc4484d50133fbe71b6361c0cda27d1, one B arm, not a comparison.
+A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump additionally drains the Arclight main-thread queue at the MCMT barrier. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.
+Upstream warns that mods or vanilla may break; do not deploy on a live world.
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  build/candidate/mcmt.jar
+30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.
+Tue Dec 15 00:30:34 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+== preflight ==
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+NET_AGENT matched=1
+TICK_AGENT closed samples=12 dropped=0
+NET_AGENT sampled=2 mean_ns=9690 p95_upper_ns=16384 sample_rate=1/64 wall_time=true
+tick agent test: 12 instrumented method calls passed
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+MCMT_PUMP replaced=1
+MCMT_PUMP first barrier
+MCMT_PUMP_TEST 100 queued worker callbacks passed
+TICK_AGENT closed samples=0 dropped=0
+NET_AGENT sampled=0 mean_ns=0 p95_upper_ns=0 sample_rate=1/64 wall_time=true
+== fixture SHA256 ==
+8dc2dd1eb71136ac27634b91015042788e45a4cd04c5c376fcaf385f602514f5  /home/runner/work/horasio/horasio/build/gc-ab/fixture/fixture-manifest.json
+valid arms: A=0 B=0
+== run 1 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[33m[00:30:12] [main/WARN] [o.j.m.m.FastUtilTransformerService/LOCATE]: Found /jmt_mcmt-1.16.5-0.22.87-modcore.jar
+[m[0m[00:30:12] [main/INFO] [o.j.m.m.FastUtilTransformerService/LOCATE]: Found target jar: /jmt_mcmt-1.16.5-0.22.87-modcore.jar
+[m[0m[00:30:16] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] OnCollisionPATCH Transformer Called
+[m[0m[00:30:16] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] OnCollisionPATCH Transformer Complete
+[0m[00:30:16] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashSets Transforming
+[m[0m[00:30:16] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashSets Transforming
+[0m[00:30:16] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerWorldOnBlockStateChange Transformer Called
+[m[0m[00:30:16] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerWorldOnBlockStateChange Transformer Complete
+[m[0m[00:30:17] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Entity Transformer Called
+[m[0m[00:30:17] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Entity Transformer Complete
+[0m[00:30:17] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Called
+[m[0m[00:30:17] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Complete
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Called
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Complete
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Called
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] WorldGetTE Transformer Complete
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Called
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TE Transformer Complete
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TemplateManagerHashMap Transformer Called
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] toParallelHashMaps Transforming
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] TemplateManagerHashMap Transformer Complete
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] InitialChunkCountBypass Transformer Called
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] InitialChunkCountBypass Transformer Complete
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] World Transformer Called
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: YOU ARE USING 1.16 - Says coremods (if this is wrong something borked)
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] FOUND TARGET INSNS
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] World Transformer Complete
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] ServerExecutionThread Transformer Called
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240784_a_ (Ljava/util/function/Function;)Lnet/minecraft/server/MinecraftServer;
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method <init> (Ljava/lang/Thread;Lnet/minecraft/util/registry/DynamicRegistries$Impl;Lnet/minecraft/world/storage/SaveFormat$LevelSave;Lnet/minecraft/world/storage/IServerConfiguration;Lnet/minecraft/resources/ResourcePackList;Ljava/net/Proxy;Lcom/mojang/datafixers/DataFixer;Lnet/minecraft/resources/DataPackRegistries;Lcom/mojang/authlib/minecraft/MinecraftSessionService;Lcom/mojang/authlib/GameProfileRepository;Lnet/minecraft/server/management/PlayerProfileCache;Lnet/minecraft/world/chunk/listener/IChunkStatusListenerFactory;)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213204_a (Lnet/minecraft/world/storage/DimensionSavedDataManager;)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71197_b ()Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240777_a_ (Lnet/minecraft/world/storage/SaveFormat$LevelSave;)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240800_l__ ()V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_230543_p_ ()V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240787_a_ (Lnet/minecraft/world/chunk/listener/IChunkStatusListener;)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240786_a_ (Lnet/minecraft/world/server/ServerWorld;Lnet/minecraft/world/storage/IServerWorldInfo;ZZZ)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240778_a_ (Lnet/minecraft/world/storage/IServerConfiguration;)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213186_a (Lnet/minecraft/world/chunk/listener/IChunkStatusListener;)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_175584_a ()V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71265_f ()Lnet/minecraft/world/GameType;
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71199_h ()Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_110455_j ()I
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_223707_k ()I
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_195569_l ()Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213211_a (ZZZ)Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method close ()V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71260_j ()V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71211_k ()Ljava/lang/String;
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71189_e (Ljava/lang/String;)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71278_l ()Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_71263_m (Z)V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_240802_v_ ()V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212379_aT ()Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213202_o ()V
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212875_d_ (Ljava/lang/Runnable;)Lnet/minecraft/util/concurrent/TickDelayedTask;
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_212874_c_ (Lnet/minecraft/util/concurrent/TickDelayedTask;)Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213168_p ()Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213205_aW ()Z
+[m[0m[00:30:18] [main/INFO] [forge/jmt_mcmt]: [JMTSUPERTRANS] Saw method func_213166_h (Lnet/minecraft/util/concurrent/TickDelayedTask;)V
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-mcmt.jar
+== sampled MCMT/server thread excerpts ==
+
+[general]
+	#Globally disable all toggleable functionality
+	disabled = false
+
+	[general.parallelism]
+		#Other modes for paraMax
+		#Override: Standard but without the CoreCount Ceiling (So you can have 64k threads if you want)
+		#Reduction: Parallelism becomes Math.max(CoreCount-paramax, 2), if paramax is set to be -1, it's treated as 0
+		#Todo: add more
+		#Allowed Values: Standard, Override, Reduction
+		paraMaxMode = "Standard"
+		#Thread count config; In standard mode: will never create more threads
+		#than there are CPU threads (as that causeses Context switch churning)
+		#Values <=1 are treated as 'all cores'
+		#Range: > -1
+		paraMax = 2
+
+[world]
+	#Disable world parallelisation
+	disableWorld = true
+	#Disable world post tick parallelisation
+	disableWorldPostTick = true
+
+	[world.chunk]
+		#Disable world prallel chunk loading
+		disableMultiChunk = true
+
+[entity]
+	#Disable entity parallelisation
+	disableEntity = false
+
+[te]
+	#Use chunklocks for any unknown (i.e. modded) tile entities
+	#Chunklocking means we prevent multiple tile entities a 1 chunk radius of eachother being ticked to limit concurrency impacts
+	chunkLockModded = true
+	#Disable tile entity parallelisation
+	disableTileEntity = true
+	#List of tile entity classes that will always be fully parallelised
+	#This will occur even when chunkLockModded is set to true
+	#Adding pistons to this will not parallelise them
+	teWhiteList = []
+	#List of tile entity classes that will always be chunklocked
+	#This will occur even when chunkLockModded is set to false
+	teBlackList = []
+
+[misc]
+	#Disable environment (plant ticks, etc.) parallelisation
+	disableEnvironment = true
+	#Disable parallelised chunk caching; doing this will result in much lower performance with little to no gain
+	disableChunkProvider = true
+
+[debug]
+
+	#Here is where all the wierd diagnostic and hack options go to live
+	[debug.load-forcing]
+		#Enable chunk loading timeouts; this will forcably kill any chunks that fail to load in sufficient time
+		#may allow for loading of damaged/corrupted worlds
+		enableChunkTimeout = false
+		#Attempts to re-load timed out chunks; Seems to work
+		enableTimeoutReload = false
+		#Simply returns a new empty chunk instead of a re-generating fully
+		enableBlankReturn = false
+		#Ammount of workless iterations to wait before declaring a chunk load attempt as timed out
+		#This is in ~100us itterations (plus minus yield time) so timeout >= timeoutCount*100us
+		#Range: 500 ~ 500000
+		timeoutCount = 5000
+
+	[debug.ops-tracing]
+		#Enable ops tracing; this will probably have a performance impact, but allows for better debugging
+		opsTracing = false
+
+	[debug.logcap]
+		#Maximum time between MCMT presence alerts in 10ms steps
+		#Range: > 15000
+		logcap = 720000
+
+INVALID: agent incomplete
+== failure excerpt ==
+      - worldguard-bukkit-7.0.5-dist.jar: EngineHub ships through their own site.
+      - claimchunk-0.0.22.jar: ckenx/ClaimChunk has no release asset for this version.
+      - Cuantic-Brand-1.7.7.jar: The owner's own plugin. Not fetchable; local only.
+    
+    14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+    fetched=0 already=7 failed=0 bad_hash=0
+  pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+  profil de performanță: tier fast
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+      wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+      total: 23 keys, tier fast
+  benchmark fixture: restored and verified
+  DIAGNOSTIC: MCMT only entity tick parallelism; not validated for production
+  jar: 9954594 bytes
+  heap: 2G..2G (+ extra flags)
+  nuclee: server 0-1, boți 2-3 (afinitate declarată; verificați suprapunerea)
+  jvm: aikar (20 flags)
+  procesul a murit înainte de Done
+  NU A BOOTAT -- nu se măsoară jucători pe el
+    cauza:   Extra com/mojang/datafixers/types/Type$FieldNotFoundException.class
+    cauza:   Extra com/mojang/authlib/exceptions/AuthenticationException.class
+    cauza:   Extra com/mojang/authlib/exceptions/AuthenticationUnavailableException.class
+    coada: [m[0m[00:30:34] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+    coada: [m[0m[00:30:34] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=0 dropped=0
+    coada: [m[0m[00:30:34] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=0 mean_ns=0 p95_upper_ns=0 sample_rate=
+    coada: [m
+    --- throwable (what was actually missing) ---
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+[m[33m[00:30:29] [Forge Version Check/WARN] [forge/VersionChecker]: Failed to process update information
+java.lang.NullPointerException: null
+[m[1;31m[00:30:31] [Worker-Main-1/ERROR] [minecraft/TagCollectionReader]: Couldn't load block tag farmersdelight:mushroom_colony_growable_on as it is missing following references: supplementaries:planter_rich (from supplementaries-1.16.5-0.18.4b.jar)
+[m[1;31m[00:30:34] [Server thread/ERROR] [minecraft/MinecraftServer]: Encountered an unexpected exception
+java.lang.IllegalArgumentException: Unexpected exception java.lang.reflect.InvocationTargetException while attempting to construct a new instance of org.bukkit.plugin.java.JavaPluginLoader
+Caused by: java.lang.reflect.InvocationTargetException
+Caused by: java.lang.NullPointerException
+[m[1;31m[00:30:34] [Server thread/ERROR] [minecraft/MinecraftServer]: 	Cause of unexpected exception was
+java.lang.reflect.InvocationTargetException: null
+Caused by: java.lang.NullPointerException
+[m[1;31m[00:30:34] [Server thread/FATAL] [forge/ForgeMod]: Preparing crash report with UUID 14beb2bc-e086-4abc-857f-bdcae2e67c04
+[m[1;31m[00:30:34] [Server thread/ERROR] [minecraft/MinecraftServer]: This crash report has been saved to: /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/./crash-reports/crash-2026-12-15_00.30.34-server.txt
+== crash reports ==
+---- Minecraft Crash Report ----
+// Ouch. That hurt :(
+
+Time: 12/15/26, 12:30 AM
+Description: Exception in server tick loop
+
+java.lang.IllegalArgumentException: Unexpected exception java.lang.reflect.InvocationTargetException while attempting to construct a new instance of org.bukkit.plugin.java.JavaPluginLoader
+	at org.bukkit.plugin.SimplePluginManager.registerInterface(SimplePluginManager.java:90) ~[arclight:arclight-1.16.5-1.0.25-7cf92be3] {re:classloading}
+	at org.bukkit.craftbukkit.v1_16_R3.CraftServer.loadPlugins(CraftServerMixin.java:376) ~[arclight:arclight-1.16.5-1.0.25-7cf92be3] {re:mixin,re:classloading,pl:mixin:APP:mixins.arclight.bukkit.json:CraftServerMixin,pl:mixin:A,pl:arclight_implementer:switch,pl:arclight_implementer:A}
+	at net.minecraft.server.dedicated.DedicatedServer.handler$bfn000$arclight$loadPlugins(DedicatedServerMixin.java:637) ~[?:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.arclight.core.json:server.dedicated.DedicatedServerMixin,pl:mixin:A}
+	at net.minecraft.server.dedicated.DedicatedServer.func_71197_b(DedicatedServerMixin.java:160) ~[?:?] {re:mixin,pl:accesstransformer:B,re:classloading,pl:accesstransformer:B,pl:mixin:APP:mixins.arclight.core.json:server.dedicated.DedicatedServerMixin,pl:mixin:A}
+	at net.minecraft.server.MinecraftServer.func_240802_v_(MinecraftServerMixin.java:1879) ~[?:?] {re:mixin,pl:accesstransformer:B,xf:fml:jmt_mcmt:InitialChunkCountBypass,xf:fml:jmt_mcmt:mcserver,xf:fml:jmt_mcmt:ServerExecutionThread,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,xf:fml:jmt_mcmt:InitialChunkCountBypass,xf:fml:jmt_mcmt:mcserver,xf:fml:jmt_mcmt:ServerExecutionThread,pl:mixin:APP:mixins.arclight.core.json:server.MinecraftServerMixin,pl:mixin:APP:modernfix-common.mixins.json:perf.dedicated_reload_executor.MinecraftServerMixin,pl:mixin:APP:modernfix-common.mixins.json:core.MinecraftServerMixin,pl:mixin:A,pl:runtimedistcleaner:A}
+	at net.minecraft.server.MinecraftServer.func_240783_a_(MinecraftServerMixin.java:232) ~[?:?] {re:mixin,pl:accesstransformer:B,xf:fml:jmt_mcmt:InitialChunkCountBypass,xf:fml:jmt_mcmt:mcserver,xf:fml:jmt_mcmt:ServerExecutionThread,pl:runtimedistcleaner:A,re:classloading,pl:accesstransformer:B,xf:fml:jmt_mcmt:InitialChunkCountBypass,xf:fml:jmt_mcmt:mcserver,xf:fml:jmt_mcmt:ServerExecutionThread,pl:mixin:APP:mixins.arclight.core.json:server.MinecraftServerMixin,pl:mixin:APP:modernfix-common.mixins.json:perf.dedicated_reload_executor.MinecraftServerMixin,pl:mixin:APP:modernfix-common.mixins.json:core.MinecraftServerMixin,pl:mixin:A,pl:runtimedistcleaner:A}
+	at java.lang.Thread.run(Thread.java:829) [?:?] {}
+Caused by: java.lang.reflect.InvocationTargetException
+	at jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method) ~[?:?] {re:classloading,re:classloading,re:classloading}
+	at jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62) ~[?:?] {re:classloading,re:classloading,re:classloading}
+	at jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45) ~[?:?] {re:classloading,re:classloading,re:classloading}
+	at java.lang.reflect.Constructor.newInstance(Constructor.java:490) ~[?:?] {}
+	at org.bukkit.plugin.SimplePluginManager.registerInterface(SimplePluginManager.java:84) ~[arclight:arclight-1.16.5-1.0.25-7cf92be3] {re:classloading}
+	... 6 more
+Caused by: java.lang.NullPointerException
+	at org.bukkit.plugin.java.LibraryLoader.<init>(LibraryLoaderMixin.java:59) ~[arclight:arclight-1.16.5-1.0.25-7cf92be3] {re:mixin,re:classloading,pl:mixin:APP:mixins.arclight.bukkit.json:LibraryLoaderMixin,pl:mixin:A}
+	at org.bukkit.plugin.java.JavaPluginLoader.<init>(JavaPluginLoaderMixin.java:71) ~[arclight:arclight-1.16.5-1.0.25-7cf92be3] {re:mixin,re:classloading,pl:mixin:APP:mixins.arclight.bukkit.json:JavaPluginLoaderMixin,pl:mixin:A}
+	at jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method) ~[?:?] {re:classloading,re:classloading,re:classloading}
+	at jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62) ~[?:?] {re:classloading,re:classloading,re:classloading}
+	at jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45) ~[?:?] {re:classloading,re:classloading,re:classloading}
+	at java.lang.reflect.Constructor.newInstance(Constructor.java:490) ~[?:?] {}
+	at org.bukkit.plugin.SimplePluginManager.registerInterface(SimplePluginManager.java:84) ~[arclight:arclight-1.16.5-1.0.25-7cf92be3] {re:classloading}
+	... 6 more
+
+
+A detailed walkthrough of the error, its code path and all known details is as follows:
+---------------------------------------------------------------------------------------
+
+-- System Details --
+Details:
+	Minecraft Version: 1.16.5
+	Minecraft Version ID: 1.16.5
+	Operating System: Linux (amd64) version 7.0.0-1020-azure
+	Java Version: 11.0.33.1, Eclipse Adoptium
+	Java VM Version: OpenJDK 64-Bit Server VM (mixed mode), Eclipse Adoptium
+	Memory: 1703589072 bytes (1624 MB) / 2147483648 bytes (2048 MB) up to 2147483648 bytes (2048 MB)
+	CPUs: 2
+	JVM Flags: 22 total; -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Xms2G -Xmx2G -XX:+PrintCommandLineFlags -Xlog:gc*:file=/home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/gc.log:time,uptime,level,tags
+	ModLauncher: 8.1.3+8.1.3+main-8.1.x.c94d18ec
+	ModLauncher launch target: fmlserver
+	ModLauncher naming: srg
+	ModLauncher services: 
+		/mixin-0.8.4.jar mixin PLUGINSERVICE 
+		/server.jar arclight_implementer PLUGINSERVICE 
+		/eventbus-4.0.0.jar eventbus PLUGINSERVICE 
+		/forge-1.16.5-36.2.39.jar object_holder_definalize PLUGINSERVICE 
+		/forge-1.16.5-36.2.39.jar runtime_enum_extender PLUGINSERVICE 
+		/accesstransformers-3.0.1.jar accesstransformer PLUGINSERVICE 
+		/forge-1.16.5-36.2.39.jar capability_inject_definalize PLUGINSERVICE 
+		/forge-1.16.5-36.2.39.jar runtimedistcleaner PLUGINSERVICE 
+		/mixin-0.8.4.jar mixin TRANSFORMATIONSERVICE 
+		/experimental-mcmt.jar sync_fu TRANSFORMATIONSERVICE 
+		/forge-1.16.5-36.2.39.jar fml TRANSFORMATIONSERVICE 
+	FML: 36.2
+	Forge: net.minecraftforge:36.2.39
+	FML Language Providers: 
+		javafml@36.2
+		minecraft@1
+	Mod List: 
+		forge-1.16.5-36.2.39-server.jar                   |Minecraft                     |minecraft                     |1.16.5              |DONE      |Manifest: NOSIGNATURE
+		voicechat-forge-1.16.5-2.3.23.jar                 |Simple Voice Chat             |voicechat                     |1.16.5-2.3.23       |DONE      |Manifest: NOSIGNATURE
+		jmt_mcmt-1.16.5-0.22.87-modcore.jar               |JMT MCMT                      |jmt_mcmt                      |0.22.87             |DONE      |Manifest: NOSIGNATURE
+		starlight-forge-1.0.0-RC2-1.16.5.jar              |Starlight                     |starlight                     |1.0.0-RC2           |DONE      |Manifest: NOSIGNATURE
+		player-animation-lib-forge-0.4.0+1.16.5.jar       |Player Animator               |playeranimator                |0.4.0+1.16.5        |DONE      |Manifest: NOSIGNATURE
+		mapperbase-1.16.5-2.4.0.0.jar                     |Mapper Base                   |mapperbase                    |1.16.5-2.4.0.0      |DONE      |Manifest: NOSIGNATURE
+		ferritecore-2.1.1-forge.jar                       |Ferrite Core                  |ferritecore                   |2.1.1               |DONE      |Manifest: 41:ce:50:66:d1:a0:05:ce:a1:0e:02:85:9b:46:64:e0:bf:2e:cf:60:30:9a:fe:0c:27:e0:63:66:9a:84:ce:8a
+		server.jar                                        |Arclight Mod                  |arclight                      |1.16.5-1.0.25-7cf92b|DONE      |Manifest: NOSIGNATURE
+		forge-1.16.5-36.2.39-universal.jar                |Forge                         |forge                         |36.2.39             |DONE      |Manifest: 22:af:21:d8:19:82:7f:93:94:fe:2b:ac:b7:e4:41:57:68:39:87:b1:a7:5c:c6:44:f9:25:74:21:14:f5:0d:90
+		supplementaries-1.16.5-0.18.4b.jar                |Supplementaries               |supplementaries               |0.18.2              |DONE      |Manifest: NOSIGNATURE
+		roadstuff-1.16.5-4.3.0.jar                        |Road Stuff                    |roadstuff                     |1.16.5-4.3.0        |DONE      |Manifest: NOSIGNATURE
+		emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar|Emotecraft                    |emotecraft                    |2.2.7-b.build.47    |DONE      |Manifest: NOSIGNATURE
+		selene-1.16.5-1.9.0.jar                           |Selene                        |selene                        |1.16.5-1.0          |DONE      |Manifest: NOSIGNATURE
+		modernfix-forge-5.18.0+mc1.16.5.jar               |ModernFix                     |modernfix                     |5.18.0+mc1.16.5     |DONE      |Manifest: NOSIGNATURE
+	Crash Report UUID: 14beb2bc-e086-4abc-857f-bdcae2e67c04
+	MCMT: 
+		Config Info:
+			- Disabled: false
+			- World Disabled: true(onPostTick Disabled: true)
+			- Entity Disabled: false
+			- Env Disabled: true
+			- TE Disabled: true
+			- SCP Disabled: true
+
+	Arclight: 
+   Running: Arclight version arclight-1.16.5-1.0.25-7cf92be3 (MC: 1.16.5) (Implementing API version 1.16.5-R0.1-SNAPSHOT) false
+   Plugins: {}
+   Warnings: DEFAULT
+   Reload Count: 0
+   Threads: { TIMED_WAITING MCMT Stats Thread: [java.base@11.0.33.1/java.lang.Thread.sleep(Native Method), org.jmt.mcmt.commands.StatsCommand.lambda$runDataThread$8(StatsCommand.java:123), org.jmt.mcmt.commands.StatsCommand$$Lambda$2617/0x0000000100d10440.run(Unknown Source), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], TIMED_WAITING process reaper: [java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method), java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:234), java.base@11.0.33.1/java.util.concurrent.SynchronousQueue$TransferStack.awaitFulfill(SynchronousQueue.java:462), java.base@11.0.33.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(SynchronousQueue.java:361), java.base@11.0.33.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:937), java.base@11.0.33.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1053), java.base@11.0.33.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1114), java.base@11.0.33.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], RUNNABLE Netty Epoll Server IO #0: [app//io.netty.channel.epoll.Native.epollWait0(Native Method), app//io.netty.channel.epoll.Native.epollWait(Native.java:114), app//io.netty.channel.epoll.EpollEventLoop.epollWait(EpollEventLoop.java:239), app//io.netty.channel.epoll.EpollEventLoop.run(EpollEventLoop.java:256), app//io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:884), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], RUNNABLE Server thread: [java.base@11.0.33.1/java.lang.Thread.dumpThreads(Native Method), java.base@11.0.33.1/java.lang.Thread.getAllStackTraces(Thread.java:1653), org.bukkit.craftbukkit.v1_16_R3.CraftCrashReport.call(CraftCrashReport.java:33), io.izzel.arclight.common.mod.server.BukkitRegistry.lambda$registerAll$0(BukkitRegistry.java:89), io.izzel.arclight.common.mod.server.BukkitRegistry$$Lambda$5009/0x000000010079dc40.call(Unknown Source), net.minecraftforge.fml.CrashReportExtender$1.call(CrashReportExtender.java:47), net.minecraftforge.fml.CrashReportExtender$1.call(CrashReportExtender.java:40), net.minecraft.crash.CrashReportCategory.func_189529_a(CrashReportCategory.java:81), net.minecraftforge.fml.CrashReportExtender.enhanceCrashReport(CrashReportExtender.java:30), net.minecraft.crash.CrashReport.func_71504_g(CrashReport.java:72), net.minecraft.crash.CrashReport.<init>(CrashReport.java:38), net.minecraft.server.MinecraftServer.func_240802_v_(MinecraftServerMixin.java:1944), net.minecraft.server.MinecraftServer.func_240783_a_(MinecraftServerMixin.java:232), net.minecraft.server.MinecraftServer$$Lambda$4964/0x0000000101107440.run(Unknown Source), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], TIMED_WAITING process reaper: [java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method), java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:234), java.base@11.0.33.1/java.util.concurrent.SynchronousQueue$TransferStack.awaitFulfill(SynchronousQueue.java:462), java.base@11.0.33.1/java.util.concurrent.SynchronousQueue$TransferStack.transfer(SynchronousQueue.java:361), java.base@11.0.33.1/java.util.concurrent.SynchronousQueue.poll(SynchronousQueue.java:937), java.base@11.0.33.1/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1053), java.base@11.0.33.1/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1114), java.base@11.0.33.1/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:628), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], TIMED_WAITING modloading-worker-1: [java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method), java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.parkUntil(LockSupport.java:275), java.base@11.0.33.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1619), java.base@11.0.33.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:183)], RUNNABLE DestroyJavaVM: [], RUNNABLE FileSystemWatchService: [java.base@11.0.33.1/sun.nio.fs.LinuxWatchService.poll(Native Method), java.base@11.0.33.1/sun.nio.fs.LinuxWatchService$Poller.run(LinuxWatchService.java:316), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], TIMED_WAITING benchmark-tick-writer: [java.base@11.0.33.1/java.lang.Thread.sleep(Native Method), app//ro.oxihybrid.bench.TickRecorder.lambda$init$0(TickRecorder.java:27), app//ro.oxihybrid.bench.TickRecorder$$Lambda$17/0x0000000100064440.run(Unknown Source), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], WAITING Snooper Timer: [java.base@11.0.33.1/java.lang.Object.wait(Native Method), java.base@11.0.33.1/java.lang.Object.wait(Object.java:328), java.base@11.0.33.1/java.util.TimerThread.mainLoop(Timer.java:527), java.base@11.0.33.1/java.util.TimerThread.run(Timer.java:506)], RUNNABLE Reference Handler: [java.base@11.0.33.1/java.lang.ref.Reference.waitForReferencePendingList(Native Method), java.base@11.0.33.1/java.lang.ref.Reference.processPendingReferences(Reference.java:241), java.base@11.0.33.1/java.lang.ref.Reference$ReferenceHandler.run(Reference.java:213)], RUNNABLE Spigot Metrics Thread: [java.base@11.0.33.1/java.net.Inet6AddressImpl.lookupAllHostAddr(Native Method), java.base@11.0.33.1/java.net.InetAddress$PlatformNameService.lookupAllHostAddr(InetAddress.java:930), java.base@11.0.33.1/java.net.InetAddress.getAddressesFromNameService(InetAddress.java:1543), java.base@11.0.33.1/java.net.InetAddress$NameServiceAddresses.get(InetAddress.java:848), java.base@11.0.33.1/java.net.InetAddress.getAllByName0(InetAddress.java:1533), java.base@11.0.33.1/java.net.InetAddress.getAllByName(InetAddress.java:1386), java.base@11.0.33.1/java.net.InetAddress.getAllByName(InetAddress.java:1307), java.base@11.0.33.1/java.net.InetAddress.getByName(InetAddress.java:1257), java.base@11.0.33.1/java.net.InetSocketAddress.<init>(InetSocketAddress.java:220), java.base@11.0.33.1/sun.net.NetworkClient.doConnect(NetworkClient.java:182), java.base@11.0.33.1/sun.net.www.http.HttpClient.openServer(HttpClient.java:517), java.base@11.0.33.1/sun.net.www.http.HttpClient.openServer(HttpClient.java:612), java.base@11.0.33.1/sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:266), java.base@11.0.33.1/sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:373), java.base@11.0.33.1/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:207), java.base@11.0.33.1/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1207), java.base@11.0.33.1/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1101), java.base@11.0.33.1/sun.net.www.protocol.http.HttpURLConnection.connect(HttpURLConnection.java:1035), java.base@11.0.33.1/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:193), java.base@11.0.33.1/sun.net.www.protocol.http.HttpURLConnection.getOutputStream0(HttpURLConnection.java:1408), java.base@11.0.33.1/sun.net.www.protocol.http.HttpURLConnection.getOutputStream(HttpURLConnection.java:1383), java.base@11.0.33.1/sun.net.www.protocol.https.HttpsURLConnectionImpl.getOutputStream(HttpsURLConnectionImpl.java:246), org.spigotmc.Metrics.postPlugin(Metrics.java:426), org.spigotmc.Metrics.access$4(Metrics.java:341), org.spigotmc.Metrics$1.run(Metrics.java:236), java.base@11.0.33.1/java.util.TimerThread.mainLoop(Timer.java:556), java.base@11.0.33.1/java.util.TimerThread.run(Timer.java:506)], RUNNABLE Signal Dispatcher: [], TIMED_WAITING Common-Cleaner: [java.base@11.0.33.1/java.lang.Object.wait(Native Method), java.base@11.0.33.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:155), java.base@11.0.33.1/jdk.internal.ref.CleanerImpl.run(CleanerImpl.java:148), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829), java.base@11.0.33.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:161)], TIMED_WAITING Keep-Alive-Timer: [java.base@11.0.33.1/java.lang.Thread.sleep(Native Method), java.base@11.0.33.1/sun.net.www.http.KeepAliveCache.run(KeepAliveCache.java:234), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829), java.base@11.0.33.1/jdk.internal.misc.InnocuousThread.run(InnocuousThread.java:161)], TIMED_WAITING ObjectCleanerThread: [java.base@11.0.33.1/java.lang.Object.wait(Native Method), java.base@11.0.33.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:155), app//io.netty.util.internal.ObjectCleaner$1.run(ObjectCleaner.java:54), app//io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], WAITING NonBlockingInputStreamThread: [java.base@11.0.33.1/java.lang.Object.wait(Native Method), app//jline.internal.NonBlockingInputStream.run(NonBlockingInputStream.java:278), java.base@11.0.33.1/java.lang.Thread.run(Thread.java:829)], WAITING Finalizer: [java.base@11.0.33.1/java.lang.Object.wait(Native Method), java.base@11.0.33.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:155), java.base@11.0.33.1/java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:176), java.base@11.0.33.1/java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:170)], TIMED_WAITING Timer hack thread: [java.base@11.0.33.1/java.lang.Thread.sleep(Native Method), net.minecraft.util.Util$6.run(Util.java:505)], WAITING ForkJoinPool.commonPool-worker-3: [java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method), java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:194), java.base@11.0.33.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1628), java.base@11.0.33.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:183)], WAITING Worker-Main-1: [java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method), java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:194), java.base@11.0.33.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1628), java.base@11.0.33.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:183)], TIMED_WAITING Thread-1: [java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method), java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.parkNanos(LockSupport.java:357), org.embeddedt.modernfix.forge.config.NightConfigWatchThrottler$1$1.iterator(NightConfigWatchThrottler.java:47), app//com.electronwill.nightconfig.core.file.FileWatcher$WatcherThread.run(FileWatcher.java:162)], WAITING modloading-worker-0: [java.base@11.0.33.1/jdk.internal.misc.Unsafe.park(Native Method), java.base@11.0.33.1/java.util.concurrent.locks.LockSupport.park(LockSupport.java:194), java.base@11.0.33.1/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1628), java.base@11.0.33.1/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:183)],}
+   Recent tasks from -31--1{}
+   Force Loaded Chunks: {}
+	Player Count: 0 / 100; []
+	Data Packs: vanilla, mod:voicechat, mod:forge, mod:supplementaries, mod:starlight (incompatible), mod:playeranimator, mod:mapperbase (incompatible), mod:roadstuff (incompatible), mod:ferritecore (incompatible), mod:emotecraft, mod:selene, mod:modernfix, mod:arclight, mod:jmt_mcmt (incompatible)
+	Is Modded: Definitely; Server brand changed to 'forge arclight'
+	Type: Dedicated Server (map_server.txt)whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 22, "total_ms": 714.394, "max_ms": 92.568, "p50_ms": 29.64, "p95_ms": 82.566, "by_phase": {"Pause Young (Concurrent Start": 5, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Young (Normal": 7, "Pause Remark 75M->75M(2048M": 1, "Pause Cleanup 79M->79M(2048M": 1, "Pause Remark 124M->124M(2048M": 1, "Pause Cleanup 128M->128M(2048M": 1, "Pause Remark 351M->351M(2048M": 1, "Pause Cleanup 363M->363M(2048M": 1}, "lines": 284}
+  benchmark fixture: restored and verified
+== hash of mod/plugin jars in final run ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  srv/mf/arclight-mods-plugins-perf/mods/experimental-mcmt.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+a7f00b9469be491111190f01bc12d66e4c264cae10d66c371347df73fafdc664  srv/mf/arclight-mods-plugins-perf/mods/jmt_mcmt-1.16.5-0.22.87-modcore.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+a85b4a370f988741c9a38f4d0498262edacbf3220314790ac1c127461996359c  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar

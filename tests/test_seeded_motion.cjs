@@ -1,0 +1,10 @@
+const assert = require('assert')
+const { motionRandom } = require('../tools/ci/bot/seeded_random')
+const sample = (seed, shard) => { const f = motionRandom(seed, shard); return Array.from({length: 100}, () => f()) }
+const a = sample('123', 's0')
+assert.deepEqual(a, sample('123', 's0'))
+assert.notDeepEqual(a, sample('123', 's1'))
+assert.notDeepEqual(a, sample('124', 's0'))
+assert(a.every(x => x >= 0 && x < 1))
+assert.equal(motionRandom(undefined, 's0'), Math.random)
+console.log('seeded motion: repeatable and shard-specific')

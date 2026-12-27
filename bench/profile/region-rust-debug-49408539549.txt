@@ -1,0 +1,118 @@
+Crash reproduction 49408539549 revision d5116af5167479547a5fd85229410464a62df13b, one B arm, not a comparison.
+A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.
+RUSTNET native library loaded
+REGION_RUST replaced=1
+REGION_RUST_TEST concurrent parity and oversized fallback passed
+REGION_RUST frames=20 fallback=1
+TICK_AGENT closed samples=0 dropped=0
+NET_AGENT sampled=0 mean_ns=0 p95_upper_ns=0 sample_rate=1/64 wall_time=true
+30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.
+Mon Dec 14 22:33:17 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+== preflight ==
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+NET_AGENT matched=1
+TICK_AGENT closed samples=12 dropped=0
+NET_AGENT sampled=2 mean_ns=4802 p95_upper_ns=16384 sample_rate=1/64 wall_time=true
+tick agent test: 12 instrumented method calls passed
+== fixture SHA256 ==
+2725e6d64e8866c7c7f0147c26ab2f4de5f4f030ec25a2b94d85ef83dcdf2220  /home/runner/work/horasio/horasio/build/gc-ab/fixture/fixture-manifest.json
+valid arms: A=0 B=0
+== run 1 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+RUSTNET native library loaded
+[m[0m[22:30:21] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:55]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[22:30:51] [IO-Worker-3/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformRegion:120]: REGION_RUST replaced=1
+[m[0m[22:31:04] [Netty Epoll Server IO #1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:87]: NET_AGENT matched=1
+[m[0m[22:33:15] [Thread-1/INFO] [STDOUT/]: [ro.oxihybrid.bench.RegionRust:lambda$init$0:22]: REGION_RUST frames=0 fallback=0
+[m[0m[22:33:15] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2650 dropped=0
+[m[0m[22:33:15] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=43026 mean_ns=6311 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+[m[OxiHybrid/native] packet_zlib: kernel apelat: compresie pachete in Rust, zero obiecte alocate
+[OxiHybrid/native] packet_zlib: 8144
+INVALID: agent incomplete
+== failure excerpt ==
+  pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+  profil de performanță: tier fast
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+      wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+      total: 23 keys, tier fast
+  benchmark fixture: restored and verified
+  jar: 9954594 bytes
+  heap: 2G..2G (+ extra flags)
+  nuclee: server 0-1, boți 2-3 (afinitate declarată; verificați suprapunerea)
+  jvm: aikar (20 flags)
+  BOOT: Done în 68s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 1 occurrence(s) -- cumulative scheduling delay
+      ultima: [m[33m[22:31:06] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2072ms or 41 ticks behind
+      cea mai rea: 2072 [m[33m[22:31:06] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2072ms or 41 ticks behind
+    intarziere acumulata in avertismente: maxim 2072 ms, mediana 2072 ms, 1 avertismente
+    Aceasta este intarziere acumulata, NU durata unui tick sau o pauza GC.
+    login: n=30 median=3800ms p95=4800ms
+  consum: CPU 0.5 nuclee (13% din 4 nuclee; mediană eșantioane proces) | RSS 2653 MB | 45 eșantioane în 2.2 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     206 total      3395.749 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.message.DbException.get(DbException.java:212)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.mvstore.db.Store.close(Store.java:402)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.closeOpenFilesAndUnlock(Database.java:1261)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.closeImpl(Database.java:1225)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.close(Database.java:1144)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.OnExitDatabaseCloser.onShutdown(OnExitDatabaseCloser.java:85)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.OnExitDatabaseCloser.run(OnExitDatabaseCloser.java:114)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: Caused by: java.lang.ClassNotFoundException: org.h2.api.ErrorCode
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at io.izzel.arclight.common.mod.util.remapper.generated.RemappingURLClassLoader.findClass(RemappingURLClassLoader.java:91)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:594)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:527)
+[m[0m[22:33:16] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	... 8 more
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 206, "total_ms": 3395.749, "max_ms": 122.734, "p50_ms": 7.939, "p95_ms": 51.357, "by_phase": {"Pause Young (Concurrent Start": 35, "Pause Remark 12M->12M(2048M": 1, "Pause Cleanup 12M->12M(2048M": 1, "Pause Remark 42M->42M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Young (Normal": 91, "Pause Remark 134M->134M(2048M": 1, "Pause Cleanup 150M->150M(2048M": 1, "Pause Remark 153M->153M(2048M": 1, "Pause Cleanup 193M->193M(2048M": 1, "Pause Remark 233M->233M(2048M": 1, "Pause Cleanup 265M->265M(2048M": 1, "Pause Remark 318M->318M(2048M": 1, "Pause Cleanup 366M->366M(2048M": 1, "Pause Remark 830M->830M(2048M": 1, "Pause Cleanup 1066M->1066M(2048M": 1, "Pause Remark 802M->802M(2048M": 1, "Pause Cleanup 1026M->1026M(2048M": 1, "Pause Remark 781M->781M(2048M": 1, "Pause Cleanup 1025M->1025M(2048M": 1, "Pause Remark 534M->534M(2048M": 1, "Pause Cleanup 573M->573M(2048M": 1, "Pause Remark 804M->804M(2048M": 1, "Pause Cleanup 836M->836M(2048M": 1, "Pause Remark 897M->897M(2048M": 1, "Pause Cleanup 934M->934M(2048M": 1, "Pause Remark 1338M->1338M(2048M": 1, "Pause Cleanup 1398M->1398M(2048M": 1, "Pause Remark 1280M->1280M(2048M": 1, "Pause Cleanup 1153M->1153M(2048M": 1, "Pause Remark 1450M->1450M(2048M": 1, "Pause Cleanup 1391M->1391M(2048M": 1, "Pause Remark 960M->960M(2048M": 1, "Pause Cleanup 1243M->1243M(2048M": 1, "Pause Remark 1105M->1105M(2048M": 1, "Pause Cleanup 1255M->1255M(2048M": 1, "Pause Remark 1422M->1422M(2048M": 1, "Pause Cleanup 1406M->1406M(2048M": 1, "Pause Young (Prepare Mixed": 5, "Pause Young (Mixed": 5, "Pause Remark 911M->911M(2048M": 1, "Pause Cleanup 1547M->1547M(2048M": 1, "Pause Remark 1002M->1002M(2048M": 1, "Pause Cleanup 1226M->1226M(2048M": 1, "Pause Remark 1435M->1435M(2048M": 1, "Pause Cleanup 1179M->1179M(2048M": 1, "Pause Remark 1537M->1537M(2048M": 1, "Pause Cleanup 1461M->1461M(2048M": 1, "Pause Remark 1389M->1389M(2048M": 1, "Pause Cleanup 1437M->1437M(2048M": 1, "Pause Remark 1171M->1171M(2048M": 1, "Pause Cleanup 1296M->1296M(2048M": 1, "Pause Remark 1405M->1405M(2048M": 1, "Pause Cleanup 1424M->1424M(2048M": 1, "Pause Remark 1221M->1221M(2048M": 1, "Pause Cleanup 1314M->1314M(2048M": 1, "Pause Remark 1404M->1404M(2048M": 1, "Pause Cleanup 1277M->1277M(2048M": 1, "Pause Remark 1550M->1550M(2048M": 1, "Pause Cleanup 1350M->1350M(2048M": 1, "Pause Remark 1383M->1383M(2048M": 1, "Pause Cleanup 1275M->1275M(2048M": 1, "Pause Remark 1408M->1408M(2048M": 1, "Pause Cleanup 1345M->1345M(2048M": 1, "Pause Remark 898M->898M(2048M": 1, "Pause Cleanup 945M->945M(2048M": 1, "Pause Remark 828M->828M(2048M": 1, "Pause Cleanup 865M->865M(2048M": 1, "Pause Remark 841M->841M(2048M": 1, "Pause Cleanup 888M->888M(2048M": 1, "Pause Remark 825M->825M(2048M": 1, "Pause Cleanup 864M->864M(2048M": 1, "Pause Remark 833M->833M(2048M": 1, "Pause Cleanup 873M->873M(2048M": 1}, "lines": 2616}
+  benchmark fixture: restored and verified
+  consum: CPU 0.5 nuclee (13% din 4 nuclee; mediană eșantioane proces) | RSS 2653 MB | 45 eșantioane în 2.2 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     206 total      3395.749 ms 
+== hash of mod/plugin jars in final run ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+d0e39d8bb2032e53a23ef9c9fc19bc2b8d0c08a130e28a77a9754089b4a1ccc3  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar

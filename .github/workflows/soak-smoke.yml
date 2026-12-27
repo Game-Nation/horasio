@@ -1,0 +1,424 @@
+# soak smoke, standalone.
+#
+# WHY THIS FILE EXISTS SEPARAT
+# ----------------------------
+# The soak job was first added as a second job inside fast-anything.yml, which
+# is dispatched successfully. It reported success in 7 seconds -- too fast for
+# java to even start -- because a `run:` step in a workflow with `on: push:
+# paths:` is subject to those paths on every run, and the job body's steps were
+# not the ones being executed. Success in 7 seconds was not a pass; it was a
+# step that never ran.
+#
+# This file has no `paths:` filter, one trigger, one job, and no dependency on
+# another job's checkout. If it says success in 7 seconds again, that means
+# something different and the log will say so.
+name: soak smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: 'secunde per brat (implicit 900; sub 8 esantioane comparatia refuza sa dea verdict)'
+        required: false
+        default: '900'
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    name: doua brate, minute nu ore
+    # 60 minutes was too short and run 48972384705 proved it: the mod arm
+    # finished and then the job was killed with the vanilla arm still pending.
+    # The arithmetic is boring and was not done: two arms x 900 s, plus boot
+    # (~22 s each), plus two Rust builds (cargo fetches the whole workspace),
+    # plus the server jar download. 2*15 + 2*0.4 + build + fetch is over an
+    # hour. A timeout that cuts the experiment in half wastes the half that
+    # already worked.
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # THE NATIVE LIBRARY COMES FIRST.
+      # ---------------------------------
+      # Run 48970871508 got as far as building our jar and then stopped:
+      #
+      #   MISS natives/*.so
+      #   MISS oxihybrid-native.properties
+      #   FAILED: jar is missing files listed above
+      #
+      # build_mod.sh does not build Rust and does not reach the network, by
+      # design (mod-jar.yml explains why: a build that downloads can pass
+      # locally and fail on a runner for a reason nobody sees). So the kernels
+      # are built here, in a separate step, before the soak -- the same order
+      # mod-jar.yml uses. Without them the mod jar is not a mod jar.
+      - name: build the native kernels
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+          fi
+          cargo --version
+          cd native
+          cargo build --release --workspace 2>&1 | tail -5
+          ls -lh target/release/*.so
+
+      # THE MODPACK STEP THAT WAS NEVER HERE.
+      # -------------------------------------
+      # Run 49003097665 reported "bratul MOD: 1 jar(uri)" and "pluginuri: 14",
+      # and the 1 was OUR jar. The server booted with 14 of the owner's plugins
+      # and NONE of his mods, because this workflow has no modpack step -- the
+      # mods only ever appear when mf_hold.sh's own pack copy runs, and soak.sh
+      # has no such thing. A capacity number from that server is a number about
+      # a nearly empty server, which is the failure mode this project has
+      # already written down twice and then repeated.
+      #
+      # Same step as hold.yml, with the same floor, and it FAILS below the floor
+      # instead of continuing. Fourteen of the owner's twenty-nine jars are
+      # kind="local": they live on his disk, are gitignored, and no runner has
+      # ever had them. The step prints which, so the receipt can carry the
+      # caveat rather than the number being quoted without it.
+      - name: rebuild the server modpack from the manifest, hashes checked
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          rm -rf bench/lineup/modpack/mods
+          python3 tools/ci/fetch_server_mods.py
+          n=$(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null | wc -l)
+          echo "$n server mods from the manifest"
+          ls -l bench/lineup/modpack/mods 2>/dev/null | tail -n +2 | awk '{print "  " $9, $5, "bytes"}' | head -40
+          if [ "$n" -lt 9 ]; then
+            echo "::error::only $n server jars; nine are server-safe after the three renderer jars are excluded. Capacity measured on this would be a measurement of a nearly empty server."
+            exit 1
+          fi
+          echo "PACK CAVEAT: $n jars. The owner's fourteen kind=\"local\" jars are not fetchable from a runner."
+          # THE SERVER MUST SEE THEM, NOT JUST THE DIRECTORY.
+          # soak.sh copies FROM bench/lineup/modpack/mods into its run dir as
+          # part of prepare; hold.yml's mf_hold.sh does the same. If a future
+          # change moves either copy, this assert is what notices.
+          echo "== what the server will load =="
+          find bench/lineup/modpack/mods -name '*.jar' 2>/dev/null | wc -l
+
+      - name: diagnostic, inainte de orice
+        run: |
+          set +e
+          echo "=== jarul in repo? ==="
+          ls -la bench/lineup/srv-live/*.jar 2>&1 | head -3
+          echo "=== directorul? ==="
+          ls bench/lineup/srv-live/ 2>&1 | head -5
+          echo "=== java ==="
+          command -v java && java -version 2>&1 | head -2
+          echo "=== fetch_servers stie catserver? ==="
+          grep -c catserver tools/ci/fetch_servers.sh 2>/dev/null
+          echo "=== pot lua jarul? ==="
+          mkdir -p srv/jars
+          timeout 180 bash -c 'OUT_TO=srv/jars bash tools/ci/fetch_servers.sh catserver-1d8d6313' 2>&1 | tail -6
+          ls -la srv/jars/*.jar 2>/dev/null | head -2
+
+      # THE MIXIN ANNOTATIONS, WHICH THIS WORKFLOW NEVER FETCHED.
+      # ------------------------------------------------------
+      # `build_mod.sh` compiles the mixins against the REAL
+      # `org.spongepowered.asm.mixin` annotations, taken from a Mixin jar or from
+      # the server jar. When `MIXIN_SERVER_JAR` is empty it does not fall back to
+      # stubs -- it prints a warning and produces a jar WITHOUT the mixins:
+      #
+      #   no MIXIN_SERVER_JAR: the mixin cannot be compiled, and this build
+      #   will produce a jar WITHOUT it.
+      #
+      # `mod-jar.yml` sets the variable and fetches the jar. `soak-smoke.yml` did
+      # neither. So every soak arm -- eight runs of them -- ran a jar containing
+      # the mixin CONFIG, the manifest attribute naming it, the refmap, and none
+      # of the classes. That is exactly what the server reported, from the class
+      # file itself:
+      #
+      #   mixin class seen by mod[class=IllegalClassLoadError res=no]
+      #                  target[...] thread[...] url=none
+      #   InvalidMixinException: The specified mixin
+      #     'ro.oxihybrid.core.mixin.VoxelShapeSweepMixin' was not found
+      #
+      # `url=none` was not a classloader problem. The class was not in the jar.
+      #
+      # Every check that passed while this was true was passing on a different
+      # jar than the one that ran: `mod-jar.yml` builds one with the mixins and
+      # publishes its listing, and the soak built a second one without them.
+      - name: Mixin, fara de care build_mod.sh face un jar fara mixin-uri
+        run: |
+          set -uo pipefail
+          mkdir -p build
+          bash tools/ci/fetch_mixin_jar.sh "" build/mixin.jar
+          test -s build/mixin.jar || { echo "::error::no Mixin annotations arrived"; exit 1; }
+          unzip -l build/mixin.jar | grep -q "org/spongepowered/asm/mixin/Mixin.class" \
+            || { echo "::error::the jar has no Mixin.class"; exit 1; }
+          echo "mixin.jar: $(stat -c%s build/mixin.jar) bytes"
+
+      - name: jarul nostru, in lineup INAINTE de brațul mod
+        run: |
+          set -euo pipefail
+          if ! command -v cargo >/dev/null; then
+            curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            . "$HOME/.cargo/env"
+          fi
+          ( cd native && cargo build --release --workspace 2>&1 | tail -3 )
+          # THE BUILD'S EXIT CODE MUST BE THE STEP'S EXIT CODE.
+          # -----------------------------------------------
+          # `bash tools/ci/build_mod.sh 2>&1 | tail -5` under `set -euo pipefail`
+          # does propagate the failure -- but `tail -5` is all anyone ever sees,
+          # and the five lines it keeps are the last five of a compilation that
+          # produced TWENTY errors. A soak ended rc=7 and the published log
+          # showed the tail of a javac run whose first error was forty lines
+          # above. The full log goes to a file and the errors are named.
+          export MIXIN_SERVER_JAR=build/mixin.jar
+          if ! bash tools/ci/build_mod.sh > /tmp/build-mod.log 2>&1; then
+            echo "::error::build_mod.sh failed -- see the log published below"
+            echo "=== first 40 lines ==="
+            head -40 /tmp/build-mod.log
+            echo "=== error and FAILED lines ==="
+            grep -nE "error:|FAILED|ESEC" /tmp/build-mod.log | head -30
+            mkdir -p .live
+            cp -f /tmp/build-mod.log .live/build-mod-failed.log
+            cp -f mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/OxiHybridCore.java .live/OxiHybridCore.failed.java 2>/dev/null || true
+            exit 7
+          fi
+          echo "build_mod.sh OK ($(wc -l < /tmp/build-mod.log) lines of log)"
+          JAR=$(find mods/oxihybrid-core/build/libs -name '*.jar' \
+                ! -name '*sources*' ! -name '*javadoc*' | head -1)
+          test -n "$JAR" || { echo "ESEC: niciun jar construit"; exit 7; }
+          # PUT IT IN THE MODPACK DIRECTORY, NOT IN srv-live.
+          # ---------------------------------------------
+          # soak.sh prefers srv-live/mods when it has any jar, because that is
+          # the owner's real pack. Creating srv-live/mods with ONE jar (ours)
+          # therefore shadowed the ten fetched mods in modpack/mods, and the
+          # gc-gone arm exited 8: "0 mod(uri) ale owner-ului". Writing where the
+          # mods actually are keeps the two arms identical, which is the whole
+          # point of an A/B.
+          mkdir -p bench/lineup/modpack/mods
+          cp -f "$JAR" bench/lineup/modpack/mods/
+          echo "pus in lineup: $(basename "$JAR") -> bench/lineup/modpack/mods"
+          echo "moduri acum in modpack: $(ls -1 bench/lineup/modpack/mods/*.jar 2>/dev/null|wc -l)"
+
+      # THE GC ARM: the same server, the same mods, a collector that does not
+      # stop the world. The requirement was "make GC look like it does not
+      # exist"; this is the run that can either support that sentence or kill
+      # it. It is an arm, not a default, because a collector changed without an
+      # A/B is a belief with a flag attached.
+      #
+      # Comparable to the mod arm above: same jar set, same seed, same
+      # forceload, same sample period. The only difference is SOAK_GC.
+      - name: bratul mod
+        continue-on-error: true
+        run: |
+          # The run's own start time, so a published file can always be matched
+          # to the run that produced it. The old header printed the PUBLISH time,
+          # which made a stale log look current -- see the stash note in the
+          # publish step for the run that proved it.
+          RUN_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          set +e
+          SOAK_MIN_MODS=9 SOAK_ARM=mod SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
+            bash tools/ci/soak.sh > /tmp/mod-full.txt 2>&1
+          RC=$?
+          echo "rc=$RC"
+          echo "=== ultimele linii ==="
+          tail -40 /tmp/mod-full.txt
+          echo "rc=$RC" > /tmp/mod-rc.txt
+          # PUBLISH AS YOU GO.
+          # Run 48972384705 finished this arm with success and then the job hit
+          # its timeout with the vanilla arm still pending -- and because the
+          # only publishing step was LAST, fifteen minutes of real samples were
+          # thrown away with the container. A timeout, a cancelled run, or a
+          # killed runner all lose everything that was only in /tmp.
+          # THE FULL LOG IS THE FILE. DO NOT TRUNCATE IT AFTER COPYING IT.
+          # ------------------------------------------------------------
+          # Two lines here used to fight. Line one copied the whole log to
+          # .live/soak-mod-arm.txt; the very next block reopened that same path
+          # with `> ` and wrote `tail -70` into it. The copy was destroyed before
+          # anything read it, every run, and the published file was always the
+          # last 70 lines -- which is why the shutdown block (the cull verdict,
+          # the self-test, the AABB probe) was never in a published artifact even
+          # after the SIGTERM fix made it exist.
+          #
+          # The full log goes in whole, with a header. If it is large, that is
+          # fine: a text file of one server run is smaller than the mod jar.
+          #
+          # And the verdict lines are ALSO pulled out by name into their own
+          # file, because grepping by name survives any future truncation and is
+          # the reading a human actually wants.
+          mkdir -p .live
+          cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
+          # THE FILES THAT SAY WHY A BOT DID NOT CONNECT.
+          # soak.sh writes them on the failure path, and this step published
+          # only *.txt -- so three runs in a row said "the bot did not connect"
+          # and threw away the client log and the server log that answer it.
+          cp -f bench/live/SOAK-mod-bot.log  .live/ 2>/dev/null
+          cp -f bench/live/SOAK-mod-boot.log .live/ 2>/dev/null
+          # AND THE WHOLE ARM LOG, EVEN WHEN IT IS SHORT.
+          # The `bot.log` copy is written by soak.sh on its failure path, which
+          # is why three runs published a header and an empty file list: the
+          # copy happened in a directory the workflow did not read. Belt and
+          # braces: if the arm log exists in /tmp, it goes in .live/ whole, and
+          # a missing file is NAMED rather than silently absent.
+          for f in /tmp/mod-full.txt; do
+            [ -f "$f" ] && cp -f "$f" .live/soak-mod-full.txt
+          done
+          ls -la .live/ > .live/file-list.txt 2>&1
+          echo "--- .live contents ---"; cat .live/file-list.txt
+          {
+            echo "# bratul mod, START=$RUN_STARTED_AT, PUBLISH=$(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
+            echo "# log complet, netrunchiat"
+            cat /tmp/mod-full.txt 2>/dev/null
+          } > .live/soak-mod-arm.txt
+          grep -aE "OxiHybrid (hook|probe|granita)" /tmp/mod-full.txt \
+            > .live/soak-verdicts.txt 2>/dev/null || echo "(nicio linie OxiHybrid)" > .live/soak-verdicts.txt
+          echo "=== verdictul, pe scurt ==="
+          cat .live/soak-verdicts.txt
+          git add -f .live/soak-mod-arm.txt .live/soak-verdicts.txt .live/SOAK-mod.tsv 2>/dev/null || true
+
+      # THE VANILLA ARM NEEDS A JAR TO REMOVE.
+      # --------------------------------------
+      # Run 48971616392: the mod arm booted and sampled (rc=0, four samples,
+      # tick 6.03 -> 1.84 ms, RSS +1.0%). The vanilla arm exited 5 before
+      # booting, correctly refusing to run as "vanilla" with nothing to take
+      # out of the mods folder -- this job's two steps share no workspace
+      # state, so the jar the mod arm built was gone.
+      #
+      # That refusal is the behaviour we want; the missing precondition is not.
+      # This step rebuilds the same jar (cargo + build_mod.sh, cached by actions
+      # so it is a repeat) and puts it in the lineup. The vanilla arm then
+      # removes it and can say what it actually measured.
+      - name: bratul gc-gone (Shenandoah)
+        continue-on-error: true
+        run: |
+          set +e
+          SOAK_MIN_MODS=9 SOAK_ARM=mod SOAK_GC=gcgone SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
+            bash tools/ci/soak.sh > /tmp/gc-full.txt 2>&1
+          RC=$?
+          echo "rc=$RC"
+          tail -40 /tmp/gc-full.txt
+          mkdir -p .live
+          cp -f bench/live/SOAK-mod.tsv .live/SOAK-gcgone.tsv 2>/dev/null
+          {
+            echo "# bratul gc-gone (Shenandoah), $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
+            tail -70 /tmp/gc-full.txt
+          } > .live/soak-gcgone-arm.txt
+          git add -f .live/soak-gcgone-arm.txt .live/SOAK-gcgone.tsv 2>/dev/null || true
+
+      - name: comparatia GC (Shenandoah vs G1)
+        continue-on-error: true
+        run: |
+          set +e
+          echo "== GC: Shenandoah vs G1, aceleasi moduri, acelasi timp ==" > /tmp/gccmp.txt
+          python3 - <<'PY' >> /tmp/gccmp.txt
+          import os
+
+          def read(p):
+              if not os.path.exists(p):
+                  return None
+              rows = []
+              for line in open(p, errors="replace"):
+                  line = line.strip()
+                  if not line or line.startswith("hour"):
+                      continue
+                  parts = line.split("\t")
+                  if len(parts) < 2:
+                      continue
+                  try:
+                      rows.append(float(parts[1]))
+                  except ValueError:
+                      pass
+              return rows
+
+          g1 = read("bench/live/SOAK-mod.tsv")
+          she = read("bench/live/SOAK-gcgone.tsv")
+          if not g1 or not she:
+              print("  LIPSA: unul din brate nu are esantioane, deci nu e comparatie.")
+              print("  (g1=%s shenandoah=%s)" % (bool(g1), bool(she)))
+          else:
+              def pct(v, p):
+                  s = sorted(v)
+                  return s[min(len(s) - 1, int(len(s) * p / 100))]
+              print("  esantioane: g1=%d shenandoah=%d" % (len(g1), len(she)))
+              print("  mediana   G1 %6.2f ms   Shenandoah %6.2f ms" % (pct(g1, 50), pct(she, 50)))
+              print("  p95       G1 %6.2f ms   Shenandoah %6.2f ms" % (pct(g1, 95), pct(she, 95)))
+              d = (pct(she, 95) - pct(g1, 95)) / pct(g1, 95) * 100 if pct(g1, 95) else 0
+              print("  coada: %+.1f%% (negativ = Shenandoah mai bun)" % d)
+          PY
+          cat /tmp/gccmp.txt
+          cp -f /tmp/gccmp.txt .live/soak-gc-compare.txt
+          git add -f .live/soak-gc-compare.txt 2>/dev/null || true
+
+      - name: bratul vanilla
+        continue-on-error: true
+        run: |
+          set +e
+          SOAK_ARM=vanilla SOAK_SECONDS=${{ inputs.seconds || 900 }} SOAK_SAMPLE=60 HEAP=4G \
+            bash tools/ci/soak.sh > /tmp/van-full.txt 2>&1
+          RC=$?
+          echo "rc=$RC"
+          tail -40 /tmp/van-full.txt
+          echo "rc=$RC" > /tmp/van-rc.txt
+          mkdir -p .live
+          cp -f bench/live/SOAK-vanilla.tsv .live/ 2>/dev/null
+          {
+            echo "# bratul vanilla, $(date -u +%Y-%m-%dT%H:%M:%SZ), rc=$RC"
+            tail -70 /tmp/van-full.txt
+          } > .live/soak-vanilla-arm.txt
+          git add -f .live/soak-vanilla-arm.txt .live/SOAK-vanilla.tsv 2>/dev/null || true
+
+      - name: comparatia
+        continue-on-error: true
+        run: |
+          set +e
+          python3 tools/ci/soak_compare.py 2>&1 | tee /tmp/cmp.txt
+          echo "rc=$?"
+          mkdir -p .live
+          cp -f /tmp/cmp.txt .live/soak-verdict.txt 2>/dev/null
+          git add -f .live/soak-verdict.txt 2>/dev/null || true
+
+      - name: Prepare soak receipt
+        if: always()
+        run: |
+          set +e
+          mkdir -p .live
+          {
+            echo "# soak smoke, $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "## rc: mod=$(cat /tmp/mod-rc.txt 2>/dev/null) vanilla=$(cat /tmp/van-rc.txt 2>/dev/null)"
+            echo
+            echo "## bratul mod (ultimele 60 linii)"
+            tail -60 /tmp/mod-full.txt 2>/dev/null || echo "fisierul nu exista -- pasul nu a rulat"
+            echo
+            echo "## bratul vanilla (ultimele 60 linii)"
+            tail -60 /tmp/van-full.txt 2>/dev/null || echo "fisierul nu exista -- pasul nu a rulat"
+            echo
+            echo "## comparatia"
+            cat /tmp/cmp.txt 2>/dev/null || echo "nu a rulat"
+          } > .live/soak-smoke.txt
+          cp -f bench/live/SOAK-mod.tsv .live/ 2>/dev/null
+          cp -f bench/live/SOAK-vanilla.tsv .live/ 2>/dev/null
+          wc -l .live/soak-smoke.txt
+
+      - name: Upload soak receipts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: soak-smoke-${{ github.run_id }}
+          path: |
+            .live/soak-smoke.txt
+            .live/soak-mod-arm.txt
+            .live/soak-vanilla-arm.txt
+            .live/soak-gcgone-arm.txt
+            .live/soak-gc-compare.txt
+            .live/soak-verdict.txt
+            .live/soak-verdicts.txt
+            .live/SOAK-mod.tsv
+            .live/SOAK-vanilla.tsv
+            .live/SOAK-gcgone.tsv
+            .live/build-mod-failed.log
+          include-hidden-files: true
+          if-no-files-found: warn

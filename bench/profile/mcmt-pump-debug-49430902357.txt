@@ -1,0 +1,383 @@
+Crash reproduction 49430902357 revision 8537737eeee9829f9d18a1fe9d654a65c6fa512f, one B arm, not a comparison.
+A: original server; B: MCMT v0.22.87 parallel engine loops (Java, not Rust). Entity-only and pump modes disable world, environment, chunk and tile-entity parallelism; pump additionally drains the Arclight main-thread queue at the MCMT barrier. mcmt-debug uses defaults. No Lithium. Isolated disposable clone, not full modpack or production validation.
+Upstream warns that mods or vanilla may break; do not deploy on a live world.
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  build/candidate/mcmt.jar
+30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.
+Tue Dec 15 00:46:04 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+== preflight ==
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+NET_AGENT matched=1
+TICK_AGENT closed samples=12 dropped=0
+NET_AGENT sampled=2 mean_ns=9329 p95_upper_ns=32768 sample_rate=1/64 wall_time=true
+tick agent test: 12 instrumented method calls passed
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+MCMT_EVENT replaced=1
+MCMT_PUMP replaced=1
+MCMT_PUMP first barrier
+MCMT_PUMP_TEST 100 worker events dispatched on server thread
+TICK_AGENT closed samples=0 dropped=0
+NET_AGENT sampled=0 mean_ns=0 p95_upper_ns=0 sample_rate=1/64 wall_time=true
+== fixture SHA256 ==
+0c30c99b7fc19c0e9f61bb8d0e1f78716cb2b74f3762f6dec2ab1baa99a2fdaa  /home/runner/work/horasio/horasio/build/gc-ab/fixture/fixture-manifest.json
+valid arms: A=0 B=0
+== run 1 arm B ==
+INVALID: missing effective JVM flags
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-16/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-43/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-111/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-16/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-16/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-111/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-43/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-111/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-16/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-45/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-16/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-95/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-43/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-62/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-111/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-58/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-82/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-45/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-58/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-111/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-43/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-62/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-111/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-58/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-43/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-112/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-58/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-43/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-58/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-43/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-57/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-105/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-23/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-40/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-104/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-100/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-23/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-27/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-0/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-11/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-109/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-74/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+[m[33m[00:46:01] [MCMT-Pool-Thread-112/WARN] [Implementer/ASYNC_CATCHER]: Async chunk entity get
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-mcmt.jar
+== sampled MCMT/server thread excerpts ==
+"Server thread" #92 prio=5 os_prio=0 cpu=34076.15ms elapsed=98.29s tid=0x0000750820796000 nid=0xf1f runnable  [0x000075079fbfe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	at java.util.concurrent.locks.LockSupport.parkNanos(java.base@11.0.33.1/LockSupport.java:357)
+	at ro.oxihybrid.bench.McmtBridge.arriveAndPump(McmtBridge.java:28)
+	at org.jmt.mcmt.asmdest.ASMHookTerminator.postTick(ASMHookTerminator.java:317)
+	at net.minecraft.server.MinecraftServer.func_71190_q(MinecraftServerMixin.java:864)
+	at net.minecraft.server.dedicated.DedicatedServer.func_71190_q(DedicatedServerMixin.java:291)
+	at net.minecraft.server.MinecraftServer.func_71217_p(MinecraftServerMixin.java:787)
+	at net.minecraft.server.MinecraftServer.func_240802_v_(MinecraftServerMixin.java:1917)
+	at net.minecraft.server.MinecraftServer.func_240783_a_(MinecraftServerMixin.java:232)
+	at net.minecraft.server.MinecraftServer$$Lambda$4963/0x0000000101107440.run(Unknown Source)
+	at java.lang.Thread.run(java.base@11.0.33.1/Thread.java:829)
+
+"DestroyJavaVM" #95 prio=5 os_prio=0 cpu=11588.62ms elapsed=98.29s tid=0x0000750820029000 nid=0xe73 waiting on condition  [0x0000000000000000]
+   java.lang.Thread.State: RUNNABLE
+
+"ObjectCleanerThread" #97 daemon prio=1 os_prio=0 cpu=0.33ms elapsed=98.05s tid=0x00007507940bf000 nid=0xf22 in Object.wait()  [0x000075079fcfe000]
+   java.lang.Thread.State: TIMED_WAITING (on object monitor)
+--
+"MCMT-Pool-Thread-0" #201 daemon prio=5 os_prio=0 cpu=578.22ms elapsed=44.65s tid=0x00007507959d5000 nid=0x1036 waiting on condition  [0x00007507741fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-1" #202 daemon prio=5 os_prio=0 cpu=557.32ms elapsed=44.65s tid=0x00007507959d6800 nid=0x1037 waiting on condition  [0x00007507740fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-2" #235 daemon prio=5 os_prio=0 cpu=485.73ms elapsed=39.24s tid=0x00007507a0111000 nid=0x1073 waiting on condition  [0x00007507f5bfe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-3" #237 daemon prio=5 os_prio=0 cpu=512.41ms elapsed=39.17s tid=0x00007507a802c800 nid=0x1075 waiting on condition  [0x0000750773ffe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-4" #238 daemon prio=5 os_prio=0 cpu=550.58ms elapsed=39.16s tid=0x00007507b030a800 nid=0x1076 waiting on condition  [0x0000750773bfe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-5" #239 daemon prio=5 os_prio=0 cpu=443.91ms elapsed=39.14s tid=0x00007507b00c8800 nid=0x1077 waiting on condition  [0x0000750773efe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-6" #240 daemon prio=5 os_prio=0 cpu=488.09ms elapsed=39.04s tid=0x00007507a8032800 nid=0x1078 waiting on condition  [0x0000750773afe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-7" #241 daemon prio=5 os_prio=0 cpu=492.34ms elapsed=39.03s tid=0x00007507a0113800 nid=0x1079 waiting on condition  [0x00007507739fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-8" #242 daemon prio=5 os_prio=0 cpu=484.82ms elapsed=39.02s tid=0x00007507b8009800 nid=0x107a waiting on condition  [0x00007507738fe000]
+   java.lang.Thread.State: TIMED_WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.parkUntil(java.base@11.0.33.1/LockSupport.java:275)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1619)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-9" #243 daemon prio=5 os_prio=0 cpu=531.70ms elapsed=39.00s tid=0x00007507bc025800 nid=0x107b waiting on condition  [0x00007507737fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-10" #244 daemon prio=5 os_prio=0 cpu=491.30ms elapsed=38.99s tid=0x00007507ac019800 nid=0x107c waiting on condition  [0x00007507736fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-11" #245 daemon prio=5 os_prio=0 cpu=459.89ms elapsed=38.98s tid=0x00007507ac01a800 nid=0x107d waiting on condition  [0x00007507735fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-12" #246 daemon prio=5 os_prio=0 cpu=478.70ms elapsed=38.74s tid=0x00007507d0013800 nid=0x107e waiting on condition  [0x00007507734fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+	at java.util.concurrent.ForkJoinWorkerThread.run(java.base@11.0.33.1/ForkJoinWorkerThread.java:183)
+
+"MCMT-Pool-Thread-13" #247 daemon prio=5 os_prio=0 cpu=425.63ms elapsed=38.74s tid=0x00007507b0356000 nid=0x107f waiting on condition  [0x00007507733fe000]
+   java.lang.Thread.State: WAITING (parking)
+	at jdk.internal.misc.Unsafe.park(java.base@11.0.33.1/Native Method)
+	- parking to wait for  <0x00000000b10e1e90> (a java.util.concurrent.ForkJoinPool)
+	at java.util.concurrent.locks.LockSupport.park(java.base@11.0.33.1/LockSupport.java:194)
+	at java.util.concurrent.ForkJoinPool.runWorker(java.base@11.0.33.1/ForkJoinPool.java:1628)
+
+[general]
+	#Globally disable all toggleable functionality
+	disabled = false
+
+	[general.parallelism]
+		#Other modes for paraMax
+		#Override: Standard but without the CoreCount Ceiling (So you can have 64k threads if you want)
+		#Reduction: Parallelism becomes Math.max(CoreCount-paramax, 2), if paramax is set to be -1, it's treated as 0
+		#Todo: add more
+		#Allowed Values: Standard, Override, Reduction
+		paraMaxMode = "Standard"
+		#Thread count config; In standard mode: will never create more threads
+		#than there are CPU threads (as that causeses Context switch churning)
+		#Values <=1 are treated as 'all cores'
+		#Range: > -1
+		paraMax = 2
+
+[world]
+	#Disable world parallelisation
+	disableWorld = true
+	#Disable world post tick parallelisation
+	disableWorldPostTick = true
+
+	[world.chunk]
+		#Disable world prallel chunk loading
+		disableMultiChunk = true
+
+[entity]
+	#Disable entity parallelisation
+	disableEntity = false
+
+[te]
+	#Use chunklocks for any unknown (i.e. modded) tile entities
+	#Chunklocking means we prevent multiple tile entities a 1 chunk radius of eachother being ticked to limit concurrency impacts
+	chunkLockModded = true
+	#Disable tile entity parallelisation
+	disableTileEntity = true
+	#List of tile entity classes that will always be fully parallelised
+	#This will occur even when chunkLockModded is set to true
+	#Adding pistons to this will not parallelise them
+	teWhiteList = []
+	#List of tile entity classes that will always be chunklocked
+	#This will occur even when chunkLockModded is set to false
+	teBlackList = []
+
+[misc]
+	#Disable environment (plant ticks, etc.) parallelisation
+	disableEnvironment = true
+	#Disable parallelised chunk caching; doing this will result in much lower performance with little to no gain
+	disableChunkProvider = true
+
+[debug]
+
+	#Here is where all the wierd diagnostic and hack options go to live
+	[debug.load-forcing]
+		#Enable chunk loading timeouts; this will forcably kill any chunks that fail to load in sufficient time
+		#may allow for loading of damaged/corrupted worlds
+		enableChunkTimeout = false
+		#Attempts to re-load timed out chunks; Seems to work
+		enableTimeoutReload = false
+		#Simply returns a new empty chunk instead of a re-generating fully
+		enableBlankReturn = false
+		#Ammount of workless iterations to wait before declaring a chunk load attempt as timed out
+		#This is in ~100us itterations (plus minus yield time) so timeout >= timeoutCount*100us
+		#Range: 500 ~ 500000
+		timeoutCount = 5000
+
+	[debug.ops-tracing]
+		#Enable ops tracing; this will probably have a performance impact, but allows for better debugging
+		opsTracing = false
+
+	[debug.logcap]
+		#Maximum time between MCMT presence alerts in 10ms steps
+		#Range: > 15000
+		logcap = 720000
+
+INVALID: agent incomplete
+== failure excerpt ==
+  profil de performanță: tier fast
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+      wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+      total: 23 keys, tier fast
+  benchmark fixture: restored and verified
+  DIAGNOSTIC: MCMT only entity tick parallelism; not validated for production
+  jar: 9954594 bytes
+  heap: 2G..2G (+ extra flags)
+  nuclee: server 0-1, boți 2-3 (afinitate declarată; verificați suprapunerea)
+  jvm: aikar (20 flags)
+  BOOT: Done în 90s
+  boți: 30 în 4 procese
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 3 occurrence(s) -- cumulative scheduling delay
+      ultima: [m[33m[00:44:48] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2033ms or 40 ticks behind
+      cea mai rea: 2904 [m[33m[00:44:07] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 2904ms or 58 ticks behind
+    intarziere acumulata in avertismente: maxim 2904 ms, mediana 2296 ms, 3 avertismente
+    Aceasta este intarziere acumulata, NU durata unui tick sau o pauza GC.
+    login: n=30 median=6000ms p95=6800ms
+  consum: CPU 1.9 nuclee (48% din 4 nuclee; mediană eșantioane proces) | RSS 2682 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     207 total      3889.204 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.message.DbException.get(DbException.java:212)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.mvstore.db.Store.close(Store.java:402)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.closeOpenFilesAndUnlock(Database.java:1261)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.closeImpl(Database.java:1225)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.close(Database.java:1144)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.OnExitDatabaseCloser.onShutdown(OnExitDatabaseCloser.java:85)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.OnExitDatabaseCloser.run(OnExitDatabaseCloser.java:114)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: Caused by: java.lang.ClassNotFoundException: org.h2.api.ErrorCode
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at io.izzel.arclight.common.mod.util.remapper.generated.RemappingURLClassLoader.findClass(RemappingURLClassLoader.java:91)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:594)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:527)
+[m[0m[00:46:02] [Thread-10/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	... 8 more
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 207, "total_ms": 3889.204, "max_ms": 200.583, "p50_ms": 8.025, "p95_ms": 59.97, "by_phase": {"Pause Young (Concurrent Start": 35, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Young (Normal": 88, "Pause Remark 75M->75M(2048M": 1, "Pause Cleanup 75M->75M(2048M": 1, "Pause Remark 108M->108M(2048M": 1, "Pause Cleanup 120M->120M(2048M": 1, "Pause Remark 351M->351M(2048M": 1, "Pause Cleanup 415M->415M(2048M": 1, "Pause Remark 354M->354M(2048M": 1, "Pause Cleanup 431M->431M(2048M": 1, "Pause Remark 1045M->1045M(2048M": 1, "Pause Cleanup 441M->441M(2048M": 1, "Pause Remark 834M->834M(2048M": 1, "Pause Cleanup 1030M->1030M(2048M": 1, "Pause Remark 867M->867M(2048M": 1, "Pause Cleanup 1035M->1035M(2048M": 1, "Pause Remark 837M->837M(2048M": 1, "Pause Cleanup 1101M->1101M(2048M": 1, "Pause Remark 879M->879M(2048M": 1, "Pause Cleanup 931M->931M(2048M": 1, "Pause Remark 1007M->1007M(2048M": 1, "Pause Cleanup 1202M->1202M(2048M": 1, "Pause Remark 980M->980M(2048M": 1, "Pause Cleanup 1274M->1274M(2048M": 1, "Pause Remark 758M->758M(2048M": 1, "Pause Cleanup 733M->733M(2048M": 1, "Pause Remark 1104M->1104M(2048M": 1, "Pause Cleanup 979M->979M(2048M": 1, "Pause Remark 1190M->1190M(2048M": 1, "Pause Cleanup 1079M->1079M(2048M": 1, "Pause Remark 1471M->1471M(2048M": 1, "Pause Cleanup 1460M->1460M(2048M": 1, "Pause Young (Prepare Mixed": 7, "Pause Young (Mixed": 7, "Pause Remark 1531M->1531M(2048M": 1, "Pause Cleanup 845M->845M(2048M": 1, "Pause Remark 1470M->1470M(2048M": 1, "Pause Cleanup 1488M->1488M(2048M": 1, "Pause Remark 1147M->1147M(2048M": 1, "Pause Cleanup 1168M->1168M(2048M": 1, "Pause Remark 849M->849M(2048M": 1, "Pause Cleanup 1450M->1450M(2048M": 1, "Pause Remark 1217M->1217M(2048M": 1, "Pause Cleanup 1190M->1190M(2048M": 1, "Pause Remark 744M->744M(2048M": 1, "Pause Cleanup 944M->944M(2048M": 1, "Pause Remark 1158M->1158M(2048M": 1, "Pause Cleanup 1120M->1120M(2048M": 1, "Pause Remark 791M->791M(2048M": 1, "Pause Cleanup 1525M->1525M(2048M": 1, "Pause Remark 812M->812M(2048M": 1, "Pause Cleanup 909M->909M(2048M": 1, "Pause Remark 808M->808M(2048M": 1, "Pause Cleanup 1416M->1416M(2048M": 1, "Pause Remark 1272M->1272M(2048M": 1, "Pause Cleanup 1298M->1298M(2048M": 1, "Pause Remark 1207M->1207M(2048M": 1, "Pause Cleanup 863M->863M(2048M": 1, "Pause Remark 1309M->1309M(2048M": 1, "Pause Cleanup 1085M->1085M(2048M": 1, "Pause Remark 1201M->1201M(2048M": 1, "Pause Cleanup 1015M->1015M(2048M": 1, "Pause Remark 1160M->1160M(2048M": 1, "Pause Cleanup 1387M->1387M(2048M": 1, "Pause Remark 1212M->1212M(2048M": 1, "Pause Cleanup 1308M->1308M(2048M": 1, "Pause Remark 1180M->1180M(2048M": 1, "Pause Cleanup 1423M->1423M(2048M": 1, "Pause Remark 1171M->1171M(2048M": 1, "Pause Cleanup 1421M->1421M(2048M": 1}, "lines": 2630}
+  benchmark fixture: restored and verified
+  consum: CPU 1.9 nuclee (48% din 4 nuclee; mediană eșantioane proces) | RSS 2682 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     207 total      3889.204 ms 
+== hash of mod/plugin jars in final run ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+dc1886124af0d8e95fd957f08eabc40c4dca5a3da817aeb7602e33c001564adb  srv/mf/arclight-mods-plugins-perf/mods/experimental-mcmt.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+a7f00b9469be491111190f01bc12d66e4c264cae10d66c371347df73fafdc664  srv/mf/arclight-mods-plugins-perf/mods/jmt_mcmt-1.16.5-0.22.87-modcore.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+d0e39d8bb2032e53a23ef9c9fc19bc2b8d0c08a130e28a77a9754089b4a1ccc3  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar

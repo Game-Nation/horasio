@@ -1,0 +1,9 @@
+modLoader="javafml"
+loaderVersion="[36,)"
+license="MIT"
+[[mods]]
+modId="oxirustchunk"
+version="0.1.0-experimental"
+displayName="Rust chunk word encoding experiment"
+displayTest="IGNORE_ALL_VERSION"
+mixins="rustchunk.mixins.json"

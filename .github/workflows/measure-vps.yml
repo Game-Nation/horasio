@@ -1,0 +1,454 @@
+# Prevent legacy publication scripts from writing to repository branches.
+permissions:
+  contents: read
+  actions: read
+# Măsoară pe runnerul self-hosted, adică pe VPS-ul owner-ului.
+#
+# DE CE AICI ȘI NU PE ubuntu-latest
+# ---------------------------------
+# Runnerul GitHub găzduit are 2 nuclee, 7 GB și 55 de minute per job. Un server
+# 1.16.5 cu zece moduri bootează în 60-70 s, fiecare rând de jucători ia 6
+# minute, iar rularea "cu Rust" a fost tăiată de fiecare dată exact când urma să
+# producă cifra. Asta nu e o măsurătoare, e un ceas.
+#
+# Runnerul de pe VPS-ul owner-ului are hardware-ul pe care rulează serverul de
+# fapt. Acolo cifra înseamnă ceva.
+#
+# CE ATINGE, ȘI CE NU ATINGE — asta e regula pe care owner-ul a repetat-o
+# ------------------------------------------------------------------------
+# NU atinge Pterodactyl. Nu atinge wings, panelul, docker socket-ul, niciun port
+# care ascultă deja, nicio regulă de firewall. Nu deschide nimic către internet.
+# Nu citește și nu scrie în directorul serverului de producție.
+#
+# Tot ce face se întâmplă într-un director nou, $HOME/oxi-measure-<timestamp>,
+# cu un server.properties propriu, lume proprie (un void world, generat local),
+# pe un port ales liber. La final directorul rămâne acolo pentru inspecție, iar
+# job-ul spune unde e. Nimic din ce era pe VPS înainte nu e modificat.
+#
+# Dacă ceva lipsește (java, cargo, node) job-ul se oprește și SPUNE ce lipsește,
+# în loc să ghicească.
+name: "measure-vps: the real number, on the owner's runner"
+
+on:
+  workflow_dispatch:
+    inputs:
+      players:
+        description: "cati boti"
+        default: "20"
+      seconds:
+        description: "cat tinem fiecare rand"
+        default: "90"
+      jars:
+        description: "arclight-pack,oxihybrid"
+        default: "arclight-pack,oxihybrid"
+      heap:
+        description: "heap"
+        default: "4G"
+      serve:
+        description: "lasa serverul PORNIT si iesi (cu-rust | fara-rust | gol=masoara)"
+        default: ""
+      tickload:
+        description: "MSPT fara jucatori: da = ruleaza tick_load.sh in loc de masuratoarea cu boti"
+        default: ""
+      port:
+        description: "port fix (gol = alege unul liber din 25580-25680)"
+        default: ""
+      pack_ab:
+        description: "A/B pe pack-ul real CUANTIC pe CatServer (yes)"
+        default: ""
+      optimize:
+        description: "Optimizare masurata: 4 variante de flags/config, 49 chunk-uri (yes)"
+        default: ""
+
+jobs:
+  measure:
+    # Kill switch: no VPS job until isolation and owner approval are verified.
+    if: ${{ false }}
+    runs-on: self-hosted
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+
+      # MEASURED OPTIMISATION, FIRST.
+      # Four flag/config variants, one variable each, 49 chunks forceloaded as
+      # the load. No mods, no plugins, no players.
+      # THE PACK A/B GOES FIRST.
+      # -----------------------
+      # It used to sit near the end, after the toolchain build and the measure
+      # step. Both of those can fail for reasons that have nothing to do with the
+      # owner's pack, and a failed step ends the job -- so this one never ran and
+      # the log showed a 'success' for it that meant 'skipped'. Running it early
+      # costs nothing when the input is empty (a single if, no work) and means the
+      # number exists even when something later is broken.
+      # de asemenea necondiționat: același motiv
+      - name: A/B pe pack-ul real (CatServer + CUANTIC)
+        continue-on-error: true
+        run: |
+          set +e
+          bash tools/ci/pack_ab.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "rc=$?" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p bench/live
+          git add -f bench/live/pack-ab-*.txt 2>/dev/null
+          source tools/ci/identity.sh 2>/dev/null || true
+          bash tools/ci/commit.sh -m "pack-ab: A/B on the real pack" || true
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null || true
+
+      - name: what this machine has, before anything runs
+        run: |
+          # NO -e HERE. This step exists to report, not to fail.
+          set +e
+          {
+            echo "== host"; uname -a; nproc; free -g | head -2; df -h "$HOME" | tail -1
+            echo "== java";   (java -version 2>&1 | head -3) || echo "MISSING java"
+            command -v java || echo "java not on PATH"
+            ls -d /usr/lib/jvm/* /opt/java* /usr/local/java* 2>/dev/null || echo "no jvm dirs"
+            echo "== cargo";  cargo --version 2>&1 || echo "MISSING cargo"
+            command -v cargo || ls "$HOME/.cargo/bin/cargo" 2>/dev/null || echo "no cargo anywhere obvious"
+            echo "== node";   node --version 2>&1 || echo "MISSING node"
+            command -v node || ls /usr/local/bin/node /opt/node*/bin/node 2>/dev/null || echo "no node"
+            echo "== git/curl/tar"; command -v git curl tar unzip xz
+            echo "== disk we will use: $HOME"
+          } 2>&1 | tee /tmp/machine.txt
+          { echo "## machine, before anything runs"; echo '```'; cat /tmp/machine.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      # The machine that runs Minecraft servers has a JRE, not a JDK, and no
+      # cargo and no node. That is the whole reason the first three runs were
+      # red. Put the tools in $HOME, no sudo, no system packages, nothing that
+      # touches Pterodactyl or the friend's shell.
+      - name: the toolchain, in $HOME, without sudo
+        run: |
+          set -uo pipefail
+          bash tools/ci/vps_toolchain.sh 2>&1 | tee /tmp/toolchain.txt
+          rc=${PIPESTATUS[0]}
+          { echo "## toolchain"; echo '```'; cat /tmp/toolchain.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+
+      - name: build kernels, run every Rust test, build the jar
+        run: |
+          # THE -e THAT ATE THE EVIDENCE.
+          # ------------------------------
+          # The first versions of this step ran under Actions' default `bash -e`.
+          # The build died with exit 127 (a command that is not installed), and
+          # -e aborted the script at that line -- before the "no jar" branch that
+          # publishes the log, before the summary step, before the commit. Three
+          # runs produced a red X and not one readable word.
+          # So: no -e. Every command reports its own status. The log is written
+          # no matter what, and printed into the summary before we exit.
+          set +e -x
+          mkdir -p build/diag
+          : > build/diag/build.txt
+          run() { local label="$1"; shift; echo "== $label" | tee -a build/diag/build.txt; "$@" >>build/diag/build.txt 2>&1; echo "   rc=$?" | tee -a build/diag/build.txt; }
+          echo "PATH=$PATH" >> build/diag/build.txt
+          for t in cargo rustc java javac node npm git curl; do
+            printf '%-6s %s\n' "$t" "$(command -v $t || echo MISSING)" >> build/diag/build.txt
+          done
+          run "cargo build" bash -c 'cd native && cargo build --release --workspace'
+          run "cargo test"  bash -c 'cd native && cargo test --release --workspace'
+          run "mixin annotations" bash tools/ci/fetch_mixin_jar.sh "" build/mixin-annotations.jar
+          # THE RUNNER IS SELF-HOSTED, SO NOTHING IS CLEAN BY DEFAULT.
+          # `build/` is gitignored, so checkout leaves the previous run's classes,
+          # jar and intermediates sitting there -- and every build after the first
+          # could hand the server a jar that no current source produced. That is a
+          # plausible explanation for six identical "Extra com/mojang/..." lines
+          # across four different build fixes, and it costs nine lines to remove
+          # as an explanation: wipe the products before building them.
+          rm -rf build/mod mods/oxihybrid-core/build
+          run "build_mod" env MIXIN_SERVER_JAR="$PWD/build/mixin-annotations.jar" bash tools/ci/build_mod.sh
+          tail -c 4000 build/diag/build.txt
+          { echo "## vps build"; echo '```'; tail -120 build/diag/build.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # THE LOG ALSO GOES WHERE THE REPO CAN READ IT.
+          # ------------------------------------------
+          # build/ is gitignored, so a failed build left its reason on a
+          # self-hosted disk and nowhere else -- and the summary is only visible
+          # to whoever opens the run. Copying the failure to a tracked path means
+          # the next person to look (or the next agent) reads the reason instead
+          # of re-deriving it from a red X.
+          if [ ! -s build/mod/oxihybrid-core.jar ]; then
+            mkdir -p bench/live
+            {
+              echo "# build_mod a eșuat pe runner (${GITHUB_RUN_ID:-?})"
+              echo
+              echo "Ultimele 200 de linii din build/diag/build.txt:"
+              echo '```'
+              tail -200 build/diag/build.txt
+              echo '```'
+            } > bench/live/BUILD-FAILED.md
+          else
+            rm -f bench/live/BUILD-FAILED.md
+          fi
+          # rc from the last command in the group, which is build_mod.sh; the
+          # earlier ones are allowed to speak and are read by a human.
+          if ! ls mods/oxihybrid-core/build/libs/*.jar >/dev/null 2>&1; then
+            echo "::error::no jar was built; the reason is the last 40 lines above"
+            mkdir -p bench/live
+            cp build/diag/build.txt "bench/live/vps-build-fail-$(date -u +%FT%TZ).txt"
+            git add -f bench/live/*.txt
+            bash tools/ci/commit.sh -m "measure-vps: the build failed on the runner (the log)" || true
+            for a in 1 2 3; do git push && break; sleep 4; git pull --rebase --autostash -q || true; done
+            exit 1
+          fi
+          ls -l mods/oxihybrid-core/build/libs/*.jar
+
+      # THE ONLY CHANNEL THAT SURVIVES.
+      # --------------------------------
+      # Job logs are served from a blob host this sandbox cannot reach, and a
+      # committed file only helps if the commit step runs. The step summary is
+      # served from github.com itself and is visible through the API, so the
+      # failing lines go there too -- before anything can skip.
+      - name: the build log, in the summary
+        if: always()
+        continue-on-error: true
+        run: |
+          {
+            echo "## vps build, safety net: $(date -u +%FT%TZ)"
+            echo '### last 60 lines of build/diag/build.txt'
+            echo '```'
+            tail -60 build/diag/build.txt 2>/dev/null || echo "(no build.txt: the step died before writing it)"
+            echo '```'
+            echo '### the jar'
+            ls -l mods/oxihybrid-core/build/libs/ 2>/dev/null || echo "(none)"
+            echo '### toolchain on this runner'
+            java -version 2>&1 | head -2
+            cargo --version 2>&1 || echo "no cargo"
+            rustc --version 2>&1 || echo "no rustc"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # CHIAR ÎNAINTE DE MĂSURĂTOAREA CARE MERGE.
+      # -----------------------------------------
+      # Pasul 'measure' bootează servere cu java la fiecare rulare, deci în
+      # acel mediu java există. Optimizarea stă acum imediat înaintea lui și
+      # moștenește exact același env, în loc să ghicească.
+      # ------------------------------
+      # Java nu e pe PATH până nu rulează vps_toolchain.sh (se instalează în
+      # $HOME și se scrie în $GITHUB_ENV). Prima versiune a stat primul pas, a
+      # găsit 'nohup: failed to run command java' de patru ori în opt secunde,
+      # și a raportat succes. Acum stă imediat după toolchain.
+      # ----------------------------------------
+      # `gh workflow run -f` a livrat inputs=NONE la toate cele trei dispatch-uri,
+      # deci orice condiție legată de un input a fost falsă și pasul a fost sărit
+      # -- raportat ca succes. Optimizarea e prima și e necondiționată: douăzeci
+      # de minute de măsurat, întotdeauna, pentru că altfel nu se întâmplă.
+      - name: Optimizare masurata (flags + config)
+        timeout-minutes: 90
+        run: |
+          set +e
+          # FIND THE JDK THE TOOLCHAIN INSTALLED, EXPLICITLY.
+          # $GITHUB_ENV is applied by the runner before each step, but the
+          # evidence says java was not on PATH here. Rather than trust the
+          # ordering, ask: the toolchain installs into ~/.oxi-tools/jdk.
+          for j in "$HOME/.oxi-tools/jdk/bin" /usr/lib/jvm/*/bin; do
+            [ -x "$j/java" ] && { export JAVA_HOME="$(dirname "$j")"; export PATH="$j:$PATH"; break; }
+          done
+          echo "java aici: $(command -v java || echo LIPSA)" >> "$GITHUB_STEP_SUMMARY"
+          HEAP=4G IDLE=120 bash tools/ci/optimize.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=${PIPESTATUS[0]}
+          echo "rc=$rc" >> "$GITHUB_STEP_SUMMARY"
+          # COMMIT FIRST, FAIL SECOND.
+          # On a non-zero exit the script used to leave the report uncommitted --
+          # so the only evidence of WHY it failed was in a job log that GitHub
+          # expires and that this sandbox cannot read. The receipt is written
+          # before the exit status is checked, so a failed run still explains
+          # itself in a file on the branch.
+          # SAY WHAT WAS PRODUCED. Eight runs lost to a missing file that was
+          # never checked for: the glob silently matched nothing and the commit
+          # went ahead with other people's changes.
+          echo "--- fisiere opt scrise:" >> "$GITHUB_STEP_SUMMARY"
+          ls -la bench/live/OPTIMIZE-LAST.txt bench/live/opt-* 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY" || echo "  NICIUNUL" | tee -a "$GITHUB_STEP_SUMMARY"
+          # DETERMINISTIC PATHS, NOT GLOBS, AND NO SUPPRESSED ERRORS.
+          # `git add ... 2>/dev/null` swallowed the reason twice. If add fails,
+          # the reason has to be in the summary, not in a log that expires.
+          for f in bench/live/OPTIMIZE-LAST.txt bench/live/opt-*.txt bench/live/opt-*.tsv bench/live/last-*.log; do
+            [ -e "$f" ] || continue
+            if git add -f "$f" 2>>"$GITHUB_STEP_SUMMARY"; then
+              echo "add ok: $f" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "ADD A ESBUAT: $f" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          echo "--- status:" >> "$GITHUB_STEP_SUMMARY"
+          git status --short | head -20 >> "$GITHUB_STEP_SUMMARY"
+          echo "--- staged:" >> "$GITHUB_STEP_SUMMARY"
+          git diff --cached --name-only | tee -a "$GITHUB_STEP_SUMMARY"
+          bash tools/ci/commit.sh -m "optimize: measured flags+config, no players (rc=$rc)" || true
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null || true
+          if [ "$rc" -ne 0 ]; then
+            echo "::error::optimize.sh a iesit cu $rc -- raportul e comis pe branch"
+            exit "$rc"
+          fi
+
+
+      # ASERȚIUNEA CARE FACE "ZERO ALOCĂRI" O DOVADĂ, NU O FRZĂ.
+      # ---------------------------------------------------
+      # native/kernels/afk_idle/tests/no_alloc.rs instalează un alocator global
+      # care numără și cere ca 10 000 de tick-uri să producă ZERO alocări. Are și
+      # contrariul: forma Java (șase buffere pe tick) TREBUIE să producă alocări,
+      # altfel numărătorul e stricat și "zero" nu înseamnă nimic.
+      #
+      # Documentul docs/GC-SI-RUST.md spune de la sine: "Nu a rulat. Cere cargo,
+      # care lipsește." Aici cargo există. Deci rulează aici, și rezultatul se
+      # scrie în raport -- nu în log.
+      - name: asertiunea zero-alocari
+        continue-on-error: true
+        run: |
+          set +e
+          for c in "$HOME/.cargo/bin" "$HOME/.oxi-tools/cargo/bin"; do
+            [ -x "$c/cargo" ] && { export PATH="$c:$PATH"; break; }
+          done
+          {
+            echo ""
+            echo "=== zero alocari, ca asertiune ==="
+            echo "cargo: $(command -v cargo || echo LIPSA)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          cd native
+          cargo test --release -p oxihybrid-afk-idle --test no_alloc 2>&1 | tail -25 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "rc=${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          cd ..
+          {
+            echo ""
+            echo "=== toate testele Rust ==="
+          } >> "$GITHUB_STEP_SUMMARY"
+          ( cd native && cargo test --release --workspace 2>&1 | tail -40 | tee -a "$GITHUB_STEP_SUMMARY" )
+          mkdir -p bench/live
+          ( cd native && cargo test --release --workspace 2>&1 | grep -aE "^test result|running [0-9]+ tests|FAILED|panicked" ) > bench/live/RUST-TESTS.txt 2>&1
+          ( cd native && cargo test --release -p oxihybrid-afk-idle --test no_alloc 2>&1 | grep -aE "^test |^test result|allocation|zero" ) >> bench/live/RUST-TESTS.txt 2>&1
+          git add -f bench/live/RUST-TESTS.txt
+          bash tools/ci/commit.sh -m "rust: the zero-allocation assertion, run for the first time" || true
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null || true
+
+      # CÂT SE DUCE ÎN GC, ÎNAINTE DE ORICE OPTIMIZARE.
+      # ---------------------------------------------
+      # Owner-ul a cerut explicit să nu se mai ducă atât de mult în GC. Prima
+      # cifră e diagnosticul, nu rețeta: -Xlog:gc scrie fiecare pauză, suma
+      # împărțită la durată dă fracțiunea. Fără ea, orice tuning e ghicit.
+      - name: cat timp se duce in GC
+        continue-on-error: true
+        run: |
+          set +e
+          for j in "$HOME/.oxi-tools/jdk/bin" "$HOME"/.oxi-tools/jdk*/bin /usr/lib/jvm/*/bin; do
+            [ -x "$j/java" ] && { export PATH="$j:$PATH"; export JAVA_HOME="$(dirname "$j")"; break; }
+          done
+          {
+            echo "--- java pentru GC: $(command -v java || echo LIPSA)"
+            echo "--- HOME=$HOME"
+            ls -d "$HOME"/.oxi-tools/jdk* 2>/dev/null || echo "  fara ~/.oxi-tools/jdk*"
+          } >> "$GITHUB_STEP_SUMMARY"
+          HEAP=4G SECS=180 bash tools/ci/gc_measure.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          # COMMIT EVEN IF THE SCRIPT SAID ESEC: a receipt that explains why there
+          # is no number is worth more than an empty column.
+          git add -f bench/live/GC-LAST.txt bench/live/GC-LAST.log 2>/dev/null
+          git status --short | head -5 >> "$GITHUB_STEP_SUMMARY"
+          bash tools/ci/commit.sh -m "gc: cat timp se duce in colectare, masurat" || true
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null || true
+
+      - name: measure — same mods, with and without the jar, on this machine
+        env:
+          PLAYERS: ${{ inputs.players || '30' }}
+          SECONDS_HOLD: ${{ inputs.seconds || '120' }}
+          JARS: ${{ inputs.jars || 'arclight-pack,oxihybrid' }}
+          PORT: ${{ inputs.port }}
+          JAVA_XMX: ${{ inputs.heap || '4G' }}
+        run: |
+          # A PIPE EATS THE EXIT CODE, AND A MISSING FILE EATS THE RESULT.
+          # -------------------------------------------------------------
+          # The previous run reported success here after fifty seconds. Fifty
+          # seconds is not two booted servers, it is the script exiting early,
+          # and `| tail -120` hid the reason while the .log never reached Git
+          # because the commit step only globbed *.log for the tee'd file.
+          # So: no pipe. Status captured. The report is committed from here,
+          # the moment it exists, before anything else can fail.
+          set +e
+          STAMP="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
+          LOG="vps-measure-$STAMP.log"
+          if [ -n "${{ inputs.tickload }}" ]; then
+            # TICK LOAD IS RUN TWICE, AND THAT IS THE WHOLE POINT.
+            # The first run has no jar, the second has the jar. Same commands,
+            # same world, same machine, minutes apart -- so the difference
+            # between the two p50 numbers is the jar and nothing else. It is the
+            # A/B this project has never been able to produce.
+            # IF THE JAR DID NOT BUILD, THE BASELINE STILL MATTERS.
+            # Last run died at 'build the Rust kernels' and took the whole
+            # measurement with it, including the half that needs no jar at all.
+            # The baseline is the number this project has never had; it must not
+            # be hostage to a Rust build step.
+            STAMP2="$(date -u +%Y-%m-%dT%H-%M-%SZ)"
+            WITH_JAR=no  PORT=25581 DUR=120 bash tools/ci/tick_load.sh > /tmp/load-nojar.txt 2>&1
+            cp -f bench/live/load-*.txt "bench/live/load-nojar-$STAMP2.txt" 2>/dev/null
+            if ls mods/oxihybrid-core/build/libs/*.jar >/dev/null 2>&1; then
+              WITH_JAR=yes PORT=25582 DUR=120 bash tools/ci/tick_load.sh > /tmp/load-jar.txt 2>&1
+              cp -f bench/live/load-*.txt "bench/live/load-jar-$STAMP2.txt" 2>/dev/null
+            else
+              echo "jar-ul lipseste: rulez doar baza (fara jar)" | tee /tmp/load-jar.txt
+            fi
+            echo "=== fara jar ==="; grep -aE "idle MSPT|MSPT sub load" /tmp/load-nojar.txt
+            echo "=== cu jar ===";   grep -aE "idle MSPT|MSPT sub load" /tmp/load-jar.txt
+            RC=0
+          elif [ -n "${{ inputs.serve }}" ]; then
+            bash tools/ci/vps_measure.sh --serve "${{ inputs.serve }}" > "$LOG" 2>&1
+          else
+            bash tools/ci/vps_measure.sh > "$LOG" 2>&1
+          fi
+          RC=$?
+          echo "=== vps_measure rc=$RC ==="
+          tail -100 "$LOG"
+          # Annotations are readable through the API; the step summary is not.
+          # The first line of the report and the verdict are the two that matter.
+          grep -a "OxiHybrid \|REZULTAT\|ESEC\|NU A BOOTAT" "$LOG" | head -12 \
+            | sed -e 's/\r$//' -e 's/%/%25/g' | while IFS= read -r l; do echo "::error::$l"; done
+          mkdir -p bench/live
+          [ -f "bench/live/vps-$STAMP.txt" ] && cp -f "bench/live/vps-$STAMP.txt" bench/live/ 2>/dev/null
+          git add -f bench/live/vps-*.txt "$LOG" 2>/dev/null
+          source tools/ci/identity.sh 2>/dev/null || true
+          bash tools/ci/commit.sh -m "measure-vps: report $STAMP (rc=$RC)" || true
+          for a in 1 2 3 4 5; do git push origin "HEAD:$GITHUB_REF_NAME" && break; sleep 4; git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" || true; done
+          exit "$RC"
+
+      # SOAK-UL, ÎN JOBUL CARE CHIAR RULEAZĂ.
+      # -------------------------------------
+      # rust-server a dat 0 succese din 11; pașii lui se termină în 0-3 secunde.
+      # Jobul acesta are 4 succese și bootează servere reale de fiecare dată.
+      # Aici intră soak-ul, cu 3 ore în loc de 24 -- pentru că 3 ore care rulează
+      # bat 24 care nu rulează, iar 3 ore sunt destule ca să vezi dacă tick-ul
+      # derivează și dacă memoria crește. Un soak adevărat de 24h cere un
+      # timeout-minutes mai mare, nu alt cod.
+      - name: soak — cat de stabil e dupa ore, nu dupa boot
+        continue-on-error: true
+        run: |
+          set +e
+          for j in "$HOME/.oxi-tools/jdk/bin" "$HOME"/.oxi-tools/jdk*/bin /usr/lib/jvm/*/bin; do
+            [ -x "$j/java" ] && { export PATH="$j:$PATH"; export JAVA_HOME="$(dirname "$j")"; break; }
+          done
+          {
+            echo ""
+            echo "## soak: stabilitate in timp"
+            echo "java: $(command -v java || echo LIPSA)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          JAVA_BIN="$(command -v java)" SOAK_HOURS=2 SOAK_SAMPLE=600 HEAP=4G \
+            bash tools/ci/soak.sh 2>&1 | tail -60 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "rc=${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          git add -f bench/live/SOAK-LAST.txt bench/live/SOAK-LAST.tsv bench/live/SOAK-GC.log 2>/dev/null
+
+      - name: commit the receipt, always
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p receipts/vps bench/live
+          for f in vps-measure-*.log srv/mf/RAPORT.txt; do
+            [ -f "$f" ] && cp -f "$f" bench/live/ 2>/dev/null
+          done
+          ls -l bench/live/ || true
+          # *.md is in the list because BUILD-FAILED.md is one. Forgetting it
+          # here would mean the step writes the reason to a tracked path and the
+          # commit step then leaves it untracked -- the same silence, one layer
+          # further down.
+          git add -f bench/live/*.log bench/live/*.txt bench/live/*.md bench/live/RAPORT.txt 2>/dev/null || true
+          git add -f bench/live/BUILD-FAILED.md 2>/dev/null || true
+          source tools/ci/identity.sh
+          identify bench
+          bash tools/ci/commit.sh -m "measure-vps: the number, on the owner's hardware ($(date -u +%FT%TZ))" || true
+          for a in 1 2 3 4 5; do
+            git push origin "HEAD:$GITHUB_REF_NAME" && break
+            sleep 4; git pull --rebase --autostash -q origin "$GITHUB_REF_NAME" || true
+          done

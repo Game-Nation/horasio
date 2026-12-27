@@ -1,0 +1,30 @@
+name: turn-verdict
+
+# The end-of-turn gate. Pushing docs/receipts/latest.json runs it. It checks the
+# receipt against GitHub (see tools/ci/turn_verdict.py) and fails the run if any
+# check fails. The receipt cannot grade itself: every claim must appear in the
+# cited run's own annotations or logs.
+
+on:
+  push:
+    paths:
+      - "docs/receipts/latest.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+jobs:
+  verdict:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: check the receipt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/ci/turn_verdict.py

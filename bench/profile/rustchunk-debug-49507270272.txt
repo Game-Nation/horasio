@@ -1,0 +1,116 @@
+Crash reproduction 49507270272 revision 2d77c5805d18c5c142a1e9661dd571f7e1c27683, one B arm, not a comparison.
+A: existing server; B: experimental opt-in Rust long-array packet serialization. JNI reads the Java long array in a bounded critical section and encodes into scratch; unsupported cases use original Java. Four operator-enabled bot shards attempt block digs in both arms. Synthetic clone only; not full compatibility, whole-tick measurement or 24h.
+== RustChunk build and parity tests ==
+test a_full_output_buffer_is_reported_as_full_not_done ... ok
+test garbage_is_not_accepted_as_a_zlib_stream ... ok
+test text_that_compresses_roundtrips ... ok
+test threshold_sized_packet_roundtrips ... ok
+test chunk_sized_block_roundtrips ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/no_alloc.rs (native/target/debug/build/oxihybrid-packet-zlib/28d9b522ab990820/out/no_alloc-28d9b522ab990820)
+
+running 4 tests
+test the_counter_actually_counts ... ok
+test the_fresh_output_shape_allocates ... ok
+test compress_and_decompress_allocate_nothing ... ok
+test the_refusal_paths_do_not_allocate ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+   Doc-tests oxihybrid_packet_zlib
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+warning: kernels/worldgen_noise/Cargo.toml: file `/home/runner/work/horasio/horasio/native/kernels/worldgen_noise/benches/noise.rs` found to be present in multiple build targets:
+  * `bin` target `noise_bench`
+  * `bench` target `noise`
+warning: `oxihybrid-worldgen-noise` (manifest) generated 1 warning
+   Compiling zlib-rs v0.6.9
+   Compiling flate2 v1.1.11
+   Compiling oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
+    Finished `release` profile [optimized] target(s) in 3.53s
+000000000001ddc0 T Java_ro_oxihybrid_rustchunk_NativeWords_encodeArray
+Note: experiments/rustchunk/src/ro/oxihybrid/rustchunk/WordWriter.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: experiments/rustchunk/test/ro/oxihybrid/rustchunk/WordWriterTest.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+RUSTCHUNK native library loaded
+RUSTCHUNK TEST passed: exact Netty bytes, thresholds, endian, overlap, capacity and concurrency; RUSTCHUNK arrays=414 words=430406 declined=1
+d737a5f77fd46048066391619a58518c847449dcb963dff0b8ed5eb38bdd1d4c  /home/runner/work/horasio/horasio/build/rustchunk/rustchunk.jar
+30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.
+Tue Dec 15 09:31:56 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+== preflight ==
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+NET_AGENT matched=1
+TICK_AGENT closed samples=12 dropped=0
+NET_AGENT sampled=2 mean_ns=8091 p95_upper_ns=16384 sample_rate=1/64 wall_time=true
+tick agent test: 12 instrumented method calls passed
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+MCMT_EVENT replaced=1
+MCMT_PUMP replaced=1
+MCMT_PUMP first barrier
+MCMT_ASYNC replaced=1
+MCMT_PUMP_TEST 100 worker events and async waits dispatched on server thread
+TICK_AGENT closed samples=0 dropped=0
+MCMT_BRIDGE barriers=100 events=100 waits=100
+NET_AGENT sampled=0 mean_ns=0 p95_upper_ns=0 sample_rate=1/64 wall_time=true
+== fixture SHA256 ==
+b7797745ee107fd0d7f00ccbd39feefdf573a4a70efbaa227717c1375cc1f1ec  /home/runner/work/horasio/horasio/build/gc-ab/fixture/fixture-manifest.json
+valid arms: A=0 B=1
+== run 1 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[0m[09:28:48] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:58]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[09:28:48] [modloading-worker-0/INFO] [STDOUT/]: [ro.oxihybrid.rustchunk.NativeWords:load:24]: RUSTCHUNK native library loaded
+[m[0m[09:28:48] [modloading-worker-0/INFO] [STDOUT/]: [ro.oxihybrid.rustchunk.RustChunkMod:<init>:6]: RUSTCHUNK runtime parity passed
+[m[0m[09:29:39] [Netty Epoll Server IO #3/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:90]: NET_AGENT matched=1
+[m[0m[09:31:54] [rustchunk-stats/INFO] [STDOUT/]: [ro.oxihybrid.rustchunk.RustChunkMod:lambda$new$0:8]: RUSTCHUNK arrays=111943 words=30374008 declined=0
+[m[0m[09:31:54] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2706 dropped=0
+[m[0m[09:31:54] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=49652 mean_ns=10268 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+d737a5f77fd46048066391619a58518c847449dcb963dff0b8ed5eb38bdd1d4c  /home/runner/work/horasio/horasio/srv/mf/arclight-mods-plugins-perf/mods/experimental-rustchunk.jar
+ACTION_PROBE VALID [{"attempts": 5, "confirmation": "server-block-air", "confirmed": 5, "failed": 0, "label": "arclight-mods-plugins-perf-s0", "no_target": 0}, {"attempts": 5, "confirmation": "server-block-air", "confirmed": 5, "failed": 0, "label": "arclight-mods-plugins-perf-s3", "no_target": 0}, {"attempts": 5, "confirmation": "server-block-air", "confirmed": 5, "failed": 0, "label": "arclight-mods-plugins-perf-s2", "no_target": 0}, {"attempts": 5, "confirmation": "server-block-air", "confirmed": 5, "failed": 0, "label": "arclight-mods-plugins-perf-s1", "no_target": 0}]
+SAMPLED FULL POPULATION 30 bots, 2335 completed ticks, 116.72s between status snapshots; tick-method duration ms p50=10.861, p95=26.137, p99=35.389, max=98.055; tick-method calls/s=20.005; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 191, "total_ms": 3994.694, "max_ms": 173.482, "p50_ms": 10.103, "p95_ms": 77.848, "by_phase": {"Pause Young (Concurrent Start": 28, "Pause Remark 20M->20M(2048M": 1, "Pause Cleanup 20M->20M(2048M": 1, "Pause Remark 43M->43M(2048M": 1, "Pause Cleanup 43M->43M(2048M": 1, "Pause Young (Normal": 95, "Pause Remark 110M->110M(2048M": 1, "Pause Cleanup 118M->118M(2048M": 1, "Pause Remark 205M->205M(2048M": 1, "Pause Cleanup 245M->245M(2048M": 1, "Pause Remark 236M->236M(2048M": 1, "Pause Cleanup 265M->265M(2048M": 1, "Pause Remark 333M->333M(2048M": 1, "Pause Cleanup 389M->389M(2048M": 1, "Pause Remark 492M->492M(2048M": 1, "Pause Cleanup 536M->536M(2048M": 1, "Pause Remark 705M->705M(2048M": 1, "Pause Cleanup 1039M->1039M(2048M": 1, "Pause Remark 1393M->1393M(2048M": 1, "Pause Cleanup 713M->713M(2048M": 1, "Pause Remark 1317M->1317M(2048M": 1, "Pause Cleanup 1455M->1455M(2048M": 1, "Pause Remark 771M->771M(2048M": 1, "Pause Cleanup 850M->850M(2048M": 1, "Pause Remark 967M->967M(2048M": 1, "Pause Cleanup 1166M->1166M(2048M": 1, "Pause Remark 1072M->1072M(2048M": 1, "Pause Cleanup 1443M->1443M(2048M": 1, "Pause Remark 1406M->1406M(2048M": 1, "Pause Cleanup 929M->929M(2048M": 1, "Pause Young (Prepare Mixed": 6, "Pause Young (Mixed": 6, "Pause Remark 1513M->1513M(2048M": 1, "Pause Cleanup 817M->817M(2048M": 1, "Pause Remark 1283M->1283M(2048M": 1, "Pause Cleanup 1415M->1415M(2048M": 1, "Pause Remark 1420M->1420M(2048M": 1, "Pause Cleanup 772M->772M(2048M": 1, "Pause Remark 1230M->1230M(2048M": 1, "Pause Cleanup 1450M->1450M(2048M": 1, "Pause Remark 1010M->1010M(2048M": 1, "Pause Cleanup 1025M->1025M(2048M": 1, "Pause Remark 1245M->1245M(2048M": 1, "Pause Cleanup 1337M->1337M(2048M": 1, "Pause Remark 873M->873M(2048M": 1, "Pause Cleanup 1057M->1057M(2048M": 1, "Pause Remark 1376M->1376M(2048M": 1, "Pause Cleanup 1420M->1420M(2048M": 1, "Pause Remark 1133M->1133M(2048M": 1, "Pause Cleanup 938M->938M(2048M": 2, "Pause Remark 1179M->1179M(2048M": 1, "Pause Cleanup 1122M->1122M(2048M": 1, "Pause Remark 957M->957M(2048M": 1, "Pause Cleanup 1020M->1020M(2048M": 1, "Pause Remark 862M->862M(2048M": 1, "Pause Remark 863M->863M(2048M": 1, "Pause Cleanup 928M->928M(2048M": 1, "Pause Remark 874M->874M(2048M": 1, "Pause Cleanup 913M->913M(2048M": 1}, "lines": 2435}
+  benchmark fixture: restored and verified
+  consum: CPU 0.6 nuclee (14% din 4 nuclee; mediană eșantioane proces) | RSS 2667 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     191 total      3994.694 ms 
+== hash of mod/plugin jars in final run ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+d737a5f77fd46048066391619a58518c847449dcb963dff0b8ed5eb38bdd1d4c  srv/mf/arclight-mods-plugins-perf/mods/experimental-rustchunk.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+d0e39d8bb2032e53a23ef9c9fc19bc2b8d0c08a130e28a77a9754089b4a1ccc3  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar

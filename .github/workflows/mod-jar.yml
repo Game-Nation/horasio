@@ -1,0 +1,602 @@
+# Build the mod jar, then prove it on a real server.
+#
+# WHY A SEPARATE WORKFLOW FROM build.yml
+# --------------------------------------
+# build.yml compiles sources with javac to prove they are valid Java. That does
+# not produce a jar, and a jar is the deliverable. This one calls the
+# clean-checkout entrypoint to produce `oxihybrid-core-0.1.0.jar` with the
+# compiled native kernels, loads it into Arclight, and reports the backend marker.
+#
+# The distinction matters because both are acceptable outcomes and only one of
+# them is the point of the project.
+name: mod jar (build it and load it in a real server)
+
+on:
+  push:
+    paths:
+      # Include every input to the clean-checkout artifact build. In particular,
+      # `scripts/build.sh` is the documented clean-checkout entrypoint; changing
+      # it must run this build-and-load workflow rather than leave it untested.
+      - .github/workflows/mod-jar.yml
+      - .github/actions/**
+      - mods/oxihybrid-core/**
+      - native/**
+      - tools/ci/**
+      - scripts/build.sh
+      - bench/**
+      - tests/test_process_metrics.py
+      - .github/mod-jar-request.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          # Gradle 9 needs JDK 17 to run; --release 8 makes it emit Java 8
+          # bytecode, which is what the 1.16.5 server needs.
+          java-version: "17"
+
+      - uses: ./.github/actions/rust-toolchain
+
+      - name: toolchain
+        run: |
+          java -version 2>&1 | head -2
+          grep -m1 rust-version native/Cargo.toml || true
+
+      - name: test process metrics sampler
+        run: python3 -m unittest tests.test_process_metrics -v
+
+      - name: clean-checkout build entrypoint (Rust + Java mod artifact)
+        run: |
+          set +e
+          mkdir -p .live
+          bash scripts/build.sh 2>&1 | tee .live/mod-jar.txt
+          RC=${PIPESTATUS[0]}
+          echo "exit=$RC" >> .live/mod-jar.txt
+          exit $RC
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oxihybrid-core-jar
+          path: |
+            mods/oxihybrid-core/build/libs/*.jar
+            build/mod-sources.txt
+          if-no-files-found: warn
+
+      - name: Upload log artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mod-build-log-${{ github.run_id }}
+          path: .live/mod-jar.txt
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  load:
+    name: does a real server load it
+    needs: jar
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: oxihybrid-core-jar
+          path: modjar
+
+      - name: run arclight with the mod in mods/
+        run: |
+          set +e
+          mkdir -p .live srv/mods
+          REPO_ROOT=$PWD
+          STAGE="setup"
+          escape_annotation() {
+            local value="$1"
+            value=${value//'%'/'%25'}
+            value=${value//$'\r'/'%0D'}
+            value=${value//$'\n'/'%0A'}
+            printf '%s' "$value"
+          }
+          on_exit() {
+            local rc=$?
+            trap - EXIT
+            if [ "$rc" -ne 0 ]; then
+              {
+                printf 'stage=%s\nexit=%s\nserver_pid=%s\n' "$STAGE" "$rc" "${SRV:-unstarted}"
+                for file in "$REPO_ROOT/srv/boot.log" "$REPO_ROOT/srv/gc.log" \
+                            "$REPO_ROOT/.live/mod-resource-sampler.log"; do
+                  if [ -f "$file" ]; then
+                    printf '\n===== %s (last 80 lines) =====\n' "$file"
+                    tail -n 80 "$file"
+                  fi
+                done
+                for mode in move dig place swing chat full hold fml; do
+                  if [ -f "/tmp/bot-$mode.txt" ]; then
+                    printf '\n===== bot %s (last 12 lines) =====\n' "$mode"
+                    tail -n 12 "/tmp/bot-$mode.txt"
+                  fi
+                done
+              } > "$REPO_ROOT/.live/mod-load-debug.txt"
+              printf '::error title=Arclight smoke diagnostic::stage=%s exit=%s (see mod-load-debug artifact)\n' "$(escape_annotation "$STAGE")" "$rc"
+              if [ -f "$REPO_ROOT/srv/boot.log" ]; then
+                while IFS= read -r line; do
+                  printf '::error title=Arclight startup log::%s\n' "$(escape_annotation "$line")"
+                done < <(grep -aiE 'ERROR|Exception|Caused by|FAILED|Cannot|No such file|OutOfMemory' \
+                          "$REPO_ROOT/srv/boot.log" | tail -n 3)
+              fi
+              if [ -f "$REPO_ROOT/.live/mod-resource-sampler.log" ]; then
+                while IFS= read -r line; do
+                  printf '::error title=Process sampler diagnostic::%s\n' "$(escape_annotation "$line")"
+                done < <(tail -n 5 "$REPO_ROOT/.live/mod-resource-sampler.log")
+              fi
+            fi
+            exit "$rc"
+          }
+          trap on_exit EXIT
+          # upload-artifact nests by the common ancestor of the uploaded paths,
+          # and ours are `mods/oxihybrid-core/build/libs/*.jar` together with
+          # `build/mod-sources.txt` -- whose common ancestor is the repository
+          # root. So the jar lands at modjar/mods/oxihybrid-core/build/libs/...,
+          # not at modjar/*.jar. The old `cp modjar/*.jar srv/mods/ 2>/dev/null`
+          # failed on an empty glob, hid the error in /dev/null, and the server
+          # started with an empty mods/ directory: five runs analysed logs of a
+          # server that never had the mod in the first place.
+          echo "== where did the artifact land"
+          find modjar -type f | head -20
+          MODJAR=$(find modjar -name 'oxihybrid-core-*.jar' -type f | head -1)
+          if [ -z "$MODJAR" ]; then
+            echo "FAILED: no mod jar in the artifact"
+            exit 1
+          fi
+          cp "$MODJAR" srv/mods/
+          echo "placed $(basename "$MODJAR") ($(stat -c%s "$MODJAR") bytes)"
+          echo "== contents of mods/"
+          ls -l srv/mods/
+          STAGE="download-arclight"
+          curl -fL --retry 3 --max-time 300 -o srv/server.jar \
+            "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar"
+          CURL_RC=$?
+          if [ "$CURL_RC" -ne 0 ] || [ ! -s srv/server.jar ]; then
+            echo "FAILED: Arclight download rc=$CURL_RC or server.jar is empty"
+            exit 1
+          fi
+          cd srv
+          echo "eula=true" > eula.txt
+          # network-compression-threshold IS SET EXPLICITLY NOW.
+          # ------------------------------------------------
+          # It has been 256 by default all along, which is exactly the
+          # problem: the compression path PacketDeflateMixin hooks was
+          # decided by a default in a file nobody wrote. Pinning it means the
+          # next run that changes it changes it on purpose, and the mixin's
+          # subject is always present. `-1` here would silently disable the
+          # only code path two of the three mixins exist for.
+          printf 'server-port=25598\nserver-ip=\nonline-mode=false\nlevel-type=FLAT\nview-distance=4\nmax-players=5\nnetwork-compression-threshold=256\nsync-chunk-writes=false\n' > server.properties
+          # START IT, GIVE IT A PLAYER, STOP IT.
+          #
+          # The previous shape was `timeout 300 java ... > boot.log`, which
+          # answered exactly one question: does the mod load. It cannot answer
+          # the next one -- does the collision mixin APPLY -- because applying
+          # needs a class to be loaded, and an empty flat world never walks an
+          # entity into a block shape. EntityBoxHook counted zero sweeps and the
+          # zero was indistinguishable from a mixin that failed to inject.
+          #
+          # So: boot in the background, wait for "Done (", join one bot that
+          # actually walks (--play move: the server computes collisions for a
+          # moving entity), then SIGTERM -- which runs the shutdown hook that
+          # prints the counter. The mixin's own verdict is that line.
+          STAGE="server-startup"
+          java -Xmx1400M \
+            -Xlog:gc*:file=gc.log:time,uptime,level,tags \
+            -jar server.jar nogui > boot.log 2>&1 &
+          SRV=$!
+          for i in $(seq 1 120); do
+            if grep -aq 'Done (' boot.log; then break; fi
+            if ! kill -0 "$SRV" 2>/dev/null; then
+              echo "server process exited before readiness"
+              break
+            fi
+            sleep 1
+          done
+          if ! grep -aq 'Done (' boot.log; then
+            echo "FAILED: server never reached Done (pid=$SRV)"
+            tail -n 100 boot.log
+            wait "$SRV" 2>/dev/null
+            SERVER_RC=$?
+            echo "server startup exit: $SERVER_RC"
+            exit 1
+          fi
+          # This is a clean synthetic Arclight smoke, not the owner's private
+          # pack. Sample only the server PID; use the GC log for actual STW
+          # pause count/time. Network counters are explicitly netns-scoped.
+          STAGE="process-metrics-startup"
+          printf 'idle\n' > ../.live/mod-phase.txt
+          python3 ../tools/ci/process_metrics.py \
+            --pid "$SRV" \
+            --output ../.live/mod-resource.csv \
+            --summary ../.live/mod-resource-summary.txt \
+            --phase-file ../.live/mod-phase.txt \
+            --gc-log gc.log \
+            --interval 1 \
+            > ../.live/mod-resource-sampler.log 2>&1 &
+          METRICS=$!
+          sleep 0.25
+          METRICS_STATE=$(ps -o stat= -p "$METRICS" 2>/dev/null | tr -d '[:space:]')
+          case "$METRICS_STATE" in
+            ""|Z*)
+              wait "$METRICS" 2>/dev/null
+              METRICS_RC=$?
+              echo "FAILED: process metrics sampler stopped at startup (rc=$METRICS_RC)"
+              cat ../.live/mod-resource-sampler.log 2>/dev/null || true
+              exit 1
+              ;;
+          esac
+          echo "== one bot, walking"
+          # TWO ATTEMPTS, because the failure is in the login handler and the
+          # two login paths are different code: a vanilla handshake and one
+          # carrying Forge's \0FML2\0 marker. Run 48309235868 got as far as a
+          # join and was dropped inside Arclight's own
+          # ServerLoginNetHandlerMixin:65 with 'Index 5 out of bounds for
+          # length 3'. Guessing which of the two paths Arclight wants cost one
+          # run; asking both in one run costs 25 seconds.
+          # FOUR RUNS, EACH ISOLATING ONE THING.
+          # ------------------------------------
+          # The bot has been dropped after joining on every run, and the
+          # server's message (`Index 5 out of bounds for length 3`) has been
+          # identical for three different causes. Guessing cost three runs;
+          # this matrix costs one.
+          #
+          #   plain     what every earlier run did
+          #   nosettings  no Client Settings at all -> is that one packet it?
+          #   hold      no movement packets, just answer keep-alives
+          #   fml       Forge negotiation, which never got past login
+          #
+          # Whichever stays connected names the culprit by elimination.
+          # ONE PACKET FAMILY PER RUN, BECAUSE THE PREVIOUS MATRIX NARROWED IT
+          # to "not Client Settings, not keep-alive -- something in the
+          # movement set". `hold` stays as the control: it is the only mode
+          # ever observed connected (alive=1 rtt=2), so a run where hold also
+          # dies is a run whose server was broken, not a run that found
+          # something.
+          # `move` NOW SENDS 0x12 POSITION, NOT 0x13 POSITION LOOK.
+          # The four families below it stay as controls: if they survive this
+          # run too, the server was healthy and the only thing that changed
+          # between runs is which position packet went out.
+          # THE INSTRUMENT IS FIXED, SO THE MATRIX IS WORTH RUNNING AGAIN.
+          # `play()` was missing its `place` parameter, so every `--only` run
+          # before this one sent a permuted packet set. These columns now mean
+          # what they say. `full` is included as the end-to-end case: every
+          # family at once, which is what a real player does.
+          # ORDER IS THE VARIABLE THIS RUN TESTS.
+          # ------------------------------------
+          # With the instrument fixed, the five packet families are connected
+          # and `hold`/`full` are not. But hold sends almost nothing -- so a
+          # protocol explanation is not available, and the one thing the two
+          # failures share is that they are the FIRST two rows: they run while
+          # the server is still settling its spawn area.
+          #
+          # So `hold` moves to the end. Same run, same server, same packets --
+          # only the position in the sequence changes. If it stays connected
+          # now, the fault was order and the fix is to let the server settle
+          # before the first bot. If it still drops, order is not it either and
+          # this becomes a real bug in hold's own path.
+          # THE SERVER NEEDS TO SETTLE, AND THAT WAS NEVER GIVEN TO IT.
+          # ---------------------------------------------------------
+          # Two runs, one variable -- position in the sequence:
+          #
+          #   order hold,full,move,dig,place,swing,chat  -> hold and full drop
+          #   order move,dig,place,swing,chat,full,hold  -> move and dig drop
+          #
+          # The two DROPPED rows are always the first two, whatever packets
+          # they send. `full` sends every family and stays connected as row six;
+          # `hold` sends almost nothing and dropped as row one. So the packets
+          # were never the variable -- the first ~45 seconds of the server were.
+          #
+          # This is the same lesson as the collision hook: `Done (8.5s)` is not
+          # "ready for players". The bot arriving at second 9 gets a server that
+          # is still placing spawn chunks and re-teleporting, and the first real
+          # packet it answers is the one that fails.
+          #
+          # So: let it settle, then run the matrix. One `sleep`, and the reason
+          # is a measured pair of runs rather than a hunch.
+          echo "== letting the server settle before the first bot (sample phase: idle)"
+          sleep 25
+          echo "== settled; sample phase: smoke"
+          printf 'smoke\n' > ../.live/mod-phase.txt
+          for MODE in move dig place swing chat full hold fml; do
+            STAGE="loadbot-$MODE"
+            EXTRA=""
+            case "$MODE" in
+              fml) EXTRA="--fml";;
+              hold) EXTRA="--play hold";;
+              full) EXTRA="";;
+              *) EXTRA="--only $MODE";;
+            esac
+            # `full` NEEDS --play full, AND THAT IS NOT A DETAIL.
+            # This line hard-coded `--play move` for every mode, and with no
+            # `--only` that means `move` was the flag set -- so the row labelled
+            # `full` would have measured move-only. The label and the behaviour
+            # have to come from the same place: the mode name.
+            PLAYMODE="move"
+            [ "$MODE" = "full" ] && PLAYMODE="full"
+            echo "-- $MODE"
+            python3 ../tools/ci/loadbot.py --port 25598 --count 1 --seconds 20 \
+              --play "$PLAYMODE" --warmup 3 $EXTRA \
+              --report "/tmp/bot-$MODE.json" > "/tmp/bot-$MODE.txt" 2>&1 || true
+            tail -4 "/tmp/bot-$MODE.txt" || true
+            # Not an inline heredoc: a multi-line python -c inside a YAML
+            # block scalar loses its indentation for the FIRST line only, and
+            # that was enough to make the file stop parsing. A one-liner with
+            # semicolons is uglier and it parses.
+            python3 -c "import json;r=json.load(open('/tmp/bot-$MODE.json'));print('   joined=%s alive=%s err=%s' % (r.get('joined'), r.get('still_connected'), (r.get('errors') or ['-'])[:1]))" \
+              || echo "   no report for $MODE"
+          done
+          STAGE="server-shutdown"
+          printf 'shutdown\n' > ../.live/mod-phase.txt
+          kill -TERM $SRV 2>/dev/null
+          for i in $(seq 1 60); do
+            kill -0 $SRV 2>/dev/null || break
+            sleep 1
+          done
+          kill -KILL $SRV 2>/dev/null || true
+          wait "$SRV" 2>/dev/null
+          SERVER_RC=$?
+          echo "server exit: $SERVER_RC"
+          STAGE="process-metrics-shutdown"
+          wait "$METRICS" 2>/dev/null
+          METRICS_RC=$?
+          echo "metrics sampler exit: $METRICS_RC"
+          if [ -f ../.live/mod-resource-summary.txt ]; then
+            cat ../.live/mod-resource-summary.txt
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              {
+                echo '### Process metrics (synthetic Arclight smoke)'
+                echo '```text'
+                cat ../.live/mod-resource-summary.txt
+                echo '```'
+              } >> "$GITHUB_STEP_SUMMARY"
+            fi
+            METRICS_ONE_LINE=$(tr '\n' ';' < ../.live/mod-resource-summary.txt | cut -c1-3000)
+            printf '::notice title=Process metrics summary::%s\n' "$(escape_annotation "$METRICS_ONE_LINE")"
+          fi
+          cp gc.log ../.live/mod-resource-gc.log 2>/dev/null || true
+          if [ "$METRICS_RC" -ne 0 ]; then
+            echo "FAILED: process metrics sampler exited with $METRICS_RC"
+            exit "$METRICS_RC"
+          fi
+          STAGE="smoke-verdict"
+          # The first version of this block grepped `oxihybrid|native|Loading`
+          # and then `head -40`. Arclight's own log is full of the word
+          # "Native" (netty natives, native image patches), so forty unrelated
+          # lines filled the window and the one line we care about was cut off.
+          # The file looked empty of evidence when the evidence existed.
+          #
+          # So: one grep per question, our own name first, no shared head limit.
+          # And a hard failure when our line is absent entirely -- a mod that
+          # silently does not load is the failure this job exists to catch.
+          {
+            # cwd here is srv/ -- `srv/mods/` resolved to srv/srv/mods and
+            # printed nothing, which reads as "mods is empty" again.
+            echo "== what was actually in mods/"
+            ls -l mods/ || true
+            echo
+            echo "== our line (the whole point)"
+            grep -a 'OxiHybrid backend' boot.log || echo "MISSING: no 'OxiHybrid backend' line in the log"
+            echo
+            echo "== how many mods Forge constructed"
+            grep -aE 'constructed [0-9]+ mods|Loading [0-9]+ mods|mods specified' boot.log || echo "none"
+            echo
+            echo "== any line naming us, from any logger"
+            grep -aiE 'oxihybrid' boot.log | head -20 || echo "none"
+            echo
+            echo "== what the bot did"
+            # The loop writes per-mode files. This still looked for /tmp/bot.txt,
+            # the single-mode name, and printed "(no bot log)" for a run that
+            # had two. Naming the files the loop writes is the whole fix.
+            for MODE in move dig place swing chat full hold fml; do
+              echo "-- $MODE"
+              tail -6 "/tmp/bot-$MODE.txt" 2>/dev/null || echo "   (no log)"
+            done
+            echo
+            echo "== did it reach Done"
+            grep -aE 'Done \(' boot.log | tail -2
+            echo
+            echo "== tail"
+            tail -25 boot.log
+            echo
+            # A CRASH DURING BOOT LEAVES NOTHING BEHIND IN A tail OF 25 LINES.
+            # The stack trace is long and its first lines -- the ones that say
+            # WHAT threw -- are exactly the ones `tail -25` cuts off. So the
+            # first 40 lines of the first exception are kept separately.
+            echo "== what the bot could not parse (it counts, it does not die)"
+            grep -aiE "bad packet|unknown id|skipped" boot.log | head -5 || true
+            echo
+            echo "== the first exception, from its head"
+            grep -a -A40 -m1 -E "Exception|Error:" boot.log \
+              | head -40 || echo "   (no exception in the log)"
+          } > ../.live/mod-load.txt
+          cat ../.live/mod-load.txt
+          if ! grep -aq 'OxiHybrid backend' boot.log; then
+            echo "FAILED: the server booted but never logged our backend line"
+            exit 1
+          fi
+          # The mixin's own verdict. A mixin that fails to apply and one that
+          # applies are identical from outside, which is why the hook counts and
+          # why the count is printed at shutdown. Not a hard failure: "0 sweeps"
+          # is a real answer (nothing walked a collision box in an empty flat
+          # world) and this job's world is empty on purpose. Printed, marked.
+          echo "== did the collision hook run"
+          HOOK=$(grep -a 'OxiHybrid hook:' boot.log | tail -1)
+          if [ -z "$HOOK" ]; then
+            echo "MISSING: the shutdown hook line never appeared"
+          else
+            echo "$HOOK"
+            # Parse the count, not the sentence. 'seen: 0' with a bot that
+            # walked is a mixin that did not apply; 'seen: 0' with no bot is a
+            # world where nothing moved. This job now has a bot.
+            SWEEPS=$(echo "$HOOK" | sed -n 's/.*sweeps seen: \([0-9]*\).*/\1/p')
+            echo "sweeps=$SWEEPS"
+            if [ "${SWEEPS:-0}" = "0" ]; then
+              echo "MIXIN NOT PROVEN: one walking bot produced no collision sweep."
+              echo "That is either a mixin that did not inject or a bot that never moved."
+            else
+              echo "MIXIN APPLIED: $SWEEPS collision sweeps reached the hook."
+            fi
+          fi
+          if ! grep -aq 'Done (' boot.log; then
+            echo "FAILED: the server never finished starting"
+            exit 1
+          fi
+
+          # THE ASSERTION THAT WAS MISSING FOR EVERY RUN SO FAR.
+          # ---------------------------------------------------
+          # This job has said "success" while both bots failed to log in. The
+          # report line printed `joined=False` and nothing looked at it, so a
+          # green tick meant "the server booted", not "a player got in".
+          #
+          # That matters here more than anywhere else in the repo: the
+          # compression hook is only reachable once a player is in and packets
+          # are flowing. A run where nobody joins cannot prove or disprove
+          # anything about it -- and `native=0` from such a run is not a
+          # measurement, it is an absence.
+          #
+          # So: at least one mode must report joined=True. Not both -- FML and
+          # vanilla login differ by design -- but one. If neither does, this
+          # fails and prints why each one did not.
+          JOINED=0
+          for MODE in move dig place swing chat full hold fml; do
+            if [ -f "/tmp/bot-$MODE.json" ]; then
+              if python3 -c "import json,sys;sys.exit(0 if json.load(open('/tmp/bot-$MODE.json')).get('joined') else 1)"; then
+                JOINED=$((JOINED+1))
+                echo "joined: $MODE -> yes"
+              else
+                echo "joined: $MODE -> NO"
+                python3 -c "import json;r=json.load(open('/tmp/bot-$MODE.json'));print('   reason:', (r.get('errors') or ['(no error recorded)'])[0])" || true
+              fi
+            else
+              echo "joined: $MODE -> no report at all"
+            fi
+          done
+          echo "players that got in: $JOINED of 4"
+          # THE VERDICT GOES INTO THE FILE THAT IS KEPT, NOT JUST STDOUT.
+          # Job logs are not downloadable from every environment (they are
+          # signed blob URLs that expire), so a verdict that only exists in
+          # stdout is a verdict nobody can cite later. This appends to the same
+          # .live file the rest of the evidence lives in.
+          #
+          # Deliberately a loop of one-line python -c calls and not a heredoc:
+          # a multi-line heredoc inside a YAML block scalar loses its
+          # indentation for the first line, and that is exactly how this file
+          # stopped parsing once before (see the note further up).
+          {
+            echo
+            echo "== who got in"
+            for MODE in move dig place swing chat full hold fml; do
+              echo "-- $MODE"
+              python3 -c "import json,sys;m='$MODE';r=json.load(open('/tmp/bot-'+m+'.json'));print('   joined=%s alive=%s framing=%s rtt=%s' % (r.get('joined'),r.get('still_connected'),r.get('framing'),r.get('rtt_samples')))" 2>/dev/null \
+                || echo "   (no report)"
+              python3 -c "import json;r=json.load(open('/tmp/bot-$MODE.json'));[print('   error:',e) for e in (r.get('errors') or [])[:2]]" 2>/dev/null || true
+              # BOTH ENDS OF THE CONVERSATION. The server's complaint alone has
+              # misled this file twice; the frames the bot actually wrote are
+              # the other half, and they cost one line to keep.
+              python3 -c "import json;r=json.load(open('/tmp/bot-$MODE.json'));f=r.get('sent_frames') or [];print('   threshold=%s frames_sent=%d' % (r.get('threshold'), len(f)));[print('     pid=%#x len=%d head=%s thr=%s' % (x[0],x[1],x[2],x[3])) for x in f[-8:]]" 2>/dev/null || true
+            done
+            echo "players that got in: $JOINED of 4"
+          } >> ../.live/mod-load.txt
+          if [ "$JOINED" = "0" ]; then
+            echo "FAILED: no bot logged in, so nothing about packet compression"
+            echo "could be measured. The hook counters below are an absence,"
+            echo "not a zero."
+            exit 1
+          fi
+          # AND THE ONE THAT MATTERS: A PLAYER WHO SENDS EVERYTHING AND STAYS.
+          # A run where `full` drops cannot say anything about the compression
+          # hook, because that hook needs packets flowing from a connected
+          # player. This is not a nicety -- it is the precondition for every
+          # number the mod reports at shutdown.
+          if ! python3 -c "import json,sys;r=json.load(open('/tmp/bot-full.json'));sys.exit(0 if (r.get('joined') and r.get('still_connected')) else 1)"; then
+            echo "FAILED: the 'full' bot did not stay connected."
+            echo "Every packet family at once is what a real player does; if it"
+            echo "drops, the compression counters below are not a measurement."
+            python3 -c "import json;r=json.load(open('/tmp/bot-full.json'));print('   ', (r.get('errors') or ['(no error recorded)'])[0])" || true
+            exit 1
+          fi
+          echo "full bot: joined and stayed connected"
+
+      - name: Upload log artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mod-load-log-${{ github.run_id }}
+          path: |
+            .live/mod-load.txt
+            .live/mod-load-debug.txt
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Upload sampled process metrics
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mod-load-resources-${{ github.run_id }}
+          path: |
+            .live/mod-resource.csv
+            .live/mod-resource-summary.txt
+            .live/mod-resource-sampler.log
+            .live/mod-resource-gc.log
+            .live/mod-phase.txt
+          include-hidden-files: true
+          if-no-files-found: warn
+
+  afk-bridge:
+    name: the EssentialsX bridge reaches Rust
+    needs: jar
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: build the native kernels
+        run: |
+          cd native
+          cargo build --release --workspace 2>&1 | tail -3
+          ls -1 target/release/*.so
+
+      - name: compile the bridge against the real plugin, then run the chain
+        run: |
+          set +e
+          mkdir -p .live
+          bash tools/ci/test_afk_bridge.sh 2>&1 | tee .live/afk-bridge.txt
+          RC=${PIPESTATUS[0]}
+          echo "exit=$RC" >> .live/afk-bridge.txt
+          exit $RC
+
+      - name: Upload log artifact
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: afk-bridge-log-${{ github.run_id }}
+          path: .live/afk-bridge.txt
+          include-hidden-files: true
+          if-no-files-found: warn

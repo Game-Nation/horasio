@@ -1,0 +1,78 @@
+name: translations
+# Every string the server can show a player lives in one file, and that file is
+# checked on every push.
+#
+# horizon-rust/horizon carries `crowdin.yml` and `l10n-paths.yml`: the first
+# pushes a source file to Crowdin and pulls translations back, the second makes
+# sure the list of translatable paths is complete. The second one is the part
+# worth copying today, because it needs no Crowdin account and it catches the
+# actual failure -- a string added to the code and never added to the catalogue,
+# which then ships to a Romanian player in English.
+#
+# The upload job is here and gated: it runs only when the repository secret
+# CROWDIN_PROJECT_ID exists. Without the secret it says so and passes, so the
+# workflow is correct before the account is created rather than after.
+on:
+  push:
+    paths:
+      - 'server/**/lang/**'
+      - 'mods/**/lang/**'
+      - 'lang/**'
+      - '.github/workflows/translations.yml'
+  pull_request:
+    paths:
+      - 'server/**/lang/**'
+      - 'mods/**/lang/**'
+      - 'lang/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: translations-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: every language has the keys the source has
+        run: python3 tools/ci/l10n_check.py
+      - name: the checker itself
+        run: python3 tools/ci/l10n_check.py --selftest
+
+  upload:
+    # Only where the account exists. A workflow that fails because a secret is
+    # absent teaches people to ignore failures; one that says "not configured"
+    # teaches them to read the log.
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: crowdin project id present?
+        id: gate
+        env:
+          PROJECT: ${{ secrets.CROWDIN_PROJECT_ID }}
+        run: |
+          if [ -z "$PROJECT" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CROWDIN_PROJECT_ID is not set: skipping upload. Add the secret and this step starts working with no other change."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.gate.outputs.configured == 'true'
+        uses: crowdin/github-action@v2
+        with:
+          upload_sources: true
+          upload_translations: false
+          download_translations: false
+          project_id: ${{ secrets.CROWDIN_PROJECT_ID }}
+          token: ${{ secrets.CROWDIN_TOKEN }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

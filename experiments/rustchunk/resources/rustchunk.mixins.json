@@ -1,0 +1,1 @@
+{"required":true,"minVersion":"0.8","package":"ro.oxihybrid.rustchunk.mixin","compatibilityLevel":"JAVA_8","mixins":["PacketWordsMixin"],"injectors":{"defaultRequire":1}}

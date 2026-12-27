@@ -1,0 +1,29 @@
+name: create private horasio-mods repo
+
+on:
+  push:
+    branches: [arena/2d96bd1f-horasio]
+    paths: [.github/workflows/create-mods-repo.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: create iZentric/horasio-mods as a private repo
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ -z "$GH_TOKEN" ]; then echo "::error::GH_AGENT_TOKEN is empty"; exit 2; fi
+          if gh repo view iZentric/horasio-mods --json name >/dev/null 2>&1; then
+            echo "::notice title=mods repo::already exists (private check follows)"
+          else
+            gh repo create iZentric/horasio-mods --private --description "Private store for owner mod jars (not public)" > create.log 2>&1 || { echo "::error title=create failed::$(head -c 300 create.log | tr '\n' ' ')"; exit 1; }
+          fi
+          vis=$(gh repo view iZentric/horasio-mods --json visibility,isPrivate --jq '.visibility+" private="+(.isPrivate|tostring)' 2>/dev/null || echo "lookup failed")
+          echo "::notice title=mods repo result::iZentric/horasio-mods $vis"

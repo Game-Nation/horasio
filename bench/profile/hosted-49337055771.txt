@@ -1,0 +1,19 @@
+Hosted diagnostic run 49337055771, source revision a1ccb6d9a45ee6616f1e763c4e8415a9c5ee3f07
+Mon Dec 14 16:37:11 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+cores: 4
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+Requested: 30 synthetic bots across 4 processes, 1.5s stagger per process, 150s; 2G Aikar; seed 123456; no OxiHybrid mod.
+Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.
+== individual tick diagnostic ==
+INVALID: no agent application marker
+INVALID: agent did not match exactly once, failed or dropped samples
+== receipt ==
+No receipt.
+== bot results and recent status ==
+== first decoder frame metadata per shard ==
+== synthetic server login and disconnect excerpts ==
+== plugin activation excerpts ==
+== hashes of supplied jars ==

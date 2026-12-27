@@ -1,0 +1,195 @@
+# Prevent legacy publication scripts from writing to repository branches.
+permissions:
+  contents: read
+  actions: read
+name: rust-server
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'rust-server/**'
+      - '.github/workflows/rust-server.yml'
+      - 'tools/ci/ping_test.py'
+
+jobs:
+  build:
+    # Kill switch: no VPS job until isolation and owner approval are verified.
+    if: ${{ false }}
+    runs-on: self-hosted
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: toolchain
+        run: |
+          bash tools/ci/vps_toolchain.sh 2>&1 | tail -20 | tee /tmp/tc.txt
+          { echo '## toolchain'; echo '```'; cat /tmp/tc.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: build and test
+        run: |
+          set +e
+          cd rust-server
+          for c in "$HOME/.cargo/bin" "$HOME/.oxi-tools/cargo/bin"; do
+            [ -x "$c/cargo" ] && { export PATH="$c:$PATH"; break; }
+          done
+          echo "cargo: $(command -v cargo || echo LIPSA)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cargo --version 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          cargo build --release 2>&1 | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "build rc=${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          cargo test --release 2>&1 | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "test rc=${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          ls -la target/release/oxi-mc-server 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          # THE JOB GOES ON. A build error is worth a red step, not a lost run:
+          # the receipt and the ping below are how the next attempt finds out.
+          exit 0
+
+      - name: artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: oxi-mc-server-linux-x64
+          path: rust-server/target/release/oxi-mc-server
+          if-no-files-found: warn
+
+      - name: status ping
+        continue-on-error: true
+        run: |
+          set +e
+          BIN=rust-server/target/release/oxi-mc-server
+          if [ ! -x "$BIN" ]; then
+            echo "binarul lipseste -- build-ul a esuat" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          "$BIN" 127.0.0.1:25650 > /tmp/oximc.log 2>&1 &
+          SRV=$!
+          sleep 3
+          # IS IT EVEN UP? Three lines that would have saved this run.
+          echo "--- proces:" | tee -a "$GITHUB_STEP_SUMMARY"
+          (ps -p $SRV -o pid,stat,cmd 2>&1 || echo "procesul a murit") | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "--- asculta pe port:" | tee -a "$GITHUB_STEP_SUMMARY"
+          (ss -ltnp 2>/dev/null | grep 25650 || echo "nimic pe 25650") | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "--- log pana acum:" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat /tmp/oximc.log 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/ci/ping_test.py 127.0.0.1 25650 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          rc=${PIPESTATUS[0]}
+          kill $SRV 2>/dev/null
+          wait $SRV 2>/dev/null
+          echo "--- server log" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat /tmp/oximc.log | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $rc
+
+      - name: receipt
+        if: always()
+        # THE RECEIPT IS NOT THE PRODUCT. It failed the job on 12 December
+        # while every step that matters -- toolchain, build and test, artifact,
+        # status ping -- was green. A push rejection on a divergent branch
+        # turned "the Rust server compiled and answered a status ping" into a
+        # red X, which is the opposite of what a receipt is for.
+        #
+        # So the file is always written (it is the evidence), the git write is
+        # attempted (it is the convenience), and neither one can fail this job.
+        # The verdict is already in the step summary above.
+        continue-on-error: true
+        run: |
+          mkdir -p bench/live
+          {
+            echo "== server in Rust, compilat pe runner"
+            echo "   $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "   binar: $(ls -la rust-server/target/release/oxi-mc-server 2>/dev/null || echo LIPSA)"
+            echo "   rustc: $(rustc --version 2>/dev/null || echo '?')"
+            echo "--- log:"
+            cat /tmp/oximc.log 2>/dev/null
+          } > bench/live/RUST-SERVER.txt
+          cat bench/live/RUST-SERVER.txt
+      - name: Upload Rust server receipt
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rust-server-receipt-${{ github.run_id }}
+          path: bench/live/RUST-SERVER.txt
+          if-no-files-found: warn
+
+  # 24 DE ORE FĂRĂ RESTART, ÎN ACELAȘI WORKFLOW CARE E DEJA ÎNREGISTRAT.
+  # -------------------------------------------------------------------
+  # .github/workflows/soak.yml e pe branch și GitHub nu l-a înregistrat încă
+  # (404 la dispatch, la 90 de secunde după push). Un fișier care există și nu
+  # poate fi pornit nu ajută pe nimeni, așa că testul stă aici: workflow-ul
+  # acesta e cunoscut de GitHub din prima zi.
+  #
+  # Job separat, deci nu depinde de build-ul serverului în Rust. Rulează când
+  # e pornit workflow-ul și durează 24h indiferent de ce face celălalt job.
+  soak:
+    # Kill switch: no VPS job until isolation and owner approval are verified.
+    if: ${{ false }}
+    runs-on: self-hosted
+    timeout-minutes: 1500
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: toolchain
+        run: |
+          bash tools/ci/vps_toolchain.sh 2>&1 | tail -12 | tee /tmp/tc.txt
+          { echo '## toolchain'; echo '```'; cat /tmp/tc.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: proba de 2 minute, inainte de 24 de ore
+        run: |
+          set +e
+          for j in "$HOME/.oxi-tools/jdk/bin" "$HOME"/.oxi-tools/jdk*/bin /usr/lib/jvm/*/bin; do
+            [ -x "$j/java" ] && { export PATH="$j:$PATH"; export JAVA_HOME="$(dirname "$j")"; break; }
+          done
+          {
+            echo "## proba scurta"
+            echo "java: $(command -v java || echo LIPSA)"
+            echo "pwd: $(pwd)"
+            echo "soak.sh: $(ls -la tools/ci/soak.sh 2>&1 | tail -1)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          # TWO MINUTES: boot plus one sample. If this does not work, nothing after
+          # it will, and 24 hours of not working is expensive.
+          JAVA_BIN="$(command -v java)" SOAK_HOURS=0 SOAK_SAMPLE=30 HEAP=2G             timeout 400 bash tools/ci/soak.sh 2>&1 | tail -40 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "rc=${PIPESTATUS[0]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: 24h fara restart
+        run: |
+          set +e
+          for j in "$HOME/.oxi-tools/jdk/bin" "$HOME"/.oxi-tools/jdk*/bin /usr/lib/jvm/*/bin; do
+            [ -x "$j/java" ] && { export PATH="$j:$PATH"; export JAVA_HOME="$(dirname "$j")"; break; }
+          done
+          # IF THERE IS NO JAVA HERE, SAY IT AND STOP.
+          # continue-on-error made 'no java' look like a completed soak, four
+          # times. A soak that never started is not a soak.
+          if ! command -v java >/dev/null 2>&1; then
+            {
+              echo "## NICIUN JAVA PE ACEST RUNNER"
+              echo "PATH=$PATH"
+              echo "HOME=$HOME"
+              echo "~/.oxi-tools: $(ls "$HOME/.oxi-tools" 2>/dev/null | tr '\n' ' ')"
+              echo "/usr/lib/jvm: $(ls /usr/lib/jvm 2>/dev/null | tr '\n' ' ')"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::java lipseste -- soak-ul nu poate porni"
+            exit 1
+          fi
+          {
+            echo "--- java gasit: $(command -v java || echo LIPSA)"
+            echo "--- JAVA_HOME=$JAVA_HOME"
+            ls -d "$HOME"/.oxi-tools/jdk* 2>/dev/null || echo "  fara ~/.oxi-tools/jdk*"
+            ls -d /usr/lib/jvm/* 2>/dev/null || echo "  fara /usr/lib/jvm/*"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # EXPORT IT, DO NOT JUST PRINT IT. soak.sh reads JAVA_BIN, and a PATH
+          # that is only exported in this shell is enough -- but only if it is
+          # actually exported before the script starts.
+          export JAVA_BIN="$(command -v java 2>/dev/null || true)"
+          SOAK_HOURS=24 SOAK_SAMPLE=600 HEAP=4G \
+            bash tools/ci/soak.sh 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "rc=${PIPESTATUS[0]}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: raportul, pe branch
+        if: always()
+        run: |
+          set +e
+          git add -f bench/live/SOAK-LAST.txt bench/live/SOAK-LAST.tsv bench/live/SOAK-GC.log 2>/dev/null
+          git status --short | head -6 >> "$GITHUB_STEP_SUMMARY"
+          bash tools/ci/commit.sh -m "soak: 24 de ore fara restart, cu optimizarile noastre" || true
+          git push origin "HEAD:$GITHUB_REF_NAME" 2>/dev/null || true

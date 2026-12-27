@@ -1,0 +1,138 @@
+Exploratory A/B 49414541624 revision 98f07d4d047b02bfc55754902a0113b3cd9a0108 on one hosted runner, ABBA order.
+A: existing server; B: Rust zlib encoding for region saves, using opt-in bytecode instrumentation. Save-heavy synthetic workload: save-all flush at 35, 60, 85 seconds after bot launch in both arms; autosave configured to 400 ticks. Isolated fixture only; not proof of restart, complete mod compatibility, 24h or gameplay gain.
+RUSTNET native library loaded
+REGION_RUST replaced=1
+REGION_RUST completed=1
+REGION_RUST_TEST concurrent parity and oversized fallback passed
+TICK_AGENT closed samples=0 dropped=0
+REGION_RUST frames=20 fallback=1
+NET_AGENT sampled=0 mean_ns=0 p95_upper_ns=0 sample_rate=1/64 wall_time=true
+30 synthetic moving bots, 10 baseline mod jars (plus candidate in B), 14 plugin jars, 2G heap, seed 123456. World/plugin/config bytes cloned from same stopped warmup fixture; bot motion RNG seeded, timings still vary.
+Mon Dec 14 23:17:33 UTC 2026
+Linux runnervm5g69j 7.0.0-1020-azure #21-Ubuntu SMP PREEMPT Tue Oct 27 22:34:38 UTC 2026 x86_64 GNU/Linux
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+== preflight ==
+TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+NET_AGENT matched=1
+TICK_AGENT closed samples=12 dropped=0
+NET_AGENT sampled=2 mean_ns=9098 p95_upper_ns=16384 sample_rate=1/64 wall_time=true
+tick agent test: 12 instrumented method calls passed
+== fixture SHA256 ==
+dbb96f6de420ac092c534cb0b8cec67cdbe0e178867417efa8b6fa5f2bb3bb0f  /home/runner/work/horasio/horasio/build/gc-ab/fixture/fixture-manifest.json
+valid arms: A=2 B=2
+== run 1 arm A ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[0m[23:03:27] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:55]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[23:04:15] [Netty Epoll Server IO #1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:87]: NET_AGENT matched=1
+[m[0m[23:06:28] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2709 dropped=0
+[m[0m[23:06:28] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=44971 mean_ns=8178 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+REGION_SAVE_ACKNOWLEDGED=3
+SAMPLED FULL POPULATION 30 bots, 2449 completed ticks, 118.67s between status snapshots; tick-method duration ms p50=11.620, p95=28.008, p99=37.399, max=1185.939; tick-method calls/s=20.638; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 192, "total_ms": 3627.378, "max_ms": 137.526, "p50_ms": 10.674, "p95_ms": 55.261, "by_phase": {"Pause Young (Concurrent Start": 31, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Remark 71M->71M(2048M": 1, "Pause Cleanup 79M->79M(2048M": 1, "Pause Young (Normal": 83, "Pause Remark 143M->143M(2048M": 1, "Pause Cleanup 147M->147M(2048M": 1, "Pause Remark 208M->208M(2048M": 1, "Pause Cleanup 247M->247M(2048M": 1, "Pause Remark 497M->497M(2048M": 1, "Pause Cleanup 630M->630M(2048M": 1, "Pause Remark 1021M->1021M(2048M": 1, "Pause Cleanup 425M->425M(2048M": 1, "Pause Remark 826M->826M(2048M": 1, "Pause Cleanup 1094M->1094M(2048M": 1, "Pause Remark 715M->715M(2048M": 1, "Pause Cleanup 991M->991M(2048M": 1, "Pause Remark 929M->929M(2048M": 1, "Pause Cleanup 1121M->1121M(2048M": 1, "Pause Remark 652M->652M(2048M": 1, "Pause Cleanup 778M->778M(2048M": 1, "Pause Remark 664M->664M(2048M": 1, "Pause Cleanup 1208M->1208M(2048M": 1, "Pause Remark 837M->837M(2048M": 1, "Pause Cleanup 848M->848M(2048M": 1, "Pause Remark 1342M->1342M(2048M": 1, "Pause Cleanup 1215M->1215M(2048M": 1, "Pause Remark 1489M->1489M(2048M": 1, "Pause Cleanup 1475M->1475M(2048M": 1, "Pause Remark 1307M->1307M(2048M": 1, "Pause Cleanup 1216M->1216M(2048M": 1, "Pause Remark 1038M->1038M(2048M": 1, "Pause Cleanup 1160M->1160M(2048M": 1, "Pause Young (Prepare Mixed": 8, "Pause Young (Mixed": 8, "Pause Remark 832M->832M(2048M": 1, "Pause Cleanup 1135M->1135M(2048M": 1, "Pause Remark 850M->850M(2048M": 1, "Pause Cleanup 1023M->1023M(2048M": 1, "Pause Remark 851M->851M(2048M": 1, "Pause Cleanup 854M->854M(2048M": 1, "Pause Remark 1475M->1475M(2048M": 1, "Pause Cleanup 1340M->1340M(2048M": 1, "Pause Remark 1053M->1053M(2048M": 1, "Pause Cleanup 1050M->1050M(2048M": 1, "Pause Remark 749M->749M(2048M": 1, "Pause Cleanup 1525M->1525M(2048M": 1, "Pause Remark 1046M->1046M(2048M": 1, "Pause Cleanup 1011M->1011M(2048M": 1, "Pause Remark 1169M->1169M(2048M": 1, "Pause Cleanup 1005M->1005M(2048M": 1, "Pause Remark 1391M->1391M(2048M": 1, "Pause Cleanup 1403M->1403M(2048M": 1, "Pause Remark 1393M->1393M(2048M": 1, "Pause Cleanup 1289M->1289M(2048M": 1, "Pause Remark 983M->983M(2048M": 1, "Pause Cleanup 808M->808M(2048M": 1, "Pause Remark 871M->871M(2048M": 1, "Pause Cleanup 912M->912M(2048M": 1, "Pause Remark 852M->852M(2048M": 1, "Pause Cleanup 898M->898M(2048M": 1, "Pause Remark 842M->842M(2048M": 1, "Pause Cleanup 890M->890M(2048M": 1}, "lines": 2442}
+  benchmark fixture: restored and verified
+  consum: CPU 0.5 nuclee (14% din 4 nuclee; mediană eșantioane proces) | RSS 2662 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     192 total      3627.378 ms 
+== run 2 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+RUSTNET native library loaded
+[m[0m[23:07:00] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:55]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[23:07:38] [IO-Worker-3/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformRegion:120]: REGION_RUST replaced=1
+[m[0m[23:07:53] [Netty Epoll Server IO #1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:87]: NET_AGENT matched=1
+[m[OxiHybrid/native] packet_zlib: kernel apelat: compresie pachete in Rust, zero obiecte alocate
+[OxiHybrid/native] packet_zlib: 7586
+[0m[23:08:25] [IO-Worker-9/INFO] [STDOUT/]: [ro.oxihybrid.bench.RegionRust$ChunkStream:close:77]: REGION_RUST completed=1
+[m[0m[23:10:07] [Thread-1/INFO] [STDOUT/]: [ro.oxihybrid.bench.RegionRust:lambda$init$0:22]: REGION_RUST frames=850 fallback=0
+[m[0m[23:10:07] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2720 dropped=0
+[m[0m[23:10:07] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=47655 mean_ns=10019 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+[m[0m[23:10:07] [IO-Worker-9/INFO] [STDOUT/]: [ro.oxihybrid.bench.RegionRust$ChunkStream:close:77]: REGION_RUST completed=1000
+REGION_SAVE_ACKNOWLEDGED=3
+SAMPLED FULL POPULATION 30 bots, 2459 completed ticks, 118.56s between status snapshots; tick-method duration ms p50=13.969, p95=31.410, p99=43.258, max=1097.279; tick-method calls/s=20.741; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 191, "total_ms": 4140.636, "max_ms": 188.336, "p50_ms": 11.413, "p95_ms": 66.673, "by_phase": {"Pause Young (Concurrent Start": 30, "Pause Remark 20M->20M(2048M": 1, "Pause Cleanup 20M->20M(2048M": 1, "Pause Remark 42M->42M(2048M": 1, "Pause Cleanup 42M->42M(2048M": 1, "Pause Remark 71M->71M(2048M": 1, "Pause Cleanup 71M->71M(2048M": 1, "Pause Young (Normal": 81, "Pause Remark 141M->141M(2048M": 1, "Pause Cleanup 178M->178M(2048M": 1, "Pause Remark 215M->215M(2048M": 1, "Pause Cleanup 259M->259M(2048M": 1, "Pause Remark 632M->632M(2048M": 1, "Pause Cleanup 724M->724M(2048M": 1, "Pause Remark 744M->744M(2048M": 1, "Pause Cleanup 916M->916M(2048M": 1, "Pause Remark 828M->828M(2048M": 1, "Pause Cleanup 1068M->1068M(2048M": 1, "Pause Remark 1025M->1025M(2048M": 1, "Pause Cleanup 334M->334M(2048M": 1, "Pause Remark 836M->836M(2048M": 1, "Pause Cleanup 369M->369M(2048M": 1, "Pause Remark 692M->692M(2048M": 1, "Pause Cleanup 900M->900M(2048M": 1, "Pause Remark 768M->768M(2048M": 1, "Pause Cleanup 1239M->1239M(2048M": 1, "Pause Remark 761M->761M(2048M": 1, "Pause Cleanup 907M->907M(2048M": 1, "Pause Remark 1380M->1380M(2048M": 1, "Pause Cleanup 1200M->1200M(2048M": 1, "Pause Remark 1417M->1417M(2048M": 1, "Pause Cleanup 1197M->1197M(2048M": 1, "Pause Young (Prepare Mixed": 10, "Pause Young (Mixed": 10, "Pause Remark 995M->995M(2048M": 1, "Pause Cleanup 1120M->1120M(2048M": 1, "Pause Remark 1447M->1447M(2048M": 1, "Pause Cleanup 1533M->1533M(2048M": 1, "Pause Remark 1030M->1030M(2048M": 1, "Pause Cleanup 1013M->1013M(2048M": 1, "Pause Remark 801M->801M(2048M": 2, "Pause Cleanup 1148M->1148M(2048M": 1, "Pause Remark 786M->786M(2048M": 1, "Pause Cleanup 914M->914M(2048M": 1, "Pause Remark 757M->757M(2048M": 1, "Pause Cleanup 1437M->1437M(2048M": 1, "Pause Remark 1481M->1481M(2048M": 1, "Pause Cleanup 1485M->1485M(2048M": 1, "Pause Cleanup 887M->887M(2048M": 1, "Pause Remark 1139M->1139M(2048M": 1, "Pause Cleanup 1225M->1225M(2048M": 1, "Pause Remark 1360M->1360M(2048M": 1, "Pause Cleanup 1190M->1190M(2048M": 1, "Pause Remark 1365M->1365M(2048M": 1, "Pause Cleanup 1176M->1176M(2048M": 1, "Pause Remark 866M->866M(2048M": 1, "Pause Cleanup 1428M->1428M(2048M": 1, "Pause Remark 848M->848M(2048M": 1, "Pause Cleanup 897M->897M(2048M": 1, "Pause Remark 845M->845M(2048M": 1, "Pause Cleanup 885M->885M(2048M": 1, "Pause Remark 843M->843M(2048M": 1, "Pause Cleanup 891M->891M(2048M": 1}, "lines": 2431}
+  benchmark fixture: restored and verified
+  consum: CPU 0.6 nuclee (16% din 4 nuclee; mediană eșantioane proces) | RSS 2691 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     191 total      4140.636 ms 
+== run 3 arm B ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+RUSTNET native library loaded
+[m[0m[23:10:40] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:55]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[23:11:17] [IO-Worker-3/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformRegion:120]: REGION_RUST replaced=1
+[m[0m[23:11:35] [Netty Epoll Server IO #1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:87]: NET_AGENT matched=1
+[m[OxiHybrid/native] packet_zlib: kernel apelat: compresie pachete in Rust, zero obiecte alocate
+[OxiHybrid/native] packet_zlib: 7586
+[0m[23:12:07] [IO-Worker-12/INFO] [STDOUT/]: [ro.oxihybrid.bench.RegionRust$ChunkStream:close:77]: REGION_RUST completed=1
+[m[0m[23:13:48] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2715 dropped=0
+[m[0m[23:13:48] [Thread-1/INFO] [STDOUT/]: [ro.oxihybrid.bench.RegionRust:lambda$init$0:22]: REGION_RUST frames=831 fallback=0
+[m[0m[23:13:48] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=47455 mean_ns=9362 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+REGION_SAVE_ACKNOWLEDGED=3
+SAMPLED FULL POPULATION 30 bots, 2427 completed ticks, 117.83s between status snapshots; tick-method duration ms p50=15.036, p95=32.756, p99=46.767, max=1125.933; tick-method calls/s=20.597; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 196, "total_ms": 4284.596, "max_ms": 181.821, "p50_ms": 11.419, "p95_ms": 82.095, "by_phase": {"Pause Young (Concurrent Start": 33, "Pause Remark 16M->16M(2048M": 1, "Pause Cleanup 16M->16M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Remark 71M->71M(2048M": 1, "Pause Cleanup 79M->79M(2048M": 1, "Pause Young (Normal": 83, "Pause Remark 140M->140M(2048M": 1, "Pause Cleanup 140M->140M(2048M": 1, "Pause Remark 188M->188M(2048M": 1, "Pause Cleanup 216M->216M(2048M": 1, "Pause Remark 524M->524M(2048M": 1, "Pause Cleanup 668M->668M(2048M": 1, "Pause Remark 703M->703M(2048M": 1, "Pause Cleanup 859M->859M(2048M": 1, "Pause Remark 685M->685M(2048M": 1, "Pause Cleanup 885M->885M(2048M": 1, "Pause Remark 734M->734M(2048M": 1, "Pause Cleanup 1038M->1038M(2048M": 1, "Pause Remark 847M->847M(2048M": 2, "Pause Cleanup 1099M->1099M(2048M": 1, "Pause Remark 857M->857M(2048M": 1, "Pause Cleanup 402M->402M(2048M": 1, "Pause Remark 1013M->1013M(2048M": 1, "Pause Cleanup 496M->496M(2048M": 1, "Pause Remark 848M->848M(2048M": 2, "Pause Cleanup 849M->849M(2048M": 1, "Pause Remark 754M->754M(2048M": 1, "Pause Cleanup 1442M->1442M(2048M": 1, "Pause Remark 1218M->1218M(2048M": 1, "Pause Cleanup 1226M->1226M(2048M": 1, "Pause Remark 1339M->1339M(2048M": 1, "Pause Cleanup 1286M->1286M(2048M": 1, "Pause Remark 1463M->1463M(2048M": 1, "Pause Cleanup 1495M->1495M(2048M": 1, "Pause Young (Prepare Mixed": 7, "Pause Young (Mixed": 7, "Pause Remark 804M->804M(2048M": 1, "Pause Cleanup 1028M->1028M(2048M": 1, "Pause Remark 933M->933M(2048M": 1, "Pause Cleanup 983M->983M(2048M": 1, "Pause Remark 975M->975M(2048M": 1, "Pause Cleanup 1008M->1008M(2048M": 1, "Pause Remark 742M->742M(2048M": 1, "Pause Cleanup 1481M->1481M(2048M": 1, "Pause Remark 1474M->1474M(2048M": 1, "Pause Cleanup 1352M->1352M(2048M": 1, "Pause Remark 765M->765M(2048M": 1, "Pause Cleanup 753M->753M(2048M": 1, "Pause Remark 1471M->1471M(2048M": 1, "Pause Cleanup 1460M->1460M(2048M": 1, "Pause Remark 1481M->1481M(2048M": 1, "Pause Cleanup 1319M->1319M(2048M": 1, "Pause Remark 1299M->1299M(2048M": 1, "Pause Cleanup 1148M->1148M(2048M": 1, "Pause Remark 1415M->1415M(2048M": 1, "Pause Cleanup 1172M->1172M(2048M": 1, "Pause Remark 1270M->1270M(2048M": 1, "Pause Cleanup 1214M->1214M(2048M": 1, "Pause Remark 1217M->1217M(2048M": 1, "Pause Cleanup 1055M->1055M(2048M": 1, "Pause Remark 928M->928M(2048M": 1, "Pause Cleanup 1501M->1501M(2048M": 1, "Pause Remark 845M->845M(2048M": 1, "Pause Cleanup 900M->900M(2048M": 1, "Pause Cleanup 933M->933M(2048M": 1, "Pause Cleanup 895M->895M(2048M": 1}, "lines": 2490}
+  benchmark fixture: restored and verified
+  consum: CPU 0.8 nuclee (19% din 4 nuclee; mediană eșantioane proces) | RSS 2700 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     196 total      4284.596 ms 
+== run 4 arm A ==
+-XX:+AlwaysPreTouch -XX:-AlwaysTenure -XX:+DisableExplicitGC -XX:G1ConcRefinementThreads=2 -XX:G1HeapRegionSize=8388608 -XX:G1HeapWastePercent=5 -XX:G1MaxNewSizePercent=40 -XX:G1MixedGCCountTarget=4 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1NewSizePercent=30 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:G1ReservePercent=20 -XX:GCDrainStackTargetSize=64 -XX:InitialHeapSize=2147483648 -XX:InitialTenuringThreshold=1 -XX:InitiatingHeapOccupancyPercent=15 -XX:MaxGCPauseMillis=200 -XX:MaxHeapSize=2147483648 -XX:MaxTenuringThreshold=1 -XX:-NeverTenure -XX:+ParallelRefProcEnabled -XX:+PerfDisableSharedMem -XX:+PrintCommandLineFlags -XX:ReservedCodeCacheSize=251658240 -XX:+SegmentedCodeCache -XX:SurvivorRatio=32 -XX:-THPStackMitigation -XX:+UnlockExperimentalVMOptions -XX:+UseCompressedClassPointers -XX:+UseCompressedOops -XX:+UseG1GC 
+[m[0m[23:14:22] [main/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent$1:transform:55]: TICK_AGENT matched=1 method=func_71217_p(BooleanSupplier)
+[m[0m[23:15:18] [Netty Epoll Server IO #1/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickAgent:transformEncoder:87]: NET_AGENT matched=1
+[m[0m[23:17:32] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.TickRecorder:closeOutput:52]: TICK_AGENT closed samples=2676 dropped=0
+[m[0m[23:17:32] [Thread-0/INFO] [STDOUT/]: [ro.oxihybrid.bench.NetworkRecorder:report:37]: NET_AGENT sampled=44583 mean_ns=8949 p95_upper_ns=256 sample_rate=1/64 wall_time=true
+REGION_SAVE_ACKNOWLEDGED=3
+SAMPLED FULL POPULATION 30 bots, 2426 completed ticks, 118.52s between status snapshots; tick-method duration ms p50=14.840, p95=34.638, p99=46.347, max=1237.981; tick-method calls/s=20.470; diagnostic instrumentation, not Forge-client compatibility or 24h validation
+VALID sampled population, agent and final shard counts
+whole-run GC summary (includes warmup/join, not only the sampled interval):
+{"pauses": 194, "total_ms": 4288.722, "max_ms": 189.943, "p50_ms": 10.64, "p95_ms": 77.267, "by_phase": {"Pause Young (Concurrent Start": 32, "Pause Remark 20M->20M(2048M": 1, "Pause Cleanup 20M->20M(2048M": 1, "Pause Remark 38M->38M(2048M": 1, "Pause Cleanup 38M->38M(2048M": 1, "Pause Remark 63M->63M(2048M": 1, "Pause Cleanup 67M->67M(2048M": 1, "Pause Young (Normal": 84, "Pause Remark 140M->140M(2048M": 1, "Pause Cleanup 161M->161M(2048M": 1, "Pause Remark 206M->206M(2048M": 1, "Pause Cleanup 255M->255M(2048M": 1, "Pause Remark 481M->481M(2048M": 1, "Pause Cleanup 597M->597M(2048M": 1, "Pause Remark 342M->342M(2048M": 1, "Pause Cleanup 722M->722M(2048M": 1, "Pause Remark 803M->803M(2048M": 1, "Pause Cleanup 1123M->1123M(2048M": 1, "Pause Remark 844M->844M(2048M": 1, "Pause Cleanup 1108M->1108M(2048M": 1, "Pause Remark 918M->918M(2048M": 1, "Pause Cleanup 407M->407M(2048M": 1, "Pause Remark 720M->720M(2048M": 2, "Pause Cleanup 1032M->1032M(2048M": 1, "Pause Cleanup 740M->740M(2048M": 1, "Pause Remark 896M->896M(2048M": 1, "Pause Cleanup 1209M->1209M(2048M": 1, "Pause Remark 1379M->1379M(2048M": 1, "Pause Cleanup 1445M->1445M(2048M": 1, "Pause Remark 1330M->1330M(2048M": 1, "Pause Cleanup 1289M->1289M(2048M": 1, "Pause Remark 1462M->1462M(2048M": 1, "Pause Cleanup 1286M->1286M(2048M": 1, "Pause Remark 853M->853M(2048M": 1, "Pause Cleanup 1009M->1009M(2048M": 1, "Pause Young (Prepare Mixed": 7, "Pause Young (Mixed": 7, "Pause Remark 974M->974M(2048M": 1, "Pause Cleanup 1185M->1185M(2048M": 1, "Pause Remark 1170M->1170M(2048M": 1, "Pause Cleanup 1262M->1262M(2048M": 1, "Pause Remark 1489M->1489M(2048M": 1, "Pause Cleanup 1227M->1227M(2048M": 1, "Pause Remark 1169M->1169M(2048M": 1, "Pause Cleanup 1243M->1243M(2048M": 1, "Pause Remark 880M->880M(2048M": 1, "Pause Cleanup 1019M->1019M(2048M": 1, "Pause Remark 1526M->1526M(2048M": 1, "Pause Cleanup 746M->746M(2048M": 1, "Pause Remark 983M->983M(2048M": 1, "Pause Cleanup 1097M->1097M(2048M": 1, "Pause Remark 1492M->1492M(2048M": 1, "Pause Cleanup 1354M->1354M(2048M": 1, "Pause Remark 1118M->1118M(2048M": 1, "Pause Cleanup 1166M->1166M(2048M": 1, "Pause Remark 1533M->1533M(2048M": 1, "Pause Cleanup 1469M->1469M(2048M": 1, "Pause Remark 1319M->1319M(2048M": 1, "Pause Cleanup 1283M->1283M(2048M": 1, "Pause Remark 1267M->1267M(2048M": 1, "Pause Cleanup 1319M->1319M(2048M": 1, "Pause Remark 858M->858M(2048M": 1, "Pause Cleanup 900M->900M(2048M": 1, "Pause Remark 841M->841M(2048M": 1, "Pause Cleanup 884M->884M(2048M": 1, "Pause Remark 873M->873M(2048M": 1, "Pause Cleanup 905M->905M(2048M": 1}, "lines": 2466}
+  benchmark fixture: restored and verified
+  consum: CPU 0.7 nuclee (17% din 4 nuclee; mediană eșantioane proces) | RSS 2657 MB | 46 eșantioane în 2.3 min
+  shard VERDICT arclight-mods-plugins-perf-s0: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s1: HELD all 8 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s2: HELD all 7 for 120s
+  shard VERDICT arclight-mods-plugins-perf-s3: HELD all 8 for 120s
+  ceruți 30, intrați 30, încă conectați 30  (4 procese)
+  GC: pauses     194 total      4288.722 ms 
+== hash of mod/plugin jars in final run ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+d0e39d8bb2032e53a23ef9c9fc19bc2b8d0c08a130e28a77a9754089b4a1ccc3  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar

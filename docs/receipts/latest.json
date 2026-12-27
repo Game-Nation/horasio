@@ -1,0 +1,22 @@
+{
+  "task": "RUST-01 owner-mod keepalive: cause isolated; turn gate added",
+  "base": "17acbfa8",
+  "commits": ["17acbfa8"],
+  "run_urls": [
+    "https://github.com/Game-Nation/horasio/actions/runs/50043918854",
+    "https://github.com/Game-Nation/horasio/actions/runs/50042804908"
+  ],
+  "claims": [
+    {
+      "text": "full owner set minus connectivity-2.4: no keepAlive drops in the bot hold (repeat run)",
+      "value": "dropped_during_hold\":0",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50043918854"
+    },
+    {
+      "text": "cgm group + connectivity-2.4 (repeat run): keepAlive drops in the bot hold",
+      "value": "dropped_during_hold\":5",
+      "run_url": "https://github.com/Game-Nation/horasio/actions/runs/50042804908"
+    }
+  ],
+  "synthetic": true
+}

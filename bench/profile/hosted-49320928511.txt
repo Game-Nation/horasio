@@ -1,0 +1,274 @@
+Hosted diagnostic run 49320928511, source revision a11d9f6b2b8f33b8e81f03fa87a0dc78a96d16cd
+Mon Dec 14 15:30:03 UTC 2026
+Linux ip-10-0-139-177 7.0.0-1018-aws #19-Ubuntu SMP PREEMPT Tue Nov 10 20:30:58 UTC 2026 x86_64 GNU/Linux
+cores: 4
+openjdk version "11.0.33.1" 2026-11-17
+OpenJDK Runtime Environment Temurin-11.0.33.1+1 (build 11.0.33.1+1)
+OpenJDK 64-Bit Server VM Temurin-11.0.33.1+1 (build 11.0.33.1+1, mixed mode)
+Requested: 100 synthetic bots, 240s; 2G Aikar; seed 123456; no OxiHybrid mod.
+Not 24h, not a real Forge client, not the full owner modpack; jar presence is not functional proof.
+== receipt ==
+cati jucatori tine fiecare server, cu clienti mineflayer
+data: 2026-12-14T15:23:36Z
+boți: 100, ținuți: 240s
+
+=== arclight-mods-plugins-perf ===============================================
+  descărcare: https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar
+  descărcat: 9954594 bytes
+  moduri pe server: 10 (din bench/lineup/modpack/mods)
+    manifest: 14 jars, 7 fetchable, 7 not
+    target:   Minecraft 1.16.5 / Paper-API-compatible (Arclight 1.0.25)
+    
+    not fetchable from GitHub (Hangar / vendor site / owner's own):
+      - LuckPerms-Bukkit-5.5.71.jar: Hangar only: luckperms.net / hangar.papermc.io. No GitHub release asset.
+      - SkinsRestorer.jar: GitHub releases carry the Fabric/NeoForge MOD, not the Bukkit plugin jar. Plugin comes from Hangar.
+      - Chunky-1.2.217.jar: Hangar only (pop4959/Chunky has no GitHub release).
+      - worldedit-bukkit-7.2.5-dist.jar: EngineHub ships through their own site; GitHub releases are not used.
+      - worldguard-bukkit-7.0.5-dist.jar: EngineHub ships through their own site.
+      - claimchunk-0.0.22.jar: ckenx/ClaimChunk has no release asset for this version.
+      - Cuantic-Brand-1.7.7.jar: The owner's own plugin. Not fetchable; local only.
+    
+    14 plugin jar(s) in /home/runner/work/horasio/horasio/bench/lineup/srv-live/plugins
+    fetched=0 already=7 failed=0 bad_hash=0
+  pluginuri pe server: 14 (din bench/lineup/srv-live/plugins)
+  profil de performanță: tier fast
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/server.properties
+      wrote 5 keys to srv/mf/arclight-mods-plugins-perf/bukkit.yml
+      wrote 9 keys to srv/mf/arclight-mods-plugins-perf/spigot.yml
+      total: 23 keys, tier fast
+  jar: 9954594 bytes
+  heap: 2G..2G 
+  nuclee: server 0-1, boți 2-3 (separate)
+  jvm: aikar (20 flags)
+  BOOT: Done în 80s
+  boți: 100 în 4 procese
+  == JFR: profiling only when every requested bot is in the hold window ==
+  INVALID: full population never confirmed. Last fresh shards=4/4, connected=0/100. No profile.
+  == tick health (from the server's own log and the login times):
+    Can't keep up: 2 occurrence(s) -- cumulative scheduling delay
+      ultima: [m[33m[15:25:30] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 16902ms or 338 ticks behind
+      cea mai rea: 16902 [m[33m[15:25:30] [Server thread/WARN] [minecraft/MinecraftServer]: Can't keep up! Is the server overloaded? Running 16902ms or 338 ticks behind
+    intarziere acumulata in avertismente: maxim 16902 ms, mediana 16902 ms, 2 avertismente
+    Aceasta este intarziere acumulata, NU durata unui tick sau o pauza GC.
+    login: n=92 median=18600ms p95=27600ms
+  consum: CPU 0.0 nuclee (0% din 4 nuclee; mediană eșantioane proces) | RSS 2710 MB | 101 eșantioane în 5.0 min
+  shard VERDICT arclight-mods-plugins-perf-s2: BROKE at 25 -- held 0 of 25
+  shard VERDICT arclight-mods-plugins-perf-s0: BROKE at 25 -- held 0 of 25
+  shard VERDICT arclight-mods-plugins-perf-s3: BROKE at 25 -- held 0 of 25
+  shard VERDICT arclight-mods-plugins-perf-s1: BROKE at 25 -- held 0 of 25
+  ceruți 100, intrați 92, încă conectați 0  (4 procese)
+  bot: end: keepAliveError
+  bot: kicked: {"extra":[{"text":"Timed out"}],"text":""}
+  bot: end: socketClosed
+  bot: ... încă 1 feluri de eroare
+  rust: nemăsurat (modul nu a scris niciun verdict)
+  GC: pauses     189 total      5427.765 ms 
+
+================ NOTĂ ================
+Boții sunt mineflayer 4.20.1, nu clientul scris de mână: acela avea cinci
+bug-uri de protocol, fiecare arătând ca un server stricat.
+Un rând SERVER-REFUSED înseamnă că serverul n-a primit jucătorii.
+Un rând BOTS-DIED înseamnă că procesul de boți a crăpat; nu spune nimic
+despre server. Doar HELD, citit împreună cu linia serverului, e o măsurătoare.
+== bot results and recent status ==
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262122145,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262122406,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262125254,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262125880,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262127145,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262127407,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262130254,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262130881,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262132145,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262132408,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262135254,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262135881,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262137146,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262137408,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262140255,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262140882,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262142147,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262142409,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262145255,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262145882,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262147147,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262147409,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262150256,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262150882,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262152146,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262152410,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262155257,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262155883,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262157147,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262157409,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262160257,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262160884,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262162146,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262162409,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262165258,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262165885,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262167146,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262167409,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262170257,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262170884,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262172147,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262172409,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262175259,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262175886,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262177147,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262177410,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s2","at":1797262177486,"target":25,"alive":0}
+HOLD_JSON {"label":"arclight-mods-plugins-perf-s2","requested":25,"joined":25,"still_connected":0,"peak_held":0,"broke_at":25,"rungs":[{"target":25,"joined_now":25,"alive":0,"lost":25,"join_ms":[4900,6000,6500,7400,11100,11200,11900,11900,17500,18100,25200,25200,25800,26600,27100,27600,28200,15800,16400,18000,18500,18900,26700,27200,27700],"join_outcomes":["joined in 4.9s","joined in 6.0s","joined in 6.5s"]}],"hold_seconds":"240","dropped_during_hold":21,"rtt_median_ms":null,"errors":["end: keepAliveError","end: keepAliveError","end: keepAliveError","end: keepAliveError","kicked: {\"extra\":[{\"text\":\"Timed out\"}],\"text\":\"\"}","end: keepAliveError","kicked: {\"extra\":[{\"text\":\"Timed out\"}],\"text\":\"\"}","end: keepAliveError"]}
+VERDICT arclight-mods-plugins-perf-s2: BROKE at 25 -- held 0 of 25
+HOLD_ERR end: keepAliveError
+HOLD_ERR end: keepAliveError
+HOLD_ERR end: keepAliveError
+HOLD_ERR end: keepAliveError
+HOLD_ERR kicked: {"extra":[{"text":"Timed out"}],"text":""}
+HOLD_ERR end: keepAliveError
+HOLD_ERR kicked: {"extra":[{"text":"Timed out"}],"text":""}
+HOLD_ERR end: keepAliveError
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s0","at":1797262177689,"target":25,"alive":0}
+HOLD_JSON {"label":"arclight-mods-plugins-perf-s0","requested":25,"joined":22,"still_connected":0,"peak_held":0,"broke_at":25,"rungs":[{"target":25,"joined_now":22,"alive":0,"lost":25,"join_ms":[5300,8100,16400,11800,13700,13400,14200,17400,17900,18600,19200,20000,21600,21900,22600,23100,23800,24500,25000,25500,25900,26700],"join_outcomes":["joined in 5.3s","joined in 8.1s","joined in 16.4s"]}],"hold_seconds":"240","dropped_during_hold":21,"rtt_median_ms":null,"errors":["end: keepAliveError","end: socketClosed","kicked: {\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO","end: socketClosed","kicked: {\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO","end: socketClosed","kicked: {\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO","kicked: {\"extra\":[{\"text\":\"Timed out\"}],\"text\":\"\"}"]}
+VERDICT arclight-mods-plugins-perf-s0: BROKE at 25 -- held 0 of 25
+HOLD_ERR end: keepAliveError
+HOLD_ERR end: socketClosed
+HOLD_ERR kicked: {"translate":"disconnect.genericReason","with":["Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO
+HOLD_ERR end: socketClosed
+HOLD_ERR kicked: {"translate":"disconnect.genericReason","with":["Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO
+HOLD_ERR end: socketClosed
+HOLD_ERR kicked: {"translate":"disconnect.genericReason","with":["Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO
+HOLD_ERR kicked: {"extra":[{"text":"Timed out"}],"text":""}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262180259,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262180885,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262185260,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262185886,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262190261,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262190886,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262195262,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262195885,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262200261,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s3","at":1797262200434,"target":25,"alive":0}
+HOLD_JSON {"label":"arclight-mods-plugins-perf-s3","requested":25,"joined":24,"still_connected":0,"peak_held":0,"broke_at":25,"rungs":[{"target":25,"joined_now":24,"alive":0,"lost":25,"join_ms":[6500,7200,8500,9300,12200,11600,13600,13800,17900,18500,18600,25600,26300,27000,22200,27900,28400,16100,24800,18400,18600,26400,27000,27600],"join_outcomes":["joined in 6.5s","joined in 7.2s","joined in 8.5s"]}],"hold_seconds":"240","dropped_during_hold":20,"rtt_median_ms":null,"errors":["end: keepAliveError","end: keepAliveError","end: keepAliveError","kicked: {\"extra\":[{\"text\":\"Timed out\"}],\"text\":\"\"}","kicked: {\"extra\":[{\"text\":\"Timed out\"}],\"text\":\"\"}","end: socketClosed","end: socketClosed","kicked: {\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO"]}
+VERDICT arclight-mods-plugins-perf-s3: BROKE at 25 -- held 0 of 25
+HOLD_ERR end: keepAliveError
+HOLD_ERR end: keepAliveError
+HOLD_ERR end: keepAliveError
+HOLD_ERR kicked: {"extra":[{"text":"Timed out"}],"text":""}
+HOLD_ERR kicked: {"extra":[{"text":"Timed out"}],"text":""}
+HOLD_ERR end: socketClosed
+HOLD_ERR end: socketClosed
+HOLD_ERR kicked: {"translate":"disconnect.genericReason","with":["Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262200886,"target":25,"alive":0}
+HOLD_STATUS {"label":"arclight-mods-plugins-perf-s1","at":1797262201070,"target":25,"alive":0}
+HOLD_JSON {"label":"arclight-mods-plugins-perf-s1","requested":25,"joined":21,"still_connected":0,"peak_held":0,"broke_at":25,"rungs":[{"target":25,"joined_now":21,"alive":0,"lost":25,"join_ms":[8300,8100,10900,12600,13100,13800,14500,17600,18200,18900,19600,21400,21800,27500,22900,23500,24000,16800,25300,25700,26300],"join_outcomes":["joined in 8.3s","joined in 8.1s","joined in 10.9s"]}],"hold_seconds":"240","dropped_during_hold":4,"rtt_median_ms":null,"errors":["end: socketClosed","kicked: {\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO","end: socketClosed","kicked: {\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO","end: socketClosed","kicked: {\"translate\":\"disconnect.genericReason\",\"with\":[\"Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO","end: keepAliveError","kicked: {\"extra\":[{\"text\":\"Timed out\"}],\"text\":\"\"}"]}
+VERDICT arclight-mods-plugins-perf-s1: BROKE at 25 -- held 0 of 25
+HOLD_ERR end: socketClosed
+HOLD_ERR kicked: {"translate":"disconnect.genericReason","with":["Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO
+HOLD_ERR end: socketClosed
+HOLD_ERR kicked: {"translate":"disconnect.genericReason","with":["Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO
+HOLD_ERR end: socketClosed
+HOLD_ERR kicked: {"translate":"disconnect.genericReason","with":["Internal Exception: io.netty.handler.codec.DecoderException: java.io.IO
+HOLD_ERR end: keepAliveError
+HOLD_ERR kicked: {"extra":[{"text":"Timed out"}],"text":""}
+== synthetic server login and disconnect excerpts ==
+[m[0m[15:25:51] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots113 lost connection: Timed out
+[m[0m[15:25:51] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots113
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots215 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots215
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots315 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots315
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots216 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots216
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots316 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots316
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots321 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots321
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots222 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots222
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots322 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots322
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots223 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots223
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots323 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots323
+[m[0m[15:25:52] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots224 lost connection: Timed out
+[m[0m[15:25:52] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots224
+[m[0m[15:25:53] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots102 lost connection: Timed out
+[m[0m[15:25:53] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots102
+[m[0m[15:25:53] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots324 lost connection: Timed out
+[m[0m[15:25:53] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots324
+[m[0m[15:25:53] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots204 lost connection: Timed out
+[m[0m[15:25:53] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots204
+[m[0m[15:25:53] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots205 lost connection: Timed out
+[m[0m[15:25:53] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots205
+[m[0m[15:25:53] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots305 lost connection: Timed out
+[m[0m[15:25:53] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots305
+[m[0m[15:25:53] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots206 lost connection: Timed out
+[m[0m[15:25:53] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots206
+[m[0m[15:25:53] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots207 lost connection: Timed out
+[m[0m[15:25:53] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots207
+[m[0m[15:25:54] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots124 lost connection: Timed out
+[m[0m[15:25:54] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots124
+[m[0m[15:25:55] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots002 lost connection: Timed out
+[m[0m[15:25:55] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots002
+[m[0m[15:25:55] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots004 lost connection: Timed out
+[m[0m[15:25:55] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots004
+[m[0m[15:25:55] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots306 lost connection: Timed out
+[m[0m[15:25:55] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots306
+[m[0m[15:25:55] [Server thread/INFO] [minecraft/ServerPlayNetHandler]: OxiBots307 lost connection: Timed out
+[m[0m[15:25:55] [Server thread/INFO] [voicechat/]: Disconnecting client OxiBots307
+[mException in thread "Thread-9" [0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: java.lang.NoClassDefFoundError: org/h2/api/ErrorCode
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.message.DbException.getJdbcSQLException(DbException.java:475)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.message.DbException.get(DbException.java:212)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.mvstore.db.Store.close(Store.java:402)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.closeOpenFilesAndUnlock(Database.java:1261)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.closeImpl(Database.java:1225)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.Database.close(Database.java:1144)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.OnExitDatabaseCloser.onShutdown(OnExitDatabaseCloser.java:85)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1050]: 	at org.h2.engine.OnExitDatabaseCloser.run(OnExitDatabaseCloser.java:114)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: Caused by: java.lang.ClassNotFoundException: org.h2.api.ErrorCode
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at io.izzel.arclight.common.mod.util.remapper.generated.RemappingURLClassLoader.findClass(RemappingURLClassLoader.java:91)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:594)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	at java.base/java.lang.ClassLoader.loadClass(ClassLoader.java:527)
+[m[0m[15:30:01] [Thread-9/INFO] [STDERR/]: [java.lang.ThreadGroup:uncaughtException:1059]: 	... 8 more
+== plugin activation excerpts ==
+[m[0m[15:24:19] [Server thread/INFO] [LuckPerms/]: Enabling LuckPerms v5.5.71
+[m[0m[15:24:22] [Server thread/INFO] [Vault/]: Enabling Vault v1.7.3-b131
+[m[0m[15:24:23] [Server thread/INFO] [ProtocolLib/]: Enabling ProtocolLib v4.8.0
+[m[0m[15:24:23] [Server thread/INFO] [WorldEdit/]: Enabling WorldEdit v7.2.5+57d5ac9
+[m[0m[15:24:28] [Server thread/INFO] [SkinsRestorer/]: Enabling SkinsRestorer v15.12.6
+[m[0m[15:24:38] [Server thread/INFO] [Chunky/]: Enabling Chunky v1.2.217
+[m[0m[15:24:39] [Server thread/INFO] [Cuantic-Brand/]: Enabling Cuantic-Brand v1.7.7
+[m[0m[15:24:39] [Server thread/INFO] [Essentials/]: Enabling Essentials v2.19.7
+[m[0m[15:24:40] [Server thread/INFO] [EssentialsChat/]: Enabling EssentialsChat v2.19.7
+[m[0m[15:24:40] [Server thread/INFO] [EssentialsAntiBuild/]: Enabling EssentialsAntiBuild v2.19.7
+[m[0m[15:24:41] [Server thread/INFO] [EssentialsSpawn/]: Enabling EssentialsSpawn v2.19.7
+[m[0m[15:24:41] [Server thread/INFO] [WorldGuard/]: Enabling WorldGuard v7.0.5+3827266
+[m[0m[15:24:42] [Server thread/INFO] [ClaimChunk/]: Enabling ClaimChunk v0.0.21
+[m[0m[15:24:42] [Server thread/INFO] [EssentialsProtect/]: Enabling EssentialsProtect v2.19.7
+== hashes of supplied jars ==
+40ed6d0cc30ea1d22b8cbaed25529b21ee9737732becf48914bf51d2ad60250e  srv/mf/arclight-mods-plugins-perf/mods/emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar
+9aec89734cdf8cb0ee31649e3f6aab9c04f2621eddecff8e31ccdfe18cf8e87a  srv/mf/arclight-mods-plugins-perf/mods/ferritecore-2.1.1-forge.jar
+d457994f73627538b8b2655ab9303baa57943fd6fd028046b0ff08f31a5f893b  srv/mf/arclight-mods-plugins-perf/mods/mapperbase-1.16.5-2.4.0.0.jar
+17ff7a1096275e1c6706a8f65d3f903b5eccb4a979f4aeb5b4302b3966c5bde8  srv/mf/arclight-mods-plugins-perf/mods/modernfix-forge-5.18.0+mc1.16.5.jar
+e3dc42dd5f02dcce754059f8d68fd6191474f385a895f3e19fda34cc0777ba0d  srv/mf/arclight-mods-plugins-perf/mods/player-animation-lib-forge-0.4.0+1.16.5.jar
+b2e1f851909c01fcbe510055e45d86058b4266d9f1028f04e7d63cb28aac4db9  srv/mf/arclight-mods-plugins-perf/mods/roadstuff-1.16.5-4.3.0.jar
+4681da7861a81fff4258c043aaf356f502de8df8720a775cca6a2d69a59cd307  srv/mf/arclight-mods-plugins-perf/mods/selene-1.16.5-1.9.0.jar
+02c7b7bba187d8a066ce0bbb1f60c1d17961cb4cc2a61a9d0138232a9e1eebf0  srv/mf/arclight-mods-plugins-perf/mods/starlight-forge-1.0.0-RC2-1.16.5.jar
+3c5e8bb1ec5aa7aaee67befb97f6f3f9bdb02d125882295691d8467e6b44ea06  srv/mf/arclight-mods-plugins-perf/mods/supplementaries-1.16.5-0.18.4b.jar
+257aaa4dc9c9e9a272db529299cbdd2980efae987c8d0f2341748bf16921ee87  srv/mf/arclight-mods-plugins-perf/mods/voicechat-forge-1.16.5-2.3.23.jar
+d5d98f10f585d83dbdafba30018a00d02174374a710b2296790ee7ecc51a7985  srv/mf/arclight-mods-plugins-perf/plugins/Chunky-1.2.217.jar
+2b332e1f8b4346686dc8cf190909b7f90b26678d01341a6bf1c454959dff3c58  srv/mf/arclight-mods-plugins-perf/plugins/Cuantic-Brand-1.7.7.jar
+7220afbde9f72df57f1bf1c5b5011aa04a3524d2a8187f8ed401fe69e35afb74  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsX-2.19.7.jar
+7433126aecbcd806c22a7ee40d2792872bcd530c1e6baf6b443773f2378ba576  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXAntiBuild-2.19.7.jar
+a1e6a8e14f38859fb0d9c33a5e688228a0fbfcf573fabd27fd8012d268f606f1  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXChat-2.19.7.jar
+8f3a05e046653d1c30c780a9878f3581babc89a54b5f27b25f7ed59586925b7b  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXProtect-2.19.7.jar
+878f9d819aff888f075fa7dbe4f826c51e07d5708de02c985be6559e38dc7423  srv/mf/arclight-mods-plugins-perf/plugins/EssentialsXSpawn-2.19.7.jar
+49cecb66fa1fd22a133039a490e9c1e5095a238e7cd66eb9d2a16fe6c897550d  srv/mf/arclight-mods-plugins-perf/plugins/LuckPerms-Bukkit-5.5.71.jar
+95d73b881b5184bbc9629b8b1a6828f0996b754bcaa37197f2d478031cce1683  srv/mf/arclight-mods-plugins-perf/plugins/ProtocolLib.jar
+a85b4a370f988741c9a38f4d0498262edacbf3220314790ac1c127461996359c  srv/mf/arclight-mods-plugins-perf/plugins/SkinsRestorer.jar
+a6b5ed97f43a5cf5bbaf00a7c8cd23c5afc9bd003f849875af8b36e6cf77d01d  srv/mf/arclight-mods-plugins-perf/plugins/Vault.jar
+f905149f8ac1ba5573e390acba339f422bc0c6eaadbfb81affa6e84308faaa58  srv/mf/arclight-mods-plugins-perf/plugins/claimchunk-0.0.22.jar
+d99e83381781492813a4003b93fd3efb9752a244cf421b2a8e700a61a17f3b09  srv/mf/arclight-mods-plugins-perf/plugins/worldedit-bukkit-7.2.5-dist.jar
+c607646c956d9a9b13074573654c9f8417bf852da1acdc5e91216c8c2d92bbc5  srv/mf/arclight-mods-plugins-perf/plugins/worldguard-bukkit-7.0.5-dist.jar

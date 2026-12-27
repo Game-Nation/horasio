@@ -1,0 +1,41 @@
+name: requested project ledger
+on:
+  push:
+    paths:
+      - 'docs/PROJECTS.md'
+      - 'docs/PROJECT-REQUEST-INVENTORY.json'
+      - 'docs/PROJECT-LICENSE-SPOTCHECK.json'
+      - 'docs/PROJECT-MARKDOWN.json'
+      - 'docs/PROJECT-WIKI-MARKDOWN.json'
+      - 'tools/research/render_project_ledger.py'
+      - 'tests/test_project_ledger.py'
+      - 'tests/test_project_catalog.py'
+      - '.github/workflows/project-ledger.yml'
+  pull_request:
+    paths:
+      - 'docs/PROJECTS.md'
+      - 'docs/PROJECT-REQUEST-INVENTORY.json'
+      - 'docs/PROJECT-LICENSE-SPOTCHECK.json'
+      - 'docs/PROJECT-MARKDOWN.json'
+      - 'docs/PROJECT-WIKI-MARKDOWN.json'
+      - 'tools/research/render_project_ledger.py'
+      - 'tests/test_project_ledger.py'
+      - 'tests/test_project_catalog.py'
+      - '.github/workflows/project-ledger.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify pinned catalog coverage and generated ledger
+        run: |
+          set -euo pipefail
+          python3 tools/research/render_project_ledger.py --check
+          python3 -m unittest discover -s tests -p 'test_project_ledger.py' -v
+          python3 -m unittest discover -s tests -p 'test_project_catalog.py' -v

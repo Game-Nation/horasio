@@ -1,0 +1,58 @@
+name: parity gate
+on:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gate:
+    name: parity gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify fail-closed harness selection
+        run: |
+          python3 -m unittest discover -s tests -p 'test_parity_gate_selection.py' -v
+          python3 -m unittest discover -s tests -p 'test_forge_modlist_harness.py' -v
+          python3 -m unittest discover -s tests -p 'test_forge_wrapper_harness.py' -v
+          python3 -m unittest discover -s tests -p 'test_forge_reply_harness.py' -v
+          python3 -m unittest discover -s tests -p 'test_project_catalog.py' -v
+          python3 -m unittest discover -s tests -p 'test_project_ledger.py' -v
+      - name: Check runner parity-test opt-in
+        if: ${{ vars.PARITY_TESTING_APPROVED != 'true' }}
+        run: |
+          echo '::error::BLOCKED: this runner has not been configured to run the parity gate. No parity harness ran; this is not a passing gate.'
+          exit 1
+      - uses: dtolnay/rust-toolchain@stable
+        if: ${{ vars.PARITY_TESTING_APPROVED == 'true' }}
+      - uses: actions/setup-java@v4
+        if: ${{ vars.PARITY_TESTING_APPROVED == 'true' }}
+        with:
+          distribution: temurin
+          java-version: '11'
+      - name: Execute selected harnesses
+        if: ${{ vars.PARITY_TESTING_APPROVED == 'true' }}
+        env:
+          ORACLE_RUNTIME_CLASSPATH: ${{ vars.ORACLE_RUNTIME_CLASSPATH }}
+          VARINT_WRITE_METHOD: ${{ vars.VARINT_WRITE_METHOD }}
+          VARINT_READ_METHOD: ${{ vars.VARINT_READ_METHOD }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            python3 tools/ci/parity_gate.py --base "$BASE_SHA"
+          else
+            python3 tools/ci/parity_gate.py --all
+          fi
+      - name: Always report scope
+        if: always()
+        run: |
+          echo 'This gate is not proof of complete Forge or server parity.' >> "$GITHUB_STEP_SUMMARY"
+          echo '100% means 100% of what the executed harnesses compare.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Absent runner opt-in or a supplied mapped runtime is a blocked gate, not a pass.' >> "$GITHUB_STEP_SUMMARY"
