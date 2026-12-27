@@ -60,6 +60,18 @@ fn main() -> std::io::Result<()> {
         #[cfg(target_os = "linux")]
         extern "C" {
             fn malloc_trim(pad: usize) -> i32;
+            fn mallopt(param: i32, value: i32) -> i32;
+        }
+        // Cap the per-thread arenas (glibc default grows one per thread up to
+        // 8 x cores, each kept at its high-water mark) and trim aggressively:
+        // the bench called this a leak; it is arena retention. Both settings
+        // keep RSS flat no matter how many players cycle.
+        #[cfg(target_os = "linux")]
+        unsafe {
+            const M_TRIM_THRESHOLD: i32 = -1;
+            const M_ARENA_MAX: i32 = -8;
+            mallopt(M_ARENA_MAX, 2);
+            mallopt(M_TRIM_THRESHOLD, 128 * 1024);
         }
         loop {
             std::thread::sleep(std::time::Duration::from_secs(5));

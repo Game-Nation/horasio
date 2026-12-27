@@ -123,17 +123,19 @@ class BufferedConn:
         finally:
             self.s.settimeout(old)
 
-    def frame(self, comp):
-        """One complete frame (pid, body) or None when nothing arrived yet."""
+    def frame(self, comp, timeout=0.02):
+        """One complete frame (pid, body), or None if none arrived within
+        `timeout`. Never blocks long: the walk loop sends at 20 Hz and must
+        not wait 0.5 s per drain attempt."""
         while True:
             try:
                 ln, p = rv_buf(self.buf, 0)
             except IndexError:
-                if self._fill(0.5):
+                if self._fill(timeout):
                     continue
                 return None
             if len(self.buf) < p + ln:
-                if self._fill(0.5):
+                if self._fill(timeout):
                     continue
                 return None
             data = bytes(self.buf[p:p + ln])
@@ -160,7 +162,7 @@ def smaps_pid(pid):
     try:
         for line in open("/proc/%d/smaps_rollup" % pid):
             f = line.split()
-            if f and f[0] in ("Rss:", "RssAnon:", "RssFile:", "Private_Dirty:"):
+            if f and f[0] in ("Rss:", "Anonymous:", "Private_Dirty:", "Private_Clean:"):
                 out[f[0].rstrip(":")] = int(f[1]) // 1024  # kB -> MB
     except OSError:
         pass
@@ -192,9 +194,9 @@ def main():
             print("LEAK: cycle %d | RSS %.2f MB" % (i, rss_kb(PID) / 1024.0))
     r1 = rss_kb(PID)
     m1 = smaps_pid(PID)
-    print("LEAK: RSS breakdown start anon=%sMB file=%sMB pdirty=%sMB | end anon=%sMB file=%sMB pdirty=%sMB (anon creste = heap real; restul = arene glibc/mappings)" % (
-        m0.get("RssAnon"), m0.get("RssFile"), m0.get("Private_Dirty"),
-        m1.get("RssAnon"), m1.get("RssFile"), m1.get("Private_Dirty")))
+    print("LEAK: RSS breakdown start anon=%sMB pdirty=%sMB | end anon=%sMB pdirty=%sMB (anon creste = heap real; pdirty = arene glibc murdare)" % (
+        m0.get("Anonymous"), m0.get("Private_Dirty"),
+        m1.get("Anonymous"), m1.get("Private_Dirty")))
     delta_mb = (r1 - r0) / 1024.0
     print("LEAK: %d cicluri join->disconnect (fail=%d) | RSS start %.2f MB -> end %.2f MB | DELTA %+.2f MB | leak/ciclu: %+.3f MB" % (
         CYCLES, fails, r0 / 1024.0, r1 / 1024.0, delta_mb, delta_mb / max(1, CYCLES)))
@@ -232,7 +234,7 @@ def main():
         if now >= next_send:
             x += 2.0  # sprint: o coloana la 8 pachete
             pl = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
-            send_pkt(s, pkt(pl), comp)
+            send_pkt(s, pl, comp)  # raw id+body; send_pkt adds the compression format
             next_send = now + 0.05
         f = bc.frame(comp)
         while f is not None:
