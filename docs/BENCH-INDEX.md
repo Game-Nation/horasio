@@ -58,3 +58,20 @@ agent pe shell. Fiecare număr are run; fiecare piesă are tag; nimic doar în c
 | LOAD 100 boti CU compresie | **success** | [52089884441](https://github.com/Game-Nation/horasio/actions/runs/52089884441) |
 | test round-trip frame_zlib | 14+6 passed | rs-43 |
 | bug real: prefix declared-size la sub-threshold | fixat (Z_DATA_ERROR) | rs-39..43 |
+
+## Persist (loop107, rs-45..58)
+
+| pas | rezultat | run |
+|---|---|---|
+| save/load region end-to-end (kill -9 + restart) | **hash A==B=f36401d87cdda629, 49 chunks saved->loaded** | [52110755870](https://github.com/Game-Nation/horasio/actions/runs/52110755870) |
+| DIAG-C: direct la bench server (fara gate) | acelasi hash — conexiuni directe OK | rs-58 |
+| COMBAT dupa fix tick-comprimat | p50 0.375 ms, 100/100 hituri | rs-58 |
+| protocol fix: zlib(id+body) inoomprea (wiki.vg) | client real spawn prin gate=1 | rs-50+ |
+| bug global THRESH bench (conn2 decomprima Set Compression) | fixat per-connection | rs-52 |
+
+## DESCHISE (gasite in 107)
+
+| simptom | numere | unde |
+|---|---|---|
+| STREAM: 0 chunks noi la mers 266 blocuri/8 s (era 17 la rs-25) | walk comprimat trimis, zombie primit | rs-58 |
+| LEAK: RSS +0.126 MB/ciclu la 200 cicluri (14.7 -> 39.9 MB) | fail=0, store=49 chunks fixe | rs-58 |

@@ -947,3 +947,29 @@
   postat manual aici + BENCH-INDEX.
 - % functional: ~99.2% -> ~99.5% (compresie = piesa 1 din 6 închisă).
 - NEXT (107): save/load region (Anvil în Rust) sau redstone.
+
+## START107 (2026-12-27) — save/load region (Anvil in Rust): world.rs NBT subset + region files + WorldStore
+
+## DONE107 (2026-12-27) — PERSIST END-TO-END: chunk (0,0) IDENTIC dupa kill -9 + restart din region file
+- world.rs NOU (~640 linii): NBT reader/writer subset (root { DataVersion, Level{ xPos, zPos,
+  Heightmaps(MOTION_BLOCKING/WORLD_SURFACE 37 longs), Biomes, Sections{Y,Palette,Data} } }),
+  region files r.X.Z.mca (header 8 KiB + sectoare 4 KiB, zlib prin kernelul packet_zlib,
+  write tmp+rename atomic), WorldStore (load la boot, insert la generare, save la timer 5 s,
+  dirty flag), fail-closed: payload corupt -> regenerare, niciodata chunk stricat.
+- chunk.rs: refactor Section/sections_of/body_from/pack_heightmaps — wire-ul si payload-ul
+  ies din ACEEASI sursa de adevar; test: payload -> wire == chunk_data_body byte-exact.
+- session: chunk_body din store (serveaza din NBT cand chunk-ul e cunoscut), flush login
+  replies ATIMPECIAT, tick-thread scrie COMPRESAT (0x28/0x4E prin comp_shared — bug real:
+  frame-uri raw in stream comprimat corupeau parserul zlib al clientului).
+- Protocol fix MAJOR: frame_zlib comprima (id + body) INOOMPREA (wiki.vg) — nu id afara.
+- Bench-uri: compresie-aware cu stare PER-CONEXIUNE (bug global THRESH: conn2 citea Set
+  Compression ca comprimat), declared==0 -> id+body raw, persist.py framing fix (outer
+  length include si id — off-by-one taia next_state -> serverul intra-n Status).
+- rs-58 (run 52110755870): **PERSIST VERDE** — fisier region prezent, saved 49 chunks ->
+  loaded 49, hash A==B=f36401d87cdda629, DIAG-C direct la bench server = acelasi hash;
+  50/50 boti, JOIN 4.1 ms, COMBAT p50 0.375 ms, STORM 100/0.08 s, SCALING 5=1,
+  SYSCALLS 4+0 (14x mai putine), teste 17+6.
+- DESCHISE pentru 108: STREAM 0 chunks noi la mers (position -> streaming), LEAK
+  +0.126 MB/ciclu (RSS 14.7 -> 39.9 MB la 200 cicluri — store/arena de cercetat).
+- % functional: ~99.5% -> ~99.7% (persist = piesa 2/6 dinchisa).
+- NEXT (108): STREAM walk + LEAK deep-dive, apoi worldgen wiring / redstone.

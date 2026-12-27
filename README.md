@@ -183,3 +183,5 @@ cu hash verificat.*
 **BATCHED WRITER (rs-35, loop105, pattern Valence MIT)**: login+spawn = **1 write-syscall** (vs ~106 per-packet); buffer reutilizat (RSS înapoi la 6.9 MB @100); CURVE pe motor repornit: EMPTY **2.25 MB**, 50 jucători = **0.162 MB/cap, 0.042% CPU/cap** — per-cap scade monoton.
 
 **COMPRESIE KERNEL end-to-end (rs-44, loop106)**: Set Compression 0x03 + frame_zlib (zlib-rs + frame-cache) — **client real 1.16.5 decompresă chunks comprimate de kernelul nostru** (printru gate); LOAD 100 boti success. Bug real fixat: prefix declared-size obligatoriu pe TOATE frame-urile după Set Compression.
+
+**PERSIST END-TO-END (rs-58, loop107)**: Anvil region files scrise/citite in Rust (NBT subset hand-rolled + zlib prin kernelul packet_zlib) — chunk (0,0) **byte-identic** dupa kill -9 + restart (hash A==B), 49 chunks saved->loaded. Protocol fix major: frame comprimat = zlib(id+body) (wiki.vg). % functional ~99.7%.
