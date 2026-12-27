@@ -1066,3 +1066,17 @@
 - README actualizat pe lane tag (rs-67) + sincronizat in PR #70 (ajunge pe pagina proiectului
   la merge). % ~99.8% (neschimbat).
 - NEXT (115): worldgen wiring / redstone.
+
+## START115 (2026-12-27) — intrebare owner: suntem la nivelul proiectelor Rust sau mai trebuie mutat ceva?
+
+## DONE115 (2026-12-27) — docs/LEVEL-RUST.md: audit onest pe zone (la nivel / peste / gap-uri) + worktree separat (agent-2 activ in workspace)
+- LA NIVEL/PESTE: compresie (Horizon stack + frame cache), batching (4+0 syscalls), RAM
+  (6.9MB @100 — peste, unici cu cifre publice), poarta 0.092-0.26ms, persist byte-identic,
+  protocol 754 Forge, stabilitate cicluri.
+- GAP-uri onest (coada): worldgen wiring (kernel compilat, ne-wirat — 115), redstone (MCHPRS
+  e varful), mob AI, inventar/blocuri, light complet, store eviction (LRU->disc).
+- NU se muta in Rust: moduri+pluginuri (JVM = compatibilitate, scopul proiectului), bench
+  FFI arata kernelurile ~2x vs Java.
+- Lucrat in worktree /tmp/wt115 de pe backup/loop114 — agentul-2 are 40+ fisiere
+  ne-commitate in workspace-ul principal, NU le-am atins.
+- % ~99.8%. NEXT: worldgen wiring (115/116).
