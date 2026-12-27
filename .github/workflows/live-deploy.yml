@@ -1,0 +1,59 @@
+name: "live-deploy (self-hosted)"
+concurrency:
+  group: live-deploy
+  cancel-in-progress: false
+on:
+  push:
+    paths:
+      - ".github/workflows/live-deploy.yml"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "recon | apply"
+        type: string
+        default: "recon"
+jobs:
+  live:
+    runs-on: self-hosted
+    timeout-minutes: 30
+    steps:
+      - name: RECON
+        if: ${{ inputs.mode == 'recon' }}
+        run: |
+          set +e
+          echo "::notice title=java::$(pgrep -af 'java.*live-server' | head -1 | cut -c1-200)"
+          echo "::notice title=ports::$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-300)"
+          echo "::notice title=props::$(grep -E 'server-ip|server-port' /home/mcrunner/live-server/server.properties 2>/dev/null | tr '\n' ';')"
+          echo "::notice title=gate::$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)"
+          exit 0
+      - name: APPLY
+        if: ${{ inputs.mode == 'apply' }}
+        run: |
+          set +e
+          cd /home/mcrunner/live-server || exit 0
+          mkdir -p "$HOME/oximc-bin"
+          curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18003882022/zip" -o /tmp/a.zip
+          python3 -m zipfile -e /tmp/a.zip "$HOME/oximc-bin" 2>/dev/null || unzip -o /tmp/a.zip -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && jar xf /tmp/a.zip)
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o "$HOME/oximc-bin/gate-rel"
+          head -c4 "$HOME/oximc-bin/gate-rel" 2>/dev/null | grep -q $'\x7fELF' && cp "$HOME/oximc-bin/gate-rel" "$HOME/oximc-bin/oxi-ping-gate"
+          GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
+          [ -n "$GT" ] && chmod +x "$GT"
+          echo "::notice title=gate-bin::$GT"
+          [ -z "$GT" ] && exit 0
+          sed -i 's/^server-ip=.*/server-ip=127.0.0.1/' server.properties
+          OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
+          pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
+          UP=0; for i in $(seq 1 90); do (ss -tln 2>/dev/null) | grep -qE '127.0.0.1:25574|::ffff:127.0.0.1' && UP=1 && break; sleep 10; done
+          if [ "$UP" = "1" ]; then
+            pkill -f oxi-ping-gate 2>/dev/null; sleep 1
+            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
+            sleep 3
+            echo "::notice title=gate-live::pid=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-120)"
+          else
+            sed -i 's/^server-ip=.*/server-ip=0.0.0.0/' server.properties
+            OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
+            pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
+            echo "::notice title=rollback::java nu a venit, public direct restaurat"
+          fi
+          echo "::notice title=ports-final::$((ss -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-300)"
+          exit 0

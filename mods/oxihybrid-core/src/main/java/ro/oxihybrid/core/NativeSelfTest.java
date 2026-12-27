@@ -165,6 +165,93 @@ final class NativeSelfTest {
         }
     }
 
+    /**
+     * Off-heap section arena on real bytes: create 256 KiB, put 8 KiB, read
+     * every byte back bit-for-bit, release, compact, destroy.
+     *
+     * <p>The arena existed with a Java hook (SectionArenaHook) and no boot-time
+     * consumer; this self-test is the proof that the whole opcode surface
+     * answers on the running server, and its note is what the receipt greps so
+     * RAPORT carries the compaction count. Fail-closed like every test here:
+     * any refusal becomes a note, never an exception.
+     */
+    private static String arenaSelfTest() {
+        try {
+            final long id = ro.oxihybrid.core.hook.SectionArenaHook.create(256 * 1024);
+            if (id <= 0) {
+                return "; section_arena: create a refuzat (" + id + ")";
+            }
+            final byte[] blob = new byte[8192];
+            for (int i = 0; i < blob.length; i++) {
+                blob[i] = (byte) (i * 11 + 3);
+            }
+            final long h = ro.oxihybrid.core.hook.SectionArenaHook.put(id, blob);
+            if (h < 0) {
+                ro.oxihybrid.core.hook.SectionArenaHook.destroy(id);
+                return "; section_arena: put a refuzat (" + h + ")";
+            }
+            final byte[] back = new byte[blob.length];
+            final int n = ro.oxihybrid.core.hook.SectionArenaHook.get(id, h, back);
+            boolean equal = n == blob.length;
+            for (int i = 0; equal && i < n; i++) {
+                equal = back[i] == blob[i];
+            }
+            ro.oxihybrid.core.hook.SectionArenaHook.release(id, h);
+            ro.oxihybrid.core.hook.SectionArenaHook.compact(id);
+            final int[] st = ro.oxihybrid.core.hook.SectionArenaHook.stats(id);
+            ro.oxihybrid.core.hook.SectionArenaHook.destroy(id);
+            if (!equal) {
+                return "; section_arena: get a intors " + n + " bytes sau difera (copy gresit)";
+            }
+            return "; section_arena: 8 KiB put/get egal bit-cu-bit, compact "
+                    + (st == null ? "?" : st[6]) + "x, bytes pe bloc off-heap, GC nu le vede";
+        } catch (UnsatisfiedLinkError e) {
+            return "; section_arena: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; section_arena: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
+    /**
+     * Light pool on real bytes: a 16x16x16 section with one light source in a
+     * corner, spread once, prove the level array changed where light must
+     * reach and that nothing else moved. The kernel #19 bridge (LightSpread)
+     * refuses when the ABI witness is missing, so this note is the boot-time
+     * proof the whole call path answers on the running server. Fail-closed:
+     * any refusal becomes a note, never an exception.
+     */
+    private static String lightSelfTest() {
+        try {
+            if (ro.oxihybrid.light.LightSpread.abiVersion() < 1) {
+                return "; light_pool: ABI invalid";
+            }
+            final byte[] level = new byte[ro.oxihybrid.light.LightSpread.CELLS];
+            final byte[] opaque = new byte[ro.oxihybrid.light.LightSpread.CELLS];
+            level[0] = 15; // o sursa de lumina in colt
+            opaque[2000] = 15; // un bloc plin in mijloc
+            final byte[] before = level.clone();
+            final int moved = ro.oxihybrid.light.LightSpread.trySpread(level, opaque);
+            if (moved < 0) {
+                return "; light_pool: trySpread a refuzat (" + moved + ")";
+            }
+            if (level[0] != 15) {
+                return "; light_pool: sursa a fost stearsa (gresit)";
+            }
+            if (level[1] == 0 && level[16] == 0) {
+                return "; light_pool: lumina nu s-a propagat deloc";
+            }
+            if (opaque[2000] != 15) {
+                return "; light_pool: opacitatea a fost modificata (gresit)";
+            }
+            return "; light_pool: sectiune 16x16x16 propagata nativ, " + moved
+                    + " celule atinse, sursa+opac pastrate, zero alocari";
+        } catch (UnsatisfiedLinkError e) {
+            return "; light_pool: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; light_pool: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
     static final class Report {
 
         /** True only if the kernel returned the expected decisions. */
@@ -249,8 +336,13 @@ final class NativeSelfTest {
             // checks it at the cheapest point we have.
             final String sinkNote = sinkSelfTest();
             final String storeNote = storeSelfTest();
+            final String arenaNote = arenaSelfTest();
+            final String lightNote = lightSelfTest();
+            final String paletteNote = paletteSelfTest();
+            final String heightNote = heightmapSelfTest();
+            final String wiringNote = wiringSelfTest();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote);
+                    + sinkNote + arenaNote + lightNote + paletteNote + heightNote + wiringNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.
@@ -261,6 +353,126 @@ final class NativeSelfTest {
             // stop the server from booting.
             return Report.failed("apelul nativ a aruncat " + t.getClass().getSimpleName()
                     + (t.getMessage() == null ? "" : ": " + t.getMessage()));
+        }
+    }
+
+    /**
+     * Kernel #20 palette_codec pe drumul real dus-intors: 16 valori de proba
+     * impachetate de kernel cu regula 1.16.5 (bits=4, fara span), redescpachetate
+     * de kernel si comparate, plus getEntry pe index calculat manual. Fail-closed:
+     * refuzul devine nota, nu exceptie.
+     */
+    private static String paletteSelfTest() {
+        try {
+            final int abi = ro.oxihybrid.palette.PaletteCodec.abiVersion();
+            if (abi != 2001) {
+                return "; palette: ABI gresit (" + abi + ")";
+            }
+            long[] vals = new long[16];
+            for (int i = 0; i < vals.length; i++) {
+                vals[i] = (i * 5 + 3) & 15;
+            }
+            long[] packed = new long[2]; // bits=4 => 16 intrari pe long
+            int written = ro.oxihybrid.palette.PaletteCodec.packSection(vals, vals.length, 4, packed, packed.length);
+            if (written != 1) {
+                return "; palette: pack a scris " + written + " (asteptat 1 long)";
+            }
+            long[] back = new long[vals.length];
+            int n = ro.oxihybrid.palette.PaletteCodec.unpackSection(packed, written, 4, back, back.length);
+            boolean equal = n == vals.length;
+            for (int i = 0; equal && i < n; i++) {
+                equal = back[i] == vals[i];
+            }
+            if (!equal) {
+                return "; palette: dus-intors difera la " + n + " intrari";
+            }
+            int v7 = ro.oxihybrid.palette.PaletteCodec.getEntry(packed, written, 4, 7);
+            if (v7 != vals[7]) {
+                return "; palette: getEntry(7)=" + v7 + " != " + vals[7];
+            }
+            return "; palette: 16 intrari pack->unpack egale bit-cu-bit (1 long), getEntry manual ✓";
+        } catch (UnsatisfiedLinkError e) {
+            return "; palette: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; palette: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
+    /**
+     * Kernel #21 heightmap: drumul dus-intors pe formatul 1.16.5 real
+     * (9 biti fara span): 256 inaltimi de proba -> 37 longi -> inapoi egal
+     * bit-cu-bit -> getHeight pe un index calculat manual. Fail-closed.
+     */
+    private static String heightmapSelfTest() {
+        try {
+            final int abi = ro.oxihybrid.palette.HeightMapCodec.abiVersion();
+            if (abi != 2101) {
+                return "; heightmap: ABI gresit (" + abi + ")";
+            }
+            long[] vals = new long[256];
+            for (int i = 0; i < vals.length; i++) {
+                vals[i] = (i * 7 + 11) & 511;
+            }
+            long[] packed = new long[37];
+            int written = ro.oxihybrid.palette.HeightMapCodec.packMap(vals, vals.length, packed, packed.length);
+            if (written != 37) {
+                return "; heightmap: pack a scris " + written + " longi (asteptat 37)";
+            }
+            long[] back = new long[256];
+            int n = ro.oxihybrid.palette.HeightMapCodec.unpackMap(packed, written, back, back.length);
+            boolean equal = n == 256;
+            for (int i = 0; equal && i < n; i++) {
+                equal = back[i] == vals[i];
+            }
+            if (!equal) {
+                return "; heightmap: dus-intors difera la " + n + " valori";
+            }
+            int h42 = ro.oxihybrid.palette.HeightMapCodec.getHeight(packed, written, 42);
+            if (h42 != vals[42]) {
+                return "; heightmap: getHeight(42)=" + h42 + " != " + vals[42];
+            }
+            return "; heightmap: 256 inaltimi pack->unpack egale bit-cu-bit (37 longi), getHeight manual ✓";
+        } catch (UnsatisfiedLinkError e) {
+            return "; heightmap: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; heightmap: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
+    /**
+     * Contoarele poartelor ASM light/save — dovada ca OxiAgent a cablat
+     * apelurile REALE de runtime, nu doar ca poarta compileaza. Informativ,
+     * nu fatal: la boot self-testul poate alerga inainte de primul tick de
+     * lumina / primul sav; versetul „inca nu a vazut" nu e o eroare, e
+     * timp. Linia „gate aplicat" din logul serverului e doza dura.
+     */
+    private static String wiringSelfTest() {
+        try {
+            long engineHits = ro.oxihybrid.core.light.LightPoolHook.engineHits();
+            long facadeHits = ro.oxihybrid.core.light.LightPoolHook.facadeHits();
+            long saveHits = ro.oxihybrid.core.hook.ChunkSaveHook.saveHits();
+            long shadowed = ro.oxihybrid.core.light.SectionShadow.kernelCalls();
+            if (engineHits + facadeHits == 0 && saveHits == 0 && shadowed == 0) {
+                return " | wiring: portile ASM inregistreaza, dar inca nu au vazut tick/sav";
+            }
+            long engineMs = ro.oxihybrid.core.light.LightPoolHook.engineNanos() / 1_000_000L;
+            return " | wiring OK: tick lumina x" + engineHits + "/" + facadeHits
+                    + " (motor " + engineMs + "ms), savuri x" + saveHits
+                    + ", umbra kernel x" + shadowed
+                    + " (chunkuri " + ro.oxihybrid.core.light.SectionShadow.chunksSeen()
+                    + ", nibble-uri reale " + ro.oxihybrid.core.light.SectionShadow.nibblesReal()
+                    + ", palete citite x" + ro.oxihybrid.core.light.SectionShadow.paletteEntriesRead()
+                    + " pe " + ro.oxihybrid.core.light.SectionShadow.paletteSections()
+                    + " sectiuni, bits max " + ro.oxihybrid.core.light.SectionShadow.paletteBitsMaxSeen()
+                    + ", harti inaltime x" + ro.oxihybrid.core.light.SectionShadow.heightMapsRead()
+                    + " (" + ro.oxihybrid.core.light.SectionShadow.heightValuesRead()
+                    + " valori), refuzate " + ro.oxihybrid.core.light.SectionShadow.kernelRefused()
+                    + ", batchuri x" + ro.oxihybrid.core.light.SectionShadow.batchesRun()
+                    + " (" + ro.oxihybrid.core.light.SectionShadow.batchSections()
+                    + " sectiuni, " + ro.oxihybrid.core.light.SectionShadow.batchNanos() / 1_000_000L
+                    + "ms)";
+        } catch (Throwable t) {
+            return " | wiring: contoare indisponibile (" + t.getClass().getSimpleName() + ")";
         }
     }
 }

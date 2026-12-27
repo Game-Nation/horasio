@@ -1,6 +1,8 @@
 name: requested project ledger
 on:
   push:
+    branches:
+      - "**"
     paths:
       - 'docs/PROJECTS.md'
       - 'docs/PROJECT-REQUEST-INVENTORY.json'

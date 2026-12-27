@@ -67,3 +67,8 @@ cele trei părți care se citesc separat (cifre, Rust, catalog) sunt pagini
 proprii. `bench/verify_site.py` (64 de verificări) ține legăturile în picioare:
 fiecare link duce undeva, fiecare ancora există pe pagina ei, niciun id de
 secțiune nu apare pe două pagini.
+
+## Imagini (loop111)
+
+- `img/logo.png` — logo-ul gear-fox (decupat din hero, folosit in nav + favicon)
+- `img/hero-rust-server.jpg` — imaginea intreaga a bannerului (folosita pe index + in README-ul repo-ului)

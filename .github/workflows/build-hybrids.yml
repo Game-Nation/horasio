@@ -20,6 +20,8 @@ name: "build (Mohist and Tenet from source, 1.16.5)"
 on:
   workflow_dispatch:
   push:
+    branches:
+      - "**"
     paths:
       - ".github/workflows/build-hybrids.yml"
 

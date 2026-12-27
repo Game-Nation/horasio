@@ -1,0 +1,64 @@
+SETUL FINAL (49 jars) — din release «Plugin» + adaosuri — rs-92
+=== PASTREAZA din plugins/ (43) ===
+ajLeaderboards-2.9.0.jar
+AuthMe-5.6.0-beta2.jar
+BanItem-3.5.jar
+BetterRevive-v0.9.1-BETA.jar
+ChatManager_3.7.7.jar
+Citizens.jar
+CommandItems-2.4.0-all.2.jar
+CratesPlus-4.5.3.jar
+DecentHolograms-2.8.9.jar
+DeluxeCoinflip-2.6.0.jar
+DeluxeMenus-1.14.0-Release.jar
+EconomyShopGUI-Premium-5.14.1.jar
+eGlow.3.3.2.1.9.4-1.21.jar
+EssentialsX-2.20.1.jar
+EssentialsXSpawn-2.20.1.jar
+ExamsPlus.2.jar
+griefdefender-bukkit-2.5.13.jar
+Handcuffs-1.3.jar
+HeadDatabase-4.19.8.jar
+ImageMaps.jar
+IronDoors-1.8.jar
+item-nbt-api-plugin-2.13.1.jar
+ItemEdit-3.4.2.jar
+LiteBans.jar
+LuckPerms-Bukkit-5.4.131.jar
+OreRegenerator-2.3.0.jar
+PlaceholderAPI-2.11.6.jar
+PlayTimes-1.6.2b.jar
+ProtocolLib.jar
+PuzzlePayday-1.2.jar
+Robbery.jar
+Shopkeepers-2.22.0.jar
+SkinsRestorer.jar
+Skript-2.8.7.1.jar
+skript-gui-1.3.jar
+slotmachine-6.8.2.jar
+Spigot-CommandSigns.jar
+TAB.v4.1.5.jar
+Taxi.1.jar
+TicketSystem-1.2.1.jar
+Vault.jar
+Vulcan-2.9.0.jar
+worldguard-bukkit-7.0.5-dist.1.jar
+=== ADAUGA (6) ===
+FastAsyncWorldEdit (build 1.16.5)      [inlocuieste worldedit-bukkit]
+CoreProtect (rollback instant)
+DiscordSRV (comunitate)
+Plan (analytics)
+Jobs Reborn (meserii -> bani -> shop-uri)
+AutoPickup (jar-ul tau — perf+moderare)
+=== SCOATE din plugins/ (11) ===
+Clearlag.jar                 [entity_cull nativ 3.81x]
+EssentialsXChat-2.20.1.jar   [ChatManager tine]
+FindPlayer-1.2.jar           [EssentialsX /list]
+HolographicDisplays.jar      [DecentHolograms tine]
+MyCommand.jar                [Skript acopera]
+nuvotifier-2.7.2.jar         [doar cu site voting; revii cand setezi]
+PixelMOTD-9.4.1-SNAPSHOT.jar [gate Rust nativ 0.108ms]
+PlugManX-2.4.1.jar           [restart e suficient]
+Resources-2.7.0.jar          [nefolosit]
+spark-1.10.92-bukkit.jar     [debugging; re-adaugabil oricand]
+worldedit-bukkit-7.2.16.jar  [FAWE il inlocuieste]

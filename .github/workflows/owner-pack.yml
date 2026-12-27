@@ -32,6 +32,8 @@ name: owner pack (their 9 mods + plugins, real client join)
 on:
   workflow_dispatch:
   push:
+    branches:
+      - "**"
     paths:
       - tools/ci/**
       - tools/ci/owner_pack.py

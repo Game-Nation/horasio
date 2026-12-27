@@ -14,6 +14,8 @@ name: profile
 # and real bots on it.
 on:
   push:
+    branches:
+      - "**"
     paths:
       - tools/ci/**
       - native/**

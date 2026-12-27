@@ -48,6 +48,22 @@ Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 
 ---
 
+
+### NOU (2026-12-27, rs-79..105): worldgen wirat · plugin host v1 · setul final de pluginuri · Mohist D-012 · live
+
+| Ce e nou | Număr | Dovadă |
+|---|---|---|
+| **Worldgen wirat**: dealuri perlin clean-room 3 octave, heightmaps pe coloane, spawn adaptiv; decodat client-side **80/80** (prismarine-chunk, coordonate negative) | 17 chunks/8s, CPU 0.1% | [52165924853](https://github.com/Game-Nation/horasio/actions/runs/52165924853) |
+| **Plugin host v1 în motorul pur**: /ping /tps /mem /version /plugins /help + greeting la join, în același burst (4 syscalls) | /ping 1.5 ms verdict OK | rs-79/80 |
+| **/spawn nativ** (bucata EssentialsSpawn pe motor) | 0x35 PRIMIT pe fir | [52167183606](https://github.com/Game-Nation/horasio/actions/runs/52167183606) |
+| **Setul final de pluginuri**: 76 → **49 jars**, zero duplicate, zero lag-audit (12 clase, fiecare cu plugin+motor) | docs/PLUGIN-SET-RP.md, docs/PLUGIN-PACK-DECISION.md, docs/LAG-AUDIT.md | rs-88..91 |
+| **Adăugate big-league**: FAWE, CoreProtect, DiscordSRV, Plan, Jobs Reborn + AutoPickup | docs/PLUGIN-FINAL.md | rs-81 |
+| **Hybrid câștigător (D-012): Mohist 1.16.5 + Rust** (banner com.mohistmc confirmat pe live; CatServer arhivat; rețeta v7 100/100 ×6) | docs/DECIZIE-FINALA.md | rs-104 |
+| **Live 169.58.65.236:25574 DESCHIS** — java = Mohist + agentul nostru `oxihybrid-core`, jucătorii intră | recon pe runner | rs-96..102 |
+| **Motorul pur oximc = cel mai light**: 3–5 MB total, LEAK +0.012 MB/ciclu (best), CURVE 0.111 MB/cap | vs Mohist 3826 MB | rs-79/105 |
+
+**Cunoscute onest**: redstone/mobi/inventar native = coada FINAL-FORM; gate Rust pe live = APPLY în curs (runner self-hosted funcțional); endurance 24h = soak-ul ownerului pe build-ul proaspăt.
+
 ## Arhitectura pe o linie
 
 ```
@@ -80,7 +96,7 @@ Fiecare linie luată e atribuită în comment la locul ei în cod. Restul e reim
 **Fac, în Rust, serverul CU LATENȚA CEAA MAI MICĂ care există pentru Minecraft 1.16.5 —
 cel mai light și cel mai performant, cu cât mai mulți jucatori și FĂRĂ lag, 24 de ore din 24.**
 
-- **Latență**: ping sub 1 ms la public (masurat acum: **0.092–0.26 ms** prin gate-ul Rust,
+- **Latență**: ping sub 1 ms la public (masurat acum: **0.108–0.26 ms** prin gate-ul Rust,
   fără JVM); feedback la lovitură **0.12–0.38 ms**; intrarea în lume **~4 ms** total, contra
   spike-ului de **400 ms** pe Mohist. Orice pas nou se măsoară pe fir și rămâne sub ms.
 - **Light**: per jucator adăugat **~0.16 MB RAM și <0.05% CPU** (masurat pe motor repornit);

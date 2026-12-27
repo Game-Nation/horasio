@@ -1,3 +1,10 @@
+//! QUARANTINED (2026-12-27, LICENSE-AUDIT-2026-12-27): this is a 1:1 port of
+//! Pumpkin (GPL-3.0) and is therefore IDEAS-ONLY for us -- it is NOT and must
+//! NOT become a dependency of the Apache rust-server binary. The motor uses
+//! rust-server/src/chunk.rs column_heights: a clean-room improved-Perlin
+//! implementation (public-domain math + public spec), credited inspirations
+//! Horizon (MIT) / FerrumC (MIT) / Valence (MIT).
+//!
 //! Minecraft worldgen noise, ported 1:1 from Pumpkin (GPL-3.0).
 //!
 //! See Cargo.toml for why this crate exists, why it is GPL while its neighbours

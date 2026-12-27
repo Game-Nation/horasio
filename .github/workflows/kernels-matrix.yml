@@ -20,6 +20,8 @@ name: kernels (one runner each, all at once)
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - .github/actions/**
       - '.github/workflows/kernels-matrix.yml'
