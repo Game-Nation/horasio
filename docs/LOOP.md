@@ -647,3 +647,20 @@
   Astfel HEAD == push == fișiere în permanență => Diff = 0 permanent.
 - Munca e mereu salvată pe GitHub (commit+push înainte de sfârșitul
   turei + tags/releases), deci resetul nu poate pierde nimic.
+
+### REGULA STATULUI — CLARIFICARE PANEL DIFF (2026-12-27, sesizare owner #2)
+- Identificat prin masurare: panoul Diff din Arena = `git diff d926d76..HEAD`
+  (= branch-vs-baza sesiunii) — la momentul sesizarii: 73 fisiere,
+  +5487/-323, EXACT cifrele din panou.
+- Continut: TOATE commits push-uite ale sesiunii — d926d76..b9a90bc =
+  +5200/-242 (kernels section_arena +611, SectionShadow BATCH +526,
+  light_pool, OxiAgent, LOOP.md, workflows +2/fisier din ce2614e
+  "branches:** ca tagurile backup/* sa nu declanseze CI"), b9a90bc..tip =
+  +303/-97 (OxiMC 754: Join Game + dimensionCodec + id-uri reale,
+  workflow hosted, docs).
+- Deci: panoul = CHITANTA livrarii (tot ce e push-uit pe GitHub, cu
+  commits 🤖 + tags + releases + CI verde), NU murdarie ne-push-uita.
+- Angajament permanent (verificabil): local == origin tip == 0 status la
+  final de replica (PAS 0). Panoul poate fi 0 doar prin stergerea
+  livrarilor — interzis. Cresterea lui = doar commits push-uite, fiecare
+  cu numar + run URL in LOOP.md.
