@@ -38,39 +38,37 @@ jobs:
           R shell-mtimes "$(stat -c '%n %y' catserver.yml mohist-config catserver.jar 2>/dev/null | tr '\n' ';')"
           R shell-banner "$(grep -im2 -E 'mohist|catserver|arclight|starting server' logs/latest.log 2>/dev/null | head -2 | tr '\n' ';' | cut -c1-500)"
           exit 0
-      - name: APPLY (gate din artefact CI sau rollback continuitate)
+      - name: APPLY v6 (atomic: gate validat INAINTE de kill, un singur boot, rollback automat)
         if: inputs.mode == 'apply'
         run: |
           set +e
           R(){ echo "::notice title=$1::$2"; }
           cd /home/mcrunner/live-server || { R err "live-server lipsa"; exit 0; }
-          UP=0; (ss -tln 2>/dev/null || netstat -tln 2>/dev/null) | grep -qE '127\.0\.0\.1:25574|\[::ffff:127\.0\.0\.1\]:25574' && UP=1
-          if [ "$UP" != "1" ]; then R boot "java nu e pe localhost inca: $((ss -tln 2>/dev/null) | grep 25574)"; exit 0; fi
-          # gate din artefactul CI (rs-79) cu token
           mkdir -p "$HOME/oximc-bin"; cd "$HOME/oximc-bin"
-          AT="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18003882022/zip"
-          REL="https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate"
-          curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "$AT" -o /tmp/a.zip
-          [ -s /tmp/a.zip ] || curl -sL "$REL" -o /tmp/a.tgz
-          for A in /tmp/a.zip /tmp/a.tgz; do [ -s "$A" ] || continue; case "$A" in *.zip) python3 -m zipfile -e "$A" "$HOME/oximc-bin" 2>/dev/null || unzip -o "$A" -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && cd "$HOME/oximc-bin" && jar xf "$A");; *) tar -xzf "$A" -C "$HOME/oximc-bin" 2>/dev/null;; esac; done
-          if [ -s /tmp/a.tgz ] && head -c4 /tmp/a.tgz | grep -q "$(printf '\x7fELF')"; then cp /tmp/a.tgz "$HOME/oximc-bin/oxi-ping-gate"; fi
-          R zip-list "$(find "$HOME/oximc-bin" -type f | head -10 | tr '\n' ';' | cut -c1-600)"
+          curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18003882022/zip" -o /tmp/a.zip
+          python3 -m zipfile -e /tmp/a.zip "$HOME/oximc-bin" 2>/dev/null || unzip -o /tmp/a.zip -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && jar xf /tmp/a.zip)
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o "$HOME/oximc-bin/gate-rel"
+          head -c4 "$HOME/oximc-bin/gate-rel" 2>/dev/null | grep -q "$(printf '\x7fELF')" && cp "$HOME/oximc-bin/gate-rel" "$HOME/oximc-bin/oxi-ping-gate"
           GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
-          R gate-bin "artifact-url: ${AT:0:60} | zip: $(ls -la /tmp/a.zip 2>/dev/null | awk '{print $5}') | gate: $GT"
-          cd /home/mcrunner/live-server
-          if [ -n "$GT" ]; then
-            chmod +x "$GT"
+          [ -n "$GT" ] && chmod +x "$GT" && file "$GT" 2>/dev/null | grep -qi elf && GT="$GT" || GT=""
+          R gate-bin "gasit: ${GT:-NICIUN binar valid ELF} | fisiere: $(find "$HOME/oximc-bin" -type f | tr '\n' ';' | cut -c1-300)"
+          if [ -z "$GT" ]; then R gate-missing "java ramane public direct (continuitate)"; exit 0; fi
+          # ATOMIC: un singur boot
+          sed -i 's/^server-ip=.*/server-ip=127.0.0.1/' server.properties
+          OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
+          pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
+          UP=0; for i in $(seq 1 90); do (ss -tln 2>/dev/null || netstat -tln 2>/dev/null) | grep -qE '127\.0\.0\.1:25574|\[::ffff:127\.0\.0\.1\]:25574' && UP=1 && break; sleep 10; done
+          if [ "$UP" = "1" ]; then
             pkill -f oxi-ping-gate 2>/dev/null; sleep 1
             nohup "$GT" "0.0.0.0:${{ inputs.public_port }}" "127.0.0.1:${{ inputs.backend_port }}" "OxiRP - cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
             sleep 3
-            PG=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)
-            (echo > /dev/tcp/127.0.0.1/${{ inputs.public_port }}) 2>/dev/null && PUB="PUBLIC-TCP-OK" || PUB="PUBLIC-TCP-ERR"
-            R gate-live "pid=$PG | probe=$PUB | binar=$GT"
+            (echo > /dev/tcp/127.0.0.1/${{ inputs.public_port }}) 2>/dev/null && PUB="PUBLIC-OK" || PUB="PUBLIC-ERR"
+            R gate-live "pid=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-120) | probe=$PUB | java=$(pgrep -f 'java.*live-server' | head -1) pe localhost"
           else
             sed -i 's/^server-ip=.*/server-ip=0.0.0.0/' server.properties
-            OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 6
+            OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
             pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
-            R fallback-restored "gate negasit -> server-ip=0.0.0.0 + java restartat (public direct, continuitate)"
+            R boot-rollback "java nu a venit 15 min -> rollback 0.0.0.0 (continuitate)"
           fi
-          R ports-final "$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-500)"
+          R ports-final "$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-400)"
           exit 0
