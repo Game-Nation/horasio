@@ -23,9 +23,8 @@ jobs:
           RC=${PIPESTATUS[0]}
           sed 's/\x1b\[[0-9;]*m//g' /tmp/oximc-build.out > /tmp/oximc-clean.out
           echo "rc=$RC"; tail -25 /tmp/oximc-clean.out
-          echo "::notice::rc=$RC"
-          grep -aE "^error|error\[[E0-9]+\]" /tmp/oximc-clean.out | head -6 | while IFS= read -r l; do echo "::notice::$l"; done
-          while IFS= read -r linie; do echo "::notice::$linie"; done < <(tail -8 /tmp/oximc-clean.out)
+          ERR=$(grep -aE "^error|error\[[E0-9]+\]:" /tmp/oximc-clean.out | head -2 | tr '\n' ' ' | cut -c1-220)
+          echo "::notice::build rc=$RC ${ERR}"
           echo "BUILD_RC=$RC" >> "$GITHUB_ENV"
       - name: tests (unit, ambele binare)
         if: env.BUILD_RC == '0'
@@ -35,7 +34,8 @@ jobs:
           cargo test --release 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee /tmp/tests.out | tail -6
           TR=${PIPESTATUS[0]}
           echo "TEST_RC=$TR" >> "$GITHUB_ENV"
-          echo "::notice::test rc=$TR"
+          TF=$(grep -aE "test result:|FAILED|panicked|failures:" /tmp/tests.out | head -2 | tr '\n' ' ' | cut -c1-200)
+          echo "::notice::test rc=$TR ${TF}"
       - name: porneste OxiMC + Ping Gate (in fata lui)
         if: env.BUILD_RC == '0'
         run: |
@@ -101,7 +101,7 @@ jobs:
           with open(os.environ['GITHUB_ENV'],'a') as f:
               f.write("PING_AVG=%.3f\nPING_MAX=%.3f\n" % (avg,lat[-1]))
           EOF
-          echo "::notice::PING_GATE: avg=${PING_AVG} ms max=${PING_MAX} ms (100 pings, protocol 754 OK)"
+          echo "ping done (detalii in verdict)"
       - uses: actions/setup-node@v4
         if: env.PORTS_OK == '1'
         with:

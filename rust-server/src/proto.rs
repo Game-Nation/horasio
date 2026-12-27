@@ -167,8 +167,10 @@ mod tests {
             pat.extend_from_slice(name.as_bytes());
             c.windows(pat.len()).filter(|w| w == &pat[..]).count()
         };
-        assert_eq!(needle("minecraft:dimension_type"), 1);
-        assert_eq!(needle("minecraft:worldgen/biome"), 1);
+        // Each name appears twice: once as the registry child's name, once
+        // inside as the value of its "type" string.
+        assert_eq!(needle("minecraft:dimension_type"), 2);
+        assert_eq!(needle("minecraft:worldgen/biome"), 2);
         assert_eq!(*c.last().unwrap(), 0x00);
     }
 }
