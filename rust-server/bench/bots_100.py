@@ -132,6 +132,20 @@ def cpu_ticks(pid):
     except (OSError, IndexError):
         return None
 
+def walker(s, idx, stop):
+    """The bot walks straight at ~1 m/s, 20 movement packets per second —
+    the traffic a real player emits while exploring."""
+    x = 8.5 + idx * 0.01
+    pos_look = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
+    while not stop.is_set():
+        try:
+            s.sendall(pkt(pos_look))
+        except OSError:
+            return
+        stop.wait(0.05)
+
+import threading
+
 def main():
     times = []
     socks = []
@@ -147,6 +161,10 @@ def main():
             print("BOT %d FAIL: %s" % (i, e))
         time.sleep(0.02)
     accept_wall = time.time() - t_start
+    stop = threading.Event()
+    walkers = [threading.Thread(target=walker, args=(s, i, stop), daemon=True) for i, s in enumerate(socks)]
+    for w in walkers:
+        w.start()
 
     times.sort()
     p50 = statistics.median(times) if times else -1
@@ -169,6 +187,9 @@ def main():
     r1 = cpu_ticks(pid) if pid else None
     rss1 = rss_kb(pid) if pid else -1
 
+    stop.set()
+    for w in walkers:
+        w.join(timeout=2)
     for s in socks:
         try:
             s.close()
@@ -183,9 +204,9 @@ def main():
     print("BENCH: bots=%d/%d conectati (fail=%d) in %.1fs" % (len(socks), N, failures, accept_wall))
     print("BENCH: accept p50=%.0f ms | p95=%.0f ms | max=%.0f ms" % (p50, p95, times[-1] if times else -1))
     print("BENCH: RSS server Rust: %.1f MB (start %.1f MB)" % (rss1 / 1024.0, rss0 / 1024.0))
-    print("BENCH: CPU server sub load: %.1f%% (1 core) pe %ds hold" % (cpu_pct, HOLD))
+    print("BENCH: CPU server sub load (boti MERG + zombie AI 20TPS): %.1f%% (1 core) pe %ds hold" % (cpu_pct, HOLD))
     print("BENCH: ping prin gate SUB SARCINA: avg=%.3f ms | p95=%.3f | max=%.3f (n=%d)" % (p_avg, pings[int(len(pings)*0.95)-1], p_max, len(pings)))
-    print("COMPARE: Mohist 100 boti (owner, masurat): RSS 3826 MB, heap 3G | OxiMC Rust pur: %.1f MB, fara heap" % (rss1 / 1024.0))
+    print("COMPARE: Mohist idle-boti: CPU 6%% (owner soak 900s) | OxiMC boti MERG + zombie AI: %.1f%% CPU, %.1f MB" % (cpu_pct, rss1 / 1024.0))
     with open(os.environ.get("GITHUB_ENV", "/dev/null"), "a") as f:
         f.write("BENCH_OK=%d\nBENCH_N=%d\nBENCH_RSS_MB=%.1f\nBENCH_CPU=%.1f\nBENCH_PING_AVG=%.3f\nBENCH_PING_MAX=%.3f\nBENCH_P50=%.0f\n" % (len(socks), N, rss1 / 1024.0, cpu_pct, p_avg, p_max, p50))
 

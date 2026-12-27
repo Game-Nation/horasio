@@ -20,6 +20,10 @@ pub struct Session {
     pub mob_hits: i32,
     /// Keep-alives go out every 10 s; 1.16.5 clients disconnect without one.
     pub last_keepalive: std::time::Instant,
+    /// The player's position, shared with the 20 TPS tick thread.
+    pub player_pos: std::sync::Arc<std::sync::Mutex<(f64, f64, f64)>>,
+    /// Cleared when the session ends so the tick thread stops.
+    pub running: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// The practice zombie: type id from the 1.16.2+ entity registry (the same
@@ -77,6 +81,8 @@ impl Session {
             entity_id: 1,
             mob_hits: 0,
             last_keepalive: std::time::Instant::now(),
+            player_pos: std::sync::Arc::new(std::sync::Mutex::new((8.5, 5.0, 8.5))),
+            running: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
         }
     }
 
@@ -88,6 +94,7 @@ impl Session {
 
     /// The whole conversation. Returns when the client leaves or the stream ends.
     pub fn run(mut self) -> std::io::Result<()> {
+        let _guard = RunGuard(std::sync::Arc::clone(&self.running));
         loop {
             let (id, body) = match read_packet(&mut self.stream)? {
                 Some(p) => p,
@@ -304,6 +311,57 @@ impl Session {
         // Players hit it and the hurt status comes back with no artificial
         // delay: the whole round trip is one socket write.
         self.spawn_zombie()?;
+
+        // The tick loop: a 20 TPS thread per session. Every tick the zombie
+        // walks one step toward the player (clientbound 0x28), and every 20
+        // ticks the client gets 0x4E so its clock never drifts. This is the
+        // smallest real engine loop a server can have -- and the CPU it burns
+        // is what the mobile-bot bench measures.
+        let stream = self.stream.try_clone()?;
+        let player_pos = std::sync::Arc::clone(&self.player_pos);
+        let running = std::sync::Arc::clone(&self.running);
+        std::thread::spawn(move || {
+            let mut tick_stream = stream;
+            let mut zombie = (10.5f64, 4.0f64, 8.5f64);
+            let mut tick: u64 = 0;
+            while running.load(std::sync::atomic::Ordering::SeqCst) {
+                std::thread::sleep(std::time::Duration::from_millis(50));
+                tick += 1;
+                let (px, py, pz) = {
+                    let p = player_pos.lock().unwrap();
+                    *p
+                };
+                // One step toward the player, max 0.15 blocks per tick.
+                let dx = px - zombie.0;
+                let dz = pz - zombie.2;
+                let dist = (dx * dx + dz * dz).sqrt();
+                let step = 0.15f64;
+                let (mx, mz) = if dist > 1.0 {
+                    (dx / dist * step, dz / dist * step)
+                } else {
+                    (0.0, 0.0)
+                };
+                if dist > 1.0 {
+                    zombie.0 += mx;
+                    zombie.2 += mz;
+                    let mut b = Vec::new();
+                    write_varint(&mut b, ZOMBIE_ID);
+                    b.extend_from_slice(&((mx * 4096.0) as i16).to_be_bytes());
+                    b.extend_from_slice(&0i16.to_be_bytes());
+                    b.extend_from_slice(&((mz * 4096.0) as i16).to_be_bytes());
+                    b.push(0); // yaw
+                    b.push(0); // pitch
+                    b.push(1); // on ground
+                    let _ = write_all_frame(&mut tick_stream, 0x28, &b);
+                }
+                if tick % 20 == 0 {
+                    let mut b = Vec::new();
+                    write_long(&mut b, tick as i64); // world age
+                    write_long(&mut b, 6000); // noon, forever
+                    let _ = write_all_frame(&mut tick_stream, 0x4E, &b);
+                }
+            }
+        });
         Ok(())
     }
 
@@ -368,8 +426,39 @@ impl Session {
         if id == 0x0E {
             self.on_attack(body)?;
         }
+        // Serverbound movement (1.16.2+ ids): 0x12 position,
+        // 0x13 position+look. Store it so the tick thread can chase.
+        if id == 0x12 || id == 0x13 {
+            let mut pos = 0;
+            let x = f64::from_be_bytes(match body.get(pos..pos + 8).and_then(|b| b.try_into().ok()) {
+                Some(v) => v,
+                None => return Ok(()),
+            });
+            pos += 8;
+            let y = f64::from_be_bytes(body[pos..pos + 8].try_into().unwrap());
+            pos += 8;
+            let z = f64::from_be_bytes(body[pos..pos + 8].try_into().unwrap());
+            let mut p = self.player_pos.lock().unwrap();
+            *p = (x, y, z);
+        }
         Ok(())
     }
+}
+
+/// Stops the session's tick thread when the run loop ends, however it ends.
+struct RunGuard(std::sync::Arc<std::sync::atomic::AtomicBool>);
+impl Drop for RunGuard {
+    fn drop(&mut self) {
+        self.0.store(false, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+/// Sends one framed packet on a raw stream (the tick thread's path -- it
+/// has no Session, only a socket clone and the packet builders).
+fn write_all_frame(stream: &mut TcpStream, id: i32, body: &[u8]) -> std::io::Result<()> {
+    use crate::proto::frame;
+    stream.write_all(&frame(id, body))?;
+    stream.flush()
 }
 
 /// Vanilla offline-mode UUID: MD5 of "OfflinePlayer:<name>", first 16 bytes,
