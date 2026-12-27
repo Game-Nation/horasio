@@ -219,10 +219,20 @@ fn forward_game(client: TcpStream, backend_addr: &str, hs_raw: &[u8]) -> io::Res
 }
 
 fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max: usize) {
+    static JUNK: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let _ = stream.set_nodelay(true);
+    // A port scanner or flood that sends junk must not hold a thread for
+    // ever: 30 s to produce a handshake, then the socket is gone.
+    let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(30)));
     let first = match read_packet(&mut stream) {
         Ok(Some(p)) => p,
-        _ => return,
+        _ => {
+            let n = JUNK.fetch_add(1, Ordering::SeqCst) + 1;
+            if n % 100 == 0 {
+                eprintln!("[ping-gate] {} conexiuni junk inchise pana acum (threaduri libere)", n);
+            }
+            return;
+        }
     };
     if first.id != 0x00 {
         return; // no handshake, no service
