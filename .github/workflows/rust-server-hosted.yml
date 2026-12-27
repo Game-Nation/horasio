@@ -133,6 +133,14 @@ jobs:
           EOF
           timeout 55 node bot.js 2>&1 | tee /tmp/bot.out | tail -8
           echo "BOT_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+      - name: LOAD 100 boti prin gate + ping sub sarcina + RSS/CPU
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          SRV_PID=$(cat /tmp/oximc.pid)
+          BENCH_SERVER_PID=$SRV_PID BENCH_PORT=25565 BENCH_BOTS=100 BENCH_HOLD=30 python3 rust-server/bench/bots_100.py 2>&1 | tee /tmp/bench.out
+          echo "BENCH_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+          echo "::notice::BENCH: bots=${BENCH_OK:-0}/100 RSS=${BENCH_RSS_MB:-?}MB CPU=${BENCH_CPU:-?}% ping_avg_sub_load=${BENCH_PING_AVG:-?}ms"
       - name: artefact binare (serverul Rust + ping gate)
         if: env.BUILD_RC == '0'
         uses: actions/upload-artifact@v4
@@ -149,15 +157,16 @@ jobs:
           if [ -f /tmp/gate.pid ]; then kill $(cat /tmp/gate.pid) 2>/dev/null; fi
           SPAWN=$(grep -ac "spawn OK" /tmp/bot.out 2>/dev/null)
           SPAWN="${SPAWN:-0}"
-          echo "spawn_prin_gate=$SPAWN ping_avg=${PING_AVG:-n/a} test_rc=${TEST_RC:-n/a}"
-          if [ "$SPAWN" -ge 1 ] && [ -n "$PING_AVG" ]; then echo "::notice::VERDICT: GATE VERDE — ping x100 avg ${PING_AVG} ms (fara JVM) + client real 1.16.5 spawn PRIN gate"; fi
+          echo "spawn_prin_gate=$SPAWN | bench bots=${BENCH_OK:-0}/100 RSS=${BENCH_RSS_MB:-?}MB CPU=${BENCH_CPU:-?}% ping_sub_load=${BENCH_PING_AVG:-?}ms | test_rc=${TEST_RC:-n/a}"
+          if [ "${BENCH_OK:-0}" -ge 100 ] && [ "$SPAWN" -ge 1 ]; then echo "::notice::VERDICT: GATE+LOAD VERDE — 100/100 boti prin gate, RSS ${BENCH_RSS_MB} MB (Mohist: 3826 MB), CPU ${BENCH_CPU}%, ping sub sarcina avg ${BENCH_PING_AVG} ms"; fi
           if [ "$SPAWN" -ge 1 ] && [ -z "$PING_AVG" ]; then echo "::notice::VERDICT: spawn prin gate OK, dar timing ping a esuat — vezi pasul ping"; fi
           if [ "${SPAWN:-0}" = "0" ]; then echo "::notice::VERDICT: clientul NU a trecut prin gate — vezi bot.out"; fi
           {
             echo "## Ping Gate + OxiMC (rs)"
             echo ''
             echo '```'
-            echo "build rc=${BUILD_RC:-?} | test rc=${TEST_RC:-n/a} | ping avg=${PING_AVG:-n/a} ms | spawn prin gate=$SPAWN"
+            echo "build rc=${BUILD_RC:-?} | test rc=${TEST_RC:-n/a} | spawn prin gate=$SPAWN"
+            echo '--- bench (100 boti) ---'; tail -8 /tmp/bench.out 2>/dev/null
             echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
             echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
             echo '--- bot ---'; tail -6 /tmp/bot.out 2>/dev/null
