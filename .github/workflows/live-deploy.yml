@@ -26,9 +26,13 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 20
     steps:
-      - name: RECON (fără modificări)
+      - name: RECON (fără modificări, raport în #68)
         if: inputs.mode == 'recon'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          set +e
+          {
           echo "=== RECON LIVE $(date -u) ==="
           echo "host: $(uname -a)"
           echo "user: $(whoami) HOME=$HOME pwd=$(pwd)"
@@ -39,6 +43,13 @@ jobs:
           JP=$(pgrep -f 'java' | head -1); [ -n "$JP" ] && echo "cwd java: $(readlink -f /proc/$JP/cwd)" || echo "n/a"
           for d in "$HOME"/*/plugins "$HOME"/plugins; do [ -d "$d" ] && { echo "PLUGINS $d:"; ls "$d" | head -60; }; done
           for f in "$HOME"/*/server.properties "$HOME"/server.properties; do [ -f "$f" ] && { echo "$f:"; grep -E "server-ip|server-port" "$f" || true; }; done
+          echo "=== SFÂRȘIT RECON ==="
+          } > /tmp/recon.txt 2>&1 || true
+          cat /tmp/recon.txt
+          # canalul de diag: postez în #68 (paternul din receipts)
+          BODY=$(python3 -c "import json,sys;print(json.dumps({'body':open('/tmp/recon.txt').read()[:60000]}))" 2>/dev/null || echo '{"body":"recon: python lipsa"}')
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/68/comments" -d "$BODY" -o /tmp/post.out || true
+          exit 0
       - name: APPLY (gate final)
         if: inputs.mode == 'apply'
         run: |

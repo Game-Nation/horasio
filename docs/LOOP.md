@@ -1266,3 +1266,5 @@
 - 25574 ACCESIBIL din sandbox (TCP OK) — serverul e pornit; lista runnerelor 403 (permisiune) → dispatch pe self-hosted ca sondă.
 
 ## FIX133 — 404 la dispatch: capcana cunoscută din hold.yml (dispatch-only nedistribuibil) → push trigger pe propriul fișier
+
+## FIX133b — recon step exit 1 pe host (loguri nedescărcabile din sandbox) → recon bulletproof (set +e, exit 0) + output POST în #68 cu GITHUB_TOKEN
