@@ -1017,3 +1017,13 @@
   diag ping live pe VPS (.live/ping-*.txt), issue #69 reguli (0 diff/checks/consum).
 - % functional: ~99.8% (neschimbat — tura de prezentare public).
 - NEXT (111): worldgen wiring sau redstone; refresh binare --clobber ramane in coada.
+
+## START111 (2026-12-27) — cerinta owner: LOGO + imaginea INTREAGA pe site si GitHub
+
+## DONE111 (2026-12-27) — logo gear-fox decupat + hero intreaga pe site (nav+favicon+index) + README fixat
+- logo.png: gear-fox decupat din hero (282x449, 136KB) — nav pe toate paginile site-ului
+  (brand-logo 26px) + favicon; hero-rust-server.jpg (179KB, din PNG 2.2MB) — hero-art pe
+  index + referinta corecta in README (jpg lipsea la 110 — hero stricat pe GitHub, FIXAT).
+- site/README.md documenteaza noile asset-uri; 9 pagini primind brand exact + css.
+- % functional: ~99.8% (neschimbat — prezentare + fix vizual).
+- NEXT (112): worldgen wiring sau redstone.
