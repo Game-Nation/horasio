@@ -333,12 +333,35 @@ pub fn wire_from_payload(payload: &[u8]) -> Option<Vec<u8>> {
             None => Vec::new(),
             Some(_) => return None,
         };
+        // The save format carries no explicit block_count (vanilla 1.16.5
+        // NBT), so reconstruct it from the data, fail-closed:
+        // - bits 0 (no Data): uniform section -- AIR means empty, anything
+        //   else is a full 4096-solid section (a partial section always has
+        //   air in its palette and therefore packed data);
+        // - bits > 0: derive bits from the palette width and count voxels
+        //   whose slot equals the AIR slot (4 | 64 and 8 | 64, so the
+        //   contiguous packing has no padding to skip).
         let (bits, block_count) = if longs.is_empty() {
-            (0u8, 0i32)
+            let solid = palette.first().copied().unwrap_or(0) != 0;
+            (0u8, if solid { 4096 } else { 0 })
         } else {
-            // The terrain section: 4 bits per block, one h-high layer set.
-            let h = surface[0].max(1) as i32;
-            (4u8, 16 * 16 * h)
+            let bits: u8 = if palette.len() <= 16 { 4 } else { 8 };
+            let stride: usize = bits as usize;
+            let air_slot = palette.iter().position(|&s| s == 0);
+            let mut bc = 4096i32;
+            if let Some(a) = air_slot {
+                let mut air_voxels = 0i32;
+                for i in 0..4096usize {
+                    let bit = i * stride;
+                    let slot = ((longs[bit / 64] >> (bit % 64)) as usize)
+                        & ((1usize << stride) - 1);
+                    if slot == a {
+                        air_voxels += 1;
+                    }
+                }
+                bc = 4096 - air_voxels;
+            }
+            (bits, bc)
         };
         sections.push(Section {
             y,

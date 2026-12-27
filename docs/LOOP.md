@@ -1131,3 +1131,13 @@
 - Test nou: mixed section (0<block_count<4096) => palette contine AIR (guard).
 - Lectie consemnata: roundtrip testele sunt gardianul encoding-ului — orice schimbare de
   sectiuni le trece prin ele, nu peste ele.
+
+## FIX118b (2026-12-27) — al doilea gardian: loader-ul NBT reconstruia block_count hardcodat (16*16*h, terenul flat vechi)
+- rs-73 tot rc=101 la roundtrip: cauzele multiple — (a) sectiuni mixte fara AIR slot (fixat
+  rs-73, real), (b) loader: block_count = 16*16*surface[0] + bits=4 hardcodat pentru terenul
+  vechi 1-secțiune; cu dealuri multi-sectiune (uniform stone bits-0 count 4096, sectiune 1
+  mixta) = wire diferit. FIX: loader reconstruiește bits din paleta (<=16 -> 4) si block_count
+  din DATA (aer-slot -> 4096 - voxeli-aer; bits-0: paleta != AIR -> 4096 solid; formatul de
+  salvare vanilla nu stocheaza block_count, deci derivarea e singura cale — fail-closed).
+- Lectie: payload-ul NBT si wire-ul au contracte DIFERITE (NBT nu are block_count) — roundtrip
+  = decodare reala, nu recompletare din context.
