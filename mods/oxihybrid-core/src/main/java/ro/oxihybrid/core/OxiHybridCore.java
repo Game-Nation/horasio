@@ -51,6 +51,16 @@ public final class OxiHybridCore {
         // The probe looks for the native library beside the jar and then inside
         // it, and asks it for its ABI version. It never throws and never stops
         // the server: a mod whose optional half is missing must still boot.
+        // CRITERIUL NUMARUL UNU, SCRIS IN COD SI NU IN DOC: clientul e normal.
+        // Un mod de pe server apare in handshake-ul FML, iar Forge 1.16.5 refuza
+        // clientul care nu-l are, cu „missing mod(s)“, daca modul nu declara el
+        // insusi ca e server-side. Docul de mai sus afirma ca „a vanilla Forge
+        // client connects“ fara nici un test facut cu un client real (vezi si
+        // docs/AGENT-MEMORY.md: „no real Forge client“). Acum declaratia exista,
+        // cu dovada printata la boot, iar tools/ci/verify_client_compat.py o
+        // pazeste sa nu dispara intr-un merge.
+        ServerSideOnly.declare(LOG);
+
         final BackendSelector selector =
                 BackendSelector.forCurrentProcess(NativeProbe.probe());
         selector.decide();

@@ -86,6 +86,14 @@ jobs:
           } > /tmp/throttle.out 2>&1
           tail -14 /tmp/throttle.out
 
+      - name: clientul Forge normal e inca acceptat
+        shell: bash
+        run: |
+          set +e
+          GITHUB_WORKSPACE="$PWD" python3 tools/ci/verify_client_compat.py > /tmp/compat.out 2>&1
+          echo "compat rc=$?" >> /tmp/compat.out
+          cat /tmp/compat.out
+
       - name: suprafata Rust masurata din simboluri JNI
         shell: bash
         run: |
@@ -112,6 +120,8 @@ jobs:
             echo '```'; tail -18 /tmp/javac.out 2>/dev/null; echo '```'
             echo '### build_mod.sh (cat (.so in jar)'
             echo '```'; tail -18 /tmp/buildmod.out 2>/dev/null; echo '```'
+            echo '### client compat (veriga de siguranta nr. 1)'
+            echo '```'; cat /tmp/compat.out 2>/dev/null; echo '```'
             echo '### suprafata Rust (numarata din simboluri JNI)'
             echo '```'; cat /tmp/surface.out 2>/dev/null; echo '```'
             echo '### poarta termica, test fara server'
