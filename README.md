@@ -48,6 +48,29 @@ Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 
 ---
 
+## Diferența: server MC normal vs OxiHybrid
+
+| | Server normal (vanilla / Mohist / Paper — JVM) | OxiHybrid (Rust) |
+|---|---|---|
+| Ping la public | 20–80 ms tipic (JVM + netty + plugin chain) | **0.092–0.26 ms** (gate Rust, JVM-ul nu e la poartă) |
+| RAM la pornire | 1.5–4 GB heap Java | **3–4 MB** la odihnă |
+| RAM la 100 jucători | ~3826 MB (Mohist, masurat) | **6.9 MB** (~590× mai puțin) |
+| Cost per jucător în plus | MB sute, crește cu load | **0.162 MB + 0.042% CPU**, curba scade (5=1) |
+| Login | spike 12→400 MSPT | **~4 ms** total; 100 loginuri paralele în 0.08 s |
+| Compresie pachete | Java Deflater + presiune GC | kernel Rust + frame cache → **−39% CPU** |
+| Tick | 1 fir Java, MSPT crește cu entitățile | tick bugetat 20 TPS, culling SSE2 **3.81×** |
+| Salvarea lumii | NBT/region Java, sync pe tick | Anvil-NBT în Rust, rename atomic, **byte-identic** după kill -9 |
+| Syscalls la join | ~106 write-uri mici | **4** (batching Valence-style) |
+| Jucători care intră/ieșesc | crește MB/ciclu (FakePlayer masurat) | **+0.057 MB/ciclu peak**, RSS plat la odihnă |
+| Moduri & pluginuri | rulate de JVM | **aceleași jar-uri, nemodificate** (lane hibrid JNI) |
+| Client | normal | **același client Forge normal, nemodificat** |
+
+Pe scurt: serverul normal cheltuiește JVM-ul tău pe tot ce nu e joc; noi am mutat poarta,
+compresia, tick-ul, lumea și rețeaua în Rust și am lăsat JVM-ul doar pentru moduri și
+pluginuri — unde e obligatoriu, nu unde doare.
+
+---
+
 ## Arhitectura pe o linie
 
 ```

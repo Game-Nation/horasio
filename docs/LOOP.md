@@ -1056,3 +1056,13 @@
   permisiva, totul in docs/study/ cu README/LICENSE per proiect.
 - README: link catre catalog langa tabelul de rezultate. % ~99.8%.
 - NEXT (114): worldgen wiring / redstone.
+
+## START114 (2026-12-27) — intrebare owner: diferenta dintre un server MC normal si proiectul nostru
+
+## DONE114 (2026-12-27) — tabelul «Server normal vs OxiHybrid» in README (12 rânduri, toate cu masuratori)
+- 12 diferente concrete cu numere din BENCH-INDEX: ping 20-80ms vs 0.092-0.26ms, heap 1.5-4GB
+  vs RSS 3-4MB, 3826 vs 6.9MB @100, login 400MSPT vs ~4ms, -39% CPU compresie, tick bugetat,
+  persist byte-identic, 106 vs 4 syscalls, leak vs plat, moduri = aceleasi jar-uri.
+- README actualizat pe lane tag (rs-67) + sincronizat in PR #70 (ajunge pe pagina proiectului
+  la merge). % ~99.8% (neschimbat).
+- NEXT (115): worldgen wiring / redstone.
