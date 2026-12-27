@@ -42,6 +42,18 @@ public final class ComputeBench {
         MemorySegment.copy(d, 0, nd, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(s, 0, ns, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(c, 0, nc, JAVA_DOUBLE, 0, n);
+        if (mode.equals("rustchunkalloc")) {
+            int chunks = (n + CHUNK - 1) / CHUNK;
+            ad = new MemorySegment[chunks]; asx = new MemorySegment[chunks]; ac = new MemorySegment[chunks]; ao = new MemorySegment[chunks];
+            for (int k = 0; k < chunks; k++) {
+                int from = k * CHUNK, len = Math.min(CHUNK, n - from);
+                ad[k] = arena.allocate((long) len * 8, 64); asx[k] = arena.allocate((long) len * 8, 64);
+                ac[k] = arena.allocate((long) len * 8, 64); ao[k] = arena.allocate(len, 64);
+                MemorySegment.copy(d, from, ad[k], JAVA_DOUBLE, 0, len);
+                MemorySegment.copy(s, from, asx[k], JAVA_DOUBLE, 0, len);
+                MemorySegment.copy(c, from, ac[k], JAVA_DOUBLE, 0, len);
+            }
+        }
         if (mode.equals("rustchunkpad")) {
             int chunks = (n + CHUNK - 1) / CHUNK;
             long stride = CHUNK + PAD;
@@ -76,6 +88,7 @@ public final class ComputeBench {
     static int CHUNK = 16384;
     static int PAD = 0;
     static MemorySegment pd, ps, pc, po;
+    static MemorySegment[] ad, asx, ac, ao;
 
     // "java"/"rust": one call over all n. "javachunk"/"rustchunk": same work split into 16k blocks (cache test).
     static long run(String mode, double[] d, double[] s, double[] c, byte[] hout, MethodHandle h,
@@ -112,6 +125,18 @@ public final class ComputeBench {
                     int len = Math.min(CHUNK, n - q * CHUNK);
                     long off = q * stride;
                     for (int i = 0; i < len; i++) k += po.get(JAVA_BYTE, off + i);
+                }
+                return k;
+            }
+            case "rustchunkalloc": {
+                long k = 0;
+                for (int q = 0; q < ad.length; q++) {
+                    int len = Math.min(CHUNK, n - q * CHUNK);
+                    h.invokeExact(ad[q], asx[q], ac[q], ao[q], (long) len, maxV);
+                }
+                for (int q = 0; q < ao.length; q++) {
+                    int len = Math.min(CHUNK, n - q * CHUNK);
+                    for (int i = 0; i < len; i++) k += ao[q].get(JAVA_BYTE, i);
                 }
                 return k;
             }
