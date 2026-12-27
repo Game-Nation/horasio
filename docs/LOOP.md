@@ -587,3 +587,12 @@
   Contoare batch la wiringSelfTest. CDN load inca bloc (ziua 3), cache
   plantat; la primul boot verde vedem batchuri reale.
 - % functional: ~85%.
+
+## CONFORMITATE (2026-12-27) — raspuns la sesizarea ownerului: regula diff/checks=0
+- verificat acum prin API: git diff 0, branch runs 0, PR-uri deschise 0,
+  rosu/activ non-soak repo = 0 (un run rh-3 cancelled ramas de la agentul
+  paralel a fost sters la verificare). Soak-urile ownerului v1..v6
+  neatinse. Regula statului ramane: fiecare raspuns se termina cu
+  verificarile astea, iar ceva ce ruleaza CI se anuleaza+sterge in acelasi
+  raspuns — de acum, si runs-urile "in_progress" de la celelalte branchuri
+  se verifica explicit, nu doar cele fail/queued.
