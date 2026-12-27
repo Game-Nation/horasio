@@ -26,3 +26,11 @@ Valence, Hyperion, Pumpkin, Infrarust, SteelMC, Horizon, Oxide, RustForgeX, Soul
 ## Next
 
 Open the Apache/MIT server candidates (MorrowMC/Morrow, i098/ferrocraft, Lucasldab/ichr) and record licence, scope, and a one-line idea each. No code copied in this step; no performance gain claimed.
+
+## Read-through of the three Apache/MIT candidates (2026-12-27, GitHub API readme, no code copied)
+
+- **MorrowMC/Morrow** (Apache-2.0, MIT also stated in README badge; Rust): native mod loader, Rust mods via Panama FFI, JDK 21+, no Forge. Ideas we can reimplement, not copy: (1) one FFI call per tick with batched event dispatch, so cost does not grow with mod count; (2) panic isolation per mod. Not usable directly: targets modern MC and JDK 21, not Forge 1.16.5.
+- **i098/ferrocraft** (MIT; Rust): a Minecraft 1.8.9 *client* in Rust with a Java 8 Forge/Fabric mod host. Client, not server. Idea only: per-method port tested against the real client classes (parity method). Not a server gain.
+- **Lucasldab/ichr** (Apache-2.0; Rust): terminal launcher for Minecraft Java. Launcher, not server. No performance relevance.
+
+Verdict for this pass: no server-side Rust code to take for 1.16.5 Forge. Next: look for a Rust Forge-1.16 or Bukkit-plugin-bridge repo; if none, record the negative result.
