@@ -86,6 +86,16 @@ def read_frame(s, comp):
             pass
     return pid, data[p:]
 
+
+def send_pkt(s, frame_bytes, comp):
+    """Serverbound frames travel in the compression format too once Set
+    Compression landed: declared size 0 + raw id+body (small packets)."""
+    if comp[0] is not None:
+        inner = varint(0) + frame_bytes
+        s.sendall(varint(len(inner)) + inner)
+    else:
+        s.sendall(frame_bytes)
+
 def main():
     # login (through the gate, the players' path)
     t0 = time.perf_counter()
@@ -120,7 +130,7 @@ def main():
     deaths = 0
     for i in range(SWINGS):
         t = time.perf_counter()
-        s.sendall(pkt(varint(0x0E) + attack))
+        send_pkt(s, pkt(varint(0x0E) + attack), comp)
         while True:
             pid, body = read_frame(s, comp)
             if pid == 0x1B:

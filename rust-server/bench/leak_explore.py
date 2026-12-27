@@ -73,6 +73,16 @@ def read_frame(s, comp):
             pass
     return pid, data[p:]
 
+
+def send_pkt(s, frame_bytes, comp):
+    """Serverbound frames travel in the compression format too once Set
+    Compression landed: declared size 0 + raw id+body (small packets)."""
+    if comp[0] is not None:
+        inner = varint(0) + frame_bytes
+        s.sendall(varint(len(inner)) + inner)
+    else:
+        s.sendall(frame_bytes)
+
 def rss_kb(pid):
     try:
         for line in open("/proc/%d/status" % pid):
@@ -147,7 +157,7 @@ def main():
         if now >= next_send:
             x += 2.0  # sprint: o coloana la 8 pachete
             pl = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
-            s.sendall(pkt(pl))
+            send_pkt(s, pkt(pl), comp)
             next_send = now + 0.05
         s.settimeout(0.02)
         try:

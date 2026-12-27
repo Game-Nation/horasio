@@ -279,8 +279,21 @@ impl Session {
                 write_uuid(&mut b, uuid.0, uuid.1);
                 write_string(&mut b, &self.username);
                 self.send(0x02, &b)?; // Login Success
+                // The login replies must leave NOW: the client resets its
+                // decoder on Set Compression and waits for Login Success
+                // before anything else matters. Coalescing them into the
+                // world burst would leave the client blind if the burst
+                // stalls.
+                self.flush_out()?;
                 self.state = State::Play;
+                let t_burst = std::time::Instant::now();
                 self.enter_play()?;
+                self.flush_out()?;
+                println!(
+                    "[oximc] enter_play: world burst built in {} ms for {}",
+                    t_burst.elapsed().as_millis(),
+                    self.username
+                );
             }
             0x01 => {
                 // Encryption Response, but this server does not encrypt. Offline
