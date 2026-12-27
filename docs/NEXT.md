@@ -1303,3 +1303,23 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 11. (2026-12-21) CAUZA RADACINA a 3 esecuri mcmt = `bench/lineup/modpack/mods/` lipsea in checkout (fetch_server_mods dezactivat) -> cp arm-B murea exit 1; fix: mkdir (0460c4d) + trap EXIT cu tail-uri (2c9d9e2) + retry warmup. Dupa fix, **mcmt-entity-debug x2 (50775658855, 50778738990) = INVALID identic**: `BROKE at 7 -- held 0 of 7`, CPU 0.1-0.2, GC ~2s, config aplicat (paraMax=2, disableEntity=false), zero FATAL => **serverul se blocheaza la 7 boti = DROP MCMT** (ciclu complet: harness x3 + real x2). Infra castigata: recover `raw-receipt` + `receipt_grep=tail` (citeste receipt-uri prin blocajul CDN + cap 10 annotations). Nu se re-incerca MCMT (regula 3-esecuri + 2 reale).
 ### item7m swap hibrid: Mohist 1.16.5 (dupa item7l)
 12. (2026-12-21) Research: **Mohist 1.16.5 = ACTIV** (mohistmc.com/downloads, GPL-3.0, build-uri 1.16.5-1237+, optimizari Paper revendicate dar FARA benchmark independent; Java 8/11 de verificat la boot) vs Magma 1.16.5 = EOL + AGPL (read-only) => **Mohist = candidatul de swap**. Task: (a) lineup Mohist 1.16.5 in hold.yml/lineup pe modurile owner + 14 pluginuri, aceeasi rampa 30,60,100,150, config declarat (spacing500+3G+allow-flight); (b) A/B acelasi set pe Arclight baseline (60 constant / 100 cade = referinta); (c) daca Mohist >= Arclight la boot+compat+60 playeri => candidat pentru best build; daca nu, ramane Arclight si cautam parghiile de pe main-thread (cele 4 semnaturi). Owner permite schimbul de hibrizi.
+
+
+## JNI-CULL — microbench findings closed (2026-12-27, owner: move to next Rust item)
+
+Synthetic kernel only; not the live server. Closed as follows:
+- Compute-dense kernel (32 sqrt steps per entity), checksums equal (523942):
+  Rust native (`target-cpu=native`) 55 ns vs Java 221 ns at 1M (run 52141983716);
+  Rust 81 vs Java 160 ns at 100k without native flag (run 52141809019).
+- Chunking 16k: Rust 55 -> 31 ns and Java 221 -> 127 ns at 1M (run 52142195799);
+  ratio unchanged (~4x), so the gain is not a cache artifact.
+- 16k padding between chunks doubles cost (65 vs 34 ns, runs 52142738922, 52142934259). Rejected.
+- Per-block native allocation: 16k 28 ns reproducible (52143146009, 52143485306);
+  8k, 64k, 1M per-block about 65 ns (52143353643). Not a general rule.
+- Sum loop inside timer is not the cause (FFI-only 74 ns, run 52144603657).
+- Downcall overhead is not the cause: kernel timed inside Rust reads 65 ns at 8k (run 52144913127).
+- Open: the 28-vs-65 ns spread between runs. Suspect runner host (CPU model not yet printed).
+  Not a server claim.
+
+Next Rust item (lane D, measured hot spot first): no port until a live profile shows a hot spot
+that matches this kernel shape. The server still has the login-failure blocker (core jar with owner set).

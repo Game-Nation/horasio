@@ -1219,3 +1219,9 @@ de două ori); două commit-uri identice = push reject → pull --rebase mereu
 - CONTROLUL MORT DE 3 ORI: modelul `*"$m_*"*` in case → bash citea variabila m_ → set -u oprea shell-ul instant, trap ERR nu apuca; minus-pair supravietuia DOAR pentru ca `*" $m-"*` (primul model) se potrivea intai. FIX: ${m} in ambele. Lectie: sub set -u, $m_ = m_ + nimic; intotdeauna ${m} in pattern-uri.
 - INFRA: (1) hold modpack = `gh release download mods` + owner_mod_set verify (fetch_server_mods.py refuza exit2 by design); (2) hold_notices.py = un notice per sectiune ===name=== din RAPORT (grep|head -8 publica doar randul1; artefactul 701MB = gazda blob EOF); (3) RAPORT tail in GITHUB_STEP_SUMMARY; (4) `ls|grep -q` sub pipefail =141 (teorie abandonata, cauza era m_).
 - Push discipline: pull --rebase inainte de fiecare push (al doilea agent impinge des), dispatch DOAR dupa ce head-ul are patch-ul (altfel 422 sau run pe vechi).
+
+
+## 2026-12-27 JNI-cull closure
+- Compute kernel: Rust ~2x (no native flag), ~4x at 1M with native flag; sums equal.
+- Spread 28-65 ns across runs is not Java sum loop, not JNI downcall, not padding, not alignment. Possibly runner host; unverified.
+- Do not repeat the chunk/padding/allocation sweeps. Next Rust work needs a live profile hot spot first.
