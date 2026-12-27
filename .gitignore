@@ -130,3 +130,6 @@ bench/lineup/modpack/
 CUANTIC*
 *CUANTIC*.json
 *.mrpack
+
+# Bench output: never committed (cleanup rule, 2026-12-27)
+bench/profile/

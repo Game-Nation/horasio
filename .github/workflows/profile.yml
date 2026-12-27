@@ -121,8 +121,8 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: commit the ranking
-        if: always()
+      - name: commit the ranking (disabled: bench output stays out of git)
+        if: false
         run: |
           set -uo pipefail
           # One account, several names: email decides attribution, name labels the work.
