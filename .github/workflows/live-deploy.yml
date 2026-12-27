@@ -1,6 +1,3 @@
-# LIVE DEPLOY pe self-hosted runner (hostul 169.58.65.236) — rs-93
-# mode=recon  : doar inventariază hostul — FĂRĂ modificări
-# mode=apply  : gate Rust final + binare + verificare
 name: "live-deploy (self-hosted)"
 concurrency:
   group: live-deploy
@@ -15,60 +12,48 @@ on:
         description: "recon | apply"
         type: string
         default: "recon"
-      public_port:
-        description: "poarta publică gate"
-        default: "25574"
-      backend_port:
-        description: "backend JVM (după rebind localhost)"
-        default: "25574"
 jobs:
   live:
     runs-on: self-hosted
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - name: WHICH-SHELL (Mohist sau CatServer?)
-        if: inputs.mode != 'x'
+      - name: RECON
+        if: ${{ inputs.mode == 'recon' }}
         run: |
           set +e
-          R(){ echo "::notice title=$1::$2"; }
-          cd /home/mcrunner/live-server 2>/dev/null || { R err "live-server lipsa"; exit 0; }
-          R shell-runlive "$(grep -vE '^\s*(#|$)' run-live.sh 2>/dev/null | tr '\n' ';' | cut -c1-800)"
-          R shell-jars "$(ls -la server.jar catserver.jar 2>/dev/null | tr '\n' ';')"
-          R shell-manifest "$(unzip -p server.jar META-INF/MANIFEST.MF 2>/dev/null | head -10 | tr '\n' ';' | cut -c1-600)"
-          R shell-mtimes "$(stat -c '%n %y' catserver.yml mohist-config catserver.jar 2>/dev/null | tr '\n' ';')"
-          R shell-banner "$(grep -im2 -E 'mohist|catserver|arclight|starting server' logs/latest.log 2>/dev/null | head -2 | tr '\n' ';' | cut -c1-500)"
+          echo "::notice title=java::$(pgrep -af 'java.*live-server' | head -1 | cut -c1-200)"
+          echo "::notice title=ports::$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-300)"
+          echo "::notice title=props::$(grep -E 'server-ip|server-port' /home/mcrunner/live-server/server.properties 2>/dev/null | tr '\n' ';')"
+          echo "::notice title=gate::$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)"
           exit 0
-      - name: APPLY v6 (atomic: gate validat INAINTE de kill, un singur boot, rollback automat)
-        if: inputs.mode == 'apply'
+      - name: APPLY
+        if: ${{ inputs.mode == 'apply' }}
         run: |
           set +e
-          R(){ echo "::notice title=$1::$2"; }
-          cd /home/mcrunner/live-server || { R err "live-server lipsa"; exit 0; }
-          mkdir -p "$HOME/oximc-bin"; cd "$HOME/oximc-bin"
+          cd /home/mcrunner/live-server || exit 0
+          mkdir -p "$HOME/oximc-bin"
           curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18003882022/zip" -o /tmp/a.zip
           python3 -m zipfile -e /tmp/a.zip "$HOME/oximc-bin" 2>/dev/null || unzip -o /tmp/a.zip -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && jar xf /tmp/a.zip)
           curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o "$HOME/oximc-bin/gate-rel"
-          head -c4 "$HOME/oximc-bin/gate-rel" 2>/dev/null | grep -q "$(printf '\x7fELF')" && cp "$HOME/oximc-bin/gate-rel" "$HOME/oximc-bin/oxi-ping-gate"
+          head -c4 "$HOME/oximc-bin/gate-rel" 2>/dev/null | grep -q $'\x7fELF' && cp "$HOME/oximc-bin/gate-rel" "$HOME/oximc-bin/oxi-ping-gate"
           GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
-          [ -n "$GT" ] && chmod +x "$GT" && file "$GT" 2>/dev/null | grep -qi elf && GT="$GT" || GT=""
-          R gate-bin "gasit: ${GT:-NICIUN binar valid ELF} | fisiere: $(find "$HOME/oximc-bin" -type f | tr '\n' ';' | cut -c1-300)"
-          if [ -z "$GT" ]; then R gate-missing "java ramane public direct (continuitate)"; exit 0; fi
-          # ATOMIC: un singur boot
+          [ -n "$GT" ] && chmod +x "$GT"
+          echo "::notice title=gate-bin::$GT"
+          [ -z "$GT" ] && exit 0
           sed -i 's/^server-ip=.*/server-ip=127.0.0.1/' server.properties
           OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
           pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
-          UP=0; for i in $(seq 1 90); do (ss -tln 2>/dev/null || netstat -tln 2>/dev/null) | grep -qE '127\.0\.0\.1:25574|\[::ffff:127\.0\.0\.1\]:25574' && UP=1 && break; sleep 10; done
+          UP=0; for i in $(seq 1 90); do (ss -tln 2>/dev/null) | grep -qE '127.0.0.1:25574|::ffff:127.0.0.1' && UP=1 && break; sleep 10; done
           if [ "$UP" = "1" ]; then
             pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-            nohup "$GT" "0.0.0.0:${{ inputs.public_port }}" "127.0.0.1:${{ inputs.backend_port }}" "OxiRP - cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
+            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
             sleep 3
-            (echo > /dev/tcp/127.0.0.1/${{ inputs.public_port }}) 2>/dev/null && PUB="PUBLIC-OK" || PUB="PUBLIC-ERR"
-            R gate-live "pid=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-120) | probe=$PUB | java=$(pgrep -f 'java.*live-server' | head -1) pe localhost"
+            echo "::notice title=gate-live::pid=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-120)"
           else
             sed -i 's/^server-ip=.*/server-ip=0.0.0.0/' server.properties
             OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
             pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
-            R boot-rollback "java nu a venit 15 min -> rollback 0.0.0.0 (continuitate)"
+            echo "::notice title=rollback::java nu a venit, public direct restaurat"
           fi
-          R ports-final "$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-400)"
+          echo "::notice title=ports-final::$((ss -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-300)"
           exit 0
