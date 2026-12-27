@@ -110,4 +110,23 @@ jobs:
           SOAK_BODY=/tmp/union-body.md SOAK_ISSUE=68 python3 tools/live/soak-post.py
           RC=$?
           echo "soak-post rc=$RC"
+          # Canal de rezerva: daca soak-post.py pica din orice motiv, aceeasi
+          # poveste pleaca direct prin API. Un monitor care tace nu e monitor.
+          if [ "$RC" != "0" ]; then
+            python3 - <<'EOF'
+import json, os, urllib.request
+body = open('/tmp/union-body.md', encoding='utf-8').read()
+tok = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or ""
+repo = os.environ.get("GITHUB_REPOSITORY", "Game-Nation/horasio")
+req = urllib.request.Request("https://api.github.com/repos/%s/issues/68/comments" % repo,
+    data=json.dumps({"body": body}).encode(), method="POST",
+    headers={"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json",
+             "User-Agent": "horasio-ci", "Content-Type": "application/json"})
+try:
+    r = urllib.request.urlopen(req, timeout=60)
+    print("rezerva: HTTP %s" % r.status)
+except Exception as e:
+    print("rezerva: esuat %r" % (e,))
+EOF
+          fi
           exit 0
