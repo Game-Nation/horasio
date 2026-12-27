@@ -1286,3 +1286,5 @@
 ## FIX133f (rs-101) — v5: artifact zip 18003882022 + release asset oxi-ping-gate direct + ELF-detect + probe public din sandbox
 
 ## DONE134 (2026-12-27, rs-104) — DECIZIE-FINALA.md: census complet 28+1 (100% toate proiectele Rust MC din lume monitorizate); max Rust = 3 straturi proprii; hybrid castigator D-012 = MOHIST+Rust (CatServer arhivat); REGULA PERMANENTA owner: VPS niciodata vechi — folder sters si build nou direct cu mods+pluginuri noi
+
+## DONE135 (2026-12-27, rs-105) — confirmare finala #68: rapid neatinse (4.11ms/0.108ms/3.5MB@100/leak+0.012), light=oximc 3-4MB vs Mohist 3.8GB, max-max=census 28+1; cunoscute onest: FINAL-FORM piese + gate/sync la APPLY
