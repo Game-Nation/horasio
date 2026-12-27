@@ -54,11 +54,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_HeightMapCodec_unpackMap(
         // scriem in long[] prin cast per valoare (0..511) -- identic cu lib
         let mask = (1u64 << 9) - 1;
         let epl = 7usize;
-        for i in 0..out_len as usize {
+        for (i, slot) in dst[..out_len as usize].iter_mut().enumerate() {
             let li = i / epl;
             let shift = (i % epl) * 9;
-            let v = ((src[li] as u64 >> shift) & mask) as i64;
-            dst[i] = v;
+            *slot = ((src[li] as u64 >> shift) & mask) as i64;
         }
         out_len
     }));
@@ -125,7 +124,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_palette_HeightMapCodec_getHeight(
     longs_len: i32,
     idx: i32,
 ) -> i32 {
-    if longs_len <= 0 || idx < 0 || idx >= 256 {
+    if longs_len <= 0 || !(0..256).contains(&idx) {
         return ERR_ARGS;
     }
     let rc = std::panic::catch_unwind(AssertUnwindSafe(|| {

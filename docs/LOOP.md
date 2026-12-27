@@ -481,3 +481,4 @@
 - heightmapSelfTest adaugat la NativeSelfTest (pack 256->37, unpack egal,
   getHeight(42) manual).
 - fix: pin-ul de iesire are nevoie de mut (E0596).
+- fix3: clippy manual Range::contains + needless_range_loop (iteratori).
