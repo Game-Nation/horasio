@@ -535,3 +535,17 @@
   capacity per sectiune (heap churn pe care GC-ul trebuie sa-l adune).
 - asteptare onesta: acelasi tip de castig ca la section_arena (2.80x pe
   churn), nu 2.80x pe unpack pur.
+
+## DONE87 (2026-12-27) — B: layout A/B paleta-in-arena = 0.22x — arena PIERDE pe sectiuni mici (numar onest)
+- PALETTE-ARENA-BENCH pe 512 runde x 2 KiB: heap 23.2 us total, arena
+  106.0 us => castig 0.22x (arena 5x MAI LENTA). Numar onest, public in
+  ::notice. Explicatie: handle-uri + tabel + release/compact per 2 KiB
+  costa mai mult decat malloc-ul de 2 KiB (juniper des accesorizat);
+  section_arena la 2.80x a masurat pe sectiuni de 8 KiB si CHURN real de
+  512 sectiuni/runda cu sute de alocari. La 1 alocare/runda nu-i nimic de
+  adunat => nu e kernel de sav pe sectiuni mici.
+- Consecinta scrisa: section_arena ramane pe CHURN REAL (sute de sectiuni
+  per save batch), nu pe sectiunea unica; codec-urile raman limba de
+  citire. Niciodata nu promovam un kernel pe un numar de sub 1x.
+- CI verde: jar ✓ cargo ✓ bridge ✓ profile ✓; CDN load inca bloc (ziua 2).
+- % functional: ~85%.
