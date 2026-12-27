@@ -500,3 +500,13 @@
   din chunkul viu la sav, toate dupa TIP (SRG-proof), toate cu contoare in
   wiringSelfTest. Asteapta fereastra CDN pentru boot-proof (ziua 2 bloc).
 - % functional: ~85%.
+
+## START86 (2026-12-27) — B: kernii de sav citesc lumea vie; urmatorul inel = masurare PALETA pe fluxul real (benchmark sintetic A/B)
+- cu CDN blocat ziua 2, masuram ce putem masura LOCAL: bench A/B palete —
+  kernelul #20 vs Java-trivial pe 512 sectiuni x bits 4/8/13 (exact acelasi
+  identity ca la section_arena bench). Exemplu de benchmark in
+  native/kernels/palette_codec/examples/ -- ruleaza in CI (cargo bench-style
+  prin test + afisare in log), da NUMARUL de castig nativ vs trivial.
+- pas CI nou: "palette_codec kernel vs trivial (ns/section)" in
+  kernel-tests.yml, in stilul cull_bench (::notice pentru fiecare bitwidth,
+  assert paritate si pe datele bench).
