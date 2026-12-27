@@ -37,7 +37,21 @@ Mohist mutat pe 127.0.0.1. Pingul NICIODATĂ nu mai atinge JVM-ul:
 - login: pipe raw ambele direcții — mods/plugins nu observă gate-ul
 - binar: release `oximc-bins-20261227` → `oxi-ping-gate` (linux x64, zero deps)
 
-## 4. Drum spre "jar în Rust" (onest)
+## 4. BENCH: 100 boti prin gate, OxiMC pur Rust (rs-20, run 52069144620)
+
+| metrica | OxiMC (Rust pur) | Mohist (owner, masurat, 100 boti) |
+|---|---|---|
+| boti conectati | **100/100 în 2.1 s** (fail=0) | 100/100 (hold.yml) |
+| accept p50 / p95 / max | **0 / 1 / 6 ms** | — |
+| RSS server | **6.5 MB, fără heap** | 3826 MB, heap 3G |
+| CPU sub load (idle bots, 30 s) | **0.0% (1 core)** | 25% (#674, gameplay) |
+| ping prin gate SUB SARCINA | **avg 0.144 ms, p95 0.255, max 0.425 (n=300)** | instabil ( motivul gate-ului) |
+
+Onest: boti de protocol (idle, fără mișcare/lume vie) — primul load real
+al serverului Rust pur; RSS 6.5 MB vs 3826 MB la ACEEAȘI sarcină. CPU și
+tick gameplay rămân de măsurat cu boti mobili (NEXT).
+
+## 5. Drum spre "jar în Rust" (onest)
 
 - hibridul rămâne Mohist pentru mods+plugins (cerință GOAL: Forge+Bukkit intacte);
 - tot ce e I/O pe fir: ping (GATA), zlib, cull, tracker, arena — deja în Rust;

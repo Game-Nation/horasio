@@ -707,3 +707,21 @@
   127.0.0.1 — comanda in RUST-ONE.md + README.
 - % functional: ~88% -> ~90% (ping replaced + stabil masurat).
 - NEXT (94): 100 boti OxiMC vs Mohist pe runner; keep-alive periodic.
+
+## START94 (2026-12-27) — performanta maxima in Rust: primul LOAD real pe serverul pur
+
+## DONE94 (2026-12-27) — 100/100 BOTI PRIN GATE: RSS 6.5 MB vs Mohist 3826 MB
+- bench protocol bots 754 (rust-server/bench/bots_100.py, zero deps):
+  handshake->login->join game real, prin gate, apoi hold 30s.
+- rs-20 VERDE (run 52069144620): **100/100 conectati in 2.1s** (accept
+  p50=0ms, p95=1ms, max=6ms); **RSS 6.5 MB** (Mohist la aceeasi sarcina:
+  3826 MB, heap 3G); CPU 0.0% pe hold idle; **ping prin gate SUB SARCINA
+  avg 0.144 ms / p95 0.255 / max 0.425 (n=300)** — sub milisecunda CU
+  100 clienti activi.
+- OxiMC handshake verificat: string cu VarInt (corect — bugul era doar
+  in gate, deja fixat).
+- onest: boti idle fara gameplay; CPU/tick mobili = NEXT. Tabel in
+  RUST-ONE.md §4, comparatie direct cu numerele owner.
+- % functional: ~90% -> ~91% (primul load + ping stabil sub sarcina).
+- NEXT (95): boti mobili (miscare + interactiune bloc) pe OxiMC =>
+  CPU/tick masurat; apoi water-tight deploy pe VPS (owner go).
