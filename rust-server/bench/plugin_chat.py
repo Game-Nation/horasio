@@ -97,10 +97,6 @@ def main():
     s = socket.create_connection((HOST, PORT), timeout=20)
     comp = [None]
 
-    def send(body):
-        f = body if comp[0] is None else (
-            varint(0) + body)  # small frames: declared 0 + plain
-
     hs = varint(754) + mstr(HOST) + int(PORT).to_bytes(2, "big") + varint(2)
     s.sendall(pkt(varint(0x00) + hs))
     s.sendall(pkt(varint(0x00) + mstr(USER)))
@@ -122,17 +118,16 @@ def main():
     sys.stderr.write("PLUGIN-DIAG login success, in play state (thr=%r)\n" % comp[0])
 
     def send_play(body):
-        outer = varint(len(body)) + body
+        # framing = send_pkt din celelalte bench-uri: outer length ACOPERA
+        # (declared + data); fara el serverul citeste lungime 0 si arunca frame-ul.
         if comp[0] is None:
-            s.sendall(outer)
+            s.sendall(varint(len(body)) + body)
         else:
-            plain = outer
-            if len(plain) < comp[0]:
-                s.sendall(varint(0) + plain)
+            if len(body) < comp[0]:
+                payload = varint(0) + body
             else:
-                import zlib as z
-                cz = z.compress(plain)
-                s.sendall(varint(len(plain)) + cz)
+                payload = varint(len(body)) + zlib.compress(body)
+            s.sendall(varint(len(payload)) + payload)
 
     # run commands, each through a fresh frame scan for 0x0E
     results = {}

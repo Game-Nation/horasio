@@ -1183,3 +1183,8 @@
 - % ~99.9%. NEXT (120): redstone (MCHPRS MIT) sau evenimente plugin suplimentare.
 
 ## FIX119 (2026-12-27) — E0596: system_message(&self) -> &mut self (send cere &mut)
+
+## FIX119b (2026-12-27) — bench /ping fara raspuns: send_play uita prefixul outer length
+- rs-78: join OK (thr=256) dar /ping NO REPLY — send_play trimitea varint(0)+plain FARĂ
+  outer length (serverul citea lungime 0 = frame gol). Fix = send_pkt din celelalte
+  bench-uri: outer = varint(len(declared+data)) + declared + data.
