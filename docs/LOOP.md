@@ -635,3 +635,15 @@
 - % functional: ~86% -> ~88% (primul client real pe serverul Rust).
 - NEXT (92): keep-alive periodic + benchmark 100 boti OxiMC vs Mohist pe
   runner; paralel: reducere memorie (RSS) masurata la acelasi load.
+
+### REGULA STATULUI — PAS 0 (adăugat 2026-12-27, sesizare owner: diff +5200/-242 vizibil în Arena)
+- CAUZA: platforma poate reseta git-ul local pe baza sesiunii între ture
+  (HEAD -> d926d76) păstrând fișierele din snapshot => panoul Diff din
+  Arena arată fișiere-vs-HEAD (pare muncă "ne-push-uită"). Owner: NU are
+  voie să mai apară niciodată.
+- PAS 0 obligatoriu la începutul FIECĂREI replici: `git fetch origin` ->
+  dacă files-vs-origin-tip = 0 inserții (nimic local mai nou) -> `git
+  reset --hard origin/arena/6a72ba04-horasio`; apoi abia se lucrează.
+  Astfel HEAD == push == fișiere în permanență => Diff = 0 permanent.
+- Munca e mereu salvată pe GitHub (commit+push înainte de sfârșitul
+  turei + tags/releases), deci resetul nu poate pierde nimic.
