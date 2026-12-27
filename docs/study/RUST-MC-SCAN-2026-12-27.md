@@ -52,3 +52,12 @@ Most relevant to our goal (Forge 1.16.5 hybrid with Bukkit plugins, Rust for spe
 | rorychatt/rustmc-server | 2 | MIT | Rust server with Paper plugin compatibility | MIT; check whether it runs 1.16.5 before any use |
 
 Still no server that runs Forge 1.16.5 with Rust in the tick path. Next: read gatotkacas's JNI boundary code (MIT) and list the calls that cross it, then decide what to reimplement for our tick path.
+
+## Pass 3: gatotkacas JNI boundary (MIT, read via GitHub API, no code copied)
+
+- Rust side (`native/culling-rs/src/lib.rs`, jni crate): four exported functions, `shouldCull` (one entity), `shouldCullBatch` (arrays in, new boolean[] out), `shouldCullBatchInto` (writes into a caller array), `shouldCullBatchIntoDirect` (DirectByteBuffer in/out, avoids array copies).
+- The kernel itself is one comparison per entity: `distance > max && speed < thr && cos < thr`. Work per item is tiny, so the JNI call and copy cost is what decides speed. This is the main lesson.
+- Java side (`NativeBridge`, `NativeCulling`): loads `libculling_rs.so` from a natives folder, falls back to Java when the library is missing or fails to load, can download the library with a SHA-256 check. The fallback path is the design to keep.
+- Gain: none stated in the repo, none measured by us. Do not claim one.
+
+Reimplementation plan for our tick path (not started, no code yet): (1) keep the Java fallback as the default; (2) measure Java loop vs direct-buffer Rust batch on the same input, in the same JVM, before any live change; (3) only if the Rust batch wins with the copy cost included, move it into the tick path.
