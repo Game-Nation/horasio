@@ -106,10 +106,10 @@ pub fn frame_zlib(id: i32, body: &[u8]) -> Vec<u8> {
         n
     };
     let mut inner = Vec::with_capacity(zlen + 5);
-    push_varint(&mut inner, body.len() as i32);
-    push_varint(&mut inner, id);
+    write_varint(&mut inner, body.len() as i32);
+    write_varint(&mut inner, id);
     inner.extend_from_slice(&zbuf[..zlen]);
-    push_varint(&mut out, inner.len() as i32);
+    write_varint(&mut out, inner.len() as i32);
     out.extend_from_slice(&inner);
     out
 }
