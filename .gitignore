@@ -130,3 +130,6 @@ bench/lineup/modpack/
 CUANTIC*
 *CUANTIC*.json
 *.mrpack
+bench/jni-cull/rust/target/
+bench/jni-cull/out/
+bench/jni-cull/result.txt

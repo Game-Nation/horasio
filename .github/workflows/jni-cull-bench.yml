@@ -1,0 +1,40 @@
+name: jni cull bench (Java heap vs native vs Rust FFI)
+
+# Same input, same JVM, four arms. Measures ns per entity (median of reps).
+# Runs on push to the branch when bench/jni-cull changes, or manually.
+on:
+  push:
+    paths:
+      - "bench/jni-cull/**"
+      - ".github/workflows/jni-cull-bench.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "22"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build rust cdylib
+        working-directory: bench/jni-cull/rust
+        run: cargo build --release
+      - name: compile and run bench
+        working-directory: bench/jni-cull
+        run: |
+          javac -d out Bench.java
+          java --enable-native-access=ALL-UNNAMED -cp out Bench 100000 7 rust/target/release/libcull_rs.so | tee result.txt
+          java --enable-native-access=ALL-UNNAMED -cp out Bench 1000000 7 rust/target/release/libcull_rs.so | tee -a result.txt
+      - name: summary
+        run: cat bench/jni-cull/result.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jni-cull-result
+          path: bench/jni-cull/result.txt
