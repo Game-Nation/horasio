@@ -36,19 +36,22 @@ public final class NoCopyBench {
 
         long sink = 0;
         for (int w = 0; w < warm; w++) {
-            if (mode.equals("java")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
+            if (mode.equals("java") || mode.equals("javak")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
+            if (mode.equals("rustk")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
             if (mode.equals("rustbulk")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
-            else if (!mode.equals("java")) { sink += nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
+            else if (!mode.equals("java") && !mode.equals("javak") && !mode.equals("rustk")) { sink += nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
         }
         double[] tj = new double[reps], tr = new double[reps];
         long kj = 0, kr = 0;
         for (int k = 0; k < reps; k++) {
             long t0 = System.nanoTime();
-            if (mode.equals("java")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kj = PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
+            if (mode.equals("javak")) { kj = PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
+            else if (mode.equals("java")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kj = PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
             tj[k] = (System.nanoTime() - t0) / (double) n;
             t0 = System.nanoTime();
-            if (mode.equals("rustbulk")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kr = ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
-            else if (!mode.equals("java")) { kr = nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
+            if (mode.equals("rustk")) { kr = ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
+            else if (mode.equals("rustbulk")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kr = ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
+            else if (!mode.equals("java") && !mode.equals("javak") && !mode.equals("rustk")) { kr = nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
             tr[k] = (System.nanoTime() - t0) / (double) n;
         }
         Arrays.sort(tj); Arrays.sort(tr);
