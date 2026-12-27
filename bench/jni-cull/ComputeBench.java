@@ -41,13 +41,13 @@ public final class ComputeBench {
                 FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE));
         long sink = 0;
         for (int w = 0; w < warm; w++) {
-            sink += mode.equals("java") ? javaKernel(d, s, c, hout, n, 1.0) : rustKernel(h, nd, ns, nc, no, n, 1.0);
+            sink += mode.equals("java") ? javaKernel(d, s, c, hout, n, 0.6) : rustKernel(h, nd, ns, nc, no, n, 0.6);
         }
         double[] t = new double[reps];
         long k = 0;
         for (int q = 0; q < reps; q++) {
             long t0 = System.nanoTime();
-            k = mode.equals("java") ? javaKernel(d, s, c, hout, n, 1.0) : rustKernel(h, nd, ns, nc, no, n, 1.0);
+            k = mode.equals("java") ? javaKernel(d, s, c, hout, n, 0.6) : rustKernel(h, nd, ns, nc, no, n, 0.6);
             t[q] = (System.nanoTime() - t0) / (double) n;
         }
         java.util.Arrays.sort(t);
