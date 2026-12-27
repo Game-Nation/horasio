@@ -31,13 +31,15 @@ jobs:
         run: |
           set +e
           cd rust-server
-          cargo test --release 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tee /tmp/tests.out | tail -6
+          cargo test --release 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > /tmp/tests.out
           TR=${PIPESTATUS[0]}
           echo "TEST_RC=$TR" >> "$GITHUB_ENV"
-          TF=$(grep -aE "test result:|FAILED|panicked|failures:" /tmp/tests.out | head -2 | tr '\n' ' ' | cut -c1-200)
+          echo "test rc=$TR"; tail -20 /tmp/tests.out
+          TF=$(grep -aE "^error|error\[|test result:|FAILED|panicked|failures:" /tmp/tests.out | head -3 | tr '\n' ' ' | cut -c1-260)
           echo "::notice::test rc=$TR ${TF}"
+          if [ "$TR" != "0" ]; then echo "::error::testele au esuat (rc=$TR)"; fi
       - name: porneste OxiMC + Ping Gate (in fata lui)
-        if: env.BUILD_RC == '0'
+        if: env.BUILD_RC == '0' && env.TEST_RC == '0'
         run: |
           nohup rust-server/target/release/oxi-mc-server 127.0.0.1:25566 > /tmp/oximc.log 2>&1 &
           echo $! > /tmp/oximc.pid
