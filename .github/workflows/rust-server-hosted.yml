@@ -203,6 +203,12 @@ jobs:
             head -3 /tmp/launch.out
             cp /tmp/oximc-launcher.jar "$GITHUB_WORKSPACE/oximc-launcher.jar"
           fi
+      - name: SYSCALLS - batch writer (Valence-style), syscw pe fir
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/join_syscalls.py 2>&1 | tee /tmp/sysc.out
+          echo "::notice::SYSCALLS: spawn burst = ${SYSCW_SPAWN:-?} write-syscalls (per-packet flush ar fi ~106)"
       - name: artefact binare (serverul Rust + ping gate + launcher jar)
         if: env.BUILD_RC == '0'
         uses: actions/upload-artifact@v4
@@ -241,6 +247,7 @@ jobs:
             echo '--- stress (storm+junk) ---'; tail -6 /tmp/stress.out 2>/dev/null
             echo '--- scaling (5 ca 1) ---'; tail -8 /tmp/scale.out 2>/dev/null
             echo '--- cost curve (1/5/20/50) ---'; tail -10 /tmp/curve.out 2>/dev/null
+            echo '--- syscalls (batch writer) ---'; tail -4 /tmp/sysc.out 2>/dev/null
             echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
             echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
             echo '--- bot ---'; tail -6 /tmp/bot.out 2>/dev/null

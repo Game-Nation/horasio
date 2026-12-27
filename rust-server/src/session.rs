@@ -32,6 +32,9 @@ pub struct Session {
     /// new column, its data goes out immediately -- exploration without a
     /// generation spike, the thing that drops hybrids to 5 TPS.
     pub sent_chunks: std::collections::HashSet<(i32, i32)>,
+    /// Coalesced outbound frames (the batching pattern from Valence): many
+    /// packets, one write syscall. Flushed at dispatch boundaries.
+    pub out: Vec<u8>,
 }
 
 /// The practice zombie: type id from the 1.16.2+ entity registry (the same
@@ -92,15 +95,29 @@ impl Session {
             player_pos: std::sync::Arc::new(std::sync::Mutex::new((8.5, 5.0, 8.5))),
             running: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
             sent_chunks: std::collections::HashSet::new(),
+            out: Vec::with_capacity(64 * 1024),
         }
     }
 
     fn send(&mut self, id: i32, body: &[u8]) -> std::io::Result<()> {
         use crate::proto::frame;
         let packet = frame(id, body);
+        if self.out.len() + packet.len() > 262_144 {
+            self.flush_out()?;
+        }
+        self.out.extend_from_slice(&packet);
+        Ok(())
+    }
+
+    /// One syscall for everything queued since the last dispatch boundary.
+    fn flush_out(&mut self) -> std::io::Result<()> {
+        if self.out.is_empty() {
+            return Ok(());
+        }
         let mut s = self.stream.lock().unwrap();
-        s.write_all(&packet)?;
-        s.flush()
+        let res = s.write_all(&self.out).and_then(|_| s.flush());
+        self.out.clear();
+        res
     }
 
     /// The whole conversation. Returns when the client leaves or the stream ends.
@@ -112,7 +129,10 @@ impl Session {
         loop {
             let (id, body) = match read_packet(&mut reader)? {
                 Some(p) => p,
-                None => return Ok(()),
+                None => {
+                    self.flush_out()?;
+                    return Ok(());
+                }
             };
             match self.state {
                 State::Handshaking => self.on_handshake(id, &body)?,
@@ -120,6 +140,7 @@ impl Session {
                 State::Login => self.on_login(id, &body)?,
                 State::Play => self.on_play(id, &body)?,
             }
+            self.flush_out()?;
             if self.state == State::Play && self.last_keepalive.elapsed().as_secs() >= 10 {
                 let mut b = Vec::new();
                 write_long(&mut b, self.last_keepalive.elapsed().as_secs() as i64);
@@ -333,6 +354,8 @@ impl Session {
         // Players hit it and the hurt status comes back with no artificial
         // delay: the whole round trip is one socket write.
         self.spawn_zombie()?;
+        // The whole spawn burst (~100 packets) leaves in ONE write syscall.
+        self.flush_out()?;
 
         // The tick loop: a 20 TPS thread per session. Every tick the zombie
         // walks one step toward the player (clientbound 0x28), and every 20
