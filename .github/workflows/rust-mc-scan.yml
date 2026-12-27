@@ -1,0 +1,34 @@
+name: rust minecraft scan (GitHub API, read-only)
+
+# Lists public GitHub repos about Minecraft written in Rust, plus Forge/ForgeRust
+# related ones, into a CSV artifact. Read-only: no jars, no secrets written.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: query repos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          : > out/rust-mc-repos.csv
+          echo "full_name,stars,license,pushed_at,url" >> out/rust-mc-repos.csv
+          for q in "minecraft+language:Rust" "minecraft+server+language:Rust" "minecraft+forge+rust" "forgerust+minecraft" "minecraft+protocol+language:Rust"; do
+            gh api -X GET search/repositories -f q="$q" -f per_page=50 -f sort=stars \
+              -q '.items[] | [.full_name, .stargazers_count, (.license.spdx_id // "none"), .pushed_at, .html_url] | @csv' \
+              >> out/rust-mc-repos.csv || echo "query failed: $q" >&2
+          done
+          sort -u -o out/rust-mc-repos.csv out/rust-mc-repos.csv
+          wc -l out/rust-mc-repos.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-mc-scan
+          path: out/rust-mc-repos.csv
