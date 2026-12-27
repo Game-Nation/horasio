@@ -172,6 +172,12 @@ jobs:
           set +e
           BENCH_PORT=25565 SCALE_HOLD=10 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/scaling.py 2>&1 | tee /tmp/scale.out
           echo "::notice::SCALING: 4 jucatori in plus = ${SCALE_DM:-?} MB si ${SCALE_DC:-?}% CPU (tel: 5 sa consume ca 1)"
+      - name: COST CURVE - 1/5/20/50 jucatori, cost per cap sa scada
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 SCALE_HOLD=8 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/cost_curve.py 2>&1 | tee /tmp/curve.out
+          echo "::notice::CURVE: per-cap la 50 = ${CURVE_50_RSS:-?} MB ${CURVE_50_CPU:-?}% — de ${CURVE_DROP:-?}x mai ieftin per cap decat la 1"
       - name: artefact binare (serverul Rust + ping gate)
         if: env.BUILD_RC == '0'
         uses: actions/upload-artifact@v4
@@ -194,6 +200,7 @@ jobs:
           if [ -n "$LEAK_DELTA_MB" ]; then echo "::notice::VERDICT CLASE: leak join/leave delta=${LEAK_DELTA_MB}MB la 200 cicluri (Mohist: creste MB/ciclu) | explorare: ${STREAM_CHUNKS} chunkuri streamed, CPU ${STREAM_CPU}% (Mohist: TPS 5 la explorare)"; fi
           if [ -n "$AFTER_PING" ]; then echo "::notice::VERDICT STRESS: 100 loginuri paralele in ${STORM_WALL}s (p95 ${STORM_P95}ms) + 500 conexiuni junk (RSS gate ${JUNK_GATE_MB}MB) -> ping dupa: ${AFTER_PING} ms — portul public rezista"; fi
           if [ -n "$SCALE_DM" ]; then echo "::notice::VERDICT SCALING: 1 jucator=${SCALE_1}MB | 5 jucatori=${SCALE_5}MB | marginal 4 extra: ${SCALE_DM}MB ${SCALE_DC}% CPU"; fi
+          if [ -n "$CURVE_DROP" ]; then echo "::notice::VERDICT CURVE: cost per cap SCADE pe masura ce vin mai multi — la 50: ${CURVE_50_RSS}MB ${CURVE_50_CPU}% per cap (${CURVE_DROP}x mai ieftin) — 5 = ca 1 SAU MAI PUTIN"; fi
           if [ "$SPAWN" -ge 1 ] && [ -z "$PING_AVG" ]; then echo "::notice::VERDICT: spawn prin gate OK, dar timing ping a esuat — vezi pasul ping"; fi
           if [ "${SPAWN:-0}" = "0" ]; then echo "::notice::VERDICT: clientul NU a trecut prin gate — vezi bot.out"; fi
           {
@@ -207,6 +214,7 @@ jobs:
             echo '--- leak+stream (clase hibride) ---'; tail -8 /tmp/leak.out 2>/dev/null
             echo '--- stress (storm+junk) ---'; tail -6 /tmp/stress.out 2>/dev/null
             echo '--- scaling (5 ca 1) ---'; tail -8 /tmp/scale.out 2>/dev/null
+            echo '--- cost curve (1/5/20/50) ---'; tail -10 /tmp/curve.out 2>/dev/null
             echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
             echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
             echo '--- bot ---'; tail -6 /tmp/bot.out 2>/dev/null
