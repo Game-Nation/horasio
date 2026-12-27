@@ -492,3 +492,11 @@
 - CDN inca bloc la 00:14 UTC (ziua 2) — load singurul fail, neatinse 3 cale.
 - fix: metoda shadowHeightMaps + accessori nu se inserasera (ancor gresit
   dupa reset) — compilarea a prins simbolurile lipsa; completate.
+
+## DONE85 (2026-12-27) — B: umbra pe heightmap real compilata in jar — toate 3 tipurile mari de sav umbrite
+- CI pe 811f042: jar ✓ (shadowHeightMaps compilat), bridge ✓, cargo/fetch ✓.
+- Roata completa pe calea de sav 1.16.5: NIBBLE-uri de lumina (kernel #19),
+  PALETA blocurilor (kernel #20), HEIGHTMAP (kernel #21) — toate 3 citite
+  din chunkul viu la sav, toate dupa TIP (SRG-proof), toate cu contoare in
+  wiringSelfTest. Asteapta fereastra CDN pentru boot-proof (ziua 2 bloc).
+- % functional: ~85%.
