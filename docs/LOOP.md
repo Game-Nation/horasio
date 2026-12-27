@@ -579,3 +579,11 @@
 - prag real: la 64 de sectiuni in coada, umbra ruleaza batch-ul singur pe
   threadul de sav (comportamentul promotiei); prag tunabil prin
   oxi.shadow.batchThreshold; outside-lock la rulare.
+
+## DONE89 (2026-12-27) — B: cititoarea de sav activa — umbra ruleaza batch la prag, in jar (verde)
+- CI pe 37879a0: jar ✓ (prag 64 + auto-run compilat), bridge ✓, cargo ✓.
+- Comportamentul promotiei acum in cod: sav -> coada -> prag 64 ->
+  runBatch pe threadul de sav (outside lock) -> arena 4 MiB churn real.
+  Contoare batch la wiringSelfTest. CDN load inca bloc (ziua 3), cache
+  plantat; la primul boot verde vedem batchuri reale.
+- % functional: ~85%.
