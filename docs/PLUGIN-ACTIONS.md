@@ -53,3 +53,22 @@ ImageMaps, Spigot-CommandSigns, skript-gui, PlugManX, spark, IronDoors, Infinity
 KlemmsPlugins, nCore, ConsoleSpamFix-scot, Updater.
 
 ## BILANȚ: 76 → 64 jars (−15 scose, −1 înlocuit, +4 adăugate), minus dublurile de nume din listă.
+
+## TURA 2 — tăieri profunde la cererea ownerului (rs-84, căutări făcute)
+
+| Jar | Verdict | Dovada/dl-ce |
+|---|---|---|
+| Infinity-Filter | **SCOT** | NU e chat filter — e **reverse-proxy anti-DDoS PLĂTIT (10€/lună)** care rulează ca serviciu extern; fără abonament jar-ul nu face nimic. Gate-ul nostru Rust face deja proxy+compresie la poartă |
+| Multiverse-Core + Inventories | **SCOT ×2** | server single-world; spawn = EssentialsXSpawn (**RE-INTRĂ**, mic) + /spawn nativ rs-80 |
+| FindPlayer | **SCOT** | EssentialsX are /list /tpa |
+| Updater | **SCOT** | doar update-checker |
+| PlugManX | **SCOT** | tool de dev; restart-ul e suficient |
+| spark | **SCOT** | doar debugging (re-adăugi când profilizezi) |
+| nuvotifier + VotingPlugin | **SCOT (condiționat)** | doar dacă ai site-uri de voting configurate; când le setezi, le pui înapoi |
+| GPS | **SCOT (condiționat)** | dacă nu-l folosești în RP; EssentialsX compass acoperă parțial |
+| IronDoors | **SCOT** | flavor minor |
+| **NexEngine** | **ȚINE!** | CONFIRMAT: e LIBRARIA de care Depinde DecentHolograms (fără ea hologramele mor) — scot doar dacă renunți și la DecentHolograms |
+| **Resources** | **ȚINE (condiționat)** | căutare = plugin nedicumentat public; pare din suite-ul custom RP (Robbery/Taxi/nCore/Klemms) — nu-l ating fail-closed ca să nu rup suite-ul; confirmi dacă e folosit |
+| ServerBooster / CraftingStore / PuzzlePayday | **condiționat** | Booster: doar la evenimente; CraftingStore: doar când magazinul web e live; PuzzlePayday: doar dacă dai salarii |
+
+**Bilanț tura 2: 64 → 55 jars** (−10, +1 EssentialsXSpawn), min 51 dacă confirmi că nici condiționatele nu-s folosite.

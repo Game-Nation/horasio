@@ -1241,3 +1241,5 @@
 - 4 ADAUGATE: CoreProtect, DiscordSRV, Plan, Jobs Reborn. BILANȚ: 76 → 64 jars.
 - Hold cu mods (52169343457) încă în curs la închiderea turei — verdict în 124.
 - % ~99.9%. NEXT (124): verdict hold + events plugin.
+
+## DONE124 (2026-12-27) — tura 2 de tăieri la cererea ownerului: 64→55 jars (Infinity-Filter = proxy anti-DDoS plătit SCOT; Multiverse ×2 SCOT single-world; NexEngine = dependința DecentHolograms ȚINUT; Resources = suite custom condiționat)
