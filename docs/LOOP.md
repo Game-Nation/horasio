@@ -1042,3 +1042,13 @@
   se incurca: github.io e oglinda cu noile asseturi, vercel e statusul lor.
 - % functional: ~99.8% (neschimbat).
 - NEXT (113): worldgen wiring / redstone.
+
+## EPILOG 112 (2026-12-27, aceeasi tura) — pagina github.io BLOCATA de protection + PR #70 catre main
+- Deploy-pages run 52148027116 -> FAILURE: environment github-pages are custom branch
+  policies (doar main), tag-urile sunt respinse; tokenul nu are admin (topics /
+  branch-policies POST / pages PUT = 403). Nu se reia — cauza e drepturile, nu codul.
+- **Pagina de proiect GitHub afiseaza README-ul din MAIN** — acolo era tot versiunea
+  veche (fara logo/hero/promisiune/tabel). Actiune reala: PR #70 (arena/6a72ba04 ->
+  main) cu EXACT 3 fisiere: README.md + site/img/logo.png + site/img/hero-rust-server.jpg.
+  Dupa merge (owner/agent-2), pagina proiectului arata logo + hero + tabel + promisiune.
+- Conformitate lane pastrata: nu am atins main direct; PR necesita merge explicit.
