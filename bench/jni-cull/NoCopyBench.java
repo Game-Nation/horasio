@@ -34,6 +34,13 @@ public final class NoCopyBench {
         MethodHandle h = Linker.nativeLinker().downcallHandle(sl.find("cull_heavy").orElseThrow(),
                 FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE));
 
+        // resident: full-size native buffers, staged ONCE outside the timer
+        MemorySegment rd = arena.allocate((long) n * 8, 8), rs = arena.allocate((long) n * 8, 8), rc = arena.allocate((long) n * 8, 8);
+        MemorySegment ri = arena.allocate((long) n * 4, 4), ro = arena.allocate(n, 8);
+        MemorySegment.copy(fd, 0, rd, JAVA_DOUBLE, 0, n);
+        MemorySegment.copy(fs, 0, rs, JAVA_DOUBLE, 0, n);
+        MemorySegment.copy(fc, 0, rc, JAVA_DOUBLE, 0, n);
+        MemorySegment.copy(fi, 0, ri, JAVA_INT, 0, n);
         long sink = 0;
         for (int w = 0; w < warm; w++) {
             if (mode.equals("java") || mode.equals("javak")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
@@ -49,14 +56,27 @@ public final class NoCopyBench {
             else if (mode.equals("java")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kj = PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
             tj[k] = (System.nanoTime() - t0) / (double) n;
             t0 = System.nanoTime();
-            if (mode.equals("rustk")) { kr = ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
+            if (mode.equals("rustres")) { kr = resident(h, rd, rs, rc, ri, table, nt, ro, n); }
+            else if (mode.equals("rustk")) { kr = ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
             else if (mode.equals("rustbulk")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kr = ChunkBench.chunked(h, d, s, c, idx, table, nd, ns, nc, ni, nt, no, n); }
-            else if (!mode.equals("java") && !mode.equals("javak") && !mode.equals("rustk")) { kr = nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
+            else if (!mode.equals("java") && !mode.equals("javak") && !mode.equals("rustk") && !mode.equals("rustres")) { kr = nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
             tr[k] = (System.nanoTime() - t0) / (double) n;
         }
         Arrays.sort(tj); Arrays.sort(tr);
         System.out.printf("NOCOPY-ISO mode=%s n=%d chunk=%d reps=%d java-tick median %.3f ns/entity; rust-nocopy-tick median %.3f ns/entity; sums %d %d; sink %d%n",
                 mode, n, CH, reps, tj[reps / 2], tr[reps / 2], kj, kr, sink);
+    }
+
+    // resident: native inputs already filled; per chunk only the FFI call + sum (no copies inside the timer)
+    static long resident(MethodHandle h, MemorySegment d, MemorySegment s, MemorySegment c, MemorySegment idx, double[] table,
+                         MemorySegment nt, MemorySegment out, int n) throws Throwable {
+        long k = 0;
+        for (int off = 0; off < n; off += CH) {
+            int m = Math.min(CH, n - off);
+            h.invokeExact(d.asSlice((long) off * 8), s.asSlice((long) off * 8), c.asSlice((long) off * 8), idx.asSlice((long) off * 4), nt, out.asSlice(off), (long) m, 32.0, 0.08, 0.2);
+            for (int i = 0; i < m; i++) k += out.get(JAVA_BYTE, off + i);
+        }
+        return k;
     }
 
     static long nocopy(MethodHandle h, double[] fd, double[] fs, double[] fc, int[] fi, double[] table,
