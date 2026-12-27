@@ -28,13 +28,6 @@ fn write_uniform_section(out: &mut Vec<u8>, block_count: u16, state: i32) {
     write_varint(out, 0); // data array length: 0 longs
 }
 
-/// A section that is entirely one biome. Same shape as a block section.
-fn write_uniform_biome(out: &mut Vec<u8>, biome: i32) {
-    out.push(0); // bits per biome
-    write_varint(out, biome);
-    write_varint(out, 0);
-}
-
 /// Heightmap NBT. The client uses MOTION_BLOCKING to decide what to render above
 /// and to place the player. Nine bits per column, 256 columns, packed into
 /// longs, 7 columns per long.
@@ -45,21 +38,18 @@ fn write_heightmaps(out: &mut Vec<u8>, surface_y: &[u8; 256]) {
     out.extend_from_slice(&[0x00, 0x00]); // name: empty
     for name in ["MOTION_BLOCKING", "WORLD_SURFACE"] {
         out.push(0x0C); // TAG_Long_Array
-        write_varint(out, name.len() as i32);
+        out.extend_from_slice(&(name.len() as u16).to_be_bytes());
         out.extend_from_slice(name.as_bytes());
-        // 256 entries of 9 bits = 2304 bits = 36 longs
-        write_varint(out, 36);
-        let mut longs = [0i64; 36];
+        // 256 entries of 9 bits, 7 per long = 37 longs. Entries never cross a
+        // long boundary: the client unpacks 7 columns per long, high bits
+        // first, and refuses a stream that straddles.
+        out.extend_from_slice(&37i32.to_be_bytes());
+        let mut longs = [0i64; 37];
         for (i, y) in surface_y.iter().enumerate() {
             let value = (*y as u64) & 0x1FF;
-            let bit = i * 9;
-            let word = bit / 64;
-            let offset = bit % 64;
+            let word = i / 7;
+            let offset = (i % 7) * 9;
             longs[word] |= (value << offset) as i64;
-            if offset > 55 {
-                // an entry straddles the long boundary; the top bits go next word
-                longs[word + 1] |= (value >> (64 - offset)) as i64;
-            }
         }
         for l in longs.iter() {
             write_long(out, *l);
@@ -78,7 +68,8 @@ pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
     let mut out = Vec::with_capacity(4096);
     out.extend_from_slice(&cx.to_be_bytes());
     out.extend_from_slice(&cz.to_be_bytes());
-    out.push(1); // full chunk
+    out.push(1); // ground-up continuous
+    out.push(0); // ignore old data: no (1.16.2+ field)
 
     // Every section is present; the bit mask says which have data.
     let mask: u32 = (1 << SECTION_COUNT) - 1;
@@ -87,13 +78,11 @@ pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
     let surface = [4u8; 256];
     write_heightmaps(&mut out, &surface);
 
-    // Full chunk: biome array, 1024 entries (a 4x4x4 grid per section, all sections)
-    let mut biomes = Vec::new();
-    for _ in 0..SECTION_COUNT {
-        write_uniform_biome(&mut biomes, 1); // plains
+    // Full chunk: 1024 biomes, one i32 per column (the 1.16.2+ flat array),
+    // all plains.
+    for _ in 0..1024 {
+        out.extend_from_slice(&1i32.to_be_bytes());
     }
-    write_varint(&mut out, biomes.len() as i32);
-    out.extend_from_slice(&biomes);
 
     // Block data, one section at a time.
     let mut data = Vec::new();
@@ -169,22 +158,22 @@ mod tests {
     use crate::proto::read_varint;
 
     #[test]
-    fn heightmaps_are_36_longs_each() {
+    fn heightmaps_are_37_longs_each() {
         let mut out = Vec::new();
         write_heightmaps(&mut out, &[4u8; 256]);
-        // compound tag + 2-byte name, then for each of two maps:
-        //   type, name-len, name, array-len, 36*8 bytes
+        // compound tag + 2-byte name, then for each of the two maps:
+        //   type, u16 name len, name, i32 array len, 37*8 bytes
         let mut pos = 0;
         assert_eq!(out[pos], 0x0A);
         pos += 3;
         for _ in 0..2 {
             assert_eq!(out[pos], 0x0C);
             pos += 1;
-            let name_len = read_varint(&out, &mut pos).unwrap() as usize;
-            pos += name_len;
-            let arr_len = read_varint(&out, &mut pos).unwrap();
-            assert_eq!(arr_len, 36);
-            pos += 36 * 8;
+            let name_len = u16::from_be_bytes(out[pos..pos + 2].try_into().unwrap()) as usize;
+            pos += 2 + name_len;
+            let arr_len = i32::from_be_bytes(out[pos..pos + 4].try_into().unwrap());
+            assert_eq!(arr_len, 37);
+            pos += 4 + 37 * 8;
         }
         assert_eq!(out[pos], 0x00);
         assert_eq!(pos, out.len() - 1);
@@ -192,30 +181,26 @@ mod tests {
 
     #[test]
     fn every_heightmap_value_survives_packing() {
-        // A height of 4 in every column must read back as 4 from the packed longs.
+        // A height of 4 in every column must read back as 4: 7 columns per
+        // long, 9 bits each, no entry crossing a long boundary.
         let mut out = Vec::new();
         write_heightmaps(&mut out, &[4u8; 256]);
         let mut pos = 3; // compound, empty name
         assert_eq!(out[pos], 0x0C);
         pos += 1;
-        let name_len = read_varint(&out, &mut pos).unwrap() as usize;
-        pos += name_len;
-        let arr_len = read_varint(&out, &mut pos).unwrap();
-        assert_eq!(arr_len, 36);
+        let name_len = u16::from_be_bytes(out[pos..pos + 2].try_into().unwrap()) as usize;
+        pos += 2 + name_len;
+        let arr_len = i32::from_be_bytes(out[pos..pos + 4].try_into().unwrap());
+        assert_eq!(arr_len, 37);
+        pos += 4;
         let mut longs = Vec::new();
-        for _ in 0..36 {
+        for _ in 0..37 {
             let b = &out[pos..pos + 8];
             longs.push(i64::from_be_bytes(b.try_into().unwrap()));
             pos += 8;
         }
         for i in 0..256 {
-            let bit = i * 9;
-            let word = bit / 64;
-            let offset = bit % 64;
-            let mut value = ((longs[word] as u64) >> offset) & 0x1FF;
-            if offset > 55 {
-                value |= ((longs[word + 1] as u64) << (64 - offset)) & 0x1FF;
-            }
+            let value = ((longs[i / 7] as u64) >> ((i % 7) * 9)) & 0x1FF;
             assert_eq!(value, 4, "column {}", i);
         }
     }
@@ -229,7 +214,9 @@ mod tests {
         let cz = i32::from_be_bytes(body[4..8].try_into().unwrap());
         assert_eq!((cx, cz), (0, 0));
         pos = 8;
-        assert_eq!(body[pos], 1);
+        assert_eq!(body[pos], 1); // ground-up
+        pos += 1;
+        assert_eq!(body[pos], 0); // ignore old data
         pos += 1;
         assert_eq!(read_varint(&body, &mut pos).unwrap(), 0xFFFF);
     }

@@ -178,9 +178,35 @@ impl Session {
         Ok(())
     }
 
-    /// Everything the client needs before it will draw anything.
+    /// Everything the client needs before it will draw anything. The packet ids
+    /// here are the 1.16.5 (protocol 754) clientbound play ids, checked against
+    /// minecraft-data -- the same mapping a real client library uses. Order
+    /// matters: identity first, then place, then the world.
     fn enter_play(&mut self) -> std::io::Result<()> {
-        // 0x22 Player Info (ADD_PLAYER) -- without this the tab list is empty
+        use crate::proto::DIMENSION_CODEC;
+
+        // 0x25 Login (Join Game) -- without this packet the client never enters
+        // the play state at all, and it is the one that carries the dimension
+        // codec the client validates its block ids against.
+        let mut b = Vec::new();
+        b.extend_from_slice(&self.entity_id.to_be_bytes());
+        b.push(0); // gamemode: survival
+        b.push(0xFF); // previous gamemode: none
+        write_varint(&mut b, 1); // world names: one
+        write_string(&mut b, "minecraft:overworld");
+        b.extend_from_slice(DIMENSION_CODEC); // dimension codec (NBT)
+        write_string(&mut b, "minecraft:overworld"); // dimension
+        write_string(&mut b, "minecraft:overworld"); // world name
+        write_long(&mut b, 0); // hashed seed
+        b.push(100); // max players
+        write_varint(&mut b, 7); // view distance: 7 chunks, the world itself
+        b.push(1); // reduced debug info
+        b.push(1); // enable respawn screen
+        b.push(0); // is debug
+        b.push(0); // is flat
+        self.send(0x25, &b)?;
+
+        // 0x33 Player Info (ADD_PLAYER) -- without this the tab list is empty
         // and some clients refuse to spawn.
         let (most, least) = offline_uuid(&self.username);
         let mut b = Vec::new();
@@ -192,64 +218,82 @@ impl Session {
         write_varint(&mut b, 0); // gamemode: survival
         write_varint(&mut b, 0); // ping: 0
         b.push(0); // no display name
-        self.send(0x22, &b)?;
+        self.send(0x33, &b)?;
 
-        // 0x1B Entity Status -- enables input handling on some clients.
-        // 0x2E Synchronize Player Position -- the client will not render the world
-        // until it is told where it is standing.
+        // 0x49 Update Health -- stops the client's respawn/loading bar.
+        let mut b = Vec::new();
+        b.extend_from_slice(&20f32.to_be_bytes());
+        write_varint(&mut b, 20);
+        b.extend_from_slice(&20f32.to_be_bytes());
+        self.send(0x49, &b)?;
+
+        // 0x35 Synchronize Player Position -- the client will not render the
+        // world until it is told where it is standing.
         let mut b = Vec::new();
         b.extend_from_slice(&8.5f64.to_be_bytes()); // x
-        b.extend_from_slice(&5.0f64.to_be_bytes()); // y (just above the grass at 4)
+        b.extend_from_slice(&5.0f64.to_be_bytes()); // y (above the grass at 4)
         b.extend_from_slice(&8.5f64.to_be_bytes()); // z
         b.extend_from_slice(&0f32.to_be_bytes()); // yaw
         b.extend_from_slice(&0f32.to_be_bytes()); // pitch
-        b.push(0); // relative: none, this is absolute
+        b.push(0); // relative: none, absolute
         write_varint(&mut b, 0); // teleport id
-        self.send(0x2E, &b)?;
+        self.send(0x35, &b)?;
 
-        // 0x4F Update View Position, then the chunks the client can see.
-        // A 7x7 square around spawn: 49 chunks, which is the same load the
-        // measurement used on the hybrid.
+        // 0x42 Spawn Position -- where a death respawns to; clients use it to
+        // settle the compass before chunks arrive.
+        let mut b = Vec::new();
+        let pos = ((8i64 & 0x3FF_FFFF) << 38) | ((8i64 & 0x3FF_FFFF) << 26) | (4i64 & 0xFFF);
+        write_long(&mut b, pos);
+        self.send(0x42, &b)?;
+
+        // 0x40 Update View Position -- the center chunk, before the chunks.
+        let mut b = Vec::new();
+        write_varint(&mut b, 0);
+        write_varint(&mut b, 0);
+        self.send(0x40, &b)?;
+
+        // 0x21 Chunk Data -- a 7x7 square around spawn: 49 chunks, the same
+        // load the measurement used on the hybrid.
         for cx in -3..=3 {
             for cz in -3..=3 {
                 let body = chunk::chunk_data_body(cx, cz);
-                self.send(0x20, &body)?;
+                self.send(0x21, &body)?;
             }
         }
 
-        // 0x34 Update Light -- without it the client renders the world pitch
-        // black. One packet per chunk would be correct but this server has no
-        // light engine, so it declares everything lit.
+        // 0x24 Update Light -- the client renders the world pitch black without
+        // sky light. One packet per chunk: 18 sections of full sky (0xFF), no
+        // block light, which is what an open flat world looks like to the
+        // light engine.
         for cx in -3..=3 {
             for cz in -3..=3 {
                 let mut b = Vec::new();
                 write_varint(&mut b, cx);
                 write_varint(&mut b, cz);
-                b.push(1); // trust edges: yes, everything is lit
-                // sky light
-                write_varint(&mut b, 1); // one mask entry
-                write_varint(&mut b, 0xFFFF); // every section has light
-                write_varint(&mut b, 0); // no arrays (all 0)
-                write_varint(&mut b, 0); // no block light masks
-                self.send(0x34, &b)?;
+                b.push(1); // trust edges
+                write_varint(&mut b, 0x3_FFFF); // sky light: every section
+                write_varint(&mut b, 0); // block light: none
+                write_varint(&mut b, 0); // empty sky: none
+                write_varint(&mut b, 0xFFFF); // empty block: every section
+                for _ in 0..18 {
+                    write_varint(&mut b, 2048); // one section: 2048 nibbles
+                    b.extend_from_slice(&[0xFFu8; 2048]);
+                }
+                self.send(0x24, &b)?;
             }
         }
-
-        // 0x06 Update Health, so the client stops showing a loading bar.
-        let mut b = Vec::new();
-        b.extend_from_slice(&20f32.to_be_bytes());
-        write_varint(&mut b, 20);
-        b.extend_from_slice(&20f32.to_be_bytes());
-        self.send(0x06, &b)?;
         Ok(())
     }
 
-    fn on_play(&mut self, id: i32, _body: &[u8]) -> std::io::Result<()> {
-        // Keep-alive keeps the connection honest. 1.16.5 expects one every 15 s.
+    fn on_play(&mut self, id: i32, body: &[u8]) -> std::io::Result<()> {
+        // The client answers a keep-alive with the same id. 0x10 is the
+        // serverbound id; the answer goes back out as 0x20, clientbound.
         if id == 0x10 {
+            let mut pos = 0;
+            let seen = read_long(body, &mut pos).unwrap_or(0);
             let mut b = Vec::new();
-            write_long(&mut b, 1);
-            self.send(0x10, &b)?;
+            write_long(&mut b, seen);
+            self.send(0x20, &b)?;
         }
         Ok(())
     }
