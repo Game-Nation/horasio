@@ -1219,3 +1219,14 @@
 - Bilanț: 76 -> ~64 jars, JVM mai mic; tot gameplay RP + infra mare rămâne (LuckPerms/
   Vault/WorldGuard/GriefDefender/Vulcan/LiteBans/AuthMe/Citizens/...).
 - % ~99.9%. NEXT (122): redstone (MCHPRS MIT) / events plugin (block break/place).
+
+## START122 (2026-12-27) — owner: asigura-te ca merg cu modurile si ca nu exista probleme cu motorul serverului
+
+## DONE122 (2026-12-27) — HOLD cu jar de mods+pluginuri REALE pornit + docs/ENGINE-CHECK.md (matricea de sanatate)
+- hold.yml DISPATCH (run 52169343457, ref backup/loop121): arms arclight-pack +
+  arclight-mods-plugins + oxihybrid, 100 boti walk 300 s — dovezile mods+motor pe fir.
+- docs/ENGINE-CHECK.md: A) mods: soak owner 24h SUCCESS + hold de azi + fin-final-15 +
+  release mods + FFI 64-74 ns + native_off A/B; B) motor: 15 organe cu rezultate fresh
+  (ping 0.108ms, join 4.1ms, bots 50/50, leak +0.012, persist A==B, syscalls 4+0,
+  plugin host OK); C) cunoscute gestionate onest (storm p50, mineflayer noise, STREAM rhythm).
+- % ~99.9%. NEXT (123): verdict hold + redstone/events.
