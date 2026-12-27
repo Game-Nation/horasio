@@ -929,3 +929,21 @@
 - rs-35 VERDE: 13+6 teste, 100/100 boti, CPU 3.8%, ping 0.135 ms.
 - % functional: ~99% -> ~99.2% (I/O kernel-level optimizat).
 - NEXT (106): wiring compresie (packet_zlib) sau save/load region.
+
+## START106 (2026-12-27) — treci: wiring compresie kernel (packet_zlib) în OxiMC
+
+## DONE106 (2026-12-27) — COMPRESIE KERNEL END-TO-END: client real decompresă chunks de la zlib-rs
+- Set Compression (login 0x03, threshold 256) + frame_zlib: bodies mari
+  prin kernelul nostru (zlib-rs + frame-cache, MIT pirut/horizon), mici
+  raw CU prefix declared-size 0; decomprima incoming prin Inflated.
+- 7 fixuri pe drum, toate cu run: push_varint scope, match E0308, zbuf
+  scope, bound local, test len 0x04, **BUG REAL: după Set Compression
+  TOATE frame-urile primesc prefix declared-size (raw-ul corupea streamul
+  — Z_DATA_ERROR la client)**, decomprima incoming lipsă.
+- rs-44 (run 52089884441): **client real 1.16.5 PRIN GATE = success**
+  (mineflayer decompresă chunks comprimate de kernel), **LOAD 100 boti
+  success**, COMBAT success, build rc=0, teste 14+6. LEAK+ rest tăiate de
+  timeout 35 min (next run le prinde). Raport CI tăiat de cancel —
+  postat manual aici + BENCH-INDEX.
+- % functional: ~99.2% -> ~99.5% (compresie = piesa 1 din 6 închisă).
+- NEXT (107): save/load region (Anvil în Rust) sau redstone.

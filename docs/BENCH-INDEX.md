@@ -49,3 +49,12 @@ oximc-launcher.jar). Fiecare run de mai jos a fost reverificat ACUM prin API = s
 
 **Concluzie audit**: totul e în 1 repo, în 1 proces: gate → OxiMC → 21 kernels →
 agent pe shell. Fiecare număr are run; fiecare piesă are tag; nimic doar în chat.
+
+## Compresie kernel (loop106, rs-36..44)
+
+| pas | rezultat | run |
+|---|---|---|
+| Set Compression + frame_zlib + decomprima incoming | **client real 1.16.5 prin gate: success** | [52089884441](https://github.com/Game-Nation/horasio/actions/runs/52089884441) |
+| LOAD 100 boti CU compresie | **success** | [52089884441](https://github.com/Game-Nation/horasio/actions/runs/52089884441) |
+| test round-trip frame_zlib | 14+6 passed | rs-43 |
+| bug real: prefix declared-size la sub-threshold | fixat (Z_DATA_ERROR) | rs-39..43 |

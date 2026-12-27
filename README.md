@@ -181,3 +181,5 @@ cu hash verificat.*
 **AUDIT COMPLET (rs-32, loop104)**: [`docs/BENCH-INDEX.md`](docs/BENCH-INDEX.md) — toate măsurătorile în 1 loc (motor live 13 run-uri verificate success + kernels + shell), 42 releases / 196 tags / 21 kernels / 3 binare. **Lume variată** (surface_height per chunk) = pas worldgen 1.
 
 **BATCHED WRITER (rs-35, loop105, pattern Valence MIT)**: login+spawn = **1 write-syscall** (vs ~106 per-packet); buffer reutilizat (RSS înapoi la 6.9 MB @100); CURVE pe motor repornit: EMPTY **2.25 MB**, 50 jucători = **0.162 MB/cap, 0.042% CPU/cap** — per-cap scade monoton.
+
+**COMPRESIE KERNEL end-to-end (rs-44, loop106)**: Set Compression 0x03 + frame_zlib (zlib-rs + frame-cache) — **client real 1.16.5 decompresă chunks comprimate de kernelul nostru** (printru gate); LOAD 100 boti success. Bug real fixat: prefix declared-size obligatoriu pe TOATE frame-urile după Set Compression.
