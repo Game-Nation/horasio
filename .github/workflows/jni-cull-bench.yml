@@ -29,12 +29,23 @@ jobs:
       - name: compile and run bench
         working-directory: bench/jni-cull
         run: |
-          javac -d out Bench.java
-          java --enable-native-access=ALL-UNNAMED -cp out Bench 100000 7 rust/target/release/libcull_rs.so | tee result.txt
-          java --enable-native-access=ALL-UNNAMED -cp out Bench 1000000 7 rust/target/release/libcull_rs.so | tee -a result.txt
+          set +e
+          : > result.txt
+          javac -d out Bench.java >> result.txt 2>&1; rc=$?
+          if [ $rc -eq 0 ]; then
+            java --enable-native-access=ALL-UNNAMED -cp out Bench 100000 7 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+          fi
+          if [ $rc -eq 0 ]; then
+            java --enable-native-access=ALL-UNNAMED -cp out Bench 1000000 7 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+          fi
+          # surface the tail as check annotations (log download is unreliable)
+          tail -n 40 result.txt | sed 's/^/::notice::/'
+          exit $rc
       - name: summary
+        if: always()
         run: cat bench/jni-cull/result.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: jni-cull-result
           path: bench/jni-cull/result.txt
