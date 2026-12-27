@@ -1255,3 +1255,5 @@
 ## DONE129 (2026-12-27) — LAG-AUDIT.md: fiecare clasă de lag (iteme jos, chat, holograme, tab, anticheat, DB, GUI, worldedit, chunks, mobi, join, leak) = două apărări: pluginul potrivit + protecția motorului cu dovadă; AutoPickup legitim ȚINE (perf/moderare)
 
 ## DONE130 (2026-12-27) — IronDoors RE-INTRĂ (uși fier din click, zero per-tick; candidat nativ la slice-ul blocuri-interact FINAL-FORM) + CommandSigns ȚINE (owner le folosește); 47→48 jars
+
+## DONE131 (2026-12-27) — PLUGIN-PACK-DECISION.md pe release «Plugin» (54 jars): 43 ținute, 11 scose, 6 adăugate (FAWE/CoreProtect/DiscordSRV/Plan/Jobs/AutoPickup) = 49 final
