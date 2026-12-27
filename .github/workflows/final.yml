@@ -59,7 +59,13 @@ jobs:
           echo "javac: $(javac -version 2>&1 | head -1)"
           bash tools/ci/javac_check.sh 2>&1 | tee /tmp/javac.out
           echo "javac rc=${PIPESTATUS[0]}" >> /tmp/javac.out
-          bash tools/ci/build_mod.sh 2>&1 | tee /tmp/buildmod.out
+          # MOD_NO_MIXIN=1 e comutatorul pe care chiar scriptul il ofera, iar
+          # motivul e masurat, nu ideologic: pe Mohist 1.16.5, NetworkCompressMixin
+          # a costat 50/100 de jucatori si VoxelShapeSweepMixin 43/100, in timp ce
+          # cu mixinii oprit serverul a tinut 91/100 si 100/100 (documentat in
+          # OxiAgent.java). Portile care lucreaza azi sunt cele ASM din agent
+          # (EncodeGate, TrackerGate, XpGate, RegionProbe), nu mixinii.
+          MOD_NO_MIXIN=1 bash tools/ci/build_mod.sh 2>&1 | tee /tmp/buildmod.out
           echo "build_mod rc=${PIPESTATUS[0]}" >> /tmp/buildmod.out
           ls -l mods/oxihybrid-core/build/libs/ 2>&1 | tee -a /tmp/buildmod.out
 
