@@ -78,3 +78,10 @@ read-only; ARR (ForgeRust) = doar idei. Auditul complet: [LICENSE-AUDIT.md](stud
 |---|---|---|---|
 | trait Plugin + registry + 6 comenzi | Valence (MIT) command dispatch + BeichenMC (MIT) plugin-host model | unit: fiecare comanda advertisement raspunde; unknown=None | rs-77 |
 | clientbound 0x0E System Message | wiki.vg 1.16.5 (ID confirmat din minecraft-data) | bench plugin_chat.py: /ping -> pong prin gate | rs-77 |
+
+## /spawn nativ + audit pluginuri (loop120, rs-80)
+
+| piesa | sursa ideii | test | run |
+|---|---|---|---|
+| /spawn teleport absolut (y=worldgen) | EssentialsXSpawn (JVM) -> nativ pe motor | bench: 0x35 PRIMIT dupa /spawn | rs-80 |
+| audit 76 pluginuri (SCOT/TIN/DE CONFIRMAT) | cerinta owner | docs/PLUGIN-AUDIT.md | rs-80 |

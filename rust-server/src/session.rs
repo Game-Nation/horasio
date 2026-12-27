@@ -590,6 +590,23 @@ impl Session {
                     let mut parts = rest.split_whitespace();
                     let cmd = parts.next().unwrap_or("");
                     let args: Vec<&str> = parts.collect();
+                    // Native /spawn (the EssentialsSpawn slice on the pure
+                    // motor): absolute teleport back to the world spawn, Y
+                    // riding the noise terrain like the login 0x35 does.
+                    if cmd == "spawn" {
+                        let mut b = Vec::new();
+                        b.extend_from_slice(&8.5f64.to_be_bytes());
+                        b.extend_from_slice(&practice_ground_y().to_be_bytes());
+                        b.extend_from_slice(&8.5f64.to_be_bytes());
+                        b.extend_from_slice(&0f32.to_be_bytes());
+                        b.extend_from_slice(&0f32.to_be_bytes());
+                        b.push(0); // absolute
+                        write_varint(&mut b, 0); // teleport id
+                        self.send(0x35, &b)?;
+                        self.system_message("Teleportat la spawn.")?;
+                        self.flush_out()?;
+                        return Ok(());
+                    }
                     if let Some(resp) = crate::plugins::dispatch(cmd, &args) {
                         self.system_message(&resp)?;
                         self.flush_out()?;

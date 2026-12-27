@@ -160,7 +160,7 @@ jobs:
           set +e
           BENCH_PORT=25565 python3 rust-server/bench/plugin_chat.py 2>&1 | tee /tmp/plugin.out
           echo "PLUGIN_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
-          echo "::notice::PLUGIN: host v1 latency=${PLUGIN_LATENCY:-?}ms rc=${PLUGIN_RC:-?}"
+          echo "::notice::PLUGIN: host v1 + /spawn nativ latency=${PLUGIN_LATENCY:-?}ms rc=${PLUGIN_RC:-?}"
       - name: LEAK + STREAM - clasele de probleme hibride, pe motor
         if: env.PORTS_OK == '1'
         run: |

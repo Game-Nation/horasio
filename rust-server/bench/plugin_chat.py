@@ -132,6 +132,25 @@ def main():
     # run commands, each through a fresh frame scan for 0x0E
     results = {}
     lat = None
+    # /spawn: raspunsul = pachetul 0x35 Position (teleport absolut)
+    send_play(varint(0x03) + mstr("/spawn"))
+    spawn_ok = False
+    deadline = time.time() + 5
+    while time.time() < deadline and not spawn_ok:
+        s.settimeout(0.5)
+        try:
+            frame = read_frame(s, comp[0])
+        except socket.timeout:
+            continue
+        except (EOFError, ConnectionResetError):
+            break
+        p = 0
+        pid, p = rv_buf(frame, p)
+        if pid == 0x35:
+            spawn_ok = True
+    sys.stderr.write("PLUGIN-DIAG /spawn -> 0x35 position %s\n" % ("PRIMIT" if spawn_ok else "LIPSĂ"))
+    results["/spawn"] = "teleport 0x35 PRIMIT" if spawn_ok else "LIPSĂ"
+
     for cmd, want in (("/ping", "pong"), ("/plugins", "oxi-core"), ("/definitely_not", None)):
         t1 = time.time()
         send_play(varint(0x03) + mstr(cmd))
@@ -161,8 +180,16 @@ def main():
 
     s.close()
     wall = time.time() - t0
-    ok = all(("pong" in v if k == "/ping" else "oxi-core" in v if k == "/plugins" else v == "ignorat OK")
-             for k, v in results.items())
+    def _verdict(k, v):
+        if k == "/ping":
+            return "pong" in v
+        if k == "/plugins":
+            return "oxi-core" in v
+        if k == "/spawn":
+            return "PRIMIT" in v
+        return v == "ignorat OK"
+
+    ok = all(_verdict(k, v) for k, v in results.items())
     print("PLUGIN: /ping->%r | /plugins->%r | /definitely_not->%s | /ping latency=%.3f ms | join->responses %.1f s | verdict=%s"
           % (results["/ping"], results["/plugins"], results["/definitely_not"],
              lat if lat is not None else -1, wall, "OK" if ok else "FAIL"))

@@ -1188,3 +1188,18 @@
 - rs-78: join OK (thr=256) dar /ping NO REPLY — send_play trimitea varint(0)+plain FARĂ
   outer length (serverul citea lungime 0 = frame gol). Fix = send_pkt din celelalte
   bench-uri: outer = varint(len(declared+data)) + declared + data.
+
+## START120 (2026-12-27) — owner: lista celor 76 pluginuri = ce scot din serverul RP performant in Rust
+
+## DONE120 (2026-12-27) — docs/PLUGIN-AUDIT.md: verdict pe fiecare din 76 + /spawn nativ
+- Audit public: 8 inlocuite NATIV de motor (PixelMOTD->gate 0.108ms, Chunky->streaming,
+  ClearLag->cull+RSS plat, ConsoleSpamFix->rate-limit, bStats/PluginMetrics/MCStatsXYZ/
+  pStats->stats publice #68) + 5 duplicate sigure (Votifier, CmdSigns, CommandSigns,
+  HolographicDisplays, chat x2, imagini x2) + 3 de confirmat (Multiverse x2 daca single-world,
+  ImageFrame/ImageMaps) = pana la 16 jars scosi din JVM.
+- 60+ raman pe lane JVM: gameplay RP (Blackjack/SlotMachine/Robbery/Taxi/Resources/
+  CratesPlus/DeluxeMenus/economy...) + infra (LuckPerms/Vault/WorldGuard/GriefDefender/
+  ProtocolLib/AuthMe/Vulcan/LiteBans...) — dovezile ca merg: soak owner SUCCESS, live, fin-final-15.
+- /spawn NATIV (rs-80): teleport absolut 0x35 cu y de pe worldgen (bucata EssentialsSpawn
+  pe motorul pur) + bench plugin_chat verifica 0x35 pe fir.
+- % ~99.9%. NEXT (121): redstone (MCHPRS MIT) / events plugin (block break/place).
