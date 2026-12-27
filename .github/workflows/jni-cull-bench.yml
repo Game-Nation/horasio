@@ -31,16 +31,16 @@ jobs:
         run: |
           set +e
           : > result.txt
-          # Bench.java (light) and HeavyBench.java (heavy) already measured in earlier runs; this run checks the hook-shaped API.
-          javac -d out CullBridge.java CullBridgeCheck.java >> result.txt 2>&1; rc=$?
+          # Earlier runs measured Bench/HeavyBench/CullBridgeCheck. This run: producer writes every tick in both arms.
+          javac -d out ResidentBench.java >> result.txt 2>&1; rc=$?
           if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out CullBridgeCheck 100000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+            java --enable-native-access=ALL-UNNAMED -cp out ResidentBench 100000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
           if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out CullBridgeCheck 1000000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+            java --enable-native-access=ALL-UNNAMED -cp out ResidentBench 1000000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
           # surface the tail as check annotations (log download is unreliable)
-          grep -E "BRIDGE|median" result.txt | sed 's/^/::notice::/'
+          grep -E "RESIDENT|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
       - name: summary
         if: always()
