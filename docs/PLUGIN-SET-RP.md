@@ -6,8 +6,8 @@
 Blackjack · SlotMachine · Robbery · Taxi · TicketSystem · ExamsPlus · Handcuffs · BetterRevive ·
 RPGDeath · CratesPlus · DeluxeMenus · DeluxeCoinflip · PuzzlePayday · HeadDatabase ·
 EconomyShopGUI-Premium · Shopkeepers · CommandItems · ItemEdit · zItemStacker · Playtimes ·
-ajLeaderboards · BanItem · AutoPickup · OreRegenerator ·
-ImageMaps · DecentHolograms · ChatManager · nCore · KlemmsPlugins
+ajLeaderboards · BanItem · AutoPickup · OreRegenerator · IronDoors ·
+ImageMaps · DecentHolograms · ChatManager · nCore · KlemmsPlugins · Spigot-CommandSigns (ȚINE)
 
 ## 2. INFRA MARE (paritate Hypixel-level ops)
 EssentialsX · LuckPerms · Vault · ProtocolLib · PlaceholderAPI · TAB · SkinsRestorer · eGlow ·
@@ -60,4 +60,12 @@ Infinity-Filter (+WorldEdit stock înlocuit). (* = condiționate, revin dacă le
 /spawn, plugin host (/ping /tps /mem /version /plugins /help), persist kill -9, LEAK +0.012.
 Coada FINAL-FORM: redstone/events/inventar native → după aceea JVM-ul scade și mai mult.
 
-**BILANȚ FINAL: 76 → 47 jars.**
+**BILANȚ FINAL: 76 → 48 jars.**
+
+## TURA 5 — IronDoors re-intră + CommandSigns confirmat ținut (rs-90, cerință owner)
+| Jar | Verdict | De-ce |
+|---|---|---|
+| IronDoors-1.8.jar | **RE-INTRĂ (ȚINE)** | ușile de fier se deschid din click (vanilla cere redstone) — event-driven, ZERO cost per-tick, feature RP cerut; CANDIDAT NATIV în coada FINAL-FORM: slice-ul „blocuri interact" (click pe ușă → Block Change cu state deschis) îl înlocuiește când ajungem la blocuri native |
+| Spigot-CommandSigns.jar | **ȚINE** | ownerul le folosește — semne cu comenzi = tool RP clasic; rămâne singura variantă (CmdSigns/CommandSigns scoase) |
+
+Bilanț: 47 → 48 jars (IronDoors înapoi).

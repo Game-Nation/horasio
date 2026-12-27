@@ -1253,3 +1253,5 @@
 ## DONE128 (2026-12-27) — tura 4 ZERO DUPLICATE: SCOT Drop2Inventory (duplicat AutoPickup), MyCommand (Skript îl acoperă), GPS+IronDoors (fix listă); roluri distincte documentate pentru perechile aparent dublate; 76→47 jars
 
 ## DONE129 (2026-12-27) — LAG-AUDIT.md: fiecare clasă de lag (iteme jos, chat, holograme, tab, anticheat, DB, GUI, worldedit, chunks, mobi, join, leak) = două apărări: pluginul potrivit + protecția motorului cu dovadă; AutoPickup legitim ȚINE (perf/moderare)
+
+## DONE130 (2026-12-27) — IronDoors RE-INTRĂ (uși fier din click, zero per-tick; candidat nativ la slice-ul blocuri-interact FINAL-FORM) + CommandSigns ȚINE (owner le folosește); 47→48 jars
