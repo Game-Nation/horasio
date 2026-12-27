@@ -227,10 +227,18 @@ pub fn chunk_payload(cx: i32, cz: i32) -> Vec<u8> {
             Tag::List(0x0A, sections.iter().map(section_to_tag).collect()),
         ),
     ];
+    // Anvil root: { DataVersion, Level { ... } } -- Level must be a NAMED
+    // field of the root compound, not the root body itself.
     let mut out = Vec::new();
     out.push(0x0A);
     out.extend_from_slice(&[0u8, 0u8]); // root name: empty
-    write_payload(&mut out, &Tag::Compound(level));
+    write_payload(
+        &mut out,
+        &Tag::Compound(vec![
+            ("DataVersion".to_string(), Tag::Int(DATA_VERSION)),
+            ("Level".to_string(), Tag::Compound(level)),
+        ]),
+    );
     out
 }
 
