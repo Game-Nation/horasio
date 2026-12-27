@@ -75,3 +75,11 @@ agent pe shell. Fiecare număr are run; fiecare piesă are tag; nimic doar în c
 |---|---|---|
 | STREAM: 0 chunks noi la mers 266 blocuri/8 s (era 17 la rs-25) | walk comprimat trimis, zombie primit | rs-58 |
 | LEAK: RSS +0.126 MB/ciclu la 200 cicluri (14.7 -> 39.9 MB) | fail=0, store=49 chunks fixe | rs-58 |
+
+## STREAM + LEAK (loop109, rs-60..61)
+
+| metric | inainte | dupa | run |
+|---|---|---|---|
+| STREAM chunks la mers | 0 (bug framing: id=lungime) | **cresc 2->6->11 in 6s, zombie chase 20/s** | [52113810435](https://github.com/Game-Nation/horasio/actions/runs/52113810435) |
+| LEAK 200 cicluri | +0.111 MB/ciclu | **+0.057 MB/ciclu peak**; la odihna RSS 3-4 MB (era 10-16) | rs-61 |
+| cauze gasite | drain taie frame-uri (desync), arene glibc la high-water | BufferedConn + mallopt(ARENA_MAX=2, TRIM=128KB) + malloc_trim 5s | rs-60..61 |

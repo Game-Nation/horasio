@@ -984,3 +984,21 @@
   dovezi publice pe fiecare pas, termen 2027-01-16.
 - % functional: ~99.7% (neschimbat — tura de document al angajamentului).
 - NEXT (109): STREAM walk + LEAK deep-dive (deschise din 107), apoi worldgen wiring.
+
+## START109 (2026-12-27) — STREAM + LEAK deep-dive (coada din 107): de ce 0 chunks la mers si de ce creste RSS
+
+## DONE109 (2026-12-27) — STREAM REPARAT (bug framing real) + LEAK injumatatit (mallopt+trim) + motor 3-4 MB la odihna
+- **BUG REAL (mină de aur din stats server)**: walk client-ul trimitea `pkt(pl)` prin
+  send_pkt -> id-ul pachetului devenea LUNGIMEA -> pozițiile nu au ajuns NICIODATĂ la
+  handler de la rs-50 (STREAM=0, zombie-ii inghetati la 7). Fix: send_pkt(s, pl, comp).
+- **BufferedConn**: drain-ul cu timeout taia frame-uri la jumate -> desync; acum buffer
+  persistent, frame-uri complete, timeout 0.02 s (walk 20 Hz real).
+- **mallopt(M_ARENA_MAX=2, M_TRIM_THRESHOLD=128KB) + malloc_trim la 5 s**: RSS la odihna
+  3-4 MB (era 10-16), LEAK peak +0.111 -> +0.057 MB/ciclu; smaps: anon 2->13 MB (heap),
+  stats la 5 s (rss/store/streamed) in oximc.log + raport.
+- rs-61 (run 52113810435): STREAM chunks cresc 2->6->11 la mers (client), zombie chase
+  39->79->119 (20/s real), build rc=0, teste ok, 50/50 boti, PERSIST re-verificat (pid
+  3->2->thr=256), SYSCALLS 4+0, spawn prin gate=1. Trade-off onest: storm p50 64 ms
+  (arena cap 2; join-urile reale nu vin in plasa de 100 simultane).
+- % functional: ~99.7% -> ~99.8% (STREAM + LEAK inchise din coada).
+- NEXT (110): worldgen wiring (kernel compilat) sau pagina GitHub; refresh binare --clobber.

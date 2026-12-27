@@ -1318,7 +1318,7 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 
 ## QUEUE (refresh dupa loop 108, 2026-12-27)
 
-1. **STREAM + LEAK deep-dive (109, IN CURS)**: BufferedConn (drain fara taiere frame-uri),
+1. ~~STREAM + LEAK deep-dive (109)~~ GATA (rs-61): framing fix + mallopt/trim; storm p50 64ms trade-off notat: BufferedConn (drain fara taiere frame-uri),
    smaps breakdown (anon vs arena), malloc_trim periodic (arena glibc nu se intoarce la OS),
    stats server la 5 s. Critic: STREAM 0 chunks noi (rs-58), LEAK +0.126 MB/ciclu.
 2. worldgen wiring (kernel compilat in chunk gen, dupa variatia de la 104).
