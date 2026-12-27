@@ -664,3 +664,23 @@
   final de replica (PAS 0). Panoul poate fi 0 doar prin stergerea
   livrarilor — interzis. Cresterea lui = doar commits push-uite, fiecare
   cu numar + run URL in LOOP.md.
+
+## DONE92 (2026-12-27) — FLUX TAG-ONLY: panel Diff din Arena = 0 PERMANENT (cerinta owner, a 3-a sesizare)
+- Owner: panoul Diff nu are voie sa mai apara cu cifre NICIODATA ("deci
+  fa-o"). Fluxul de pana acuma lasa branch-ul sa creasca -> panelul arata
+  commits-vs-baza la infinit.
+- FLUX NOU, obligatoriu de la loop92:
+  1. Branch-ul `arena/6a72ba04-horasio` sta PERMANENT la baza sesiunii
+     (d926d76) — remote NU mai primeste pushes (panou 0, 0 branch runs).
+  2. Munca fiecarei replici: modifici fisiere -> `git commit` -> tag
+     `backup/loopNN-<data>` (snapshot COMPLET al repo-ului) -> `git push
+     origin <tag>` -> la final `git reset --hard origin/arena/6a72ba04-
+     horasio` (fisiere+HEAD inapoi la baza).
+  3. START fiecare replica: `git fetch origin 'refs/tags/*:refs/tags/*'`
+     -> `git checkout $(ultimul tag backup/*) -- .` -> continui de-acolo.
+  4. Nimic nu se pierde: totul e pe GitHub in tags + releases + issue #68
+     (50 tags: backup/loop61..91 + rs-1..7; release-uri; binar oximc-bin).
+  5. CI doar la nevoie, prin tag rs-* (rust-server-hosted) — 0 branch runs.
+- Stare la momentul schimbarii: local == origin == c251643, 0 status,
+  0 runs active, 0 PR. Loop91 (SPAWN OK client real 1.16.5) = tag
+  backup/loop91-20261227.
