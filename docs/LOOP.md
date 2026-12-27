@@ -471,3 +471,10 @@
 - Urmatorul pas: punte JNI pentru #21 + umbra pe heightmap real (aceleasi
   reguli ca la #20).
 - % functional: ~85%.
+
+## START84 (2026-12-27) — B: punte JNI pentru heightmap_codec (#21) + boot-proof
+- jni.rs: unpackMap/packMap/getHeight + ABI 2101, aceleasi reguli ca la
+  #20 (catch_unwind, -1/-6/-9, zero-alloc, 37/256 validari stricte).
+- punte Java: ro.oxihybrid.palette.HeightMapCodec (tryGetHeight cu garda);
+  heightmapSelfTest in NativeSelfTest: pack 256 -> 37 longi, unpack egal
+  bit-cu-bit, getHeight pe index calculat manual.

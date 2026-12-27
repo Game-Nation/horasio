@@ -172,3 +172,6 @@ mod tests {
         assert!(back.iter().all(|v| *v == 0));
     }
 }
+
+/// Suprafata JNI (vezi jni.rs; numele decurg din ro.oxihybrid.palette.HeightMapCodec).
+pub mod jni;
