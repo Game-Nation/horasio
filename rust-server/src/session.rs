@@ -110,18 +110,22 @@ impl Session {
     }
 
     /// One syscall for everything queued since the last dispatch boundary.
-    /// The buffer is taken out and replaced with a small fresh one so the
-    /// spawn-burst capacity does not stay parked per session (a hundred
-    /// idle sessions would otherwise hold ~15 MB of capacity).
+    /// The same allocation is reused across flushes (no churn); it is only
+    /// shrunk when a spawn burst blew it past 64 KiB, so a hundred sessions
+    /// park ~2 MB of buffer total, not ~15.
     fn flush_out(&mut self) -> std::io::Result<()> {
         let mut buf = std::mem::take(&mut self.out);
         if buf.is_empty() {
+            self.out = buf;
             return Ok(());
         }
         let mut s = self.stream.lock().unwrap();
         let res = s.write_all(&buf).and_then(|_| s.flush());
-        drop(buf);
-        self.out = Vec::with_capacity(16 * 1024);
+        buf.clear();
+        if buf.capacity() > 64 * 1024 {
+            buf.shrink_to_fit();
+        }
+        self.out = buf;
         res
     }
 
