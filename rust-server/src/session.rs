@@ -225,6 +225,7 @@ impl Session {
             self.send(0x00, &b)?;
             return Ok(());
         }
+        println!("[oximc] hs ok: protocol={} next={}", protocol, next);
         match next {
             1 => self.state = State::Status,
             2 => self.state = State::Login,
@@ -263,6 +264,7 @@ impl Session {
                     return Ok(());
                 }
                 self.username = name;
+                println!("[oximc] login start: user={}", name);
                 // Offline mode: the uuid is derived from the name by the same
                 // rule the client uses, so skins and shaders do not fight it.
                 // Set Compression (0x03, login): declares the threshold the

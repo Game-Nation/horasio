@@ -130,7 +130,7 @@ def main():
     deaths = 0
     for i in range(SWINGS):
         t = time.perf_counter()
-        send_pkt(s, pkt(varint(0x0E) + attack), comp)
+        send_pkt(s, varint(0x0E) + attack, comp)  # raw id+body; send_pkt wraps the compression format
         while True:
             pid, body = read_frame(s, comp)
             if pid == 0x1B:

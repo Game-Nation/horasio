@@ -91,13 +91,17 @@ def main():
     ls = mstr("PersistBot")
     s.sendall(varint(len(ls)) + varint(0x00) + ls)
 
+    import sys as _sys
+    _sys.stderr.write("PERSIST-DIAG connected to %s:%d, handshake+login sent\n" % (HOST, PORT))
     threshold = None
     deadline = time.time() + 20
     hash_hex = None
     while time.time() < deadline and hash_hex is None:
         try:
             frame = read_frame(s, threshold)
-        except (EOFError, ConnectionResetError, socket.timeout):
+        except (EOFError, ConnectionResetError, socket.timeout) as e:
+            import sys as _sys
+            _sys.stderr.write("PERSIST-DIAG read ended: %r | frames seen so far ok\n" % e)
             break
         except Exception as e:
             import sys as _sys

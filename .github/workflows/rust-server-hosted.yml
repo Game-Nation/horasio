@@ -208,6 +208,8 @@ jobs:
           P2=$!
           for i in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/25569) 2>/dev/null && break; sleep 0.3; done
           HASH_B=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py 2>/tmp/persistB.err)
+          HASH_C=$(BENCH_PORT=25566 timeout 30 python3 rust-server/bench/persist.py 2>/tmp/persistC.err || true)
+          echo "::notice::PERSIST DIAG-C: direct la bench server 25566 (fara gate) -> ${HASH_C:-CRASH}"
           grep "PERSIST-DIAG" /tmp/persistB.err | head -3 >> /tmp/persist.diag || true
           kill -9 $P2 2>/dev/null; wait $P2 2>/dev/null
           LOADED=$(grep -o "world: [0-9]* chunks loaded" /tmp/persist.out | tail -1)
