@@ -366,6 +366,19 @@ impl Session {
         b.push(0); // no display name
         self.send(0x33, &b)?;
 
+        // 0x14 Window Items -- the player inventory window. mineflayer's
+        // inventory plugin builds its slot metadata from this packet; a
+        // minimal server that skips it leaves the plugin crashing on the
+        // next event (Object.defineProperty on a non-object) after spawn.
+        // 46 slots (1.16.5 window 0), each an empty Slot: bool present=false.
+        let mut b = Vec::new();
+        b.push(0); // window id 0
+        write_varint(&mut b, 46);
+        for _ in 0..46 {
+            b.push(0);
+        }
+        self.send(0x14, &b)?;
+
         // 0x49 Update Health -- stops the client's respawn/loading bar.
         let mut b = Vec::new();
         b.extend_from_slice(&20f32.to_be_bytes());

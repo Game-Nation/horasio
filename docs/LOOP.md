@@ -1155,3 +1155,13 @@
   LSB-first per long confirmat citind sursa prismarine — ce foloseste mineflayer).
 - Lectie consemnata: terenul nou NU poate schimba doar chunk-uri — spawn-ul clientului
   trebuie sa calareasca pe worldgen (y = coloana, nu constanta).
+
+## GREEN118 (2026-12-27, rs-75 run 52162964671) — TOTUL VERDE cu dealuri: test rc=0, spawn prin gate=1, bots 50/50
+- rs-75 = prima rulare VERDE cu terenul perlin: test rc=0 (roundtrips trec), botul real
+  spawneaza prin gate (fizica OK pe spawn adaptiv), combat p50 0.229 ms, join 5.32 ms,
+  LEAK +0.036 MB/ciclu (cel mai bun pana acum!), STREAM 17 chunks/320 blocuri, CURVE
+  0.093 MB/cap @50 (mai bun ca inainte), SCALING 5=1, SYSCALLS 4+0, ping 0.195 ms.
+- Trade-off onest: STORM p50 97 ms (era 64) — bursturile de spawn sunt mai mari cu
+  dealuri (multe sectiuni comprimate); join-urile reale nu vin in plasa de 100.
+- Crash-ul din coada botului (inventory.js) = PRE-EXISTENT (si rapoartele verzi vechi
+  il aveau) — FIX pusa: Window Items 0x14 (46 sloturi goale) la join.
