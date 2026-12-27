@@ -478,3 +478,5 @@
 - punte Java: ro.oxihybrid.palette.HeightMapCodec (tryGetHeight cu garda);
   heightmapSelfTest in NativeSelfTest: pack 256 -> 37 longi, unpack egal
   bit-cu-bit, getHeight pe index calculat manual.
+- heightmapSelfTest adaugat la NativeSelfTest (pack 256->37, unpack egal,
+  getHeight(42) manual).

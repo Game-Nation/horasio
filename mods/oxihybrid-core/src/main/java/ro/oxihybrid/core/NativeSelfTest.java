@@ -339,9 +339,10 @@ final class NativeSelfTest {
             final String arenaNote = arenaSelfTest();
             final String lightNote = lightSelfTest();
             final String paletteNote = paletteSelfTest();
+            final String heightNote = heightmapSelfTest();
             final String wiringNote = wiringSelfTest();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote + arenaNote + lightNote + paletteNote + wiringNote);
+                    + sinkNote + arenaNote + lightNote + paletteNote + heightNote + wiringNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.
@@ -394,6 +395,47 @@ final class NativeSelfTest {
             return "; palette: simbolul nu se leaga (" + e.getMessage() + ")";
         } catch (Throwable t) {
             return "; palette: " + t.getClass().getSimpleName() + ": " + t.getMessage();
+        }
+    }
+
+    /**
+     * Kernel #21 heightmap: drumul dus-intors pe formatul 1.16.5 real
+     * (9 biti fara span): 256 inaltimi de proba -> 37 longi -> inapoi egal
+     * bit-cu-bit -> getHeight pe un index calculat manual. Fail-closed.
+     */
+    private static String heightmapSelfTest() {
+        try {
+            final int abi = ro.oxihybrid.palette.HeightMapCodec.abiVersion();
+            if (abi != 2101) {
+                return "; heightmap: ABI gresit (" + abi + ")";
+            }
+            long[] vals = new long[256];
+            for (int i = 0; i < vals.length; i++) {
+                vals[i] = (i * 7 + 11) & 511;
+            }
+            long[] packed = new long[37];
+            int written = ro.oxihybrid.palette.HeightMapCodec.packMap(vals, vals.length, packed, packed.length);
+            if (written != 37) {
+                return "; heightmap: pack a scris " + written + " longi (asteptat 37)";
+            }
+            long[] back = new long[256];
+            int n = ro.oxihybrid.palette.HeightMapCodec.unpackMap(packed, written, back, back.length);
+            boolean equal = n == 256;
+            for (int i = 0; equal && i < n; i++) {
+                equal = back[i] == vals[i];
+            }
+            if (!equal) {
+                return "; heightmap: dus-intors difera la " + n + " valori";
+            }
+            int h42 = ro.oxihybrid.palette.HeightMapCodec.getHeight(packed, written, 42);
+            if (h42 != vals[42]) {
+                return "; heightmap: getHeight(42)=" + h42 + " != " + vals[42];
+            }
+            return "; heightmap: 256 inaltimi pack->unpack egale bit-cu-bit (37 longi), getHeight manual ✓";
+        } catch (UnsatisfiedLinkError e) {
+            return "; heightmap: simbolul nu se leaga (" + e.getMessage() + ")";
+        } catch (Throwable t) {
+            return "; heightmap: " + t.getClass().getSimpleName() + ": " + t.getMessage();
         }
     }
 
