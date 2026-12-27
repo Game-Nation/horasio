@@ -16,15 +16,15 @@ warning: /home/runner/work/horasio/horasio/native/kernels/worldgen_noise/Cargo.t
    Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
    Compiling oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
    Compiling oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
-   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
    Compiling oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
+   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
    Compiling oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
    Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
    Compiling oxihybrid-static-store v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/static_store)
+   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
    Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
    Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
    Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
-   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
 warning: variable does not need to be mutable
    --> kernels/light_pool/tests/parity.rs:102:22
     |
@@ -64,6 +64,7 @@ warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
    |
    = note: `#[warn(unused_imports)]` on by default
 
+warning: `oxihybrid-packet-zlib` (test "bytes_match") generated 1 warning
 warning: `oxihybrid-worldgen-noise` (bench "noise") generated 1 warning (run `cargo fix --bench "noise"` to apply 1 suggestion)
 warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
   --> kernels/worldgen_noise/tests/vanilla_parity.rs:58:5
@@ -73,9 +74,8 @@ warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
    |
    = note: `#[warn(unused_imports)]` on by default
 
-warning: `oxihybrid-packet-zlib` (test "bytes_match") generated 1 warning
-warning: `oxihybrid-worldgen-noise` (bin "noise_bench" test) generated 1 warning (1 duplicate)
 warning: `oxihybrid-worldgen-noise` (bin "noise_bench") generated 1 warning (1 duplicate)
+warning: `oxihybrid-worldgen-noise` (bin "noise_bench" test) generated 1 warning (1 duplicate)
 warning: unused `Result` that must be used
    --> kernels/net_stage/tests/no_alloc.rs:102:17
     |
@@ -111,15 +111,7 @@ warning: unused import: `crate::random::RandomImpl`
 36 |         use crate::random::RandomImpl;
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-   Compiling oxihybrid_palette_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
-warning: unused variable: `h0`
-   --> kernels/packet_zlib/src/lib.rs:538:14
-    |
-538 |         let (h0, m0) = frame_cache_stats();
-    |              ^^ help: if this is intentional, prefix it with an underscore: `_h0`
-    |
-    = note: `#[warn(unused_variables)]` on by default
-
+   Compiling oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
 warning: function `lerp3_hits_both_corners` is never used
    --> kernels/worldgen_noise/src/math.rs:159:8
     |
@@ -146,7 +138,14 @@ warning: function `smoothstep_matches_its_own_definition` is never used
 200 |     fn smoothstep_matches_its_own_definition() {
     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-   Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
+warning: unused variable: `h0`
+   --> kernels/packet_zlib/src/lib.rs:538:14
+    |
+538 |         let (h0, m0) = frame_cache_stats();
+    |              ^^ help: if this is intentional, prefix it with an underscore: `_h0`
+    |
+    = note: `#[warn(unused_variables)]` on by default
+
 warning: `oxihybrid-worldgen-noise` (lib test) generated 7 warnings (run `cargo fix --lib -p oxihybrid-worldgen-noise --tests` to apply 3 suggestions)
 warning: `oxihybrid-packet-zlib` (lib test) generated 1 warning
    Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
