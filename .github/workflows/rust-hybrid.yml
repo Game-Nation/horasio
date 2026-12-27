@@ -48,8 +48,11 @@ jobs:
           grep -aE "^error|^warning: unused|--&gt;|expected|cannot find|mismatched" /tmp/oximc-build.out | head -28 > /tmp/oximc-eroare.txt
           # OxiMC NU se compileaza pe toolchain-ul de azi (build rc=101 la rh-1),
           # cauza trebuie sa vina in raport, nu intr-un log nefolosibil.
-          grep -aE '^error|^warning|-->' /tmp/oximc-build.out | head -30 > /tmp/oximc-eroare.txt
-          tail -3 /tmp/oximc-build.out
+          # cargo scrie cu coduri ANSI, deci un grep ancorat pe ^error nu prindea
+          # nimic (sectiunea a iesit goala la rh-2). Scoatem culorile intai.
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/oximc-build.out > /tmp/oximc-build.txt
+          grep -aE 'error|warning|-->|expected|found|mismatched|cannot' /tmp/oximc-build.txt | head -34 > /tmp/oximc-eroare.txt
+          tail -3 /tmp/oximc-build.txt 2>/dev/null || tail -3 /tmp/oximc-build.out
           grep -E "test result" /tmp/oximc-test.out | tail -3
 
       - name: 2. porneste serverul Rust si baga un client in el
