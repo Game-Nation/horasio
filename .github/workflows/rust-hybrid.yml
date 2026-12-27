@@ -1,0 +1,123 @@
+name: rust hybrid (OxiMC + client real, gazduit, intr-un singur run)
+
+# Ownerul vrea hibridul INSUS in Rust: server.jar cat se poate de intreg in
+# Rust, cu Java doar acolo unde nu se poate altfel (moduri, pluginuri). In repo
+# exista deja OxiMC (rust-server/: handshake, status, login, chunk-uri, pozitie),
+# insa niciodata nu i-a intrat un client in el — workflowul vechi ruleaza pe
+# runner propriu si logurile nu se pot citi de aici. Jobul asta face singurul
+# lucru care conteaza: porneste serverul Rust si baga un client real in el.
+
+on:
+  push:
+    tags:
+      - 'rh-*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  usca:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+      SOAK_ISSUE: "68"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: 1. build + test OxiMC
+        shell: bash
+        run: |
+          set +e
+          cd rust-server
+          cargo build --release > /tmp/oximc-build.out 2>&1
+          echo "build rc=$?" >> /tmp/oximc-build.out
+          cargo test --release > /tmp/oximc-test.out 2>&1
+          echo "test rc=$?" >> /tmp/oximc-test.out
+          cd ..
+          tail -3 /tmp/oximc-build.out
+          grep -E "test result" /tmp/oximc-test.out | tail -3
+
+      - name: 2. porneste serverul Rust si baga un client in el
+        shell: bash
+        run: |
+          set +e
+          PORT=25599
+          # argv[1] la OxiMC e ADRESA completă (main.rs: unwrap_or 0.0.0.0:25565),
+          # nu un port gol — portul singur face bind() sa esueze si proba ar pica
+          # din cauza probei, nu a serverului.
+          ./rust-server/target/release/oxi-mc-server "127.0.0.1:$PORT" > /tmp/oximc.out 2>&1 &
+          SRV=$!
+          for i in $(seq 1 40); do grep -q "listening" /tmp/oximc.out && break; sleep 0.25; done
+          head -3 /tmp/oximc.out | tee -a /tmp/proba.out
+          mkdir -p /tmp/bot && cd /tmp/bot
+          npm init -y >/dev/null 2>&1
+          npm install mineflayer@4 > /tmp/npm.out 2>&1
+          echo "mineflayer: $(node -e "console.log(require('mineflayer/package.json').version)" 2>/dev/null || echo NUL)" | tee -a /tmp/proba.out
+          cat > proba.js <<'JS'
+          const mineflayer = require('mineflayer');
+          const t0 = Date.now();
+          const log = [];
+          const done = (cod, extra) => {
+            console.log('PROBA ' + JSON.stringify(Object.assign({
+              cod, ms: Date.now() - t0, log
+            }, extra || {})));
+            process.exit(cod === 'JOIN' || cod === 'PING' ? 0 : 3);
+          };
+          const bot = mineflayer.createBot({
+            host: '127.0.0.1', port: process.argv[2] ? Number(process.argv[2]) : 25599,
+            username: 'ProbeRust', version: '1.16.5', auth: 'offline',
+            checkTimeoutInterval: 25000,
+          });
+          bot.on('login', () => log.push('login'));
+          bot.on('spawn', () => {
+            const p = bot.entity ? bot.entity.position : null;
+            done('JOIN', {
+              pozitie: p ? [p.x, p.y, p.z] : null,
+              lume: bot.game ? bot.game.gameMode : null,
+              entitati: Object.keys(bot.entities || {}).length,
+              chunk_uri: bot.client && bot.client.state,
+            });
+          });
+          bot.on('playerJoin', () => log.push('playerJoin'));
+          bot.on('kicked', (r) => done('KICKED', { motiv: String(r).slice(0, 200) }));
+          bot.on('error', (e) => done('ERROR', { eroare: String(e && e.message || e).slice(0, 300) }));
+          bot.on('end', (r) => done('END', { motiv: String(r || 'fara motiv').slice(0, 200) }));
+          setTimeout(() => done('TIMEOUT', { state: bot.client ? bot.client.state : 'fara client' }), 45000);
+          JS
+          node proba.js "$PORT" 2>&1 | tee -a /tmp/proba.out
+          RC=$?
+          echo "node rc=$RC" >> /tmp/proba.out
+          kill $SRV 2>/dev/null
+          echo "--- server log ---" >> /tmp/proba.out
+          tail -8 /tmp/oximc.out >> /tmp/proba.out
+
+      - name: 3. raportul pe #68
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          {
+            echo "## HIBRID ÎN RUST — OxiMC cu client real, $GITHUB_REF_NAME"
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo '### build + test'
+            echo '```'; tail -3 /tmp/oximc-build.out 2>/dev/null; grep -E "test result" /tmp/oximc-test.out 2>/dev/null | tail -2; echo '```'
+            echo '### proba cu client'
+            echo '```'; cat /tmp/proba.out 2>/dev/null; echo '```'
+            echo '### ce am invatat dintr-un singur rand'
+            echo
+            echo 'Daca apare PROBA JOIN, serverul .jar în Rust e o tinta reala, nu o vorbă: clientul 1.16.5 a intrat, a primit chunk-uri si pozitie fara niciun JVM în fata. Daca apare PROBA ERROR/END, mesajul spune exact ce packet ID sau ce etapa de handshake lipseste din OxiMC si aia e lista de reparat.'
+          } > /tmp/soak-body.md
+          SOAK_BODY=/tmp/soak-body.md python3 tools/live/soak-post.py
+          echo "post rc=$?"
+          exit 0
