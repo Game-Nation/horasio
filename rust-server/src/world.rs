@@ -93,7 +93,7 @@ fn write_named(out: &mut Vec<u8>, name: &str, tag: &Tag) {
 }
 
 fn take<'a>(data: &'a [u8], p: &mut usize, n: usize) -> Option<&'a [u8]> {
-    let s = data.get(*p..*p.checked_add(n)?)?;
+    let s = data.get(*p..(*p).checked_add(n)?)?;
     *p += n;
     Some(s)
 }
@@ -274,7 +274,7 @@ fn as_compound(tag: &Tag) -> Option<&Vec<(String, Tag)>> {
 /// anything unexpected returns None and the caller regenerates the chunk.
 pub fn wire_from_payload(payload: &[u8]) -> Option<Vec<u8>> {
     let root = read_nbt(payload)?;
-    let level = as_compound(&field_of(&root, "Level")?)?;
+    let level = as_compound(field_of(&root, "Level")?)?;
     let cx = match field_of(level, "xPos")? {
         Tag::Int(v) => *v,
         _ => return None,
@@ -376,7 +376,7 @@ fn save_region(dir: &Path, rx: i32, rz: i32, chunks: &[(i32, i32, &[u8])]) -> st
         .unwrap_or(0);
     for (cx, cz, payload) in chunks {
         let mut z = vec![0u8; oxihybrid_packet_zlib::output_bound(payload.len())];
-        let n = oxihybrid_packet_zlib::deflate(payload, &mut z).ok_or_else(|| {
+        let n = oxihybrid_packet_zlib::deflate(*payload, &mut z).ok_or_else(|| {
             std::io::Error::new(std::io::ErrorKind::Other, "deflate failed")
         })?;
         let mut rec = Vec::with_capacity(n + 5);
