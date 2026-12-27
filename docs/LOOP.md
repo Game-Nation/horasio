@@ -510,3 +510,4 @@
 - pas CI nou: "palette_codec kernel vs trivial (ns/section)" in
   kernel-tests.yml, in stilul cull_bench (::notice pentru fiecare bitwidth,
   assert paritate si pe datele bench).
+- fix: crate-type duplicat in palette Cargo.toml (sed-ul meu de la loop79).

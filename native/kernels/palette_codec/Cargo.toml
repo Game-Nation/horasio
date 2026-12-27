@@ -5,8 +5,6 @@ edition = "2021"
 license = "Apache-2.0"
 
 [lib]
-
-crate-type = ["rlib"]
 crate-type = ["rlib"]
 
 [dependencies]
