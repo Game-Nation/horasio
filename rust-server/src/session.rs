@@ -225,7 +225,13 @@ impl Session {
             self.send(0x00, &b)?;
             return Ok(());
         }
-        println!("[oximc] hs ok: protocol={} next={}", protocol, next);
+        println!(
+            "[oximc] hs ok: protocol={} next={} raw[{}]={:02x?}",
+            protocol,
+            next,
+            body.len(),
+            &body[..body.len().min(20)]
+        );
         match next {
             1 => self.state = State::Status,
             2 => self.state = State::Login,
