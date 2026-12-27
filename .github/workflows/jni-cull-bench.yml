@@ -32,18 +32,15 @@ jobs:
           set +e
           : > result.txt
           # Compute-dense kernel (32 sqrt steps per entity): see arms below.
-          # New arms only: rust-chunk control 16k plus 128k and 256k at 1M, native lib, 3 JVMs each. Sweep 8k/32k/64k already run (52142384600), not repeated.
+          # New arms only: 16k chunks with padding between chunks (stride 16384+64 and 16384+512 elements), native lib, 1M, 3 JVMs each. Tests whether the 16k slow point is cache set aliasing.
           RUSTFLAGS="-C target-cpu=native" cargo build --release --manifest-path rust/Cargo.toml --target-dir rust/target-native >> result.txt 2>&1; rc=$?
           javac -d out PipelineBench.java NoCopyBench.java ChunkBench.java ComputeBench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 16384 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 16384 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 16384 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 131072 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 131072 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 131072 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 262144 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 262144 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunk 5 262144 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkpad 5 16384 64 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkpad 5 16384 64 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkpad 5 16384 64 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkpad 5 16384 512 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkpad 5 16384 512 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 1000000 10 rust/target-native/release/libcull_rs.so rustchunkpad 5 16384 512 >> result.txt 2>&1; rc=$?; fi
           # surface the tail as check annotations (log download is unreliable)
           grep -E "COMPUTE|rror" result.txt | sed 's/^/::notice::/'
           exit $rc

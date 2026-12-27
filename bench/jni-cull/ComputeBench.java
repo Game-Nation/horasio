@@ -32,6 +32,7 @@ public final class ComputeBench {
         String mode = args.length > 3 ? args[3] : "java";
         int warm = args.length > 4 ? Integer.parseInt(args[4]) : 5;
         if (args.length > 5) CHUNK = Integer.parseInt(args[5]);
+        if (args.length > 6) PAD = Integer.parseInt(args[6]);
         Random r = new Random(5);
         double[] d = new double[n], s = new double[n], c = new double[n];
         for (int i = 0; i < n; i++) { d[i] = r.nextDouble() * 4; s[i] = r.nextDouble(); c[i] = r.nextDouble() * 2 - 1; }
@@ -41,6 +42,19 @@ public final class ComputeBench {
         MemorySegment.copy(d, 0, nd, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(s, 0, ns, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(c, 0, nc, JAVA_DOUBLE, 0, n);
+        if (mode.equals("rustchunkpad")) {
+            int chunks = (n + CHUNK - 1) / CHUNK;
+            long stride = CHUNK + PAD;
+            pd = arena.allocate(chunks * stride * 8, 64); ps = arena.allocate(chunks * stride * 8, 64);
+            pc = arena.allocate(chunks * stride * 8, 64); po = arena.allocate(chunks * stride, 64);
+            for (int k = 0; k < chunks; k++) {
+                int from = k * CHUNK, len = Math.min(CHUNK, n - from);
+                long off = k * stride;
+                MemorySegment.copy(d, from, pd, JAVA_DOUBLE, off * 8, len);
+                MemorySegment.copy(s, from, ps, JAVA_DOUBLE, off * 8, len);
+                MemorySegment.copy(c, from, pc, JAVA_DOUBLE, off * 8, len);
+            }
+        }
         MethodHandle h = Linker.nativeLinker().downcallHandle(
                 SymbolLookup.libraryLookup(Path.of(lib), arena).find("cull_math").orElseThrow(),
                 FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE));
@@ -56,10 +70,12 @@ public final class ComputeBench {
             t[q] = (System.nanoTime() - t0) / (double) n;
         }
         java.util.Arrays.sort(t);
-        System.out.printf("COMPUTE mode=%s chunk=%d n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, CHUNK, n, reps, t[reps / 2], k, sink);
+        System.out.printf("COMPUTE mode=%s chunk=%d pad=%d n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, CHUNK, PAD, n, reps, t[reps / 2], k, sink);
     }
 
     static int CHUNK = 16384;
+    static int PAD = 0;
+    static MemorySegment pd, ps, pc, po;
 
     // "java"/"rust": one call over all n. "javachunk"/"rustchunk": same work split into 16k blocks (cache test).
     static long run(String mode, double[] d, double[] s, double[] c, byte[] hout, MethodHandle h,
@@ -80,6 +96,23 @@ public final class ComputeBench {
                                   nc.asSlice((long) from * 8, (long) len * 8), no.asSlice(from, len), (long) len, maxV);
                 }
                 for (int i = 0; i < n; i++) k += no.get(JAVA_BYTE, i);
+                return k;
+            }
+            case "rustchunkpad": {
+                long k = 0;
+                long stride = CHUNK + PAD;
+                int chunks = (n + CHUNK - 1) / CHUNK;
+                for (int q = 0; q < chunks; q++) {
+                    int len = Math.min(CHUNK, n - q * CHUNK);
+                    long off = q * stride;
+                    h.invokeExact(pd.asSlice(off * 8, (long) len * 8), ps.asSlice(off * 8, (long) len * 8),
+                                  pc.asSlice(off * 8, (long) len * 8), po.asSlice(off, len), (long) len, maxV);
+                }
+                for (int q = 0; q < chunks; q++) {
+                    int len = Math.min(CHUNK, n - q * CHUNK);
+                    long off = q * stride;
+                    for (int i = 0; i < len; i++) k += po.get(JAVA_BYTE, off + i);
+                }
                 return k;
             }
             default: throw new IllegalArgumentException(mode);
