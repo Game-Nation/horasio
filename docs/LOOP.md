@@ -511,3 +511,6 @@
   kernel-tests.yml, in stilul cull_bench (::notice pentru fiecare bitwidth,
   assert paritate si pe datele bench).
 - fix: crate-type duplicat in palette Cargo.toml (sed-ul meu de la loop79).
+- fix2: numele crate-ului la kerneluri are cratima (oxihybrid-palette-codec,
+  ca la entity-cull/section-arena) — cargo il mapeaza la underscore in cod.
+  Pasul de bench cauta acum numele corect.
