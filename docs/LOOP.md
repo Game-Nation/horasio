@@ -612,3 +612,10 @@
 - warning ramas: entity_id never read (benign).
 - % functional: ~85% → ~86% (compilare OxiMC = pas spre hibrid Rust).
 - NEXT (91): client real 1.16.5 contra OxiMC pe runner (protocol 754).
+
+## START91 (2026-12-27) — D+: owner deblocheaza livrarea "orice .exe/.jar" — OxiMC devine executabil standalone + primul client real 1.16.5
+- langeta: build release -> artefact binar + release GitHub (serverul Rust
+  ca executabil, nu doar mod in Mohist), server pornit pe runner, bot real
+  mineflayer 1.16.5 (protocol 754, offline) conectat la el: login/spawn.
+- difl local = 0, sync origin verificat (b9a90bc).
+- regula statului: raport pe #68, notice-uri prin API, 0/0/0/0 la final.
