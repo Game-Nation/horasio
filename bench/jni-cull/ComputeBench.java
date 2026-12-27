@@ -43,7 +43,7 @@ public final class ComputeBench {
         MemorySegment.copy(d, 0, nd, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(s, 0, ns, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(c, 0, nc, JAVA_DOUBLE, 0, n);
-        if (mode.equals("rustchunkalloc") || mode.equals("ffionly")) {
+        if (mode.equals("rustchunkalloc") || mode.equals("ffionly") || mode.equals("rustkns")) {
             int chunks = (n + CHUNK - 1) / CHUNK;
             ad = new MemorySegment[chunks]; asx = new MemorySegment[chunks]; ac = new MemorySegment[chunks]; ao = new MemorySegment[chunks];
             for (int k = 0; k < chunks; k++) {
@@ -68,6 +68,9 @@ public final class ComputeBench {
                 MemorySegment.copy(c, from, pc, JAVA_DOUBLE, off * 8, len);
             }
         }
+        HT = Linker.nativeLinker().downcallHandle(
+                SymbolLookup.libraryLookup(Path.of(lib), arena).find("cull_math_timed").orElseThrow(),
+                FunctionDescriptor.of(JAVA_LONG, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE));
         MethodHandle h = Linker.nativeLinker().downcallHandle(
                 SymbolLookup.libraryLookup(Path.of(lib), arena).find("cull_math").orElseThrow(),
                 FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE));
@@ -81,6 +84,7 @@ public final class ComputeBench {
             long t0 = System.nanoTime();
             k = run(mode, d, s, c, hout, h, nd, ns, nc, no, n, 0.6);
             t[q] = (System.nanoTime() - t0) / (double) n;
+            if (mode.equals("rustkns")) t[q] = KNS / (double) n;
         }
         if (mode.equals("ffionly")) {
             k = 0;
@@ -96,6 +100,8 @@ public final class ComputeBench {
     static int CHUNK = 16384;
     static int PAD = 0;
     static long ALIGN = 64;
+    static MethodHandle HT;
+    static long KNS;
     static MemorySegment pd, ps, pc, po;
     static MemorySegment[] ad, asx, ac, ao;
 
@@ -143,6 +149,21 @@ public final class ComputeBench {
                     int len = Math.min(CHUNK, n - q * CHUNK);
                     h.invokeExact(ad[q], asx[q], ac[q], ao[q], (long) len, maxV);
                 }
+                for (int q = 0; q < ao.length; q++) {
+                    int len = Math.min(CHUNK, n - q * CHUNK);
+                    for (int i = 0; i < len; i++) k += ao[q].get(JAVA_BYTE, i);
+                }
+                return k;
+            }
+            case "rustkns": {
+                // Kernel-only nanoseconds reported by Rust (Instant inside the native call). Sum over chunks.
+                long tot = 0;
+                for (int q = 0; q < ad.length; q++) {
+                    int len = Math.min(CHUNK, n - q * CHUNK);
+                    tot += (long) HT.invokeExact(ad[q], asx[q], ac[q], ao[q], (long) len, maxV);
+                }
+                KNS = tot;
+                long k = 0;
                 for (int q = 0; q < ao.length; q++) {
                     int len = Math.min(CHUNK, n - q * CHUNK);
                     for (int i = 0; i < len; i++) k += ao[q].get(JAVA_BYTE, i);

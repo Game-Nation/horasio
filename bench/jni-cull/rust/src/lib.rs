@@ -75,3 +75,11 @@ pub extern "C" fn cull_math(d: *const f64, s: *const f64, c: *const f64, out: *m
         }
     }
 }
+
+// Same kernel, timed inside Rust (kernel only, no JNI/downcall overhead). Returns elapsed nanoseconds.
+#[no_mangle]
+pub extern "C" fn cull_math_timed(d: *const f64, s: *const f64, c: *const f64, out: *mut u8, n: usize, max_v: f64) -> u64 {
+    let t = std::time::Instant::now();
+    cull_math(d, s, c, out, n, max_v);
+    t.elapsed().as_nanos() as u64
+}
