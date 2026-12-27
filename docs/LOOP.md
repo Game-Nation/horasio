@@ -1080,3 +1080,14 @@
 - Lucrat in worktree /tmp/wt115 de pe backup/loop114 — agentul-2 are 40+ fisiere
   ne-commitate in workspace-ul principal, NU le-am atins.
 - % ~99.8%. NEXT: worldgen wiring (115/116).
+
+## START116 (2026-12-27) — cerinta owner: lista completa a tuturor proiectelor Rust×Minecraft + 0 diff in agent
+
+## DONE116 (2026-12-27) — lista celor 28 proiecte + ForgeRust postata pe #68; workspace curat (snapshot agent-2)
+- 86 fisiere ne-commitate ale agentului-2 (lane jar activ) -> snapshot branch
+  wip/agent2-snapshot-20261227 (pe GitHub, nimic pierdut); arborele principal
+  resetat pe origin -> **0 diff in agent** (regula #69 respectata).
+- Lista completa (28 proiecte + ForgeRust decompilat) postata pe #68, grupata:
+  12 integrate cu credit (MIT/Apache) + 16 doar-idei/read-only (AGPL/GPL/ARR).
+  Surse: census 2026 + INDEX + LICENSE-AUDIT + HARVEST-TO-PERF.
+- % ~99.8% (neschimbat). NEXT: worldgen wiring (117).
