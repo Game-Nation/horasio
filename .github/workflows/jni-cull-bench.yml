@@ -31,15 +31,16 @@ jobs:
         run: |
           set +e
           : > result.txt
-          # Resident native data (staged once outside the timer), FFI per chunk inside the timer. java = arrays with snapshot outside timer. C2, warm-up 5.
-          javac -d out PipelineBench.java NoCopyBench.java ChunkBench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rustres 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rustres 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rustres 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so rustres 5 >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so javak 5 >> result.txt 2>&1; rc=$?; fi
+          # Compute-dense kernel (32 sqrt steps per entity): java arrays vs rust resident native. C2, warm-up 5, 3 JVMs each, 100k.
+          javac -d out PipelineBench.java NoCopyBench.java ChunkBench.java ComputeBench.java >> result.txt 2>&1; rc=$?
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target/release/libcull_rs.so java 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:-TieredCompilation --enable-native-access=ALL-UNNAMED -cp out ComputeBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
           # surface the tail as check annotations (log download is unreliable)
-          grep -E "NOCOPY-ISO mode=(javak|rustres) n=|rror" result.txt | sed 's/^/::notice::/'
+          grep -E "COMPUTE|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
       - name: summary
         if: always()
