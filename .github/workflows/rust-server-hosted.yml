@@ -40,7 +40,9 @@ jobs:
             fi
           } > /tmp/racheta-body.md
           echo "body scris: $(wc -c < /tmp/racheta-body.md) bytes"
+          cp /tmp/racheta-body.md "$GITHUB_STEP_SUMMARY"
+          echo "::notice::rc=$RC $(grep -aE 'error(\\[E[0-9]+\\])?:' /tmp/oximc-clean.out | head -3 | tr '\n' ' ')"
       - name: raport pe issue 68
         if: always()
         run: |
-          gh issue comment 68 --body-file /tmp/racheta-body.md 2>&1 | tail -1
+          gh issue comment 68 --body-file /tmp/racheta-body.md || echo "::warning::commentul a esuat (vezi summary)"
