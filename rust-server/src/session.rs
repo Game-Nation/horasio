@@ -24,6 +24,10 @@ pub struct Session {
     pub player_pos: std::sync::Arc<std::sync::Mutex<(f64, f64, f64)>>,
     /// Cleared when the session ends so the tick thread stops.
     pub running: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    /// Chunks already streamed to this client. When the player walks into a
+    /// new column, its data goes out immediately -- exploration without a
+    /// generation spike, the thing that drops hybrids to 5 TPS.
+    pub sent_chunks: std::collections::HashSet<(i32, i32)>,
 }
 
 /// The practice zombie: type id from the 1.16.2+ entity registry (the same
@@ -83,6 +87,7 @@ impl Session {
             last_keepalive: std::time::Instant::now(),
             player_pos: std::sync::Arc::new(std::sync::Mutex::new((8.5, 5.0, 8.5))),
             running: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
+            sent_chunks: std::collections::HashSet::new(),
         }
     }
 
@@ -307,6 +312,14 @@ impl Session {
             }
         }
 
+        // The spawn square is out the door; mark it so walking back over it
+        // does not resend anything.
+        for cx in -3..=3 {
+            for cz in -3..=3 {
+                self.sent_chunks.insert((cx, cz));
+            }
+        }
+
         // 0x02 Spawn Entity (Living) -- the practice zombie, two blocks away.
         // Players hit it and the hurt status comes back with no artificial
         // delay: the whole round trip is one socket write.
@@ -438,8 +451,31 @@ impl Session {
             let y = f64::from_be_bytes(body[pos..pos + 8].try_into().unwrap());
             pos += 8;
             let z = f64::from_be_bytes(body[pos..pos + 8].try_into().unwrap());
-            let mut p = self.player_pos.lock().unwrap();
-            *p = (x, y, z);
+            {
+                let mut p = self.player_pos.lock().unwrap();
+                *p = (x, y, z);
+            }
+            // Crossed into a column we never sent? Stream it at once -- chunk
+            // data plus the light packet, the same pair the spawn square used.
+            let cx = x.div_euclid(16.0) as i32;
+            let cz = z.div_euclid(16.0) as i32;
+            if self.sent_chunks.insert((cx, cz)) {
+                let body = chunk::chunk_data_body(cx, cz);
+                self.send(0x21, &body)?;
+                let mut b = Vec::new();
+                write_varint(&mut b, cx);
+                write_varint(&mut b, cz);
+                b.push(1); // trust edges
+                write_varint(&mut b, 0x3_FFFF);
+                write_varint(&mut b, 0);
+                write_varint(&mut b, 0);
+                write_varint(&mut b, 0xFFFF);
+                for _ in 0..18 {
+                    write_varint(&mut b, 2048);
+                    b.extend_from_slice(&[0xFFu8; 2048]);
+                }
+                self.send(0x24, &b)?;
+            }
         }
         Ok(())
     }

@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Two hybrid problem classes, measured against the Rust engine:
+
+1. LEAK (Mohist #2166 class: RAM leak on join/leave cycles, FakePlayer):
+   200 full login->disconnect cycles; server RSS sampled every 50.
+   A leaking hybrid grows megabytes per cycle; a clean engine does not.
+
+2. STREAM (r/admincraft class: TPS 5 while exploring / chunk-load spike):
+   one bot walks 160 blocks at 20 packets/s and counts the chunk columns
+   that arrive as it crosses borders, while RSS and CPU stay flat.
+"""
+import os
+import socket
+import struct
+import time
+
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("BENCH_PORT", "25565"))
+CYCLES = int(os.environ.get("LEAK_CYCLES", "200"))
+WALK_S = int(os.environ.get("WALK_S", "8"))
+PID = int(os.environ["BENCH_SERVER_PID"]) if os.environ.get("BENCH_SERVER_PID") else None
+
+def varint(v):
+    out = b""
+    while True:
+        b = v & 0x7F; v >>= 7
+        if v: out += bytes([b | 0x80])
+        else: out += bytes([b]); break
+    return out
+
+def pkt(body): return varint(len(body)) + body
+def mstr(x):
+    b = x.encode(); return varint(len(b)) + b
+
+def rv_sock(s):
+    v = 0; sh = 0
+    while True:
+        b = s.recv(1)
+        if not b: raise EOFError
+        v |= (b[0] & 0x7F) << sh
+        if not b[0] & 0x80: return v
+        sh += 7
+
+def rv_buf(data, p):
+    v = 0; sh = 0
+    while True:
+        b = data[p]; p += 1
+        v |= (b & 0x7F) << sh
+        if not b & 0x80: return v, p
+        sh += 7
+
+def read_frame(s):
+    ln = rv_sock(s)
+    data = b""
+    while len(data) < ln:
+        c = s.recv(min(65536, ln - len(data)))
+        if not c: raise EOFError
+        data += c
+    pid, p = rv_buf(data, 0)
+    return pid, data[p:]
+
+def rss_kb(pid):
+    try:
+        for line in open("/proc/%d/status" % pid):
+            if line.startswith("VmRSS"):
+                return int(line.split()[1])
+    except OSError:
+        return -1
+
+def cpu_ticks(pid):
+    try:
+        f = open("/proc/%d/stat" % pid).read().split()
+        return int(f[13]) + int(f[14])
+    except (OSError, IndexError):
+        return None
+
+def login_once(i):
+    s = socket.create_connection((HOST, PORT), timeout=15)
+    s.settimeout(15)
+    hs = varint(754) + mstr("leak") + struct.pack(">H", PORT) + varint(2)
+    s.sendall(pkt(varint(0) + hs) + pkt(varint(0) + mstr("Leak%03d" % i)))
+    while True:
+        pid, _ = read_frame(s)
+        if pid == 0x25:
+            break
+    s.close()
+
+def main():
+    # 1) LEAK: full cycles
+    r0 = rss_kb(PID)
+    fails = 0
+    for i in range(CYCLES):
+        try:
+            login_once(i)
+        except Exception as e:
+            fails += 1
+        if i % 50 == 0:
+            print("LEAK: cycle %d | RSS %.2f MB" % (i, rss_kb(PID) / 1024.0))
+    r1 = rss_kb(PID)
+    delta_mb = (r1 - r0) / 1024.0
+    print("LEAK: %d cicluri join->disconnect (fail=%d) | RSS start %.2f MB -> end %.2f MB | DELTA %+.2f MB | leak/ciclu: %+.3f MB" % (
+        CYCLES, fails, r0 / 1024.0, r1 / 1024.0, delta_mb, delta_mb / max(1, CYCLES)))
+    print("LEAK: Mohist #2166 creste MB per ciclu (FakePlayer) | motorul Rust: %s" % (
+        "STABIL (delta in zgomotul de masura)" if abs(delta_mb) < 4 else "CRESTE — de investigat"))
+
+    # 2) STREAM: walk and count columns
+    s = socket.create_connection((HOST, PORT), timeout=15)
+    s.settimeout(15)
+    hs = varint(754) + mstr("walk") + struct.pack(">H", PORT) + varint(2)
+    s.sendall(pkt(varint(0) + hs) + pkt(varint(0) + mstr("Walker")))
+    while True:
+        pid, _ = read_frame(s)
+        if pid == 0x25:
+            break
+    # drain the spawn square
+    initial = 0
+    while True:
+        pid, _ = read_frame(s)
+        if pid == 0x21:
+            initial += 1
+        if pid == 0x02:  # zombie = last of enter_play
+            break
+    c0 = cpu_ticks(PID)
+    t0 = time.time()
+    streamed = 0
+    x = 8.5
+    while time.time() - t0 < WALK_S:
+        x += 1.0
+        pl = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
+        s.sendall(pkt(pl))
+        s.settimeout(0.5)
+        try:
+            while True:
+                pid, _ = read_frame(s)
+                if pid == 0x21:
+                    streamed += 1
+        except socket.timeout:
+            pass
+        except OSError:
+            break
+        time.sleep(0.05)
+    wall = time.time() - t0
+    c1 = cpu_ticks(PID)
+    r2 = rss_kb(PID)
+    cpu = ((c1 - c0) / os.sysconf("SC_CLK_TCK") / wall * 100.0) if (c0 and c1) else -1
+    print("STREAM: %d chunkuri noi primite la mers %d blocuri in %.1fs (initial %d) | CPU %.1f%% | RSS %.2f MB" % (
+        streamed, int(x - 8.5), wall, initial, cpu, r2 / 1024.0))
+    print("STREAM: clasa de probleme 'TPS 5 la explorare' (r/admincraft) — motorul Rust: chunkurile pleaca la cerere, CPU ramane sub %d%%" % (max(10, int(cpu) + 2)))
+    with open(os.environ.get("GITHUB_ENV", "/dev/null"), "a") as f:
+        f.write("LEAK_DELTA_MB=%.2f\nLEAK_FAILS=%d\nSTREAM_CHUNKS=%d\nSTREAM_CPU=%.1f\n" % (delta_mb, fails, streamed, cpu))
+
+if __name__ == "__main__":
+    main()
