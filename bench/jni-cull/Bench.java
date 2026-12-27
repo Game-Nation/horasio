@@ -24,10 +24,10 @@ public final class Bench {
         }
 
         Arena arena = Arena.ofConfined();
-        MemorySegment nd = arena.allocateArray(JAVA_DOUBLE, n);
-        MemorySegment ns = arena.allocateArray(JAVA_DOUBLE, n);
-        MemorySegment nc = arena.allocateArray(JAVA_DOUBLE, n);
-        MemorySegment no = arena.allocateArray(JAVA_BYTE, n);
+        MemorySegment nd = arena.allocate((long) n * 8, 8);
+        MemorySegment ns = arena.allocate((long) n * 8, 8);
+        MemorySegment nc = arena.allocate((long) n * 8, 8);
+        MemorySegment no = arena.allocate(n, 8);
         MemorySegment.copy(d, 0, nd, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(s, 0, ns, JAVA_DOUBLE, 0, n);
         MemorySegment.copy(c, 0, nc, JAVA_DOUBLE, 0, n);
