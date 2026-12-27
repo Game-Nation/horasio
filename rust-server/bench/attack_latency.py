@@ -62,9 +62,7 @@ def rv_buf(data, p):
             return v, p
         sh += 7
 
-THRESH = [None]
-
-def read_frame(s):
+def read_frame(s, comp):
     ln = rv_sock(s)
     data = b""
     while len(data) < ln:
@@ -72,16 +70,18 @@ def read_frame(s):
         if not chunk:
             raise EOFError("closed mid-frame")
         data += chunk
-    if THRESH[0] is not None:
+    if comp[0] is not None:
         p0 = 0
         declared, p0 = rv_buf(data, p0)
-        if declared != 0:
-            data = zlib.decompress(data[p0:])
+        if declared == 0:
+            data = data[p0:]          # sub-threshold: raw id+body after the 0
+        else:
+            data = zlib.decompress(data[p0:])  # zlib(id+body)
     pid, p = rv_buf(data, 0)
-    if pid == 0x03 and THRESH[0] is None and p < len(data):
+    if pid == 0x03 and comp[0] is None and p < len(data):
         try:
             thr, _ = rv_buf(data, p)
-            THRESH[0] = thr
+            comp[0] = thr
         except Exception:
             pass
     return pid, data[p:]
@@ -92,17 +92,18 @@ def main():
     s = socket.create_connection((HOST, PORT), timeout=20)
     s.settimeout(20)
     s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    comp = [None]
     hs = varint(754) + mstr("hitprobe") + struct.pack(">H", PORT) + varint(2)
     s.sendall(pkt(varint(0) + hs) + pkt(varint(0) + mstr("HitProbe")))
     while True:
-        pid, _ = read_frame(s)
+        pid, _ = read_frame(s, comp)
         if pid == 0x02:
             break
     join_ms = (time.perf_counter() - t0) * 1000.0
     # drain play packets until the zombie spawns (0x02, entityId first field)
     zombie = None
     for _ in range(200):
-        pid, body = read_frame(s)
+        pid, body = read_frame(s, comp)
         if pid == 0x02:
             eid, _p = rv_buf(body, 0)
             zombie = eid
@@ -121,7 +122,7 @@ def main():
         t = time.perf_counter()
         s.sendall(pkt(varint(0x0E) + attack))
         while True:
-            pid, body = read_frame(s)
+            pid, body = read_frame(s, comp)
             if pid == 0x1B:
                 eid, p = rv_buf(body, 0)
                 eid = eid if eid < 0x80000000 else eid - 0x100000000

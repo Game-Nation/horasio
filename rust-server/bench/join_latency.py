@@ -6,7 +6,7 @@ the world loads. Now (gate + OxiMC): every stage measured on the wire.
 Stages: TCP connect, handshake+login -> Login Success, -> Join Game, ->
 world ready (last spawn packet of enter_play), then a status ping echo.
 """
-import json, os, socket, statistics, struct, time
+import json, os, socket, statistics, struct, time, zlib
 
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("BENCH_PORT", "25565"))
@@ -40,25 +40,25 @@ def rv_buf(data, p):
         if not b & 0x80: return v, p
         sh += 7
 
-THRESH = [None]
-
-def read_frame(s):
+def read_frame(s, comp):
     ln = rv_sock(s)
     data = b""
     while len(data) < ln:
         c = s.recv(min(65536, ln - len(data)))
         if not c: raise EOFError
         data += c
-    if THRESH[0] is not None:
+    if comp[0] is not None:
         p0 = 0
         declared, p0 = rv_buf(data, p0)
-        if declared != 0:
-            data = zlib.decompress(data[p0:])
+        if declared == 0:
+            data = data[p0:]          # sub-threshold: raw id+body after the 0
+        else:
+            data = zlib.decompress(data[p0:])  # zlib(id+body)
     pid, p = rv_buf(data, 0)
-    if pid == 0x03 and THRESH[0] is None and p < len(data):
+    if pid == 0x03 and comp[0] is None and p < len(data):
         try:
             thr, _ = rv_buf(data, p)
-            THRESH[0] = thr
+            comp[0] = thr
         except Exception:
             pass
     return pid, data[p:]
@@ -68,23 +68,24 @@ def main():
     s = socket.create_connection((HOST, PORT), timeout=20)
     s.settimeout(20)
     s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    comp = [None]
     t_tcp = time.perf_counter()
 
     hs = varint(754) + mstr("join") + struct.pack(">H", PORT) + varint(2)
     s.sendall(pkt(varint(0) + hs) + pkt(varint(0) + mstr("JoinProbe")))
     while True:
-        pid, _ = read_frame(s)
+        pid, _ = read_frame(s, comp)
         if pid == 0x02: break
     t_login = time.perf_counter()
 
     while True:
-        pid, body = read_frame(s)
+        pid, body = read_frame(s, comp)
         if pid == 0x25: break
     t_join = time.perf_counter()
 
     chunks = 0
     while True:
-        pid, body = read_frame(s)
+        pid, body = read_frame(s, comp)
         if pid == 0x21: chunks += 1
         if pid == 0x02:  # zombie spawn = the last packet of enter_play
             break

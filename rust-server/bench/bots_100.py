@@ -52,8 +52,6 @@ def read_varint_sock(s):
             return v
         sh += 7
 
-THRESH = [None]
-
 def rv_buf(data, p):
     v = 0; sh = 0
     while True:
@@ -62,7 +60,7 @@ def rv_buf(data, p):
         if not b & 0x80: return v, p
         sh += 7
 
-def read_frame(s):
+def read_frame(s, comp):
     ln = read_varint_sock(s)
     if ln > 2_097_151:
         raise ValueError("frame too big")
@@ -72,14 +70,30 @@ def read_frame(s):
         if not chunk:
             raise EOFError("closed mid-frame")
         data += chunk
-    if THRESH[0] is not None:
+    if comp[0] is not None:
         p0 = 0
         declared, p0 = rv_buf(data, p0)
-        if declared != 0:
-            data = zlib.decompress(data[p0:])
+        if declared == 0:
+            data = data[p0:]          # sub-threshold: raw id+body after the 0
+        else:
+            data = zlib.decompress(data[p0:])  # zlib(id+body)
     p = 0
     pid = 0
     sh = 0
+    while True:
+        b = data[p]
+        p += 1
+        pid |= (b & 0x7F) << sh
+        if not b & 0x80:
+            break
+        sh += 7
+    if pid == 0x03 and comp[0] is None and p < len(data):
+        try:
+            thr, _ = rv_buf(data, p)
+            comp[0] = thr
+        except Exception:
+            pass
+    return pid, data[p:]
 
 def login_bot(i):
     """Real path: handshake(next=2) + Login Start -> Login Success -> Join Game."""
@@ -87,17 +101,18 @@ def login_bot(i):
     s = socket.create_connection((HOST, PORT), timeout=20)
     s.settimeout(20)
     s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+    comp = [None]
     hs = varint(754) + mstr("bench") + struct.pack(">H", PORT) + varint(2)
     s.sendall(pkt(varint(0) + hs) + pkt(varint(0) + mstr("Bot%03d" % i)))
     while True:  # login state
-        pid, _ = read_frame(s)
+        pid, _ = read_frame(s, comp)
         if pid == 0x03:  # Set Compression: threshold already consumed by read_frame
             continue
         if pid == 0x02:  # Login Success
             break
     joined = False
     for _ in range(6):  # first play packets; Join Game is 0x25
-        pid, _ = read_frame(s)
+        pid, _ = read_frame(s, comp)
         if pid == 0x25:
             joined = True
             break
