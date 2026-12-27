@@ -1247,3 +1247,5 @@
 ## DONE125 (2026-12-27) — holograme moderne confirmate: DecentHolograms 2.8.9 suportă 1.16.5 (RGB/rainbow, animații per-linie, item/head/entity, PAPI per-viewer, fake packets zero entity-load) + NexEngine ținut
 
 ## DONE126 (2026-12-27) — tura 3: SCOT ServerBooster (boost=nativ Rust), CraftingStore (web store neviu), Resources (nefolosit), NexEngine (DecentHolograms standalone confirmat wiki); DecentHolograms ȚINE. Bilanț: 76→51 jars.
+
+## DONE127 (2026-12-27) — PLUGIN-SET-RP.md: setul final pt cel mai mare server RP(+Survival) din România: 51 jars pe roluri (RP core / infra mare / survival cu Jobs+OreRegenerator+claims / motor Rust nativ) + 1 decizie lume resurse
