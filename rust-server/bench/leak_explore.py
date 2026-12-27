@@ -98,6 +98,74 @@ def cpu_ticks(pid):
     except (OSError, IndexError):
         return None
 
+
+class BufferedConn:
+    """Frame reader that survives partial frames: recv with a short timeout
+    only FILLS the buffer; frames are parsed from complete bytes only. The
+    old drain loop cut frames in half on every timeout and desynced the
+    stream after the first big compressed chunk -- the cause of STREAM=0."""
+
+    def __init__(self, sock):
+        self.s = sock
+        self.buf = bytearray()
+
+    def _fill(self, timeout):
+        old = self.s.gettimeout()
+        self.s.settimeout(timeout)
+        try:
+            c = self.s.recv(65536)
+            if not c:
+                raise EOFError("closed")
+            self.buf.extend(c)
+            return True
+        except socket.timeout:
+            return False
+        finally:
+            self.s.settimeout(old)
+
+    def frame(self, comp):
+        """One complete frame (pid, body) or None when nothing arrived yet."""
+        while True:
+            try:
+                ln, p = rv_buf(self.buf, 0)
+            except IndexError:
+                if self._fill(0.5):
+                    continue
+                return None
+            if len(self.buf) < p + ln:
+                if self._fill(0.5):
+                    continue
+                return None
+            data = bytes(self.buf[p:p + ln])
+            del self.buf[:p + ln]
+            if comp[0] is not None:
+                p0 = 0
+                declared, p0 = rv_buf(data, p0)
+                if declared == 0:
+                    data = data[p0:]
+                else:
+                    data = zlib.decompress(data[p0:])
+            pid, pp = rv_buf(data, 0)
+            if pid == 0x03 and comp[0] is None and pp < len(data):
+                try:
+                    thr, _ = rv_buf(data, pp)
+                    comp[0] = thr
+                except Exception:
+                    pass
+            return pid, data[pp:]
+
+def smaps_pid(pid):
+    """Where the RSS actually sits: anon (heap), file (mappings), private."""
+    out = {}
+    try:
+        for line in open("/proc/%d/smaps_rollup" % pid):
+            f = line.split()
+            if f and f[0] in ("Rss:", "RssAnon:", "RssFile:", "Private_Dirty:"):
+                out[f[0].rstrip(":")] = int(f[1]) // 1024  # kB -> MB
+    except OSError:
+        pass
+    return out
+
 def login_once(i):
     s = socket.create_connection((HOST, PORT), timeout=15)
     s.settimeout(15)
@@ -113,6 +181,7 @@ def login_once(i):
 def main():
     # 1) LEAK: full cycles
     r0 = rss_kb(PID)
+    m0 = smaps_pid(PID)
     fails = 0
     for i in range(CYCLES):
         try:
@@ -122,6 +191,10 @@ def main():
         if i % 50 == 0:
             print("LEAK: cycle %d | RSS %.2f MB" % (i, rss_kb(PID) / 1024.0))
     r1 = rss_kb(PID)
+    m1 = smaps_pid(PID)
+    print("LEAK: RSS breakdown start anon=%sMB file=%sMB pdirty=%sMB | end anon=%sMB file=%sMB pdirty=%sMB (anon creste = heap real; restul = arene glibc/mappings)" % (
+        m0.get("RssAnon"), m0.get("RssFile"), m0.get("Private_Dirty"),
+        m1.get("RssAnon"), m1.get("RssFile"), m1.get("Private_Dirty")))
     delta_mb = (r1 - r0) / 1024.0
     print("LEAK: %d cicluri join->disconnect (fail=%d) | RSS start %.2f MB -> end %.2f MB | DELTA %+.2f MB | leak/ciclu: %+.3f MB" % (
         CYCLES, fails, r0 / 1024.0, r1 / 1024.0, delta_mb, delta_mb / max(1, CYCLES)))
@@ -152,6 +225,8 @@ def main():
     tick_pkts = 0
     x = 8.5
     next_send = 0.0
+    bc = BufferedConn(s)
+    last_prog = t0
     while time.time() - t0 < WALK_S:
         now = time.time()
         if now >= next_send:
@@ -159,17 +234,18 @@ def main():
             pl = varint(0x13) + struct.pack(">dddff", x, 5.0, 8.5, 0.0, 0.0) + b"\x01"
             send_pkt(s, pkt(pl), comp)
             next_send = now + 0.05
-        s.settimeout(0.02)
-        try:
-            while True:
-                pid, _ = read_frame(s, comp)
-                if pid == 0x21:
-                    streamed += 1
-                elif pid == 0x28:
-                    tick_pkts += 1
-        except socket.timeout:
-            pass
-        except OSError:
+        f = bc.frame(comp)
+        while f is not None:
+            pid, _ = f
+            if pid == 0x21:
+                streamed += 1
+            elif pid == 0x28:
+                tick_pkts += 1
+            f = bc.frame(comp)
+        if now - last_prog >= 2.0:
+            print("STREAM: t=%.0fs chunks=%d zombie=%d (buffer bytes %d)" % (now - t0, streamed, tick_pkts, len(bc.buf)))
+            last_prog = now
+        if False:
             break
     wall = time.time() - t0
     c1 = cpu_ticks(PID)

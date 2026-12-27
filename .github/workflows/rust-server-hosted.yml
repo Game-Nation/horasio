@@ -287,6 +287,7 @@ jobs:
             echo '--- cost curve (1/5/20/50) ---'; tail -10 /tmp/curve.out 2>/dev/null
             echo '--- syscalls (batch writer) ---'; tail -4 /tmp/sysc.out 2>/dev/null
             echo '--- persist (Anvil save/load) ---'; tail -25 /tmp/persist.out 2>/dev/null; echo '[diag A]'; cat /tmp/persistA.err 2>/dev/null | head -14; echo '[regiuni]'; ls -la /tmp/oxiworld 2>/dev/null | head -6
+            echo '--- motor (stats+stream) ---'; grep -E "stats:|stream chunk" /tmp/oximc.log 2>/dev/null | tail -14
             echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
             echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
             echo '--- bot ---'; tail -8 /tmp/bot.out 2>/dev/null

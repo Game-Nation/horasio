@@ -537,6 +537,13 @@ pub fn init(dir: &Path) -> usize {
     n
 }
 
+/// Diagnostics for the periodic stats line: how many chunk payloads the
+/// store holds (every chunk ever served, by design) and whether a save is
+/// pending.
+pub fn stats() -> (usize, bool) {
+    with_store(|s| (s.chunks.len(), s.dirty)).unwrap_or((0, false))
+}
+
 fn with_store<R>(f: impl FnOnce(&mut WorldStore) -> R) -> Option<R> {
     STORE.get().map(|m| {
         let mut g = m.lock().unwrap_or_else(|e| e.into_inner());

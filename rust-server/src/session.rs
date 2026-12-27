@@ -11,6 +11,9 @@ use std::net::TcpStream;
 
 pub const PROTOCOL_754: i32 = 754;
 
+/// Chunks streamed on the fly (movement-triggered), for the stats line.
+pub static STREAMED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
 pub struct Session {
     /// The client socket behind one mutex: the session thread and the tick
     /// thread both write, and TCP frames must never interleave mid-frame.
@@ -570,7 +573,11 @@ impl Session {
             let cx = x.div_euclid(16.0) as i32;
             let cz = z.div_euclid(16.0) as i32;
             if self.sent_chunks.insert((cx, cz)) {
-                eprintln!("[oximc] stream chunk ({}, {}) catre {}", cx, cz, self.username);
+                STREAMED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let n = STREAMED.load(std::sync::atomic::Ordering::Relaxed);
+                if n % 20 == 1 {
+                    eprintln!("[oximc] stream chunk ({}, {}) catre {} (total {})", cx, cz, self.username, n);
+                }
                 let body = crate::world::chunk_body(cx, cz);
                 self.send(0x21, &body)?;
                 let mut b = Vec::new();

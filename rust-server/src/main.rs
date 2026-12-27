@@ -53,9 +53,30 @@ fn main() -> std::io::Result<()> {
         world_dir.display()
     );
     std::thread::spawn(|| {
+        // malloc_trim returns free heap back to the OS. Without it glibc keeps
+        // every per-thread arena at its high-water mark and the "leak" the
+        // bench sees is arena retention, not real growth.
+        // Edition 2021: plain extern block, unsafe at the call site.
+        #[cfg(target_os = "linux")]
+        extern "C" {
+            fn malloc_trim(pad: usize) -> i32;
+        }
         loop {
             std::thread::sleep(std::time::Duration::from_secs(5));
             world::flush_if_dirty();
+            #[cfg(target_os = "linux")]
+            unsafe {
+                malloc_trim(0);
+            }
+            let (chunks, dirty) = world::stats();
+            let streamed = session::STREAMED.load(Ordering::Relaxed);
+            println!(
+                "[oximc] stats: rss={}MB store={} chunks dirty={} streamed={}",
+                rss_mb(),
+                chunks,
+                dirty,
+                streamed
+            );
         }
     });
 
@@ -73,6 +94,19 @@ fn main() -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+fn rss_mb() -> u64 {
+    match std::fs::read_to_string("/proc/self/status") {
+        Ok(t) => t
+            .lines()
+            .find(|l| l.starts_with("VmRSS:"))
+            .and_then(|l| l.split_whitespace().nth(1))
+            .and_then(|v| v.parse::<u64>().ok())
+            .map(|kb| kb / 1024)
+            .unwrap_or(0),
+        Err(_) => 0,
+    }
 }
 
 fn handle(stream: TcpStream, online: Arc<AtomicUsize>) {

@@ -1315,3 +1315,13 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 11. (2026-12-21) CAUZA RADACINA a 3 esecuri mcmt = `bench/lineup/modpack/mods/` lipsea in checkout (fetch_server_mods dezactivat) -> cp arm-B murea exit 1; fix: mkdir (0460c4d) + trap EXIT cu tail-uri (2c9d9e2) + retry warmup. Dupa fix, **mcmt-entity-debug x2 (50775658855, 50778738990) = INVALID identic**: `BROKE at 7 -- held 0 of 7`, CPU 0.1-0.2, GC ~2s, config aplicat (paraMax=2, disableEntity=false), zero FATAL => **serverul se blocheaza la 7 boti = DROP MCMT** (ciclu complet: harness x3 + real x2). Infra castigata: recover `raw-receipt` + `receipt_grep=tail` (citeste receipt-uri prin blocajul CDN + cap 10 annotations). Nu se re-incerca MCMT (regula 3-esecuri + 2 reale).
 ### item7m swap hibrid: Mohist 1.16.5 (dupa item7l)
 12. (2026-12-21) Research: **Mohist 1.16.5 = ACTIV** (mohistmc.com/downloads, GPL-3.0, build-uri 1.16.5-1237+, optimizari Paper revendicate dar FARA benchmark independent; Java 8/11 de verificat la boot) vs Magma 1.16.5 = EOL + AGPL (read-only) => **Mohist = candidatul de swap**. Task: (a) lineup Mohist 1.16.5 in hold.yml/lineup pe modurile owner + 14 pluginuri, aceeasi rampa 30,60,100,150, config declarat (spacing500+3G+allow-flight); (b) A/B acelasi set pe Arclight baseline (60 constant / 100 cade = referinta); (c) daca Mohist >= Arclight la boot+compat+60 playeri => candidat pentru best build; daca nu, ramane Arclight si cautam parghiile de pe main-thread (cele 4 semnaturi). Owner permite schimbul de hibrizi.
+
+## QUEUE (refresh dupa loop 108, 2026-12-27)
+
+1. **STREAM + LEAK deep-dive (109, IN CURS)**: BufferedConn (drain fara taiere frame-uri),
+   smaps breakdown (anon vs arena), malloc_trim periodic (arena glibc nu se intoarce la OS),
+   stats server la 5 s. Critic: STREAM 0 chunks noi (rs-58), LEAK +0.126 MB/ciclu.
+2. worldgen wiring (kernel compilat in chunk gen, dupa variatia de la 104).
+3. redstone minimal in Rust (paritate cu hibrider pentru pluginurile de protectie).
+4. pagina GitHub frumoasa (imagini + badge-uri + grafice) — cerinta owner.
+5. catch-up ops: refresh binare la release `oximc-bins-20261227` (--clobber).
