@@ -54,7 +54,10 @@ pub enum State {
 }
 
 /// Reads one framed packet: length, then id, then body.
-fn read_packet(stream: &mut TcpStream) -> std::io::Result<Option<(i32, Vec<u8>)>> {
+/// Reads one framed packet; when `compressed` is on the body starts with a
+/// VarInt declaring the UNCOMPRESSED size (0 = raw), followed by zlib data
+/// from the client. Decompression goes through our kernel, buffer reused.
+fn read_packet(stream: &mut TcpStream, compressed: bool) -> std::io::Result<Option<(i32, Vec<u8>)>> {
     let mut len_buf = Vec::with_capacity(5);
     loop {
         let mut b = [0u8; 1];
@@ -78,7 +81,26 @@ fn read_packet(stream: &mut TcpStream) -> std::io::Result<Option<(i32, Vec<u8>)>
     };
     let mut buf = vec![0u8; len];
     stream.read_exact(&mut buf)?;
-    let mut pos = 0;
+    let mut bpos = 0;
+    if compressed {
+        let declared = match read_varint(&buf, &mut bpos) {
+            Some(v) if v >= 0 && (v as usize) < 2 * 1024 * 1024 => v as usize,
+            _ => return Ok(None),
+        };
+        if declared == 0 {
+            // raw frame below threshold
+        } else {
+            let mut ubuf = vec![0u8; declared];
+            match oxihybrid_packet_zlib::inflate(&buf[bpos..], &mut ubuf) {
+                oxihybrid_packet_zlib::Inflated::Done(n) if n == declared => {
+                    buf = ubuf;
+                    bpos = 0;
+                }
+                _ => return Ok(None), // corrupt: drop, do not guess
+            }
+        }
+    }
+    let mut pos = bpos;
     let id = match read_varint(&buf, &mut pos) {
         Some(i) => i,
         None => return Ok(None),
@@ -146,7 +168,7 @@ impl Session {
         // through the shared mutex, from here and from the tick thread.
         let mut reader = self.stream.lock().unwrap().try_clone()?;
         loop {
-            let (id, body) = match read_packet(&mut reader)? {
+            let (id, body) = match read_packet(&mut reader, self.compressed && self.state == State::Play)? {
                 Some(p) => p,
                 None => {
                     self.flush_out()?;
