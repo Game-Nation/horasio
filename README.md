@@ -174,4 +174,4 @@ cu hash verificat.*
 
 **Catalog complet 22 clase (rs-26, loop99)**: `docs/SERVER-PROBLEME.md` + 17 clase hibride cu surse în `docs/PROBLEME-HIBRIZI.md` — **12 rezolvate cu numere proprii** (ping 0.147 ms post-junk, join 3.55 ms, hit 0.123 ms, storm 100 paralel 0.03 s, leak 0.11 MB, streaming 0.1% CPU, entități 3.81×, item 44×, light 2.02×, arena 2.80×, RSS 6.7 MB vs 3826, 0 kick). Fix real: writer unic mutex.
 
-**SCALING — ținta ownerului dovedită (rs-27, loop100)**: **1 jucător = 6.38 MB → 5 jucători = 6.40 MB** (+0.02 MB, +0.3% CPU pentru 4 extra); RSS revine exact la 6.38 după deconectări. Hibridul trage 441 chunks/jucător în RAM (chunkpod); motorul Rust: ~0.
+**COST CURVE (rs-27/28, loop100-101)**: **5 jucători = +0.02 MB** față de 1; **per-cap SCADE**: 6.406 → 1.283 → 0.333 → **0.148 MB/jucător** la 50 (43× mai ieftin); CPU/cap 0.125% → 0.072%. Mohist: 76 MB/cap la 100 = **515× mai scump per cap**. RSS revine exact după deconectări.

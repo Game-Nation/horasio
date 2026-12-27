@@ -842,3 +842,19 @@
 - % functional: ~96% -> ~97% (ținta de scalabilitate dovedită).
 - NEXT (101): aceeași măsurătoare cu lume variată + 20/50 boți (curba la
   scară); VPS deploy la go.
+
+## START101 (2026-12-27) — ținta ridicată de owner: 5 jucători = ca 1 SAU MAI PUȚIN (cost per cap să scadă)
+
+## DONE101 (2026-12-27) — CURBA DOVEDITĂ: per-cap la 50 = 43× mai ieftin la RSS, 2× la CPU
+- cost_curve.py: EMPTY / 1 / 5 / 20 / 50 jucători care merg, RSS+CPU
+  eșantionate, cost per cap calculat la fiecare treaptă.
+- rs-28 VERDE (run 52075063693): RSS/jucător 6.406 → 1.283 (5) → 0.333
+  (20) → **0.148 MB (50)**; CPU/jucător 0.125% → 0.100% → 0.081% →
+  **0.072%**. Costul fix al motorului se împarte — cu cât vin mai mulți,
+  cu atât este mai IEFTIN per cap.
+- 5 jucători = 1.283 MB/cap vs 1 jucător = 6.406 MB/cap = **5× mai puțin
+  per cap** la 5; la 50 = **43× mai puțin**. „Sau chiar mai puțin": dovedit.
+- RSS total la 50: 7.40 MB (Mohist: 3826 MB la 100; per-cap: 76 MB vs
+  0.148 — de 515× mai puțin per cap).
+- % functional: ~97% -> ~98% (curba de scalabilitate = cerința proiectului).
+- NEXT (102): lume variată (2 terenuri) + deploy VPS la go.

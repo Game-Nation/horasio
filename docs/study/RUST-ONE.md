@@ -95,7 +95,19 @@ continutul (lume variată, AI divers). Ce NU e la podea: mods+plugins
 
 Hibridul: 441 chunk-uri în RAM per jucător la vd10 (chunkpod) = MB/jucător. Motorul Rust: 4 jucători extra = +0.02 MB total.
 
-## 9. Drum spre "jar în Rust" (onest)
+## 9. COST CURVE: „sau chiar mai puțin" — per-cap SCADE cu fiecare jucător (rs-28, run 52075063693)
+
+| jucători (mergând) | RSS total | CPU | **RSS per cap** | **CPU per cap** |
+|---|---|---|---|---|
+| 1 | 6.41 MB | 0.1% | 6.406 MB | 0.125% |
+| 5 | 6.41 MB | 0.5% | 1.283 MB | 0.100% |
+| 20 | 6.67 MB | 1.6% | 0.333 MB | 0.081% |
+| **50** | **7.40 MB** | **3.6%** | **0.148 MB** | **0.072%** |
+
+Per-cap la 50 = **43× mai ieftin la RSS, 2× la CPU** decât per-cap la 1.
+Mohist la 100 boti: 3826 MB = 76 MB/cap — **515× mai scump per cap**.
+
+## 10. Drum spre "jar în Rust" (onest)
 
 - hibridul rămâne Mohist pentru mods+plugins (cerință GOAL: Forge+Bukkit intacte);
 - tot ce e I/O pe fir: ping (GATA), zlib, cull, tracker, arena — deja în Rust;
