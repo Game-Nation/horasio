@@ -1122,3 +1122,12 @@
   varied_terrain re-scris. Persist A==B raman egalitati (hash schimbat = ok).
 - % ~99.8% -> piesa worldgen wiring DIN GAP LIST ESTE INCHISA (paritatea vanilla completa
   de worldgen ramane catch-up). NEXT (119): redstone (MCHPRS MIT = cod luabil acum) sau LRU eviction.
+
+## FIX 118 (2026-12-27, aceeasi zi) — rc=101 prins de CI: sectiuni mixte fara AIR in palette
+- rs-72: test rc=101 (payload_round_trips + region_round_trips FAILED la (-2,-2)), spawn gate=0
+  — exact ce trebuiau sa prinda testele: slot 0 = primul bloc real, aerul codat implicit ->
+  wire != NBT. FIX: sectiunile mixte (cnt<4096) primesc AIR pe slot 0 (voxelii au nevoie de
+  index paleta); cnt pre-numarat din inaltimi; early-skip inlocuit cu cnt==0 -> uniform AIR.
+- Test nou: mixed section (0<block_count<4096) => palette contine AIR (guard).
+- Lectie consemnata: roundtrip testele sunt gardianul encoding-ului — orice schimbare de
+  sectiuni le trece prin ele, nu peste ele.

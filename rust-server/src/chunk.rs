@@ -210,8 +210,17 @@ pub fn sections_of(cx: i32, cz: i32) -> Vec<Section> {
     let mut sections = Vec::with_capacity(SECTION_COUNT);
     for si in 0..SECTION_COUNT {
         let base = si * 16;
-        let max_h = hs.iter().copied().max().unwrap_or(0) as usize;
-        if base >= max_h && si > 0 {
+        // non-air voxel count for this section, from the per-column heights.
+        let mut cnt = 0i32;
+        for z in 0..16usize {
+            for x in 0..16usize {
+                let col = hs[z * 16 + x] as usize;
+                let lo = base.min(col);
+                let hi = (base + 16).min(col);
+                cnt += (hi - lo) as i32;
+            }
+        }
+        if cnt == 0 {
             sections.push(Section {
                 y: si as i8,
                 block_count: 0,
@@ -221,18 +230,18 @@ pub fn sections_of(cx: i32, cz: i32) -> Vec<Section> {
             });
             continue;
         }
-        // 3D voxel pass for this section: vanilla layering per column
-        // (bedrock floor, stone, 3 dirt, grass cap) from the public spec.
-        let mut used: Vec<i32> = Vec::with_capacity(4);
-        let mut voxels = vec![0u8; 4096]; // palette-index per voxel
-        let mut block_count = 0i32;
+        // Every voxel needs a palette index, so mixed sections (air + blocks)
+        // keep AIR at slot 0 -- the roundtrip tests fail if air is left
+        // implicit, because slot 0 then encodes the first real block.
+        let mut used: Vec<i32> = if cnt < 4096 { vec![AIR] } else { Vec::new() };
+        let mut voxels = vec![0u8; 4096];
         for z in 0..16usize {
             for x in 0..16usize {
                 let col = hs[z * 16 + x] as usize;
                 for ly in 0..16usize {
                     let y = base + ly;
                     if y + 1 > col {
-                        continue; // air
+                        continue;
                     }
                     let state = if y == 0 {
                         BEDROCK
@@ -251,24 +260,14 @@ pub fn sections_of(cx: i32, cz: i32) -> Vec<Section> {
                         }
                     };
                     voxels[ly * 256 + z * 16 + x] = slot as u8;
-                    block_count += 1;
                 }
             }
         }
-        if block_count == 0 {
-            sections.push(Section {
-                y: si as i8,
-                block_count: 0,
-                bits: 0,
-                palette: vec![AIR],
-                longs: Vec::new(),
-            });
-            continue;
-        }
         if used.len() == 1 {
+            // all-solid, single block type: uniform section (bits 0)
             sections.push(Section {
                 y: si as i8,
-                block_count,
+                block_count: cnt,
                 bits: 0,
                 palette: vec![used[0]],
                 longs: Vec::new(),
@@ -283,7 +282,7 @@ pub fn sections_of(cx: i32, cz: i32) -> Vec<Section> {
         }
         sections.push(Section {
             y: si as i8,
-            block_count,
+            block_count: cnt,
             bits: 4,
             palette: used,
             longs,
@@ -509,6 +508,11 @@ mod tests {
             for s in &secs {
                 assert!(s.palette.len() <= 16, "palette >16 breaks 4bpp");
                 assert_eq!(s.longs.len(), if s.bits == 0 { 0 } else { 256 });
+                // mixed section (air + blocks): AIR MUST be in the palette,
+                // or air voxels silently encode the first real block.
+                if s.block_count > 0 && s.block_count < 4096 {
+                    assert!(s.palette.contains(&AIR), "mixed section missing AIR");
+                }
             }
             // deep stone section uniform: find one below the surface in a hill chunk
             // and encode bits-0 with a non-air palette through the wire encoder
