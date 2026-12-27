@@ -15,6 +15,7 @@ public final class NoCopyBench {
         int n = Integer.parseInt(args.length > 0 ? args[0] : "1000000");
         int reps = Integer.parseInt(args.length > 1 ? args[1] : "25");
         String lib = args.length > 2 ? args[2] : "rust/target/release/libcull_rs.so";
+        String mode = args.length > 3 ? args[3] : "both"; // "both" | "rust" | "java": one arm per JVM removes cross-arm JIT effects
         Random r = new Random(3);
         double[] fd = new double[n], fs = new double[n], fc = new double[n], table = new double[4096];
         int[] fi = new int[n];
@@ -34,18 +35,22 @@ public final class NoCopyBench {
 
         long sink = 0;
         for (int w = 0; w < 5; w++) {
-            PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += PipelineBench.javaTick(d, s, c, idx, table, hout, n);
-            sink += nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n);
+            if (!mode.equals("rust")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
+            if (!mode.equals("java")) { sink += nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
         }
         double[] tj = new double[reps], tr = new double[reps];
         long kj = 0, kr = 0;
         for (int k = 0; k < reps; k++) {
-            long t0 = System.nanoTime(); PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kj = PipelineBench.javaTick(d, s, c, idx, table, hout, n); tj[k] = (System.nanoTime() - t0) / (double) n;
-            t0 = System.nanoTime(); kr = nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); tr[k] = (System.nanoTime() - t0) / (double) n;
+            long t0 = System.nanoTime();
+            if (!mode.equals("rust")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); kj = PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
+            tj[k] = (System.nanoTime() - t0) / (double) n;
+            t0 = System.nanoTime();
+            if (!mode.equals("java")) { kr = nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
+            tr[k] = (System.nanoTime() - t0) / (double) n;
         }
         Arrays.sort(tj); Arrays.sort(tr);
-        System.out.printf("NOCOPY n=%d chunk=%d reps=%d java-tick median %.3f ns/entity; rust-nocopy-tick median %.3f ns/entity; sums %d %d equal=%b; sink %d%n",
-                n, CH, reps, tj[reps / 2], tr[reps / 2], kj, kr, kj == kr, sink);
+        System.out.printf("NOCOPY-ISO mode=%s n=%d chunk=%d reps=%d java-tick median %.3f ns/entity; rust-nocopy-tick median %.3f ns/entity; sums %d %d; sink %d%n",
+                mode, n, CH, reps, tj[reps / 2], tr[reps / 2], kj, kr, sink);
     }
 
     static long nocopy(MethodHandle h, double[] fd, double[] fs, double[] fc, int[] fi, double[] table,
