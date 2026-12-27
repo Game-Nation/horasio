@@ -858,3 +858,18 @@
   0.148 — de 515× mai puțin per cap).
 - % functional: ~97% -> ~98% (curba de scalabilitate = cerința proiectului).
 - NEXT (102): lume variată (2 terenuri) + deploy VPS la go.
+
+## START102 (2026-12-27) — owner: „cum va arăta serverul nostru (jar/program/mod)? e maximul în Rust?"
+
+## DONE102 (2026-12-27) — FORMA FINALĂ FIXATĂ PE GITHUB (docs/FINAL-FORM.md)
+- răspuns fidel la cerințele acumulate: server întreg în Rust, moduri
+  native, ping propriu, 5=1 sau mai puțin, 100 pe host slab.
+- forma: **binar nativ (alt program), nu jar** — oximc + gate built-in +
+  moduri native Rust; modul din Mohist = piesă de TRANZIȚIE (duce
+  kernels la 20 mods + 14 plugins până la încărcare nativă); launcher-jar
+  subțire = ambalaj opțional pentru hosturi care cer .jar.
+- „maximul în Rust?": NU încă — podeaua atinsă pe căile măsurate (ping/
+  join/hit/storm/leak/per-cap), 6 piese rămase cu nucleu compilat sau
+  drum clar: compresie wiring, worldgen, save/load, redstone, mods
+  native, catch-up. Ordine + regulă: fiecare = loop cu număr.
+- NEXT (103): compresie wiring (packet_zlib kernel, −39% CPU) în OxiMC.
