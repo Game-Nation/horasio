@@ -768,3 +768,18 @@
 - % functional: ~92% -> ~93% (tick loop real + AI + CPU masurat pe boti mobili).
 - NEXT (97): chunk-uri multiple cu sectiuni variate + boti care schimba
   chunkuri (explorare reala) => CPU pe generare/streaming; apoi VPS deploy.
+
+## START97 (2026-12-27) — intrebare owner: inainte aveam ping 400 la intrare, acum cat va fi?
+
+## DONE97 (2026-12-27) — RASPUNS MASURAT: TOTAL intrare 3.55 ms, ping afisat 0.251 ms
+- join_latency.py: descompune intrarea pe etape pe fir: tcp 0.98 ms |
+  login 0.38 ms | joinGame 0.01 ms | lumea gata (49 chunks) 2.18 ms |
+  TOTAL 3.55 ms | ping status echo 0.251 ms.
+- rs-23 VERDE (run 52072613489): 100/100 boti (CPU 5.2%, RSS 6.6 MB),
+  combat p50 0.226 ms pastrat, ping sub sarcina 0.262 ms.
+- raspunsul: cei ~400 ms de dinainte = spike de server pe Mohist la login
+  (join work + burst chunks pe main thread); acum serverul adauga <3.5 ms
+  in total, ping-ul afisat <0.3 ms — restul pingerilor pe VPS real = doar
+  distanta fizica de retea (RO->VPS), nu serverul. Deploy gate pe VPS la go.
+- % functional: ~93% -> ~94% (intrarea masurata pe etape, nu dedusa).
+- NEXT (98): chunk-uri variate + boți exploratori (streaming real) sau VPS.
