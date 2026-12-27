@@ -141,6 +141,13 @@ jobs:
           BENCH_SERVER_PID=$SRV_PID BENCH_PORT=25565 BENCH_BOTS=100 BENCH_HOLD=30 python3 rust-server/bench/bots_100.py 2>&1 | tee /tmp/bench.out
           echo "BENCH_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
           echo "::notice::BENCH: bots=${BENCH_OK:-0}/100 RSS=${BENCH_RSS_MB:-?}MB CPU=${BENCH_CPU:-?}% ping_avg_sub_load=${BENCH_PING_AVG:-?}ms"
+      - name: COMBAT - 100 hituri pe zombie, delay masurat
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 BENCH_SWINGS=100 python3 rust-server/bench/attack_latency.py 2>&1 | tee /tmp/attack.out
+          echo "ATTACK_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+          echo "::notice::COMBAT: hit feedback p50=${ATTACK_P50:-?}ms p95=${ATTACK_P95:-?}ms max=${ATTACK_MAX:-?}ms — fara delay artificial"
       - name: artefact binare (serverul Rust + ping gate)
         if: env.BUILD_RC == '0'
         uses: actions/upload-artifact@v4
@@ -159,6 +166,7 @@ jobs:
           SPAWN="${SPAWN:-0}"
           echo "spawn_prin_gate=$SPAWN | bench bots=${BENCH_OK:-0}/100 RSS=${BENCH_RSS_MB:-?}MB CPU=${BENCH_CPU:-?}% ping_sub_load=${BENCH_PING_AVG:-?}ms | test_rc=${TEST_RC:-n/a}"
           if [ "${BENCH_OK:-0}" -ge 100 ] && [ "$SPAWN" -ge 1 ]; then echo "::notice::VERDICT: GATE+LOAD VERDE — 100/100 boti prin gate, RSS ${BENCH_RSS_MB} MB (Mohist: 3826 MB), CPU ${BENCH_CPU}%, ping sub sarcina avg ${BENCH_PING_AVG} ms"; fi
+          if [ -n "$ATTACK_P50" ]; then echo "::notice::VERDICT COMBAT: hit feedback p50=${ATTACK_P50}ms p95=${ATTACK_P95}ms max=${ATTACK_MAX}ms pe 100 hituri (delay artificial: NICIUNUL)"; fi
           if [ "$SPAWN" -ge 1 ] && [ -z "$PING_AVG" ]; then echo "::notice::VERDICT: spawn prin gate OK, dar timing ping a esuat — vezi pasul ping"; fi
           if [ "${SPAWN:-0}" = "0" ]; then echo "::notice::VERDICT: clientul NU a trecut prin gate — vezi bot.out"; fi
           {
@@ -167,6 +175,7 @@ jobs:
             echo '```'
             echo "build rc=${BUILD_RC:-?} | test rc=${TEST_RC:-n/a} | spawn prin gate=$SPAWN"
             echo '--- bench (100 boti) ---'; tail -8 /tmp/bench.out 2>/dev/null
+            echo '--- combat (100 hituri) ---'; tail -5 /tmp/attack.out 2>/dev/null
             echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
             echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
             echo '--- bot ---'; tail -6 /tmp/bot.out 2>/dev/null

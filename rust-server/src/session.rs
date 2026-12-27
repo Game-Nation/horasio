@@ -16,7 +16,16 @@ pub struct Session {
     pub state: State,
     pub username: String,
     pub entity_id: i32,
+    /// Hits the practice zombie has taken this session.
+    pub mob_hits: i32,
+    /// Keep-alives go out every 10 s; 1.16.5 clients disconnect without one.
+    pub last_keepalive: std::time::Instant,
 }
+
+/// The practice zombie: type id from the 1.16.2+ entity registry (the same
+/// number a 1.16.5 client expects), its own entity id far from the player's.
+pub const ZOMBIE_TYPE: i32 = 102;
+pub const ZOMBIE_ID: i32 = 9001;
 
 #[derive(PartialEq, Debug)]
 pub enum State {
@@ -66,6 +75,8 @@ impl Session {
             state: State::Handshaking,
             username: String::new(),
             entity_id: 1,
+            mob_hits: 0,
+            last_keepalive: std::time::Instant::now(),
         }
     }
 
@@ -87,6 +98,12 @@ impl Session {
                 State::Status => self.on_status(id, &body)?,
                 State::Login => self.on_login(id, &body)?,
                 State::Play => self.on_play(id, &body)?,
+            }
+            if self.state == State::Play && self.last_keepalive.elapsed().as_secs() >= 10 {
+                let mut b = Vec::new();
+                write_long(&mut b, self.last_keepalive.elapsed().as_secs() as i64);
+                self.send(0x20, &b)?;
+                self.last_keepalive = std::time::Instant::now();
             }
         }
     }
@@ -282,6 +299,58 @@ impl Session {
                 self.send(0x24, &b)?;
             }
         }
+
+        // 0x02 Spawn Entity (Living) -- the practice zombie, two blocks away.
+        // Players hit it and the hurt status comes back with no artificial
+        // delay: the whole round trip is one socket write.
+        self.spawn_zombie()?;
+        Ok(())
+    }
+
+    fn spawn_zombie(&mut self) -> std::io::Result<()> {
+        let (most, least) = offline_uuid("zombie");
+        let mut b = Vec::new();
+        write_varint(&mut b, ZOMBIE_ID);
+        write_uuid(&mut b, most, least);
+        write_varint(&mut b, ZOMBIE_TYPE);
+        b.extend_from_slice(&10.5f64.to_be_bytes());
+        b.extend_from_slice(&4.0f64.to_be_bytes());
+        b.extend_from_slice(&8.5f64.to_be_bytes());
+        b.push(0); // yaw
+        b.push(0); // pitch
+        b.push(0); // head pitch
+        b.extend_from_slice(&0i16.to_be_bytes()); // velocity x
+        b.extend_from_slice(&0i16.to_be_bytes()); // velocity y
+        b.extend_from_slice(&0i16.to_be_bytes()); // velocity z
+        self.send(0x02, &b)
+    }
+
+    /// Serverbound 0x0E use_entity: varint target, varint mouse
+    /// (1 = attack), bool sneaking. The answer is the clientbound hurt
+    /// status (0x1B, status 2) written immediately -- no artificial hit
+    /// delay, because there is no hybrid tick standing in the way. Every
+    /// tenth hit the zombie dies (status 3, destroy 0x37) and respawns.
+    fn on_attack(&mut self, body: &[u8]) -> std::io::Result<()> {
+        let mut pos = 0;
+        let target = read_varint(body, &mut pos).unwrap_or(0);
+        let mouse = read_varint(body, &mut pos).unwrap_or(0);
+        if target == ZOMBIE_ID && mouse == 1 {
+            let mut b = Vec::new();
+            b.extend_from_slice(&ZOMBIE_ID.to_be_bytes());
+            self.mob_hits += 1;
+            if self.mob_hits % 10 == 0 {
+                b.push(3); // entity dead
+                self.send(0x1B, &b)?;
+                let mut d = Vec::new();
+                write_varint(&mut d, 1); // one entity destroyed
+                write_varint(&mut d, ZOMBIE_ID);
+                self.send(0x37, &d)?;
+                self.spawn_zombie()?;
+            } else {
+                b.push(2); // hurt
+                self.send(0x1B, &b)?;
+            }
+        }
         Ok(())
     }
 
@@ -294,6 +363,10 @@ impl Session {
             let mut b = Vec::new();
             write_long(&mut b, seen);
             self.send(0x20, &b)?;
+        }
+        // Serverbound 0x0E use_entity: attack on the zombie.
+        if id == 0x0E {
+            self.on_attack(body)?;
         }
         Ok(())
     }
