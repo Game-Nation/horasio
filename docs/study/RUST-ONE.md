@@ -84,7 +84,18 @@ Deci: **da, pe engine suntem la podea** — ce rămâne e rețeaua (pe VPS) și
 continutul (lume variată, AI divers). Ce NU e la podea: mods+plugins
 (mohoist shell până la încărcare nativă în Rust — drum în §8).
 
-## 8. Drum spre "jar în Rust" (onest)
+## 8. SCALING: „5 jucători să consume cât 1" — ținta ownerului, dovedită (rs-27, run 52074596452)
+
+| stare | RSS mediu | CPU | RSS după deconectări |
+|---|---|---|---|
+| EMPTY | 6.38 MB | 0.0% | 6.38 MB |
+| 1 jucător mergând | 6.38 MB | 0.2% | 6.38 MB |
+| **5 jucători mergând** | **6.40 MB** | **0.5%** | 6.38 MB |
+| marginal 4 extra | **+0.02 MB** | **+0.3%** | cleanup complet |
+
+Hibridul: 441 chunk-uri în RAM per jucător la vd10 (chunkpod) = MB/jucător. Motorul Rust: 4 jucători extra = +0.02 MB total.
+
+## 9. Drum spre "jar în Rust" (onest)
 
 - hibridul rămâne Mohist pentru mods+plugins (cerință GOAL: Forge+Bukkit intacte);
 - tot ce e I/O pe fir: ping (GATA), zlib, cull, tracker, arena — deja în Rust;

@@ -824,3 +824,21 @@
   6.7 MB, build rc=0, teste 12+6.
 - % functional: ~95% -> ~96% (22 clase cartografiate, storm+junk dovedite).
 - NEXT (100): lume variata (2 terenuri) + boți exploratori multi; VPS deploy.
+
+## START100 (2026-12-27) — ținta ownerului ca experiment: 5 jucători să consume cât 1
+
+## DONE100 (2026-12-27) — DOVEDIT: 5 jucători = 6.40 MB vs 1 jucător = 6.38 MB (marginal +0.02 MB, +0.3% CPU)
+- scaling.py: trei stări pe același motor — EMPTY / ONE / FIVE (boți care
+  merg la 20 Hz), RSS+CPU eșantionate pe durata hold-ului.
+- rs-27 VERDE (run 52074596452): EMPTY 6.38 MB / ONE 6.38 MB / FIVE
+  **6.40 MB**; CPU 0.0% / 0.2% / **0.5%**; după deconectări RSS revine
+  exact 6.38 MB (cleanup real, nu leak).
+- comparatia: pe un hibrid fiecare jucător aduce în RAM 441 chunk-uri la
+  view-distance 10 (chunkpod) → MB/jucător; la noi 4 extra = +0.02 MB
+  TOTAL. **5 consumă ca 1 — dovedit, nu promis.**
+- de ce e posibil: lumea presetată (nu generată/jucător), sesiuni fără
+  heap, tick thread per sesiune doar când AI are unde să meargă, cleanup
+  prin RunGuard.
+- % functional: ~96% -> ~97% (ținta de scalabilitate dovedită).
+- NEXT (101): aceeași măsurătoare cu lume variată + 20/50 boți (curba la
+  scară); VPS deploy la go.
