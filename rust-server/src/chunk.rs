@@ -28,39 +28,40 @@ fn write_uniform_section(out: &mut Vec<u8>, block_count: u16, state: i32) {
     write_varint(out, 0); // data array length: 0 longs
 }
 
-/// A section that is entirely one biome. Same shape as a block section.
-fn write_uniform_biome(out: &mut Vec<u8>, biome: i32) {
-    out.push(0); // bits per biome
-    write_varint(out, biome);
-    write_varint(out, 0);
-}
-
 /// Heightmap NBT. The client uses MOTION_BLOCKING to decide what to render above
 /// and to place the player. Nine bits per column, 256 columns, packed into
 /// longs, 7 columns per long.
 ///
 /// A compound with no name, one type tag per map, then the long array.
+/// Packs the 256 surface heights into the 37-long arrays the wire and the
+/// Anvil file both carry. `pub` because the region loader unpacks the same
+/// bytes back into a surface when a chunk comes from disk.
+pub fn pack_heightmaps(surface_y: &[u8; 256]) -> ([i64; 37], [i64; 37]) {
+    let mut one = || {
+        let mut longs = [0i64; 37];
+        for (i, y) in surface_y.iter().enumerate() {
+            let value = (*y as u64) & 0x1FF;
+            let word = i / 7;
+            let offset = (i % 7) * 9;
+            longs[word] |= (value << offset) as i64;
+        }
+        longs
+    };
+    (one(), one())
+}
+
 fn write_heightmaps(out: &mut Vec<u8>, surface_y: &[u8; 256]) {
     out.push(0x0A); // TAG_Compound
     out.extend_from_slice(&[0x00, 0x00]); // name: empty
-    for name in ["MOTION_BLOCKING", "WORLD_SURFACE"] {
+    // 256 entries of 9 bits, 7 per long = 37 longs. Entries never cross a
+    // long boundary: the client unpacks 7 columns per long, high bits
+    // first, and refuses a stream that straddles.
+    let packed = pack_heightmaps(surface_y);
+    for (name, longs) in [("MOTION_BLOCKING", packed.0), ("WORLD_SURFACE", packed.1)] {
         out.push(0x0C); // TAG_Long_Array
-        write_varint(out, name.len() as i32);
+        out.extend_from_slice(&(name.len() as u16).to_be_bytes());
         out.extend_from_slice(name.as_bytes());
-        // 256 entries of 9 bits = 2304 bits = 36 longs
-        write_varint(out, 36);
-        let mut longs = [0i64; 36];
-        for (i, y) in surface_y.iter().enumerate() {
-            let value = (*y as u64) & 0x1FF;
-            let bit = i * 9;
-            let word = bit / 64;
-            let offset = bit % 64;
-            longs[word] |= (value << offset) as i64;
-            if offset > 55 {
-                // an entry straddles the long boundary; the top bits go next word
-                longs[word + 1] |= (value >> (64 - offset)) as i64;
-            }
-        }
+        out.extend_from_slice(&37i32.to_be_bytes());
         for l in longs.iter() {
             write_long(out, *l);
         }
@@ -74,76 +75,139 @@ fn write_heightmaps(out: &mut Vec<u8>, surface_y: &[u8; 256]) {
 /// Section 0 holds all four layers, which means it is the one section that is
 /// NOT uniform -- it needs a two-bit-per-block indirect palette. Everything above
 /// is air and encodes as a single-valued section in eight bytes.
-pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
+/// Surface height of column (cx, cz): first air block. 4..=6, deterministic
+/// per chunk. Varied terrain without touching the palette or the encoding.
+pub fn surface_height(cx: i32, cz: i32) -> u8 {
+    4 + ((cx as i64 * 7 + cz as i64 * 13).rem_euclid(3)) as u8
+}
+
+/// One 16-block cube of a chunk as DATA, independent of the wire or the file
+/// format: a palette of state ids plus the bit-packed `longs`. `bits == 0`
+/// means the whole section is `palette[0]` and `longs` is empty.
+pub struct Section {
+    pub y: i8,
+    pub block_count: i32,
+    pub bits: u8,
+    pub palette: Vec<i32>,
+    pub longs: Vec<i64>,
+}
+
+/// Sections for chunk (cx, cz): section 0 carries the terrain floor
+/// (bedrock at y0, dirt to h-2, grass at h-1), the rest are uniform air.
+/// The single source of truth used by the wire encoder and the Anvil payload,
+/// so a chunk saved to a region file and loaded back serves the same bytes.
+pub fn sections_of(cx: i32, cz: i32) -> Vec<Section> {
+    let h = surface_height(cx, cz) as usize;
+    let mut longs = vec![0i64; 256];
+    for y in 0..16usize {
+        let state = if y == 0 {
+            1u64 // bedrock
+        } else if y + 1 < h {
+            2 // dirt
+        } else if y + 1 == h {
+            3 // grass on top
+        } else {
+            0 // air
+        };
+        if state == 0 {
+            continue;
+        }
+        for z in 0..16usize {
+            for x in 0..16usize {
+                let index = y * 256 + z * 16 + x;
+                let bit = index * 4;
+                longs[bit / 64] |= (state << (bit % 64)) as i64;
+            }
+        }
+    }
+    let mut sections = Vec::with_capacity(SECTION_COUNT);
+    sections.push(Section {
+        y: 0,
+        block_count: (16 * 16 * h) as i32, // all non-air blocks
+        bits: 4,
+        palette: vec![AIR, BEDROCK, DIRT, GRASS],
+        longs,
+    });
+    for i in 1..SECTION_COUNT {
+        sections.push(Section {
+            y: i as i8,
+            block_count: 0,
+            bits: 0,
+            palette: vec![AIR],
+            longs: Vec::new(),
+        });
+    }
+    sections
+}
+
+/// Writes one section in the wire encoding. The non-uniform branch keeps the
+/// historical 4-byte block count: the exact byte sequence the live client
+/// parses (pinned by the byte-exact tests below and the round-trip test).
+pub fn encode_section_wire(out: &mut Vec<u8>, s: &Section) {
+    if s.bits == 0 {
+        out.extend_from_slice(&(s.block_count as u16).to_be_bytes());
+        out.push(0); // bits per block: 0 means single-valued palette
+        write_varint(out, *s.palette.first().unwrap_or(&AIR));
+        write_varint(out, 0); // data array length: 0 longs
+    } else {
+        out.extend_from_slice(&s.block_count.to_be_bytes());
+        out.push(s.bits);
+        write_varint(out, s.palette.len() as i32);
+        for st in &s.palette {
+            write_varint(out, *st);
+        }
+        write_varint(out, s.longs.len() as i32);
+        for l in &s.longs {
+            write_long(out, *l);
+        }
+    }
+}
+
+/// Builds the full Chunk Data body from data: sections, surface heights and
+/// the biome value. Both the generator and the region loader end here, which
+/// is what makes a loaded chunk byte-identical to a generated one.
+pub fn body_from(cx: i32, cz: i32, sections: &[Section], surface: &[u8; 256], biome: i32) -> Vec<u8> {
     let mut out = Vec::with_capacity(4096);
     out.extend_from_slice(&cx.to_be_bytes());
     out.extend_from_slice(&cz.to_be_bytes());
-    out.push(1); // full chunk
-
-    // Every section is present; the bit mask says which have data.
+    out.push(1); // ground-up continuous
+    out.push(0); // ignore old data: no (1.16.2+ field)
     let mask: u32 = (1 << SECTION_COUNT) - 1;
     write_varint(&mut out, mask as i32);
-
-    let surface = [4u8; 256];
-    write_heightmaps(&mut out, &surface);
-
-    // Full chunk: biome array, 1024 entries (a 4x4x4 grid per section, all sections)
-    let mut biomes = Vec::new();
-    for _ in 0..SECTION_COUNT {
-        write_uniform_biome(&mut biomes, 1); // plains
+    write_heightmaps(&mut out, surface);
+    for _ in 0..1024 {
+        out.extend_from_slice(&biome.to_be_bytes());
     }
-    write_varint(&mut out, biomes.len() as i32);
-    out.extend_from_slice(&biomes);
-
-    // Block data, one section at a time.
     let mut data = Vec::new();
-    for section in 0..SECTION_COUNT {
-        if section != 0 {
-            write_uniform_section(&mut data, 0, AIR);
-            continue;
-        }
-        // Section 0: y 0-15. Layers: bedrock y0, dirt y1-2, grass y3, air y4-15.
-        // Palette: index 0 = air, 1 = bedrock, 2 = dirt, 3 = grass.
-        // 4 bits per block is the minimum for a 4-entry palette.
-        let block_count = 16 * 16 * 4; // 1024 non-air blocks
-        data.extend_from_slice(&block_count.to_be_bytes());
-        data.push(4); // bits per block
-        write_varint(&mut data, 4); // palette length (indirect palette)
-        write_varint(&mut data, AIR);
-        write_varint(&mut data, BEDROCK);
-        write_varint(&mut data, DIRT);
-        write_varint(&mut data, GRASS);
-        // 4096 blocks at 4 bits = 16384 bits = 256 longs. Index order is
-        // y*256 + z*16 + x, which is the order the client indexes by.
-        let mut longs = vec![0i64; 256];
-        for y in 0..16usize {
-            let state = match y {
-                0 => 1u64, // bedrock
-                1 | 2 => 2, // dirt
-                3 => 3,     // grass
-                _ => 0,     // air
-            };
-            if state == 0 {
-                continue;
-            }
-            for z in 0..16usize {
-                for x in 0..16usize {
-                    let index = y * 256 + z * 16 + x;
-                    let bit = index * 4;
-                    longs[bit / 64] |= (state << (bit % 64)) as i64;
-                }
-            }
-        }
-        for l in longs.iter() {
-            write_long(&mut data, *l);
-        }
-        // No block entities in a generated floor.
+    for s in sections {
+        encode_section_wire(&mut data, s);
     }
-
     write_varint(&mut out, data.len() as i32);
     out.extend_from_slice(&data);
     write_varint(&mut out, 0); // block entity count
     out
+}
+
+/// Builds the body of a Chunk Data packet for one column at chunk (cx, cz).
+///
+/// Varied terrain: the surface height depends on the column position (a cheap
+/// deterministic stand-in for the real worldgen kernel). Spawn (0,0) stays at
+/// 4 so the existing spawn flow is untouched.
+pub fn chunk_data_body(cx: i32, cz: i32) -> Vec<u8> {
+    let h = surface_height(cx, cz);
+    body_from(cx, cz, &sections_of(cx, cz), &[h; 256], 1)
+}
+
+/// Reverse of the palette used above, for the Anvil `Palette` name list.
+pub fn block_name(state: i32) -> &'static str {
+    match state {
+        AIR => "minecraft:air",
+        STONE => "minecraft:stone",
+        GRASS => "minecraft:grass_block",
+        DIRT => "minecraft:dirt",
+        BEDROCK => "minecraft:bedrock",
+        _ => "minecraft:air",
+    }
 }
 
 /// The state ids used above do not come from a real registry, and the client
@@ -169,22 +233,22 @@ mod tests {
     use crate::proto::read_varint;
 
     #[test]
-    fn heightmaps_are_36_longs_each() {
+    fn heightmaps_are_37_longs_each() {
         let mut out = Vec::new();
         write_heightmaps(&mut out, &[4u8; 256]);
-        // compound tag + 2-byte name, then for each of two maps:
-        //   type, name-len, name, array-len, 36*8 bytes
+        // compound tag + 2-byte name, then for each of the two maps:
+        //   type, u16 name len, name, i32 array len, 37*8 bytes
         let mut pos = 0;
         assert_eq!(out[pos], 0x0A);
         pos += 3;
         for _ in 0..2 {
             assert_eq!(out[pos], 0x0C);
             pos += 1;
-            let name_len = read_varint(&out, &mut pos).unwrap() as usize;
-            pos += name_len;
-            let arr_len = read_varint(&out, &mut pos).unwrap();
-            assert_eq!(arr_len, 36);
-            pos += 36 * 8;
+            let name_len = u16::from_be_bytes(out[pos..pos + 2].try_into().unwrap()) as usize;
+            pos += 2 + name_len;
+            let arr_len = i32::from_be_bytes(out[pos..pos + 4].try_into().unwrap());
+            assert_eq!(arr_len, 37);
+            pos += 4 + 37 * 8;
         }
         assert_eq!(out[pos], 0x00);
         assert_eq!(pos, out.len() - 1);
@@ -192,30 +256,26 @@ mod tests {
 
     #[test]
     fn every_heightmap_value_survives_packing() {
-        // A height of 4 in every column must read back as 4 from the packed longs.
+        // A height of 4 in every column must read back as 4: 7 columns per
+        // long, 9 bits each, no entry crossing a long boundary.
         let mut out = Vec::new();
         write_heightmaps(&mut out, &[4u8; 256]);
         let mut pos = 3; // compound, empty name
         assert_eq!(out[pos], 0x0C);
         pos += 1;
-        let name_len = read_varint(&out, &mut pos).unwrap() as usize;
-        pos += name_len;
-        let arr_len = read_varint(&out, &mut pos).unwrap();
-        assert_eq!(arr_len, 36);
+        let name_len = u16::from_be_bytes(out[pos..pos + 2].try_into().unwrap()) as usize;
+        pos += 2 + name_len;
+        let arr_len = i32::from_be_bytes(out[pos..pos + 4].try_into().unwrap());
+        assert_eq!(arr_len, 37);
+        pos += 4;
         let mut longs = Vec::new();
-        for _ in 0..36 {
+        for _ in 0..37 {
             let b = &out[pos..pos + 8];
             longs.push(i64::from_be_bytes(b.try_into().unwrap()));
             pos += 8;
         }
         for i in 0..256 {
-            let bit = i * 9;
-            let word = bit / 64;
-            let offset = bit % 64;
-            let mut value = ((longs[word] as u64) >> offset) & 0x1FF;
-            if offset > 55 {
-                value |= ((longs[word + 1] as u64) << (64 - offset)) & 0x1FF;
-            }
+            let value = ((longs[i / 7] as u64) >> ((i % 7) * 9)) & 0x1FF;
             assert_eq!(value, 4, "column {}", i);
         }
     }
@@ -229,9 +289,24 @@ mod tests {
         let cz = i32::from_be_bytes(body[4..8].try_into().unwrap());
         assert_eq!((cx, cz), (0, 0));
         pos = 8;
-        assert_eq!(body[pos], 1);
+        assert_eq!(body[pos], 1); // ground-up
+        pos += 1;
+        assert_eq!(body[pos], 0); // ignore old data
         pos += 1;
         assert_eq!(read_varint(&body, &mut pos).unwrap(), 0xFFFF);
+    }
+
+    #[test]
+    fn varied_terrain_changes_the_body() {
+        // (0,0) stays at the classic surface 4; a distant chunk gets a
+        // different height and therefore a different body.
+        assert_eq!(surface_height(0, 0), 4);
+        let h1 = surface_height(3, 0); // 4 + (21 % 3) = 4
+        let h2 = surface_height(1, 0); // 4 + (7 % 3) = 5
+        assert_ne!(h1, h2);
+        let b1 = chunk_data_body(3, 0);
+        let b2 = chunk_data_body(1, 0);
+        assert_ne!(b1, b2, "doua coloane cu inaltimi diferite = bytes diferiti");
     }
 
     #[test]

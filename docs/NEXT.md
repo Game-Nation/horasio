@@ -74,41 +74,53 @@ or E?** If not, skip it. Lightweight oracle checks and microbenchmarks are
 valid gates; do not wait for 100-bot or 24-hour runs before continuing other
 port work.
 
-## QUEUE (refreshed 2026-12-19, turn 28 — CI GREEN 50518134183, first ever)
+## QUEUE (refreshed 2026-12-27, loop 76 — ASM call-site wiring pushed)
 
-1. DONE (t25): rung-3 compression-termination A/B - KEEP. Server CPU 94.5 -> 57.5 median
-   (-39%, no overlap at n=2), proxy +21, net -17%, tick/RSS parity, 48/48 x4.
-   Runs 50475341533 / 50475939033 / 50476581718 / 50477086020.
-2. DONE (t26): promotion SHIPPED as the default (lineup `PROXY_COMPRESS` env-gated,
-   both pair cells, owner-mods `proxy_compress` default true - pass false for direct
-   arms) + GREEN PAIR at 100 bots under it, run 50489938059: both arms 100/100 joined,
-   240 s held, bad_packets 0, FML complete. rust(mod): boot 26 s, tps 20.000,
-   tick p50 0.929 / p95 4.224 ms, load CPU 15.80%, kernel apelat. stock: boot 38 s,
-   p50 1.874 / p95 5.282 ms, load CPU 18.70%. Mod wins tick p50 -50%, p95 -20%,
-   CPU -16%, boot -32%, RSS parity (1627 vs 1628 MB). Keep.
-   Supporting infra this turn (all pushed): seed step (Mojang sha1 vanilla + launcher
-   rest, full job budget) killed the 36 MB CatServer mirror stall that ate 3 rust
-   cells; `-Dcatserver.skipCheckLibraries=true` over a complete seed; seed
-   process-tree kill + port-25565-free proof; PIPESTATUS fix so the failure step
-   finally fires (reason.txt in repo); merge-overwrite fix (stock's archive was
-   eating rust's fresh row 3 runs straight - overlay each variant's own files).
-3. DONE (t27): stevenarella FML2 byte-diff - TRIPLE-SOURCED. All three
-   sources agree on wrapper frame, discriminator set 1/2/3/4/99, ModList
-   shape, void-ack, 0x01+rest response. One divergence kept on purpose
-   (ModListReply registries=0: the two references disagree with each other
-   on entry shape, empty decodes under both, green since turn-22) + two
-   documented (stevenarella drops marker in reply; direct fml:handshake
-   path has no reference). Pinned by bench/verify_fml_bytes.py (10/10) in
-   verify-all; verify_fml_handshake 19/19 (60 bots), packets ok.
-   Pair rust-cell boot-readiness RESOLVED (t26, boot 26 s) - do not
-   re-litigate it.
-4. NEXT (plugin bisect): the showdown (run 50618328306) proved the 14 Bukkit plugins are the bottleneck — oxihybrid-perf 7/100 and arclight-mods-plugins 4/100 with GC 13-14 s vs 5-6 s without them, while the same oxihybrid with mods only held 100/100 (50613731364). Add a PLUGIN_EX knob to hold.yml (skip-glob over the plugins dir, same shape as mods_ex), run halves 7+7 on oxihybrid-perf, keep the innocent ones, name the killer, re-run full set. Then endurance (24 h) on the surviving full stack.
-   (milestone 2026-12-19: ci.yml run 50518134183 SUCCESS — the first green
-   proofs run in the repo's history; every verify-all gate, the mixin stub
-   compile, site/chart/PROBLEMS/HOTSPOTS regeneration and the 2-behind
-   catalog rule are now enforced on every push.)
-   (proxy_compress=true, 24 h no-lag evidence for the goal), then STUDY
-   ledger, WILD offload continuation (Infrarust = ideas only, AGPL).
+1. DONE (loop63-65): best hybrid decided by measurement = Mohist + rust mod
+   (`mohist-pack-perf`): 100/100 x6 with the owner's 19 mods + 14 plugins;
+   ranking: Mohist w/o rust 41, oxihybrid/Arclight 7/100. Endurance ladder:
+   420 s CPU 12%, 900 s CPU 8%, 1800 s CPU 6% RSS 3828 MB (protocol bots,
+   heap 3G). The owner's own 24 h soak lives on his branches (protected,
+   read-only); agent = zero long holds without explicit go.
+2. DONE (loop61-73): section_arena + light_pool kernels native in the jar,
+   boot-time self-tests in NativeSelfTest (arena 2.80-2.87x vs heap;
+   light 1.47 ms/tick, 2.05x @2 cores, zero-alloc). CI green: kernel tests,
+   jar, real-server load, bridges. Tag-CI fix proven (24 workflows +
+   release.yml: push fires nothing on tags).
+3. DONE (loop76): ASM call-site wiring phase 1 — OxiAgent LightGate
+   (LightEngine.tick + LevelLightEngine.tick, descriptor-matched, no SRG)
+   + SaveGate (ChunkSerializer.write): measurement injects only, vanilla
+   runs to completion (encode-gate contract). Discover log prints the real
+   runtime method shapes — free SRG-free mapping for phase 2.
+4. NEXT (loop77+): phase 2a DONE but the load smoke is blocked by an
+   external CDN flake: forge maven 403s the large client/server artifacts
+   from runner IPs today (universal 2.5MB passes, client/server ~30MB do
+   not; installer route, BMCLAPI mirror, 6 retries all blocked; 2026-12-27
+   21:29-22:04 UTC). What is BANKED despite the block: (a) premain proof —
+   `OxiAgent: poarta ASM proprie inregistrata (... + census gates)` printed
+   in the real-server job annotations; (b) ::notice annotation channel
+   (`agent gates probe` step) = the artifact-free verdict carrier; (c)
+   NamePrintGate census gate compiled+loaded (9 target classes, runtime
+   SRG names once the server boots); (d) actions/cache planted on
+   /home/runner/net/minecraftforge — the FIRST green boot seeds it
+   forever; (e) asm-9.2 3-door download (repo.maven.apache.org +
+   search.maven.org + repo1 retry) after repo1 403'd bursts.
+   Phase 2b (next green window): read census names from annotations ->
+   reflection on Chunk/sections/NibbleArray -> route LightSpread +
+   SectionArena on real data.
+   Loop79-80 DONE: kernel #20 palette_codec (codecul 1.16.5 luat DIN
+   FerrumC MIT) + puntea JNI completa (unpack/pack/getEntry, ABI 2001,
+   zero-alloc) + paletteSelfTest la boot — jar verde, cargo test verde
+   (paritate bit-cu-bit vs oracle, 4096 x 7 bitwidths). Asteapta aceeasi
+   fereastra verde CDN pentru boot-proof pe serverul real.
+   Loop81 DONE: umbra pe PALETA REALA de blocuri (SectionShadow.shadowPalette:
+   stocarea long[] gasita dupa TIP, 8 intrari citite prin kernelul #20,
+   bitwidth estimat din lungime) — compilata in jar, verde; CDN inca 403
+   ziua 2. Queue activa pentru fereastra verde CDN: (1) boot verde ->
+   cens SRG + contoare umbra in annotations; (2) extinde umbra pe toate
+   sectiunile (nu doar prima), cu esantionare; (3) A/B cu umbra ON/OFF pe
+   mohist-pack-perf; (4) apoi routing real (kernel decide, vanilla
+   verifica) doar dupa 0-mismatch pe fluxul real.
 
 ## Owner decisions and operating rules
 
@@ -1303,3 +1315,13 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 11. (2026-12-21) CAUZA RADACINA a 3 esecuri mcmt = `bench/lineup/modpack/mods/` lipsea in checkout (fetch_server_mods dezactivat) -> cp arm-B murea exit 1; fix: mkdir (0460c4d) + trap EXIT cu tail-uri (2c9d9e2) + retry warmup. Dupa fix, **mcmt-entity-debug x2 (50775658855, 50778738990) = INVALID identic**: `BROKE at 7 -- held 0 of 7`, CPU 0.1-0.2, GC ~2s, config aplicat (paraMax=2, disableEntity=false), zero FATAL => **serverul se blocheaza la 7 boti = DROP MCMT** (ciclu complet: harness x3 + real x2). Infra castigata: recover `raw-receipt` + `receipt_grep=tail` (citeste receipt-uri prin blocajul CDN + cap 10 annotations). Nu se re-incerca MCMT (regula 3-esecuri + 2 reale).
 ### item7m swap hibrid: Mohist 1.16.5 (dupa item7l)
 12. (2026-12-21) Research: **Mohist 1.16.5 = ACTIV** (mohistmc.com/downloads, GPL-3.0, build-uri 1.16.5-1237+, optimizari Paper revendicate dar FARA benchmark independent; Java 8/11 de verificat la boot) vs Magma 1.16.5 = EOL + AGPL (read-only) => **Mohist = candidatul de swap**. Task: (a) lineup Mohist 1.16.5 in hold.yml/lineup pe modurile owner + 14 pluginuri, aceeasi rampa 30,60,100,150, config declarat (spacing500+3G+allow-flight); (b) A/B acelasi set pe Arclight baseline (60 constant / 100 cade = referinta); (c) daca Mohist >= Arclight la boot+compat+60 playeri => candidat pentru best build; daca nu, ramane Arclight si cautam parghiile de pe main-thread (cele 4 semnaturi). Owner permite schimbul de hibrizi.
+
+## QUEUE (refresh dupa loop 108, 2026-12-27)
+
+1. ~~STREAM + LEAK deep-dive (109)~~ GATA (rs-61): framing fix + mallopt/trim; storm p50 64ms trade-off notat: BufferedConn (drain fara taiere frame-uri),
+   smaps breakdown (anon vs arena), malloc_trim periodic (arena glibc nu se intoarce la OS),
+   stats server la 5 s. Critic: STREAM 0 chunks noi (rs-58), LEAK +0.126 MB/ciclu.
+2. worldgen wiring (kernel compilat in chunk gen, dupa variatia de la 104).
+3. redstone minimal in Rust (paritate cu hibrider pentru pluginurile de protectie).
+4. pagina GitHub frumoasa (imagini + badge-uri + grafice) — cerinta owner.
+5. catch-up ops: refresh binare la release `oximc-bins-20261227` (--clobber).

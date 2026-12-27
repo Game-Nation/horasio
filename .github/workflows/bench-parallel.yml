@@ -17,6 +17,8 @@ name: bench parallel (every hybrid, on GitHub's machines)
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - .github/bench-parallel-request.json
   workflow_dispatch:

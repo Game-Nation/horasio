@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+  <rect width="1200" height="700" fill="#0d1117"/>
+  <text x="600" y="46" fill="#e6edf3" font-size="26" text-anchor="middle" font-weight="bold">OxiHybrid v7 — Mohist 1.16.5 cu 19 nuclee Rust</text>
+  <text x="600" y="72" fill="#8b949e" font-size="14" text-anchor="middle">un singur jar · 20 moduri · 14 pluginuri Bukkit · client Forge normal, nemodificat</text>
+
+  <rect x="40" y="100" width="340" height="250" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="210" y="128" fill="#58a6ff" font-size="15" text-anchor="middle" font-weight="bold">JVM — ce ruleaza lumea</text>
+  <text x="60" y="156" fill="#c9d1d9" font-size="12">net.minecraftforge.ServerMain</text>
+  <text x="60" y="178" fill="#8b949e" font-size="12">ChunkProvider · EntityTracker</text>
+  <text x="60" y="198" fill="#8b949e" font-size="12">ItemEntity.mergeItems</text>
+  <text x="60" y="218" fill="#8b949e" font-size="12">SkyLightEngine · PacketBuffer</text>
+  <text x="60" y="238" fill="#8b949e" font-size="12">ZipDeflater (chunk IO)</text>
+  <rect x="60" y="256" width="300" height="36" rx="6" fill="#21262d" stroke="#30363d"/>
+  <text x="210" y="279" fill="#7ee787" font-size="12" text-anchor="middle">heap 12G adaptiv · G1 · Java 11.0.33</text>
+  <text x="210" y="322" fill="#8b949e" font-size="11" text-anchor="middle">48 GB RAM · 12 nuclee · RSS 5.044 MB</text>
+  <text x="210" y="340" fill="#8b949e" font-size="11" text-anchor="middle">lag total 0</text>
+
+  <rect x="430" y="100" width="340" height="250" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="600" y="128" fill="#d2a8ff" font-size="15" text-anchor="middle" font-weight="bold">Puntea — agent + JNI</text>
+  <text x="450" y="156" fill="#c9d1d9" font-size="12">oxihybrid-core.jar (-javaagent)</text>
+  <text x="450" y="178" fill="#8b949e" font-size="12">NativeProbe · ABI 15→19 .so</text>
+  <text x="450" y="198" fill="#8b949e" font-size="12">GetPrimitiveArrayCritical</text>
+  <text x="450" y="218" fill="#8b949e" font-size="12">zero copii, zero alocari</text>
+  <text x="450" y="238" fill="#8b949e" font-size="12">cod negativ = revino la Java</text>
+  <rect x="450" y="256" width="300" height="36" rx="6" fill="#21262d" stroke="#30363d"/>
+  <text x="600" y="279" fill="#7ee787" font-size="12" text-anchor="middle">grila per thread, niciodata sharuita</text>
+  <text x="600" y="322" fill="#f85149" font-size="11" text-anchor="middle">cheia: nu inline-uim bytecode</text>
+  <text x="600" y="340" fill="#8b949e" font-size="11" text-anchor="middle">modificam doar caile masurate lent</text>
+
+  <rect x="820" y="100" width="340" height="250" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="990" y="128" fill="#ffa657" font-size="15" text-anchor="middle" font-weight="bold">19 nuclee Rust (fara dependinte)</text>
+  <text x="840" y="154" fill="#c9d1d9" font-size="12">cramming · entity_cull · net_stage</text>
+  <text x="840" y="174" fill="#c9d1d9" font-size="12">long_map · tracker_delta · light_pool</text>
+  <text x="840" y="194" fill="#c9d1d9" font-size="12">item_stack · gc_arena · spatial_hash</text>
+  <text x="840" y="214" fill="#c9d1d9" font-size="12">packet_admit · packet_zlib · afk_idle</text>
+  <text x="840" y="234" fill="#c9d1d9" font-size="12">tick_budget · tick_loop · clumps_xp</text>
+  <text x="840" y="254" fill="#8b949e" font-size="12">stove_cook · host · worldgen_noise</text>
+  <rect x="840" y="268" width="300" height="24" rx="6" fill="#21262d" stroke="#30363d"/>
+  <text x="990" y="285" fill="#8b949e" font-size="11" text-anchor="middle">fiecare .so poarta martorul de ABI</text>
+  <text x="990" y="322" fill="#8b949e" font-size="11" text-anchor="middle">testate cu oracle, nu cu noroc</text>
+
+  <path d="M380 225 L430 225" stroke="#58a6ff" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M770 225 L820 225" stroke="#d2a8ff" stroke-width="2" marker-end="url(#a)"/>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#8b949e"/></marker></defs>
+
+  <rect x="40" y="374" width="1120" height="150" rx="10" fill="#161b22" stroke="#30363d"/>
+  <text x="60" y="402" fill="#e6edf3" font-size="14" font-weight="bold">Cifre masurate pe rulari verzi (aceeasi rigla, de 3 ori)</text>
+  <text x="60" y="430" fill="#7ee787" font-size="13">cramming 14 ms → 0,03 ms (466x)</text>
+  <text x="420" y="430" fill="#7ee787" font-size="13">entity_cull SSE2 3,81x</text>
+  <text x="760" y="430" fill="#7ee787" font-size="13">net_stage −47% timp / −72% memorie</text>
+  <text x="60" y="456" fill="#7ee787" font-size="13">item_stack grila vs O(n^2): 44,0x pe 10.000 obiecte</text>
+  <text x="600" y="456" fill="#7ee787" font-size="13">gc_arena 0 alocari / 200.000 tickuri</text>
+  <text x="60" y="482" fill="#7ee787" font-size="13">light_pool 22,6 μs/sectiune, 0,38 alocari/lot</text>
+  <text x="600" y="482" fill="#7ee787" font-size="13">GC boot: 20.870 ms → 5.619 ms (−73%)</text>
+  <text x="60" y="506" fill="#8b949e" font-size="11">functional 100/100 pe 6 rulari · boot 78 s · 156/156 mod+plugin verificate sha256</text>
+
+  <rect x="40" y="544" width="1120" height="118" rx="10" fill="#0d1117" stroke="#30363d"/>
+  <text x="60" y="572" fill="#e6edf3" font-size="14" font-weight="bold">Recunostinta — idei si metode culese din ecosistemul Rust Minecraft</text>
+  <text x="60" y="598" fill="#58a6ff" font-size="12">ForgeRust (MIT) · FerrumC / zItemStacker (MIT) · Valence (MIT) · Pumpkin (MIT)</text>
+  <text x="60" y="620" fill="#58a6ff" font-size="12">Soulshale (Apache-2.0) · Calcite · BeichenMC · Horizon · Coral · Infrarust · Temper</text>
+  <text x="60" y="642" fill="#8b949e" font-size="11">licente permise, reimplementare acolo unde licenta nu ingaduia copierea · zero AGPL, zero no-license</text>
+</svg>

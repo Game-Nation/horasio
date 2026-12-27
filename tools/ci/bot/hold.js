@@ -232,6 +232,12 @@ function spawnOne(i) {
       // setProtocol runs. See the note at the top of this file.
       version: false,
       hideErrors: true,
+      // checkTimeoutInterval = mineflayer's internal client watchdog, raised
+      // 30 s -> 120 s. keepAlive stays true: with it false the library stops
+      // answering the server's keep_alives entirely (100/100 bots kicked with
+      // 'Timed out', run 51978158071). The answer is sent in the same handler
+      // as the watchdog, so only the harness's death sentence is stretched.
+      checkTimeoutInterval: 120000,
     })
     if (bot._client && typeof bot._client.prependListener === 'function') {
       installVelocityCompatibility(bot._client)

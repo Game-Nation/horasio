@@ -11,6 +11,8 @@ name: bench farm (which hybrid is cheapest)
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - .github/workflows/bench-farm.yml
       - tools/ci/**

@@ -17,6 +17,7 @@
 mod chunk;
 mod proto;
 mod session;
+mod world;
 
 use std::io::Write;
 use std::net::{TcpListener, TcpStream};
@@ -38,7 +39,58 @@ fn main() -> std::io::Result<()> {
         addr,
         start.elapsed().as_millis()
     );
-    println!("[oximc] protocol 754 / Minecraft 1.16.5, offline mode, no compression");
+    println!("[oximc] protocol 754 / Minecraft 1.16.5, offline mode, compression threshold 256 (kernel packet_zlib)");
+
+    // World persistence (loop107): chunks loaded from Anvil region files at
+    // boot, generated chunks stored and flushed to disk on a 5 s timer.
+    let world_dir = std::path::PathBuf::from(
+        std::env::var("OXI_WORLD").unwrap_or_else(|_| "world".to_string()),
+    );
+    let loaded = world::init(&world_dir);
+    println!(
+        "[oximc] world: {} chunks loaded from {} (OXI_WORLD)",
+        loaded,
+        world_dir.display()
+    );
+    std::thread::spawn(|| {
+        // malloc_trim returns free heap back to the OS. Without it glibc keeps
+        // every per-thread arena at its high-water mark and the "leak" the
+        // bench sees is arena retention, not real growth.
+        // Edition 2021: plain extern block, unsafe at the call site.
+        #[cfg(target_os = "linux")]
+        extern "C" {
+            fn malloc_trim(pad: usize) -> i32;
+            fn mallopt(param: i32, value: i32) -> i32;
+        }
+        // Cap the per-thread arenas (glibc default grows one per thread up to
+        // 8 x cores, each kept at its high-water mark) and trim aggressively:
+        // the bench called this a leak; it is arena retention. Both settings
+        // keep RSS flat no matter how many players cycle.
+        #[cfg(target_os = "linux")]
+        unsafe {
+            const M_TRIM_THRESHOLD: i32 = -1;
+            const M_ARENA_MAX: i32 = -8;
+            mallopt(M_ARENA_MAX, 2);
+            mallopt(M_TRIM_THRESHOLD, 128 * 1024);
+        }
+        loop {
+            std::thread::sleep(std::time::Duration::from_secs(5));
+            world::flush_if_dirty();
+            #[cfg(target_os = "linux")]
+            unsafe {
+                malloc_trim(0);
+            }
+            let (chunks, dirty) = world::stats();
+            let streamed = session::STREAMED.load(Ordering::Relaxed);
+            println!(
+                "[oximc] stats: rss={}MB store={} chunks dirty={} streamed={}",
+                rss_mb(),
+                chunks,
+                dirty,
+                streamed
+            );
+        }
+    });
 
     let online = Arc::new(AtomicUsize::new(0));
 
@@ -54,6 +106,19 @@ fn main() -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+fn rss_mb() -> u64 {
+    match std::fs::read_to_string("/proc/self/status") {
+        Ok(t) => t
+            .lines()
+            .find(|l| l.starts_with("VmRSS:"))
+            .and_then(|l| l.split_whitespace().nth(1))
+            .and_then(|v| v.parse::<u64>().ok())
+            .map(|kb| kb / 1024)
+            .unwrap_or(0),
+        Err(_) => 0,
+    }
 }
 
 fn handle(stream: TcpStream, online: Arc<AtomicUsize>) {

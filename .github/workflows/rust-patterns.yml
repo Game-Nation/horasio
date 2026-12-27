@@ -6,6 +6,7 @@ name: rust-patterns
 on:
   workflow_dispatch:
   push:
+    branches: ["**"]
     paths:
       - "native/patterns-bench/**"
       - ".github/workflows/rust-patterns.yml"

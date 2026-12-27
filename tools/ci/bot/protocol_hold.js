@@ -27,7 +27,16 @@ function join (i) {
   return new Promise(resolve => {
     let done = false, timer
     const finish = result => { if (!done) { done = true; clearTimeout(timer); resolve(result) } }
-    const client = mc.createClient({ host, port: Number(port), username: 'OxiBot' + shard + String(i).padStart(2, '0'), auth: 'offline', version: false, hideErrors: true })
+    // checkTimeoutInterval = the LIBRARY's own watchdog, raised 30 s -> 120 s.
+    // keepAlive stays true: with it false the library returns early and NEVER
+    // answers the server's keep_alives, and the server kicked 100/100 bots
+    // with 'Timed out' (run 51978158071). With it true the answer is written
+    // in the same handler as the watchdog, so the server's kick path keeps
+    // working while only the harness's own 30 s death sentence is stretched.
+    // Evidence for the original 30 s problem: run 51973697459 lost 33 bots to
+    // 'client timed out after 30000 milliseconds' at 4% CPU and zero lag
+    // warnings -- the gap peaked at 30471 ms, the watchdog boundary itself.
+    const client = mc.createClient({ host, port: Number(port), username: 'OxiBot' + shard + String(i).padStart(2, '0'), auth: 'offline', version: false, hideErrors: true, checkTimeoutInterval: 120000 })
     const c = { client, dead: false, spawned: false, position: null, step: 0 }
     clients.push(c)
     const start = Date.now()

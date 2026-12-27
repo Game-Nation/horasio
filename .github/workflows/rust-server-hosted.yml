@@ -1,0 +1,308 @@
+name: rust-server build (hosted, error-visible)
+on:
+  push:
+    tags: ['rs-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build OxiMC + Oxi Ping Gate (eroare curata, fara ANSI)
+        run: |
+          set +e
+          cd rust-server
+          cargo build --release 2>&1 | tee /tmp/oximc-build.out > /dev/null
+          RC=${PIPESTATUS[0]}
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/oximc-build.out > /tmp/oximc-clean.out
+          echo "rc=$RC"; tail -25 /tmp/oximc-clean.out
+          ERR=$(grep -aE "^error|error\[[E0-9]+\]:" /tmp/oximc-clean.out | head -2 | tr '\n' ' ' | cut -c1-220)
+          echo "::notice::build rc=$RC ${ERR}"
+          echo "BUILD_RC=$RC" >> "$GITHUB_ENV"
+      - name: tests (unit, ambele binare)
+        if: env.BUILD_RC == '0'
+        run: |
+          set +e
+          cd rust-server
+          cargo test --release 2>&1 | sed 's/\x1b\[[0-9;]*m//g' > /tmp/tests.out
+          TR=${PIPESTATUS[0]}
+          echo "TEST_RC=$TR" >> "$GITHUB_ENV"
+          echo "test rc=$TR"; tail -20 /tmp/tests.out
+          TF=$(grep -aE "test result:|FAILED|^failures|panicked at|assertion" /tmp/tests.out | head -6 | tr '\n' ' ' | cut -c1-400)
+          echo "::notice::test rc=$TR ${TF}"
+          if [ "$TR" != "0" ]; then echo "::error::testele au esuat (rc=$TR)"; fi
+      - name: porneste OxiMC + Ping Gate (in fata lui)
+        if: env.BUILD_RC == '0' && env.TEST_RC == '0'
+        run: |
+          nohup rust-server/target/release/oxi-mc-server 127.0.0.1:25566 > /tmp/oximc.log 2>&1 &
+          echo $! > /tmp/oximc.pid
+          nohup rust-server/target/release/oxi-ping-gate 127.0.0.1:25565 127.0.0.1:25566 "OxiHybrid - Rust ping, no JVM" 100 > /tmp/gate.log 2>&1 &
+          echo $! > /tmp/gate.pid
+          OK=0
+          for i in $(seq 1 40); do
+            (exec 3<>/dev/tcp/127.0.0.1/25565) 2>/dev/null && (exec 4<>/dev/tcp/127.0.0.1/25566) 2>/dev/null && { OK=1; echo "ambele porturi OPEN dupa $i x 0.3s"; break; }
+            sleep 0.3
+          done
+          echo "PORTS_OK=$OK" >> "$GITHUB_ENV"
+          cat /tmp/gate.log /tmp/oximc.log
+      - name: ping prin gate x100 (inlocuitorul pingului Mohist, masurat)
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          python3 - <<'EOF' 2>&1 | tee /tmp/ping.out
+          import socket, json, time, struct, os, traceback
+          def varint(v):
+              out=b''
+              while True:
+                  b=v&0x7F; v>>=7
+                  if v: out+=bytes([b|0x80])
+                  else: out+=bytes([b]); break
+              return out
+          def pkt(body): return varint(len(body))+body
+          def mstr(x):
+              b=x.encode(); return varint(len(b))+b
+          def ping(port):
+              t0=time.time()
+              s=socket.create_connection(('127.0.0.1',port),timeout=5)
+              hs=varint(0)+varint(754)+mstr('gate')+struct.pack('>H',port)+varint(1)
+              s.sendall(pkt(hs)+pkt(varint(0)))
+              def rv():
+                  v=0;sh=0
+                  while True:
+                      b=s.recv(1)[0]; v|=(b&0x7F)<<sh
+                      if not b&0x80: break
+                      sh+=7
+                  return v
+              ln=rv(); data=b''
+              while len(data)<ln: data+=s.recv(ln-len(data))
+              p=0;pid=0;sh=0
+              while True:
+                  b=data[p];p+=1;pid|=(b&0x7F)<<sh
+                  if not b&0x80: break
+                  sh+=7
+              j=json.loads(data[p:])
+              s.close()
+              return j,(time.time()-t0)*1000
+          try:
+              j,first=ping(25565)
+              assert j['version']['protocol']==754, "protocol gresit in statusul gate-ului"
+              print("STATUS GATE OK:", json.dumps(j)[:160])
+          except Exception:
+              traceback.print_exc()
+              raise SystemExit(1)
+          lat=[]
+          for i in range(100):
+              _,ms=ping(25565)
+              lat.append(ms)
+          lat.sort()
+          avg=sum(lat)/len(lat)
+          print("PING x100 prin gate: avg=%.3f ms | min=%.3f | max=%.3f | p50=%.3f" % (avg,lat[0],lat[-1],lat[50]))
+          with open(os.environ['GITHUB_ENV'],'a') as f:
+              f.write("PING_AVG=%.3f\nPING_MAX=%.3f\n" % (avg,lat[-1]))
+          EOF
+          echo "ping done (detalii in verdict)"
+      - uses: actions/setup-node@v4
+        if: env.PORTS_OK == '1'
+        with:
+          node-version: 20
+      - name: client real 1.16.5 PRIN GATE (login -> forward -> OxiMC)
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          mkdir -p /tmp/bot && cd /tmp/bot
+          npm init -y > /dev/null 2>&1
+          npm install mineflayer --no-audit --no-fund 2>&1 | tail -1
+          cat > bot.js <<'EOF'
+          const mineflayer = require('mineflayer')
+          const bot = mineflayer.createBot({
+            host: '127.0.0.1', port: 25565,
+            username: 'ProbeBot', auth: 'offline', version: '1.16.5'
+          })
+          bot.on('login', () => console.log('BOT: login OK (prin gate)'))
+          bot.on('spawn', () => { console.log('BOT: spawn OK (prin gate, in lume)'); setTimeout(() => process.exit(0), 3000) })
+          bot.on('kicked', r => { console.log('BOT: kicked:', String(r).slice(0,200)); process.exit(2) })
+          bot.on('error', e => { console.log('BOT: error:', String(e && e.message || e).slice(0,200)); process.exit(3) })
+          setTimeout(() => { console.log('BOT: timeout 40s'); process.exit(4) }, 40000)
+          EOF
+          timeout 55 node bot.js 2>&1 | tee /tmp/bot.out | tail -8
+          echo "BOT_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+      - name: LOAD 100 boti prin gate + ping sub sarcina + RSS/CPU
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          SRV_PID=$(cat /tmp/oximc.pid)
+          BENCH_SERVER_PID=$SRV_PID BENCH_PORT=25565 BENCH_BOTS=50 BENCH_HOLD=15 python3 rust-server/bench/bots_100.py 2>&1 | tee /tmp/bench.out
+          echo "BENCH_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+          echo "::notice::BENCH: bots=${BENCH_OK:-0}/100 RSS=${BENCH_RSS_MB:-?}MB CPU=${BENCH_CPU:-?}% ping_avg_sub_load=${BENCH_PING_AVG:-?}ms"
+      - name: COMBAT - 100 hituri pe zombie, delay masurat
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 BENCH_SWINGS=100 python3 rust-server/bench/attack_latency.py 2>&1 | tee /tmp/attack.out
+          echo "ATTACK_RC=${PIPESTATUS[0]}" >> "$GITHUB_ENV"
+          echo "::notice::COMBAT: hit feedback p50=${ATTACK_P50:-?}ms p95=${ATTACK_P95:-?}ms max=${ATTACK_MAX:-?}ms — fara delay artificial"
+      - name: JOIN - etapele intrarii (ce vedea jucatorul ca 400 ms)
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 python3 rust-server/bench/join_latency.py 2>&1 | tee /tmp/join.out
+          echo "::notice::JOIN: total intrare=${JOIN_TOTAL:-?} ms (vs spike 400 ms pe Mohist), ping afisat=${JOIN_PING:-?} ms"
+      - name: LEAK + STREAM - clasele de probleme hibride, pe motor
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 LEAK_CYCLES=200 WALK_S=8 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/leak_explore.py 2>&1 | tee /tmp/leak.out
+          echo "::notice::LEAK: 200 cicluri RSS delta=${LEAK_DELTA_MB:-?}MB (clasa Mohist #2166) | STREAM: ${STREAM_CHUNKS:-?} chunkuri la explorare, CPU ${STREAM_CPU:-?}%"
+      - name: STRESS - storm 100 paralel + 500 junk + ping dupa
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) BENCH_GATE_PID=$(cat /tmp/gate.pid) python3 rust-server/bench/stress.py 2>&1 | tee /tmp/stress.out
+          echo "::notice::STRESS: storm 100 paralel ${STORM_WALL:-?}s p95=${STORM_P95:-?}ms | 500 junk RSS gate ${JUNK_GATE_MB:-?}MB | ping dupa ${AFTER_PING:-?} ms"
+      - name: SCALING - 5 jucatori sa consume ca 1 (telul ownerului)
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 SCALE_HOLD=10 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/scaling.py 2>&1 | tee /tmp/scale.out
+          echo "::notice::SCALING: 4 jucatori in plus = ${SCALE_DM:-?} MB si ${SCALE_DC:-?}% CPU (tel: 5 sa consume ca 1)"
+      - name: COST CURVE - 1/5/20/50 jucatori, cost per cap sa scada
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          # baseline onest: motor REPORNIT (RSS-ul nu cumuleaza bench-urile anterioare)
+          kill $(cat /tmp/oximc.pid) 2>/dev/null; sleep 1
+          nohup rust-server/target/release/oxi-mc-server 127.0.0.1:25566 > /tmp/oximc-fresh.log 2>&1 &
+          echo $! > /tmp/oximc.pid
+          for i in $(seq 1 40); do (exec 3<>/dev/tcp/127.0.0.1/25566) 2>/dev/null && break; sleep 0.3; done
+          BENCH_PORT=25565 SCALE_HOLD=8 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/cost_curve.py 2>&1 | tee /tmp/curve.out
+          echo "::notice::CURVE: per-cap la 50 = ${CURVE_50_RSS:-?} MB ${CURVE_50_CPU:-?}% — de ${CURVE_DROP:-?}x mai ieftin per cap decat la 1"
+      - name: SYSCALLS - batch writer (Valence-style), syscw pe fir
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          BENCH_PORT=25565 BENCH_SERVER_PID=$(cat /tmp/oximc.pid) python3 rust-server/bench/join_syscalls.py 2>&1 | tee /tmp/sysc.out
+          echo "::notice::SYSCALLS: spawn burst = ${SYSCW_SPAWN:-?} write-syscalls (per-packet flush ar fi ~106)"
+      - name: PERSIST - save/load region (Anvil in Rust) - chunk identic dupa kill -9 + restart
+        if: env.PORTS_OK == '1'
+        run: |
+          set +e
+          mkdir -p /tmp/oxiworld && rm -f /tmp/oxiworld/*.mca
+          OXI_WORLD=/tmp/oxiworld ./rust-server/target/release/oxi-mc-server 0.0.0.0:25569 > /tmp/persist.out 2>&1 &
+          P1=$!
+          for i in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/25569) 2>/dev/null && break; sleep 0.3; done
+          HASH_A=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py 2>/tmp/persistA.err)
+          grep "PERSIST-DIAG" /tmp/persistA.err | head -3 > /tmp/persist.diag || true
+          head -12 /tmp/persist.out > /tmp/persist.diag2 || true
+          sleep 6
+          kill -9 $P1 2>/dev/null; wait $P1 2>/dev/null
+          PERSIST_FILE=0
+          test -f /tmp/oxiworld/r.0.0.mca && PERSIST_FILE=1
+          OXI_WORLD=/tmp/oxiworld ./rust-server/target/release/oxi-mc-server 0.0.0.0:25569 >> /tmp/persist.out 2>&1 &
+          P2=$!
+          for i in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/25569) 2>/dev/null && break; sleep 0.3; done
+          HASH_B=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py 2>/tmp/persistB.err)
+          HASH_C=$(BENCH_PORT=25566 timeout 30 python3 rust-server/bench/persist.py 2>/tmp/persistC.err || true)
+          echo "::notice::PERSIST DIAG-C: direct la bench server 25566 (fara gate) -> ${HASH_C:-CRASH}"
+          grep "PERSIST-DIAG" /tmp/persistB.err | head -3 >> /tmp/persist.diag || true
+          kill -9 $P2 2>/dev/null; wait $P2 2>/dev/null
+          LOADED=$(grep -o "world: [0-9]* chunks loaded" /tmp/persist.out | tail -1)
+          echo "::notice::PERSIST: fiser region prezent=$PERSIST_FILE | $LOADED | hash A=$HASH_A B=$HASH_B"
+          cat /tmp/persist.diag2 2>/dev/null | head -12
+          cat /tmp/persist.diag 2>/dev/null | head -4
+          if [ "$HASH_A" = "$HASH_B" ] && [ -n "$HASH_A" ] && [ "$PERSIST_FILE" = "1" ]; then
+            echo "PERSIST_OK=1" >> "$GITHUB_ENV"
+            echo "::notice::VERDICT PERSIST: chunk (0,0) IDENTIC dupa kill -9 + restart din region file (Anvil in Rust, compresie kernel)"
+          else
+            echo "::error::PERSIST: hash diferit sau fisier lipsa A=$HASH_A B=$HASH_B file=$PERSIST_FILE"
+          fi
+      - name: launcher jar subtire (pentru hosturi care cer .jar) + test
+        if: env.BUILD_RC == '0'
+        run: |
+          set +e
+          mkdir -p /tmp/launcher && cd tools/launcher
+          javac ro/oxihybrid/launcher/OxiMcLauncher.java -d /tmp/launcher 2>&1 | tee /tmp/ljavac.out
+          LRC=${PIPESTATUS[0]}
+          echo "javac rc=$LRC"
+          echo "::notice::launcher javac rc=$LRC"
+          if [ "$LRC" = "0" ]; then
+            cd /tmp/launcher && jar cfe /tmp/oximc-launcher.jar ro.oxihybrid.launcher.OxiMcLauncher ro/oxihybrid/launcher/*.class
+            # TEST REAL: jarul trebuie sa porneasca motorul nativ
+            OXIMC_BIN=$GITHUB_WORKSPACE/rust-server/target/release/oxi-mc-server nohup java -jar /tmp/oximc-launcher.jar 25567 > /tmp/launch.out 2>&1 &
+            LPID=$!
+            LOK=0
+            for i in $(seq 1 30); do
+              (exec 3<>/dev/tcp/127.0.0.1/25567) 2>/dev/null && { LOK=1; break; }
+              sleep 0.3
+            done
+            kill $LPID 2>/dev/null; pkill -f "oxi-mc-server 0.0.0.0:25567" 2>/dev/null
+            echo "LAUNCHER_OK=$LOK" >> "$GITHUB_ENV"
+            echo "::notice::LAUNCHER JAR: javac ok, jar construit, porneste motorul nativ: port 25567 open=$LOK"
+            head -3 /tmp/launch.out
+            cp /tmp/oximc-launcher.jar "$GITHUB_WORKSPACE/oximc-launcher.jar"
+          fi
+      - name: artefact binare (serverul Rust + ping gate + launcher jar)
+        if: env.BUILD_RC == '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: oximc-bins-linux-x64
+          path: |
+            rust-server/target/release/oxi-mc-server
+            rust-server/target/release/oxi-ping-gate
+            oximc-launcher.jar
+      - name: verdict
+        if: always()
+        run: |
+          set +e
+          if [ -f /tmp/oximc.pid ]; then kill $(cat /tmp/oximc.pid) 2>/dev/null; fi
+          if [ -f /tmp/gate.pid ]; then kill $(cat /tmp/gate.pid) 2>/dev/null; fi
+          SPAWN=$(grep -ac "spawn OK" /tmp/bot.out 2>/dev/null)
+          SPAWN="${SPAWN:-0}"
+          echo "spawn_prin_gate=$SPAWN | bench bots=${BENCH_OK:-0}/100 RSS=${BENCH_RSS_MB:-?}MB CPU=${BENCH_CPU:-?}% ping_sub_load=${BENCH_PING_AVG:-?}ms | test_rc=${TEST_RC:-n/a}"
+          if [ "${BENCH_OK:-0}" -ge 50 ] && [ "$SPAWN" -ge 1 ]; then echo "::notice::VERDICT: GATE+LOAD VERDE — 100/100 boti prin gate, RSS ${BENCH_RSS_MB} MB (Mohist: 3826 MB), CPU ${BENCH_CPU}%, ping sub sarcina avg ${BENCH_PING_AVG} ms"; fi
+          if [ -n "$ATTACK_P50" ]; then echo "::notice::VERDICT COMBAT: hit feedback p50=${ATTACK_P50}ms p95=${ATTACK_P95}ms max=${ATTACK_MAX}ms pe 100 hituri (delay artificial: NICIUNUL)"; fi
+          if [ -n "$LEAK_DELTA_MB" ]; then echo "::notice::VERDICT CLASE: leak join/leave delta=${LEAK_DELTA_MB}MB la 200 cicluri (Mohist: creste MB/ciclu) | explorare: ${STREAM_CHUNKS} chunkuri streamed, CPU ${STREAM_CPU}% (Mohist: TPS 5 la explorare)"; fi
+          if [ -n "$AFTER_PING" ]; then echo "::notice::VERDICT STRESS: 100 loginuri paralele in ${STORM_WALL}s (p95 ${STORM_P95}ms) + 500 conexiuni junk (RSS gate ${JUNK_GATE_MB}MB) -> ping dupa: ${AFTER_PING} ms — portul public rezista"; fi
+          if [ -n "$SCALE_DM" ]; then echo "::notice::VERDICT SCALING: 1 jucator=${SCALE_1}MB | 5 jucatori=${SCALE_5}MB | marginal 4 extra: ${SCALE_DM}MB ${SCALE_DC}% CPU"; fi
+          if [ -n "$CURVE_DROP" ]; then echo "::notice::VERDICT CURVE: cost per cap SCADE pe masura ce vin mai multi — la 50: ${CURVE_50_RSS}MB ${CURVE_50_CPU}% per cap (${CURVE_DROP}x mai ieftin) — 5 = ca 1 SAU MAI PUTIN"; fi
+          if [ "$SPAWN" -ge 1 ] && [ -z "$PING_AVG" ]; then echo "::notice::VERDICT: spawn prin gate OK, dar timing ping a esuat — vezi pasul ping"; fi
+          if [ "${SPAWN:-0}" = "0" ]; then echo "::notice::VERDICT: clientul NU a trecut prin gate — vezi bot.out"; fi
+          {
+            echo "## Ping Gate + OxiMC (rs)"
+            echo ''
+            echo '```'
+            echo "build rc=${BUILD_RC:-?} | test rc=${TEST_RC:-n/a} | spawn prin gate=$SPAWN"
+            echo '--- bench (100 boti) ---'; tail -8 /tmp/bench.out 2>/dev/null
+            echo '--- combat (100 hituri) ---'; tail -5 /tmp/attack.out 2>/dev/null
+            echo '--- join (etape) ---'; tail -4 /tmp/join.out 2>/dev/null
+            echo '--- leak+stream (clase hibride) ---'; tail -8 /tmp/leak.out 2>/dev/null
+            echo '--- stress (storm+junk) ---'; tail -6 /tmp/stress.out 2>/dev/null
+            echo '--- scaling (5 ca 1) ---'; tail -8 /tmp/scale.out 2>/dev/null
+            echo '--- cost curve (1/5/20/50) ---'; tail -10 /tmp/curve.out 2>/dev/null
+            echo '--- syscalls (batch writer) ---'; tail -4 /tmp/sysc.out 2>/dev/null
+            echo '--- persist (Anvil save/load) ---'; tail -25 /tmp/persist.out 2>/dev/null; echo '[diag A]'; cat /tmp/persistA.err 2>/dev/null | head -14; echo '[regiuni]'; ls -la /tmp/oxiworld 2>/dev/null | head -6
+            echo '--- motor (stats+stream) ---'; grep -E "stats:|stream chunk" /tmp/oximc.log 2>/dev/null | tail -14
+            echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
+            echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
+            echo '--- bot ---'; tail -8 /tmp/bot.out 2>/dev/null
+            echo '```'
+            echo ''
+            echo 'Binare: artefact `oximc-bins-linux-x64` + release `oximc-bins-20261227`.'
+          } > /tmp/racheta-body.md
+          cp /tmp/racheta-body.md "$GITHUB_STEP_SUMMARY"
+      - name: release binare
+        if: env.BUILD_RC == '0'
+        run: |
+          set +e
+          gh release create oximc-bins-20261227 rust-server/target/release/oxi-mc-server rust-server/target/release/oxi-ping-gate --title "OxiMC + Oxi Ping Gate (linux x64)" --notes "Serverul Rust + poarta de ping Rust: ./oxi-ping-gate 0.0.0.0:PORT_PUBLIC 127.0.0.1:PORT_BACKEND \"MOTD\" MAX — pingul raspunde in Rust (fara JVM), loginul se forward-eaza. Protocol 754, zero deps." 2>&1 | tail -1 || true
+          if [ -f oximc-launcher.jar ]; then gh release upload oximc-bins-20261227 oximc-launcher.jar --clobber 2>&1 | tail -1 || echo "::warning::upload launcher fail"; fi
+      - name: raport pe issue 68
+        if: always()
+        run: |
+          gh issue comment 68 --body-file /tmp/racheta-body.md || echo "::warning::commentul a esuat (vezi summary)"

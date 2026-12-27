@@ -1,0 +1,32 @@
+name: site-pages
+# Deploys site/ to GitHub Pages. Pages was enabled (build_type=workflow) after
+# the previous attempt failed at configure-pages with has_pages=false; that
+# cause is gone, so this deploy is expected green. Triggered by backup/* tags
+# (lane discipline: no bare branch pushes) and by manual dispatch.
+on:
+  # Manual only: backup/* tags are rejected by the github-pages environment
+  # protection rules (main-only), so tag-triggered deploys would always be red.
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: ${{ github.repository == 'Game-Nation/horasio' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.dep.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: test -f site/index.html && test -f site/img/logo.png && test -f site/img/hero-rust-server.jpg
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: dep
+        uses: actions/deploy-pages@v4
