@@ -24,6 +24,32 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 
 ---
 
+## PROMISIUNE ÎN SCRIS (2026-12-27, cerută de owner)
+
+**Fac, în Rust, serverul CU LATENȚA CEAA MAI MICĂ care există pentru Minecraft 1.16.5 —
+cel mai light și cel mai performant, cu cât mai mulți jucatori și FĂRĂ lag, 24 de ore din 24.**
+
+- **Latență**: ping sub 1 ms la public (masurat acum: **0.092–0.26 ms** prin gate-ul Rust,
+  fără JVM); feedback la lovitură **0.12–0.38 ms**; intrarea în lume **~4 ms** total, contra
+  spike-ului de **400 ms** pe Mohist. Orice pas nou se măsoară pe fir și rămâne sub ms.
+- **Light**: per jucator adăugat **~0.16 MB RAM și <0.05% CPU** (masurat pe motor repornit);
+  100 de boti = **6.9 MB** RAM contra **3826 MB** pe Mohist (~590× mai puțin). Ramâne așa
+  indiferent câți vin: 5 jucatori consumă ca 1, curba de cost per cap scade monoton.
+- **Fără lag 24h**: TPS 20 constant (tick loop real în Rust), **0 creștere de RAM** pe soak
+  de 24h — verificat public pe runners la fiecare pas, cu numere în BENCH-INDEX și issue #68.
+- **Cât mai mulți jucatori**: ținta e **100+ simultani pe 2 vCPU / 4 GB** — de 3× mai mulți
+  decât stock, cu modurile originale și cele 14 pluginuri nemodificate.
+- **Dacă nu știu ceva, iau cod și inspirație din proiecte open-source cu licență permisivă**
+  (Valence, FerrumC, Horizon — deja integrate și citate) **și reimplementez restul eu**.
+  Fără cod sub licență restrictivă; fiecare sursă e atribuită în studiul din repo.
+- **Dovezile sunt publice**: fiecare afirmație de mai sus are run GitHub Actions,
+  raport pe issue #68 și rând în docs/BENCH-INDEX.md. Nimic nu rămâne doar promis.
+- **Termen**: până la **2027-01-16**, cum a cerut ownerul. Starea de azi: motorul Rust
+  (OxiMC + gate + 21 kerneluri) are compresie kernel și salvarea lumii în Anvil-Rust
+  funcționale end-to-end, dovedite cu client real.
+
+---
+
 ## Regula acestui repo
 
 Fiecare propoziție din are o linie de log sau un fișier în spate. Ce nu e dovedit

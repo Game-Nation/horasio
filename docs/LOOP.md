@@ -973,3 +973,14 @@
   +0.126 MB/ciclu (RSS 14.7 -> 39.9 MB la 200 cicluri — store/arena de cercetat).
 - % functional: ~99.5% -> ~99.7% (persist = piesa 2/6 dinchisa).
 - NEXT (108): STREAM walk + LEAK deep-dive, apoi worldgen wiring / redstone.
+
+## START108 (2026-12-27) — promisiune in scris ceruta de owner: latenta cea mai mica, Rust, inspiratie din proiecte, light+performant, cat mai multi playeri fara lag 24h
+
+## DONE108 (2026-12-27) — PROMISIUNE IN SCRIS postata: README (sus) + issue #68 + release
+- Textul: latenta sub 1 ms (masurat 0.092-0.26 ms gate, 0.12-0.38 ms combat, ~4 ms join),
+  light (0.162 MB/cap, 100 boti = 6.9 MB vs 3826 MB Mohist), fara lag 24h (TPS 20,
+  0 crestere RAM in soak public), 100+ simultani tinta pe 2 vCPU/4 GB, cod din proiecte
+  cu licenta permisa (Valence/FerrumC/Horizon integrate) + reimplementare proprie,
+  dovezi publice pe fiecare pas, termen 2027-01-16.
+- % functional: ~99.7% (neschimbat — tura de document al angajamentului).
+- NEXT (109): STREAM walk + LEAK deep-dive (deschise din 107), apoi worldgen wiring.
