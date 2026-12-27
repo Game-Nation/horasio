@@ -306,7 +306,10 @@ fn offline_uuid(name: &str) -> (u64, u64) {
     let digest = md5::md5(format!("OfflinePlayer:{}", name).as_bytes());
     let mut most = u64::from_be_bytes(digest[0..8].try_into().unwrap());
     let mut least = u64::from_be_bytes(digest[8..16].try_into().unwrap());
-    most = (most & 0x0FFF_FFFF_FFFF_FFFF) | 0x3000_0000_0000_0000;
+    // Version nibble lives at bits 15..12 of `most` (byte 6, high nibble —
+    // exactly what Java's nameUUIDFromBytes sets: digest[6] = (d6 & 0x0F)
+    // | 0x30). Variant bits are the top two of `least` (byte 8).
+    most = (most & 0xFFFF_FFFF_FFFF_0FFF) | 0x0000_0000_0000_3000;
     least = (least & 0x3FFF_FFFF_FFFF_FFFF) | 0x8000_0000_0000_0000;
     (most, least)
 }
