@@ -68,6 +68,18 @@ jobs:
           echo "--- .so in jar ---"
           ls -1 native/target/release/*.so 2>/dev/null | wc -l
 
+      - name: poarta termica (test de sine statator, fara server si fara JNI)
+        shell: bash
+        run: |
+          set -e
+          mkdir -p /tmp/th/out
+          javac -d /tmp/th/out mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/RustThrottle.java
+          javac -cp /tmp/th/out -d /tmp/th/out tools/ci/RustThrottleCheck.java
+          {
+            java -cp /tmp/th/out RustThrottleCheck
+            java -Doxi.rust=on -cp /tmp/th/out RustThrottleCheck
+          } 2>&1 | tee /tmp/throttle.out
+
       - name: raportul pe #68, cu cozile de log
         if: always()
         env:
@@ -88,5 +100,7 @@ jobs:
             echo '```'; tail -25 /tmp/javac.out; echo '```'
             echo '### build_mod.sh'
             echo '```'; tail -25 /tmp/buildmod.out; echo '```'
+            echo '### poarta termica (RustThrottle, test fara server)'
+            echo '```'; cat /tmp/throttle.out 2>/dev/null || echo "testul de termometru nu a rulat"; echo '```'
           } > /tmp/union-body.md
           SOAK_BODY=/tmp/union-body.md python3 tools/live/soak-post.py || true
