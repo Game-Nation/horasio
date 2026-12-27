@@ -38,6 +38,15 @@ jobs:
           if [ $rc -eq 0 ]; then
             java --enable-native-access=ALL-UNNAMED -cp out Bench 1000000 7 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
+          if [ $rc -eq 0 ]; then
+            javac -d out HeavyBench.java >> result.txt 2>&1; rc=$?
+          fi
+          if [ $rc -eq 0 ]; then
+            java --enable-native-access=ALL-UNNAMED -cp out HeavyBench 100000 15 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+          fi
+          if [ $rc -eq 0 ]; then
+            java --enable-native-access=ALL-UNNAMED -cp out HeavyBench 1000000 15 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+          fi
           # surface the tail as check annotations (log download is unreliable)
           tail -n 40 result.txt | sed 's/^/::notice::/'
           exit $rc
