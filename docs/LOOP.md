@@ -1230,3 +1230,14 @@
   (ping 0.108ms, join 4.1ms, bots 50/50, leak +0.012, persist A==B, syscalls 4+0,
   plugin host OK); C) cunoscute gestionate onest (storm p50, mineflayer noise, STREAM rhythm).
 - % ~99.9%. NEXT (123): verdict hold + redstone/events.
+
+## START123 (2026-12-27) — owner: îți dau pluginurile, spune-mi ce să scot sau să înlocuiesc
+
+## DONE123 (2026-12-27) — docs/PLUGIN-ACTIONS.md: lista executabilă pe jar-uri exacte
+- 15 SCOT (PixelMOTD, Chunky, Clearlag, ConsoleSpamFix, telemetrie ×4, Votifier, CmdSigns,
+  CommandSigns, HolographicDisplays, EssentialsXChat, ImageFrame, EssentialsXSpawn) — fiecare
+  cu ce rămâne în loc (gate/streaming/cull nativ sau jar-ul care se păstrează).
+- 1 INLOCUIT: worldedit-bukkit-7.2.16 → FastAsyncWorldEdit (10-100×).
+- 4 ADAUGATE: CoreProtect, DiscordSRV, Plan, Jobs Reborn. BILANȚ: 76 → 64 jars.
+- Hold cu mods (52169343457) încă în curs la închiderea turei — verdict în 124.
+- % ~99.9%. NEXT (124): verdict hold + events plugin.

@@ -59,3 +59,5 @@ Opționale (nu le pun în setul final, doar notez): EliteMobs (boss-uri RP), mcM
   host v1 (/ping /tps /mem /version /plugins /help) — parte din cele 17 deja nativ.
 - Setul e aliniat cu ops-ul serverelor mari: hub+lumi separate, Discord, rollback, analytics,
   economie+jobs, anticheat (Vulcan), protecție (GriefDefender), moderare (LiteBans).
+
+## LISTĂ EXECUTABILĂ PE JAR-URI (rs-83): docs/PLUGIN-ACTIONS.md — 15 SCOT, 1 INLOCUIT (FAWE), 4 ADAUGATE.
