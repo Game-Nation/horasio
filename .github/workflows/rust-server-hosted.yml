@@ -21,7 +21,7 @@ jobs:
           set +e
           cd rust-server
           cargo build --release 2>&1 | tee /tmp/oximc-build.out > /dev/null
-          RC=$?
+          RC=${PIPESTATUS[0]}
           sed 's/\x1b\[[0-9;]*m//g' /tmp/oximc-build.out > /tmp/oximc-clean.out
           echo "rc=$RC"; tail -25 /tmp/oximc-clean.out
           {
@@ -41,7 +41,8 @@ jobs:
           } > /tmp/racheta-body.md
           echo "body scris: $(wc -c < /tmp/racheta-body.md) bytes"
           cp /tmp/racheta-body.md "$GITHUB_STEP_SUMMARY"
-          echo "::notice::rc=$RC $(grep -aE 'error(\\[E[0-9]+\\])?:' /tmp/oximc-clean.out | head -3 | tr '\n' ' ')"
+          echo "::notice::rc=$RC"
+          while IFS= read -r linie; do echo "::notice::$linie"; done < <(tail -12 /tmp/oximc-clean.out)
       - name: raport pe issue 68
         if: always()
         run: |
