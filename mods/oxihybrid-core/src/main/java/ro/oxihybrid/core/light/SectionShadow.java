@@ -302,6 +302,73 @@ public final class SectionShadow {
         return kernelRefused;
     }
 
+    public static long heightMapsRead() {
+        return heightMapsRead;
+    }
+
+    public static long heightValuesRead() {
+        return heightValuesRead;
+    }
+
+    /**
+     * Cauta recursiv (adancime 2) long[]-urile de heightmap in structurile
+     * chunkului si citeste 8 inaltimi reale prin kernelul #21 (formatul
+     * 1.16.5 = 256 inaltimi la 9 biti = 37 longi, cautare dupa TIP =>
+     * SRG-proof). true = a citit cel putin o valoare. Fail-closed ca
+     * restul familiei: orice eroare e numarata, nu aruncata.
+     */
+    private static boolean shadowHeightMaps(Object chunk) {
+        try {
+            for (Field f1 : chunk.getClass().getDeclaredFields()) {
+                f1.setAccessible(true);
+                Object l1 = f1.get(chunk);
+                if (l1 == null) {
+                    continue;
+                }
+                for (Field f2 : l1.getClass().getDeclaredFields()) {
+                    Object l2;
+                    try {
+                        f2.setAccessible(true);
+                        l2 = f2.get(l1);
+                    } catch (Throwable t) {
+                        continue;
+                    }
+                    if (l2 == null) {
+                        continue;
+                    }
+                    for (Field f3 : l2.getClass().getDeclaredFields()) {
+                        if (f3.getType() != long[].class) {
+                            continue;
+                        }
+                        f3.setAccessible(true);
+                        Object v = f3.get(l2);
+                        if (!(v instanceof long[])) {
+                            continue;
+                        }
+                        long[] storage = (long[]) v;
+                        if (storage.length != 37) {
+                            continue;
+                        }
+                        int read = 0;
+                        for (int idx = 0; idx < 8; idx++) {
+                            int val = ro.oxihybrid.palette.HeightMapCodec.tryGetHeight(storage, idx);
+                            if (val >= 0) {
+                                heightValuesRead++;
+                                read++;
+                            }
+                        }
+                        if (read > 0) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            fails++;
+        }
+        return false;
+    }
+
     public static long fails() {
         return fails;
     }

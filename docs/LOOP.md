@@ -490,3 +490,5 @@
   (formatul 1.16.5), 8 inaltimi REALE citite prin HeightMapCodec.tryGetHeight.
 - contoare (harti inaltime, valori) merg in wiringSelfTest.
 - CDN inca bloc la 00:14 UTC (ziua 2) — load singurul fail, neatinse 3 cale.
+- fix: metoda shadowHeightMaps + accessori nu se inserasera (ancor gresit
+  dupa reset) — compilarea a prins simbolurile lipsa; completate.
