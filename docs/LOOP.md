@@ -1243,3 +1243,5 @@
 - % ~99.9%. NEXT (124): verdict hold + events plugin.
 
 ## DONE124 (2026-12-27) — tura 2 de tăieri la cererea ownerului: 64→55 jars (Infinity-Filter = proxy anti-DDoS plătit SCOT; Multiverse ×2 SCOT single-world; NexEngine = dependința DecentHolograms ȚINUT; Resources = suite custom condiționat)
+
+## DONE125 (2026-12-27) — holograme moderne confirmate: DecentHolograms 2.8.9 suportă 1.16.5 (RGB/rainbow, animații per-linie, item/head/entity, PAPI per-viewer, fake packets zero entity-load) + NexEngine ținut

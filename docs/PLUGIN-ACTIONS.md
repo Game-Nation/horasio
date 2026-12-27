@@ -72,3 +72,9 @@ KlemmsPlugins, nCore, ConsoleSpamFix-scot, Updater.
 | ServerBooster / CraftingStore / PuzzlePayday | **condiționat** | Booster: doar la evenimente; CraftingStore: doar când magazinul web e live; PuzzlePayday: doar dacă dai salarii |
 
 **Bilanț tura 2: 64 → 55 jars** (−10, +1 EssentialsXSpawn), min 51 dacă confirmi că nici condiționatele nu-s folosite.
+
+## HOLOGRAME MODERNE = DA (rs-85, confirmat): DecentHolograms 2.8.9 + NexEngine rămân în set
+- Compat 1.16.5 confirmat (lista oficială de versiuni include 1.16.5; range 1.8–26.2).
+- Stilul modern: text RGB + rainbow, animații per-linie (inclusiv custom), linii item/head/entitate,
+  PlaceholderAPI per-viewer, totul server-side prin pachete fake — ZERO entități reale = zero tick-load.
+- Exact de-aceea am ținut DecentHolograms și am scos HolographicDisplays; NexEngine = dependința lui.
