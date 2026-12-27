@@ -53,6 +53,11 @@ public final class SectionShadow {
     // reale si le dam arena o singura data per pas de sav.
     private static final java.util.ArrayDeque<byte[]> BATCH = new java.util.ArrayDeque<>();
     private static final int BATCH_LIMIT = 512;
+    // pragul real de rulare: un sav-tipic aduna ~64 de sectiuni; la prag
+    // umbra RULEAZA batch-ul singur (pe threadul de sav), asa cum o va face
+    // si promotia. Tunabil pentru experimente fara rebuild.
+    private static final int BATCH_THRESHOLD =
+            Integer.getInteger("oxi.shadow.batchThreshold", 64);
     private static volatile long batchesRun;
     private static volatile long batchSections;
     private static volatile long batchNanos;
@@ -350,11 +355,17 @@ public final class SectionShadow {
             if (probe == null || probe.length == 0) {
                 return;
             }
+            boolean runNow = false;
             synchronized (BATCH) {
                 if (BATCH.size() >= BATCH_LIMIT) {
                     BATCH.poll();
                 }
                 BATCH.add(probe);
+                runNow = BATCH.size() >= BATCH_THRESHOLD;
+            }
+            if (runNow) {
+                // rulam pe threadul de sav, dar OUTSIDE lock-ul cozii
+                runBatch();
             }
         } catch (Throwable t) {
             fails++;

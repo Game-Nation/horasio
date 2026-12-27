@@ -569,3 +569,13 @@
   masurat 2.80x la section_arena. La primul boot verde: contoare batch in
   wiringSelfTest = numarul real de sectiuni per batch pe serverul ownerului.
 - % functional: ~85%.
+
+## START89 (2026-12-27) — B: cititoarea de sav-uri = umbra colecteaza la BATCH cu runBatch() la prag
+- pasul urmator logic: runBatch() nu-i chemat de nimeni inca. Prag real:
+  cand coada ajunge la 64 de sectiuni (un sav-tipic pe serverul ownerului),
+  umbra ruleaza batch-ul singur pe threadul de sav (asa behavior real:
+  batch per save tick, nu la boot). Contoare pastrate; prag env-tunable
+  prin proprietatea sistem oxi.shadow.batchThreshold (default 64).
+- prag real: la 64 de sectiuni in coada, umbra ruleaza batch-ul singur pe
+  threadul de sav (comportamentul promotiei); prag tunabil prin
+  oxi.shadow.batchThreshold; outside-lock la rulare.
