@@ -382,3 +382,10 @@ Every number below is copied from a run already recorded in this repo. Nothing n
 - Run [50914407816] (after the probe build fix in e88b5d4a): joined 90, held 90, dropped 0.
 - Tick windows of 600 ticks (30 s): p99 107.65 / 43.79 / 16.45 / 16.86 / 19.07 ms; p50 8.1–10.2 ms; max 262.9 / 70.6 / 53.7 / 45.4 / 45.4 ms.
 - Window 1 includes the join burst and is above 50 ms. Steady windows 2–5 are 16–44 ms p99, under the 50 ms bar in this run. One run, no replicate. 24 h not run. No gain claimed.
+
+## Soak, minus-conn at 90 bots, 26 minutes (2026-12-27)
+
+- Run [52116025600]: joined 90, held 90, dropped 0 over 1500 s.
+- 52 windows of 30 s (600 ticks each): p99 mean 27.4 ms, steady mean 24.7 ms (join window excluded), 50 of 52 windows under 50 ms; worst window 166.4 ms at join; one single-tick max of 668.6 ms.
+- p50 mean 14.1 ms; CPU 67% of one core; RSS 2,405,208 KiB; GC 155 pauses, max 134.6 ms, share 0.096%.
+- This is 26 minutes of a 24-hour target: 24 h stability is NOT established. No gain claimed.
