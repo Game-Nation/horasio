@@ -76,7 +76,12 @@ def read_frame(s, threshold):
     _declared, p = rv_buf(data, p)
     if _declared == 0:
         return data[p:]
-    return zlib.decompress(data[p:])
+    try:
+        return zlib.decompress(data[p:])
+    except zlib.error as e:
+        import sys as _sys
+        _sys.stderr.write("PERSIST-DIAG decompress failed: %s | declared=%d frame=%s\n" % (e, _declared, data[:24].hex()))
+        raise
 
 
 def main():
@@ -93,6 +98,10 @@ def main():
         try:
             frame = read_frame(s, threshold)
         except (EOFError, ConnectionResetError, socket.timeout):
+            break
+        except Exception as e:
+            import sys as _sys
+            _sys.stderr.write("PERSIST-DIAG loop error: %r | threshold=%r\n" % (e, threshold))
             break
         p = 0
         pid, p = rv_buf(frame, p)

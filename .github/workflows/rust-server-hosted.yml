@@ -197,7 +197,9 @@ jobs:
           OXI_WORLD=/tmp/oxiworld ./rust-server/target/release/oxi-mc-server 0.0.0.0:25569 > /tmp/persist.out 2>&1 &
           P1=$!
           for i in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/25569) 2>/dev/null && break; sleep 0.3; done
-          HASH_A=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py)
+          HASH_A=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py 2>/tmp/persistA.err)
+          grep "PERSIST-DIAG" /tmp/persistA.err | head -3 > /tmp/persist.diag || true
+          head -12 /tmp/persist.out > /tmp/persist.diag2 || true
           sleep 6
           kill -9 $P1 2>/dev/null; wait $P1 2>/dev/null
           PERSIST_FILE=0
@@ -205,10 +207,13 @@ jobs:
           OXI_WORLD=/tmp/oxiworld ./rust-server/target/release/oxi-mc-server 0.0.0.0:25569 >> /tmp/persist.out 2>&1 &
           P2=$!
           for i in $(seq 1 30); do (exec 3<>/dev/tcp/127.0.0.1/25569) 2>/dev/null && break; sleep 0.3; done
-          HASH_B=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py)
+          HASH_B=$(BENCH_PORT=25569 timeout 30 python3 rust-server/bench/persist.py 2>/tmp/persistB.err)
+          grep "PERSIST-DIAG" /tmp/persistB.err | head -3 >> /tmp/persist.diag || true
           kill -9 $P2 2>/dev/null; wait $P2 2>/dev/null
           LOADED=$(grep -o "world: [0-9]* chunks loaded" /tmp/persist.out | tail -1)
           echo "::notice::PERSIST: fiser region prezent=$PERSIST_FILE | $LOADED | hash A=$HASH_A B=$HASH_B"
+          cat /tmp/persist.diag2 2>/dev/null | head -12
+          cat /tmp/persist.diag 2>/dev/null | head -4
           if [ "$HASH_A" = "$HASH_B" ] && [ -n "$HASH_A" ] && [ "$PERSIST_FILE" = "1" ]; then
             echo "PERSIST_OK=1" >> "$GITHUB_ENV"
             echo "::notice::VERDICT PERSIST: chunk (0,0) IDENTIC dupa kill -9 + restart din region file (Anvil in Rust, compresie kernel)"
