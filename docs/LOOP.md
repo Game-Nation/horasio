@@ -907,3 +907,25 @@
   leak/curve păstrate. Build rc=0.
 - % functional: ~98.5% -> ~99% (audit închis + worldgen pas 1).
 - NEXT (105): wiring compresie (packet_zlib) sau save/load region.
+
+## START105 (2026-12-27) — owner: rezolvă tot cu Rust, ia cod din alte proiecte și inspiră-te
+
+## DONE105 (2026-12-27) — BATCHED WRITER din Valence (MIT, census): 1 write-syscall pentru tot spawn-ul
+- sursă de inspirație: pattern-ul de packet batching din **Valence (MIT)**
+  + zero-alloc din **FerrumC (MIT)** — ambele în census-ul nostru
+  (docs/study/rust-mc-census-2026.md).
+- implementat: buffer coalesced per sesiune, flush la granițele de
+  dispatch, buffer REUTILIZAT (shrink doar peste 64 KiB).
+- **măsurat pe fir** (rs-35, run 52079985083): login→JoinGame = **1
+  write-syscall**, spawn burst (49 chunks + lumini + zombie) **0
+  suplimentare** — per-packet flush ar fi fost ~106; **~100× mai puține
+  syscalls**.
+- 2 buguri găsite+fixate pe drum: pkill din testul launcher ucidea
+  serverul de bench (acum precis pe portul 25567) și bufferul își
+  păstra capacitatea (RSS 32.5 → **6.9 MB** cu reutilizare).
+- metodologie îmbunătățită: CURVE rulează pe motor **repornit** (baseline
+  onest): EMPTY **2.25 MB** → 1: 2.75 → 5: 3.08 → 20: 6.28 → **50: 8.09
+  MB total, 0.162 MB/cap, 0.042% CPU/cap** — per-cap scade monoton.
+- rs-35 VERDE: 13+6 teste, 100/100 boti, CPU 3.8%, ping 0.135 ms.
+- % functional: ~99% -> ~99.2% (I/O kernel-level optimizat).
+- NEXT (106): wiring compresie (packet_zlib) sau save/load region.

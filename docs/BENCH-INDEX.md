@@ -21,6 +21,8 @@ oximc-launcher.jar). Fiecare run de mai jos a fost reverificat ACUM prin API = s
 | 5 jucători = 1 | marginal **+0.02 MB, +0.3%** | [52074596452](https://github.com/Game-Nation/horasio/actions/runs/52074596452) | 100 (rs-27) |
 | Per-cap scade | **0.148 MB/cap la 50** (43× mai ieftin) | [52075063693](https://github.com/Game-Nation/horasio/actions/runs/52075063693) | 101 (rs-28) |
 | Launcher jar (motor pornit prin .jar) | port open=1 | [52076878278](https://github.com/Game-Nation/horasio/actions/runs/52076878278) | 103 (rs-31) |
+| **Batched writer (Valence MIT)** | **1 write-syscall** login+spawn (vs ~106) | [52079985083](https://github.com/Game-Nation/horasio/actions/runs/52079985083) | 105 (rs-35) |
+| Cost curve pe motor REPORNIT (onest) | EMPTY **2.25 MB**; 50 = 8.09 MB (**0.162 MB/cap, 0.042% CPU/cap**) | [52079985083](https://github.com/Game-Nation/horasio/actions/runs/52079985083) | 105 (rs-35) |
 
 ## Kernel-uri Rust (JNI pe shell, măsurate în kernel-tests)
 

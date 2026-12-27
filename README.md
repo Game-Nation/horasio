@@ -179,3 +179,5 @@ cu hash verificat.*
 **FORMA FINALĂ (loop102)**: vezi [`docs/FINAL-FORM.md`](docs/FINAL-FORM.md) — binar nativ Rust + oximc-launcher.jar subțire gata-testat (pornește motorul prin jar, restart-on-crash, gate pe portul public; la release oximc-bins-20261227). Hosturile care cer .jar primesc ambalajul; motorul rămâne Rust.
 
 **AUDIT COMPLET (rs-32, loop104)**: [`docs/BENCH-INDEX.md`](docs/BENCH-INDEX.md) — toate măsurătorile în 1 loc (motor live 13 run-uri verificate success + kernels + shell), 42 releases / 196 tags / 21 kernels / 3 binare. **Lume variată** (surface_height per chunk) = pas worldgen 1.
+
+**BATCHED WRITER (rs-35, loop105, pattern Valence MIT)**: login+spawn = **1 write-syscall** (vs ~106 per-packet); buffer reutilizat (RSS înapoi la 6.9 MB @100); CURVE pe motor repornit: EMPTY **2.25 MB**, 50 jucători = **0.162 MB/cap, 0.042% CPU/cap** — per-cap scade monoton.
