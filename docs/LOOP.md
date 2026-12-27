@@ -1274,3 +1274,5 @@
 ## FACTS133 (rs-96 recon) — host LIVE: mcrunner@x86_64, RAM 16/48GB, java pid 75504 cwd /home/mcrunner/live-server
 - javaagent mods/oxihybrid-core-0.1.0.jar ACTIV pe live! java asculta *:25574 (public expus). Gate NU ruleaza. 25565 alt listener. live-server: server.properties negasit in root (de cautat), plugins dir nedescurcit.
 - FIX133c: canal facts = ::notice:: (anotatii check-runs, citibile din sandbox).
+
+## APPLY133 (rs-98) — plan executat pe host prin runner: plugins (11 in plugins-off), server.properties server-ip=127.0.0.1 (backup), restart java prin run-live.sh (scriptul lor), gate din release final-rp-20261227 pe 0.0.0.0:25574 -> 127.0.0.1:25574
