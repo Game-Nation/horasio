@@ -86,10 +86,16 @@ def read_frame(s, threshold):
 
 def main():
     s = socket.create_connection((HOST, PORT), timeout=20)
+
+    def pkt(body):
+        # outer length covers the packet id TOO (the off-by-one that made the
+        # server read a handshake without its next_state byte).
+        return varint(len(body)) + body
+
     hs = varint(754) + mstr(HOST) + int(PORT).to_bytes(2, "big") + varint(2)
-    s.sendall(varint(len(hs)) + varint(0x00) + hs)
+    s.sendall(pkt(varint(0x00) + hs))
     ls = mstr("PersistBot")
-    s.sendall(varint(len(ls)) + varint(0x00) + ls)
+    s.sendall(pkt(varint(0x00) + ls))
 
     import sys as _sys
     _sys.stderr.write("PERSIST-DIAG connected to %s:%d, handshake+login sent\n" % (HOST, PORT))
