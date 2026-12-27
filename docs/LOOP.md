@@ -725,3 +725,24 @@
 - % functional: ~90% -> ~91% (primul load + ping stabil sub sarcina).
 - NEXT (95): boti mobili (miscare + interactiune bloc) pe OxiMC =>
   CPU/tick masurat; apoi water-tight deploy pe VPS (owner go).
+
+## START95 (2026-12-27) — problemele hibrider cercetate pe internet: delay la hit + ping la intrare
+
+## DONE95 (2026-12-27) — COMBAT 0.182 ms + JOIN p95=1 ms (surse citate)
+- cerinta owner: Mohist = delay la orice lovitura pe mob + ping mare la
+  intrare care se aseaza incet; cercetat cu surse: r/RLCraft 10tnkqg
+  (no damage feedback), renode.space/blog (MSPT 12→400 la login),
+  hypixel.net 5451136 (ping uriaș în chunk load), MohistMC #3080 (tick
+  lag), Rz-C/Mohist #1667 (mob spawn TPS 0).
+- REZOLVAT în motorul nostru: OxiMC are COMBAT — zombie practice (0x02,
+  type 102, id 9001), attack serverbound 0x0E → hurt 0x1B instant,
+  death/respawn la 10 hits, keep-alive periodic 10 s.
+- rs-21 VERDE (run 52071704951): hit feedback **p50=0.182 ms, p95=0.346,
+  max=0.440 pe 100 hituri**; 100/100 boti prin gate (RSS 6.5 MB); ping
+  sub sarcină avg 0.130 ms. Build rc=0, teste 12+6.
+- decizia hibrid: Mohist rămâne DOAR shell pentru mods+plugins; ping =
+  AL NOSTRU (gate, niciodată JVM); motorul = Rust (OxiMC + gate + 21
+  kernels). Rândurile 10-11 în PROBLEME-HIBRIZI.md (sursele).
+- % functional: ~91% -> ~92%.
+- NEXT (96): boți mobili (mișcare + interactiune bloc) pentru CPU/tick;
+  deploy gate pe VPS la go.

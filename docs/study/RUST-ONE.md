@@ -51,7 +51,16 @@ Onest: boti de protocol (idle, fără mișcare/lume vie) — primul load real
 al serverului Rust pur; RSS 6.5 MB vs 3826 MB la ACEEAȘI sarcină. CPU și
 tick gameplay rămân de măsurat cu boti mobili (NEXT).
 
-## 5. Drum spre "jar în Rust" (onest)
+## 5. COMBAT: hit feedback (rs-21, run 52071704951)
+
+| metrica | OxiMC (Rust) | Mohist (raportari comunitare) |
+|---|---|---|
+| swing→hurt feedback (100 hituri) | **p50 0.182 ms, p95 0.346, max 0.440** | delay vizibil, „no damage feedback" (r/RLCraft 10tnkqg) |
+| delay artificial | **niciunul** (1 socket write) | tick loop JVM + hibrid în cale |
+| zombie practice | 0x02 (type 102, id 9001), death/respawn la 10 hits | — |
+| keep-alive | periodic 10 s (anti-disconnect) | — |
+
+## 6. Drum spre "jar în Rust" (onest)
 
 - hibridul rămâne Mohist pentru mods+plugins (cerință GOAL: Forge+Bukkit intacte);
 - tot ce e I/O pe fir: ping (GATA), zlib, cull, tracker, arena — deja în Rust;
