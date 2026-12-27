@@ -60,7 +60,17 @@ tick gameplay rămân de măsurat cu boti mobili (NEXT).
 | zombie practice | 0x02 (type 102, id 9001), death/respawn la 10 hits | — |
 | keep-alive | periodic 10 s (anti-disconnect) | — |
 
-## 6. Drum spre "jar în Rust" (onest)
+## 6. TICK LOOP: motorul iese din static (rs-22, run 52072185507)
+
+| metrica | OxiMC (Rust, boti MERG + zombie AI 20 TPS) | Mohist (owner soak) |
+|---|---|---|
+| CPU sub load | **6.4% (1 core)** | 6% idle-boti, 8-12% cu gameplay |
+| RSS | **6.6 MB** | 3826 MB |
+| ping sub sarcină | **0.260 ms** | instabil |
+| tick loop | 20 TPS real per sesiune (AI + time sync) | JVM tick loop |
+| movement | 0x12/0x13 stocat; zombie chase 0x28 (×4096) | — |
+
+## 7. Drum spre "jar în Rust" (onest)
 
 - hibridul rămâne Mohist pentru mods+plugins (cerință GOAL: Forge+Bukkit intacte);
 - tot ce e I/O pe fir: ping (GATA), zlib, cull, tracker, arena — deja în Rust;

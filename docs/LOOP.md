@@ -746,3 +746,25 @@
 - % functional: ~91% -> ~92%.
 - NEXT (96): boți mobili (mișcare + interactiune bloc) pentru CPU/tick;
   deploy gate pe VPS la go.
+
+## START96 (2026-12-27) — renuntare la vanilla: motorul iese din static (tick loop + AI + boti mobili)
+
+## DONE96 (2026-12-27) — CPU REAL MASURAT: 6.4% cu 100 boti MERGAND + zombie AI 20 TPS
+- cerinta owner: renuntare la vanilla; ping + hit delay CONFIRMATE rezolvate.
+- motorul OxiMC NU mai e static: tick loop 20 TPS per sesiune (thread
+  propriu): zombie AI — un pas de 0.15 blocuri spre jucator pe tick
+  (clientbound 0x28 entity_move_look, deltas ×4096) + 0x4E update_time la
+  20 ticks; movement serverbound 0x12/0x13 stocat (jucatorul e urmarit);
+  RunGuard opreste tick thread-ul la deconectare.
+- bench: botii MERG (0x13 position_look la 20 Hz, ~1 m/s) — traficul real
+  al unui jucator care exploreaza.
+- rs-22 VERDE (run 52072185507): **CPU 6.4% (1 core) cu 100 boti mobili +
+  100 zombie AI** vs Mohist idle-boti 6% (owner soak) — PARITATE de CPU cu
+  AI ACTIV si 100 conexiuni live; RSS 6.6 MB (Mohist: 3826 MB); ping sub
+  sarcina 0.260 ms (sub ms cu tot traficul); combat p50=0.216 ms pastrat;
+  build rc=0, teste 12+6.
+- decizia vanilla: ramane inchisa — produsul = motor Rust (OxiMC+gate+21
+  kernels); Mohist = shell pt mods+plugins pana cand OxiMC le poate incarca.
+- % functional: ~92% -> ~93% (tick loop real + AI + CPU masurat pe boti mobili).
+- NEXT (97): chunk-uri multiple cu sectiuni variate + boti care schimba
+  chunkuri (explorare reala) => CPU pe generare/streaming; apoi VPS deploy.
