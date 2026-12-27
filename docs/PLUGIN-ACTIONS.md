@@ -78,3 +78,16 @@ KlemmsPlugins, nCore, ConsoleSpamFix-scot, Updater.
 - Stilul modern: text RGB + rainbow, animații per-linie (inclusiv custom), linii item/head/entitate,
   PlaceholderAPI per-viewer, totul server-side prin pachete fake — ZERO entități reale = zero tick-load.
 - Exact de-aceea am ținut DecentHolograms și am scos HolographicDisplays; NexEngine = dependința lui.
+
+## TURA 3 — decizia ownerului (rs-86): SCOT ServerBooster, CraftingStore, Resources, NexEngine
+| Jar | Verdict | De-ce |
+|---|---|---|
+| ServerBooster | **SCOT** | boost = motorul Rust nativ (batching 4+0 syscalls, streaming la cerere, cull, RSS 3.5 MB) |
+| CraftingStore | **SCOT** | magazinul web nu e live; EconomyShopGUI-Premium ține shop-ul in-game |
+| Resources | **SCOT** | owner nedeclară folosirea; nedicumentat public |
+| NexEngine | **SCOT** | CONFIRMAT wiki: DecentHolograms are ZERO dependințe obligatorii (PAPI/HeadDatabase opționale); NexEngine era pentru ExcellentCrates — pe care NU-l avem (avem CratesPlus) |
+| DecentHolograms | **ȚINE** | exact ce vrea ownerul: hologramele moderne (RGB, animații, PAPI per-viewer, 1.16.5 OK) |
+
+**Bilanț final: 76 → 51 jars.** Setul = gameplay RP (economy/shops/crates/jobs-cronici/moderare)
++ infra mare (LuckPerms/Vault/WorldGuard/GriefDefender/Vulcan/LiteBans/AuthMe/Citizens)
++ DecentHolograms standalone. Tot ce era pe calea fierbinte sau inutil = scos.
