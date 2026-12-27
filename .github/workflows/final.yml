@@ -33,7 +33,12 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '8'
+          # JDK 8 NU are optiunea --release (a aparut in JDK 9), iar
+          # tools/ci/javac_check.sh face javac --release 8. Pe fin-2026-12-27
+          # banda a murit exact aici: javac: invalid flag: --release, rc=1,
+          # build_mod la fel, jar absent. 17 compileaza la fel la release-8 si
+          # e acelasi toolchain cu care a iesit jarul v-final-7.
+          java-version: '17'
 
       - name: 1. nucleele Rust
         shell: bash
