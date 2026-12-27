@@ -808,3 +808,19 @@
 - % functional: ~94% -> ~95% (17 clase acoperite, 8 cu numere proprii).
 - NEXT (99): lume variata (2 tipuri de teren) + boti exploratori multi;
   deploy VPS la go.
+
+## START99 (2026-12-27) — owner: TOATE problemele hibrider + serverelor MC, rezolvate cu Rust
+
+## DONE99 (2026-12-27) — CATALOG COMPLET 22 CLASE (docs/SERVER-PROBLEME.md) + 2 NOI REZOLVATE CU NUMERE
+- cerinta owner: lista completa a tuturor problemelor (hibride + generale)
+  si rezolvarea cu Rust. Livrat: `docs/SERVER-PROBLEME.md` — 22 clase,
+  fiecare cu solutia Rust si starea (12 MASURAT/GATA cu numere, 2 N/A
+  structural fara JVM, 4 NUCLEU gata de conectat, 4 TODO declarate).
+- REZOLVAT AZI:
+  a) login storm: **100 loginuri PARALELE in 0.03 s** (p95 47 ms) — rs-26.
+  b) port-scan/flood pe portul public: gate read timeout 30 s + junk close
+     fast -> 500 conexiuni junk: **RSS gate −0.53 MB**, ping dupa **0.147 ms**.
+- rs-26 VERDE (run 52073940009): 100/100 boti, combat p50 pastrat, RSS
+  6.7 MB, build rc=0, teste 12+6.
+- % functional: ~95% -> ~96% (22 clase cartografiate, storm+junk dovedite).
+- NEXT (100): lume variata (2 terenuri) + boți exploratori multi; VPS deploy.
