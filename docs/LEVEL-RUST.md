@@ -21,7 +21,7 @@ Răspuns scurt: **DA pe infrastructură (rețea/compresie/persist/RAM/latență)
 
 | Zonă | Cine e cel mai bun | Gap-ul nostru onest | Acțiune |
 |---|---|---|---|
-| **Worldgen teren** | Pumpkin / FerrumC (teren real, 1.21.x) | kernelul worldgen_noise e COMPILAT dar NE-WIRAT; motorul generează teren simplu (iarbă/pământ/bedrock) | **WIRING (115)**: noise în chunk_payload, cu test paritate + bench |
+| **Worldgen teren** | Pumpkin (GPL idei) / FerrumC (MIT) | ~~teren simplu~~ → **REPARAT (118)**: perlin clean-room 3 octave, dealuri 4..=32, layering vanilla, heightmaps pe coloane | **GATA (rs-69/70)**; paritatea vanilla completă (structuri/biome) = catch-up |
 | **Redstone** | MCHPRS (serverul de redstone din Rust, plot-uri pe thread) | zero redstone în motor | paritate minimă (repeater/torch/lampă) după MCHPRS-style |
 | **Mob AI completă** | Pumpkin (mob-ai vanilla 1.21) | doar zombie chase 20/s | pathfinding simplu + mai multe tipuri |
 | **Inventar / blocuri interact** | FerrumC/Pumpkin | chestii minime | sloturi + open/close container |

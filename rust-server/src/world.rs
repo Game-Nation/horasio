@@ -8,7 +8,7 @@
 //! payload does not parse, the loader fails closed and the chunk is simply
 //! regenerated -- a broken file can never produce a broken chunk.
 
-use crate::chunk::{block_name, body_from, sections_of, state_id, surface_height, Section};
+use crate::chunk::{block_name, body_from, column_heights, sections_of, state_id, Section};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
@@ -206,8 +206,8 @@ const DATA_VERSION: i32 = 2586;
 /// Biomes, Sections { Y, Palette, Data } }.
 pub fn chunk_payload(cx: i32, cz: i32) -> Vec<u8> {
     let sections = sections_of(cx, cz);
-    let h = surface_height(cx, cz);
-    let packed = crate::chunk::pack_heightmaps(&[h; 256]);
+    let heights = crate::chunk::column_heights(cx, cz);
+    let packed = crate::chunk::pack_heightmaps(&heights);
     let level = vec![
         ("xPos".to_string(), Tag::Int(cx)),
         ("zPos".to_string(), Tag::Int(cz)),
@@ -531,6 +531,9 @@ static STORE: OnceLock<Mutex<WorldStore>> = OnceLock::new();
 /// Opens the store from `dir` (env OXI_WORLD) and returns how many chunks
 /// were loaded from disk.
 pub fn init(dir: &Path) -> usize {
+    println!(
+        "[oximc] worldgen: clean-room perlin octaves (math public-domain + spec; inspiratie Horizon MIT / FerrumC MIT; kernel Pumpkin GPL = carantinat, not linked)"
+    );
     let store = WorldStore::open(dir);
     let n = store.chunks.len();
     let _ = STORE.set(Mutex::new(store));

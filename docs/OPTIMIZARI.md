@@ -20,7 +20,7 @@ read-only; ARR (ForgeRust) = doar idei. Auditul complet: [LICENSE-AUDIT.md](stud
 | afk_idle | AFK | R-700 | afkDecideAll (o intrare/lot) | paritate CI | wirmat |
 | palette_codec | pallete chunk | intern (ABI 2001) | codec paritate | 1.00–1.01× (citire) | wirmat |
 | heightmap_codec | heightmaps | intern (ABI 2101) | codec paritate | paritate CI | wirmat |
-| worldgen_noise | noise worldgen | intern (+candidat SIMD) | compilat; wiring în gen = NEXT | paritate CI | compilat, wiring TODO |
+| worldgen (terrain) | perlin clean-room în motor | **math public-domain (Ken Perlin) + spec vanilla; kernel Pumpkin GPL carantinat; inspiratii Horizon/FerrumC/Valence (MIT)** | 3 octave, dealuri 4..=32, heightmaps pe coloane | **WIRAT** (rs-69..70) |
 | net_stage | retea | MCHPRS (MIT, batch/conexiune) | sink per tick, stage/drain | paritate CI | wirmat |
 | packet_admit | admite pachete | intern | gate înainte de parse | paritate CI | wirmat |
 | tick_budget / tick_loop | tick 20 TPS | intern | buget per tick, loop real | CPU 6.4% @100 boti | motor |

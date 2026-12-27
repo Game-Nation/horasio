@@ -1103,3 +1103,22 @@
   + Calcite beta (−56% CPU claims) = in fricare; niciunul nu acopera 1.16.5+Forge+Bukkit.
 - D-015 consemnat (zone ne-detinute libere; complaint->replace; GPL/AGPL raman idei-only — legal).
 - % ~99.8%. NEXT: worldgen wiring (118).
+
+## START118 (2026-12-27) — nivelul urmator: WIRING worldgen (gap #1 din LEVEL-RUST), best-of-breed per D-014
+
+## DONE118 (2026-12-27) — TEREN REAL cu perlin clean-room (flat -> dealuri), kernel GPL carantinat
+- DESCOPERIRE LEGALA la wiring: kernelul worldgen_noise = port 1:1 Pumpkin (GPL-3.0, auditul
+  117) -> NU poate fi legat in binarul Apache. CARANTINA documentata (lib.rs + LEVEL-RUST).
+- SWAP best-of-breed: surface_height hash%3 (flat, 4-6) -> column_heights 3 octave perlin
+  clean-room (math public-domain Ken Perlin + spec vanilla ne-detinut de nimeni = D-015;
+  inspiratii creditate: Horizon MIT parity discipline, FerrumC MIT, Valence MIT).
+- TEREN: dealuri 4..=32, layering vanilla (bedrock/stone/3 dirt/grass), sectiuni multiple
+  (uniform-detect: all-air + all-same-block), heightmaps PE COLOANE (era [h;256] uniform),
+  block_count pe sectiune; 4bpp = vanilla-compatible (4 | 64, fara padding).
+- Fix bug propriu gasit la scriere: slot 0 = bloc valid in packing (nu skip).
+- rust-server nu depinde de worldgen_noise (verificat Cargo.toml) — binar curat.
+- Tests noi: terrain_has_real_relief (determinism, range, relief) + sections_cover_terrain_
+  and_roundtrip (block_count sum == coloane, palette<=16, bits-0 non-air roundtrip);
+  varied_terrain re-scris. Persist A==B raman egalitati (hash schimbat = ok).
+- % ~99.8% -> piesa worldgen wiring DIN GAP LIST ESTE INCHISA (paritatea vanilla completa
+  de worldgen ramane catch-up). NEXT (119): redstone (MCHPRS MIT = cod luabil acum) sau LRU eviction.
