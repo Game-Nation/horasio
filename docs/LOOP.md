@@ -1042,3 +1042,17 @@
   se incurca: github.io e oglinda cu noile asseturi, vercel e statusul lor.
 - % functional: ~99.8% (neschimbat).
 - NEXT (113): worldgen wiring / redstone.
+
+## START113 (2026-12-27) — cerinta owner: expicatia fiecarui optimizare aduse + confirmarea ca toate proiectele au fost verificate
+
+## DONE113 (2026-12-27) — docs/OPTIMIZARI.md: catalogul complet (sursa+licenta+test+numar+run)
+- 21 kernels: fiecare cu sursa (Horizon/Ferrite/R-700/MCHPRS/FerrumC/intern), tehnica,
+  numarul masurat si starea (wirat/compilat/paritate CI).
+- Motor: 18 piese cu test + numar + run (gate 0.092-0.26ms, 4+0 syscalls, 6.9MB@100,
+  0.162MB/cap, persist byte-identic, leak +0.057, storm 0.08s, join ~4ms, GC boot -73%).
+- 8 bug-uri reale prinse de testare, fiecare cu run-ul care l-a aratat (framing x3,
+  THRESH, tick raw, drain, off-by-one, arene glibc).
+- Census: 23/23 proiecte MC-Rust + ForgeRust decompilat — read-only vs copiat cu licenta
+  permisiva, totul in docs/study/ cu README/LICENSE per proiect.
+- README: link catre catalog langa tabelul de rezultate. % ~99.8%.
+- NEXT (114): worldgen wiring / redstone.
