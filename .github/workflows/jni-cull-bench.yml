@@ -31,16 +31,16 @@ jobs:
         run: |
           set +e
           : > result.txt
-          # Chunked pipeline (16k entities per FFI call), interleaved with the Java loop. 100k and 1M, 25 reps.
-          javac -d out PipelineBench.java ChunkBench.java >> result.txt 2>&1; rc=$?
+          # No-bulk-copy chunked pipeline: Rust arm writes fields straight into native chunks; interleaved with Java. 100k and 1M, 25 reps.
+          javac -d out PipelineBench.java NoCopyBench.java >> result.txt 2>&1; rc=$?
           if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out ChunkBench 100000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+            java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
           if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out ChunkBench 1000000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
+            java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
           # surface the tail as check annotations (log download is unreliable)
-          grep -E "CHUNK|rror" result.txt | sed 's/^/::notice::/'
+          grep -E "NOCOPY|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
       - name: summary
         if: always()
