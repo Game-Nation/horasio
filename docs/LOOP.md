@@ -684,3 +684,26 @@
 - Stare la momentul schimbarii: local == origin == c251643, 0 status,
   0 runs active, 0 PR. Loop91 (SPAWN OK client real 1.16.5) = tag
   backup/loop91-20261227.
+
+## START93 (2026-12-27) — pingul Mohist inlocuit cu Rust (cerinta owner) + unificare RUST-ONE
+
+## DONE93 (2026-12-27) — OXI PING GATE: VERDE, MASURAT
+- cerinta owner: pingul Mohist (instabil, problemele hybridelor online)
+  inlocuit cu altul, in Rust. Livrat: `oxi-ping-gate` (binar Rust, zero
+  deps) — raspunde la server-list ping FARA JVM si forward-eaza loginul
+  raw catre backend (Mohist/OxiMC).
+- rs-19 VERDE: build rc=0, teste 12+6 passed, ping x100 prin gate =
+  **avg 0.092 ms** (min sub 0.1), client real 1.16.5 (mineflayer) spawn
+  PRIN gate (login -> forward -> OxiMC). Run: 52068678968.
+- release `oximc-bins-20261227` actualizat: oxi-mc-server + oxi-ping-gate.
+- 8 buguri gasite si fixate pe drum (rs-8..rs-19), toate cu dovada CI:
+  E0382 backend mut, codec test 2x nume, E0277 x3, **UUID offline v3 la
+  bits gresiti (bug REAL de protocol, fixat ca in Java
+  nameUUIDFromBytes)**, **string handshake = VarInt nu u16 (root cause
+  respingerii tuturor conexiunilor)**.
+- census GitHub: 7 branches / 100+ tags / 30 releases / 59 workflows /
+  21 kernels; unificare in `docs/study/RUST-ONE.md`.
+- deploy ping-gate (owner go needed): gate pe portul public, Mohist pe
+  127.0.0.1 — comanda in RUST-ONE.md + README.
+- % functional: ~88% -> ~90% (ping replaced + stabil masurat).
+- NEXT (94): 100 boti OxiMC vs Mohist pe runner; keep-alive periodic.

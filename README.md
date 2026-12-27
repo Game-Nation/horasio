@@ -169,3 +169,5 @@ premium auth). JAR-uri terțe nu se commituiesc niciodată; se descarcă la rula
 cu hash verificat.*
 
 **OxiMC (rust-server)**: **client real 1.16.5 → SPAWN OK** (rs-7, [run 52042269883](https://github.com/Game-Nation/horasio/actions/runs/52042269883)) — protocol 754 complet (Join Game + dimensionCodec NBT, id-uri minecraft-data), binar standalone la release [oximc-bin-20261227](https://github.com/Game-Nation/horasio/releases/tag/oximc-bin-20261227). Zero deps, no JVM, bound 0 ms.
+
+**Oxi Ping Gate (NOU, rs-19)**: ping-ul server-list raspuns in **Rust, fara JVM — avg 0.092 ms / 100 pings**; loginul se forward-eaza raw (mods/plugins neatinse). Client real 1.16.5 spawn prin gate ([run 52068678968](https://github.com/Game-Nation/horasio/actions/runs/52068678968)). Binar: release `oximc-bins-20261227`. Deploy: `./oxi-ping-gate 0.0.0.0:PORT 127.0.0.1:PORT_BACKEND "MOTD" MAX`. Unificare completa: `docs/study/RUST-ONE.md`.

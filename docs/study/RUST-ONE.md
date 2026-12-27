@@ -1,0 +1,45 @@
+# RUST-ONE — tot ce avem, în Rust, într-unul (loop93)
+
+Cerintă owner: "pune toate proiectele din GitHub + branches + tags + releases în Rust într-unul;
+serverul jar să fie în Rust sau ceva de genul; ping-ul Mohist înlocuit; max perf ca Paper, dar în Rust."
+
+## 1. Inventar GitHub (verificat prin API, 2026-12-27)
+
+- **branches: 7** (doar `main` + branchurile de sesiune; branchul de lucru stă la bază, flux tag-only)
+- **tags: 100+** (`backup/loop61..93`, `rs-1..19`, `fin-final-15`, `v-final-7`, `mods`, `joc-*`, `daily-*`, `v0.1`, `v0.2`)
+- **releases: 30** (din care cheie: `oximc-bins-20261227` = binare Rust; `oximc-bin-20261227`; `joc-20261223-1912` = `7481fb7`; `backup/loop61..93`)
+- **workflows: 59** · **kernels Rust: 21** (native/kernels) · **rust-server: 2 binare** (oxi-mc-server, oxi-ping-gate)
+- **census 22 proiecte Rust MC** (licențe): `docs/study/rust-mc-census-2026.md` — FerrumC (MIT) > Pumpkin > Valence (MIT) > Oxide; idei AGPL doar citite, reimplementate.
+
+## 2. Straturile Rust ale serverului (toate într-unul)
+
+| strat | unde | ce face | măsurat |
+|---|---|---|---|
+| **Ping Gate (NOU)** | `rust-server` → `oxi-ping-gate` | răspunde la server-list ping în Rust, fără JVM; forward-ează loginul raw către backend (Mohist/OxiMC) | **0.092 ms avg / 100 pings**; client real 1.16.5 spawn prin gate (rs-19) |
+| **OxiMC** | `rust-server` → `oxi-mc-server` | server 1.16.5 pur în Rust (protocol 754 complet: Join Game + dimensionCodec NBT, chunks, light, health) | client real mineflayer spawn (rs-7) |
+| **Kernels JNI** | `native/kernels` (21) | palette_codec, heightmap_codec, section_arena, light_pool, packet_zlib, entity_cull (SIMD 3.81×), tracker_delta (4.3–5.1×) etc. | kernel-tests.yml, TABEL README |
+| **ASM gates** | `mods/oxihybrid-core` | encode/xp/tracker hooks pe Mohist, fail-closed | GC 3.2 s/2 min @100/100 |
+
+## 3. Înlocuirea ping-ului Mohist (cerința owner: instabil, probleme reale)
+
+Problema: pe Mohist, ping-ul trece prin JVM (Netty + pipeline hibrid) — exact căile care
+se strică la hybride; lumea vede serverul "down" când jocul merge.
+
+Soluția măsurată (rs-19, run 52068678968): `oxi-ping-gate` pe portul public,
+Mohist mutat pe 127.0.0.1. Pingul NICIODATĂ nu mai atinge JVM-ul:
+
+```bash
+# pe VPS (owner go needed): în server.properties Mohist: server-ip=127.0.0.1
+./oxi-ping-gate 0.0.0.0:25580 127.0.0.1:25565 "OxiHybrid - Rust ping" 100
+```
+
+- MOTD + jucători online (numără conexiunile de joc reale prin gate), protocol 754
+- login: pipe raw ambele direcții — mods/plugins nu observă gate-ul
+- binar: release `oximc-bins-20261227` → `oxi-ping-gate` (linux x64, zero deps)
+
+## 4. Drum spre "jar în Rust" (onest)
+
+- hibridul rămâne Mohist pentru mods+plugins (cerință GOAL: Forge+Bukkit intacte);
+- tot ce e I/O pe fir: ping (GATA), zlib, cull, tracker, arena — deja în Rust;
+- OxiMC = serverul pur Rust pentru load-ul fără mods (bot farm, bench);
+- fiecare pas cu număr + run URL, nu promisiuni.
