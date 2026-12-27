@@ -1,0 +1,46 @@
+
+name: rust-server build (hosted, error-visible)
+on:
+  push:
+    tags: ['rs-*']
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build OxiMC (eroare curata, fara ANSI)
+        run: |
+          set +e
+          cd rust-server
+          cargo build --release 2>&1 | tee /tmp/oximc-build.out > /dev/null
+          RC=$?
+          sed 's/\x1b\[[0-9;]*m//g' /tmp/oximc-build.out > /tmp/oximc-clean.out
+          echo "rc=$RC"; tail -25 /tmp/oximc-clean.out
+          {
+            echo "## OxiMC build (rs)"
+            echo ''
+            echo '```'
+            grep -aE "error(\[E[0-9]+\])?:|cannot find|expected one of|this function takes|mismatched" /tmp/oximc-clean.out | head -20
+            echo ''
+            echo "rc=$RC"
+            echo '```'
+            if [ "$RC" = "0" ]; then
+              echo ''
+              echo '```'
+              cargo test --release 2>&1 | tail -8
+              echo '```'
+            fi
+          } > /tmp/racheta-body.md
+          echo "body scris: $(wc -c < /tmp/racheta-body.md) bytes"
+      - name: raport pe issue 68
+        if: always()
+        run: |
+          gh issue comment 68 --body-file /tmp/racheta-body.md 2>&1 | tail -1
