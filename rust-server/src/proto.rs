@@ -162,10 +162,11 @@ mod tests {
         let c = DIMENSION_CODEC;
         assert_eq!(c[0], 0x0A);
         assert_eq!(c[1..3], [0x00u8, 0x00][..]); // root name: empty
-        let needle = |name: &str| {
+        let needle = |name: &str| -> usize {
             let mut pat = (name.len() as u16).to_be_bytes().to_vec();
             pat.extend_from_slice(name.as_bytes());
-            c.windows(pat.len()).filter(|w| w == &pat[..]).count()
+            let pat_ref = pat.as_slice();
+            c.windows(pat.len()).filter(|w| *w == pat_ref).count()
         };
         // Each name appears twice: once as the registry child's name, once
         // inside as the value of its "type" string.
