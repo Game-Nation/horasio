@@ -6,8 +6,8 @@
 Blackjack · SlotMachine · Robbery · Taxi · TicketSystem · ExamsPlus · Handcuffs · BetterRevive ·
 RPGDeath · CratesPlus · DeluxeMenus · DeluxeCoinflip · PuzzlePayday · HeadDatabase ·
 EconomyShopGUI-Premium · Shopkeepers · CommandItems · ItemEdit · zItemStacker · Playtimes ·
-ajLeaderboards · FindPlayer · GPS · BanItem · AutoPickup · Drop2Inventory · OreRegenerator ·
-ImageMaps · DecentHolograms · ChatManager · nCore · KlemmsPlugins · IronDoors
+ajLeaderboards · BanItem · AutoPickup · OreRegenerator ·
+ImageMaps · DecentHolograms · ChatManager · nCore · KlemmsPlugins
 
 ## 2. INFRA MARE (paritate Hypixel-level ops)
 EssentialsX · LuckPerms · Vault · ProtocolLib · PlaceholderAPI · TAB · SkinsRestorer · eGlow ·
@@ -35,3 +35,29 @@ pStats, Votifier, CmdSigns, CommandSigns, HolographicDisplays, EssentialsXChat, 
 EssentialsXSpawn, Multiverse-Core, Multiverse-Inventories, FindPlayer*, Updater, PlugManX, spark,
 nuvotifier*, VotingPlugin*, GPS*, IronDoors*, ServerBooster, CraftingStore, Resources, NexEngine,
 Infinity-Filter (+WorldEdit stock înlocuit). (* = condiționate, revin dacă le folosești)
+
+## TURA 4 — ZERO DUPLICATE (rs-88): fiecare pereche rămâne cu UN singur plugin
+
+### SCOT acum (4):
+| Jar | Duplicat cu | Cine rămâne |
+|---|---|---|
+| **Drop2Inventory** | EXACT același lucru ca AutoPickup (dropuri direct în inventar) | **AutoPickup** |
+| **MyCommand** | Skript face tot ce face MyCommand (comenzi custom) + mai mult | **Skript + skript-gui** (migrați comenzile din config) |
+| **GPS** | era deja decis SCOT în tura 2 (rămas din eroare în lista 127) | EssentialsX (coordonate/compas) |
+| **IronDoors** | idem tura 2 (flavor minor) | — |
+
+### Perechi care PAR dublate dar NU sunt (roluri distincte, rămân ambele):
+| Pereche | Roluri distincte |
+|---|---|
+| Shopkeepers vs EconomyShopGUI-Premium | prăvălii player-owned cu NPC (RP) vs shop-ul admin global GUI |
+| GriefDefender vs WorldGuard | claim-uri jucători (survival) vs regiuni admin (evenimente RP) |
+| Blackjack / SlotMachine / DeluxeCoinflip | 3 jocuri diferite = CONȚINUT, nu duplicate (blackjack, sloturi, duel 1v1) |
+| BetterRevive vs RPGDeath | mechanică revive (knockdown) vs efecte/loot la moarte |
+| Playtimes / Plan / ajLeaderboards | recompense pt timp jucat vs analytics owner vs panouri de top |
+| TAB vs ChatManager | tab-list/nametags/scoreboard vs format chat |
+
+### NATIV în Rust (fără JVM — deja pe fir, rs-79/80): gate+MOTD, streaming chunks, entity_cull,
+/spawn, plugin host (/ping /tps /mem /version /plugins /help), persist kill -9, LEAK +0.012.
+Coada FINAL-FORM: redstone/events/inventar native → după aceea JVM-ul scade și mai mult.
+
+**BILANȚ FINAL: 76 → 47 jars.**

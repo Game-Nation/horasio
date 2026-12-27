@@ -1249,3 +1249,5 @@
 ## DONE126 (2026-12-27) — tura 3: SCOT ServerBooster (boost=nativ Rust), CraftingStore (web store neviu), Resources (nefolosit), NexEngine (DecentHolograms standalone confirmat wiki); DecentHolograms ȚINE. Bilanț: 76→51 jars.
 
 ## DONE127 (2026-12-27) — PLUGIN-SET-RP.md: setul final pt cel mai mare server RP(+Survival) din România: 51 jars pe roluri (RP core / infra mare / survival cu Jobs+OreRegenerator+claims / motor Rust nativ) + 1 decizie lume resurse
+
+## DONE128 (2026-12-27) — tura 4 ZERO DUPLICATE: SCOT Drop2Inventory (duplicat AutoPickup), MyCommand (Skript îl acoperă), GPS+IronDoors (fix listă); roluri distincte documentate pentru perechile aparent dublate; 76→47 jars
