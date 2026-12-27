@@ -101,11 +101,15 @@ pub fn frame_zlib(id: i32, body: &[u8]) -> Vec<u8> {
     } else {
         // Compression failed (None): declared size = real size, raw body.
         // Success: declared size = real size, zlib body.
-        let zlen = oxihybrid_packet_zlib::deflate(body, &mut zbuf).unwrap_or_else(|| {
-            zbuf.clear();
-            zbuf.extend_from_slice(body);
-            body.len()
-        });
+        let mut zbuf = vec![0u8; bound];
+        let zlen = match oxihybrid_packet_zlib::deflate(body, &mut zbuf) {
+            Some(n) => n,
+            None => {
+                zbuf.clear();
+                zbuf.extend_from_slice(body);
+                body.len()
+            }
+        };
         write_varint(&mut inner, body.len() as i32);
         write_varint(&mut inner, id);
         inner.extend_from_slice(&zbuf[..zlen]);
