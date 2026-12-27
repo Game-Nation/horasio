@@ -105,6 +105,8 @@ def main():
             break
         p = 0
         pid, p = rv_buf(frame, p)
+        import sys as _s
+        _s.stderr.write("PERSIST-DIAG frame pid=%r len=%d thr=%r\n" % (pid, len(frame), threshold))
         if threshold is None and pid == 0x03:  # Set Compression (login state)
             threshold, _ = rv_buf(frame, p)
             continue

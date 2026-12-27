@@ -38,6 +38,9 @@ pub struct Session {
     /// Compression enabled after Set Compression (login 0x03): big frames
     /// go out through our packet_zlib kernel.
     pub compressed: bool,
+    /// The same flag shared with the tick thread: its 0x28/0x4E frames must
+    /// travel compressed too, or the client's zlib parser desyncs.
+    pub comp_shared: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 /// The practice zombie: type id from the 1.16.2+ entity registry (the same
@@ -122,6 +125,7 @@ impl Session {
             sent_chunks: std::collections::HashSet::new(),
             out: Vec::with_capacity(16 * 1024),
             compressed: false,
+            comp_shared: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
         }
     }
 
@@ -268,6 +272,7 @@ impl Session {
                 write_varint(&mut b, crate::proto::COMPRESSION_THRESHOLD as i32);
                 self.send(0x03, &b)?;
                 self.compressed = true;
+                self.comp_shared.store(true, std::sync::atomic::Ordering::Relaxed);
 
                 let uuid = offline_uuid(&self.username);
                 let mut b = Vec::new();
@@ -414,6 +419,7 @@ impl Session {
         let stream = std::sync::Arc::clone(&self.stream);
         let player_pos = std::sync::Arc::clone(&self.player_pos);
         let running = std::sync::Arc::clone(&self.running);
+        let comp_shared = std::sync::Arc::clone(&self.comp_shared);
         std::thread::spawn(move || {
             let mut zombie = (10.5f64, 4.0f64, 8.5f64);
             let mut tick: u64 = 0;
@@ -446,7 +452,7 @@ impl Session {
                     b.push(0); // pitch
                     b.push(1); // on ground
                     let mut guard = stream.lock().unwrap();
-                    let _ = write_all_frame(&mut guard, 0x28, &b);
+                    let _ = write_all_frame(&mut guard, 0x28, &b, comp_shared.load(std::sync::atomic::Ordering::Relaxed));
                     drop(guard);
                 }
                 if tick % 20 == 0 {
@@ -454,7 +460,7 @@ impl Session {
                     write_long(&mut b, tick as i64); // world age
                     write_long(&mut b, 6000); // noon, forever
                     let mut guard = stream.lock().unwrap();
-                    let _ = write_all_frame(&mut guard, 0x4E, &b);
+                    let _ = write_all_frame(&mut guard, 0x4E, &b, comp_shared.load(std::sync::atomic::Ordering::Relaxed));
                 }
             }
         });
@@ -575,9 +581,14 @@ impl Drop for RunGuard {
 
 /// Sends one framed packet on a raw stream (the tick thread's path -- it
 /// has no Session, only a socket clone and the packet builders).
-fn write_all_frame(stream: &mut TcpStream, id: i32, body: &[u8]) -> std::io::Result<()> {
+fn write_all_frame(stream: &mut TcpStream, id: i32, body: &[u8], compressed: bool) -> std::io::Result<()> {
     use crate::proto::frame;
-    stream.write_all(&frame(id, body))?;
+    let packet = if compressed {
+        crate::proto::frame_zlib(id, body)
+    } else {
+        frame(id, body)
+    };
+    stream.write_all(&packet)?;
     stream.flush()
 }
 
