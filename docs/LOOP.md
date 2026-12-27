@@ -1091,3 +1091,15 @@
   12 integrate cu credit (MIT/Apache) + 16 doar-idei/read-only (AGPL/GPL/ARR).
   Surse: census 2026 + INDEX + LICENSE-AUDIT + HARVEST-TO-PERF.
 - % ~99.8% (neschimbat). NEXT: worldgen wiring (117).
+
+## START117 (2026-12-27) — owner: luam cod de la majoritate, zone ne-detinute = libere, decompilam orice, mai multa intrecere
+
+## DONE117 (2026-12-27) — AUDIT LICENTE fresh prin GitHub API + competitia mappata
+- 23 repos auditate azi (API spdx): **16/23 permisiv = cod luabil cu credit**.
+- CORECTATI: MCHPRS = MIT (era GPL-class -> COD LIBER: redstone/plot/net), **Pumpkin = GPL-3.0
+  (era MIT -> COBORAT la idei-only)**, Hyperion Apache, gritmc/Spinel/pkmc deblocate, CactusMC
+  MPL per-fişier, Calcite/SteelMC AGPL confirmate, kittymc + horizon-vechi = 404 (disparute).
+- Horizon s-a mutat (horizon-rust/horizon, MIT, MC 26.3, parity 100% claims, server dedicat)
+  + Calcite beta (−56% CPU claims) = in fricare; niciunul nu acopera 1.16.5+Forge+Bukkit.
+- D-015 consemnat (zone ne-detinute libere; complaint->replace; GPL/AGPL raman idei-only — legal).
+- % ~99.8%. NEXT: worldgen wiring (118).

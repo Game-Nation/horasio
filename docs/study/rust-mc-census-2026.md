@@ -7,27 +7,27 @@ Licences matter: MIT/Apache = code may be taken; AGPL/no-license = ideas only.
 
 | project | last release | refs in docs/study | licence note |
 |---|---|---|---|
-| Calcite | 2026-12-06 | 9 | check licence before copying |
+| Calcite | 2026-12-06 | 9 | AGPL-3.0 (API) — ideas only |
 | BeichenMC | 2026-12-06 | 11 | check licence before copying |
 | Soulshale | 2026-11-24 | 12 | check licence before copying |
-| gritmc | 2026-10-23 | 9 | check licence before copying |
-| Horizon | 2026-10-11 | 24 | check licence before copying |
+| gritmc | 2026-10-23 | 9 | **MIT (API)** — code copyable |
+| Horizon | 2026-10-11 | 24 | repo mutat: horizon-rust/horizon = **MIT (API/articol)** — code copyable |
 | Infrarust | 2026-06-08 | 11 | AGPL — ideas only, no code |
 | Coral | 2026-06-18 | 10 | check licence before copying |
-| Temper | 2026-04-29 | 10 | check licence before copying |
-| Spinel | 2025-11-01 | 9 | check licence before copying |
-| Steel MC | 2025-10-15 | 3 | check licence before copying |
+| Temper | 2026-04-29 | 10 | GPL-3.0 (API) — ideas only |
+| Spinel | 2025-11-01 | 9 | **Apache-2.0 (API)** — code copyable |
+| Steel MC | 2025-10-15 | 3 | AGPL-3.0 (API) — ideas only |
 | PicoLimbo | 2025-05-13 | 15 | limbo-class, low relevance |
-| KittyMC | 2025-03-28 | 7 | check licence before copying |
+| KittyMC | 2025-03-28 | 7 | 404 (API) — ideas only |
 | Oxide | 2025-03-26 | 9 | latest alpha; proxy+server ideas |
-| PKMC | 2025-01-20 | 6 | check licence before copying |
+| PKMC | 2025-01-20 | 6 | **MIT (API)** — code copyable |
 | FerrumC | 2024-09-08 | 13 | MIT — copyable; 2.5k stars, ECS, multithreaded, vanilla 1.21.8 world import |
-| Pumpkin | 2024-07-30 | 19 | MIT — copyable |
-| Hyperion | 2024-03-14 | 13 | check licence before copying |
-| Cactus | 2023-01-05 | 9 | old |
+| Pumpkin | 2024-07-30 | 19 | **GPL-3.0 (API 2026-12-27)** — IDEAS ONLY |
+| Hyperion | 2024-03-14 | 13 | **Apache-2.0 (API)** — code copyable |
+| Cactus | 2023-01-05 | 9 | **MPL-2.0 (API)** — per-file copyable |
 | Valence | 2022-09-03 | 13 | MIT — framework-style |
 | Bamboo | 2022-01-26 | 7 | old |
-| MCHPRS | 2020-06-19 | 10 | GPL-class — verify before copying |
+| MCHPRS | 2020-06-19 | 10 | **MIT (API 2026-12-27)** — code copyable |
 | Feather | 2019-08-31 | 10 | dead, ideas only |
 
 Harvest ranking for our 1.16.5 goal (copy candidates first):

@@ -78,3 +78,18 @@ Owner: „ia TOT la maxim, idei și cod... nu te limita, caută și alte proiect
 4. **Ferrum = rebrand Pumpkin (GPL)** → read-only, ca Pumpkin.
 5. **Horizon vs Paper (știre măsurată, oct2026):** „Paper a avut tick mediu MAI MIC la fiecare număr de jucători testat; Horizon câștigă la memorie" → cinstit: pe tick, Paper rămâne reperul de bătut — iar noi suntem pe Forge+mods (altă ligă), dar reperul se notează.
 6. Timeline-ul dayssincelastrustmcserver = aceleași22 (Calcite/Beichen6Dec) — **niciun proiect NOU ratat**.
+
+## UPDATE 2026-12-27 (rs-71): audit API — deblocate + corectate
+
+| Proiect | Licență reală (API) | Ce luăm acum |
+|---|---|---|
+| MCHPRS | **MIT** (era „GPL-class") | **COD**: redstone engine, plot-per-thread, net batch |
+| Hyperion | **Apache-2.0** (era „check") | **COD**: scheduler, profiled runtime |
+| gritmc / Spinel / PKMC | MIT / Apache / MIT (era „check") | **COD**: idei live din cod |
+| CactusMC | **MPL-2.0** | COD per-fișier cu notice |
+| Pumpkin | **GPL-3.0** (era „MIT copyable") | COBORÂT la idei-only (chunk/light = idei) |
+| Horizon (nou) | **MIT** (horizon-rust/horizon) | COD candidat: worldgen parity, upgrade saves |
+| Calcite | AGPL | idei (claims −56% CPU/−71% RAM = ținte de bătut) |
+
+Decizie D-015 (owner): zonele parțiale ne-deținute = libere; complaint→replace; GPL/AGPL rămân
+idei-only (legal, nu „înlocuim mai târziu"). Audit complet: LICENSE-AUDIT-2026-12-27.md.
