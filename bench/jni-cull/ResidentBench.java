@@ -35,8 +35,9 @@ public final class ResidentBench {
         double[] tj = new double[reps], tr = new double[reps];
         long ka = 0, kb = 0;
         for (int k = 0; k < reps; k++) {
-            long t0 = System.nanoTime(); seed = tickHeap(seed, d, s, c, idx, table, hout); ka = sumHeap(hout, n); tj[k] = (System.nanoTime() - t0) / (double) n;
-            t0 = System.nanoTime(); seed = tickNative(seed, h, nd, ns, nc, ni, nt, no, n); kb = sumNative(no, n); tr[k] = (System.nanoTime() - t0) / (double) n;
+            long t0 = System.nanoTime(); tickHeap(seed, d, s, c, idx, table, hout); ka = sumHeap(hout, n); tj[k] = (System.nanoTime() - t0) / (double) n;
+            t0 = System.nanoTime(); tickNative(seed, h, nd, ns, nc, ni, nt, no, n); kb = sumNative(no, n); tr[k] = (System.nanoTime() - t0) / (double) n;
+            seed = seed * 31 + k + 1;
         }
         Arrays.sort(tj); Arrays.sort(tr);
         System.out.printf("RESIDENT n=%d reps=%d java-heap median %.3f ns/entity; rust-resident median %.3f ns/entity; sums %d %d equal=%b%n",
