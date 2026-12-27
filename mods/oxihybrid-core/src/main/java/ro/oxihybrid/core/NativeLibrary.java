@@ -128,6 +128,21 @@ public final class NativeLibrary {
      * <p>Set by whatever loads the libraries. Defaults to false, which is the
      * safe direction: a mod jar with no natives behaves like the stock server.
      */
+    /**
+     * Suprafata completa a section-arena-ului intr-un singur apel cu opcode
+     * (planul ForgeRust reimplementat: bytes-ii de sectiune in afara heap-ului,
+     * cu manere stabile). Intoarce >= 0 la succes (id creat, maner nou, numar de
+     * octeti, mutari sau capacitate noua) si < 0 la refuz. arg este id-ul
+     * arenei sau (id << 32) | maner pentru operatiile care le vor pe amandoua.
+     *
+     * Luata de pe linia paralela (tag backup/loop80-20261227 = 3b9f5aa), unde
+     * hook-ul SectionArenaHook o cerea: unirea celor doua linii a adus hook-ul,
+     * dar nu si declaratia, iar javac_check oprea banda de jar cu 9 erori.
+     * Simbolul JNI exista in liboxihybrid_section_arena.so (export_name
+     * Java_ro_oxihybrid_core_NativeLibrary_sectionArena, jni.rs:54).
+     */
+    public static native long sectionArena(int op, long arg, byte[] data, int[] out);
+
     public static boolean isLoaded() {
         return loaded;
     }
