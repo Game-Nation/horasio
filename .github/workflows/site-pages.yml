@@ -4,9 +4,9 @@ name: site-pages
 # cause is gone, so this deploy is expected green. Triggered by backup/* tags
 # (lane discipline: no bare branch pushes) and by manual dispatch.
 on:
+  # Manual only: backup/* tags are rejected by the github-pages environment
+  # protection rules (main-only), so tag-triggered deploys would always be red.
   workflow_dispatch:
-  push:
-    tags: ['backup/*']
 permissions:
   contents: read
   pages: write

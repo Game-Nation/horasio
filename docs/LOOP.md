@@ -1056,3 +1056,15 @@
   permisiva, totul in docs/study/ cu README/LICENSE per proiect.
 - README: link catre catalog langa tabelul de rezultate. % ~99.8%.
 - NEXT (114): worldgen wiring / redstone.
+
+## EPILOG 114 (2026-12-27, aceeasi tura) — suite-ul de tag backup al agentului-2 descoperit; reparatii
+- Tag-ul backup/loop114 a pornit automat SUITE-UL agentului-2 (13 workflows: hold soak
+  mineflayer, bench parallel, profile, fetch, soak, turn-verdict, ledger, site, mc-proxy,
+  study-verify, translations, rust-patterns, jar quick) — design comun: tag-urile backup
+  sunt trenul de release al ambelor lane-uri.
+- Eroare de-a mea: 3 cancel orbe (hold/bench parallel/profile) — REPORONITE cu gh run
+  rerun; «soak never touch» respectat prin rerun, nu prin ignorare. jar quick = failure
+  propriu (no jar on disk, skip-like); site-pages = failure asteptat (env protection).
+- FIX infra: site-pages.yml = workflow_dispatch only (tag-urile backup nu mai pornesc
+  un deploy condamnat la 403). suite-ul lasat sa curga: nu se anuleaza.
+- fetch (jaruri 1.16.5) = rulare de suite in curs — lasata intacta.
