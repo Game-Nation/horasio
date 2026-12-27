@@ -71,17 +71,11 @@ struct Packet {
 }
 
 fn read_packet(stream: &mut TcpStream) -> io::Result<Option<Packet>> {
-    let mut len_buf = Vec::new();
-    let len = loop {
-        match read_varint_stream(stream)? {
-            Some(v) => break v,
-            None => {
-                if len_buf.is_empty() {
-                    return Ok(None); // idle probe, closed clean: nothing to do
-                }
-                return Err(io::Error::new(io::ErrorKind::UnexpectedEof, "half varint"));
-            }
-        }
+    // None from the wire = the peer closed before a frame arrived; that is
+    // an idle probe, not an error.
+    let len = match read_varint_stream(stream)? {
+        Some(v) => v,
+        None => return Ok(None),
     };
     if len <= 0 || len > 2_097_151 {
         return Err(io::Error::new(io::ErrorKind::InvalidData, "bad frame length"));
@@ -214,13 +208,13 @@ fn forward_game(client: TcpStream, backend_addr: &str, hs_raw: &[u8]) -> io::Res
     let mut client_w = client;
     let mut backend_r = backend.try_clone()?;
 
-    // backend -> client on its own thread; client -> backend below.
+    // backend -> client on its own thread; client -> backend below. The
+    // closure owns its end of the backend socket; joining it closes that
+    // direction, and the copy below ends when the client goes away.
     let up = thread::spawn(move || {
         let _ = io::copy(&mut backend, &mut client_w);
     });
     let _ = io::copy(&mut client_r, &mut backend_r);
-    // The client side closed (or errored); dropping backend ends the other copy.
-    drop(backend);
     let _ = up.join();
     Ok(())
 }

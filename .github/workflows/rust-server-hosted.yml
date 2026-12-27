@@ -24,7 +24,8 @@ jobs:
           sed 's/\x1b\[[0-9;]*m//g' /tmp/oximc-build.out > /tmp/oximc-clean.out
           echo "rc=$RC"; tail -25 /tmp/oximc-clean.out
           echo "::notice::rc=$RC"
-          while IFS= read -r linie; do echo "::notice::$linie"; done < <(tail -12 /tmp/oximc-clean.out)
+          grep -aE "^error|error\[[E0-9]+\]" /tmp/oximc-clean.out | head -6 | while IFS= read -r l; do echo "::notice::$l"; done
+          while IFS= read -r linie; do echo "::notice::$linie"; done < <(tail -8 /tmp/oximc-clean.out)
           echo "BUILD_RC=$RC" >> "$GITHUB_ENV"
       - name: tests (unit, ambele binare)
         if: env.BUILD_RC == '0'
