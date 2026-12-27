@@ -129,8 +129,9 @@ fn parse_handshake(payload: &[u8]) -> Option<(i32, i32)> {
         }
     };
     let protocol = varint_at(&mut p)?;
-    let addr_len = u16::from_be_bytes([*payload.get(p)?, *payload.get(p + 1)?]) as usize;
-    p += 2;
+    // The address is a Minecraft string: VarInt length + UTF-8 bytes — NOT a
+    // u16 prefix (this one was the bug that closed every connection).
+    let addr_len = varint_at(&mut p)? as usize;
     if p + addr_len > payload.len() {
         return None;
     }
@@ -183,6 +184,7 @@ fn handle_status(stream: &mut TcpStream, motd: &str, max: usize) -> io::Result<(
                 let body = status_json(motd, max);
                 stream.write_all(&frame(0x00, body.as_bytes()))?;
                 stream.flush()?;
+                eprintln!("[ping-gate] status answered ({} bytes)", body.len());
             }
             0x01 => {
                 // Ping: echo the payload (8-byte long) unchanged.
@@ -227,18 +229,23 @@ fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max:
     }
     let (_protocol, next) = match parse_handshake(&first.payload) {
         Some(v) => v,
-        None => return,
+        None => {
+            eprintln!("[ping-gate] handshake unparsable ({} bytes body)", first.payload.len());
+            return;
+        }
     };
     match next {
         1 => {
+            eprintln!("[ping-gate] status state, answering here");
             let _ = handle_status(&mut stream, motd, max);
         }
         2 => {
+            eprintln!("[ping-gate] login state, forwarding to {}", backend_addr);
             ONLINE.fetch_add(1, Ordering::SeqCst);
             let _ = forward_game(stream, backend_addr, &first.raw);
             ONLINE.fetch_sub(1, Ordering::SeqCst);
         }
-        _ => {}
+        _ => eprintln!("[ping-gate] unknown next_state {} — closing", next),
     }
 }
 
@@ -295,11 +302,12 @@ mod tests {
 
     #[test]
     fn handshake_login_parses() {
-        // payload dupa id: protocol 754, "gate", port 25565, next 2 (login)
+        // payload dupa id: protocol 754, "gate" (lungime VarInt!), port 25565,
+        // next 2 (login)
         let mut p = Vec::new();
         p.extend_from_slice(&varint_bytes(754));
         let addr = b"gate";
-        p.extend_from_slice(&(addr.len() as u16).to_be_bytes());
+        p.extend_from_slice(&varint_bytes(addr.len() as i32));
         p.extend_from_slice(addr);
         p.extend_from_slice(&25565u16.to_be_bytes());
         p.extend_from_slice(&varint_bytes(2));
@@ -311,7 +319,7 @@ mod tests {
         let mut p = Vec::new();
         p.extend_from_slice(&varint_bytes(754));
         let addr = b"gate";
-        p.extend_from_slice(&(addr.len() as u16).to_be_bytes());
+        p.extend_from_slice(&varint_bytes(addr.len() as i32));
         p.extend_from_slice(addr);
         p.extend_from_slice(&25565u16.to_be_bytes());
         p.extend_from_slice(&varint_bytes(1));

@@ -56,8 +56,8 @@ jobs:
         if: env.PORTS_OK == '1'
         run: |
           set +e
-          python3 - <<'EOF'
-          import socket, json, time, struct, os
+          python3 - <<'EOF' 2>&1 | tee /tmp/ping.out
+          import socket, json, time, struct, os, traceback
           def varint(v):
               out=b''
               while True:
@@ -90,9 +90,13 @@ jobs:
               j=json.loads(data[p:])
               s.close()
               return j,(time.time()-t0)*1000
-          j,first=ping(25565)
-          assert j['version']['protocol']==754, "protocol gresit in statusul gate-ului"
-          print("STATUS GATE OK:", json.dumps(j)[:160])
+          try:
+              j,first=ping(25565)
+              assert j['version']['protocol']==754, "protocol gresit in statusul gate-ului"
+              print("STATUS GATE OK:", json.dumps(j)[:160])
+          except Exception:
+              traceback.print_exc()
+              raise SystemExit(1)
           lat=[]
           for i in range(100):
               _,ms=ping(25565)
@@ -154,7 +158,8 @@ jobs:
             echo ''
             echo '```'
             echo "build rc=${BUILD_RC:-?} | test rc=${TEST_RC:-n/a} | ping avg=${PING_AVG:-n/a} ms | spawn prin gate=$SPAWN"
-            echo '--- gate ---'; tail -4 /tmp/gate.log 2>/dev/null
+            echo '--- gate ---'; tail -12 /tmp/gate.log 2>/dev/null
+            echo '--- ping ---'; tail -6 /tmp/ping.out 2>/dev/null
             echo '--- bot ---'; tail -6 /tmp/bot.out 2>/dev/null
             echo '```'
             echo ''
