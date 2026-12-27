@@ -31,16 +31,19 @@ public final class OxiMcLauncher {
             System.out.println("[oximc-launcher] ping gate pe portul public " + gatePort + " (pingul nu mai trece prin JVM)");
         }
 
-        // Without the gate: pass the caller's arguments straight through
-        // (first arg = listen address). With the gate: the engine stays on
-        // the backend address and the gate owns the public port.
+        // Without the gate: pass the caller's arguments through, expanding a
+        // bare port ("25567") into a listen address ("0.0.0.0:25567") because
+        // the engine binds an ip:port, not a port. With the gate: the engine
+        // stays on the backend address and the gate owns the public port.
         String[] cmd;
         if (gateProc != null) {
             cmd = new String[]{bin, "127.0.0.1:" + env("OXI_BACKEND_PORT", "25565")};
         } else {
             cmd = new String[1 + args.length];
             cmd[0] = bin;
-            System.arraycopy(args, 0, cmd, 1, args.length);
+            for (int i = 0; i < args.length; i++) {
+                cmd[1 + i] = args[i].matches("\\d+") ? "0.0.0.0:" + args[i] : args[i];
+            }
         }
 
         while (true) {
