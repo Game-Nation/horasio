@@ -46,6 +46,8 @@ public final class SectionShadow {
     private static volatile long paletteSections;
     private static volatile long paletteEntriesRead;
     private static volatile int paletteBitsMaxSeen;
+    private static volatile long heightMapsRead;
+    private static volatile long heightValuesRead;
     private static volatile long fails;
 
     private static final ThreadLocal<byte[]> LEVEL = ThreadLocal.withInitial(() -> new byte[4096]);
@@ -192,6 +194,13 @@ public final class SectionShadow {
                     paletteSections++;
                 }
                 break;
+            }
+            // si HEIGHTMAP-urile chunkului (kernel #21): Chunk tine hartile in
+            // structuri cu long[] intern (adancime 2 la nivel de chunk); citim
+            // 8 inaltimi reale prin HeightMapCodec.tryGetHeight — acelasi
+            // drum SRG-proof dupa TIP. Primul map gasit e destul pentru faza.
+            if (shadowHeightMaps(chunk)) {
+                heightMapsRead++;
             }
             return done;
         } catch (Throwable t) {

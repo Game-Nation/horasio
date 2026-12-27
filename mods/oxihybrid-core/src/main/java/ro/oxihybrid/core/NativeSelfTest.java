@@ -464,7 +464,9 @@ final class NativeSelfTest {
                     + ", palete citite x" + ro.oxihybrid.core.light.SectionShadow.paletteEntriesRead()
                     + " pe " + ro.oxihybrid.core.light.SectionShadow.paletteSections()
                     + " sectiuni, bits max " + ro.oxihybrid.core.light.SectionShadow.paletteBitsMaxSeen()
-                    + ", refuzate " + ro.oxihybrid.core.light.SectionShadow.kernelRefused() + ")";
+                    + ", harti inaltime x" + ro.oxihybrid.core.light.SectionShadow.heightMapsRead()
+                    + " (" + ro.oxihybrid.core.light.SectionShadow.heightValuesRead()
+                    + " valori), refuzate " + ro.oxihybrid.core.light.SectionShadow.kernelRefused() + ")";
         } catch (Throwable t) {
             return " | wiring: contoare indisponibile (" + t.getClass().getSimpleName() + ")";
         }

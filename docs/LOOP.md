@@ -482,3 +482,11 @@
   getHeight(42) manual).
 - fix: pin-ul de iesire are nevoie de mut (E0596).
 - fix3: clippy manual Range::contains + needless_range_loop (iteratori).
+
+## START85 (2026-12-27) — B: umbra pe HEIGHTMAP REAL (kernel #21 citeste lumea vie)
+- corect de la loop84 (agentul paralel/turn anterior a facut puntea JNI
+  heightmap cu ABI 2101 + boot-proof — nu se refac, doar se completeaza):
+  SectionShadow.shadowHeightMaps — Chunk -> structuri -> long[] de 37
+  (formatul 1.16.5), 8 inaltimi REALE citite prin HeightMapCodec.tryGetHeight.
+- contoare (harti inaltime, valori) merg in wiringSelfTest.
+- CDN inca bloc la 00:14 UTC (ziua 2) — load singurul fail, neatinse 3 cale.
