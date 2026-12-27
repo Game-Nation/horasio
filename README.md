@@ -168,4 +168,4 @@ comparații și pagina de benchmark (regenerate la fiecare run, verificabile:
 premium auth). JAR-uri terțe nu se commituiesc niciodată; se descarcă la rulare
 cu hash verificat.*
 
-**OxiMC (rust-server)**: compilabil pe runner host (rc=0, rs-4, [run 52039162360](https://github.com/Game-Nation/horasio/actions/runs/52039162360)) — fix E0282 1 linie; pas spre hibrid Rust. Client real 1.16.5 = urmatorul pas.
+**OxiMC (rust-server)**: **client real 1.16.5 → SPAWN OK** (rs-7, [run 52042269883](https://github.com/Game-Nation/horasio/actions/runs/52042269883)) — protocol 754 complet (Join Game + dimensionCodec NBT, id-uri minecraft-data), binar standalone la release [oximc-bin-20261227](https://github.com/Game-Nation/horasio/releases/tag/oximc-bin-20261227). Zero deps, no JVM, bound 0 ms.

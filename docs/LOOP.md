@@ -619,3 +619,19 @@
   mineflayer 1.16.5 (protocol 754, offline) conectat la el: login/spawn.
 - difl local = 0, sync origin verificat (b9a90bc).
 - regula statului: raport pe #68, notice-uri prin API, 0/0/0/0 la final.
+
+## DONE91 (2026-12-27) — CLIENT REAL 1.16.5 → SPAWN OK pe OxiMC (server Rust pur)
+- rs-7 verde: bot mineflayer (protocol 754, offline) login + spawn in lumea
+  generata de OxiMC. Run: 52042269883. Server bound 0 ms, no JVM.
+- reparatii dovedite contra minecraft-data 1.16: Join Game 0x25 lipsea +
+  dimensionCodec NBT (849 B, verificat prismarine-nbt), id-uri reale 754
+  (0x33/0x35/0x21/0x24/0x49, keep-alive reply 0x20), heightmaps NBT (u16
+  nume, i32 count, 7 coloane/long fara straddle), biomi 1024x i32.
+- binar standalone publicat: release oximc-bin-20261227 (oxi-mc-server,
+  linux x64, zero deps) — livrarea "orice .exe" ceruta de owner.
+- workflow: raportul pe #68 de la CI a picat (gh issue comment silent fail
+  in pasul CI) -> raport postat manual: 8109479966. Lecție: pass-ul de
+  comentariu trebuie testat, nu presupus.
+- % functional: ~86% -> ~88% (primul client real pe serverul Rust).
+- NEXT (92): keep-alive periodic + benchmark 100 boti OxiMC vs Mohist pe
+  runner; paralel: reducere memorie (RSS) masurata la acelasi load.
