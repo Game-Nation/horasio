@@ -15,6 +15,7 @@ public final class NoCopyBench {
         int n = Integer.parseInt(args.length > 0 ? args[0] : "1000000");
         int reps = Integer.parseInt(args.length > 1 ? args[1] : "25");
         String lib = args.length > 2 ? args[2] : "rust/target/release/libcull_rs.so";
+        int warm = args.length > 4 ? Integer.parseInt(args[4]) : 5;
         String mode = args.length > 3 ? args[3] : "both"; // "both" | "rust" | "java": one arm per JVM removes cross-arm JIT effects
         Random r = new Random(3);
         double[] fd = new double[n], fs = new double[n], fc = new double[n], table = new double[4096];
@@ -34,7 +35,7 @@ public final class NoCopyBench {
                 FunctionDescriptor.ofVoid(ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, ADDRESS, JAVA_LONG, JAVA_DOUBLE, JAVA_DOUBLE, JAVA_DOUBLE));
 
         long sink = 0;
-        for (int w = 0; w < 5; w++) {
+        for (int w = 0; w < warm; w++) {
             if (!mode.equals("rust")) { PipelineBench.snapshot(fd, fs, fc, fi, d, s, c, idx); sink += PipelineBench.javaTick(d, s, c, idx, table, hout, n); }
             if (!mode.equals("java")) { sink += nocopy(h, fd, fs, fc, fi, table, nd, ns, nc, ni, nt, no, n); }
         }

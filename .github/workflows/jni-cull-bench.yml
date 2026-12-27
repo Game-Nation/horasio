@@ -31,20 +31,17 @@ jobs:
         run: |
           set +e
           : > result.txt
-          # JIT isolation: one arm per JVM, 3 separate JVMs per size, 100k and 1M, 25 reps.
+          # 100k rust-only: warm-up 5 vs 50 iterations, 3 JVMs each; plus one JVM with PrintCompilation counting deopts.
           javac -d out PipelineBench.java NoCopyBench.java >> result.txt 2>&1; rc=$?
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so java >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so rust >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so rust >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so rust >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so java >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so java >> result.txt 2>&1; rc=$?; fi
-          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 1000000 25 rust/target/release/libcull_rs.so java >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 5 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 50 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 50 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 50 >> result.txt 2>&1; rc=$?; fi
+          if [ $rc -eq 0 ]; then java -XX:+PrintCompilation --enable-native-access=ALL-UNNAMED -cp out NoCopyBench 100000 25 rust/target/release/libcull_rs.so rust 50 > pc.txt 2>&1; rc=$?; fi
+          echo "PRINTCOMP lines=$(wc -l < pc.txt) notEntrant=$(grep -c 'made not entrant' pc.txt) nocopy=$(grep -c nocopy pc.txt)" >> result.txt
+          grep -E "NOCOPY-ISO" pc.txt >> result.txt || true
           # surface the tail as check annotations (log download is unreliable)
           grep -E "NOCOPY|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
