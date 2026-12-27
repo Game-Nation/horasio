@@ -597,9 +597,12 @@
   raspuns — de acum, si runs-urile "in_progress" de la celelalte branchuri
   se verifica explicit, nu doar cele fail/queued.
 
-## START90 (2026-12-27) — D: OxiMC reparat ca sa se compileze (prima poarta spre "hibrid in Rust")
-- minimizat consola: rust-server/src/main.rs scrie in a.out cu structuri
-  console::Console => schimbat in eprintln!. Scopul run-ului: rc=0 la
-  build, apoi client real (mineflayer 1.16.5) la testul din rust-hybrid.yml.
-- regula statului respectata: totul pe GitHub, nimic salvat in agent;
-  fiecare raspuns = verificare 0/0/0/0 prin API.
+## START90 (2026-12-27) — D: prima poarta spre "hibrid in Rust" = OxiMC compilabil + client real
+- audit local OxiMC: main.rs curat (println/eprintln, fara Console), md5
+  local exista (pub mod, testat). Codul arata compilabil local — eroarea
+  rc=101 din rh-1/rh-3 (union + rh) nu e inca citita (grep-ul meu din
+  workflow nu prindea codurile ANSI). Deci pasul: kernel-tests ruleaza
+  cargo build pe rust-server si prinde eroarea cu curatare ANSI in
+  ::notice; apoi client real (mineflayer 1.16.5) prin rust-hybrid.yml.
+- commitul c2dd018 e doar nota LOOP — il las (fara tag, fara CI).
+- regula statului: totul pe GitHub, nimic in agent; 0/0/0/0 la final.
