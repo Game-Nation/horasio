@@ -1276,3 +1276,6 @@
 - FIX133c: canal facts = ::notice:: (anotatii check-runs, citibile din sandbox).
 
 ## APPLY133 (rs-98) — plan executat pe host prin runner: plugins (11 in plugins-off), server.properties server-ip=127.0.0.1 (backup), restart java prin run-live.sh (scriptul lor), gate din release final-rp-20261227 pe 0.0.0.0:25574 -> 127.0.0.1:25574
+
+## FIX133d — apply v3: wait java 14 min (CatServer boot lent), gate bins din release oximc-bins-20261227 (asset real), fallback rollback 0.0.0.0 daca gate lipsa (continuitate public), probe gate bash /dev/tcp
+- LIVE pack diferit de release Plugin: Towny/ClaimChunk/Cuantic-Brand/EssentialsX 2.19.7 — sync set final = pas separat urmator.

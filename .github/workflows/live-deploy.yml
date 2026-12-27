@@ -44,49 +44,37 @@ jobs:
             i=$((i+1)); echo "::notice title=recon2-$i::$L"
           done
           exit 0
-      - name: APPLY (rebind localhost + restart java + gate Rust pe 25574)
+      - name: APPLY (wait java + gate bins reale + fallback continuitate)
         if: inputs.mode == 'apply'
         run: |
           set +e
-          R()
-          {
-            echo "::notice title=$1::$2"
-          }
-          cd /home/mcrunner/live-server || { R apply-err "live-server lipsa"; exit 0; }
-          # 0) plugins: ce e acum
-          R plugins-now "$(ls plugins 2>/dev/null | tr '\n' ';' | cut -c1-900)"
-          # 1) scoate cele 11 in plugins-off (mecanismul lor existent)
-          cd plugins 2>/dev/null && for pat in "Clearlag*" "EssentialsXChat*" "FindPlayer*" "HolographicDisplays*" "MyCommand*" "nuvotifier*" "PixelMOTD*" "PlugManX*" "Resources-*" "spark-*" "worldedit-bukkit*"; do
-            for f in $pat; do [ -f "$f" ] && mv "$f" ../plugins-off/ 2>/dev/null && echo "scos: $f"; done
-          done
+          R(){ echo "::notice title=$1::$2"; }
+          cd /home/mcrunner/live-server || { R err "live-server lipsa"; exit 0; }
+          UP=0; for i in $(seq 1 168); do (ss -tln 2>/dev/null || netstat -tln 2>/dev/null) | grep -q '127.0.0.1:25574' && UP=1 && break; sleep 5; done
+          RJ="java-up=$UP pid=$(pgrep -f 'java.*live-server' | head -1) props=$(grep server-ip server.properties | tr -d '\n')"
+          mkdir -p "$HOME/oximc-bin"; cd "$HOME/oximc-bin"
+          gh release download oximc-bins-20261227 -R "$GITHUB_REPOSITORY" -p '*' -D "$HOME/oximc-bin" --clobber 2>&1 | tail -1
+          LS=$(ls -la "$HOME/oximc-bin" | tr '\n' ';' | cut -c1-500)
+          for A in "$HOME/oximc-bin"/*; do case "$A" in *.tar*|*.tgz) tar -xf "$A" -C "$HOME/oximc-bin" 2>/dev/null;; *.zip) (command -v unzip >/dev/null && unzip -o "$A" -d "$HOME/oximc-bin") || python3 -m zipfile -e "$A" "$HOME/oximc-bin";; *.gz) tar -xzf "$A" -C "$HOME/oximc-bin" 2>/dev/null;; esac; done
+          GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
+          R gate-bin "artifact: $LS | gasit: $GT"
           cd /home/mcrunner/live-server
-          R removed-count "$(ls plugins-off 2>/dev/null | wc -l)"
-          # 2) backup + rebind server.properties pe localhost
-          cp server.properties "server.properties.bak-$(date +%s)"
-          sed -i 's/^server-ip=.*/server-ip=127.0.0.1/' server.properties
-          R props-now "$(grep -E 'server-ip|server-port' server.properties | tr '\n' ';')"
-          # 3) restart java prin scriptul lor known-good
-          OLD=$(pgrep -f 'java.*live-server' | head -1)
-          [ -n "$OLD" ] && kill "$OLD" && sleep 6
-          pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
-          # asteapta backend pe localhost:25574 (max 120s)
-          UP=0; for i in $(seq 1 24); do (ss -tln 2>/dev/null || netstat -tln 2>/dev/null) | grep -q '127.0.0.1:25574' && UP=1 && break; sleep 5; done
-          R java-restart "up=$UP pid=$(pgrep -f 'java.*live-server' | head -1) props=$(grep server-ip server.properties)"
-          # 4) binarele gate din release
-          mkdir -p "$HOME/oximc-bin"
-          (cd "$HOME/oximc-bin" && gh release download final-rp-20261227 -R "$GITHUB_REPOSITORY" -p '*' -O /tmp/bins.tar 2>&1 | tail -1; ls -la /tmp/bins.tar 2>/dev/null)
-          # fallback: caut binarul pe host
-          GT=$(find "$HOME" -maxdepth 4 -name 'oxi-ping-gate' -type f 2>/dev/null | head -1)
-          R gate-bin "gh-dl=$(ls /tmp/bins.tar 2>/dev/null) host-bin=$GT"
-          # 5) gate pe 25574 public (bind reuse nu; java acum e pe localhost)
-          if [ -n "$GT" ]; then
+          if [ "$UP" = "1" ] && [ -n "$GT" ]; then
             chmod +x "$GT"
             pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-            nohup "$GT" "0.0.0.0:${{ inputs.public_port }}" "127.0.0.1:${{ inputs.backend_port }}" "OxiRP — cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
-            sleep 2; R gate-start "$(pgrep -af oxi-ping-gate | head -2 | tr '\n' ';' | cut -c1-300)"
+            nohup "$GT" "0.0.0.0:${{ inputs.public_port }}" "127.0.0.1:${{ inputs.backend_port }}" "OxiRP - cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
+            sleep 3
+            PG=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-200)
+            (echo > /dev/tcp/127.0.0.1/25574) 2>/dev/null && PUB="TCP-OK" || PUB="TCP-ERR"
+            R gate-live "pid=$PG | probe=$PUB"
+          elif [ "$UP" = "1" ]; then
+            sed -i 's/^server-ip=.*/server-ip=0.0.0.0/' server.properties
+            OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 6
+            pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
+            R fallback "gate lipsa -> rollback server-ip=0.0.0.0 + java restartat (public direct)"
           else
-            R gate-start "binar gate indisponibil pe host — urmeaza pas manual"
+            R boot-wait "java inca nu e sus la 14 min: $RJ | log tail: $(tail -c 300 live.log 2>/dev/null | tr '\n' ';')"
           fi
-          # 6) starea finala a porturilor
+          R java-state "$RJ"
           R ports-final "$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-500)"
           exit 0
