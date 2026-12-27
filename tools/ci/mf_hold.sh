@@ -170,7 +170,15 @@ mohist_build() {
   fi
   if [ -s "$gj" ]; then
     MOHIST_GUAVA_FLAG="-Xbootclasspath/a:$gj${fa:+:$fa}"
-    MOHIST_GUAVA_JAR="$gj"
+    # ABSOLUTE: the launch `cd`s into the row dir first, so a relative
+    # srv/mf/... classpath entry would resolve inside the dir and vanish
+    # (A/B 51045317472: ClassNotFoundException for a class that IS in the jar).
+    MOHIST_GUAVA_JAR="$(realpath "$gj")"
+    # v6 lesson (51055065899): guava31 alone = NoClassDefFoundError
+    # InternalFutureFailureAccess -- its failureaccess dep must ride the SAME
+    # -cp, right after guava.
+    MOHIST_FAIL_JAR=""
+    if [ -s "$fa" ]; then MOHIST_FAIL_JAR="$(realpath "$fa")"; fi
     say "  guava fix: -Xbootclasspath/a ($(stat -c%s "$gj") B guava31)"
     # PRE-SEED the exact file the artifact proved Mohist extracts:
     # libraries/com/google/guava/guava/20.0/guava-20.0.jar (Guava 20 has no
@@ -186,6 +194,7 @@ mohist_build() {
   else
     MOHIST_GUAVA_FLAG=""
     MOHIST_GUAVA_JAR=""
+    MOHIST_FAIL_JAR=""
     say "  guava fix: DOWNLOAD FAILED - boot without it (expected same crash)"
   fi
 }
@@ -194,12 +203,15 @@ mohist_build() {
 # loop never iterated over it: the directory was created empty, `server.jar`
 # never existed, and the receipt said "fisierul nu e un jar" for the one row the
 # owner asked for. A row has to appear in BOTH lists; this one now does.
-for name in ${JARS:-forge arclight catserver oxihybrid paper fabric mohist magma arclight-1024 arclight-mods-plugins arclight-mods-plugins-perf oxihybrid-perf mohist-pack}; do
+# DEFAULT = the D-011 winner only (mohist-pack 100/100); everything else
+# must be named explicitly - no more accidental 13-row bench runs.
+for name in ${JARS:-mohist-pack}; do
   has "$name" || continue
   dir="$OUT/$name"
   rm -rf "$dir"; prepare_dir "$dir"
   MOHIST_GUAVA_FLAG="" # per-row; set only by mohist_build()
   MOHIST_GUAVA_JAR=""
+  MOHIST_FAIL_JAR=""
   say "=== $name ==============================================="
 
   case "$name" in
@@ -351,7 +363,7 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
     # which is what happened to arclight-mods-plugins-perf twice, while the
     # inner case already knew about it. Three lists: the for-loop, this branch,
     # and the inner `case`. Keep all three or the row silently does nothing.
-    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack)
+    oxihybrid|catserver-mods|forge-mods|arclight-pack|arclight-mods-plugins|arclight-mods-plugins-perf|oxihybrid-perf|arclight-rust|catserver-rust|forge-rust|mohist-pack|mohist-pack-perf|catserver-pack-perf)
       # WHY THE NAME CARRIES "-mods"
       # ----------------------------
       # Until this line existed, every run booted the server jar with an empty
@@ -427,6 +439,13 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         # the BASE first (Mohist >= Arclight at boot+compat+60?), Rust on top
         # comes after the base is chosen.
         mohist-pack)    base_jar=mohist; with_mod=no; with_plugins=yes ;;
+        # base CHOSEN (D-011 Mohist 100/100) -> rust on top: same pack +
+        # oxihybrid-core (native kernels), the catserver-rust recipe ported.
+        mohist-pack-perf) base_jar=mohist; with_mod=yes; with_plugins=yes ;;
+        # CATSERVER FAIR SHOT (owner): best rust numbers ever (tick -36%) but
+        # never tested WITH the 14 plugins + 100-bot hold - same geometry as
+        # Mohist's 100/100 so the comparison is exact.
+        catserver-pack-perf) base_jar=catserver; with_mod=yes; with_plugins=yes ;;
       esac
       case "$base_jar" in
         arclight)
@@ -473,7 +492,10 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
           b=$(basename "$m"); skip=0
           # set -f: a bare '*' (exclude every mod) would otherwise expand to
           # the cwd's filenames and silently match nothing.
-          set -f; for pat in ${MODS_EX:-}; do case "$b" in $pat) skip=1;; esac; done; set +f
+          # OWNER ORDER (2026-12-23): connectivity is a client renderer and is dead
+# weight on a dedicated server -- it must never appear in a server pack again,
+# whatever list rebuilds the pack. Appended to every MODS_EX, unconditionally.
+set -f; for pat in ${MODS_EX:-} connectivity*; do case "$b" in $pat) skip=1;; esac; done; set +f
           if [ "$skip" = 1 ]; then say "  exclus: $b (MODS_EX)"; else cp -f "$m" "$dir/mods/" && n=$((n+1)); fi
         done
       fi
@@ -544,6 +566,22 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
             cp -f "$HOLD_UPSTREAM_JAR" "$dir/plugins/EssentialsX-2.19.7.jar" && pn=$((pn+1))
             say "  UPSTREAM EssentialsX jar used for bench A/B only, sha1=$(sha1sum "$dir/plugins/EssentialsX-2.19.7.jar" | cut -d' ' -f1); manifest pin NOT changed"
           fi
+          # Which jars actually arrived (the 6-vs-14 question, NEXT.md:382):
+          say "  plugin jars: $(ls "$dir/plugins" 2>/dev/null | tr '\n' ' ')"
+          # FIX for the documented CNFE com.earth2me.essentials.EssentialsLogger:
+          # addons present WITHOUT the core jar = every Essentials addon dies
+          # with "Could not load". If the core is missing but any Essentials*
+          # jar is there, fetch the official 2.19.7 release (GitHub is reachable
+          # from runners), labelled in the receipt; manifest pin untouched.
+          if [ ! -f "$dir/plugins/EssentialsX-2.19.7.jar" ] && ls "$dir/plugins"/Essentials*.jar >/dev/null 2>&1; then
+            if curl -fsSL --retry 2 --max-time 60 -o "$dir/plugins/EssentialsX-2.19.7.jar" \
+                "https://github.com/EssentialsX/Essentials/releases/download/2.19.7/EssentialsX-2.19.7.jar"; then
+              pn=$((pn+1))
+              say "  PATCH: EssentialsX CORE missing while addons present -> fetched upstream 2.19.7 (sha1=$(sha1sum "$dir/plugins/EssentialsX-2.19.7.jar" | cut -c1-12), bench copy only)"
+            else
+              say "  PATCH FAILED: could not fetch EssentialsX core (addons will still CNFE)"
+            fi
+          fi
           say "  pluginuri pe server: $pn (din $src_plugins)"
         else
           # The honest line. The local jars are gitignored, so this run measures
@@ -594,13 +632,30 @@ print(sorted(c, key=lambda s:[int(x) for x in s.split('.')])[-1] if c else '')
         #
         # The build writes it in two places, neither of them tracked. Look in
         # both, and print which one was used.
+        # #671 proved the picked jar had `asm classes=0`: the first candidate
+        # (lineup-modjar/) can be a pre-ASM build, and the agent dies with
+        # NoClassDefFoundError on ClassVisitor. Prefer the first candidate that
+        # actually CONTAINS org/objectweb/asm; fall back to any non-empty one.
         MODJAR=""
+        MODJAR_ASM=0
         for cand in lineup-modjar/oxihybrid-core.jar mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar mods/oxihybrid-core/build/libs/oxihybrid-core.jar; do
-          if [ -s "$cand" ]; then MODJAR="$cand"; break; fi
+          if [ -s "$cand" ]; then
+            n=$(unzip -l "$cand" 2>/dev/null | grep -c "org/objectweb/asm/")
+            if [ "$n" -gt 0 ]; then MODJAR="$cand"; MODJAR_ASM=$n; break; fi
+            if [ -z "$MODJAR" ]; then MODJAR="$cand"; MODJAR_ASM=0; fi
+          fi
         done
         if [ -n "$MODJAR" ]; then
           cp -f "$MODJAR" "$dir/mods/oxihybrid-core.jar"
           say "  mod: oxihybrid-core.jar (din $MODJAR)"
+          # #666 proved the premain RUNS but dies with NoClassDefFoundError on
+          # org/objectweb/asm/ClassVisitor. The agent flag points at THIS copy,
+          # so the receipt must say whether the copy actually carries the ASM
+          # classes and the Premain-Class manifest -- otherwise "the jar has
+          # asm" and "the agent cannot see asm" stay equally true.
+          _asm_n=$(unzip -l "$dir/mods/oxihybrid-core.jar" 2>/dev/null | grep -c "org/objectweb/asm/")
+          _pre=$(unzip -p "$dir/mods/oxihybrid-core.jar" META-INF/MANIFEST.MF 2>/dev/null | tr -d "\r" | grep -c "Premain-Class:")
+          say "  agent jar: asm classes=${_asm_n} Premain-Class=${_pre} (sha $(sha256sum "$dir/mods/oxihybrid-core.jar" | cut -c1-12))"
         else
           say "  FARA jar de mod -- ar fi Arclight simplu, deci sar peste"
           continue
@@ -832,17 +887,66 @@ PY
   # Only this disposable experiment needs a console for repeatable save-all
   # commands while players are connected. Opening the FIFO read/write first
   # prevents either side blocking; never applied to ordinary benchmark rows.
+  # LAUNCH MODE v3 (after v2's libraries-only patch still died): put guava31
+  # FIRST on the classpath and launch WITHOUT -jar. The app classloader scans
+  # -cp left to right, so ImmutableMap comes from guava31 no matter where the
+  # old copy hides (bundled inside server.jar, forge universal, ...). Main
+  # class from the jar MANIFEST (probe 51044986084): v3 tried
+  # net.minecraft.server.Main = ClassNotFoundException (1.16.5 has no such
+  # class; Mohist's real entry is net.minecraftforge.server.ServerMain).
+  # TICK p50 ON THE CURRENT BUILD (owner order, 2026-12-23): the -50% tick
+  # record came from an old A/B and the hold never repeated it, so RAPORT
+  # carried no ms/tick. TickAgent instruments MinecraftServer.func_71217_p
+  # (SRG names are stable on 1.16.5) and writes start_epoch_ms,duration_ns
+  # for every tick; the receipt prints p50/p95 from that CSV.
+  TICK_FLAG=""
+  OUTABS=$(cd "$OUT" && pwd)
+  TICKJAR="$OUTABS/tick-agent.jar"
+  TICKCSV="$OUTABS/ticks.csv"
+  if [ ! -s "$TICKJAR" ]; then
+    bash tools/ci/tick_agent/build.sh "$OUTABS/ta" >/dev/null 2>&1 || true
+    [ -s "$OUTABS/ta/tick-agent.jar" ] && cp -f "$OUTABS/ta/tick-agent.jar" "$TICKJAR"
+  fi
+  if [ -s "$TICKJAR" ]; then
+    # A leftover csv made premain throw FileAlreadyExistsException and the JVM
+    # exited before the server started (#673). The recorder now truncates too;
+    # this clears any path a previous step in the same workspace wrote.
+    rm -f "$TICKCSV"
+    TICK_FLAG="-javaagent:$TICKJAR=$TICKCSV"
+    say "  tick-agent: pornit ($TICKJAR)"
+  else
+    say "  tick-agent: BUILD ESUAT (fara ms/tick in rularea asta)"
+  fi
+  if [ -n "${MOHIST_GUAVA_JAR:-}" ]; then
+    # server.jar bare = correct AFTER the launch's `cd "$dir"`; guava entry
+    # must be absolute (see mohist_build). Main-Class from the jar MANIFEST.
+    # v6 (A/B 51050130153's stdout): Mohist REFUSES a bare -cp launch and
+    # tells us the fix itself -- "you also need to specify
+    # -javaagent:<mohist jar> flag". The agent (Premain-Class JarLoader)
+    # captures Instrumentation so ServerMain can appendToSystemClassLoaderSearch
+    # its libraries; APPEND keeps our -cp guava31 FIRST in the search order,
+    # so ImmutableMap still comes from guava31.
+    # THE OWN ASM GATE (OxiAgent): -javaagent next to Mohist's, only when the
+    # mod jar is in the row (with_mod rows). Mixin doors are dead on Mohist
+    # (50/100 and 43/100 vs 91-100 off) -- this is the replacement seam.
+    OXI_AGENT=""
+    [ -s "$dir/mods/oxihybrid-core.jar" ] && OXI_AGENT="-javaagent:mods/oxihybrid-core.jar"
+    row_launch="-javaagent:server.jar $OXI_AGENT $TICK_FLAG -cp $MOHIST_GUAVA_JAR${MOHIST_FAIL_JAR:+:$MOHIST_FAIL_JAR}:server.jar net.minecraftforge.server.ServerMain"
+    say "  launch: -javaagent + -cp guava31+failureaccess-first (v7)"
+  else
+    row_launch="$TICK_FLAG -jar server.jar"
+  fi
   if [ "${HOLD_DIAG_REGION_AUTOSAVE:-0}" = 1 ]; then
     rm -f "$dir/region-console.fifo"
     mkfifo "$dir/region-console.fifo"
     exec 8<>"$dir/region-console.fifo"
     ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-        -jar server.jar nogui < region-console.fifo > stdout.log 2>&1 ) &
+        $row_launch nogui < region-console.fifo > stdout.log 2>&1 ) &
   else
     ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
         -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-        -jar server.jar nogui > stdout.log 2>&1 ) &
+        $row_launch nogui > stdout.log 2>&1 ) &
   fi
   pid=$!
   booted=0
@@ -872,7 +976,7 @@ PY
       rm -f "$dir/stdout.log"
       ( cd "$dir" && exec $pin_server java $FLAGS $JAVA_EXTRA $MOHIST_GUAVA_FLAG \
           -Xlog:gc*:file="$PWD/gc.log":time,uptime,level,tags \
-          -jar server.jar nogui > stdout.log 2>&1 ) &
+          $row_launch nogui > stdout.log 2>&1 ) &
       pid=$!
       for _ in $(seq 1 300); do
         if grep -qa 'Done (' "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null; then
@@ -1029,6 +1133,11 @@ PY
 
   say "  boți: $PLAYERS în $procs procese"
   : > "$dir/hold.raw.txt"
+  # BANDWIDTH (horizon protocol, owner's criteria): loopback bytes before the
+  # bots join. The bench runs every bot on this host, so `lo` carries exactly
+  # the player traffic -- sampled here and again when the hold ends.
+  lo0=$(awk '/^lo:/ {print $2+$10}' /proc/net/dev 2>/dev/null || echo 0)
+  t0=$(date +%s)
   hold_pids=""
   for k in $(seq 0 $((procs - 1))); do
     lo=$(( PLAYERS * k / procs + 1 ))
@@ -1135,6 +1244,9 @@ PY
     wait "$profile_pid" 2>/dev/null || true
     [ ! -f "$dir/steady-profile.txt" ] || cat "$dir/steady-profile.txt" | tee -a "$RECEIPT"
   fi
+  lo1=$(awk '/^lo:/ {print $2+$10}' /proc/net/dev 2>/dev/null || echo 0)
+  t1=$(date +%s)
+  printf '%s %s %s %s\n' "$lo0" "$t0" "$lo1" "$t1" > "$dir/bw.txt"
   # The shards report independently; concatenating them keeps one HOLD_JSON per
   # shard so the numbers add up without pretending they were one population.
   cp -f "$dir/hold.raw.txt" "$dir/hold.txt"
@@ -1391,6 +1503,85 @@ PY
     printf '%s\n' "$be" | sed 's/^/  rust: /' | tee -a "$RECEIPT"
   else
     say "  rust: nemăsurat (modul nu a scris niciun verdict)"
+  fi
+
+  # WHY A MIXIN DID NOT APPLY -- Mixin prints the reason ONCE to the console
+  # (InvalidInjectionException / could not find target / apply failed) and the
+  # receipt only carried "NOT APPLIED": a verdict without its cause. This is
+  # the line that names the door (2026-12-22 hunt, run 51143953333).
+  #
+  # v2 (run 51147160894): the first version matched "mixin" anywhere, so the
+  # boot's "Downloading file mixin-0.8.4.jar" noise filled all four slots and
+  # the real reason -- if it was printed later -- never reached the receipt.
+  # Strong markers first; downloads excluded; six lines, not four.
+  mx=$( { grep -aiE "InvalidInjection|could not find|apply failed|MixinTransformer|IllegalClassLoad|spongepowered\.asm.*(error|fail)|@Inject.*fail|Redirect.*not found" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null
+          grep -aiE "mixin|injection|transformer" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
+            | grep -aiE "error|fail|could not|refused|invalid" ; } \
+       | grep -avE "OxiHybrid|Downloading file|Download finished|Downloaded |mixin-0\.8\.4\.jar" \
+       | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' \
+       | awk '!seen[$0]++' | head -6)
+  if [ -n "$mx" ]; then
+    printf '%s\n' "$mx" | sed 's/^/  mixin-err: /' | tee -a "$RECEIPT"
+  fi
+
+  # THE SHUTDOWN COUNTER DECIDES, NOT THE BOOT LINE. CompressLevelHook prints
+  # "packet compression level: N Deflater(s) at level 1" only when the process
+  # exits cleanly; N>0 = NetworkCompressMixin's handler ran, N=0 = it never
+  # did. The boot-time "compression=NOT APPLIED" fires before any connection
+  # exists and cannot tell the two apart (2026-12-22).
+  pc=$(grep -ah "packet compression level" "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null \
+       | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/^.*\]: //' | awk '!seen[$0]++' | head -2)
+  if [ -n "$pc" ]; then
+    printf '%s\n' "$pc" | sed 's/^/  compress: /' | tee -a "$RECEIPT"
+  else
+    say "  compress: absent din log (procesul n-a ajuns la shutdown summary)"
+  fi
+
+  # THE OWN ASM GATE: does the premain run and did it swap? This sits AFTER the
+  # compress if/fi -- inside it, the whole gate report vanished exactly when the
+  # compress summary was absent, which is every run so far.
+  oxig=$(grep -a 'OxiAgent: ' "$dir/stdout.log" 2>/dev/null | head -3 | tr '\n' '|' | cut -c1-400)
+  if [ -n "$oxig" ]; then
+    printf '%s\n' "$oxig" | sed 's/|/\n  OxiAgent: /g; s/^/  OxiAgent: /' | tee -a "$RECEIPT"
+  else
+    echo "  OxiAgent: ABSENT din log (premain nefolosit sau javaagent neflip)" | tee -a "$RECEIPT"
+  fi
+
+  # DOOR 2 (static_store): the off-heap byte count of the RUNNING server. The
+  # self-test writes "static_store: used=N bytes ..." at boot; without this
+  # grep the number stayed in stdout.log and RAPORT never carried it.
+  stline=$(grep -a 'static_store: ' "$dir/stdout.log" 2>/dev/null | head -2 | tr '\n' '|' | cut -c1-400)
+  if [ -n "$stline" ]; then
+    printf '%s\n' "$stline" | sed 's/|/\n  static_store: /g; s/^/  static_store: /' | tee -a "$RECEIPT"
+  else
+    echo "  static_store: absent din log (self-test n-a rulat?)" | tee -a "$RECEIPT"
+  fi
+
+  # ms/tick from the agent's CSV -- the number the owner asked to prove on
+  # the CURRENT build, not the old A/B.
+  _ta=$(grep -a 'TICK_AGENT matched' "$dir/stdout.log" 2>/dev/null | head -1 | cut -c1-160)
+  [ -n "$_ta" ] && say "  $_ta"
+  if [ -s "$TICKCSV" ]; then
+    say "  tick: $(python3 -c 'import csv,sys
+rows=[]
+try:
+    rows=sorted(int(r["duration_ns"]) for r in csv.DictReader(open(sys.argv[1])))
+except Exception:
+    pass
+n=len(rows)
+print("n=0 (csv gol)" if n==0 else "p50=%.3fms p99=%.3fms max=%.3fms n=%d"%(rows[n//2]/1e6, rows[min(n-1,(n*99)//100)]/1e6, rows[-1]/1e6, n))' "$TICKCSV")"
+  else
+    say "  tick: absent (agentul n-a scris csv)"
+  fi
+
+  # KB/s per player over the hold window (horizon protocol metric 4).
+  if [ -s "$dir/bw.txt" ]; then
+    read -r _lo0 _t0 _lo1 _t1 < "$dir/bw.txt"
+    _dt=$((_t1 - _t0)); [ "$_dt" -gt 0 ] || _dt=1
+    _bots=${RAMP##*,}
+    say "  bandwidth: $(awk -v d="$((_lo1 - _lo0))" -v dt="$_dt" -v b="$_bots" 'BEGIN{printf "%.1f KB/s per player (total %.0f KB / %d s / %d bots)", d/1024/dt/b, d/1024, dt, b}')"
+  else
+    say "  bandwidth: absent (nu s-a putut citi /proc/net/dev)"
   fi
 
   if [ -s "$dir/gc.log" ]; then

@@ -11,6 +11,8 @@ name: probe (what does cargo test actually say)
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - .github/actions/**
       - ".github/workflows/probe.yml"

@@ -431,7 +431,15 @@ public final class OxiHybridCore {
                         canClass = (cl == null) ? "bootloader"
                                 : (Class.forName(fqcn, false, cl) != null ? "yes" : "?");
                     } catch (Throwable t) {
-                        canClass = t.getClass().getSimpleName();
+                        // The class NAME in the message is the whole point:
+                        // "NoClassDefFoundError" alone hides which type the
+                        // loader refused (root-cause hunt, 2026-12-22).
+                        String msg = t.getMessage();
+                        if (msg == null) { msg = ""; }
+                        msg = msg.replace('\n', ' ').replace('\r', ' ');
+                        if (msg.length() > 90) { msg = msg.substring(0, 90); }
+                        canClass = t.getClass().getSimpleName()
+                                 + (msg.isEmpty() ? "" : ":" + msg);
                     }
                     try {
                         canRes = (cl != null && cl.getResource(path) != null) ? "yes" : "no";

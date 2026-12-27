@@ -29,6 +29,8 @@ name: "kernel-live: does Rust touch a real packet"
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - "tools/ci/kernel_live.sh"
       - "mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/net/**"

@@ -1,0 +1,22 @@
+name: ping-live
+# Raspuns rapid la intrebarea owner-ului "serverul e pornit?": un ping
+# Minecraft real (TCP + handshake protocol754) catre VPS, fara sa atinga
+# serverul. Nu opreste, nu reporneste, nu masoara — doar raspunde.
+on:
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Minecraft status ping catre169.58.65.236:25574
+        shell: bash
+        run: |
+          set -uo pipefail
+          IP=169.58.65.236
+          PORT=25574
+          out=$(python3 tools/live/probe.py "$IP" "$PORT" 2>&1) || true
+          echo "$out"
+          flat=$(printf '%s' "$out" | tr '\n' '|' | cut -c1-500)
+          echo "::notice::LIVE $IP:$PORT -> $flat"

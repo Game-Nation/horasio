@@ -46,6 +46,10 @@ repositories {
 }
 
 dependencies {
+    // The agent gate (OxiAgent) reads and rewrites bytecode at premain, on the
+    // SYSTEM classloader, before Forge appends its libraries -- so ASM has to be
+    // compiled against here AND packed into the jar, not expected from the loader.
+    implementation 'org.ow2.asm:asm:9.2'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -100,12 +104,28 @@ tasks.named('processResources') {
 
 jar {
     archiveBaseName = 'oxihybrid-core'
+    // Pack the agent's compile deps (ASM) into the jar: premain runs before any
+    // library the loader might append, so the transformer classes must be self-
+    // contained. Test deps live in testImplementation and stay out.
+    from({ configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF'
+        exclude 'META-INF/*.SF'
+        exclude 'META-INF/*.DSA'
+        exclude 'META-INF/*.RSA'
+        exclude 'module-info.class'
+    }
     manifest {
         attributes(
             'Implementation-Title': 'OxiHybrid Core',
             'Implementation-Version': project.version,
             'Specification-Vendor': 'OxiHybrid',
-            'MixinConfigs': 'oxihybrid-core.mixins.json'
+            'MixinConfigs': 'oxihybrid-core.mixins.json',
+            // The OWN gate: -javaagent:mods/oxihybrid-core.jar on the launch,
+            // alongside Mohist's own -javaagent:server.jar.
+            'Premain-Class': 'ro.oxihybrid.core.agent.OxiAgent',
+            'Agent-Class': 'ro.oxihybrid.core.agent.OxiAgent',
+            'Can-Redefine-Classes': 'true',
+            'Can-Retransform-Classes': 'true'
         )
     }
 }

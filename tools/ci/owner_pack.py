@@ -84,7 +84,6 @@ SERVER_MODS = [
     "player-animation-lib-forge-0.4.0+1.16.5.jar",
     "voicechat-forge-1.16.5-2.3.23.jar",
     "Clumps-6.0.0.28.jar",
-    "connectivity-2.4-1.16.5.jar",
     "ferritecore-2.1.1-forge.jar",
     "modernfix-forge-5.18.0+mc1.16.5.jar",
     "entitycollisionfpsfix-1.16-1.0.1.jar",
@@ -108,6 +107,10 @@ CLIENT_MODS = {
     "out_of_sight-1.16.4-1.0.1.jar": "skips client-side rendering",
     "selene-1.16.5-1.9.0.jar": "config UI library (screen classes)",
     "lazydfu-0.1.3.jar": "faster client boot",
+    "connectivity-2.4-1.16.5.jar":
+        "connected textures render only on the client; owner 2026-12-23: "
+        "\"connectivity e degeaba in server\" -- OUT of the server folder, "
+        "kept for the players' client packs",
 }
 
 # Named by the owner, cannot run on a dedicated server, with the proof.

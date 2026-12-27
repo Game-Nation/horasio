@@ -1,0 +1,13 @@
+[package]
+name = "oxihybrid-static-store"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Off-heap key->bytes store: static world data lives in Rust, Java reads transiently. The GC-invisible cornerstone (D-011/D-012)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_static_store"
+
+[dependencies]
+# Zero. A library that loads into the JVM must not pull a dependency tree.

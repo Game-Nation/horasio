@@ -1,0 +1,14 @@
+[package]
+name = "oxihybrid-section-arena"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Off-heap chunk-section storage in Rust: the ForgeRust SectionArena/ChunkCompact plan (idea, reimplemented), GC-invisible bytes with stable handles."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_section_arena"
+
+[dependencies]
+# Zero dependencies, same reason as every other kernel: every crate is an
+# attack surface for a library that loads into the JVM.

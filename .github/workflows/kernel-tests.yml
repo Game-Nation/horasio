@@ -23,6 +23,8 @@ name: kernel tests
 
 on:
   push:
+    branches:
+      - "**"
     paths:
       - native/**
       - .github/workflows/kernel-tests.yml
@@ -126,6 +128,70 @@ jobs:
       # experiment with different numbers. The bench re-checks byte parity
       # while timing and exits 1 if the two paths ever disagree, so a wrong
       # vector path is RED here, not a pretty speedup.
+      # section_arena: arena (off-heap block, reused) vs the heap shape
+      # (512 fresh sections per round = the churn a collector must reclaim).
+      # Same byte work, same round count; the printed number is the per-round
+      # cost in microseconds on this runner. Kernel-internal, not a tick claim.
+      - name: section_arena arena vs heap churn (us/round)
+        if: always()
+        run: |
+          # GitHub starts every run step with `bash -e -o pipefail`: the first
+          # grep with no match would abort the step BEFORE the evidence is
+          # published (proven by two red runs with no annotations). set +e
+          # cancels that, and rc carries the real result instead.
+          set +e
+          rc=0
+          cargo test --manifest-path native/Cargo.toml -p oxihybrid-section-arena \
+            --release -- --nocapture bench_arena_vs_heap_churn \
+            > /tmp/arena-bench.log 2>&1 || rc=$?
+          # evidence first: a compile error here shows up as annotations, not
+          # as a log on a blob store this repo cannot read
+          grep -E "error(\[|:)|FAILED|panicked at" /tmp/arena-bench.log | head -3 | while IFS= read -r l; do
+            echo "::error title=arena bench detail::$l"
+          done
+          grep SECTION_ARENA_BENCH /tmp/arena-bench.log | while IFS= read -r l; do
+            echo "::notice title=section_arena bench::$l"
+          done
+          # when the step is red, its tail is the only evidence that reaches us
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=arena bench tail::$(tail -c 700 /tmp/arena-bench.log | tr '\n' ' ')"
+          fi
+          exit $rc
+
+      - name: palette_codec kernel vs trivial (ns/section)
+        run: |
+          set -o pipefail
+          rc=0
+          cargo run --release --manifest-path native/Cargo.toml \
+            -p oxihybrid-palette-codec --example palette_bench \
+            > /tmp/palette-bench.log 2>&1 || rc=$?
+          cat /tmp/palette-bench.log
+          grep PALETTE-BENCH /tmp/palette-bench.log | while IFS= read -r l; do
+            echo "::notice title=palette bench::$l"
+          done
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=palette bench tail::$(tail -c 700 /tmp/palette-bench.log | tr '\n' ' ')"
+            exit "$rc"
+          fi
+          exit 0
+
+      - name: palette pack into arena vs heap (layout A/B)
+        run: |
+          set -o pipefail
+          rc=0
+          cargo run --release --manifest-path native/Cargo.toml \
+            -p oxihybrid-palette-codec --example palette_arena_bench \
+            > /tmp/palette-arena-bench.log 2>&1 || rc=$?
+          cat /tmp/palette-arena-bench.log
+          grep PALETTE-ARENA-BENCH /tmp/palette-arena-bench.log | while IFS= read -r l; do
+            echo "::notice title=palette arena bench::$l"
+          done
+          if [ "$rc" -ne 0 ]; then
+            echo "::error title=palette arena bench tail::$(tail -c 700 /tmp/palette-arena-bench.log | tr '\n' ' ')"
+            exit "$rc"
+          fi
+          exit 0
+
       - name: entity_cull scalar vs sse2 (ns/box)
         run: |
           set -o pipefail

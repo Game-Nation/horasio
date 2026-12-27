@@ -39,6 +39,14 @@ MANIFEST = os.path.join(ROOT, "bench/lineup/plugins.json")
 DEFAULT_DIR = os.path.join(ROOT, "bench/lineup/srv-live/plugins")
 
 
+def _is_zip(path: str) -> bool:
+    try:
+        with open(path, "rb") as fh:
+            return fh.read(2) == b"PK"
+    except OSError:
+        return False
+
+
 def sha1_of(path: str) -> str:
     h = hashlib.sha1()
     with open(path, "rb") as fh:
@@ -90,6 +98,24 @@ def main() -> int:
             continue
         try:
             fetch(url, dest)
+            # Towny 0.96.x (versiunea pentru MC 1.16.*) se publica DOAR ca
+            # .zip ("Towny.Advanced.0.96.7.0.zip"); jar-ul e inauntru. Un
+            # zip salvat ca Towny.jar = "Could not load 'plugins/Towny.jar'"
+            # la fiecare boot (masurat 24-25 dec: api-version 1.19 si forma
+            # gresita, rand pe rand).
+            if url.endswith(".zip") or _is_zip(dest):
+                import zipfile
+                with zipfile.ZipFile(dest) as zf:
+                    inner = [n for n in zf.namelist()
+                             if n.lower().endswith(".jar") and "towny" in n.lower().split("/")[-1]]
+                    if not inner:
+                        inner = [n for n in zf.namelist() if n.lower().endswith(".jar")]
+                    if not inner:
+                        raise RuntimeError("zip fara niciun .jar inauntru")
+                    data = zf.read(inner[0])
+                with open(dest, "wb") as out:
+                    out.write(data)
+                print(f"  unzip    {name}: extras {inner[0]} ({len(data)} bytes)")
         except Exception as exc:  # noqa: BLE001 - any network/disk error is the finding
             print(f"  FAILED   {name}: {exc}")
             failed += 1

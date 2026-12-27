@@ -38,6 +38,18 @@ jobs:
         run: |
           set -euo pipefail
           url=""
+          # 0) CurseForge LATEST via the public cfwidget mirror: ForgeRust
+          #    v1.0.0 shipped 2026-12-21 ("Refresh public README for
+          #    ForgeRust v1.0.0") and the author has granted permission to
+          #    study the code. Newest first; the nebula mirror below stays as
+          #    fallback for when cfwidget or CurseForge is down.
+          u=$(curl -fsSL --retry 2 --max-time 30 \
+                "https://api.cfwidget.com/minecraft/mc-mods/forgerust" 2>/dev/null \
+              | jq -r '(.download.url // empty), (.id // empty)' 2>/dev/null | head -1 || true)
+          if [ -n "${u:-}" ] && [ "$u" != "null" ]; then
+            url="$u"
+            echo "::notice title=forgerust::cfwidget latest: $url"
+          fi
           # 1) The nebula-modpack mirror on GitHub: it vendors the released
           #    jar in its own release assets, which this runner (and the
           #    sandbox's gh) can reach without any CurseForge key. Discovered

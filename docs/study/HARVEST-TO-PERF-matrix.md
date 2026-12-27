@@ -1,6 +1,14 @@
 # HARVEST → PERF: ce am luat de la fiecare proiect și ce e implementat în al nostru (2026-12-21)
 
 Regula: **performanța maximă din fiecare, în proiectul nostru, păstrând modurile și pluginurile.**
+
+## REGULA OWNERULUI (2026-12-23) — BEST-OF-BREED PER FUNCȚIE (D-014)
+
+1. **Pe fiecare ZONĂ (funcție) câștigă CELE MAI BUNĂ implementare din TOATE proiectele** — chiar dacă vine din alt proiect decât restul părților deja adunate în build.
+2. **Dacă un proiect are două chestii OP, iar alt proiect are o versiune MAI BUNĂ pe una dintre ele, intră versiunea mai bună (din al doilea) și cea mai slabă se ÎNLOCUIEȘTE** — nu se adună două pentru aceeași zonă.
+3. **Dacă două sunt egale (OP vs OP): UN SINGUR câștigă per zonă** — nu se iau amândouă doar pentru că sunt din proiecte diferite.
+4. **Fiecare înlocuire se decide cu NUMĂR** (care dă mai bine, intră); fără măsurătoare, nu se înlocuiește nimic.
+5. Exemplu curent: **light** = horizon (18.7%→0.3%) vs soulshale-light → comparație, UNUL câștigă; celălalt nu intră „de rezervă" pe aceeași zonă.
 Coloana „în al nostru" e verificată în cod, nu presupusă.(Clone: `/tmp/harvest` + `/tmp/harvest-all`, SHA în COVERAGE.)
 
 ## A. De la fiecare — matricea
@@ -50,3 +58,38 @@ Coloana „în al nostru" e verificată în cod, nu presupusă.(Clone: `/tmp/har
 | **Pumpkin PR #4638 (read-only, idee)** | batch per-client per-tick, mișcare din tracker, skip lookup când nicio plugină nu ascultă, far-player interval; 1500 jucători 20 TPS pe M4 Pro | ⚠️ batch per-tick = net_stage ✓; skip-lookup = de măsurat în Arclight event path |
 | **Paper (referință config)** | entity <30% din tick, EAR, per-player-mob-spawns | ❌ NU mutăm perf în config (regula ownerului: perf din Rust) |
 | **ForgeRust (ARR, jar decompilat 21-12)** | SectionArena + ChunkCompact (secțiuni off-heap comprimate), trim_process_memory (pagini la OS), worldgen pe DirectByteBuffer, stats `memory_bytes` în fiecare store, single-bridge RegisterNatives | ⚠️ **de reimplementat: arena/compactare de secțiuni + trim** (ținta GC invizibil); worldgen = avem direcția; restul client-side/nepotrivit |
+
+## D-015 (owner, 2026-12-23): PERMISIUNE MAXIMĂ — idei ȘI cod din TOATE proiectele rust + căutare dincolo de listă
+
+Owner: „ia TOT la maxim, idei și cod... nu te limita, caută și alte proiecte față de cele pe care ți-am dat."
+**Granița de licență rămâne lege (regula ownerului, neschimbată):**
+- **MIT / Apache-2.0 / BSD → COD luat direct** (cu NOTICE/CREDITS): Valence (valence_nbt, BVH spatial),
+  FerrumC (Anvil/NBT/LMDB patterns, MIT), Soulshale (Apache), MCHPRS, Spinel, gritmc, BeichenMC, PKMC, PicoLimbo, Bamboo, Feather, Hyperion.
+- **GPL / AGPL / ARR → doar IDEI reimplementate** (curat, fără cod): Pumpkin, Temper, Calcite, SteelMC, Oxide, Coral, Infrarust, ForgeRust, KittyMC(fără licență).
+- „Modificările la motorul nostru" = permisiunea ownerului pentru a primi orice piesă în build-ul nostru Apache-2.0.
+
+### Re-scan (2026-12-23, web) — ce e NOU față de studiul din 21-12:
+1. **Soulshale (Apache-2.0, #20 din timeline) = BENCHMARKUL „LIGHT" DIN LUME:**
+   **47 MiB idle / 304 MiB cu100 jucători / start0.5s / 8–11 ms per tick /155 MiB cu1 jucător** (vs Paper:1366 idle /3003@100 /13.6s).
+   → țintele noastre de „light": RSS@100 = țintă ~1-2GB, boot <10s undeva, ms/tick 8-11 sub sarcă.
+   → **cod Apache: `soulshale-light` deja candidat; ACUM și Open Bukkit Layer (plugins Bukkit în Rust) = de studiat pentru cele14 pluginuri.**
+2. **Valence (MIT, #4):** `valence_nbt` (NBT rapid) + **BVH pentru query-uri spatiale entități** → candidați cod-din-cod (MIT): NBT paths + posibil peste spatial_hash (D-014: comparativ, câștigătorul cu numărul).
+3. **FerrumC (MIT, #8):** neîntreținut (v2 on hold) — idei: LMDB KV pe chunks, Anvil/NBT proprii cu SIMD brut.
+4. **Ferrum = rebrand Pumpkin (GPL)** → read-only, ca Pumpkin.
+5. **Horizon vs Paper (știre măsurată, oct2026):** „Paper a avut tick mediu MAI MIC la fiecare număr de jucători testat; Horizon câștigă la memorie" → cinstit: pe tick, Paper rămâne reperul de bătut — iar noi suntem pe Forge+mods (altă ligă), dar reperul se notează.
+6. Timeline-ul dayssincelastrustmcserver = aceleași22 (Calcite/Beichen6Dec) — **niciun proiect NOU ratat**.
+
+## UPDATE 2026-12-27 (rs-71): audit API — deblocate + corectate
+
+| Proiect | Licență reală (API) | Ce luăm acum |
+|---|---|---|
+| MCHPRS | **MIT** (era „GPL-class") | **COD**: redstone engine, plot-per-thread, net batch |
+| Hyperion | **Apache-2.0** (era „check") | **COD**: scheduler, profiled runtime |
+| gritmc / Spinel / PKMC | MIT / Apache / MIT (era „check") | **COD**: idei live din cod |
+| CactusMC | **MPL-2.0** | COD per-fișier cu notice |
+| Pumpkin | **GPL-3.0** (era „MIT copyable") | COBORÂT la idei-only (chunk/light = idei) |
+| Horizon (nou) | **MIT** (horizon-rust/horizon) | COD candidat: worldgen parity, upgrade saves |
+| Calcite | AGPL | idei (claims −56% CPU/−71% RAM = ținte de bătut) |
+
+Decizie D-015 (owner): zonele parțiale ne-deținute = libere; complaint→replace; GPL/AGPL rămân
+idei-only (legal, nu „înlocuim mai târziu"). Audit complet: LICENSE-AUDIT-2026-12-27.md.

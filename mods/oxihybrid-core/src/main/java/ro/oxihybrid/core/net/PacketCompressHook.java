@@ -693,4 +693,34 @@ public final class PacketCompressHook {
         }
         return sb.toString();
     }
+
+    /**
+     * The gate's redirect target (OxiAgent, 2026-12-22): the same contract the
+     * mixin handler had -- count the entry, try the native path, and on every
+     * negative or thrown outcome hand the byte[] back to the JDK's own
+     * {@code Deflater.deflate}, so a gate that cannot help still cannot hurt
+     * the connection. {@code shadowMatches=true} is not laziness: the agent
+     * replaces the instruction whose receiver IS the encoder's own Deflater by
+     * bytecode construction, so the identity the mixin checked with a shadow
+     * field holds here by construction.
+     */
+    public static int redirectFromAgent(java.util.zip.Deflater self, byte[] dst) {
+        markApplied();
+        try {
+            sawPacket(dst.length);
+        } catch (Throwable ignored) {
+            // Counting may never be the reason a packet fails.
+        }
+        final int n;
+        try {
+            n = deflateFromDeflater(self, dst, 0, dst.length, true);
+        } catch (Throwable t) {
+            declinedWithThrowable(t);
+            return self.deflate(dst);
+        }
+        if (n < 0) {
+            return self.deflate(dst);
+        }
+        return n;
+    }
 }

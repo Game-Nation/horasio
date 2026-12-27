@@ -4,6 +4,7 @@ members = [
     "kernels/host",
     "kernels/spatial_hash",
     "kernels/stove_cook",
+    "kernels/static_store",
     "kernels/afk_idle",
     # kernels/light: out of the workspace build until it compiles under the
     # mod-jar clippy step (it breaks scripts/build.sh; not on any tick path).
@@ -17,6 +18,24 @@ members = [
     # positions, which is the shape that makes Rust win instead of losing to
     # JNI crossing cost (see spatial_hash at 0.59x for the losing shape).
     "kernels/cramming",
+    # section_arena is the ForgeRust SectionArena/ChunkCompact plan,
+    # reimplemented as an idea: chunk-section bytes live off-heap, GC-invisible,
+    # with stable handles, compact and trim. Nothing here touches a tick path;
+    # the win it targets is old-gen GC work on a 24-hour server.
+    "kernels/section_arena",
+    # light_pool (kernel #19, de la agentul paralel, tag harness-rust-33):
+    # grila de lumina thread_local, un byte[4096] in si afara, zero alocari,
+    # 1.47 ms/tick la 64 sectiuni pe 2 nuclee (masurat, nu promisiune).
+    "kernels/light_pool",
+    # palette_codec (kernel #20, din FerrumC MIT + BeichenMC world model --
+    # docs/study/): codecul bit-exact al paletelor de sectiune 1.16.5
+    # (regula fara span, bits>=4, direct 13 la blocuri). Fundatia caii de
+    # sav/load: unpack/pack fara alocari, paritate vs oracle brutefort.
+    "kernels/palette_codec",
+    # heightmap_codec (kernel #21, regulile din FerrumC/BeichenMC): 7 harti x
+    # 256 inaltimi, 9 biti fara span (7 valori/long, 37 longi) -- urmatorul
+    # tip de pe calea de sav 1.16.5, citit dupa TIP ca si paletele.
+    "kernels/heightmap_codec",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",

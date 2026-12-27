@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rezultate — toate hibridele 1.16.5, cu și fără Rust</title>
+<link rel="icon" type="image/png" href="/img/logo.png">
 <meta name="description" content="Clasamentul serverelor hibride Minecraft 1.16.5: cost CPU per jucător, TPS, timp de tick, RAM, timp de pornire. Fiecare rând are rulări repetate și intervalul, nu o singură cifră.">
 <style>
 :root{
@@ -24,12 +25,15 @@ a{color:inherit}
   background:rgba(10,13,18,.82);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;gap:24px;height:62px}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:16.5px;letter-spacing:-.02em;margin-right:auto;text-decoration:none}
+.brand-logo{width:26px;height:26px;border-radius:6px;box-shadow:0 0 12px rgba(247,76,0,.45)}
 .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--rust);box-shadow:0 0 14px var(--rust)}
 .nav a.lnk{color:var(--dim);text-decoration:none;font-size:13.5px;font-weight:600;white-space:nowrap}
 .nav a.lnk:hover{color:var(--fg)}
 .nav a.lnk[aria-current]{color:var(--accent)}
 @media(max-width:900px){.nav a.lnk.hide-sm{display:none}}
 .hero{padding:58px 0 4px}
+.hero-art{margin:0 0 26px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.hero-art img{display:block;width:100%;height:auto}
 h1{font-size:clamp(30px,5vw,52px);line-height:1.06;letter-spacing:-.04em;margin:0 0 14px;font-weight:800}
 h1 .grad{background:linear-gradient(100deg,#3ddc84,#4da3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lede{font-size:clamp(16px,2vw,19px);color:var(--fg2);max-width:64ch;margin:0 0 8px;line-height:1.55}
@@ -188,7 +192,7 @@ h2 .n{font-size:.72em}
 </head>
 <body>
 <nav class="nav"><div class="wrap">
-  <a class="brand" href="/">⛏ OxiHybrid</a>
+  <a class="brand" href="/"><img class="brand-logo" src="/img/logo.png" alt="OxiHybrid logo" width="26" height="26">OxiHybrid</a>
   <a href="/server.html">Serverul</a>
   <a href="/" aria-current="page">Rezultate</a>
   <a href="/detalii.html">Detalii</a>
@@ -198,7 +202,7 @@ h2 .n{font-size:.72em}
 </div></nav>
 <header class="wrap">
   <h1>Toate hibridele 1.16.5,<br>cu și fără Rust, pe aceeași masă.</h1>
-  <p class="stamp">rulat pe 2026-12-21 · 2 celule · 2 clasate · pagina se regenerează din CSV</p>
+  <p class="stamp">rulat pe 2026-12-22 · 2 celule · 2 clasate · pagina se regenerează din CSV</p>
   <p class="lede">
     Fiecare server a rulat de trei ori, în aceleași condiții: aceeași lume plată,
     același heap, aceiași 30 de boți, aceeași fereastră de măsurare. Bara e
@@ -241,7 +245,7 @@ h2 .n{font-size:.72em}
   </div>
   <div class='rule bad'><b>Regula: OxiHybrid trebuie să bată tot</b><p>Build-ul nostru nu e în măsurătoare, deci regula <b>nu</b> e îndeplinită — nu pentru că e mai lent, ci pentru că nu a rulat. Nu se poate câștiga o cursă la care nu ai fost.</p></div>
   <div class='tldr'><b>Cu modurile instalate</b><p>Nicio rulare cu moduri încă. Lista se ia din <code>tools/ci/modlist.txt</code>.</p></div>
-  <p class="verdict">Cel mai ieftin per jucător, din datele de azi: <b>CatServer 1d8d6313 fără Rust</b> cu 0.13 % CPU per jucător (interval 0.13–0.13, 1 rulări). Barele gri deschis arată intervalul, nu doar mediana: dacă intervalele a două rânduri se suprapun, ordinea dintre ele nu e susținută de date.<br><b>Ce a schimbat Rust</b>, per server: CatServer 1d8d6313: 0.13 → 0.15 % (+15 % CPU mai scump, intervale separate).<br><b>Niciun server nu a devenit măsurabil mai ieftin cu Rust.</b> Nici măcar unde mediana a scăzut: diferența e mai mică decât împrăștierea dintre rulările aceleiași configurări, deci nu se poate spune că vine de la Rust. În runda asta modul nu a intrat în calea fierbinte — vezi <code>/rust.html</code> pentru ce ar trebui să facă.</p>
+  <p class="verdict">Cel mai ieftin per jucător, din datele de azi: <b>CatServer 1d8d6313 cu Rust</b> cu 0.15 % CPU per jucător (interval 0.15–0.15, 1 rulări). Barele gri deschis arată intervalul, nu doar mediana: dacă intervalele a două rânduri se suprapun, ordinea dintre ele nu e susținută de date.<br><b>Ce a schimbat Rust</b>, per server: CatServer 1d8d6313: 0.25 → 0.15 % (-40 % CPU mai ieftin, intervale separate).</p>
   <div class="split">
     <div>
       <b>Timp până la „Done” (mediană, 3 rulări)</b>
@@ -256,7 +260,7 @@ h2 .n{font-size:.72em}
       e de 0,2 GB, adică sub o rundă de GC.</p>
     </div>
   </div>
-  <div class="grp"><div class="gnm">CatServer 1d8d6313</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:100.0%"></div><div class="range" style="left:100.0%;width:0.6%"></div></div><div class="val"><b>0.15 %</b><span>0.15–0.15 · 1 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:86.7%"></div><div class="range" style="left:86.7%;width:0.6%"></div></div><div class="val"><b>0.13 %</b><span>0.13–0.13 · 1 rulări</span></div></div></div>
+  <div class="grp"><div class="gnm">CatServer 1d8d6313</div><div class="bar"><div class="nm">cu Rust<small>+mod Rust</small></div><div class="track"><div class="fill fill rust" style="width:60.0%"></div><div class="range" style="left:60.0%;width:0.6%"></div></div><div class="val"><b>0.15 %</b><span>0.15–0.15 · 1 rulări</span></div></div><div class="bar"><div class="nm">fără Rust<small>fără mod</small></div><div class="track"><div class="fill fill" style="width:100.0%"></div><div class="range" style="left:100.0%;width:0.6%"></div></div><div class="val"><b>0.25 %</b><span>0.25–0.25 · 1 rulări</span></div></div></div>
   <div class="honest">
     <b>Ce înseamnă (și ce nu) cifrele astea</b>
     <p><b>Boții nu sunt jucători.</b> Un bot intră, ține conexiunea și răspunde la
@@ -286,18 +290,18 @@ h2 .n{font-size:.72em}
   <table>
     <thead><tr><th>Server</th><th>Varianta</th><th>Jucători</th><th>CPU %/jucător</th>
     <th>TPS (5s)</th><th>Overrun-uri</th><th>Pornire s</th><th>RAM MB</th><th>Rulări</th></tr></thead>
-    <tbody><tr><td>CatServer 1d8d6313</td><td>fără Rust</td><td class='n'>100 / 2</td><td class='n'>0.13</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>22</td><td class='n'>1601</td><td class='n'>1</td></tr><tr><td>CatServer 1d8d6313</td><td>cu Rust</td><td class='n'>100 / 1</td><td class='n'>0.15</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>36</td><td class='n'>1637</td><td class='n'>1</td></tr></tbody>
+    <tbody><tr><td>CatServer 1d8d6313</td><td>cu Rust</td><td class='n'>100 / 0</td><td class='n'>0.15</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>28</td><td class='n'>1601</td><td class='n'>1</td></tr><tr><td>CatServer 1d8d6313</td><td>fără Rust</td><td class='n'>100 / 2</td><td class='n'>0.25</td><td class='n'>20.0</td><td class='n'>0</td><td class='n'>36</td><td class='n'>1628</td><td class='n'>1</td></tr></tbody>
   </table>
   </div>
   <p class="note">
-    Datele brute: <code>bench/lineup/2026-12-21/raw.csv</code> în repository, plus
+    Datele brute: <code>bench/lineup/2026-12-22/raw.csv</code> în repository, plus
     log-ul fiecărei celule. O celulă are nevoie de <b>două rulări reușite</b> ca
     să fie clasată; cu una singură apare ca „neclasat”, pentru că o rulare nu
     are interval.
   </p>
 </main>
 <footer><div class="wrap">
-  Generat din <code>bench/lineup/2026-12-21/raw.csv</code> — nu scris de mână. Ultima generare: 2026-12-21.
+  Generat din <code>bench/lineup/2026-12-22/raw.csv</code> — nu scris de mână. Ultima generare: 2026-12-22.
 </div></footer>
 </body>
 </html>

@@ -110,6 +110,16 @@ public final class NativeLibrary {
      */
     public static native int packetBound(int inputLen);
 
+    /**
+     * The whole section-arena surface in one opcode-dispatched call: off-heap
+     * chunk-section storage with stable handles (the ForgeRust plan,
+     * reimplemented). Returns {@code >= 0} on success (created id, new handle,
+     * byte count, moved count or new capacity) and {@code < 0} on refusal.
+     * {@code arg} is the arena id, or {@code (id << 32) | handle} for the ops
+     * that take both.
+     */
+    public static native long sectionArena(int op, long arg, byte[] data, int[] out);
+
     // ---------------------------------------------------------------------
     // State the performance kernels need. Deliberately not a getter chain:
     // three fields and one counter, because a fallback that is never counted is
@@ -173,4 +183,22 @@ public final class NativeLibrary {
      * @return 0 on success, negative on refusal (the caller keeps its own light data).
      */
     public static native int lightPropagate(byte[] opaque, byte[] light, int dx, int dy, int dz);
+
+    // THE OFF-HEAP STORE (static_store, door 2 in docs/RUST-STATUS.md C).
+    // The Rust side has exported every one of these since aac8bd1
+    // (native/kernels/static_store/src/jni.rs) and NOTHING on the Java side
+    // had ever named them -- the exports were dormant, the store had zero
+    // call sites, and "off-heap" existed only in prose. Declaring them here
+    // is what makes the first live put/get possible; the self-test drives
+    // init -> put -> used -> get -> clear on real bytes at boot, and the
+    // receipt prints "static_store: used=..." so the number reaches RAPORT.
+    public static native int storeInit(long capacity);
+    public static native int storePut(long key, java.nio.ByteBuffer src, int len);
+    public static native int storeGet(long key, java.nio.ByteBuffer dst, int dstCap);
+    public static native int storeRemove(long key);
+    public static native int storeEntries();
+    public static native long storeUsed();
+    public static native long storeCapacity();
+    public static native int storeClear();
+    public static native int storeAbiVersion();
 }

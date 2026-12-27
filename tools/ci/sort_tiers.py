@@ -34,7 +34,7 @@ CLIENT_ONLY = {
 
 # Changes how the game does its work rather than what the game contains.
 PERF = {
-    "clumps", "radon", "ferritecore", "modernfix", "connectivity",
+    "clumps", "radon", "ferritecore", "modernfix",
     "entitycollisionfpsfix", "lazydfu", "out_of_sight", "entityculling",
     "rubidium", "oculus", "selene",
 }
