@@ -12,6 +12,11 @@ edition = "2021"
 # version drift. `cargo build` on a machine with a Rust toolchain and nothing
 # else.
 
+[dependencies]
+# Kernel-ul nostru de compresie (rlib, acelasi workspace): zlib-rs in loc de
+# JDK Deflater, cu frame-cache. MIT, din census (pirut/horizon).
+oxihybrid-packet-zlib = { path = "../native/kernels/packet_zlib" }
+
 [[bin]]
 name = "oxi-mc-server"
 path = "src/main.rs"

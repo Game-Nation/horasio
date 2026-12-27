@@ -35,6 +35,9 @@ pub struct Session {
     /// Coalesced outbound frames (the batching pattern from Valence): many
     /// packets, one write syscall. Flushed at dispatch boundaries.
     pub out: Vec<u8>,
+    /// Compression enabled after Set Compression (login 0x03): big frames
+    /// go out through our packet_zlib kernel.
+    pub compressed: bool,
 }
 
 /// The practice zombie: type id from the 1.16.2+ entity registry (the same
@@ -96,12 +99,19 @@ impl Session {
             running: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true)),
             sent_chunks: std::collections::HashSet::new(),
             out: Vec::with_capacity(16 * 1024),
+            compressed: false,
         }
     }
 
     fn send(&mut self, id: i32, body: &[u8]) -> std::io::Result<()> {
-        use crate::proto::frame;
-        let packet = frame(id, body);
+        use crate::proto::frame_zlib;
+        // Compression applies in play state (after Set Compression). Status
+        // frames stay raw.
+        let packet = if self.compressed {
+            frame_zlib(id, body)
+        } else {
+            crate::proto::frame(id, body)
+        };
         if self.out.len() + packet.len() > 262_144 {
             self.flush_out()?;
         }
@@ -229,6 +239,14 @@ impl Session {
                 self.username = name;
                 // Offline mode: the uuid is derived from the name by the same
                 // rule the client uses, so skins and shaders do not fight it.
+                // Set Compression (0x03, login): declares the threshold the
+                // client must use from now on. Our kernel compresses the big
+                // frames (chunks), small ones stay raw -- like vanilla.
+                let mut b = Vec::new();
+                write_varint(&mut b, crate::proto::COMPRESSION_THRESHOLD as i32);
+                self.send(0x03, &b)?;
+                self.compressed = true;
+
                 let uuid = offline_uuid(&self.username);
                 let mut b = Vec::new();
                 write_uuid(&mut b, uuid.0, uuid.1);

@@ -77,9 +77,43 @@ pub fn write_uuid(out: &mut Vec<u8>, most: u64, least: u64) {
     out.extend_from_slice(&least.to_be_bytes());
 }
 
-/// A packet is `VarInt length` then `VarInt id` then the body. No compression:
-/// the threshold is -1, which the client accepts and which means one less thing
-/// between this code and the wire.
+/// Compression threshold for play-state packets (protocol 754: Set
+/// Compression login packet declares it; frames larger than this get a
+/// zlib body prefixed by its VarInt size, smaller stay raw). 256 matches
+/// vanilla's common setting.
+pub const COMPRESSION_THRESHOLD: usize = 256;
+
+/// A packet is `VarInt length` then `VarInt id` then the body. When
+/// compression is on, `frame_zlib` wraps bodies over the threshold with
+/// our kernel (zlib-rs + frame cache); small bodies stay raw, same as
+/// vanilla.
+pub fn frame_zlib(id: i32, body: &[u8]) -> Vec<u8> {
+    if body.len() < COMPRESSION_THRESHOLD {
+        return frame(id, body);
+    }
+    let bound = oxihybrid_packet_zlib::output_bound(body.len());
+    let mut zbuf = vec![0u8; bound];
+    let zlen = match oxihybrid_packet_zlib::deflate(body, &mut zbuf) {
+        Some(n) => n,
+        None => return frame(id, body), // fail-closed: trimitem necomprimat
+    };
+    let mut out = Vec::with_capacity(zlen + body.len() / 8 + 10);
+    // packet length = varint(body-size) + varint(id) + zlib data
+    let inner_len_len = {
+        let mut n = 1;
+        let mut v = body.len() as u32;
+        while v >= 0x80 { v >>= 7; n += 1; }
+        n
+    };
+    let mut inner = Vec::with_capacity(zlen + 5);
+    push_varint(&mut inner, body.len() as i32);
+    push_varint(&mut inner, id);
+    inner.extend_from_slice(&zbuf[..zlen]);
+    push_varint(&mut out, inner.len() as i32);
+    out.extend_from_slice(&inner);
+    out
+}
+
 pub fn frame(id: i32, body: &[u8]) -> Vec<u8> {
     let mut inner = Vec::with_capacity(body.len() + 5);
     write_varint(&mut inner, id);
@@ -152,6 +186,35 @@ mod tests {
         let buf = [0x80u8, 0x80];
         let mut pos = 0;
         assert_eq!(read_varint(&buf, &mut pos), None);
+    }
+
+    #[test]
+    fn frame_zlib_round_trips_through_our_kernel() {
+        // A chunk-sized body: over the threshold, compressed by the kernel,
+        // inflates back byte-exact with the same library.
+        let mut body = Vec::new();
+        for i in 0..4096u32 {
+            body.extend_from_slice(&(i % 251).to_be_bytes());
+        }
+        let pkt = frame_zlib(0x21, &body);
+        // frame: len + [zlib: size varint + id + data]
+        let mut p = 0;
+        let ln = read_varint(&pkt, &mut p).unwrap() as usize;
+        assert_eq!(p + ln, pkt.len());
+        let declared = read_varint(&pkt, &mut p).unwrap() as usize;
+        assert_eq!(declared, body.len());
+        let id = read_varint(&pkt, &mut p).unwrap();
+        assert_eq!(id, 0x21);
+        let mut ubuf = vec![0u8; body.len() + 64];
+        let n = match oxihybrid_packet_zlib::inflate(&pkt[p..], &mut ubuf) {
+            oxihybrid_packet_zlib::Inflated::Done(n) => n,
+            _ => panic!("inflate incomplete"),
+        };
+        assert_eq!(n, body.len());
+        assert_eq!(&ubuf[..n], &body[..]);
+        // small bodies stay raw
+        let small = frame_zlib(0x00, b"hi");
+        assert_eq!(small, frame(0x00, b"hi"));
     }
 
     #[test]
