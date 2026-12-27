@@ -26,29 +26,26 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 20
     steps:
-      - name: RECON (fără modificări, raport în #68)
+      - name: RECON (fara modificari, facts prin ::notice::)
         if: inputs.mode == 'recon'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           set +e
-          {
-          echo "=== RECON LIVE $(date -u) ==="
-          echo "host: $(uname -a)"
-          echo "user: $(whoami) HOME=$HOME pwd=$(pwd)"
-          echo "--- procese java ---"; pgrep -af java | head -8 || echo "niciun java"
-          echo "--- procese gate ---"; pgrep -af oxi-ping-gate | head -4 || echo "niciun gate"
-          echo "--- porturi ---"; (ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ":(25574|25580|25565|42745)" || echo "nimic cunoscut"
-          echo "--- HOME ---"; ls -la "$HOME" | head -40
-          JP=$(pgrep -f 'java' | head -1); [ -n "$JP" ] && echo "cwd java: $(readlink -f /proc/$JP/cwd)" || echo "n/a"
-          for d in "$HOME"/*/plugins "$HOME"/plugins; do [ -d "$d" ] && { echo "PLUGINS $d:"; ls "$d" | head -60; }; done
-          for f in "$HOME"/*/server.properties "$HOME"/server.properties; do [ -f "$f" ] && { echo "$f:"; grep -E "server-ip|server-port" "$f" || true; }; done
-          echo "=== SFÂRȘIT RECON ==="
-          } > /tmp/recon.txt 2>&1 || true
-          cat /tmp/recon.txt
-          # canalul de diag: postez în #68 (paternul din receipts)
-          BODY=$(python3 -c "import json,sys;print(json.dumps({'body':open('/tmp/recon.txt').read()[:60000]}))" 2>/dev/null || echo '{"body":"recon: python lipsa"}')
-          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/68/comments" -d "$BODY" -o /tmp/post.out || true
+          L1="host: $(uname -s -m) | user: $(whoami) | HOME=$HOME"
+          L2="java: $(pgrep -af java | head -2 | tr '\n' ';' | cut -c1-700)"
+          L3="gate: $(pgrep -af oxi-ping-gate | head -2 | tr '\n' ';' | cut -c1-300)"
+          L4="porturi: $((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25580|25565|42745)' | tr '\n' ';' | cut -c1-700)"
+          L5="HOME: $(ls "$HOME" | tr '\n' ';' | cut -c1-900)"
+          JP=$(pgrep -f java | head -1); JCWD=$( [ -n "$JP" ] && readlink -f /proc/$JP/cwd || echo n/a )
+          L6="cwd java: $JCWD"
+          PD=$(ls -d "$HOME"/*/plugins "$HOME"/plugins 2>/dev/null | head -2)
+          L7="plugins dir: $PD"
+          L8="plugins: $(ls "$PD"/*/ 2>/dev/null || ls "$PD" 2>/dev/null | head -60 | tr '\n' ';' | cut -c1-900)"
+          SP=$(ls "$HOME"/*/server.properties "$HOME"/server.properties 2>/dev/null | head -1)
+          L9="server.properties: $SP | ip/port: $(grep -E 'server-ip|server-port' $SP 2>/dev/null | tr '\n' ';')"
+          L10="gov: $(systemctl is-active --quiet minecraft 2>/dev/null && echo systemd-minecraft) $(screen -ls 2>/dev/null | grep -ci Detached 2>/dev/null) screens | mem: $(free -m 2>/dev/null | awk 'NR==2{print $3"/"$2"MB"}') | disk: $(df -h "$HOME" 2>/dev/null | awk 'NR==2{print $4}')"
+          i=0; for L in "$L1" "$L2" "$L3" "$L4" "$L5" "$L6" "$L7" "$L8" "$L9" "$L10"; do
+            i=$((i+1)); echo "::notice title=recon-$i::$L"
+          done
           exit 0
       - name: APPLY (gate final)
         if: inputs.mode == 'apply'
