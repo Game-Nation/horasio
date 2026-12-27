@@ -31,16 +31,16 @@ jobs:
         run: |
           set +e
           : > result.txt
-          # Producer cost alone (no kernel), 3 write styles, 100k and 1M, 25 reps.
-          javac -d out ProducerBench.java >> result.txt 2>&1; rc=$?
+          # Full tick pipeline, arms interleaved in one JVM: java loop vs rust copy+FFI. 100k and 1M, 25 reps.
+          javac -d out PipelineBench.java >> result.txt 2>&1; rc=$?
           if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out ProducerBench 100000 25 >> result.txt 2>&1; rc=$?
+            java --enable-native-access=ALL-UNNAMED -cp out PipelineBench 100000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
           if [ $rc -eq 0 ]; then
-            java --enable-native-access=ALL-UNNAMED -cp out ProducerBench 1000000 25 >> result.txt 2>&1; rc=$?
+            java --enable-native-access=ALL-UNNAMED -cp out PipelineBench 1000000 25 rust/target/release/libcull_rs.so >> result.txt 2>&1; rc=$?
           fi
           # surface the tail as check annotations (log download is unreliable)
-          grep -E "PRODUCER|rror" result.txt | sed 's/^/::notice::/'
+          grep -E "PIPELINE|rror" result.txt | sed 's/^/::notice::/'
           exit $rc
       - name: summary
         if: always()
