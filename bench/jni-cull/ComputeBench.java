@@ -31,6 +31,7 @@ public final class ComputeBench {
         String lib = args.length > 2 ? args[2] : "rust/target/release/libcull_rs.so";
         String mode = args.length > 3 ? args[3] : "java";
         int warm = args.length > 4 ? Integer.parseInt(args[4]) : 5;
+        if (args.length > 5) CHUNK = Integer.parseInt(args[5]);
         Random r = new Random(5);
         double[] d = new double[n], s = new double[n], c = new double[n];
         for (int i = 0; i < n; i++) { d[i] = r.nextDouble() * 4; s[i] = r.nextDouble(); c[i] = r.nextDouble() * 2 - 1; }
@@ -55,10 +56,10 @@ public final class ComputeBench {
             t[q] = (System.nanoTime() - t0) / (double) n;
         }
         java.util.Arrays.sort(t);
-        System.out.printf("COMPUTE mode=%s n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, n, reps, t[reps / 2], k, sink);
+        System.out.printf("COMPUTE mode=%s chunk=%d n=%d reps=%d median %.3f ns/entity; sum %d; sink %d%n", mode, CHUNK, n, reps, t[reps / 2], k, sink);
     }
 
-    static final int CHUNK = 16384;
+    static int CHUNK = 16384;
 
     // "java"/"rust": one call over all n. "javachunk"/"rustchunk": same work split into 16k blocks (cache test).
     static long run(String mode, double[] d, double[] s, double[] c, byte[] hout, MethodHandle h,
