@@ -1181,3 +1181,5 @@
   169.58.65.236, jar fin-final-15 cu mods+kerneluri); pe motorul pur acum exista plugin
   host v1 (comenzi+evenimente join) — Bukkit complet ramane in coada FINAL-FORM.
 - % ~99.9%. NEXT (120): redstone (MCHPRS MIT) sau evenimente plugin suplimentare.
+
+## FIX119 (2026-12-27) — E0596: system_message(&self) -> &mut self (send cere &mut)

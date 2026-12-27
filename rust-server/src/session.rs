@@ -523,7 +523,7 @@ impl Session {
     /// Clientbound 0x0E System Message (wiki.vg 1.16.5: chat 0x0E):
     /// JSON text component + position (1 = system). The JSON is a flat
     /// {"text": "..."} object -- mineflayer and the real client parse it.
-    fn system_message(&self, text: &str) -> std::io::Result<()> {
+    fn system_message(&mut self, text: &str) -> std::io::Result<()> {
         let safe = text.replace('\\', "\\\\").replace('"', "\\\""); 
         let json = format!("{{\"text\":\"{}\"}}", safe);
         let mut b = Vec::new();
