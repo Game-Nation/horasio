@@ -29,3 +29,10 @@ path = "src/bin/ping_gate.rs"
 lto = true
 codegen-units = 1
 panic = "abort"
+# 2026-12-28: the kernel workspace measured 105.659.544 bytes of unstripped .so
+# against a 27.249.252-byte container; `strip = "debuginfo"` took the same build
+# to 4.430.117 bytes (fin-uniune-5) while keeping .symtab, so perf and flamegraphs
+# still print names. Same rule here: the published oxi-mc-server binary is shipped
+# stripped, DWARF stays out of it. `symbols` would be wrong (profiles become
+# addresses); `debuginfo` is the middle ground.
+strip = "debuginfo"
