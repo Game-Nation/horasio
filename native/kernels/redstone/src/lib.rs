@@ -208,3 +208,4 @@ mod tests {
         assert!(!p.is_lit((2,0,0)), "lampa se stinge fara putere");
     }
 }
+// rs-125: touch pentru trigger kernel-tests (diag redstone izolat)

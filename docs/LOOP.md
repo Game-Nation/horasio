@@ -1325,3 +1325,5 @@
 ## START145 (rs-123) — cod PUBLIC MCHPRS (MIT) luat DIRECT: kernel redstone #22 creat (plot-uri, update-ordered BFS, putere 0..=15, torch blink+cooldown, lamp on/off) — 5 teste locale; asteapta CI runners pt cargo test
 
 ## FIX145a (rs-124) — kernel-tests: cargo test picat cu 'no test ran' (loguri blocate, anotatiile fara detalii) -> pas diag redstone izolat cu rc+log-tail in ::notice:: (definitiv citibil din sandbox)
+
+## FIX145b (rs-125) — dispatch 422 pe rs-124 (GitHub inregistreaza yml din default branch pt dispatch) -> touch native/** declanseaza kernel-tests automat pe rs-125 (diag inclus)
