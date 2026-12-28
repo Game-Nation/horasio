@@ -1380,3 +1380,8 @@
 ## START153 (rs-162) — NIVELUL 2: JNI ai_batch + STRATEGIA-NIVEL-2 (viitorul proiectului)
 - JNI aiDecideAll (int[]/byte[] pinned, commit-on-OK, catch_unwind, fail-open) + decl Java + 7 constante AI_*
 - STRATEGIA-NIVEL-2.md: semnare minisign releases, bot harness horizon-ctl-style, multiversion gate, WASM host v2, gate router multi-backend, ABI stabil pe versiuni MC
+
+## DONE153 (rs-163..rs-167) — KERNEL #27 hoppers GREEN + leția diag: loguri în #68
+- decizia de transfer a burlanelor în O trecere zero-alloc: cooldown vanilla 8 (scris in-place, zero stare Rust), pull-priority vanilla, push fallback, idle; 200+ hoppers = 5-10ms/tick în Java azi → decizia în Rust (piesa 2 din 4 a cozii)
+- rs-163/164 FAIL (E0599 .expect pe i32 în testul meu + clippy needless_range_loop) — logurile run-ului mare erau inghițite de infra (EOF) → **hoppers-test.yml dedicat** (model redstone-test): log complet în #68 în 3 linii cauza; rs-166 compilare ok, rs-167 **SUCCESS** (6 teste + clippy -D warnings)
+- NEXT: JNI hoppers + Java decl (ca ai_batch), apoi fizică (#28) și plugin bus
