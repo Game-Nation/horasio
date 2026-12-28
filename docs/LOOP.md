@@ -1396,3 +1396,10 @@
 - JNI (batch pinned arrays, commit-on-OK, catch_unwind, fail-open) + decl Java (7 constante AI_*, 9 PH_*); verify_jni_names 2/2; kernel-tests rs-171 SUCCESS
 - mod-jar: jar SUCCESS (kernelurile noi în .so + simboluri cross-check), bridge EssentialsX success, „real server" = Forge CDN STANDING
 - ȚINTA PROPRIU-RUSĂ (rs-171): «tot ce e mai bun din toate proiectele Rust → mulți jucători pe host prost cu mods+plugins nemodificate, fără probleme» — multiplicatorii activabili: ai 2-3×, hoppers 2-3×, physics skip (ferme), lumină 12-28×; NEXT: hoppers JNI + call-site-urile + plugin bus + A/B măsurat
+
+## DONE156 (rs-173..rs-176) — BOTUL DE EXPERIMENTE pornit pe hibrid + probes publice (onest: iterație la numere)
+- place_probe #2 creat: botul PUNE blocuri (ids vanilla reale) cu confirmare AUTORITATĂ de la server (block_change cu id-ul nostru la poziția noastră) + latenta p50/p95/max; wiring start/stop în hold.js
+- hold.yml: inputuri dispatch place_probe/action_probe → env BOT_PLACE_PROBE/BOT_ACTION_PROBE + step care publică statisticile probes în #68 (canal garantat, artefactele blocate de infra EOF)
+- HOLD SUPREM CU PROBE ×2 SUCCESS: run 52372546227 (100 boti, 2 jars, boot 94-95s, pluginuri pe server) + run 52375789150 (30 boti, 60s) — mods+plugins FUNCTIONALE dovedit din nou
+- PRIMELE numere probes în #68: ACTION_PROBE attempts=2-3/shard, confirmed=0, failed=2 (ack de dig pe hibrid = neconfirmat în 8s — iterație la calea ack), PLACE_PROBE fără stats (print doar la stop — debug)
+- NEXT (157): ACK_DIAG în #68 (packet shapes reale), fix confirmare dig (event name/fields pe hibrid), print PLACE la fiecare confirm, apoi cifre latenta gameplay write = testul suprem complet
