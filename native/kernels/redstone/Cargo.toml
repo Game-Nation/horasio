@@ -1,0 +1,6 @@
+[package]
+name = "redstone"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Redstone tick engine — clean-room pe pattern-urile MCHPRS (MIT): plot-uri pe thread, update-ordered, cu copyright atribuit in README."

@@ -36,6 +36,10 @@ members = [
     # 256 inaltimi, 9 biti fara span (7 valori/long, 37 longi) -- urmatorul
     # tip de pe calea de sav 1.16.5, citit dupa TIP ca si paletele.
     "kernels/heightmap_codec",
+    # redstone (kernel #22, rs-123): clean-room pe PATTERN-urile MCHPRS (MIT,
+    # atribuit): plot-uri, update-ordered BFS, putere 0..=15, torch blink,
+    # lamp on/off. Functii pure + 5 teste; wiring jar = call-site ulterior.
+    "kernels/redstone",
     "kernels/clumps_xp",
     "kernels/tick_budget",
     "kernels/tick_loop",
