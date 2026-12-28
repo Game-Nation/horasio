@@ -24,6 +24,9 @@ jobs:
           echo "::notice title=java::$(pgrep -af 'java.*live-server' | head -1 | cut -c1-200)"
           echo "::notice title=ports::$((ss -tlnp 2>/dev/null || netstat -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-300)"
           echo "::notice title=props::$(grep -E 'server-ip|server-port' /home/mcrunner/live-server/server.properties 2>/dev/null | tr '\n' ';')"
+          echo "::notice title=bootlog::$(tail -c 500 /home/mcrunner/live-server/live.log 2>/dev/null | tr '\n' ';' | cut -c1-500)"
+          echo "::notice title=uptime::java pid $(pgrep -f 'java.*live-server' | head -1) etime=$(ps -o etime= -p $(pgrep -f 'java.*live-server' | head -1) 2>/dev/null)"
+          echo "x"
           echo "::notice title=gate::$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)"
           exit 0
       - name: APPLY
