@@ -1309,3 +1309,5 @@
 ## FIX141b (rs-114) — '%d format: a real number required, not str': '100% castigator' literal = format specifier in notes -> fixat (100 la 100); rerun bundle
 
 ## FIX141c (rs-115) — publicarea mutată în make_bundle.py (create-or-view + upload + verify, toate rc-urile în notices); workflow publish = fallback never-fatal
+
+## FIX141d (rs-116) — NameError sh (def sh nested in main din refactor) -> make_bundle.py rescris curat (assemble/notes/publish module-level)

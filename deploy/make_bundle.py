@@ -1,29 +1,26 @@
 #!/usr/bin/env python3
-"""Asambleaza OxiRP TOT-IN-1 (rs-112): bins Rust + hybrid fin-final-15 + 19 mods
-+ 43 pluginuri finale (54 minus cele 11 scoase) + deploy kit. Decizii owner blocate."""
+"""Asambleaza OxiRP TOT-IN-1 (rs-115): bins Rust + hybrid fin-final-15 + 19 mods
++ 43 pluginuri finale (54 minus cele 11 scoase) + deploy kit + publicare release."""
 import hashlib, json, os, shutil, subprocess, tarfile, traceback
 
 GHR = os.environ.get("GITHUB_REPOSITORY", "Game-Nation/horasio")
+EXCLUDE = {
+    "Clearlag.jar", "EssentialsXChat-2.20.1.jar", "FindPlayer-1.2.jar",
+    "HolographicDisplays.jar", "MyCommand.jar", "nuvotifier-2.7.2.jar",
+    "PixelMOTD-9.4.1-SNAPSHOT.jar", "PlugManX-2.4.1.jar", "Resources-2.7.0.jar",
+    "spark-1.10.92-bukkit.jar", "worldedit-bukkit-7.2.16.jar",
+}
 
 
-def main():
-    EXCLUDE = {
-        "Clearlag.jar", "EssentialsXChat-2.20.1.jar", "FindPlayer-1.2.jar",
-        "HolographicDisplays.jar", "MyCommand.jar", "nuvotifier-2.7.2.jar",
-        "PixelMOTD-9.4.1-SNAPSHOT.jar", "PlugManX-2.4.1.jar", "Resources-2.7.0.jar",
-        "spark-1.10.92-bukkit.jar", "worldedit-bukkit-7.2.16.jar",
-    }
+def sh(*cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    print(r.stdout[-1200:])
+    print(r.stderr[-1200:])
+    print("::notice title=sh-rc%d::%s" % (r.returncode, " ".join(cmd[:4])))
+    return r.returncode
 
 
-    def sh(*cmd):
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        print(r.stdout[-1200:])
-        print(r.stderr[-1200:])
-        rc = r.returncode
-        print("::notice title=sh-rc%s::%s" % (rc, " ".join(cmd[:4])))
-        return rc
-
-
+def assemble():
     for d in ("B/bin", "B/hybrid", "B/mods", "B/plugins", "B/deploy", "B/scripts"):
         os.makedirs(d, exist_ok=True)
 
@@ -57,13 +54,13 @@ def main():
     os.chmod("B/scripts/adauga-6-noi.sh", 0o755)
 
     readme = (
-        "# OxiRP TOT-IN-1 v1.0 (rs-112) — cel mai light server cu mods+pluginuri din lume\n\n"
+        "# OxiRP TOT-IN-1 v1.0 (rs-115) — cel mai light server cu mods+pluginuri din lume\n\n"
         "- bin/ — motor Rust pur: oxi-mc-server + oxi-ping-gate (ping 0.108 ms) + oximc-launcher.jar\n"
         "- hybrid/ — oxihybrid-core-0.1.0.jar (fin-final-15: 22 kerneluri Rust + 19 .so, 100/100 hold x6)\n"
-        f"- mods/ — {nmods} mods originale ale ownerului (nemodificate)\n"
-        f"- plugins/ — {kept} pluginuri finale (54 minus {removed} scoase; zero duplicate; LAG-AUDIT 12 clase)\n"
+        "- mods/ — " + str(nmods) + " mods originale ale ownerului (nemodificate)\n"
+        "- plugins/ — " + str(kept) + " pluginuri finale (54 minus " + str(removed) + " scoase; zero duplicate; LAG-AUDIT 12 clase)\n"
         "- deploy/ — deploy-final.sh + ghid + checklist; scripts/adauga-6-noi.sh pentru cele 6 big-league\n\n"
-        "Dovezi: census 31 proiecte Rust-MC (rs-111), D-012 Mohist+Rust castigator (board 100%),\n"
+        "Dovezi: census 31 proiecte Rust-MC (rs-111), D-012 Mohist+Rust castigator (board 100 la 100),\n"
         "LEVEL-RUST, BENCH-INDEX, DECIZIE-FINALA, CE-MAI-MUTAM-RUST. Fiecare numar cu run public (#68).\n"
         "Regula VPS: folder vechi = backup + sters; montare = SERVER-FINAL-DEPLOY.md (4 pasi).\n"
     )
@@ -74,37 +71,16 @@ def main():
 
     h = hashlib.sha256(open("/tmp/OxiRP-tot-in-1-linux.tar.gz", "rb").read()).hexdigest()[:16]
     print("BUNDLE: mods=%d plugins_kept=%d removed=%d sha256=%s" % (nmods, kept, removed, h))
+    return h
 
-    notes = (
-        "## OxiRP TOT-IN-1 v1.0 (rs-112, 2026-12-28)\n"
-        "- **bin/**: oxi-mc-server (motor Rust pur, FINAL-FORM) + oxi-ping-gate (0.108 ms) + launcher\n"
-        "- **hybrid/**: fin-final-15 = oxihybrid-core-0.1.0.jar 22.5 MB (22 kerneluri, 100/100 hold x6, board 100 la 100 castigator) + sha256\n"
-        "- **mods/**: %d jar-uri originale owner (nemodificate)\n"
-        "- **plugins/**: %d finale (54 minus %d scoase conform FINAL-PLUGIN-CHECKLIST; zero duplicate; LAG-AUDIT 12 clase)\n"
-        "- **deploy/** + scripts: montare pe VPS in 4 pasi; folder vechi = backup+sters (regula owner)\n"
-        "- script cele 6 adaugate: FAWE/CoreProtect/DiscordSRV/Plan/Jobs/AutoPickup\n"
-        "- **Dovada maximului**: census 31 proiecte Rust-MC verificate (rs-111: +2 noi excluse cu motiv), D-012 confirmat din board benchmark, licente auditate (GPL=idei-only), fiecare numar cu run public\n"
-        "- sha256 arhiva: %s\n" % (nmods, kept, removed, h)
-    )
-    open("/tmp/notes.md", "w").write(notes)
-    print("NOTES OK")
-
-if __name__ == "__main__":
-    try:
-        main()
-    except Exception:
-        tb = traceback.format_exc()[-1800:].replace("\n", "; ")
-        print("::notice title=EXCEPTIE::" + tb)
-        raise
 
 def publish():
-    """Publica release-ul tot-in-1-1.0 (toate rc-urile ca ::notice::)."""
     tag = "tot-in-1-1.0"
     sha = os.environ.get("GITHUB_SHA", "main")
     rc = sh("gh", "release", "view", tag, "-R", GHR)
     if rc != 0:
         rc = sh("gh", "release", "create", tag, "-R", GHR, "--target", sha,
-                "--title", "OxiRP TOT-IN-1 v1.0 - Rust maxim + hybrid castigator + mods + 43 pluginuri",
+                "--title", "OxiRP TOT-IN-1 v1.0 — Rust maxim + hybrid castigator + mods + 43 pluginuri",
                 "--notes-file", "/tmp/notes.md")
         print("::notice title=create-rc::%d" % rc)
     rc = sh("gh", "release", "upload", tag, "-R", GHR, "/tmp/OxiRP-tot-in-1-linux.tar.gz", "--clobber")
@@ -119,9 +95,26 @@ def publish():
         print("::notice title=release-verify-err::" + str(e)[:200])
 
 
+def notes(h):
+    txt = (
+        "## OxiRP TOT-IN-1 v1.0 (rs-115, 2026-12-28)\n"
+        "- **bin/**: oxi-mc-server (motor Rust pur, FINAL-FORM) + oxi-ping-gate (0.108 ms) + launcher\n"
+        "- **hybrid/**: fin-final-15 = oxihybrid-core-0.1.0.jar 22.5 MB (22 kerneluri, 100/100 hold x6, board 100 la 100 castigator) + sha256\n"
+        "- **mods/**: jar-uri originale owner (nemodificate)\n"
+        "- **plugins/**: finale (54 minus cele 11 scoase conform FINAL-PLUGIN-CHECKLIST; zero duplicate; LAG-AUDIT 12 clase)\n"
+        "- **deploy/** + scripts: montare pe VPS in 4 pasi; folder vechi = backup+sters (regula owner)\n"
+        "- script cele 6 adaugate: FAWE/CoreProtect/DiscordSRV/Plan/Jobs/AutoPickup\n"
+        "- **Dovada maximului**: census 31 proiecte Rust-MC verificate (rs-111: +2 noi excluse cu motiv), D-012 confirmat din board benchmark, licente auditate (GPL=idei-only), fiecare numar cu run public\n"
+        "- sha256 arhiva: " + h + "\n"
+    )
+    open("/tmp/notes.md", "w").write(txt)
+    print("NOTES OK")
+
+
 if __name__ == "__main__":
     try:
-        main()
+        h = assemble()
+        notes(h)
         publish()
     except Exception:
         tb = traceback.format_exc()[-1800:].replace("\n", "; ")
