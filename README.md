@@ -20,8 +20,8 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 
 <img src="site/img/hero-rust-server.png" alt="OxiHybrid — server Minecraft în Rust" width="100%">
 
-**Motor Rust pur (OxiMC + ping gate) · 21 kerneluri în workspace · paritate vs oracle pe fiecare**
-**+ hibridul jar `oxihybrid-core` cu 19 biblioteci native (lane paralel, agentul-2)**
+**Motor Rust pur (OxiMC + ping gate + limbo) · 25 kerneluri în workspace · paritate vs oracle pe fiecare**
+**+ hibridul jar `oxihybrid-core` cu 23 biblioteci native (lane paralel, agentul-2)**
 
 </div>
 
@@ -41,7 +41,7 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 | Streaming la mers | chunks la cerere, CPU <10% | TPS 5 la explorare | clasa rezolvată | rs-61 |
 | Sisteme la join | **4 write-syscalls** (batch Valence-style) | ~106 | **26×** | rs-58 |
 
-**Status: ~99.8% funcțional** — motorul Rust: compresie kernel, lume persistentă (Anvil), combat,
+**Status: ~99.9% funcțional** — motorul Rust: compresie kernel, lume persistentă (Anvil), combat,
 tick 20 TPS, streaming, 50/100 boti verde. Piesele rămase: worldgen wiring → redstone → mods native.
 Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 **Catalogul complet al optimizărilor** (fiecare cu sursa, testul și numărul ei): [docs/OPTIMIZARI.md](docs/OPTIMIZARI.md).
@@ -81,7 +81,7 @@ client Forge 1.16.5
 [oxi-ping-gate]  Rust: răspunde ping sub ms, forward login brut     ← înlocuiește JVM-ul la poartă
    ▼
 [oxi-mc-server]  Rust: tick 20 TPS · compresie zlib-rs (frame cache)
-   │               lume: Anvil-NBT în Rust (salvare atomică)          ← 21 kerneluri în workspace
+   │               lume: Anvil-NBT în Rust (salvare atomică)          ← 25 kerneluri în workspace
    ▼
 [oxihybrid-core jar]  lane paralel: JNI către 19 .so — mods + 14 pluginuri Bukkit, nemodificate
 ```
@@ -120,7 +120,7 @@ cel mai light și cel mai performant, cu cât mai mulți jucatori și FĂRĂ lag
 - **Dovezile sunt publice**: fiecare afirmație de mai sus are run GitHub Actions,
   raport pe issue #68 și rând în docs/BENCH-INDEX.md. Nimic nu rămâne doar promis.
 - **Termen**: până la **2027-01-16**, cum a cerut ownerul. Starea de azi: motorul Rust
-  (OxiMC + gate + 21 kerneluri) are compresie kernel și salvarea lumii în Anvil-Rust
+  (OxiMC + gate + 25 kerneluri) are compresie kernel și salvarea lumii în Anvil-Rust
   funcționale end-to-end, dovedite cu client real.
 
 ---
@@ -170,7 +170,12 @@ extrasă: `NoSuchMethodError: ImmutableMap.toImmutableMap`, bisect pornit).
 | section_arena | off-heap arena | **în jar + boot-proof** | 2.80–2.87× vs heap |
 | palette_codec | codecul 1.16.5 din FerrumC | **în jar + boot-proof** | paritate 4096×7 bitwidths |
 | umbra (SectionShadow) | kernelul citește lumea vie | **în jar** | contoare la primul boot verde |
-| spatial_hash · worldgen_noise · light · long_map · tick_budget · tick_loop · packet_admit · clumps_xp · stove_cook | compilate, nefire | COMPILED | cargo test ✓ |
+| light | înapoi în workspace+jar (rs-133/140, cauza veche manual_unwrap_or fixată) | LIVE în jar | kernel-tests SUCCESS rs-139/140 |
+| spatial_hash · long_map · tick_budget · tick_loop · packet_admit · clumps_xp · stove_cook · worldgen_noise | TOATE cu teste în CI (long_map 15, spatial_hash 22, stove_cook 3) | TESTED | kernel-tests SUCCESS |
+| redstone (#22, MCHPRS MIT) | motor în jar + JNI registry 7 simboluri | LIVE în jar | redstone-test SUCCESS rs-136/138, 10 teste |
+| light_full (#23, Starlight idees-only) | sky+block complet, oracle Dijkstra 30 lumi random | în jar | kernel-tests SUCCESS rs-143 |
+| gc_free (#24) | pool off-heap, ZERO alocări stare stabilă (100k cicluri delta=0) | în jar | kernel-tests SUCCESS rs-148 |
+| limbo (#25, PicoLimbo MIT) | holding pen pe gate, zero JVM/zero GC pe sesiune | în motor | kernel-tests SUCCESS rs-153 |
 
 ## Arhitectura
 
