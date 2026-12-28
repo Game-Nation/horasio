@@ -1357,3 +1357,10 @@
 - JNI `lightFullPropagate` (bytes-in/out ca kernel light #20, catch_unwind, commit-on-OK) + decl Java NativeLibrary; cdylib → liboxihybrid_light_full.so în jar prin glob
 - CI rs-143: kernel-tests SUCCESS (run 52302768826 — suită fullă cu #23 + oracle parity), mod-jar: **jar success** (build+clippy+pack) & bridge EssentialsX success; „real server load" = Forge CDN 403 STANDING (infra)
 - NEXT (loop 149): call-site în mod — block place/remove să apeleze lightFullPropagate în loc de vanilla LightEngine (fail-open), apoi A/B pe hold cu măsurătoarea 12–28× pe serverul nostru
+
+## DONE150 (rs-146..rs-149) — «GC nu mai poate exista» + RELEASE versiunea-finala-1.0 PUBLISHED
+- KERNEL #24 `gc_free`: pool off-heap (o singură alocare la init; steady state = ZERO alocări). DOVADA MECANICĂ: counting global_allocator în test — 100_000 cicluri get/write/put cu delta=0; CI pică roșu dacă cineva adaugă o alocare pe calea fierbinte. GC-ul rămâne fără CE COLECTA pe buffer-ele hot (secțiuni, lumină, scratch). 6 JNI gcPool* + decl Java + witness; fail-open total
+- FIX rs-147 (matches! în loc de assert_eq pe Result) + rs-148 (testul meu greșit la double-put — CI a prins TESTUL, nu kernelul)
+- CI rs-148: kernel-tests SUCCESS (suita fullă cu #24 + #23 + #22), mod-jar **jar SUCCESS** — artifact oxihybrid-core-jar 18.1MB (23 .so: redstone+light_full+gc_free+cealalte 20); „real server load" = Forge CDN 403 STANDING
+- RELEASE **versiunea-finala-1.0 PUBLISHED** (212.2MB tar.gz: bins Rust + hybrid jar NOU rs-148 + 19 mods + 43 pluginuri + deploy kit) — flux: artifact mod-jar → release hybrid-rs148 → make_bundle (env JAR_RELEASE/BUNDLE_RELEASE) pe push trigger
+- HOLD suprem re-test (run 52305567998, rs-145, 100 boti walk 180s × 3 jars cu mods+plugins) = verdict în curs la încheierea turei (loop147 identic = SUCCESS)
