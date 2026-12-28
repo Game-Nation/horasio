@@ -1301,3 +1301,5 @@
 ## DONE139 (rs-110) — CE-MAI-MUTAM-RUST.md la cererea ownerului (înainte de bundle): A=deja Rust (3 straturi), B1=9 kerneluri COMPILED nefire (tick_loop/budget/admit/light/long_map/clumps_xp/stove_cook/spatial_hash + worldgen_noise carantinat) = câștigul cel mai ieftin, B2=redstone(MCHPRS MIT)/inventar(FerrumC)/mobi/light/LRU, C=ce NU se mută (Mohist shell, mods tale), D=ordinea. Decizii bundle blocate: 43+script, fin-final-15, gate DA.
 
 ## DONE140 (rs-111) — census fresh: +2 proiecte noi (oxide MC1.0, mine-rs 26.3 status-only) = 31 verificate, niciunul mai bun pt 1.16.5; hibrid câștigător RE-confirmat din board: oxihybrid 100% vs catserver-rust 82%/forge 81%/catserver 58% (run 50613731364) + Mohist+rust rețeta v7 100/100×6
+
+## DONE141 (rs-112) — server-bundle.yml + make_bundle.py: TOT-IN-1 automat (bins+fin-final-15+19 mods+43 pluginuri+deploy kit+script 6 noi) -> release tot-in-1-1.0; decizii owner: 43+script, fin-final-15, gate DA

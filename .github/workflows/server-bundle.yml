@@ -1,0 +1,29 @@
+name: "server-bundle (tot-in-1)"
+concurrency:
+  group: server-bundle
+  cancel-in-progress: false
+on:
+  push:
+    paths:
+      - ".github/workflows/server-bundle.yml"
+      - "deploy/make_bundle.py"
+  workflow_dispatch: {}
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Asambleaza OxiRP TOT-IN-1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 deploy/make_bundle.py
+      - name: Publica release-ul
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create tot-in-1-1.0 --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --title "OxiRP TOT-IN-1 v1.0 — Rust maxim + hybrid castigator + mods + 43 pluginuri" --notes-file /tmp/notes.md || gh release edit tot-in-1-1.0 -R "$GITHUB_REPOSITORY" --notes-file /tmp/notes.md || true
+          gh release upload tot-in-1-1.0 -R "$GITHUB_REPOSITORY" /tmp/OxiRP-tot-in-1-linux.tar.gz --clobber
+          SHA=$(sha256sum /tmp/OxiRP-tot-in-1-linux.tar.gz | cut -c1-16)
+          echo "::notice title=bundle::sha256=$SHA"
