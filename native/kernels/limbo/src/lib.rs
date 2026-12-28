@@ -156,13 +156,12 @@ pub fn kick_754(buf: &mut [u8], json: &str) -> usize {
 pub const RECONNECT_JSON: &str = "{\"text\":\"\\u00a7aServerul e gata! \\u00a7fReconnecteaza-te acum \\u00a77(gata in cateva secunde)\"}";
 
 fn shift_with_prefix(buf: &mut [u8], payload_end: usize) -> usize {
-    // payload-ul (id+body) e la [1..payload_end]; îl mutăm în față cu
+    // payload-ul (id+body TOATĂ) e la [0..payload_end]; îl mutăm în față cu
     // prefixul de lungime și scriem prefixul — totul in-place, zero alocare.
-    let inner = payload_end - 1;
+    // (id-ul e PARTE din payload: inner = id + body = payload_end.)
+    let inner = payload_end;
     let prefix = varint_len(inner as u32);
-    // copiem payload-ul cu `prefix` bytes înainte (overlap-safe: copy din
-    // spate în față nu e necesar aici pentru că prefix < 1 + ... hmm)
-    buf.copy_within(1..payload_end, prefix);
+    buf.copy_within(0..payload_end, prefix);
     let mut off = 0;
     put_varint(buf, &mut off, inner as u32);
     prefix + inner
