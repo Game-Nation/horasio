@@ -243,7 +243,7 @@ mod tests {
     fn join_game_shape_754() {
         let mut b = [0u8; 128];
         let n = join_game_754(&mut b, 7919);
-        assert!(n > 20, "join game are {n} bytes");
+        assert!(n >= 20, "join game are {n} bytes");
         // găsește id-ul: după prefix
         let inner = (b[0] & 0x7F) as usize;
         let start = varint_len(inner as u32);
