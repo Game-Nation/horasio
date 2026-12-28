@@ -1385,3 +1385,9 @@
 - decizia de transfer a burlanelor în O trecere zero-alloc: cooldown vanilla 8 (scris in-place, zero stare Rust), pull-priority vanilla, push fallback, idle; 200+ hoppers = 5-10ms/tick în Java azi → decizia în Rust (piesa 2 din 4 a cozii)
 - rs-163/164 FAIL (E0599 .expect pe i32 în testul meu + clippy needless_range_loop) — logurile run-ului mare erau inghițite de infra (EOF) → **hoppers-test.yml dedicat** (model redstone-test): log complet în #68 în 3 linii cauza; rs-166 compilare ok, rs-167 **SUCCESS** (6 teste + clippy -D warnings)
 - NEXT: JNI hoppers + Java decl (ca ai_batch), apoi fizică (#28) și plugin bus
+
+## DONE154 (rs-169) — PAPER-STRATEGIA + KERNEL #28 physics_decide GREEN (prima încercare)
+- Strategia oficială: «ca Paper — nu vanilla, performanță» — tabel public: light→light_full, hoppers→hoppers, AI→ai_batch, sleeping entities→physics_decide, chunk system→streaming, GC→zero-alloc; ce am respins (registre modded, region ticking, Folia) și CE ADAUGĂM peste Paper (multiversion, gate, Rust total)
+- #28 physics_decide: entitățile odihnitoare (velocity 0 + onGround + fără urgent) SAR integrarea fizică; cap 20 tickuri (re-check), far-stagger 1/4/tick, urgent (rănit/fluid/călare) NICIODATĂ dorm; counter in-place Java, zero alocări
+- CI rs-169 SUCCESS din prima încercare (7 teste) — forma „decision batch" e acum matură (ai_batch→hoppers→physics)
+- NEXT: JNI physics+ai+physics (o rundă de wiring), plugin bus (#29), light call-site
