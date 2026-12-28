@@ -44,3 +44,20 @@ Ordinea = cel mai mare câștig per risc. Toate rămân cu regula de aur: **dac�
 
 ---
 rs-142 · tag backup/loop147-20261228 · hold SUCCESS run 52215161593 · raport în #68.
+
+## De ce consumă ceva? (întrebarea ownerului, rs-182)
+
+**DA — din cauză că modurile tale rulează pe Java (JVM).** Java ține în memorie lumea, modurile,
+pluginurile — asta NU se poate scoate, pentru că modurile tale = Java (regula: nemodificate).
+Ce face Rust-ul cu asta:
+- **scade tot ce e În PLUS**: leak-uri (RAM creștea — acum plat), copiile duble de date (arena
+  off-heap 2.80×), pauzele GC (−73%), buffer-ele fierbinți (ZERO alocări, gc_free);
+- **partea din față e aproape gratis**: poarta Rust răspunde la ping în 0.09ms fără JVM,
+  limbo-ul ține clienții cu 0 bytes Java, motorul pur oximc = 3–5 MB TOTAL (vs 3826 MB Mohist
+  la același test);
+- **pe hibrid**: JVM-ul rămâne pentru mods+plugins (heap-ul tău, ex. 3–4 GB pe server RP modded),
+  dar NU mai crește și NU mai are pauze — aia e diferența față de Mohist normal, care pe
+  același setup plin 3826 MB @100 boti și mai și creștea (Mohist #1764).
+
+Pe scurt: Java consumă pentru că ține modurile tale în viață (normal); Rust-ul taie tot
+consumul care NU era necesar. Cifrele: docs/BENCH-INDEX.md.
