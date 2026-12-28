@@ -17,6 +17,9 @@ def sh(*cmd):
     print(r.stdout[-1200:])
     print(r.stderr[-1200:])
     print("::notice title=sh-rc%d::%s" % (r.returncode, " ".join(cmd[:4])))
+    err = (r.stderr or "").strip()[-400:].replace("\n", "; ")
+    if r.returncode != 0 and err:
+        print("::notice title=sh-err::" + err)
     return r.returncode
 
 

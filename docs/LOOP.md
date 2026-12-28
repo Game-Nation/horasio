@@ -1311,3 +1311,5 @@
 ## FIX141c (rs-115) — publicarea mutată în make_bundle.py (create-or-view + upload + verify, toate rc-urile în notices); workflow publish = fallback never-fatal
 
 ## FIX141d (rs-116) — NameError sh (def sh nested in main din refactor) -> make_bundle.py rescris curat (assemble/notes/publish module-level)
+
+## FIX141e (rs-117) — create/upload rc=1 fara mesaj (loguri blocate) -> sh() pune stderr tail in ::notice:: sh-err
