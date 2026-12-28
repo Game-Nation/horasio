@@ -1370,3 +1370,9 @@
 - ZERO JVM / ZERO GC pe sesiune: toți encoderii scriu în `&mut [u8]` de la apelant, niciun Vec/String/format! — un client în limbo consumă 0 bytes Java pe oră
 - CI: rs-151 FAILURE (bug aritmetic shift_with_prefix: inner=payload_end nu payload_end-1) → rs-152 FAILURE (off-by-one în testul meu n>20→n>=20) → rs-153 **kernel-tests SUCCESS** (run pe branch rs-153, 5 teste: varint edges, keepalive shape, join shape, session lifecycle, login success)
 - răspuns onest la owner: căile fierbinți măsurate = GC nu le vede (compresie/culling/cramming/lumină/redstone/gc_free pool/arena/limbo); logica mods/plugins + AI/hoppers rămân în Java (coada multiplicatorilor: AI 2–3×, hoppers 2–3×); motorul pur Rust = ZERO GC total
+
+## DONE152 (rs-158/159) — KERNEL #26 ai_batch GREEN: prima piesă din coada multiplicatorilor
+- decizia AI/pathfinding mobs în O trecere zero-alloc: activation range 48 blocuri, far-AI eșalonat EXACT 1/4 per tick (stabil pe id — 40 mobs: fiecare rulează o dată în 4 tick-uri), path recompute la 60 tick-uri per mob + BUGET 4 căi/tick (anti village-dawn-rush), urgent bypass (rănit/țintă de atac), apă niciodată throttle
+- așteptat: 2–3× pe mobs, 20–40% din tick recuperat pe servere cu ferme/sate (numere publice 2026)
+- CI: rs-158 FAIL (contract permitea slice mai lungi, testul cerea EXACT — inconsistență prinsă de CI) → rs-159 **kernel-tests SUCCESS** (6 teste)
+- NEXT: JNI + decl Java (ca redstone), apoi hoppers batch (#27), WASM host v2, limbo call-site
