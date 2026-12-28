@@ -1364,3 +1364,9 @@
 - CI rs-148: kernel-tests SUCCESS (suita fullă cu #24 + #23 + #22), mod-jar **jar SUCCESS** — artifact oxihybrid-core-jar 18.1MB (23 .so: redstone+light_full+gc_free+cealalte 20); „real server load" = Forge CDN 403 STANDING
 - RELEASE **versiunea-finala-1.0 PUBLISHED** (212.2MB tar.gz: bins Rust + hybrid jar NOU rs-148 + 19 mods + 43 pluginuri + deploy kit) — flux: artifact mod-jar → release hybrid-rs148 → make_bundle (env JAR_RELEASE/BUNDLE_RELEASE) pe push trigger
 - HOLD suprem re-test (run 52305567998, rs-145, 100 boti walk 180s × 3 jars cu mods+plugins) = verdict în curs la încheierea turei (loop147 identic = SUCCESS)
+
+## DONE151 (rs-151..rs-153) — piesa PicoLimbo (MIT) luată ACUM: KERNEL #25 OxiLimbo GREEN
+- holding pen în Rust pe gate: clienții așteaptă OCUPAȚI (join 754 + spectator + poziție + keepalive 10s) în timp ce backend-ul hibrid bootează 73–98s; kick cu mesaj de reconectare când e gata; timeout 45s
+- ZERO JVM / ZERO GC pe sesiune: toți encoderii scriu în `&mut [u8]` de la apelant, niciun Vec/String/format! — un client în limbo consumă 0 bytes Java pe oră
+- CI: rs-151 FAILURE (bug aritmetic shift_with_prefix: inner=payload_end nu payload_end-1) → rs-152 FAILURE (off-by-one în testul meu n>20→n>=20) → rs-153 **kernel-tests SUCCESS** (run pe branch rs-153, 5 teste: varint edges, keepalive shape, join shape, session lifecycle, login success)
+- răspuns onest la owner: căile fierbinți măsurate = GC nu le vede (compresie/culling/cramming/lumină/redstone/gc_free pool/arena/limbo); logica mods/plugins + AI/hoppers rămân în Java (coada multiplicatorilor: AI 2–3×, hoppers 2–3×); motorul pur Rust = ZERO GC total
