@@ -201,4 +201,39 @@ public final class NativeLibrary {
     public static native long storeCapacity();
     public static native int storeClear();
     public static native int storeAbiVersion();
+
+    // THE REDSTONE ENGINE (kernel #22, patterns from MCHPRS, MIT). The plot is
+    // state, so this surface is handles-into-Rust, not byte batches: redstoneNew
+    // returns an opaque positive long, every other call takes it back and any
+    // stale or freed handle answers a negative code instead of faulting. Block
+    // kinds are the ints the Rust decoder (native/kernels/redstone/src/jni.rs)
+    // maps one-to-one onto crate::Block; repeat it there, never here.
+    /** Redstone plot kind: air (removes). */
+    public static final int RS_AIR = 0;
+    /** Redstone plot kind: torch, the level-15 source. */
+    public static final int RS_TORCH = 1;
+    /** Redstone plot kind: wire, power 0..=15. */
+    public static final int RS_WIRE = 2;
+    /** Redstone plot kind: lamp, lit by incoming power. */
+    public static final int RS_LAMP = 3;
+    /** Redstone plot kind: repeater, facing/delay each 0..=3. */
+    public static final int RS_REPEATER = 4;
+    /** Redstone plot kind: solid transmission block. */
+    public static final int RS_SOLID = 5;
+
+    /** Creates a plot; returns its handle (> 0), or 0 if the registry is unusable. */
+    public static native long redstoneNew();
+    /** Places or replaces one block; facing/delay are read for repeaters only. */
+    public static native int redstonePlace(long plot, int x, int y, int z,
+                                           int kind, int facing, int delay);
+    /** Removes one block (kind AIR semantics) and lets the next update drain it. */
+    public static native int redstoneRemove(long plot, int x, int y, int z);
+    /** One redstone tick; returns the number of updates processed, or < 0 on refusal. */
+    public static native int redstoneTick(long plot);
+    /** Current wire/source power at a cell, 0..=15, or -11 on a bad handle. */
+    public static native int redstonePowerAt(long plot, int x, int y, int z);
+    /** 1 when the cell is a lit lamp, 0 otherwise, -11 on a bad handle. */
+    public static native int redstoneIsLit(long plot, int x, int y, int z);
+    /** Drops a plot; its handle is permanently invalid afterwards. */
+    public static native int redstoneFree(long plot);
 }

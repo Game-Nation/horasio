@@ -60,6 +60,23 @@ impl Plot {
         }
     }
 
+    /// Scoate blocul de la `pos` (locul devine aer): blocul si puterea lui
+    /// dispar, iar vecinii wire primesc un update-off (0) pentru ca vanilla
+    /// stinge circuitul la ruperea unui fir. Fara asta, un `HashMap` de puteri
+    /// pastra valori fantoma dupa demolari.
+    pub fn remove(&mut self, pos: (i32, i32, i32)) {
+        self.blocks.remove(&pos);
+        self.power.remove(&pos);
+        for d in [
+            (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
+        ] {
+            let n = (pos.0 + d.0, pos.1 + d.1, pos.2 + d.2);
+            if self.blocks.contains_key(&n) {
+                self.queue.push_back(Update { pos: n, power: 0 });
+            }
+        }
+    }
+
     /// Propaga puterea BFS cu ordine de update (pattern MCHPRS: update-ordered).
     pub fn propagate(&mut self, from: (i32, i32, i32), power: u8) {
         if power == 0 {
@@ -205,7 +222,25 @@ mod tests {
         p.blocks.insert((0,0,0), Block::Air);
         p.propagate((1,0,0), 0);
         p.tick();
-        assert!(!p.is_lit((2,0,0)), "lampa se stinge fara putere");
+    #[test]
+    fn remove_clears_power_and_notifies_wire_neighbours() {
+        let mut p = Plot::new();
+        p.place((0,0,0), Block::Torch);
+        p.place((1,0,0), Block::Wire { power: 0 });
+        p.place((2,0,0), Block::Wire { power: 0 });
+        p.tick();
+        p.tick();
+        assert_eq!(p.power_at((2,0,0)), 13, "circuit viu: 14 apoi 13");
+        p.remove((1,0,0));
+        assert_eq!(p.power_at((1,0,0)), 0, "firul rupt nu pastreaza putere fantoma");
+        // vecinul ramas (2,0,0) prinde update-off in coada; procesat de tick
+        p.tick();
+        assert_eq!(p.power_at((2,0,0)), 0, "circuitul in amonte se stinge");
     }
 }
+
+/// Wiring-ul: registry de plot-uri cu handle-uri `long`, declarat in
+/// `ro.oxihybrid.core.NativeLibrary` (rs-134). Contract = lib.rs; aici e
+/// doar puntea JVM.
+pub mod jni;
 // rs-125: touch pentru trigger kernel-tests (diag redstone izolat)

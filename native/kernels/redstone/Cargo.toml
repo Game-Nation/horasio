@@ -4,3 +4,10 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT"
 description = "Redstone tick engine — clean-room pe pattern-urile MCHPRS (MIT): plot-uri pe thread, update-ordered, cu copyright atribuit in README."
+
+[lib]
+# cdylib so `cargo build --workspace --release` produces
+# liboxihybrid_redstone.so, which build_mod.sh packs by glob and the mod
+# loader unpacks next to the other kernels; rlib so `cargo test` runs here.
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_redstone"
