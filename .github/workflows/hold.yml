@@ -743,7 +743,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
-          for f in "${HOLD_DIR:-.}"/*/hold.raw.txt .live/*/hold.raw.txt */hold.raw.txt; do
+          for f in srv/mf/*/hold.raw.txt "${HOLD_DIR:-.}"/*/hold.raw.txt .live/*/hold.raw.txt */hold.raw.txt srv/mf/hold.raw.txt; do
             [ -f "$f" ] || continue
             if grep -qE "PLACE_PROBE|ACTION_PROBE" "$f" 2>/dev/null; then
               { echo "== PROBE stats (rs-174, confirmare server) =="; grep -hE "PLACE_PROBE|ACTION_PROBE" "$f"; } > /tmp/probes.md
