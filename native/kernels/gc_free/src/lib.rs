@@ -179,8 +179,8 @@ mod tests {
         let _ = h4;
 
         // --- bad shapes refused ---
-        assert_eq!(GcFreePool::new(0, 64), Err(ERR_DIM));
-        assert_eq!(GcFreePool::new(4, 0), Err(ERR_DIM));
+        assert!(matches!(GcFreePool::new(0, 64), Err(ERR_DIM)));
+        assert!(matches!(GcFreePool::new(4, 0), Err(ERR_DIM)));
 
         // --- THE PROOF: steady state = ZERO allocations over 100k cycles ---
         // (exactly the loops the tick path would run: get -> write -> put)
