@@ -1376,3 +1376,7 @@
 - așteptat: 2–3× pe mobs, 20–40% din tick recuperat pe servere cu ferme/sate (numere publice 2026)
 - CI: rs-158 FAIL (contract permitea slice mai lungi, testul cerea EXACT — inconsistență prinsă de CI) → rs-159 **kernel-tests SUCCESS** (6 teste)
 - NEXT: JNI + decl Java (ca redstone), apoi hoppers batch (#27), WASM host v2, limbo call-site
+
+## START153 (rs-162) — NIVELUL 2: JNI ai_batch + STRATEGIA-NIVEL-2 (viitorul proiectului)
+- JNI aiDecideAll (int[]/byte[] pinned, commit-on-OK, catch_unwind, fail-open) + decl Java + 7 constante AI_*
+- STRATEGIA-NIVEL-2.md: semnare minisign releases, bot harness horizon-ctl-style, multiversion gate, WASM host v2, gate router multi-backend, ABI stabil pe versiuni MC

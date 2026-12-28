@@ -265,4 +265,21 @@ public final class NativeLibrary {
     public static native long gcPoolBlocks();
     /** Bytes per block. */
     public static native int gcPoolBlockBytes();
+
+    // THE AI DECISION KERNEL (#26, first queue multiplier): ONE call per tick
+    // for the whole mob lot — activation range 48, far-AI staggered 1/4 per
+    // tick (stable by id), path recompute every 60 ticks with a 4-per-tick
+    // budget, urgent bypass (hurt/target), water never throttled. Flags in:
+    // 1=goal, 2=hurt(urgent), 4=water, 8=attack(urgent). Flags out:
+    // 1=AI now, 2=path now, 4=urgent. Fail-open: negative rc = Java decides.
+    public static final int AI_F_GOAL = 1;
+    public static final int AI_F_HURT = 2;
+    public static final int AI_F_WATER = 4;
+    public static final int AI_F_ATTACK = 8;
+    public static final int AI_O_AI_NOW = 1;
+    public static final int AI_O_PATH_NOW = 2;
+    public static final int AI_O_URGENT = 4;
+    /** One decision pass over the whole lot; 0 ok, negative = Java decides. */
+    public static native int aiDecideAll(int[] dist2, byte[] flags, int[] ids,
+                                         long tick, byte[] out, int n);
 }
