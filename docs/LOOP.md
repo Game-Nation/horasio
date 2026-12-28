@@ -1315,3 +1315,5 @@
 ## FIX141e (rs-117) — create/upload rc=1 fara mesaj (loguri blocate) -> sh() pune stderr tail in ::notice:: sh-err
 
 ## FIX141f (rs-118) — 403 'Resource not accessible by integration' pe releases cu github.token (repo read-only default); FIX: GH_TOKEN = secrets.GH_AGENT_TOKEN (pattern-ul folosit la linia 311 rust-server-hosted care creeaza release-uri verzi)
+
+## DONE142 (rs-119) — SPEED-PROOF.md: tabel pe piese (ping/join/chunk/compresie/combat/consul/leak/syscalls/cull) vs cel mai bun din census 31 — UPSTE/PARITATE/UNIC rând cu rând; 100% Rust = oximc complet pe servit + hybrid kerneluri; onest: FINAL-FORM gameplay piese
