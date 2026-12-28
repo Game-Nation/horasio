@@ -115,10 +115,8 @@ jobs:
             # unzip -l da marimea DESFASURATA, care poate fi mai mare decat
             # containerul insusi (de-aia a iesit 387,8 % la fin-uniune-4). Ceea ce
             # platea ownerul la download e marimea compresata din coloana Size.
-            RUSTB=$(unzip -v /tmp/oxihybrid-core-0.1.0.jar 2>/dev/null | awk '/\.so$/ {s+=$2; u+=$1} END {printf "%d/%d", s+0, u+0}')
-            RUSTC=${RUSTB%%/*}
-            RUSTU=${RUSTB##*/}
-            SHARE=$(awk -v r="$RUSTB" -v t="$JARSIZE" 'BEGIN {printf "%.1f", (t>0)?100*r/t:0}')
+            eval "$(python3 tools/ci/jar-rust-share.py /tmp/oxihybrid-core-0.1.0.jar)"
+            SHARE=$(awk -v r="$RUSTC" -v t="$JARSIZE" 'BEGIN {printf "%.1f", (t>0)?100*r/t:0}')
             echo "- $NUC nuclee Rust in arbore, $SOJAR biblioteci .so IN JAR (numarate din arhiva, nu din discourse), $CLASA clase, punti JNI mai jos"
             echo "- Rust in jar: **$RUSTC B ocupati in container din $JARSIZE B = $SHARE %** (desfasurat: $RUSTU B de cod Rust). Restul e glue Java (clase + manifest) care trebuie sa existe ca sa mearga cele 19 moduri si cele 57 de pluginuri"
             echo "- comparatie cu build-ul de dinaintea taierii simbolurilor: \`fin-uniune-4\` = 27249252 B / 105659544 B desfasurat (\`strip = none\`)"
