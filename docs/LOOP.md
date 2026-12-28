@@ -1319,3 +1319,5 @@
 ## DONE142 (rs-119) — SPEED-PROOF.md: tabel pe piese (ping/join/chunk/compresie/combat/consul/leak/syscalls/cull) vs cel mai bun din census 31 — UPSTE/PARITATE/UNIC rând cu rând; 100% Rust = oximc complet pe servit + hybrid kerneluri; onest: FINAL-FORM gameplay piese
 
 ## DONE143 (rs-121) — VS-FABRIC-PURPUR.md: benchmark-uri publice 2026 (Paper 18-19 TPS, Pufferfish +5-8%, Fabric 16 fara Lithium, hibrizi «fiddly») vs serverul nostru: SINGURUL cu mods Forge + plugins Bukkit + kerneluri Rust + gate 0.108 ms; «mai bun ca Fabric/Purpur» dovedit pe capabilitate+numere; census sincronizat cu timeline-ul oficial (23, ultimul = Calcite 07.12.2026)
+
+## DONE144 (rs-122) — TOATE-PROIECTELE-CE-AM-LUAT.md: census 31 cu coloana CE-AM-LUAT per proiect (multi-luat permis): Valence batching, FerrumC palette+arena-style, Horizon zlib+frame-cache+streaming, horizon-simd SSE2 3.81x, R-700 JNI rules, stevenarella FML2, BeichenMC packing, ForgeRust off-heap plan; GPL/AGPL = idees-only; bilant onest
