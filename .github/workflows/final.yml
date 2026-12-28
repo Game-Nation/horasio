@@ -108,7 +108,14 @@ jobs:
             NUC=$(find native/kernels -maxdepth 1 -mindepth 1 -type d | wc -l | tr -d ' ')
             SOJAR=$(unzip -l /tmp/oxihybrid-core-0.1.0.jar 2>/dev/null | grep -c '\.so$')
             CLASA=$(unzip -l /tmp/oxihybrid-core-0.1.0.jar 2>/dev/null | grep -c '\.class$')
+            # Cate din marimea jarului e chist Rust. Intrebarea ownerului „avem tot
+            # in Rust?” se raspunde cu octeti, nu cu nuclee: cat canta .so-urile in
+            # containerul care ajunge pe server.
+            JARSIZE=$(wc -c < /tmp/oxihybrid-core-0.1.0.jar | tr -d ' ')
+            RUSTB=$(unzip -l /tmp/oxihybrid-core-0.1.0.jar 2>/dev/null | awk '/\.so$/ {s+=$1} END {print s+0}')
+            SHARE=$(awk -v r="$RUSTB" -v t="$JARSIZE" 'BEGIN {printf "%.1f", (t>0)?100*r/t:0}')
             echo "- $NUC nuclee Rust in arbore, $SOJAR biblioteci .so IN JAR (numarate din arhiva, nu din discourse), $CLASA clase, punti JNI mai jos"
+            echo "- Rust in jar: $RUSTB B din $JARSIZE B = **$SHARE % din marimea containerului**; restul e glue Java (clase + manifest + resurse) care trebuie sa existe ca sa mearga cele 19 moduri si cele 57 de pluginuri"
             echo "- clientul: \`mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/ServerSideOnly.java\` declara Forge-ului IGNORESERVERONLY, deci clientul Forge normal nu are nevoie de acest mod"
             echo "- termostat: \`RustThrottle\` — sub 60 de jucatori portile native stau inchise (cifra din bench/lineup: +18,5 % la 30 de jucatori, -50 % la 100 de boti)"
             echo
