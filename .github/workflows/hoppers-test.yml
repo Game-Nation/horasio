@@ -1,0 +1,34 @@
+# hoppers-test (rs-165): cargo test izolat pe kernelul hoppers, log complet in #68
+name: "hoppers-test"
+on:
+  push:
+    paths:
+      - ".github/workflows/hoppers-test.yml"
+      - "native/kernels/hoppers/**"
+  workflow_dispatch: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/rust-toolchain
+      - name: cargo test hoppers (+ clippy) + logul complet in #68
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          rc=0
+          cargo test --manifest-path native/Cargo.toml -p oxihybrid-hoppers --all-targets --release > /tmp/h.log 2>&1 || rc=$?
+          if [ "$rc" = "0" ]; then
+            cargo clippy --manifest-path native/Cargo.toml -p oxihybrid-hoppers --all-targets -- -D warnings > /tmp/h2.log 2>&1 || rc=$?
+            cat /tmp/h2.log >> /tmp/h.log
+          fi
+          echo "::notice title=rc::$rc"
+          {
+            echo "== HOPPERS TEST complet (rs-165) =="
+            cat /tmp/h.log
+          } > /tmp/body.md
+          gh issue comment 68 -R "$GITHUB_REPOSITORY" --body-file /tmp/body.md 2>&1 | tail -1 || echo "::warning::post #68 fail"
+          grep -E "^test result:" /tmp/h.log | while IFS= read -r l; do echo "::notice title=result::$l"; done
+          exit $rc
