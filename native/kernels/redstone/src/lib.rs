@@ -225,6 +225,9 @@ mod tests {
         p.blocks.insert((0,0,0), Block::Air);
         p.propagate((1,0,0), 0);
         p.tick();
+        assert!(!p.is_lit((2,0,0)), "lampa se stinge fara putere");
+    }
+
     #[test]
     fn remove_clears_power_and_notifies_wire_neighbours() {
         let mut p = Plot::new();
