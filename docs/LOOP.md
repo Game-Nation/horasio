@@ -1414,3 +1414,10 @@
 - MAI MUTĂM (lista finală, în ordine): call-site-uri (AI/fizică/hoppers/lumină pe căile reale — cea mai mare piesă), plugin bus, WASM host v2, hoppers JNI+call-site
 - GATA PENTRU LUME (varianta A hibridă): release versiunea-finala-1.0 publicat (212MB: jar+mods+pluginuri+gate+deploy), hold 100 boti SUCCESS ×N cu pluginuri enable din log, watchdog live activ; jucătorii pot intra; buguri reale = cea mai bună hră pentru call-site-uri (prioritizare după ce se plânge lumea)
 - PLAN: lumea intră PE ACELAȘI BUILD (rs-148) → rapoarte bug → reparăm cu prioritate pe call-site-urile care corespund plângerilor (lag la ferme=AI/hoppers, lag la torțe=light, crash=cod) → release-uri noi la fiecare bucată mare
+
+## DONE158 (rs-187..190) — SCARA DE CAPACITATE: 2000 boti simultani, ZERO morti, lag p99 21ms
+- scara: 300/500/1000/2000 boti walk 180s ×2 jaruri (arclight-mods-plugins + oxihybrid), fiecare run SUCCESS; alive=target la fiecare sample
+- fixuri pe drum: ramp hijack documentat (players mascat de scara interna 30,60,100 → folosi -f ramp=N), join spacing 250-300ms obligatoriu >500, poster v1..v3 (probe+health+verdict) in #68
+- un build flaky ×1 = rerun (infra, nu cod)
+- onest: bot-side dovedit in #68; server-side TPS in receipt (EOF infra) → urmatorul prag il publica; boti≠oameni factor 2-3x → estimare 600-1000 oameni pe host 2-core
+- urmator: 4000/8000 cu diag_client=protocol + A/B native_off la 2000
