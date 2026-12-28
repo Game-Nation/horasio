@@ -106,7 +106,7 @@ mod tests {
         let mut out = [0u8; 1];
         let mut pulls = 0;
         for _ in 0..9 {
-            decide_hoppers(&mut cd, &can, &mut out).expect("ok");
+            assert_eq!(decide_hoppers(&mut cd, &can, &mut out), OK);
             if out[0] == O_PULL {
                 pulls += 1;
             }
