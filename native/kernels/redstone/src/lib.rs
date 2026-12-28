@@ -43,6 +43,12 @@ pub struct Plot {
     torch_cooldown: std::collections::HashMap<(i32, i32, i32), u8>,
 }
 
+impl Default for Plot {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Plot {
     pub fn new() -> Self {
         Self {
@@ -105,7 +111,7 @@ impl Plot {
                     }
                     Block::Repeater { facing, delay_ticks, .. } => {
                         // repeaterul iese 15 la capatul delay-ului (gestionat in tick)
-                        self.queue.push_back(Update { pos: n, power: power });
+                        self.queue.push_back(Update { pos: n, power });
                         let _ = (facing, delay_ticks);
                     }
                     _ => {}

@@ -78,7 +78,7 @@ fn decode_kind(kind: i32, facing: i32, delay: i32) -> Result<Option<Block>, i32>
         KIND_WIRE => Some(Block::Wire { power: 0 }),
         KIND_LAMP => Some(Block::Lamp { lit: false }),
         KIND_REPEATER => {
-            if facing < 0 || facing > 3 || delay < 0 || delay > 3 {
+            if !(0..=3).contains(&facing) || !(0..=3).contains(&delay) {
                 return Err(ERR_BAD_ARG);
             }
             Some(Block::Repeater {
@@ -165,6 +165,9 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneRemove(
 
 /// FFI: one redstone tick. Returns the number of updates processed (>= 0) or
 /// a negative code.
+///
+/// # Safety
+/// Called by the JVM with `env`/`clazz` first. `id` must be a live handle.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneTick(
     env: JniEnv,
@@ -183,6 +186,9 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneTick(
 }
 
 /// FFI: current wire/source power at a cell, 0..=15. `-11` on a bad handle.
+///
+/// # Safety
+/// Called by the JVM with `env`/`clazz` first. `id` must be a live handle.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstonePowerAt(
     env: JniEnv,
@@ -197,6 +203,9 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstonePowerAt(
 }
 
 /// FFI: `1` when the cell is a lit lamp, `0` otherwise, `-11` on a bad handle.
+///
+/// # Safety
+/// Called by the JVM with `env`/`clazz` first. `id` must be a live handle.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneIsLit(
     env: JniEnv,
@@ -212,6 +221,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneIsLit(
 
 /// FFI: drops a plot. Its handle becomes permanently invalid (`ERR_BAD_ID`
 /// afterwards), which is the double-free guard.
+///
+/// # Safety
+/// Called by the JVM with `env`/`clazz` first. Passing a freed handle is a
+/// coded `ERR_BAD_ID`, never a fault.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneFree(
     env: JniEnv,
@@ -230,6 +243,9 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneFree(
 
 /// ABI witness. `build_mod.sh` refuses to pack any `.so` that does not export
 /// this exact symbol, because the probe class has to load something first.
+///
+/// # Safety
+/// Called by the JVM with `env`/`clazz` first. Reads nothing, writes nothing.
 #[no_mangle]
 pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeProbe_nativeAbiVersion(
     _env: JniEnv,
