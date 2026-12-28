@@ -1325,3 +1325,10 @@ schimbare — ghidul complet: `docs/AGENT-GUIDE.md`.
 3. redstone minimal in Rust (paritate cu hibrider pentru pluginurile de protectie).
 4. pagina GitHub frumoasa (imagini + badge-uri + grafice) — cerinta owner.
 5. catch-up ops: refresh binare la release `oximc-bins-20261227` (--clobber).
+
+## 2026-12-28 14:50Z — unirea liniilor (tag `fin-uniune-1`), facuta de agentul-2
+
+- **Ce am gasit la celalalt agent (si acum e corectat):** `backup/loop151-20261228` = 25 nuclee / 22 `.so`, dar **zero RustThrottle, zero ServerSideOnly, zero surface-gate**. Adica release-ul `versiunea-finala-1.0` contine jarul care la 30 de jucatori e cu 18,5 % mai lent (masurarea noastra, CI +0,05..+1,14) si care nu declara Forge-ului ca e server-side.
+- **Ce face unirea:** baza = linia lui (pune `gc_free`, `heightmap_codec`, `light_full`, `limbo`, `redstone`), peste care vin `gc_arena` + `item_stack` (ale mele), `RustThrottle` pe toate cele 3 cai de intrare, `ServerSideOnly` in constructor, `tools/ci/surface-gate.py` + `verify_client_compat.py` ca garda, si `docs/{HIBRID-RUST,PERFORMANTA-24H,RACHETA}.md`.
+- **27 de nuclee declarate, ~24 `.so`.** Build + release: workflow-ul `final.yml` pe tagul `fin-uniune-1` (gazduit, cu cauzele pe #68).
+- **NEXT (neredactat):** apasa `light_full` si `gc_free` pe caile reale de chemare (call-site), apoi AI/hoppers; apoi A/B `mspt` pe 60/100/150 de boti cu noul jar ca cifra „3x” sa aiba numar.

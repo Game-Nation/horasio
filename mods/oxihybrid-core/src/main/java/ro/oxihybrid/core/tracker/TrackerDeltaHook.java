@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 
 import ro.oxihybrid.tracker.NativeTracker;
+import ro.oxihybrid.core.RustThrottle;
 
 /**
  * Observer wired into {@code ChunkManager$EntityTracker.func_219397_a(List)} --
@@ -114,6 +115,16 @@ public final class TrackerDeltaHook {
     public static void onUpdatePlayers(Object tracker, List<?> players) {
         try {
             headNanos = System.nanoTime();
+            // Anunta termometrul cati jucatori au trackerii acestia si iesi
+            // DINAINTE de reflexia de mai jos. Pe a noastra linie RustThrottle a
+            // fost adaugat aici in urma unei masuratori: +18,5 % timp de tick la
+            // 30 de jucatori (CI +0,05..+1,14) fata de 50 % economisit la 100 de
+            // boti. fara poarta asta, jarul final e mai lent decat Java gol pe
+            // serverele mici.
+            RustThrottle.notePlayers(players == null ? 0 : players.size());
+            if (!RustThrottle.worth()) {
+                return;
+            }
             if (!nativeOk || tracker == null || players == null) {
                 return;
             }

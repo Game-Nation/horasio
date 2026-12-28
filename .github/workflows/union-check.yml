@@ -1,0 +1,144 @@
+name: union check (workspace build + jar, hosted, cu log citibil)
+
+# Release-ul pe tagul v-final-8 a picat pe runner-ul propriu, al carui log nu
+# pot sa-l citesc de aici. Jobul asta face ACELASI lucru pe un runner gazduit:
+# construieste tot workspace-ul, ruleaza toate testele, clippy, javac si
+# build_mod.sh, si posteaza coada fiecarui esec pe #68. Asa aflu cauza reala
+# in loc sa ghicesc.
+on:
+  push:
+    tags:
+      - 'union-*'
+
+permissions:
+  contents: read
+  issues: write
+  # Fara issues: write, pasul de raport da 403 cu GITHUB_TOKEN-ul implicit si
+  # ramane in urma unui job verde — exact ce s-a intamplat pe union-2 (build,
+  # test, clippy, javac+jar toate `success`, doar postarea a picat).
+
+jobs:
+  union:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: cargo build --workspace --release
+        shell: bash
+        run: |
+          cd native
+          cargo build --workspace --release > /tmp/cargo-build.out 2>&1
+          echo "rc=$?" >> /tmp/cargo-build.out
+          tail -6 /tmp/cargo-build.out
+
+      - name: cargo test --workspace
+        shell: bash
+        run: |
+          cd native
+          cargo test --workspace > /tmp/cargo-test.out 2>&1
+          echo "rc=$?" >> /tmp/cargo-test.out
+          grep -cE "test result: ok" /tmp/cargo-test.out || true
+          grep -E "test result: FAILED|error\[|panicked" /tmp/cargo-test.out | head -6 || true
+
+      - name: clippy (fara sa opreasca raportul)
+        shell: bash
+        run: |
+          cd native
+          cargo clippy --workspace --all-targets -- -D warnings > /tmp/clippy.out 2>&1 || true
+          grep -cE "^error" /tmp/clippy.out || true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: javac + jar (aceleasi scripturi ca la release)
+        shell: bash
+        run: |
+          bash tools/ci/javac_check.sh > /tmp/javac.out 2>&1 || true
+          echo "javac rc=$?" >> /tmp/javac.out
+          bash tools/ci/build_mod.sh > /tmp/buildmod.out 2>&1 || true
+          echo "build_mod rc=$?" >> /tmp/buildmod.out
+          tail -20 /tmp/javac.out
+          echo "--- .so in jar ---"
+          ls -1 native/target/release/*.so 2>/dev/null | wc -l
+
+      - name: poarta termica (test de sine statator, fara server si fara JNI)
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/th/out
+          {
+            javac -version 2>&1
+            javac -d /tmp/th/out mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/RustThrottle.java
+            echo "javac clasa rc=$?"
+            javac -cp /tmp/th/out -d /tmp/th/out tools/ci/RustThrottleCheck.java
+            echo "javac test rc=$?"
+            java -cp /tmp/th/out RustThrottleCheck
+            echo "test auto rc=$?"
+            java -Doxi.rust=on -cp /tmp/th/out RustThrottleCheck
+            echo "test fortat rc=$?"
+          } > /tmp/throttle.out 2>&1
+          tail -14 /tmp/throttle.out
+
+      - name: clientul Forge normal e inca acceptat
+        shell: bash
+        run: |
+          set +e
+          GITHUB_WORKSPACE="$PWD" python3 tools/ci/verify_client_compat.py > /tmp/compat.out 2>&1
+          echo "compat rc=$?" >> /tmp/compat.out
+          cat /tmp/compat.out
+
+      - name: suprafata Rust masurata din simboluri JNI
+        shell: bash
+        run: |
+          set +e
+          GITHUB_WORKSPACE="$PWD" python3 tools/ci/surface-gate.py > /tmp/surface.out 2>&1
+          echo "surface rc=$?" >> /tmp/surface.out
+          tail -6 /tmp/surface.out
+
+      - name: raportul pe #68, cu cozile de log
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+          SOAK_ISSUE: "68"
+        run: |
+          set +e
+          {
+            echo "## UNIUNE + TERMOMETRU — ${{ github.ref_name }} (build gazduit, log citibil)"
+            echo
+            echo '### cargo build --workspace (21 crate-uri)'
+            echo '```'; tail -6 /tmp/cargo-build.out 2>/dev/null; echo '```'
+            echo '### cargo test --workspace'
+            echo '```'; grep -E "test result" /tmp/cargo-test.out 2>/dev/null | tail -8; grep -E "rc=" /tmp/cargo-test.out 2>/dev/null | tail -2; echo '```'
+            echo '### clippy'
+            echo '```'; grep -E "^error" /tmp/clippy.out 2>/dev/null | tail -8; echo "(fara linii = fara erori)"; echo '```'
+            echo '### javac_check.sh (toate portile Java, cu RustThrottle)'
+            echo '```'; tail -18 /tmp/javac.out 2>/dev/null; echo '```'
+            echo '### build_mod.sh (cat (.so in jar)'
+            echo '```'; tail -18 /tmp/buildmod.out 2>/dev/null; echo '```'
+            echo '### client compat (veriga de siguranta nr. 1)'
+            echo '```'; cat /tmp/compat.out 2>/dev/null; echo '```'
+            echo '### suprafata Rust (numarata din simboluri JNI)'
+            echo '```'; cat /tmp/surface.out 2>/dev/null; echo '```'
+            echo '### poarta termica, test fara server'
+            echo '```'; cat /tmp/throttle.out 2>/dev/null; echo '```'
+          } > /tmp/union-body.md
+          SOAK_BODY=/tmp/union-body.md SOAK_ISSUE=68 python3 tools/live/soak-post.py
+          RC=$?
+          echo "soak-post rc=$RC"
+          # Canal de rezerva: daca soak-post.py pica din orice motiv, aceeasi
+          # poveste pleaca prin gh (GITHUB_TOKEN e deja in mediu). Un monitor
+          # care tace nu e monitor, si asta e al doilea raport pe care il pierd.
+          if [ "$RC" != "0" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/68/comments" \
+              -F "body=@/tmp/union-body.md" --jq .html_url 2>&1 | tail -2 \
+              || echo "rezerva: nici gh nu a putut posta"
+          fi
+          exit 0

@@ -1,6 +1,7 @@
 package ro.oxihybrid.core.net;
 
 import ro.oxihybrid.core.NativeLibrary;
+import ro.oxihybrid.core.RustThrottle;
 
 import java.nio.ByteBuffer;
 import java.util.zip.Deflater;
@@ -250,6 +251,7 @@ public final class PacketCompressHook {
     /** Called by the mixin for every packet it sees, before any gate. */
     public static void sawPacket(int len) {
         SEEN.incrementAndGet();
+        RustThrottle.notePacket();
         if (len < NATIVE_MIN) {
             SMALL.incrementAndGet();
         }
@@ -326,6 +328,15 @@ public final class PacketCompressHook {
         if (disabled) {
             return decline("the hook disabled itself (see the log above)");
         }
+        // SUB PRAG: Rust nu plateaza drumul. Cifra e a noastra: pe
+        // bench/lineup/2026-12-07/raw.csv, la 30 de jucatori, portile native
+        // costau +18,5 % timp de tick (bootstrap CI +0,05..+1,14 = semnat), iar
+        // pe 100 de boti taiau 50 % din tick (run 50489938059). Declinam inainte
+        // de reflexie: JDK-ul face exact ce facea si fara poarta, iar un server
+        // mic nu mai plateste JNI degeaba.
+        if (!RustThrottle.worth()) {
+            return decline("sub prag: RustThrottle inchis, JNI costa mai mult decat aduce");
+        }
         if (!ready()) {
             return decline("the native library is not ready (ready()==false)");
         }
@@ -398,6 +409,15 @@ public final class PacketCompressHook {
         }
         if (disabled) {
             return decline("the hook disabled itself (see the log above)");
+        }
+        // SUB PRAG: Rust nu plateaza drumul. Cifra e a noastra: pe
+        // bench/lineup/2026-12-07/raw.csv, la 30 de jucatori, portile native
+        // costau +18,5 % timp de tick (bootstrap CI +0,05..+1,14 = semnat), iar
+        // pe 100 de boti taiau 50 % din tick (run 50489938059). Declinam inainte
+        // de reflexie: JDK-ul face exact ce facea si fara poarta, iar un server
+        // mic nu mai plateste JNI degeaba.
+        if (!RustThrottle.worth()) {
+            return decline("sub prag: RustThrottle inchis, JNI costa mai mult decat aduce");
         }
         if (len < NATIVE_MIN) {
             return decline("packet below NATIVE_MIN=" + NATIVE_MIN + " bytes");

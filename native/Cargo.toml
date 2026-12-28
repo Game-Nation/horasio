@@ -73,6 +73,8 @@ members = [
     # on the owner's seed. Compiling is not the same as being correct, and wrong
     # terrain is the one bug a player cannot report as a bug.
     "kernels/worldgen_noise",
+    "kernels/gc_arena",
+    "kernels/item_stack",
 ]
 
 [workspace.package]
