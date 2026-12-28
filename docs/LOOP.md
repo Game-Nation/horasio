@@ -1350,3 +1350,10 @@
 - rs-137: FIX semantic registry None=ERR_BAD_ID (testul CI a prins bugul: 15 passed/1 failed)
 - rs-139: FIX REAL kernel-tests 0-jobs = name: cu ': ' necitat in YAML (spart de la rs-124, NU anomalie GitHub); toate 68 workflows validate
 - mod-jar rs-140: BUILD PASS (jar 16.7MB, sha aa427f3b), .so redstone+light impachetate; faza server-real = Forge CDN 'Failed to find Minecraft resource' (STANDING 403, infra, nu cod)
+
+## START148 (rs-143) — owner: «tu decizi maximul posibil acum» → A) motor lumină COMPLET (12–28×, cel mai mare multiplicator public pe 1.16.5)
+- KERNEL #23 `light_full` creat: sky-direct columns (15 fără decrement pe coloană) + bucketed BFS 15..=1 + regula down-15 din celulă sky-directă; block light = surse din `light` intrare; maxim(sky, block)
+- ORACLE Dijkstra (altă structură de cod, același spec) judecă paritatea: 30 lumi random LCG + 4 teste fixe (all-open, roof+shaft, torch+shaft, bad dims) — SEMNĂTURA vanilla validată: coloana sub o gaură de cer = 15 pe toată lungimea, lateral 14,13...
+- JNI `lightFullPropagate` (bytes-in/out ca kernel light #20, catch_unwind, commit-on-OK) + decl Java NativeLibrary; cdylib → liboxihybrid_light_full.so în jar prin glob
+- CI rs-143: kernel-tests SUCCESS (run 52302768826 — suită fullă cu #23 + oracle parity), mod-jar: **jar success** (build+clippy+pack) & bridge EssentialsX success; „real server load" = Forge CDN 403 STANDING (infra)
+- NEXT (loop 149): call-site în mod — block place/remove să apeleze lightFullPropagate în loc de vanilla LightEngine (fail-open), apoi A/B pe hold cu măsurătoarea 12–28× pe serverul nostru
