@@ -527,8 +527,8 @@ function stopMotion () {
     reportStatus()
     clearInterval(statusTimer)
     holding = false
-    if (stopActionProbe) stopActionProbe()
-    if (stopPlaceProbe) stopPlaceProbe()
+    if (stopActionProbe) { typeof stopActionProbe === 'function' ? stopActionProbe() : stopActionProbe.stop() }
+    if (stopPlaceProbe) { typeof stopPlaceProbe === 'function' ? stopPlaceProbe() : stopPlaceProbe.stop() }
     stopMotion()
 
     const here = bots.filter(b => b.oxiSpawned && !b.endedEarly).length

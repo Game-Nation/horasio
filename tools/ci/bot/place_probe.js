@@ -96,18 +96,19 @@ function startPlaceProbe (bots, label) {
     }
   }
   timer = setTimeout(step, 12000)
-  return {
-    stop () {
-      running = false
-      clearTimeout(timer)
-      if (latencies.length) {
-        latencies.sort((a, b) => a - b)
-        stats.latency_p50 = latencies[Math.floor(latencies.length / 2)]
-        stats.latency_p95 = latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))]
-      }
-      console.log('PLACE_PROBE ' + JSON.stringify(stats))
-      return stats
-    },
+  // rs-192 evidence: hold.js calls the stopper as a FUNCTION (like
+  // action_probe's); the object form threw TypeError at stop time and the
+  // PLACE_PROBE stats were never printed (loop 156/192 receipts).
+  return function stopPlaceProbe () {
+    running = false
+    clearTimeout(timer)
+    if (latencies.length) {
+      latencies.sort((a, b) => a - b)
+      stats.latency_p50 = latencies[Math.floor(latencies.length / 2)]
+      stats.latency_p95 = latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))]
+    }
+    console.log('PLACE_PROBE ' + JSON.stringify(stats))
+    return stats
   }
 }
 
