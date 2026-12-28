@@ -1,0 +1,10 @@
+[package]
+name = "oxihybrid-physics-decide"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Entity physics decision kernel: resting entities sleep (skip integration) with vanilla-safe wake rules + 20-tick cap, far entities staggered 1/4 per tick, urgent (hurt/fluid/ridden) never sleeps. One zero-alloc batched pass."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_physics_decide"

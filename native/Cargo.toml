@@ -33,6 +33,10 @@ members = [
     # zero-alloc — cooldown vanilla 8, pull-priority, push fallback; 200+
     # hoppers costă Java 5-10ms/tick azi, decizia merge în Rust.
     "kernels/hoppers",
+    # physics_decide (kernel #28): entitățile adormite sar integrarea fizică
+    # (Paper-style skip sleeping entities), far-stagger 1/4, cap 20 tick,
+    # urgent niciodată dorm; o trecere zero-alloc, counter în-place Java.
+    "kernels/physics_decide",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",
