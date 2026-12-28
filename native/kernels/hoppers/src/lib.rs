@@ -52,18 +52,23 @@ pub fn decide_hoppers(
     if can.len() != n || out.len() != n {
         return ERR_LEN;
     }
-    for i in 0..n {
-        let mut o = O_IDLE;
-        if cooldown[i] > 0 {
-            cooldown[i] -= 1;
-        } else if can[i] & H_CAN_PULL != 0 {
-            o = O_PULL;
-            cooldown[i] = HOPPER_COOLDOWN;
-        } else if can[i] & H_CAN_PUSH != 0 {
-            o = O_PUSH;
-            cooldown[i] = HOPPER_COOLDOWN;
-        }
-        out[i] = o;
+    for ((c, o), &cv) in cooldown
+        .iter_mut()
+        .zip(out.iter_mut())
+        .zip(can.iter())
+    {
+        *o = if *c > 0 {
+            *c -= 1;
+            O_IDLE
+        } else if cv & H_CAN_PULL != 0 {
+            *c = HOPPER_COOLDOWN;
+            O_PULL
+        } else if cv & H_CAN_PUSH != 0 {
+            *c = HOPPER_COOLDOWN;
+            O_PUSH
+        } else {
+            O_IDLE
+        };
     }
     OK
 }
