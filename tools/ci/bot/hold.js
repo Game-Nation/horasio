@@ -9,6 +9,7 @@ const { installVelocityCompatibility } = require('./velocity_compat')
 const { installFrameDiagnostic } = require('./frame_diagnostic')
 const { motionRandom } = require('./seeded_random')
 const { startActionProbe } = require('./action_probe')
+const { startPlaceProbe } = require('./place_probe')
 const { startResourceMonitor } = require('./resource_monitor')
 
 // A SHARD PREFIX, BECAUSE THE SERVER REJECTS DUPLICATE NAMES.
@@ -514,6 +515,7 @@ function stopMotion () {
     const statusTimer = setInterval(reportStatus, 5000)
     const end = Date.now() + HOLD
     const stopActionProbe = process.env.BOT_ACTION_PROBE === '1' ? startActionProbe(bots, label) : null
+    const stopPlaceProbe = process.env.BOT_PLACE_PROBE === '1' ? startPlaceProbe(bots, label) : null
     if (MOTION !== 'idle') {
       startMotion(bots, MOTION)
       console.log('MOTION ' + MOTION + ' on ' + bots.length + ' bots')
@@ -526,6 +528,7 @@ function stopMotion () {
     clearInterval(statusTimer)
     holding = false
     if (stopActionProbe) stopActionProbe()
+    if (stopPlaceProbe) stopPlaceProbe()
     stopMotion()
 
     const here = bots.filter(b => b.oxiSpawned && !b.endedEarly).length
