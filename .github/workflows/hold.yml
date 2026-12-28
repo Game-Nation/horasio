@@ -738,6 +738,20 @@ jobs:
             "${{ inputs.jars || 'arclight-pack,oxihybrid' }}" 2>&1 | tee -a .live/gc-ab.txt
           echo "::notice::A/B written: .live/gc-ab.txt (plain) and the receipt above (aikar)"
 
+      - name: "Publica statisticile probes (place/action) in #68 - dovada gameplay write"
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          for f in "${HOLD_DIR:-.}"/*/hold.raw.txt .live/*/hold.raw.txt */hold.raw.txt; do
+            [ -f "$f" ] || continue
+            if grep -qE "PLACE_PROBE|ACTION_PROBE" "$f" 2>/dev/null; then
+              { echo "== PROBE stats (rs-174, confirmare server) =="; grep -hE "PLACE_PROBE|ACTION_PROBE" "$f"; } > /tmp/probes.md
+              gh issue comment 68 -R "$GITHUB_REPOSITORY" --body-file /tmp/probes.md 2>&1 | tail -1
+              echo "::notice title=probes::publicate in #68 din $f"
+            fi
+          done
+          exit 0
       - name: Prepare the receipt for the artifact
         if: always()
         run: |
