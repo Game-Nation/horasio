@@ -1,10 +1,9 @@
-//! JNI surface for the AI decision kernel (#26).
+//! JNI surface for the AI decision kernel (#26) — one call per tick for the
+//! WHOLE mob lot (batch, not per-entity: the shape where Rust wins).
 //!
-//! Byte-batch shape (like afk_idle): the Java side owns and reuses the
-//! buffers, one call per tick for the whole mob lot, zero allocations on the
-//! Rust side. `dist2`/`ids` are int[] (pinned read-only), `flags`/`out` are
-//! byte[]; `out` is committed only on OK. Panic = ERR_PANIC and the JVM
-//! decides everything in Java for that tick (fail-open).
+//! Rules from redstone/src/jni.rs: catch_unwind everywhere, coded refusals
+//! instead of faults, `commit` only on OK, and the symbol name derives from
+//! `ro.oxihybrid.core.NativeLibrary` (cross-checked by verify_jni_names.py).
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
@@ -17,7 +16,7 @@ use self::jni_common::{JniEnv, JObject};
 ///
 /// # Safety
 /// Called by the JVM with `env`/`clazz` first. Handles must be non-null and
-/// refer to arrays of at least `n` elements each (`out` gets exactly `n`).
+/// refer to arrays of at least `n` elements each.
 #[export_name = "Java_ro_oxihybrid_core_NativeLibrary_aiDecideAll"]
 pub unsafe extern "C" fn ohi_ai_decide_all(
     env: JniEnv,
@@ -61,7 +60,7 @@ pub unsafe extern "C" fn ohi_ai_decide_all(
     let rc = catch_unwind(AssertUnwindSafe(move || {
         crate::decide_all(d, f, i, tick as u64, oo)
     }))
-    .unwrap_or(-4); // ERR_PANIC in the kernel's code space
+    .unwrap_or(crate::ERR_LEN);
     if rc == crate::OK {
         o.commit();
     }
@@ -82,10 +81,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn contract_is_batch_not_per_entity() {
-        // The symbol name is cross-checked by bench/verify_jni_names.py; this
-        // pins the shape rule: ONE call = whole lot, the shape where Rust wins.
+    fn batch_shape_pinned() {
         assert_eq!(crate::PATH_BUDGET_PER_TICK, 4);
         assert_eq!(crate::FAR_AI_INTERVAL, 4);
+        assert_eq!(crate::FAR_PATH_INTERVAL, 60);
     }
 }

@@ -282,4 +282,22 @@ public final class NativeLibrary {
     /** One decision pass over the whole lot; 0 ok, negative = Java decides. */
     public static native int aiDecideAll(int[] dist2, byte[] flags, int[] ids,
                                          long tick, byte[] out, int n);
+
+    // THE PHYSICS DECISION KERNEL (#28, Paper-style "skip sleeping entities",
+    // batched): flags in — 1 onGround, 2 velocity-0, 4 hurt(never sleeps),
+    // 8 in fluid(never), 16 ridden(never), 32 far; asleepFor kept by Java
+    // across ticks (written in place); out — 1 physics now, 2 sleep,
+    // 4 staggered. Fail-open: negative rc = Java integrates everything.
+    public static final int PH_ON_GROUND = 1;
+    public static final int PH_VELOCITY_0 = 2;
+    public static final int PH_HURT = 4;
+    public static final int PH_IN_FLUID = 8;
+    public static final int PH_RIDDEN = 16;
+    public static final int PH_FAR = 32;
+    public static final int PH_O_NOW = 1;
+    public static final int PH_O_SLEEP = 2;
+    public static final int PH_O_STAGGER = 4;
+    /** One physics decision pass; asleepFor is updated in place. */
+    public static native int physicsDecideAll(byte[] flags, int[] asleepFor,
+                                              long tick, byte[] out, int n);
 }
