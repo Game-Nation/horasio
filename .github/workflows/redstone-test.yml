@@ -13,6 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/rust-toolchain
+      - env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
       - name: cargo test redstone
         run: |
           set -o pipefail
@@ -20,5 +22,13 @@ jobs:
           cargo test --manifest-path native/Cargo.toml -p redstone --all-targets --release > /tmp/r.log 2>&1 || rc=$?
           echo "::notice title=rc::$rc"
           tail -c 1500 /tmp/r.log | tr '\n' ';' | head -c 1500 | sed 's/;/; /g' | while IFS= read -r c; do echo "::notice title=tail::$c"; done
+          # rezultatul COMPLET -> #68 (citibil de oriunde, tokenul cu drept de scris issue)
+          {
+            echo "== REDSTONE TEST rs-126 =="
+            cat /tmp/r.log | tail -80
+          } > /tmp/body.md
+          BODY=$(python3 -c "import json;print(json.dumps({'body':open('/tmp/body.md').read()[:60000]}))")
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/68/comments" -d "$BODY" -o /tmp/post.out
+          echo "::notice title=post::$((wc -c < /tmp/post.out))B posted"
           grep -E "^test result:" /tmp/r.log | while IFS= read -r l; do echo "::notice title=result::$l"; done
           exit $rc

@@ -1329,3 +1329,5 @@
 ## FIX145b (rs-125) — dispatch 422 pe rs-124 (GitHub inregistreaza yml din default branch pt dispatch) -> touch native/** declanseaza kernel-tests automat pe rs-125 (diag inclus)
 
 ## FIX145c (rs-126) — kernel-tests pe push tag/branch = failure cu 0 jobs (anomalie GitHub la tag+branch push simultan) -> workflow dedicat redstone-test.yml (push paths auto-register + dispatch)
+
+## FIX145d (rs-127) — rc=101 = test fail (build era verde); notices tail nu ajung in API (limitare) -> logul COMPLET postat in #68 cu GH_AGENT_TOKEN (drept de scris issue confirmat) — pattern definitiv pentru orice log CI din sandbox
