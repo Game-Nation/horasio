@@ -124,10 +124,13 @@ impl Plot {
                 match b {
                     Block::Torch => {
                         // torci mare = sursa noua 15 (blink gestionat de cooldown)
-                        let cd = self.torch_cooldown.entry(u.pos).or_insert(0);
-                        if *cd == 0 {
+                        // FIX E0499 (rs-131, reaplicat pe linia rs-134): entry()
+                        // tine borrow-ul peste propagate() -- get+copied elibereaza
+                        // imprumutul inainte de propagate, insert-ul vine dupa.
+                        let cd = self.torch_cooldown.get(&u.pos).copied().unwrap_or(0);
+                        if cd == 0 {
                             self.propagate(u.pos, 15);
-                            *cd = 2; // 1 tick stun ca in vanilla
+                            self.torch_cooldown.insert(u.pos, 2); // 1 tick stun ca in vanilla
                         }
                     }
                     Block::Wire { .. } => self.propagate(u.pos, u.power),
