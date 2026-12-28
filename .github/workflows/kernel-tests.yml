@@ -105,6 +105,17 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: redstone-only diag (rs-123: compile+test izolat, log complet in notices)
+        run: |
+          set -o pipefail
+          rc=0
+          cargo test --manifest-path native/Cargo.toml -p redstone --all-targets --release \
+            > /tmp/redstone.log 2>&1 || rc=$?
+          echo "::notice title=redstone-rc::$rc"
+          tail -c 1200 /tmp/redstone.log | tr '\n' ';' | head -c 1200 | sed 's/;/; /g' | while IFS= read -r chunk; do echo "::notice title=redstone-tail::$chunk"; done
+          tail -5 /tmp/redstone.log
+          exit 0
+
       - name: cargo test --all-targets
         run: |
           set -o pipefail

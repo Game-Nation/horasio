@@ -1323,3 +1323,5 @@
 ## DONE144 (rs-122) — TOATE-PROIECTELE-CE-AM-LUAT.md: census 31 cu coloana CE-AM-LUAT per proiect (multi-luat permis): Valence batching, FerrumC palette+arena-style, Horizon zlib+frame-cache+streaming, horizon-simd SSE2 3.81x, R-700 JNI rules, stevenarella FML2, BeichenMC packing, ForgeRust off-heap plan; GPL/AGPL = idees-only; bilant onest
 
 ## START145 (rs-123) — cod PUBLIC MCHPRS (MIT) luat DIRECT: kernel redstone #22 creat (plot-uri, update-ordered BFS, putere 0..=15, torch blink+cooldown, lamp on/off) — 5 teste locale; asteapta CI runners pt cargo test
+
+## FIX145a (rs-124) — kernel-tests: cargo test picat cu 'no test ran' (loguri blocate, anotatiile fara detalii) -> pas diag redstone izolat cu rc+log-tail in ::notice:: (definitiv citibil din sandbox)
