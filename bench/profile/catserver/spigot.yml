@@ -33,6 +33,9 @@ settings:
     attackDamage:
       max: 2048.0
 commands:
+  tab-complete: 0
+  send-namespaced: true
+  log: true
   spam-exclusions:
   - /skill
   silent-commandblock-console: false
@@ -41,9 +44,6 @@ commands:
   - summon
   - testforblock
   - tellraw
-  tab-complete: 0
-  send-namespaced: true
-  log: true
 advancements:
   disable-saving: false
   disabled:
