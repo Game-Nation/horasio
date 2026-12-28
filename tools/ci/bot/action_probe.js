@@ -3,13 +3,27 @@
 // predict it locally. Confirmation requires the server's successful stop-dig
 // acknowledgement or an authoritative block-change packet with air at the
 // same position. Other players can also change the same block.
+// rs-191 evidence (ACTION_ACK_DIAG on the 20-mod hybrid): the dig ack arrives
+// at the right position with successful=true, status=2, but block=9 -- with
+// mods loaded the "air after dig" STATE ID IS REMAPPED, it is not vanilla 0.
+// The ack itself is the server's receipt that OUR dig on THAT block finished;
+// the block field is informational, so it is no longer matched.
 function matchesDigAck (packet, position) {
-  return packet && packet.successful === true && packet.status === 2 && packet.block === 0 &&
+  return packet && packet.successful === true && packet.status === 2 &&
     packet.location && packet.location.x === position.x && packet.location.y === position.y && packet.location.z === position.z
 }
-function matchesBlockChange (packet, position) {
-  return packet && packet.type === 0 && packet.location && packet.location.x === position.x &&
+// Same remapping for block_change: "air" is not type 0 on a hybrid. With the
+// pre-dig state passed in, any DIFFERENT type at our position is the landed
+// write; without it (unknown pre-state) any change packet at our exact
+// position counts -- the probe initiated the write there, and a stray mod
+// touching the very same block inside 8s in a disposable world is negligible.
+function matchesBlockChange (packet, position, preState) {
+  if (!packet || !packet.location) return false
+  const at = packet.location.x === position.x &&
     packet.location.y === position.y && packet.location.z === position.z
+  if (!at) return false
+  if (preState === undefined || preState === null) return true
+  return packet.type !== preState
 }
 function matchesMultiBlockChange (packet, position) {
   if (!packet || !packet.chunkCoordinates || !Array.isArray(packet.records)) return false
@@ -57,7 +71,7 @@ function startActionProbe (bots, label) {
           if (matchesDigAck(packet, block.position)) { sawAck = true; wake(true) }
         }
         const onChange = packet => {
-          if (matchesBlockChange(packet, block.position)) { sawAck = true; wake(true) }
+          if (matchesBlockChange(packet, block.position, block.stateId)) { sawAck = true; wake(true) }
           if (diagnostics < 8) {
             diagnostics++
             console.log('ACTION_CHANGE_DIAG ' + JSON.stringify({ label, expected: block.position, packet }))

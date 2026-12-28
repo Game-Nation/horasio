@@ -41,12 +41,21 @@ function startPlaceProbe (bots, label) {
         const blockId = BLOCK_IDS[stats.attempts % BLOCK_IDS.length]
         const t0 = msSince(process.hrtime.bigint())
         let sawPlace = false
+        let sawType = -1
         let wake
         const placed = new Promise(resolve => { wake = resolve })
+        // rs-191 evidence: with direction=1 the server places ON TOP of the
+        // clicked block, so the confirmation lands at target+up, not target;
+        // and on a modded hybrid the placed STATE ID is remapped, it is not
+        // the vanilla id we sent. Any block_change at target+up inside the
+        // timeout is therefore the authoritative landed write; its type is
+        // logged for the registry-shift record.
+        const expect = target.offset(0, 1, 0)
         const onChange = packet => {
           if (packet && packet.location &&
-            packet.location.x === target.x && packet.location.y === target.y &&
-            packet.location.z === target.z && packet.type === blockId) {
+            packet.location.x === expect.x && packet.location.y === expect.y &&
+            packet.location.z === expect.z) {
+            sawType = packet.type
             sawPlace = true; wake()
           }
         }
@@ -66,7 +75,7 @@ function startPlaceProbe (bots, label) {
             if (ms > stats.latency_max) stats.latency_max = ms
             // rs-191: print per confirmare -- o rulare taiata devine si ea
             // evidenta in raw log, nu doar la stop (bug-ul rs-175/176).
-            console.log('PLACE_CONFIRM ' + JSON.stringify({ label, ms: Math.round(ms * 100) / 100, blockId, target }))
+            console.log('PLACE_CONFIRM ' + JSON.stringify({ label, ms: Math.round(ms * 100) / 100, blockId, target: expect, sawType }))
           } else { stats.failed++ }
         } catch (e) {
           stats.failed++
