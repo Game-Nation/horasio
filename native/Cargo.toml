@@ -29,6 +29,10 @@ members = [
     # per mob + buget 4/tick, urgent bypass (rănit/țintă, apă nu se throttle).
     # Coada multiplicatorilor: 2-3x mobs, 20-40% tick pe servere cu ferme.
     "kernels/ai_batch",
+    # hoppers (kernel #27): decizia de transfer a burlanelor în O trecere
+    # zero-alloc — cooldown vanilla 8, pull-priority, push fallback; 200+
+    # hoppers costă Java 5-10ms/tick azi, decizia merge în Rust.
+    "kernels/hoppers",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",

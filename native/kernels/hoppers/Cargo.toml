@@ -1,0 +1,10 @@
+[package]
+name = "oxihybrid-hoppers"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Hopper transfer decision kernel: vanilla 8-tick cooldown + pull-priority + push fallback, one zero-alloc batched pass. 200+ hoppers cost Java 5-10ms/tick today; the decision moves here."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_hoppers"
