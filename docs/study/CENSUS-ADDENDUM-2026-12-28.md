@@ -25,3 +25,10 @@ multiversion/limbo) — intră în coadă după AI/hoppers. **Restul lumii MC-Ru
 census; licențele GPL/AGPL/ARR rămân idees-only.** Mai mult Rust „de la alții" nu se poate
 lua LEGAL decât aceste 2 + ce va apărea nou; multiplicatorii rămași vin din kernelurile
 PROPRII (AI 2–3×, hoppers 2–3×, lumină 12–28× deja facută).
+
+## UPDATE rs-161 (re-verificare „din lume", aceeași zi)
+
+- **Horizon** (cel mai mare, 15.8k stele): licența a SCHIMBAT — MIT **până la 15 Nov 2026**, apoi **LGPL-3.0** (deja corect în docs ca „citit/idei"); ținta lor = MC 26.4.1 (nu 1.16.5). **LUAT CA IDEE (LGPL=idees-only): `horizon-ctl`** — CLI/MCP prin care un agent AI citește starea jocului, caută blocuri, pathfande, minează, gestionează inventarul = EXACT „botul de experimente de lag" cerut de owner → îl construim ca harness propriu pe mineflayer (deja avem infra).
+- **TCMine/tiny-core packaging**: release-uri server cu **SHA-256 + checksums semnate minisign** → luăm IDEA: semnăm assets-urile release-urilor noastre (versiunea-finala + următoarele) cu minisign — lanț de încredere pentru deploy.
+- **Mohist = EOL oficial** confirmat (mohistmc.com: „no longer maintained", vândut ian 2025) — kernelurile noastre compensează fix-urile care nu mai vin.
+- Rezultat re-verificare: **nimic nou de luat ca COD în afara celor 2 piese deja în coadă** (Soulshale WASM host — Apache, PicoLimbo multiversion — MIT); restul lumii = LGPL/GPL/AGPL → idees-only (horizon-ctl, TCMine signing, Infrarust routing, Tenet event-thread guard — toate deja în coadă cu licența lor).
