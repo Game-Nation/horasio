@@ -105,7 +105,7 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: redstone-only diag (rs-123: compile+test izolat, log complet in notices)
+      - name: "redstone-only diag (rs-123: compile+test izolat, log complet in notices)"
         run: |
           set -o pipefail
           rc=0
