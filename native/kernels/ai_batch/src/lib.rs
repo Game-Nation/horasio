@@ -63,7 +63,10 @@ pub fn decide_all(
     out: &mut [u8],
 ) -> i32 {
     let n = dist2.len();
-    if flags.len() < n || ids.len() < n || out.len() < n {
+    // EXACT lengths: a longer flags/out slice means the caller batched a
+    // different mob count and the kernel would silently ignore data — that
+    // is a caller bug we refuse, not tolerate.
+    if flags.len() != n || ids.len() != n || out.len() != n {
         return ERR_LEN;
     }
     let mut budget = PATH_BUDGET_PER_TICK;
