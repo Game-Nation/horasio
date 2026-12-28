@@ -12,6 +12,10 @@ members = [
     # workspace itself is the verdict. If it still breaks the mod-jar
     # clippy step, kernel-tests fails first and says exactly why.
     "kernels/light",
+    # light_full (kernel #23): sky+block complet, clean-room pe IDEILE
+    # Starlight (LGPL = idees-only); paritate judecata de oracle Dijkstra
+    # pe 30 lumi random; wiring NativeLibrary.lightFullPropagate.
+    "kernels/light_full",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",

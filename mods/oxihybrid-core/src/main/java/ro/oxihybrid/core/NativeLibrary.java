@@ -184,6 +184,17 @@ public final class NativeLibrary {
      */
     public static native int lightPropagate(byte[] opaque, byte[] light, int dx, int dy, int dz);
 
+    /**
+     * Full light engine (kernel #23): skylight + block light over one dense
+     * box, in place — clean-room on the public Starlight IDEAS (the code is
+     * ours, LGPL does not permit copying). {@code light} holds block-source
+     * levels on entry; {@code y = dy-1} is the sky boundary of the box.
+     * Parity is judged by a Dijkstra oracle on random worlds in CI.
+     *
+     * @return 0 on success, negative on refusal (caller keeps vanilla light).
+     */
+    public static native int lightFullPropagate(byte[] opaque, byte[] light, int dx, int dy, int dz);
+
     // THE OFF-HEAP STORE (static_store, door 2 in docs/RUST-STATUS.md C).
     // The Rust side has exported every one of these since aac8bd1
     // (native/kernels/static_store/src/jni.rs) and NOTHING on the Java side
