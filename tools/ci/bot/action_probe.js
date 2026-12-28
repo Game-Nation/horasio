@@ -93,11 +93,17 @@ function startActionProbe (bots, label) {
           if (!sawAck) await Promise.race([ack, new Promise(resolve => { ackTimeout = setTimeout(resolve, 3000) })])
           if (sawAck) {
             stats.confirmed++
-            latencies.push(msSince(digT0))
+            const ms = msSince(digT0)
+            latencies.push(ms)
+            console.log('ACTION_ATTEMPT ' + JSON.stringify({ label, pos: block.position, outcome: 'confirmed', ms: Math.round(ms * 100) / 100 }))
           }
-          else stats.failed++
+          else {
+            stats.failed++
+            console.log('ACTION_ATTEMPT ' + JSON.stringify({ label, pos: block.position, outcome: 'no-ack', ms: Math.round(msSince(digT0) * 100) / 100 }))
+          }
         } catch (_) {
           stats.failed++
+          console.log('ACTION_ATTEMPT ' + JSON.stringify({ label, pos: block.position, outcome: 'error', ms: Math.round(msSince(digT0) * 100) / 100 }))
           try { bot.stopDigging() } catch (_) {}
         } finally {
           clearTimeout(timeout)

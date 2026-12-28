@@ -66,8 +66,11 @@ function startPlaceProbe (bots, label) {
             location: target, direction: 1,
             heldItem: { blockId }, cursorX: 0.5, cursorY: 0.5, cursorZ: 0.5,
           })
-          const timeoutP = new Promise((_, rej) => setTimeout(() => rej(new Error('place timeout')), 8000))
-          await Promise.race([placed, timeoutP])
+          let timeoutTimer
+          const timeoutP = new Promise((_, rej) => { timeoutTimer = setTimeout(() => rej(new Error('place timeout')), 8000) })
+          try {
+            await Promise.race([placed, timeoutP])
+          } finally { clearTimeout(timeoutTimer) }
           if (sawPlace) {
             stats.confirmed++
             const ms = msSince(t0)
@@ -76,9 +79,11 @@ function startPlaceProbe (bots, label) {
             // rs-191: print per confirmare -- o rulare taiata devine si ea
             // evidenta in raw log, nu doar la stop (bug-ul rs-175/176).
             console.log('PLACE_CONFIRM ' + JSON.stringify({ label, ms: Math.round(ms * 100) / 100, blockId, target: expect, sawType }))
+            console.log('PLACE_ATTEMPT ' + JSON.stringify({ label, target: expect, outcome: 'confirmed', ms: Math.round(ms * 100) / 100, sawType }))
           } else { stats.failed++ }
         } catch (e) {
           stats.failed++
+          console.log('PLACE_ATTEMPT ' + JSON.stringify({ label, target: expect, outcome: 'timeout', ms: Math.round(msSince(t0) * 100) / 100 }))
         } finally {
           bot._client.removeListener('block_change', onChange)
         }
