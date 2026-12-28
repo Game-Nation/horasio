@@ -1777,20 +1777,6 @@ other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
-other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
@@ -1815,7 +1801,6 @@ other loginwrapperchannel obfuscate:handshake received, sending acknowledgement 
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
@@ -1851,6 +1836,21 @@ other loginwrapperchannel obfuscate:handshake received, sending acknowledgement 
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
+other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
+other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
@@ -1859,678 +1859,661 @@ other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
 other loginwrapperchannel obfuscate:handshake received, sending acknowledgement packet
 HOLD_INFO version=1.16.5 fml=applied
 other loginwrapperchannel cgm:handshake received, sending acknowledgement packet
-KA_RX bot=OxiBot01 id=131010
-KA_RX bot=OxiBot00 id=131379
-KA_RX bot=OxiBot03 id=131747
-KA_RX bot=OxiBot02 id=131528
-KA_RX bot=OxiBot05 id=131894
-KA_RX bot=OxiBot08 id=132197
-KA_RX bot=OxiBot07 id=132050
-KA_RX bot=OxiBot09 id=132364
-KA_RX bot=OxiBot04 id=133789
-KA_RX bot=OxiBot11 id=132498
-KA_RX bot=OxiBot06 id=133899
-KA_RX bot=OxiBot13 id=132625
-KA_RX bot=OxiBot10 id=134014
-KA_RX bot=OxiBot15 id=132752
-KA_RX bot=OxiBot12 id=134148
-TAP pre OxiBot17 len9 id=0 shape=false len=15 hex=0900460400000000000004003a0400
-KA_RX bot=OxiBot17 id=132865
-KA_RX bot=OxiBot14 id=134274
-KA_RX bot=OxiBot19 id=132986
-KA_RX bot=OxiBot16 id=134364
-KA_RX bot=OxiBot21 id=133097
-TAP pre OxiBot18 len9 id=0 shape=false len=15 hex=0900460400000000000004003a0400
-KA_RX bot=OxiBot18 id=134520
-KA_RX bot=OxiBot23 id=133208
-TAP pre OxiBot25 len9 id=0 shape=false len=10 hex=09004604000000000000
-KA_RX bot=OxiBot20 id=134621
-KA_RX bot=OxiBot25 id=133378
-KA_RX bot=OxiBot22 id=134724
-KA_RX bot=OxiBot27 id=133492
-KA_RX bot=OxiBot24 id=134849
-KA_RX bot=OxiBot29 id=133588
-KA_RX bot=OxiBot26 id=134945
-KA_RX bot=OxiBot28 id=135055
-KA_RX bot=OxiBot31 id=140177
-KA_RX bot=OxiBot30 id=135162
-TAP pre OxiBot33 len9 id=0 shape=false len=15 hex=0900460400000000000004003a0400
-KA_RX bot=OxiBot33 id=140378
-KA_RX bot=OxiBot32 id=135425
-KA_RX bot=OxiBot35 id=140510
-KA_RX bot=OxiBot34 id=135579
-TAP pre OxiBot37 len9 id=0 shape=false len=15 hex=0900460400000000000004003a0400
-KA_RX bot=OxiBot37 id=140642
-KA_RX bot=OxiBot36 id=135753
-KA_RX bot=OxiBot39 id=140756
-KA_RX bot=OxiBot41 id=140898
-KA_RX bot=OxiBot43 id=141024
-KA_RX bot=OxiBot45 id=141131
-KA_RX bot=OxiBot38 id=143742
-KA_RX bot=OxiBot47 id=141242
-KA_RX bot=OxiBot40 id=143884
-KA_RX bot=OxiBot49 id=141350
-KA_RX bot=OxiBot42 id=143998
-KA_RX bot=OxiBot51 id=141460
-KA_RX bot=OxiBot44 id=144130
-KA_RX bot=OxiBot46 id=144257
-KA_RX bot=OxiBot53 id=141580
-KA_RX bot=OxiBot48 id=144368
-KA_RX bot=OxiBot55 id=141683
-KA_RX bot=OxiBot50 id=144515
-KA_RX bot=OxiBot57 id=141790
-KA_RX bot=OxiBot52 id=144623
-TAPMID pre off=506 hex=0900000000000001090b0027
-TAPMID pre off=1859 hex=0900000000000001090b0027
-KA_RX bot=OxiBot59 id=141907
-KA_RX bot=OxiBot54 id=144735
-KA_RX bot=OxiBot56 id=144879
-KA_RX bot=OxiBot58 id=145004
-HOLD_STATUS {"label":"prof","at":1798486255975,"target":60,"alive":60,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":21001}
-TAP hold OxiBot11 chunk len=194 hex=12004e00000000000001f80000000000
-TAP hold OxiBot49 chunk len=218 hex=12004e00000000000001f80000000000
-TAP hold OxiBot39 chunk len=199 hex=21003b000024000090000101078c9511
-TAP hold OxiBot05 chunk len=207 hex=21003b000024000090000101078c9511
-TAP hold OxiBot55 chunk len=237 hex=21003b000024000090000101078c9511
-TAP hold OxiBot57 chunk len=236 hex=21003b000024000090000101078c9511
-TAP hold OxiBot53 chunk len=236 hex=21003b000024000090000101078c9511
-TAP hold OxiBot59 chunk len=212 hex=21003b000024000090000101078c9511
-TAP hold OxiBot35 chunk len=259 hex=21003b000024000090000101078c9511
-TAP hold OxiBot51 chunk len=237 hex=21003b000024000090000101078c9511
-TAP hold OxiBot03 chunk len=279 hex=21003b000024000090000101078c9511
-TAP hold OxiBot43 chunk len=315 hex=21003b000024000090000101078c9511
-TAP hold OxiBot41 chunk len=279 hex=21003b000024000090000101078c9511
-TAP hold OxiBot09 chunk len=267 hex=21003b000024000090000101078c9511
-TAP hold OxiBot37 chunk len=291 hex=21003b000024000090000101078c9511
-TAP hold OxiBot07 chunk len=325 hex=21003b000024000090000101078c9511
-TAP hold OxiBot25 chunk len=243 hex=21003b000024000090000101078c9511
-TAP hold OxiBot33 chunk len=243 hex=21003b000024000090000101078c9511
-TAP hold OxiBot19 chunk len=321 hex=21003b000024000090000101078c9511
-TAP hold OxiBot17 chunk len=267 hex=21003b000024000090000101078c9511
-TAP hold OxiBot23 chunk len=243 hex=21003b000024000090000101078c9511
-TAP hold OxiBot21 chunk len=291 hex=21003b000024000090000101078c9511
-TAP hold OxiBot15 chunk len=243 hex=21003b000024000090000101078c9511
-TAP hold OxiBot13 chunk len=291 hex=21003b000024000090000101078c9511
-TAP hold OxiBot47 chunk len=267 hex=21003b000024000090000101078c9511
-TAP hold OxiBot31 chunk len=315 hex=21003b000024000090000101078c9511
-TAP hold OxiBot01 chunk len=267 hex=21003b000024000090000101078c9511
-TAP hold OxiBot27 chunk len=291 hex=21003b000024000090000101078c9511
-TAP hold OxiBot29 chunk len=243 hex=21003b000024000090000101078c9511
-TAP hold OxiBot45 chunk len=315 hex=21003b000024000090000101078c9511
-TAP hold OxiBot50 chunk len=279 hex=12004e00000000000001f80000000000
-TAP hold OxiBot42 chunk len=212 hex=21003b000024000090000101078c9511
-TAP hold OxiBot32 chunk len=260 hex=21003b000024000090000101078c9511
-TAP hold OxiBot16 chunk len=212 hex=21003b000024000090000101078c9511
-TAP hold OxiBot44 chunk len=247 hex=21003b000024000090000101078c9511
-TAP hold OxiBot14 chunk len=248 hex=21003b000024000090000101078c9511
-TAP hold OxiBot18 chunk len=212 hex=21003b000024000090000101078c9511
-TAP hold OxiBot02 chunk len=236 hex=21003b000024000090000101078c9511
-TAP hold OxiBot08 chunk len=248 hex=21003b000024000090000101078c9511
-TAP hold OxiBot00 chunk len=271 hex=21003b000024000090000101078c9511
-TAP hold OxiBot06 chunk len=273 hex=21003b000024000090000101078c9511
-TAP hold OxiBot36 chunk len=291 hex=21003b000024000090000101078c9511
-TAP hold OxiBot52 chunk len=279 hex=21003b000024000090000101078c9511
-TAP hold OxiBot24 chunk len=329 hex=21003b000024000090000101078c9511
-TAP hold OxiBot26 chunk len=315 hex=21003b000024000090000101078c9511
-TAP hold OxiBot22 chunk len=315 hex=21003b000024000090000101078c9511
-TAP hold OxiBot10 chunk len=243 hex=21003b000024000090000101078c9511
-TAP hold OxiBot04 chunk len=315 hex=21003b000024000090000101078c9511
-TAP hold OxiBot12 chunk len=291 hex=21003b000024000090000101078c9511
-TAP hold OxiBot20 chunk len=267 hex=21003b000024000090000101078c9511
-TAPMID hold off=10 hex=090000000000000209
-TAPMID hold off=10 hex=090000000000000209
-TAPMID hold off=10 hex=090000000000000209
-KA_RX bot=OxiBot01 id=156056
-KA_RX bot=OxiBot00 id=156394
-KA_RX bot=OxiBot02 id=156546
-KA_RX bot=OxiBot03 id=156794
-KA_RX bot=OxiBot05 id=156941
-KA_RX bot=OxiBot07 id=157095
-KA_RX bot=OxiBot08 id=157244
-KA_RX bot=OxiBot09 id=157392
-KA_RX bot=OxiBot11 id=157500
-KA_RX bot=OxiBot13 id=157642
-KA_RX bot=OxiBot15 id=157796
-KA_RX bot=OxiBot17 id=157893
-KA_RX bot=OxiBot19 id=157997
-HOLD_STATUS {"label":"prof","at":1798486261032,"target":60,"alive":60,"loop_lag_max_ms":53,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":24441,"keepalive_silence_max_ms":23954}
-KA_RX bot=OxiBot21 id=158160
-KA_RX bot=OxiBot23 id=158244
-KA_RX bot=OxiBot25 id=158394
-KA_RX bot=OxiBot27 id=158498
-KA_RX bot=OxiBot29 id=158598
-KA_RX bot=OxiBot04 id=158795
-KA_RX bot=OxiBot06 id=158941
-KA_RX bot=OxiBot10 id=159041
-KA_RX bot=OxiBot12 id=159194
-KA_RX bot=OxiBot14 id=159298
-KA_RX bot=OxiBot16 id=159391
-KA_RX bot=OxiBot18 id=159541
-KA_RX bot=OxiBot20 id=159646
-KA_RX bot=OxiBot22 id=159741
-KA_RX bot=OxiBot24 id=159894
-KA_RX bot=OxiBot26 id=159993
-KA_RX bot=OxiBot28 id=160091
-KA_RX bot=OxiBot30 id=160192
-KA_RX bot=OxiBot32 id=160442
-KA_RX bot=OxiBot34 id=160592
-KA_RX bot=OxiBot36 id=160796
-HOLD_STATUS {"label":"prof","at":1798486266036,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":24513,"keepalive_silence_max_ms":21762}
-KA_RX bot=OxiBot31 id=165194
-KA_RX bot=OxiBot33 id=165392
-KA_RX bot=OxiBot35 id=165543
-KA_RX bot=OxiBot37 id=165652
-KA_RX bot=OxiBot39 id=165795
-KA_RX bot=OxiBot41 id=165942
-KA_RX bot=OxiBot43 id=166043
-KA_RX bot=OxiBot45 id=166141
-KA_RX bot=OxiBot47 id=166244
-KA_RX bot=OxiBot49 id=166352
-KA_RX bot=OxiBot51 id=166503
-KA_RX bot=OxiBot53 id=166594
-KA_RX bot=OxiBot55 id=166706
-KA_RX bot=OxiBot57 id=166798
+KA_RX bot=OxiBot00 id=128032
+KA_RX bot=OxiBot01 id=128604
+KA_RX bot=OxiBot02 id=128228
+KA_RX bot=OxiBot04 id=128936
+KA_RX bot=OxiBot03 id=128814
+KA_RX bot=OxiBot06 id=129497
+KA_RX bot=OxiBot05 id=129074
+KA_RX bot=OxiBot08 id=129742
+KA_RX bot=OxiBot07 id=129224
+KA_RX bot=OxiBot10 id=129864
+KA_RX bot=OxiBot09 id=129377
+KA_RX bot=OxiBot11 id=129631
+KA_RX bot=OxiBot12 id=130090
+KA_RX bot=OxiBot13 id=129975
+KA_RX bot=OxiBot14 id=130243
+KA_RX bot=OxiBot15 id=130359
+KA_RX bot=OxiBot16 id=130582
+KA_RX bot=OxiBot17 id=130447
+KA_RX bot=OxiBot18 id=131347
+KA_RX bot=OxiBot19 id=130701
+KA_RX bot=OxiBot20 id=131444
+KA_RX bot=OxiBot21 id=130816
+KA_RX bot=OxiBot22 id=131508
+KA_RX bot=OxiBot23 id=130981
+KA_RX bot=OxiBot24 id=131596
+KA_RX bot=OxiBot26 id=131761
+KA_RX bot=OxiBot25 id=131117
+KA_RX bot=OxiBot27 id=131227
+KA_RX bot=OxiBot28 id=131951
+TAP pre OxiBot24 len9 id=0 shape=false len=39 hex=0900460800e6fd8d01590c002808014000000293dd000104
+TAP pre OxiBot24 len9 id=0 shape=false len=23 hex=090046070165fd8d01560c0028070404000003a0e00001
+TAP pre OxiBot24 len9 id=0 shape=false len=34 hex=0900460800d5fd8d018a0c00280803a8000003b300000104
+TAP pre OxiBot20 len9 id=0 shape=false len=10 hex=0900461003eafd8d0435
+TAP pre OxiBot14 len9 id=0 shape=false len=15 hex=0900461003eafd8d043504003a127c
+TAPMID pre off=370 hex=0900000000000001090a0046
+TAPMID pre off=358 hex=0900000000000001090a0046
+TAP pre OxiBot23 len9 id=0 shape=false len=49 hex=09004612009bfd8d009b0a0027120120000001200105003a
+KA_RX bot=OxiBot29 id=132183
+KA_RX bot=OxiBot30 id=132301
+KA_RX bot=OxiBot31 id=138735
+KA_RX bot=OxiBot32 id=138260
+KA_RX bot=OxiBot33 id=138858
+KA_RX bot=OxiBot34 id=140299
+KA_RX bot=OxiBot35 id=138977
+KA_RX bot=OxiBot36 id=140405
+KA_RX bot=OxiBot37 id=139100
+KA_RX bot=OxiBot38 id=140511
+KA_RX bot=OxiBot39 id=139222
+KA_RX bot=OxiBot40 id=140599
+KA_RX bot=OxiBot41 id=139334
+KA_RX bot=OxiBot42 id=140709
+KA_RX bot=OxiBot43 id=139542
+KA_RX bot=OxiBot44 id=140845
+KA_RX bot=OxiBot45 id=139626
+KA_RX bot=OxiBot46 id=140947
+KA_RX bot=OxiBot47 id=139733
+KA_RX bot=OxiBot48 id=141049
+KA_RX bot=OxiBot49 id=139842
+KA_RX bot=OxiBot50 id=141357
+KA_RX bot=OxiBot53 id=139944
+KA_RX bot=OxiBot52 id=141443
+KA_RX bot=OxiBot55 id=140058
+KA_RX bot=OxiBot54 id=141516
+KA_RX bot=OxiBot59 id=140160
+KA_RX bot=OxiBot56 id=141628
+KA_RX bot=OxiBot51 id=141152
+KA_RX bot=OxiBot58 id=141743
+TAPMID pre off=237 hex=0900000000000002091f0056
+TAPMID pre off=231 hex=0900000000000002091f0056
+TAPMID pre off=647 hex=0900000000000002091f0056
+TAP pre OxiBot00 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot02 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot04 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot06 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot08 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot10 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot12 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot14 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot16 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot18 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot34 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot20 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot36 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot22 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot38 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot24 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot40 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot26 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot28 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot46 len9 id=0 shape=false len=46 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot30 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot48 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot52 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot54 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot56 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot58 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot01 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot03 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot05 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot07 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot09 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot31 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot33 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot13 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot35 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot39 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot15 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot17 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot43 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot45 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot19 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot47 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot21 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot49 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot23 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot53 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot25 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot55 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot27 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot59 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot51 len9 id=0 shape=false len=57 hex=090046050094fd8d01690a002705ffc700000015010a0046
+TAP pre OxiBot01 len9 id=0 shape=false len=27 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot03 len9 id=0 shape=false len=48 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot05 len9 id=0 shape=false len=43 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot07 len9 id=0 shape=false len=58 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot09 len9 id=0 shape=false len=52 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot11 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0104003a
+TAP pre OxiBot31 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot13 len9 id=0 shape=false len=48 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot15 len9 id=0 shape=false len=59 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot41 len9 id=0 shape=false len=59 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot02 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot04 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot47 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot08 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot49 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot10 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot12 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot53 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot55 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot34 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot38 len9 id=0 shape=false len=53 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot24 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot40 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot44 len9 id=0 shape=false len=59 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot30 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot48 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot50 len9 id=0 shape=false len=59 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot52 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot54 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot56 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot58 len9 id=0 shape=false len=63 hex=0900460700a0fd8dff940a00270700960000ff9a0105003a
+TAP pre OxiBot06 len9 id=0 shape=false len=21 hex=09004608ffe6fd8d00110a002708ffe70000001101
+TAP pre OxiBot28 len9 id=0 shape=false len=21 hex=09004608ffe6fd8d00110a002708ffe70000001101
+TAP pre OxiBot35 len9 id=0 shape=false len=21 hex=09004608ffe6fd8d00110a002708ffe70000001101
+TAP pre OxiBot03 len9 id=0 shape=false len=21 hex=09004608ffe6fd8d00110a002708ffe70000001101
+TAP pre OxiBot26 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot02 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot04 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot32 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot06 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot08 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot10 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot12 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot14 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot16 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot18 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot34 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot20 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot36 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot22 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot38 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot24 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot40 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot42 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot28 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot44 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot46 len9 id=0 shape=false len=21 hex=09004608ffdffd8d00160a002708ffe10000001501
+TAP pre OxiBot30 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot48 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot50 len9 id=0 shape=false len=32 hex=09004608ffdffd8d00160a002708ffe100000015010a0046
+TAP pre OxiBot46 len9 id=0 shape=false len=31 hex=090046070157fd8dff190a002707ffdf0000001601090046
+TAP pre OxiBot30 len9 id=0 shape=false len=31 hex=090046070157fd8dff190a002707ffdf0000001601090046
+TAP pre OxiBot48 len9 id=0 shape=false len=31 hex=090046070157fd8dff190a002707ffdf0000001601090046
+TAP pre OxiBot50 len9 id=0 shape=false len=31 hex=090046070157fd8dff190a002707ffdf0000001601090046
+TAP pre OxiBot52 len9 id=0 shape=false len=31 hex=090046070157fd8dff190a002707ffdf0000001601090046
+TAP pre OxiBot54 len9 id=0 shape=false len=31 hex=090046070157fd8dff190a002707ffdf0000001601090046
+TAP pre OxiBot56 len9 id=0 shape=false len=31 hex=090046070157fd8dff190a002707ffdf0000001601090046
+TAP pre OxiBot08 len9 id=0 shape=false len=21 hex=09004605007afd8d016d0a002705ffbe0000001701
+TAP pre OxiBot00 len9 id=0 shape=false len=21 hex=09004605007afd8d016d0a002705ffbe0000001701
+TAP pre OxiBot02 len9 id=0 shape=false len=21 hex=09004605007afd8d016d0a002705ffbe0000001701
+TAP pre OxiBot04 len9 id=0 shape=false len=21 hex=09004605007afd8d016d0a002705ffbe0000001701
+TAP pre OxiBot32 len9 id=0 shape=false len=21 hex=09004605007afd8d016d0a002705ffbe0000001701
+TAP pre OxiBot05 len9 id=0 shape=false len=38 hex=09004605007afd8d016d0a002705ffbe000000170104003a
+TAP pre OxiBot07 len9 id=0 shape=false len=38 hex=09004605007afd8d016d0a002705ffbe000000170104003a
+TAP pre OxiBot09 len9 id=0 shape=false len=38 hex=09004605007afd8d016d0a002705ffbe000000170104003a
+TAP pre OxiBot11 len9 id=0 shape=false len=38 hex=09004605007afd8d016d0a002705ffbe000000170104003a
+TAP pre OxiBot31 len9 id=0 shape=false len=38 hex=09004605007afd8d016d0a002705ffbe000000170104003a
+TAP pre OxiBot33 len9 id=0 shape=false len=38 hex=09004605007afd8d016d0a002705ffbe000000170104003a
+TAPMID pre off=35933 hex=0900000000000002091f0056
+KA_RX bot=OxiBot57 id=141254
+HOLD_STATUS {"label":"prof","at":1798486600396,"target":60,"alive":60,"loop_lag_max_ms":0,"loop_lag_p99_ms":0,"keepalive_gap_max_ms":0,"keepalive_silence_max_ms":20158}
+TAP hold OxiBot05 chunk len=43 hex=12004e00000000000002340000000000
+TAP hold OxiBot01 chunk len=34 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot03 chunk len=34 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot07 chunk len=34 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot09 chunk len=34 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot11 chunk len=44 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot31 chunk len=44 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot33 chunk len=44 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot13 chunk len=44 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot35 chunk len=44 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot37 chunk len=57 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot39 chunk len=57 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot15 chunk len=57 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot41 chunk len=62 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot17 chunk len=62 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot43 chunk len=62 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot45 chunk len=62 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot19 chunk len=68 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot47 chunk len=68 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot21 chunk len=88 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot49 chunk len=68 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot23 chunk len=73 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot53 chunk len=73 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot25 chunk len=100 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot55 chunk len=73 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot27 chunk len=100 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot59 chunk len=83 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot51 chunk len=83 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot57 chunk len=83 hex=0b0027ab02000000000000010b0027ac
+TAP hold OxiBot05 chunk len=76 hex=090046070174fd8dff0509004605006a
+TAP hold OxiBot01 chunk len=78 hex=09004605006afd8d016f0c002805ffb8
+TAP hold OxiBot03 chunk len=71 hex=09004605006afd8d016f0c002805ffb8
+TAP hold OxiBot07 chunk len=71 hex=09004605006afd8d016f0c002805ffb8
+TAP hold OxiBot09 chunk len=71 hex=09004605006afd8d016f0c002805ffb8
+TAP hold OxiBot11 chunk len=61 hex=0c002805ffb80000001764ee0104003a
+TAP hold OxiBot31 chunk len=61 hex=0c002805ffb80000001764ee0104003a
+TAP hold OxiBot33 chunk len=126 hex=0c002805ffb80000001764ee0104003a
+TAP hold OxiBot13 chunk len=56 hex=0c002805ffb80000001764ee0104003a
+TAP hold OxiBot35 chunk len=61 hex=0c002805ffb80000001764ee0104003a
+TAP hold OxiBot37 chunk len=113 hex=04003a056b05003af4031e0d0028a303
+TAP hold OxiBot39 chunk len=48 hex=04003a056b05003af4031e04003a10be
+TAP hold OxiBot15 chunk len=48 hex=04003a056b05003af4031e04003a10be
+TAP hold OxiBot41 chunk len=43 hex=05003af4031e04003a10be09004608ff
+TAP hold OxiBot17 chunk len=38 hex=05003af4031e09004608ff33fd8d008a
+TAP hold OxiBot43 chunk len=43 hex=05003af4031e04003a10be09004608ff
+TAP hold OxiBot45 chunk len=108 hex=05003af4031e0d0028a303fdf602d20c
+TAP hold OxiBot19 chunk len=102 hex=0d0028a303fdf602d20ccf0c00000500
+TAP hold OxiBot47 chunk len=37 hex=04003a10be09004608ff33fd8d008a0a
+TAP hold OxiBot21 chunk len=82 hex=0b0027a203f3cf02d2f3a00009004608
+TAP hold OxiBot49 chunk len=37 hex=04003a10be09004608ff33fd8d008a0a
+TAP hold OxiBot23 len9 id=0 shape=false len=32 hex=09004608ff33fd8d008a0a002708009d0000ff96010a0046
+TAP hold OxiBot53 len9 id=0 shape=false len=32 hex=09004608ff33fd8d008a0a002708009d0000ff96010a0046
+TAP hold OxiBot55 len9 id=0 shape=false len=32 hex=09004608ff33fd8d008a0a002708009d0000ff96010a0046
+TAP hold OxiBot00 len9 id=0 shape=false len=10 hex=090046070185fd8dfefa
+TAP hold OxiBot02 len9 id=0 shape=false len=10 hex=090046070185fd8dfefa
+TAP hold OxiBot04 len9 id=0 shape=false len=10 hex=090046070185fd8dfefa
+TAP hold OxiBot32 len9 id=0 shape=false len=10 hex=090046070185fd8dfefa
+TAP hold OxiBot06 len9 id=0 shape=false len=10 hex=090046070185fd8dfefa
+TAP hold OxiBot08 len9 id=0 shape=false len=21 hex=090046070185fd8dfefa0a002707000f0000fff601
+TAP hold OxiBot10 len9 id=0 shape=false len=21 hex=090046070185fd8dfefa0a002707000f0000fff601
+TAP hold OxiBot12 len9 id=0 shape=false len=21 hex=090046070185fd8dfefa0a002707000f0000fff601
+TAP hold OxiBot14 len9 id=0 shape=false len=21 hex=090046070185fd8dfefa0a002707000f0000fff601
+TAP hold OxiBot16 len9 id=0 shape=false len=31 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot18 len9 id=0 shape=false len=31 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot34 len9 id=0 shape=false len=31 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot20 len9 id=0 shape=false len=31 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot36 len9 id=0 shape=false len=42 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot22 len9 id=0 shape=false len=42 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot08 len9 id=0 shape=false len=26 hex=09004605005afd8d01700a002705ffb2000000160104003a
+TAP hold OxiBot10 len9 id=0 shape=false len=26 hex=09004605005afd8d01700a002705ffb2000000160104003a
+TAP hold OxiBot12 len9 id=0 shape=false len=26 hex=09004605005afd8d01700a002705ffb2000000160104003a
+TAP hold OxiBot14 len9 id=0 shape=false len=37 hex=09004605005afd8d01700a002705ffb2000000160104003a
+TAP hold OxiBot38 len9 id=0 shape=false len=58 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot24 len9 id=0 shape=false len=58 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot44 len9 id=0 shape=false len=21 hex=09004608ff80fd8d00560a002708ff880000005201
+TAP hold OxiBot46 len9 id=0 shape=false len=21 hex=09004608ff80fd8d00560a002708ff880000005201
+TAP hold OxiBot30 len9 id=0 shape=false len=21 hex=09004608ff80fd8d00560a002708ff880000005201
+TAP hold OxiBot48 len9 id=0 shape=false len=21 hex=09004608ff80fd8d00560a002708ff880000005201
+TAP hold OxiBot50 len9 id=0 shape=false len=21 hex=09004608ff80fd8d00560a002708ff880000005201
+TAP hold OxiBot52 len9 id=0 shape=false len=21 hex=09004608ff80fd8d00560a002708ff880000005201
+TAP hold OxiBot01 len9 id=0 shape=false len=47 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot03 len9 id=0 shape=false len=47 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot05 len9 id=0 shape=false len=47 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot07 len9 id=0 shape=false len=47 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot09 len9 id=0 shape=false len=58 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot11 len9 id=0 shape=false len=58 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot31 len9 id=0 shape=false len=58 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot33 len9 id=0 shape=false len=58 hex=090046070185fd8dfefa0a002707000f0000fff601090046
+TAP hold OxiBot17 len9 id=0 shape=false len=32 hex=09004608ff80fd8d00560a002708ff8800000052010a0046
+TAP hold OxiBot43 len9 id=0 shape=false len=58 hex=09004608ff80fd8d00560a002708ff8800000052010a0046
+TAP hold OxiBot45 len9 id=0 shape=false len=32 hex=09004608ff80fd8d00560a002708ff8800000052010a0046
+TAP hold OxiBot19 len9 id=0 shape=false len=32 hex=09004608ff80fd8d00560a002708ff8800000052010a0046
+TAP hold OxiBot00 len9 id=0 shape=false len=10 hex=090046070190fd8dfef2
+TAP hold OxiBot02 len9 id=0 shape=false len=10 hex=090046070190fd8dfef2
+TAP hold OxiBot04 len9 id=0 shape=false len=10 hex=090046070190fd8dfef2
+TAP hold OxiBot32 len9 id=0 shape=false len=21 hex=090046070190fd8dfef20a00270700170000fff101
+TAP hold OxiBot06 len9 id=0 shape=false len=21 hex=090046070190fd8dfef20a00270700170000fff101
+TAP hold OxiBot26 len9 id=0 shape=false len=21 hex=090046070190fd8dfef20a00270700170000fff101
+TAP hold OxiBot08 len9 id=0 shape=false len=31 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot10 len9 id=0 shape=false len=31 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot12 len9 id=0 shape=false len=31 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot14 len9 id=0 shape=false len=42 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot16 len9 id=0 shape=false len=42 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot18 len9 id=0 shape=false len=42 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot34 len9 id=0 shape=false len=42 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot20 len9 id=0 shape=false len=48 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot36 len9 id=0 shape=false len=48 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot38 len9 id=0 shape=false len=48 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot24 len9 id=0 shape=false len=53 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot40 len9 id=0 shape=false len=53 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot42 len9 id=0 shape=false len=62 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot28 len9 id=0 shape=false len=63 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot44 len9 id=0 shape=false len=63 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot46 len9 id=0 shape=false len=63 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot24 len9 id=0 shape=false len=32 hex=09004608fefffd8d00ae0a002708006e0000ffb5010a0046
+TAP hold OxiBot40 len9 id=0 shape=false len=32 hex=09004608fefffd8d00ae0a002708006e0000ffb5010a0046
+TAP hold OxiBot42 len9 id=0 shape=false len=32 hex=09004608fefffd8d00ae0a002708006e0000ffb5010a0046
+TAP hold OxiBot03 len9 id=0 shape=false len=63 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot05 len9 id=0 shape=false len=58 hex=090046070190fd8dfef20a00270700170000fff101090046
+TAP hold OxiBot45 len9 id=0 shape=false len=21 hex=09004608fefffd8d00ae0a002708006e0000ffb501
+TAP hold OxiBot00 len9 id=0 shape=false len=10 hex=090046070197fd8dfeed
+TAP hold OxiBot02 len9 id=0 shape=false len=10 hex=090046070197fd8dfeed
+TAP hold OxiBot04 len9 id=0 shape=false len=10 hex=090046070197fd8dfeed
+TAP hold OxiBot32 len9 id=0 shape=false len=10 hex=090046070197fd8dfeed
+TAP hold OxiBot06 len9 id=0 shape=false len=10 hex=090046070197fd8dfeed
+TAP hold OxiBot08 len9 id=0 shape=false len=21 hex=090046070197fd8dfeed0a002707001d0000ffec01
+TAP hold OxiBot10 len9 id=0 shape=false len=21 hex=090046070197fd8dfeed0a002707001d0000ffec01
+TAP hold OxiBot12 len9 id=0 shape=false len=21 hex=090046070197fd8dfeed0a002707001d0000ffec01
+TAP hold OxiBot14 len9 id=0 shape=false len=27 hex=090046070197fd8dfeed0a002707001d0000ffec0105003a
+TAP hold OxiBot16 len9 id=0 shape=false len=27 hex=090046070197fd8dfeed0a002707001d0000ffec0105003a
+TAP hold OxiBot18 len9 id=0 shape=false len=27 hex=090046070197fd8dfeed0a002707001d0000ffec0105003a
+TAP hold OxiBot34 len9 id=0 shape=false len=27 hex=090046070197fd8dfeed0a002707001d0000ffec0105003a
+TAP hold OxiBot20 len9 id=0 shape=false len=38 hex=090046070197fd8dfeed0a002707001d0000ffec0105003a
+TAP hold OxiBot36 len9 id=0 shape=false len=38 hex=090046070197fd8dfeed0a002707001d0000ffec0105003a
+TAP hold OxiBot22 len9 id=0 shape=false len=38 hex=090046070197fd8dfeed0a002707001d0000ffec0105003a
+TAP hold OxiBot08 len9 id=0 shape=false len=21 hex=09004608ff62fd8d006b0a002708ff6b0000006501
+TAP hold OxiBot10 len9 id=0 shape=false len=21 hex=09004608ff62fd8d006b0a002708ff6b0000006501
+TAP hold OxiBot12 len9 id=0 shape=false len=21 hex=09004608ff62fd8d006b0a002708ff6b0000006501
+TAP hold OxiBot14 len9 id=0 shape=false len=21 hex=09004608ff62fd8d006b0a002708ff6b0000006501
+TAP hold OxiBot16 len9 id=0 shape=false len=21 hex=09004608ff62fd8d006b0a002708ff6b0000006501
+TAP hold OxiBot18 len9 id=0 shape=false len=21 hex=09004608ff62fd8d006b0a002708ff6b0000006501
+TAP hold OxiBot34 len9 id=0 shape=false len=21 hex=09004608ff62fd8d006b0a002708ff6b0000006501
+TAP hold OxiBot32 len9 id=0 shape=false len=10 hex=090046070022fd8dffe9
+TAP hold OxiBot00 len9 id=0 shape=false len=10 hex=090046070022fd8dffe9
+TAP hold OxiBot02 len9 id=0 shape=false len=21 hex=090046070022fd8dffe90a00270700210000ffea01
+TAP hold OxiBot04 len9 id=0 shape=false len=21 hex=090046070022fd8dffe90a00270700210000ffea01
+TAP hold OxiBot42 len9 id=0 shape=false len=21 hex=090046070022fd8dffe90a00270700210000ffea01
+TAP hold OxiBot44 len9 id=0 shape=false len=21 hex=090046070022fd8dffe90a00270700210000ffea01
+TAP hold OxiBot06 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot08 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot10 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot12 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot14 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot16 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot18 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot34 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot20 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot36 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot22 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot38 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot24 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot40 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot26 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot28 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot46 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot30 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot48 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot50 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot52 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot54 len9 id=0 shape=false len=31 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot56 len9 id=0 shape=false len=21 hex=090046070022fd8dffe90a00270700210000ffea01
+TAP hold OxiBot58 len9 id=0 shape=false len=21 hex=090046070022fd8dffe90a00270700210000ffea01
+TAP hold OxiBot32 len9 id=0 shape=false len=10 hex=09004605ffc9fd8d009c
+TAP hold OxiBot42 len9 id=0 shape=false len=10 hex=09004605ffc9fd8d009c
+TAP hold OxiBot44 len9 id=0 shape=false len=10 hex=09004605ffc9fd8d009c
+TAP hold OxiBot02 len9 id=0 shape=false len=10 hex=09004605ffc9fd8d009c
+TAP hold OxiBot04 len9 id=0 shape=false len=10 hex=09004605ffc9fd8d009c
+TAP hold OxiBot01 len9 id=0 shape=false len=55 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot03 len9 id=0 shape=false len=60 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot05 len9 id=0 shape=false len=55 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot07 len9 id=0 shape=false len=60 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot09 len9 id=0 shape=false len=60 hex=090046070022fd8dffe90a00270700210000ffea01090046
+TAP hold OxiBot03 len9 id=0 shape=false len=21 hex=090046080064fd8dffbc0a002708005e0000ffc001
+TAP hold OxiBot05 len9 id=0 shape=false len=21 hex=090046080064fd8dffbc0a002708005e0000ffc001
+TAP hold OxiBot07 len9 id=0 shape=false len=21 hex=090046080064fd8dffbc0a002708005e0000ffc001
+TAP hold OxiBot09 len9 id=0 shape=false len=21 hex=090046080064fd8dffbc0a002708005e0000ffc001
+TAP hold OxiBot56 len9 id=0 shape=false len=60 hex=09004605ffc9fd8d009c0c002805fef00000ff6c65ee0104
+TAP hold OxiBot58 len9 id=0 shape=false len=60 hex=09004605ffc9fd8d009c0c002805fef00000ff6c65ee0104
+TAP hold OxiBot01 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot03 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot05 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot07 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot09 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot11 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot31 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot33 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot13 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot35 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot37 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot39 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot15 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot41 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot17 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot43 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot45 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot19 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot47 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot21 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot49 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot23 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot53 len9 id=0 shape=false len=10 hex=0900460701f7fd8dfeb6
+TAP hold OxiBot25 len9 id=0 shape=false len=23 hex=0900460701f7fd8dfeb60c00280700760000ffb6280001
+TAP hold OxiBot55 len9 id=0 shape=false len=23 hex=0900460701f7fd8dfeb60c00280700760000ffb6280001
+TAP hold OxiBot27 len9 id=0 shape=false len=23 hex=0900460701f7fd8dfeb60c00280700760000ffb6280001
+TAP hold OxiBot59 len9 id=0 shape=false len=23 hex=0900460701f7fd8dfeb60c00280700760000ffb6280001
+KA_RX bot=OxiBot00 id=153053
+KA_RX bot=OxiBot02 id=153260
+KA_RX bot=OxiBot01 id=153611
+HOLD_STATUS {"label":"prof","at":1798486605398,"target":60,"alive":60,"loop_lag_max_ms":28,"loop_lag_p99_ms":24,"keepalive_gap_max_ms":24564,"keepalive_silence_max_ms":23849}
+KA_RX bot=OxiBot03 id=153859
+KA_RX bot=OxiBot04 id=153952
+KA_RX bot=OxiBot05 id=154101
+KA_RX bot=OxiBot07 id=154253
+KA_RX bot=OxiBot09 id=154405
+KA_RX bot=OxiBot06 id=154504
+KA_RX bot=OxiBot11 id=154652
+KA_RX bot=OxiBot08 id=154755
+KA_RX bot=OxiBot10 id=154902
+KA_RX bot=OxiBot13 id=155004
+KA_RX bot=OxiBot12 id=155104
+KA_RX bot=OxiBot14 id=155254
+KA_RX bot=OxiBot15 id=155406
+KA_RX bot=OxiBot17 id=155452
+KA_RX bot=OxiBot16 id=155602
+KA_RX bot=OxiBot19 id=155740
+KA_RX bot=OxiBot21 id=155851
+KA_RX bot=OxiBot23 id=156003
+KA_RX bot=OxiBot25 id=156152
+KA_RX bot=OxiBot27 id=156253
+KA_RX bot=OxiBot18 id=156352
+KA_RX bot=OxiBot20 id=156452
+KA_RX bot=OxiBot22 id=156552
+KA_RX bot=OxiBot24 id=156602
+KA_RX bot=OxiBot26 id=156808
+KA_RX bot=OxiBot28 id=156952
+KA_RX bot=OxiBot29 id=157202
+KA_RX bot=OxiBot30 id=157306
+HOLD_STATUS {"label":"prof","at":1798486610398,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":24564,"keepalive_silence_max_ms":17787}
 TAPMID hold off=10 hex=090000000000000309
 TAPMID hold off=10 hex=090000000000000309
 TAPMID hold off=10 hex=090000000000000309
-KA_RX bot=OxiBot59 id=166942
-HOLD_STATUS {"label":"prof","at":1798486271037,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":24513,"keepalive_silence_max_ms":22391}
-KA_RX bot=OxiBot38 id=168793
-KA_RX bot=OxiBot40 id=168896
-KA_RX bot=OxiBot42 id=169044
-KA_RX bot=OxiBot44 id=169144
-KA_RX bot=OxiBot46 id=169300
-KA_RX bot=OxiBot48 id=169404
-KA_RX bot=OxiBot50 id=169542
-KA_RX bot=OxiBot52 id=169649
-KA_RX bot=OxiBot54 id=169757
-KA_RX bot=OxiBot56 id=169897
-KA_RX bot=OxiBot58 id=170044
-TAP hold OxiBot10 len9 id=0 shape=false len=16 hex=0900448c030101ab02ff05003a8c0360
-HOLD_STATUS {"label":"prof","at":1798486276037,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":24513,"keepalive_silence_max_ms":17187}
-HOLD_STATUS {"label":"prof","at":1798486281037,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":24513,"keepalive_silence_max_ms":22187}
+KA_RX bot=OxiBot32 id=163303
+HOLD_STATUS {"label":"prof","at":1798486615399,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":24564,"keepalive_silence_max_ms":22788}
+KA_RX bot=OxiBot31 id=163753
+KA_RX bot=OxiBot33 id=163903
+KA_RX bot=OxiBot35 id=164004
+KA_RX bot=OxiBot37 id=164103
+KA_RX bot=OxiBot39 id=164256
+KA_RX bot=OxiBot41 id=164353
+KA_RX bot=OxiBot43 id=164552
+KA_RX bot=OxiBot45 id=164655
+KA_RX bot=OxiBot47 id=164754
+KA_RX bot=OxiBot49 id=164855
+KA_RX bot=OxiBot53 id=164953
+KA_RX bot=OxiBot55 id=165107
+KA_RX bot=OxiBot59 id=165203
+KA_RX bot=OxiBot34 id=165303
+KA_RX bot=OxiBot36 id=165410
+KA_RX bot=OxiBot38 id=165554
+KA_RX bot=OxiBot40 id=165602
+KA_RX bot=OxiBot42 id=165757
+KA_RX bot=OxiBot44 id=165853
+KA_RX bot=OxiBot46 id=165953
+KA_RX bot=OxiBot48 id=166064
+KA_RX bot=OxiBot51 id=166155
+KA_RX bot=OxiBot57 id=166303
+KA_RX bot=OxiBot50 id=166406
+KA_RX bot=OxiBot52 id=166455
+KA_RX bot=OxiBot54 id=166554
+KA_RX bot=OxiBot56 id=166655
+KA_RX bot=OxiBot58 id=166753
+HOLD_STATUS {"label":"prof","at":1798486620399,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":24564,"keepalive_silence_max_ms":15597}
 TAPMID hold off=10 hex=090000000000000409
-TAPMID hold off=10 hex=090000000000000409
-KA_RX bot=OxiBot01 id=181091
-KA_RX bot=OxiBot00 id=181395
-KA_RX bot=OxiBot02 id=181596
-KA_RX bot=OxiBot03 id=181843
-KA_RX bot=OxiBot05 id=181993
-KA_RX bot=OxiBot07 id=182141
-KA_RX bot=OxiBot08 id=182245
-KA_RX bot=OxiBot09 id=182394
-KA_RX bot=OxiBot11 id=182539
-KA_RX bot=OxiBot13 id=182643
-KA_RX bot=OxiBot15 id=182797
-KA_RX bot=OxiBot17 id=182896
-KA_RX bot=OxiBot19 id=183042
-KA_RX bot=OxiBot21 id=183192
-HOLD_STATUS {"label":"prof","at":1798486286037,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25051,"keepalive_silence_max_ms":24990}
-KA_RX bot=OxiBot23 id=183293
-KA_RX bot=OxiBot25 id=183442
-KA_RX bot=OxiBot27 id=183541
-KA_RX bot=OxiBot29 id=183643
-KA_RX bot=OxiBot04 id=183843
-KA_RX bot=OxiBot06 id=183954
-KA_RX bot=OxiBot10 id=184042
-KA_RX bot=OxiBot12 id=184241
-KA_RX bot=OxiBot14 id=184341
-KA_RX bot=OxiBot16 id=184391
-KA_RX bot=OxiBot18 id=184594
-KA_RX bot=OxiBot20 id=184694
-KA_RX bot=OxiBot22 id=184791
-KA_RX bot=OxiBot24 id=184947
-KA_RX bot=OxiBot26 id=185042
-KA_RX bot=OxiBot28 id=185092
-KA_RX bot=OxiBot30 id=185192
-KA_RX bot=OxiBot32 id=185442
-KA_RX bot=OxiBot34 id=185643
-KA_RX bot=OxiBot36 id=185842
-HOLD_STATUS {"label":"prof","at":1798486291038,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":27,"keepalive_gap_max_ms":25059,"keepalive_silence_max_ms":23051}
-KA_RX bot=OxiBot31 id=190194
-KA_RX bot=OxiBot33 id=190401
-KA_RX bot=OxiBot35 id=190544
-KA_RX bot=OxiBot37 id=190692
-KA_RX bot=OxiBot39 id=190796
-KA_RX bot=OxiBot41 id=190943
-KA_RX bot=OxiBot43 id=191043
-KA_RX bot=OxiBot45 id=191142
-KA_RX bot=OxiBot47 id=191244
-KA_RX bot=OxiBot49 id=191391
-KA_RX bot=OxiBot51 id=191542
-KA_RX bot=OxiBot53 id=191644
-KA_RX bot=OxiBot55 id=191741
-KA_RX bot=OxiBot57 id=191844
-KA_RX bot=OxiBot59 id=191993
-HOLD_STATUS {"label":"prof","at":1798486296037,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25059,"keepalive_silence_max_ms":24449}
-KA_RX bot=OxiBot38 id=193842
-KA_RX bot=OxiBot40 id=193940
-KA_RX bot=OxiBot42 id=194091
-KA_RX bot=OxiBot44 id=194193
-KA_RX bot=OxiBot46 id=194343
-KA_RX bot=OxiBot48 id=194444
-KA_RX bot=OxiBot50 id=194591
-KA_RX bot=OxiBot52 id=194652
-KA_RX bot=OxiBot54 id=194794
-KA_RX bot=OxiBot56 id=194941
-KA_RX bot=OxiBot58 id=195047
-HOLD_STATUS {"label":"prof","at":1798486301040,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25059,"keepalive_silence_max_ms":17154}
-HOLD_STATUS {"label":"prof","at":1798486306041,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25059,"keepalive_silence_max_ms":22155}
-KA_RX bot=OxiBot01 id=206091
-KA_RX bot=OxiBot00 id=206403
-KA_RX bot=OxiBot02 id=206647
-KA_RX bot=OxiBot03 id=206889
-KA_RX bot=OxiBot05 id=207040
-KA_RX bot=OxiBot07 id=207191
-KA_RX bot=OxiBot08 id=207293
-KA_RX bot=OxiBot09 id=207441
-KA_RX bot=OxiBot11 id=207547
-KA_RX bot=OxiBot13 id=207691
-KA_RX bot=OxiBot15 id=207842
-KA_RX bot=OxiBot17 id=207942
-KA_RX bot=OxiBot19 id=208042
-KA_RX bot=OxiBot21 id=208192
-HOLD_STATUS {"label":"prof","at":1798486311041,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25059,"keepalive_silence_max_ms":24952}
-KA_RX bot=OxiBot23 id=208293
-KA_RX bot=OxiBot25 id=208493
-KA_RX bot=OxiBot27 id=208541
-KA_RX bot=OxiBot29 id=208650
-KA_RX bot=OxiBot04 id=208890
-KA_RX bot=OxiBot06 id=208993
-KA_RX bot=OxiBot10 id=209043
-KA_RX bot=OxiBot12 id=209241
-KA_RX bot=OxiBot14 id=209342
-KA_RX bot=OxiBot16 id=209395
-KA_RX bot=OxiBot18 id=209642
-KA_RX bot=OxiBot20 id=209701
-KA_RX bot=OxiBot22 id=209841
-KA_RX bot=OxiBot24 id=209993
-KA_RX bot=OxiBot26 id=210045
-KA_RX bot=OxiBot28 id=210092
-KA_RX bot=OxiBot30 id=210198
-KA_RX bot=OxiBot32 id=210443
-KA_RX bot=OxiBot34 id=210692
-KA_RX bot=OxiBot36 id=210842
-HOLD_STATUS {"label":"prof","at":1798486316045,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25059,"keepalive_silence_max_ms":23056}
-KA_RX bot=OxiBot31 id=215194
-KA_RX bot=OxiBot33 id=215440
-KA_RX bot=OxiBot35 id=215591
-KA_RX bot=OxiBot37 id=215692
-KA_RX bot=OxiBot39 id=215842
-KA_RX bot=OxiBot41 id=215943
-KA_RX bot=OxiBot43 id=216093
-KA_RX bot=OxiBot45 id=216148
-KA_RX bot=OxiBot47 id=216292
-KA_RX bot=OxiBot49 id=216392
-KA_RX bot=OxiBot51 id=216592
-KA_RX bot=OxiBot53 id=216645
-KA_RX bot=OxiBot55 id=216754
-KA_RX bot=OxiBot57 id=216845
-KA_RX bot=OxiBot59 id=217041
-TAP hold OxiBot44 len9 id=0 shape=false len=45 hex=090044b6050101ab02ff220058b6050000000110666f7267
-TAP hold OxiBot44 len9 id=0 shape=false len=10 hex=090044b6050101aa02ff
-TAP hold OxiBot32 len9 id=0 shape=false len=48 hex=090044b6050101ac02ff05003ab6052d0d0028d405f40002
-TAP hold OxiBot58 len9 id=0 shape=false len=54 hex=090044b6050101ac02ff05003ab6052d0d0028d405f40002
-HOLD_STATUS {"label":"prof","at":1798486321046,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25059,"keepalive_silence_max_ms":24409}
-KA_RX bot=OxiBot38 id=218842
-KA_RX bot=OxiBot40 id=218942
-KA_RX bot=OxiBot42 id=219092
-KA_RX bot=OxiBot44 id=219243
-KA_RX bot=OxiBot46 id=219349
-KA_RX bot=OxiBot48 id=219491
-KA_RX bot=OxiBot50 id=219594
-KA_RX bot=OxiBot52 id=219707
-KA_RX bot=OxiBot54 id=219794
-KA_RX bot=OxiBot56 id=219994
-KA_RX bot=OxiBot58 id=220093
-HOLD_STATUS {"label":"prof","at":1798486326046,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25065,"keepalive_silence_max_ms":17156}
-TAP hold OxiBot20 len9 id=0 shape=false len=30 hex=090044b7050101ab02ff0d0028ba03fa1e00900a70080000
-TAP hold OxiBot22 len9 id=0 shape=false len=30 hex=090044b7050101ab02ff0d0028ba03fa1e00900a70080000
-TAP hold OxiBot26 len9 id=0 shape=false len=53 hex=090044b7050101ab02ff0a0046ae05029eff98fdfe0b0027
-TAP hold OxiBot28 len9 id=0 shape=false len=30 hex=090044b7050101ab02ff0d0028ba03fa1e00900a70080000
-TAP hold OxiBot03 len9 id=0 shape=false len=62 hex=090044b7050101ab02ff0d0028ba03fa1e00900a70080000
-TAP hold OxiBot05 len9 id=0 shape=false len=62 hex=090044b7050101ab02ff0d0028ba03fa1e00900a70080000
-TAP hold OxiBot11 len9 id=0 shape=false len=30 hex=090044b7050101ab02ff0d0028ba03fa1e00900a70080000
-TAP hold OxiBot31 len9 id=0 shape=false len=59 hex=090044b7050101a802ff0a0046ae0501e9ffa9fe8a0b0027
-TAP hold OxiBot33 len9 id=0 shape=false len=47 hex=090044b7050101a802ff0a0046be0200009fc000000b0027
-TAP hold OxiBot54 len9 id=0 shape=false len=42 hex=090044b7050101a802ff0b0027a905000000000000010d00
-TAP hold OxiBot56 len9 id=0 shape=false len=42 hex=090044b7050101a802ff0b0027a905000000000000010d00
-TAP hold OxiBot58 len9 id=0 shape=false len=53 hex=090044b7050101a802ff0a0046be0200009fc000000b0027
-TAP hold OxiBot06 len9 id=0 shape=false len=42 hex=090044b7050101a802ff0b0027a905000000000000010d00
-TAP hold OxiBot00 len9 id=0 shape=false len=38 hex=090044b7050101a702ff0d0028a803098cff250a1ee00000
-TAP hold OxiBot08 len9 id=0 shape=false len=49 hex=090044b7050101a702ff0d0028a803098cff250a1ee00000
-TAP hold OxiBot59 len9 id=0 shape=false len=53 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot03 len9 id=0 shape=false len=59 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot05 len9 id=0 shape=false len=59 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot07 len9 id=0 shape=false len=59 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot09 len9 id=0 shape=false len=59 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot11 len9 id=0 shape=false len=59 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot13 len9 id=0 shape=false len=59 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot15 len9 id=0 shape=false len=59 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot18 len9 id=0 shape=false len=39 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot22 len9 id=0 shape=false len=63 hex=090044b7050101a602ff0b0027be050000003d0000000a00
-TAP hold OxiBot24 len9 id=0 shape=false len=53 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot26 len9 id=0 shape=false len=53 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot28 len9 id=0 shape=false len=53 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot30 len9 id=0 shape=false len=53 hex=090044b7050101a602ff0a00469c04ff2703ac00000b0027
-TAP hold OxiBot36 len9 id=0 shape=false len=10 hex=090044b7050101a902ff
-TAP hold OxiBot00 len9 id=0 shape=false len=10 hex=090044b7050101a902ff
-TAP hold OxiBot08 len9 id=0 shape=false len=10 hex=090044b7050101a902ff
-TAP hold OxiBot40 len9 id=0 shape=false len=10 hex=090044b7050101a902ff
-TAP hold OxiBot42 len9 id=0 shape=false len=10 hex=090044b7050101a902ff
-TAP hold OxiBot47 len9 id=0 shape=false len=54 hex=090044b7050101ab02ff05003ab705740d0028a803fc20f9
-TAP hold OxiBot49 len9 id=0 shape=false len=54 hex=090044b7050101ab02ff05003ab705740d0028a803fc20f9
-TAP hold OxiBot46 len9 id=0 shape=false len=59 hex=090044b7050101aa02ff05003ab7057b0a00469c04ff7303
-TAP hold OxiBot39 len9 id=0 shape=false len=10 hex=090044b7050101aa02ff
-TAP hold OxiBot41 len9 id=0 shape=false len=10 hex=090044b7050101aa02ff
-TAP hold OxiBot43 len9 id=0 shape=false len=10 hex=090044b7050101aa02ff
-TAP hold OxiBot45 len9 id=0 shape=false len=10 hex=090044b7050101aa02ff
-TAP hold OxiBot47 len9 id=0 shape=false len=10 hex=090044b7050101aa02ff
-TAP hold OxiBot29 len9 id=0 shape=false len=39 hex=090044b7050101aa02ff05003ab7057b0a00469c04ff7303
-TAP hold OxiBot31 len9 id=0 shape=false len=45 hex=090044b7050101aa02ff05003ab7057b0a00469c04ff7303
-TAP hold OxiBot33 len9 id=0 shape=false len=45 hex=090044b7050101aa02ff05003ab7057b0a00469c04ff7303
-TAP hold OxiBot35 len9 id=0 shape=false len=45 hex=090044b7050101aa02ff05003ab7057b0a00469c04ff7303
-TAP hold OxiBot37 len9 id=0 shape=false len=45 hex=090044b7050101aa02ff05003ab7057b0a00469c04ff7303
-TAP hold OxiBot01 len9 id=0 shape=false len=59 hex=090044b7050101aa02ff05003ab7057b0a00469c04ff7303
-TAP hold OxiBot38 len9 id=0 shape=false len=48 hex=090044b7050101a902ff05003ab705820a00469c04ff7501
-TAP hold OxiBot16 len9 id=0 shape=false len=16 hex=090044b7050101a802ff05003ab70589
-TAP hold OxiBot50 len9 id=0 shape=false len=36 hex=090044b7050101a602ff05003ab7059a0d0028ba03000000
-TAP hold OxiBot52 len9 id=0 shape=false len=36 hex=090044b7050101a602ff05003ab7059a0d0028ba03000000
-TAP hold OxiBot54 len9 id=0 shape=false len=36 hex=090044b7050101a602ff05003ab7059a0d0028ba03000000
-TAP hold OxiBot56 len9 id=0 shape=false len=36 hex=090044b7050101a602ff05003ab7059a0d0028ba03000000
-TAP hold OxiBot46 len9 id=0 shape=false len=39 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot48 len9 id=0 shape=false len=39 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot50 len9 id=0 shape=false len=39 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot52 len9 id=0 shape=false len=39 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot49 len9 id=0 shape=false len=59 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot51 len9 id=0 shape=false len=59 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot53 len9 id=0 shape=false len=59 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot55 len9 id=0 shape=false len=59 hex=090044b7050101a402ff05003ab705d60b00279b05000000
-TAP hold OxiBot54 len9 id=0 shape=false len=34 hex=090044b7050101a302ff05003ab705dd0b0027ba03000000
-TAP hold OxiBot57 len9 id=0 shape=false len=39 hex=090044b7050101a002ff05003ab705d70a0046ae05ff6fff
-TAP hold OxiBot59 len9 id=0 shape=false len=16 hex=090044b7050101a002ff05003ab705d7
-TAP hold OxiBot03 len9 id=0 shape=false len=16 hex=090044b7050101a002ff05003ab705d7
-TAP hold OxiBot05 len9 id=0 shape=false len=16 hex=090044b7050101a002ff05003ab705d7
-TAP hold OxiBot07 len9 id=0 shape=false len=39 hex=090044b7050101a002ff05003ab705d70a0046ae05ff6fff
-TAP hold OxiBot04 len9 id=0 shape=false len=27 hex=090044b70501019e02ff05003ab705c90a0046cf05ffe8fd
-TAP hold OxiBot06 len9 id=0 shape=false len=27 hex=090044b70501019e02ff05003ab705c90a0046cf05ffe8fd
-TAP hold OxiBot10 len9 id=0 shape=false len=27 hex=090044b70501019e02ff05003ab705c90a0046cf05ffe8fd
-TAP hold OxiBot12 len9 id=0 shape=false len=27 hex=090044b70501019e02ff05003ab705c90a0046cf05ffe8fd
-TAP hold OxiBot14 len9 id=0 shape=false len=27 hex=090044b70501019e02ff05003ab705c90a0046cf05ffe8fd
-TAP hold OxiBot16 len9 id=0 shape=false len=27 hex=090044b70501019e02ff05003ab705c90a0046cf05ffe8fd
-TAP hold OxiBot18 len9 id=0 shape=false len=27 hex=090044b70501019e02ff05003ab705c90a0046cf05ffe8fd
-TAP hold OxiBot55 len9 id=0 shape=false len=45 hex=090044b7050101aa02ff05003ab705b30a0046cf05ffcffd
-TAP hold OxiBot57 len9 id=0 shape=false len=45 hex=090044b7050101aa02ff05003ab705b30a0046cf05ffcffd
-TAP hold OxiBot59 len9 id=0 shape=false len=45 hex=090044b7050101aa02ff05003ab705b30a0046cf05ffcffd
-TAP hold OxiBot03 len9 id=0 shape=false len=57 hex=090044b7050101aa02ff05003ab705b30a0046cf05ffcffd
-TAP hold OxiBot05 len9 id=0 shape=false len=57 hex=090044b7050101aa02ff05003ab705b30a0046cf05ffcffd
-TAP hold OxiBot07 len9 id=0 shape=false len=57 hex=090044b7050101aa02ff05003ab705b30a0046cf05ffcffd
-TAP hold OxiBot09 len9 id=0 shape=false len=57 hex=090044b7050101aa02ff05003ab705b30a0046cf05ffcffd
-TAP hold OxiBot11 len9 id=0 shape=false len=40 hex=090044b7050101ac02ff05003ab705970b0027f302000000
-TAP hold OxiBot13 len9 id=0 shape=false len=40 hex=090044b7050101ac02ff05003ab705970b0027f302000000
-TAP hold OxiBot17 len9 id=0 shape=false len=40 hex=090044b7050101ac02ff05003ab705970b0027f302000000
-TAP hold OxiBot19 len9 id=0 shape=false len=52 hex=090044b7050101ac02ff05003ab705970b0027f302000000
-TAP hold OxiBot21 len9 id=0 shape=false len=52 hex=090044b7050101ac02ff05003ab705970b0027f302000000
-TAP hold OxiBot54 len9 id=0 shape=false len=10 hex=09003603d205e305e205
-TAP hold OxiBot43 len9 id=0 shape=false len=47 hex=090044b7050101ab02ff05003ab705b70a0046a905014efd
-TAP hold OxiBot51 len9 id=0 shape=false len=47 hex=090044b7050101ab02ff05003ab705b70a0046a905014efd
-TAP hold OxiBot53 len9 id=0 shape=false len=47 hex=090044b7050101ab02ff05003ab705b70a0046a905014efd
-TAP hold OxiBot55 len9 id=0 shape=false len=47 hex=090044b7050101ab02ff05003ab705b70a0046a905014efd
-TAP hold OxiBot29 len9 id=0 shape=false len=16 hex=090044b7050101a702ff05003ab7059b
-TAP hold OxiBot31 len9 id=0 shape=false len=16 hex=090044b7050101a702ff05003ab7059b
-TAP hold OxiBot33 len9 id=0 shape=false len=16 hex=090044b7050101a702ff05003ab7059b
-TAP hold OxiBot35 len9 id=0 shape=false len=16 hex=090044b7050101a702ff05003ab7059b
-TAP hold OxiBot37 len9 id=0 shape=false len=16 hex=090044b7050101a702ff05003ab7059b
-TAP hold OxiBot07 len9 id=0 shape=false len=50 hex=090044b7050101a502ff05003ab705b10a0046ae050000ff
-TAP hold OxiBot09 len9 id=0 shape=false len=50 hex=090044b7050101a502ff05003ab705b10a0046ae050000ff
-TAP hold OxiBot11 len9 id=0 shape=false len=27 hex=090044b7050101a502ff05003ab705b10a0046a90500e1fd
-TAP hold OxiBot13 len9 id=0 shape=false len=50 hex=090044b7050101a502ff05003ab705b10a0046ae050000ff
-TAP hold OxiBot15 len9 id=0 shape=false len=27 hex=090044b7050101a502ff05003ab705b10a0046a90500e1fd
-TAP hold OxiBot17 len9 id=0 shape=false len=27 hex=090044b7050101a502ff05003ab705b10a0046a90500e1fd
-TAP hold OxiBot19 len9 id=0 shape=false len=50 hex=090044b7050101a502ff05003ab705b10a0046ae050000ff
-TAP hold OxiBot34 len9 id=0 shape=false len=64 hex=090044b7050101a002ff05003ab705b80a0046cf050000fd
-TAP hold OxiBot36 len9 id=0 shape=false len=64 hex=090044b7050101a002ff05003ab705b80a0046cf050000fd
-TAP hold OxiBot02 len9 id=0 shape=false len=64 hex=090044b7050101a002ff05003ab705b80a0046cf050000fd
-TAP hold OxiBot08 len9 id=0 shape=false len=64 hex=090044b7050101a002ff05003ab705b80a0046cf050000fd
-TAP hold OxiBot38 len9 id=0 shape=false len=64 hex=090044b7050101a002ff05003ab705b80a0046cf050000fd
-TAP hold OxiBot43 len9 id=0 shape=false len=38 hex=090044b70501019f02ff05003ab705b10a00270300000000
-TAP hold OxiBot51 len9 id=0 shape=false len=52 hex=090044b70501019f02ff05003ab705b10a00270300000000
-TAP hold OxiBot39 len9 id=0 shape=false len=56 hex=090044b70501019e02ff05003ab705b80d0028a803f60202
-TAP hold OxiBot57 len9 id=0 shape=false len=56 hex=090044b70501019e02ff05003ab705b80d0028a803f60202
-TAP hold OxiBot30 len9 id=0 shape=false len=27 hex=090044b70501019d02ff05003ab705bf0a0046cf050000fd
-TAP hold OxiBot32 len9 id=0 shape=false len=50 hex=090044b70501019d02ff05003ab705bf0a00468d0500b4fe
-TAP hold OxiBot34 len9 id=0 shape=false len=39 hex=090044b70501019d02ff05003ab705bf0a0046cf050000fd
-TAP hold OxiBot36 len9 id=0 shape=false len=39 hex=090044b70501019d02ff05003ab705bf0a0046cf050000fd
-TAP hold OxiBot00 len9 id=0 shape=false len=62 hex=090044b70501019d02ff05003ab705bf0a00468d0500b4fe
-TAP hold OxiBot02 len9 id=0 shape=false len=39 hex=090044b70501019d02ff05003ab705bf0a0046cf050000fd
-TAP hold OxiBot08 len9 id=0 shape=false len=62 hex=090044b70501019d02ff05003ab705bf0a00468d0500b4fe
-TAP hold OxiBot24 len9 id=0 shape=false len=51 hex=090044b70501019c02ff05003ab705c60a00468d05025ffe
-TAP hold OxiBot26 len9 id=0 shape=false len=63 hex=090044b70501019c02ff05003ab705c60a00468d05025ffe
-TAP hold OxiBot28 len9 id=0 shape=false len=16 hex=090044b70501019c02ff05003ab705c6
-TAP hold OxiBot30 len9 id=0 shape=false len=28 hex=090044b70501019c02ff05003ab705c60b0027aa05000000
-TAP hold OxiBot32 len9 id=0 shape=false len=51 hex=090044b70501019c02ff05003ab705c60a00468d05025ffe
-TAP hold OxiBot34 len9 id=0 shape=false len=28 hex=090044b70501019c02ff05003ab705c60b0027aa05000000
-TAP hold OxiBot36 len9 id=0 shape=false len=16 hex=090044b70501019c02ff05003ab705c6
-TAP hold OxiBot00 len9 id=0 shape=false len=51 hex=090044b70501019c02ff05003ab705c60a00468d05025ffe
-TAP hold OxiBot02 len9 id=0 shape=false len=40 hex=090044b70501019c02ff05003ab705c60b00279804000000
-TAP hold OxiBot43 len9 id=0 shape=false len=59 hex=090044b70501019c02ff05003ab705c60b0027bf03000000
-TAP hold OxiBot18 len9 id=0 shape=false len=36 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot22 len9 id=0 shape=false len=36 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot24 len9 id=0 shape=false len=36 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot26 len9 id=0 shape=false len=36 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot32 len9 id=0 shape=false len=36 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot34 len9 id=0 shape=false len=50 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot36 len9 id=0 shape=false len=50 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot00 len9 id=0 shape=false len=50 hex=090044b70501019b02ff05003ab705bf0d0028a803f48802
-TAP hold OxiBot39 len9 id=0 shape=false len=51 hex=090044b70501019a02ff05003ab705b80b0027cf05000000
-TAP hold OxiBot41 len9 id=0 shape=false len=51 hex=090044b70501019a02ff05003ab705b80b0027cf05000000
-TAP hold OxiBot43 len9 id=0 shape=false len=51 hex=090044b70501019a02ff05003ab705b80b0027cf05000000
-TAP hold OxiBot45 len9 id=0 shape=false len=63 hex=090044b70501019a02ff05003ab705b80b0027cf05000000
-TAP hold OxiBot47 len9 id=0 shape=false len=63 hex=090044b70501019a02ff05003ab705b80b0027cf05000000
-TAP hold OxiBot54 len9 id=0 shape=false len=16 hex=090044b70501019902ff05003ab705bf
-TAP hold OxiBot56 len9 id=0 shape=false len=16 hex=090044b70501019902ff05003ab705bf
-TAP hold OxiBot58 len9 id=0 shape=false len=16 hex=090044b70501019902ff05003ab705bf
-TAP hold OxiBot04 len9 id=0 shape=false len=16 hex=090044b70501019902ff05003ab705bf
-TAP hold OxiBot06 len9 id=0 shape=false len=16 hex=090044b70501019902ff05003ab705bf
-TAP hold OxiBot50 len9 id=0 shape=false len=16 hex=090044b70501019902ff05003ab705bf
-TAP hold OxiBot52 len9 id=0 shape=false len=16 hex=090044b70501019902ff05003ab705bf
-TAP hold OxiBot49 len9 id=0 shape=false len=39 hex=090044b70501019902ff05003ab705bf0a0046a9050198fd
-TAP hold OxiBot51 len9 id=0 shape=false len=45 hex=090044b70501019902ff05003ab705bf0a0046a9050198fd
-TAP hold OxiBot53 len9 id=0 shape=false len=45 hex=090044b70501019902ff05003ab705bf0a0046a9050198fd
-TAP hold OxiBot16 len9 id=0 shape=false len=58 hex=090044b70501019702ff05003ab705c50a00468d05ffbdfe
-TAP hold OxiBot20 len9 id=0 shape=false len=39 hex=090044b70501019702ff05003ab705c50a0046cf050000fd
-TAP hold OxiBot22 len9 id=0 shape=false len=51 hex=090044b70501019702ff05003ab705c50a0046cf050000fd
-TAP hold OxiBot28 len9 id=0 shape=false len=50 hex=090044b70501019702ff05003ab705c50a0046cf050000fd
-TAP hold OxiBot30 len9 id=0 shape=false len=50 hex=090044b70501019702ff05003ab705c50a0046cf050000fd
-TAP hold OxiBot46 len9 id=0 shape=false len=27 hex=090044b70501019602ff05003ab705be0a0046a90501a3fd
-TAP hold OxiBot50 len9 id=0 shape=false len=27 hex=090044b70501019602ff05003ab705be0a0046a90501a3fd
-TAP hold OxiBot52 len9 id=0 shape=false len=27 hex=090044b70501019602ff05003ab705be0a0046a90501a3fd
-TAP hold OxiBot54 len9 id=0 shape=false len=27 hex=090044b70501019602ff05003ab705be0a0046a90501a3fd
-TAP hold OxiBot56 len9 id=0 shape=false len=27 hex=090044b70501019602ff05003ab705be0a0046a90501a3fd
-TAP hold OxiBot53 len9 id=0 shape=false len=45 hex=090044b70501019602ff05003ab705be0a0046a90501a3fd
-TAP hold OxiBot55 len9 id=0 shape=false len=59 hex=090044b70501019602ff05003ab705be0a0046a90501a3fd
-TAP hold OxiBot43 len9 id=0 shape=false len=52 hex=090044b70501019402ff05003ab705be0b00279505000000
-TAP hold OxiBot45 len9 id=0 shape=false len=52 hex=090044b70501019402ff05003ab705be0b00279505000000
-TAP hold OxiBot47 len9 id=0 shape=false len=52 hex=090044b70501019402ff05003ab705be0b00279505000000
-TAP hold OxiBot49 len9 id=0 shape=false len=52 hex=090044b70501019402ff05003ab705be0b00279505000000
-TAP hold OxiBot51 len9 id=0 shape=false len=52 hex=090044b70501019402ff05003ab705be0b00279505000000
-TAP hold OxiBot53 len9 id=0 shape=false len=52 hex=090044b70501019402ff05003ab705be0b00279505000000
-TAP hold OxiBot29 len9 id=0 shape=false len=16 hex=090044b70501019302ff05003ab705c5
-TAP hold OxiBot16 len9 id=0 shape=false len=27 hex=090044b70501019302ff05003ab705c50a0046bf030007fd
-TAP hold OxiBot18 len9 id=0 shape=false len=27 hex=090044b70501019302ff05003ab705c50a0046bf030007fd
-TAP hold OxiBot20 len9 id=0 shape=false len=27 hex=090044b70501019302ff05003ab705c50a0046bf030007fd
-TAP hold OxiBot22 len9 id=0 shape=false len=27 hex=090044b70501019302ff05003ab705c50a0046bf030007fd
-TAP hold OxiBot24 len9 id=0 shape=false len=27 hex=090044b70501019302ff05003ab705c50a0046bf030007fd
-TAP hold OxiBot26 len9 id=0 shape=false len=27 hex=090044b70501019302ff05003ab705c50a0046bf030007fd
-TAP hold OxiBot47 len9 id=0 shape=false len=59 hex=090044b70501019102ff05003ab705bd0a0046cf050000fb
-TAP hold OxiBot15 len9 id=0 shape=false len=28 hex=090044b70501019002ff05003ab705b60b0027e703000000
-TAP hold OxiBot17 len9 id=0 shape=false len=28 hex=090044b70501019002ff05003ab705b60b0027e703000000
-TAP hold OxiBot19 len9 id=0 shape=false len=28 hex=090044b70501019002ff05003ab705b60b0027e703000000
-TAP hold OxiBot21 len9 id=0 shape=false len=28 hex=090044b70501019002ff05003ab705b60b0027e703000000
-TAP hold OxiBot41 len9 id=0 shape=false len=56 hex=090044b70501018f02ff05003ab705bd0d0028a803fb5802
-TAP hold OxiBot43 len9 id=0 shape=false len=56 hex=090044b70501018f02ff05003ab705bd0d0028a803fb5802
-TAP hold OxiBot44 len9 id=0 shape=false len=56 hex=090044b70501018f02ff05003ab705bd0d0028a803fb5802
-TAP hold OxiBot46 len9 id=0 shape=false len=56 hex=090044b70501018f02ff05003ab705bd0d0028a803fb5802
-TAP hold OxiBot06 len9 id=0 shape=false len=50 hex=090044b70501018e02ff05003ab705c40a0046cf050000f4
-TAP hold OxiBot10 len9 id=0 shape=false len=62 hex=090044b70501018e02ff05003ab705c40a0046cf050000f4
-TAP hold OxiBot12 len9 id=0 shape=false len=62 hex=090044b70501018e02ff05003ab705c40a0046cf050000f4
-TAP hold OxiBot14 len9 id=0 shape=false len=62 hex=090044b70501018e02ff05003ab705c40a0046cf050000f4
-TAP hold OxiBot16 len9 id=0 shape=false len=62 hex=090044b70501018e02ff05003ab705c40a0046cf050000f4
-TAP hold OxiBot18 len9 id=0 shape=false len=62 hex=090044b70501018e02ff05003ab705c40a0046cf050000f4
-TAP hold OxiBot10 len9 id=0 shape=false len=10 hex=090044b70501018d02ff
-TAP hold OxiBot04 len9 id=0 shape=false len=10 hex=090044b70501018d02ff
-TAP hold OxiBot30 len9 id=0 shape=false len=36 hex=090044b70501018902ff05003ab705c40d0028a80305e102
-TAP hold OxiBot32 len9 id=0 shape=false len=50 hex=090044b70501018902ff05003ab705c40d0028a80305e102
-TAP hold OxiBot34 len9 id=0 shape=false len=50 hex=090044b70501018902ff05003ab705c40d0028a80305e102
-TAP hold OxiBot36 len9 id=0 shape=false len=50 hex=090044b70501018902ff05003ab705c40d0028a80305e102
-TAP hold OxiBot00 len9 id=0 shape=false len=50 hex=090044b70501018902ff05003ab705c40d0028a80305e102
-TAP hold OxiBot09 len9 id=0 shape=false len=39 hex=090044b70501018702ff05003ab705bd0a0046bf0301dbfd
-TAP hold OxiBot11 len9 id=0 shape=false len=39 hex=090044b70501018702ff05003ab705bd0a0046bf0301dbfd
-TAP hold OxiBot13 len9 id=0 shape=false len=45 hex=090044b70501018702ff05003ab705bd0a0046bf0301dbfd
-TAP hold OxiBot15 len9 id=0 shape=false len=45 hex=090044b70501018702ff05003ab705bd0a0046bf0301dbfd
-TAP hold OxiBot17 len9 id=0 shape=false len=45 hex=090044b70501018702ff05003ab705bd0a0046bf0301dbfd
-TAP hold OxiBot19 len9 id=0 shape=false len=45 hex=090044b70501018702ff05003ab705bd0a0046bf0301dbfd
-TAP hold OxiBot58 len9 id=0 shape=false len=36 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot04 len9 id=0 shape=false len=36 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot06 len9 id=0 shape=false len=36 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot10 len9 id=0 shape=false len=48 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot12 len9 id=0 shape=false len=48 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot14 len9 id=0 shape=false len=48 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot16 len9 id=0 shape=false len=48 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot18 len9 id=0 shape=false len=54 hex=090044b70501018602ff05003ab705c40d0028a803093402
-TAP hold OxiBot39 len9 id=0 shape=false len=28 hex=090044b70501018602ff05003ab705c40b0027f703000000
-HOLD_STATUS {"label":"prof","at":1798486331046,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25065,"keepalive_silence_max_ms":22157}
-TAP hold OxiBot09 len9 id=0 shape=false len=41 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot11 len9 id=0 shape=false len=41 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot13 len9 id=0 shape=false len=41 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot15 len9 id=0 shape=false len=27 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot17 len9 id=0 shape=false len=27 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot19 len9 id=0 shape=false len=27 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot21 len9 id=0 shape=false len=27 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot54 len9 id=0 shape=false len=64 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot56 len9 id=0 shape=false len=64 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot58 len9 id=0 shape=false len=64 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot04 len9 id=0 shape=false len=64 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot06 len9 id=0 shape=false len=64 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot10 len9 id=0 shape=false len=64 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot12 len9 id=0 shape=false len=64 hex=090044b70501018502ff05003ab705bd0a004695050107fd
-TAP hold OxiBot47 len9 id=0 shape=false len=34 hex=090044b70501018402ff05003ab705c405003ae7033a0b00
-TAP hold OxiBot49 len9 id=0 shape=false len=45 hex=090044b70501018402ff05003ab705c405003ae7033a0b00
-TAP hold OxiBot51 len9 id=0 shape=false len=33 hex=090044b70501018402ff05003ab705c405003ae7033a0a00
-TAP hold OxiBot53 len9 id=0 shape=false len=45 hex=090044b70501018402ff05003ab705c405003ae7033a0a00
-TAP hold OxiBot55 len9 id=0 shape=false len=45 hex=090044b70501018402ff05003ab705c405003ae7033a0a00
-TAP hold OxiBot57 len9 id=0 shape=false len=57 hex=090044b70501018402ff05003ab705c405003ae7033a0b00
-TAP hold OxiBot00 len9 id=0 shape=false len=50 hex=090044b70501018302ff05003ab705bd0d0028a8030b0802
-TAP hold OxiBot32 len9 id=0 shape=false len=50 hex=090044b70501018302ff05003ab705bd0d0028a8030b0802
-TAP hold OxiBot34 len9 id=0 shape=false len=50 hex=090044b70501018302ff05003ab705bd0d0028a8030b0802
-TAP hold OxiBot36 len9 id=0 shape=false len=50 hex=090044b70501018302ff05003ab705bd0d0028a8030b0802
-TAP hold OxiBot10 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot12 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot14 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot16 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot18 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot20 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot22 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot24 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot26 len9 id=0 shape=false len=47 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot31 len9 id=0 shape=false len=59 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot33 len9 id=0 shape=false len=59 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot35 len9 id=0 shape=false len=59 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot37 len9 id=0 shape=false len=59 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot01 len9 id=0 shape=false len=59 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot39 len9 id=0 shape=false len=59 hex=090044b70501018202ff05003ab705b60a004695050151fd
-TAP hold OxiBot39 len9 id=0 shape=false len=28 hex=090044b70501018002ff05003ab705b60b0027f703000000
-TAP hold OxiBot41 len9 id=0 shape=false len=56 hex=090044b70501018002ff05003ab705b60d0028a8030c0a02
-TAP hold OxiBot43 len9 id=0 shape=false len=56 hex=090044b70501018002ff05003ab705b60d0028a8030c0a02
-TAP hold OxiBot45 len9 id=0 shape=false len=56 hex=090044b70501018002ff05003ab705b60d0028a8030c0a02
-TAP hold OxiBot05 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot07 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot09 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot11 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot13 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot15 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot17 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot19 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot21 len9 id=0 shape=false len=47 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot54 len9 id=0 shape=false len=53 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot56 len9 id=0 shape=false len=53 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot58 len9 id=0 shape=false len=53 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot04 len9 id=0 shape=false len=53 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot06 len9 id=0 shape=false len=53 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot10 len9 id=0 shape=false len=53 hex=090044b7050101ff01ff05003ab705bd0a00469505013afd
-TAP hold OxiBot47 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot49 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot51 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot53 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot55 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot57 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot11 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot13 len9 id=0 shape=false len=34 hex=090044b7050101fe01ff05003ab705b80b0027f302000000
-TAP hold OxiBot53 len9 id=0 shape=false len=62 hex=090044b7050101fd01ff05003ab705b10b00279203000000
-TAP hold OxiBot55 len9 id=0 shape=false len=62 hex=090044b7050101fd01ff05003ab705b10b00279203000000
-TAP hold OxiBot25 len9 id=0 shape=false len=16 hex=090044b7050101fc01ff05003ab705b8
-TAP hold OxiBot27 len9 id=0 shape=false len=16 hex=090044b7050101fc01ff05003ab705b8
-TAP hold OxiBot56 len9 id=0 shape=false len=34 hex=090044b7050101fb01ff05003ab705bf05003ae703130b00
-TAP hold OxiBot58 len9 id=0 shape=false len=34 hex=090044b7050101fb01ff05003ab705bf05003ae703130b00
-TAP hold OxiBot04 len9 id=0 shape=false len=34 hex=090044b7050101fb01ff05003ab705bf05003ae703130b00
-TAP hold OxiBot13 len9 id=0 shape=false len=50 hex=090044b7050101fa01ff05003ab705c70d0028a803086102
-TAP hold OxiBot15 len9 id=0 shape=false len=56 hex=090044b7050101fa01ff05003ab705c70d0028a803086102
-KA_RX bot=OxiBot01 id=231091
-KA_RX bot=OxiBot00 id=231443
-KA_RX bot=OxiBot02 id=231691
-KA_RX bot=OxiBot03 id=231891
-KA_RX bot=OxiBot05 id=232043
-KA_RX bot=OxiBot07 id=232192
-KA_RX bot=OxiBot08 id=232294
-KA_RX bot=OxiBot09 id=232441
-KA_RX bot=OxiBot11 id=232592
-KA_RX bot=OxiBot13 id=232692
-KA_RX bot=OxiBot15 id=232891
-KA_RX bot=OxiBot17 id=232993
-KA_RX bot=OxiBot19 id=233042
-KA_RX bot=OxiBot21 id=233243
-HOLD_STATUS {"label":"prof","at":1798486336047,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25065,"keepalive_silence_max_ms":24961}
-KA_RX bot=OxiBot23 id=233352
-KA_RX bot=OxiBot25 id=233541
-KA_RX bot=OxiBot27 id=233541
-KA_RX bot=OxiBot29 id=233690
-KA_RX bot=OxiBot04 id=233891
-KA_RX bot=OxiBot06 id=234041
-KA_RX bot=OxiBot10 id=234090
-KA_RX bot=OxiBot12 id=234241
-KA_RX bot=OxiBot14 id=234404
-KA_RX bot=OxiBot16 id=234404
-KA_RX bot=OxiBot18 id=234689
-KA_RX bot=OxiBot20 id=234740
-KA_RX bot=OxiBot22 id=234841
-KA_RX bot=OxiBot24 id=235042
-KA_RX bot=OxiBot26 id=235091
-KA_RX bot=OxiBot28 id=235140
-KA_RX bot=OxiBot30 id=235241
-KA_RX bot=OxiBot32 id=235499
-KA_RX bot=OxiBot34 id=235692
-KA_RX bot=OxiBot36 id=235891
-HOLD_STATUS {"label":"prof","at":1798486341047,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25065,"keepalive_silence_max_ms":23058}
-KA_RX bot=OxiBot31 id=240242
-KA_RX bot=OxiBot33 id=240442
-KA_RX bot=OxiBot35 id=240593
-KA_RX bot=OxiBot37 id=240693
-KA_RX bot=OxiBot39 id=240854
-KA_RX bot=OxiBot41 id=240995
-KA_RX bot=OxiBot43 id=241141
-KA_RX bot=OxiBot45 id=241192
-KA_RX bot=OxiBot47 id=241292
-KA_RX bot=OxiBot49 id=241392
-KA_RX bot=OxiBot51 id=241593
-KA_RX bot=OxiBot53 id=241691
-KA_RX bot=OxiBot55 id=241793
-KA_RX bot=OxiBot57 id=241903
-KA_RX bot=OxiBot59 id=242043
-HOLD_STATUS {"label":"prof","at":1798486346048,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25065,"keepalive_silence_max_ms":24411}
-HOLD_STATUS {"label":"prof","at":1798486346213,"target":60,"alive":60,"loop_lag_max_ms":119,"loop_lag_p99_ms":26,"keepalive_gap_max_ms":25065,"keepalive_silence_max_ms":24576}
+HOLD_STATUS {"label":"prof","at":1798486625400,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":24564,"keepalive_silence_max_ms":20598}
+KA_RX bot=OxiBot00 id=178101
+KA_RX bot=OxiBot02 id=178301
+HOLD_STATUS {"label":"prof","at":1798486630400,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25048,"keepalive_silence_max_ms":25040}
+KA_RX bot=OxiBot01 id=178652
+KA_RX bot=OxiBot03 id=178902
+KA_RX bot=OxiBot04 id=179002
+KA_RX bot=OxiBot05 id=179105
+KA_RX bot=OxiBot07 id=179254
+KA_RX bot=OxiBot09 id=179406
+KA_RX bot=OxiBot06 id=179551
+KA_RX bot=OxiBot11 id=179652
+KA_RX bot=OxiBot08 id=179803
+KA_RX bot=OxiBot10 id=179905
+KA_RX bot=OxiBot13 id=180052
+KA_RX bot=OxiBot12 id=180153
+KA_RX bot=OxiBot14 id=180302
+KA_RX bot=OxiBot15 id=180408
+KA_RX bot=OxiBot17 id=180453
+KA_RX bot=OxiBot16 id=180602
+KA_RX bot=OxiBot19 id=180751
+KA_RX bot=OxiBot21 id=180852
+KA_RX bot=OxiBot23 id=181053
+KA_RX bot=OxiBot25 id=181153
+KA_RX bot=OxiBot27 id=181302
+KA_RX bot=OxiBot18 id=181352
+KA_RX bot=OxiBot20 id=181455
+KA_RX bot=OxiBot22 id=181553
+KA_RX bot=OxiBot24 id=181603
+KA_RX bot=OxiBot26 id=181853
+KA_RX bot=OxiBot28 id=181953
+KA_RX bot=OxiBot29 id=182202
+KA_RX bot=OxiBot30 id=182353
+HOLD_STATUS {"label":"prof","at":1798486635401,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25052,"keepalive_silence_max_ms":20347}
+KA_RX bot=OxiBot32 id=188355
+HOLD_STATUS {"label":"prof","at":1798486640405,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25052,"keepalive_silence_max_ms":24899}
+KA_RX bot=OxiBot31 id=188802
+KA_RX bot=OxiBot33 id=188904
+KA_RX bot=OxiBot35 id=189053
+KA_RX bot=OxiBot37 id=189104
+KA_RX bot=OxiBot39 id=189304
+KA_RX bot=OxiBot41 id=189353
+KA_RX bot=OxiBot43 id=189555
+KA_RX bot=OxiBot45 id=189655
+KA_RX bot=OxiBot47 id=189758
+KA_RX bot=OxiBot49 id=189904
+KA_RX bot=OxiBot53 id=189954
+KA_RX bot=OxiBot55 id=190154
+KA_RX bot=OxiBot59 id=190203
+KA_RX bot=OxiBot34 id=190303
+KA_RX bot=OxiBot36 id=190452
+KA_RX bot=OxiBot38 id=190603
+KA_RX bot=OxiBot40 id=190603
+KA_RX bot=OxiBot42 id=190802
+KA_RX bot=OxiBot44 id=190909
+KA_RX bot=OxiBot46 id=190957
+KA_RX bot=OxiBot48 id=191112
+KA_RX bot=OxiBot51 id=191155
+KA_RX bot=OxiBot57 id=191303
+KA_RX bot=OxiBot50 id=191407
+KA_RX bot=OxiBot52 id=191504
+KA_RX bot=OxiBot54 id=191604
+KA_RX bot=OxiBot56 id=191655
+KA_RX bot=OxiBot58 id=191754
+HOLD_STATUS {"label":"prof","at":1798486645405,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25054,"keepalive_silence_max_ms":15555}
+HOLD_STATUS {"label":"prof","at":1798486650406,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25054,"keepalive_silence_max_ms":20556}
+KA_RX bot=OxiBot00 id=203103
+KA_RX bot=OxiBot02 id=203301
+KA_RX bot=OxiBot01 id=203652
+HOLD_STATUS {"label":"prof","at":1798486655406,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25054,"keepalive_silence_max_ms":24753}
+KA_RX bot=OxiBot03 id=203902
+KA_RX bot=OxiBot04 id=204002
+KA_RX bot=OxiBot05 id=204151
+KA_RX bot=OxiBot07 id=204301
+KA_RX bot=OxiBot09 id=204452
+KA_RX bot=OxiBot06 id=204553
+KA_RX bot=OxiBot11 id=204654
+KA_RX bot=OxiBot08 id=204803
+KA_RX bot=OxiBot10 id=204950
+KA_RX bot=OxiBot13 id=205053
+KA_RX bot=OxiBot12 id=205154
+KA_RX bot=OxiBot14 id=205303
+KA_RX bot=OxiBot15 id=205453
+KA_RX bot=OxiBot17 id=205453
+KA_RX bot=OxiBot16 id=205603
+KA_RX bot=OxiBot19 id=205753
+KA_RX bot=OxiBot21 id=205852
+KA_RX bot=OxiBot23 id=206053
+KA_RX bot=OxiBot25 id=206203
+KA_RX bot=OxiBot18 id=206354
+KA_RX bot=OxiBot27 id=206354
+KA_RX bot=OxiBot20 id=206503
+KA_RX bot=OxiBot22 id=206554
+KA_RX bot=OxiBot24 id=206603
+KA_RX bot=OxiBot26 id=206854
+KA_RX bot=OxiBot28 id=206953
+KA_RX bot=OxiBot29 id=207203
+KA_RX bot=OxiBot30 id=207409
+HOLD_STATUS {"label":"prof","at":1798486660406,"target":60,"alive":60,"loop_lag_max_ms":29,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25054,"keepalive_silence_max_ms":20302}
+KA_RX bot=OxiBot32 id=213406
+HOLD_STATUS {"label":"prof","at":1798486665407,"target":60,"alive":60,"loop_lag_max_ms":34,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25054,"keepalive_silence_max_ms":24855}
+KA_RX bot=OxiBot31 id=213803
+KA_RX bot=OxiBot33 id=213904
+KA_RX bot=OxiBot35 id=214053
+KA_RX bot=OxiBot37 id=214152
+KA_RX bot=OxiBot39 id=214354
+KA_RX bot=OxiBot41 id=214354
+KA_RX bot=OxiBot43 id=214605
+KA_RX bot=OxiBot45 id=214704
+KA_RX bot=OxiBot47 id=214804
+KA_RX bot=OxiBot49 id=214954
+KA_RX bot=OxiBot53 id=214954
+KA_RX bot=OxiBot55 id=215155
+KA_RX bot=OxiBot59 id=215254
+KA_RX bot=OxiBot34 id=215304
+KA_RX bot=OxiBot36 id=215453
+KA_RX bot=OxiBot40 id=215603
+KA_RX bot=OxiBot38 id=215603
+KA_RX bot=OxiBot42 id=215803
+KA_RX bot=OxiBot44 id=215952
+KA_RX bot=OxiBot46 id=216004
+KA_RX bot=OxiBot48 id=216153
+KA_RX bot=OxiBot51 id=216204
+KA_RX bot=OxiBot57 id=216352
+KA_RX bot=OxiBot50 id=216453
+KA_RX bot=OxiBot52 id=216554
+KA_RX bot=OxiBot54 id=216604
+KA_RX bot=OxiBot56 id=216704
+KA_RX bot=OxiBot58 id=216803
+HOLD_STATUS {"label":"prof","at":1798486670407,"target":60,"alive":60,"loop_lag_max_ms":34,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25056,"keepalive_silence_max_ms":15555}
+HOLD_STATUS {"label":"prof","at":1798486675408,"target":60,"alive":60,"loop_lag_max_ms":34,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25056,"keepalive_silence_max_ms":20556}
+KA_RX bot=OxiBot00 id=228152
+KA_RX bot=OxiBot02 id=228303
+KA_RX bot=OxiBot01 id=228652
+HOLD_STATUS {"label":"prof","at":1798486680408,"target":60,"alive":60,"loop_lag_max_ms":34,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25056,"keepalive_silence_max_ms":24754}
+KA_RX bot=OxiBot03 id=228902
+KA_RX bot=OxiBot04 id=229051
+KA_RX bot=OxiBot05 id=229151
+KA_RX bot=OxiBot07 id=229302
+KA_RX bot=OxiBot09 id=229453
+KA_RX bot=OxiBot06 id=229554
+KA_RX bot=OxiBot11 id=229703
+KA_RX bot=OxiBot08 id=229856
+KA_RX bot=OxiBot10 id=229952
+KA_RX bot=OxiBot13 id=230102
+KA_RX bot=OxiBot12 id=230200
+KA_RX bot=OxiBot14 id=230351
+KA_RX bot=OxiBot15 id=230502
+KA_RX bot=OxiBot17 id=230502
+KA_RX bot=OxiBot16 id=230608
+KA_RX bot=OxiBot19 id=230757
+KA_RX bot=OxiBot21 id=230852
+KA_RX bot=OxiBot23 id=231053
+KA_RX bot=OxiBot25 id=231252
+KA_RX bot=OxiBot27 id=231354
+KA_RX bot=OxiBot18 id=231354
+KA_RX bot=OxiBot20 id=231553
+KA_RX bot=OxiBot22 id=231602
+KA_RX bot=OxiBot24 id=231652
+KA_RX bot=OxiBot26 id=231904
+KA_RX bot=OxiBot28 id=231953
+KA_RX bot=OxiBot29 id=232203
+KA_RX bot=OxiBot30 id=232452
+HOLD_STATUS {"label":"prof","at":1798486685408,"target":60,"alive":60,"loop_lag_max_ms":46,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25064,"keepalive_silence_max_ms":20253}
+KA_RX bot=OxiBot32 id=238406
+HOLD_STATUS {"label":"prof","at":1798486690408,"target":60,"alive":60,"loop_lag_max_ms":46,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25064,"keepalive_silence_max_ms":24856}
+HOLD_STATUS {"label":"prof","at":1798486690453,"target":60,"alive":60,"loop_lag_max_ms":46,"loop_lag_p99_ms":23,"keepalive_gap_max_ms":25064,"keepalive_silence_max_ms":24902}
 RUNG prof target=60 alive=60 lost=0
-HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":[7600,7500,7600,7500,9300,7900,10000,8200,7700,8700,10300,9100,10900,9700,11400,10400,11900,10900,12700,11500,13000,11800,13500,12500,13900,13000,14900,13400,14900,14300,15400,15300,16100,15700,16600,16300,17700,16800,19400,18000,20000,18500,20500,18600,20800,19000,21400,19700,21600,20100,22100,20600,22300,21200,26000,21400,26100,22100,26100,23000],"join_outcomes":["joined in 7.6s","joined in 7.5s","joined in 7.6s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
+HOLD_JSON {"label":"prof","requested":60,"joined":60,"still_connected":60,"peak_held":60,"broke_at":null,"rungs":[{"target":60,"joined_now":60,"alive":60,"lost":0,"join_ms":[6800,7300,7200,7800,7700,8300,8200,8800,8700,9400,9300,10000,9900,10700,10700,11300,11300,11900,11900,12700,12700,13300,13200,13800,13800,14500,14400,14800,14900,16900,17100,17600,17600,17600,17700,17700,18000,18300,18400,19000,19000,19400,19600,20000,20100,20300,20700,20800,21000,21400,21500,23500,22200,21700,22600,22300,23200,24500,23400,22500],"join_outcomes":["joined in 6.8s","joined in 7.3s","joined in 7.2s"]}],"hold_seconds":"90","dropped_during_hold":0,"rtt_median_ms":null,"errors":[],"error_counts":{}}
 HOLD_DEATHS []
-TAPSUM {"preChunks":53265,"holdChunks":324457,"len9Pre":5,"len9Hold":541,"kaShapePre":0,"kaShapeHold":0,"kaShapeId":null,"len9Ids":{"x0":546},"len9Lines":300,"sampleLines":50,"midApre":2,"midAhold":24,"midBpre":0,"midBhold":0,"midCpre":0,"midChold":0,"midLines":10}
+TAPSUM {"preChunks":34953,"holdChunks":188589,"len9Pre":135,"len9Hold":14794,"kaShapePre":0,"kaShapeHold":0,"kaShapeId":null,"len9Ids":{"x0":14929},"len9Lines":300,"sampleLines":50,"midApre":6,"midAhold":24,"midBpre":0,"midBhold":3,"midCpre":0,"midChold":4,"midLines":10}
 VERDICT prof: HELD all 60 for 90s
 HOLD_ERR (none recorded -- the bots never reached the server)
