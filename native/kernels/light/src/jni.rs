@@ -52,10 +52,8 @@ pub unsafe extern "C" fn ohi_light_propagate(
     let o: &[u8] = unsafe { op.as_slice() };
     let l: &mut [u8] = unsafe { lt.as_slice_mut() };
     let (o, l) = (&o[..n], &mut l[..n]);
-    let rc = match catch_unwind(AssertUnwindSafe(move || crate::propagate(o, l, dx, dy, dz))) {
-        Ok(v) => v,
-        Err(_) => -3,
-    };
+    let rc = catch_unwind(AssertUnwindSafe(move || crate::propagate(o, l, dx, dy, dz)))
+        .unwrap_or(-3);
     if rc == crate::OK {
         lt.commit();
     }
