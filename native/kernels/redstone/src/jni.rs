@@ -56,9 +56,12 @@ static NEXT_ID: AtomicI64 = AtomicI64::new(1);
 static FIRST_TICK: OnceLog = OnceLog::new();
 
 /// Runs `f` with the plot for `id`, mapping every error the same way.
+/// A never-initialised registry means *every* handle is bad, so `None`
+/// answers `ERR_BAD_ID`, not `ERR_STATE`: state is reserved for a poisoned
+/// lock, which nothing can clear short of a process restart.
 fn with_plot<T>(id: i64, f: impl FnOnce(&mut Plot) -> T) -> Result<T, i32> {
     let mut guard = PLOTS.lock().map_err(|_| ERR_STATE)?;
-    let plots = guard.as_mut().ok_or(ERR_STATE)?;
+    let plots = guard.as_mut().ok_or(ERR_BAD_ID)?;
     let plot = plots.get_mut(&id).ok_or(ERR_BAD_ID)?;
     catch_unwind(AssertUnwindSafe(|| f(plot))).map_err(|_| ERR_PANIC)
 }
@@ -217,7 +220,7 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneFree(
 ) -> i32 {
     let _ = env;
     let Ok(mut guard) = PLOTS.lock() else { return ERR_STATE };
-    let Some(plots) = guard.as_mut() else { return ERR_STATE };
+    let Some(plots) = guard.as_mut() else { return ERR_BAD_ID };
     if plots.remove(&id).is_some() {
         OK
     } else {
