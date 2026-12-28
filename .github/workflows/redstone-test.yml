@@ -1,0 +1,24 @@
+# redstone-test (rs-126): cargo test izolat pe kernelul redstone, log complet in notices
+name: "redstone-test"
+on:
+  push:
+    paths:
+      - ".github/workflows/redstone-test.yml"
+      - "native/kernels/redstone/**"
+  workflow_dispatch: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/rust-toolchain
+      - name: cargo test redstone
+        run: |
+          set -o pipefail
+          rc=0
+          cargo test --manifest-path native/Cargo.toml -p redstone --all-targets --release > /tmp/r.log 2>&1 || rc=$?
+          echo "::notice title=rc::$rc"
+          tail -c 1500 /tmp/r.log | tr '\n' ';' | head -c 1500 | sed 's/;/; /g' | while IFS= read -r c; do echo "::notice title=tail::$c"; done
+          grep -E "^test result:" /tmp/r.log | while IFS= read -r l; do echo "::notice title=result::$l"; done
+          exit $rc
