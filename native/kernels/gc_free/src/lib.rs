@@ -173,6 +173,7 @@ mod tests {
 
         // --- bad handles are codes, never corruption ---
         assert_eq!(p.put(Handle(99)), ERR_BAD_ARG, "out-of-range");
+        assert_eq!(p.put(h2), OK, "h2 e încă în afară: put valid");
         assert_eq!(p.put(h2), ERR_BAD_ARG, "double-put refuzat");
         assert_eq!(p.write(Handle(99), &[0]), ERR_BAD_ARG);
         assert_eq!(p.read(Handle(99), &mut dst), ERR_BAD_ARG);
