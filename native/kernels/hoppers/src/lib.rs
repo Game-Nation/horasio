@@ -100,18 +100,19 @@ mod tests {
 
     #[test]
     fn cooldown_counts_down_then_acts_again() {
-        // burlanul care a tras acum 1 tick: 7..1 tace, apoi la 0 re-pull
-        let mut cd = [HOPPER_COOLDOWN; 1];
+        // vanilla: pull la tick 1 (cooldown 8), 8 tick-uri de pauză
+        // (t2..t9 scad 8→0), iar la t10 pull din nou = 2 transferuri în 10
+        let mut cd = [0i32; 1];
         let can = [H_CAN_PULL; 1];
         let mut out = [0u8; 1];
         let mut pulls = 0;
-        for _ in 0..9 {
+        for _ in 0..10 {
             assert_eq!(decide_hoppers(&mut cd, &can, &mut out), OK);
             if out[0] == O_PULL {
                 pulls += 1;
             }
         }
-        assert_eq!(pulls, 2, "8 tickuri de pauză + 2 transferuri în 9 tick-uri");
+        assert_eq!(pulls, 2, "transfer la 1 și la 10 = cooldown vanilla corect");
         assert_eq!(out[0], O_PULL);
     }
 
