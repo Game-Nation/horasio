@@ -38,6 +38,9 @@ function matchesMultiBlockChange (packet, position) {
 
 function startActionProbe (bots, label) {
   const stats = { label, attempts: 0, confirmed: 0, failed: 0, no_target: 0, confirmation: 'server-block-air' }
+  // rs-193: dig->confirmation latency, same accounting as place_probe
+  const latencies = []
+  const msSince = (t) => Number(process.hrtime.bigint() - t) / 1e6
   let diagnostics = 0
   let running = true
   let busy = false
@@ -58,6 +61,7 @@ function startActionProbe (bots, label) {
       const block = positions.map(pos => bot.blockAt(pos)).find(b => b && bot.canDigBlock(b))
       if (!block) { stats.no_target++ } else {
         stats.attempts++
+        const digT0 = msSince(process.hrtime.bigint())
         let timeout
         let ackTimeout
         let sawAck = false
@@ -87,7 +91,10 @@ function startActionProbe (bots, label) {
             new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('dig timeout')), 8000) })
           ])
           if (!sawAck) await Promise.race([ack, new Promise(resolve => { ackTimeout = setTimeout(resolve, 3000) })])
-          if (sawAck) stats.confirmed++
+          if (sawAck) {
+            stats.confirmed++
+            latencies.push(msSince(digT0))
+          }
           else stats.failed++
         } catch (_) {
           stats.failed++
@@ -114,6 +121,11 @@ function startActionProbe (bots, label) {
   return () => {
     running = false
     clearTimeout(timer)
+    if (latencies.length) {
+      latencies.sort((a, b) => a - b)
+      stats.latency_p50 = Math.round(latencies[Math.floor(latencies.length / 2)] * 100) / 100
+      stats.latency_p95 = Math.round(latencies[Math.min(latencies.length - 1, Math.floor(latencies.length * 0.95))] * 100) / 100
+    }
     console.log('ACTION_PROBE ' + JSON.stringify(stats))
   }
 }
