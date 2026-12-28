@@ -24,7 +24,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create tot-in-1-1.0 --target "$GITHUB_SHA" -R "$GITHUB_REPOSITORY" --title "OxiRP TOT-IN-1 v1.0 — Rust maxim + hybrid castigator + mods + 43 pluginuri" --notes-file /tmp/notes.md || gh release edit tot-in-1-1.0 -R "$GITHUB_REPOSITORY" --notes-file /tmp/notes.md || true
-          gh release upload tot-in-1-1.0 -R "$GITHUB_REPOSITORY" /tmp/OxiRP-tot-in-1-linux.tar.gz --clobber
-          SHA=$(sha256sum /tmp/OxiRP-tot-in-1-linux.tar.gz | cut -c1-16)
-          echo "::notice title=bundle::sha256=$SHA"
+          gh release view tot-in-1-1.0 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && echo "::notice title=release::există deja (creat din make_bundle.py)" || true
+          exit 0

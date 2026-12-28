@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Asambleaza OxiRP TOT-IN-1 (rs-112): bins Rust + hybrid fin-final-15 + 19 mods
 + 43 pluginuri finale (54 minus cele 11 scoase) + deploy kit. Decizii owner blocate."""
-import hashlib, os, shutil, subprocess, tarfile, traceback
+import hashlib, json, os, shutil, subprocess, tarfile, traceback
+
+GHR = os.environ.get("GITHUB_REPOSITORY", "Game-Nation/horasio")
+
 
 def main():
-    GHR = os.environ.get("GITHUB_REPOSITORY", "Game-Nation/horasio")
     EXCLUDE = {
         "Clearlag.jar", "EssentialsXChat-2.20.1.jar", "FindPlayer-1.2.jar",
         "HolographicDisplays.jar", "MyCommand.jar", "nuvotifier-2.7.2.jar",
@@ -90,6 +92,37 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except Exception:
+        tb = traceback.format_exc()[-1800:].replace("\n", "; ")
+        print("::notice title=EXCEPTIE::" + tb)
+        raise
+
+def publish():
+    """Publica release-ul tot-in-1-1.0 (toate rc-urile ca ::notice::)."""
+    tag = "tot-in-1-1.0"
+    sha = os.environ.get("GITHUB_SHA", "main")
+    rc = sh("gh", "release", "view", tag, "-R", GHR)
+    if rc != 0:
+        rc = sh("gh", "release", "create", tag, "-R", GHR, "--target", sha,
+                "--title", "OxiRP TOT-IN-1 v1.0 - Rust maxim + hybrid castigator + mods + 43 pluginuri",
+                "--notes-file", "/tmp/notes.md")
+        print("::notice title=create-rc::%d" % rc)
+    rc = sh("gh", "release", "upload", tag, "-R", GHR, "/tmp/OxiRP-tot-in-1-linux.tar.gz", "--clobber")
+    print("::notice title=upload-rc::%d" % rc)
+    r = subprocess.run(["gh", "release", "view", tag, "-R", GHR, "--json", "assets"],
+                       capture_output=True, text=True)
+    try:
+        assets = json.loads(r.stdout).get("assets", [])
+        names = ", ".join(a["name"] + " (" + str(a["size"]) + "B)" for a in assets)
+        print("::notice title=release-final::" + (names[:500] or "FARA ASSETS"))
+    except Exception as e:
+        print("::notice title=release-verify-err::" + str(e)[:200])
+
+
+if __name__ == "__main__":
+    try:
+        main()
+        publish()
     except Exception:
         tb = traceback.format_exc()[-1800:].replace("\n", "; ")
         print("::notice title=EXCEPTIE::" + tb)
