@@ -1288,3 +1288,12 @@
 ## DONE134 (2026-12-27, rs-104) — DECIZIE-FINALA.md: census complet 28+1 (100% toate proiectele Rust MC din lume monitorizate); max Rust = 3 straturi proprii; hybrid castigator D-012 = MOHIST+Rust (CatServer arhivat); REGULA PERMANENTA owner: VPS niciodata vechi — folder sters si build nou direct cu mods+pluginuri noi
 
 ## DONE135 (2026-12-27, rs-105) — confirmare finala #68: rapid neatinse (4.11ms/0.108ms/3.5MB@100/leak+0.012), light=oximc 3-4MB vs Mohist 3.8GB, max-max=census 28+1; cunoscute onest: FINAL-FORM piese + gate/sync la APPLY
+
+## DIAG137 (rs-107, 2026-12-28 01:11) — LIVE VERIFICAT PE FIR: OWNERUL A JUCAT
+- log live: [01:10] iZentric issued /tps /ping /spark -> [01:11] iZentric left the game =
+  serverul (Mohist + oxihybrid agent, pid 193632, 0.0.0.0:25574) e COMPLET FUNCȚIONAL.
+- APPLY rs-103: gate bins VALID pe host (~/oximc-bin/oxi-ping-gate, ELF ok) dar java boot
+  >15 min la rebind -> ROLLBACK automat funcționat (continuitate 100%, public restaurat).
+- Rămâne pe coada: (1) gate re-apply cu wait 25-30 min + bootlog în diagnostic; (2) sync
+  49 pluginuri pe VPS; (3) FINAL-FORM: redstone/mobs/inventar/light/LRU.
+- Probe-urile sandbox flappy = tranziente (proprie client-boot fereastră).
