@@ -247,4 +247,22 @@ public final class NativeLibrary {
     public static native int redstoneIsLit(long plot, int x, int y, int z);
     /** Drops a plot; its handle is permanently invalid afterwards. */
     public static native int redstoneFree(long plot);
+
+    // THE GC-FREE POOL (kernel #24, "GC cannot exist on this path"): one
+    // allocation at boot owns every hot byte buffer off-heap; steady state
+    // does zero allocations (CI proves it with a counting global_allocator),
+    // so the JVM collector has nothing to collect on this path. Fail-open:
+    // every call answers a negative code and callers keep Java buffers.
+    /** Creates the process-wide pool; 0 ok, 2 already, negative refused. */
+    public static native int gcPoolInit(long blocks, int blockBytes);
+    /** Takes one block; returns its handle (> 0), -5 exhausted, -6 not init. */
+    public static native long gcPoolGet();
+    /** Returns a block; 0 ok, negative on bad handle / double-put. */
+    public static native int gcPoolPut(long handle);
+    /** Blocks currently handed out (boot receipt). */
+    public static native long gcPoolUsed();
+    /** Total blocks in the pool. */
+    public static native long gcPoolBlocks();
+    /** Bytes per block. */
+    public static native int gcPoolBlockBytes();
 }

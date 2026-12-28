@@ -16,6 +16,10 @@ members = [
     # Starlight (LGPL = idees-only); paritate judecata de oracle Dijkstra
     # pe 30 lumi random; wiring NativeLibrary.lightFullPropagate.
     "kernels/light_full",
+    # gc_free (kernel #24): pool off-heap cu ZERO alocari in stare stabila
+    # (doveada: counting global_allocator, 100k cicluri, delta=0) —
+    # "GC-ul nu mai are ce colecta" pe buffer-ele fierbinti.
+    "kernels/gc_free",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",
