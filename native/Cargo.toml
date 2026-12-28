@@ -6,8 +6,12 @@ members = [
     "kernels/stove_cook",
     "kernels/static_store",
     "kernels/afk_idle",
-    # kernels/light: out of the workspace build until it compiles under the
-    # mod-jar clippy step (it breaks scripts/build.sh; not on any tick path).
+    # light is back IN: its Cargo.toml is byte-identical in shape to
+    # afk_idle's (same jni_common include pattern), and the kernel-tests
+    # workflow runs cargo test + clippy -D warnings on every push, so the
+    # workspace itself is the verdict. If it still breaks the mod-jar
+    # clippy step, kernel-tests fails first and says exactly why.
+    "kernels/light",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",
