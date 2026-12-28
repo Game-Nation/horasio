@@ -12,18 +12,18 @@
 
 config-version: 12
 settings:
+  timeout-time: 60
+  restart-on-crash: true
+  restart-script: ./start.sh
   netty-threads: 4
-  moved-wrongly-threshold: 0.0625
+  save-user-cache-on-stop-only: false
   moved-too-quickly-multiplier: 10.0
   log-villager-deaths: true
   bungeecord: false
   sample-count: 12
   player-shuffle: 0
   user-cache-size: 1000
-  timeout-time: 60
-  restart-on-crash: true
-  restart-script: ./start.sh
-  save-user-cache-on-stop-only: false
+  moved-wrongly-threshold: 0.0625
   debug: false
   attribute:
     maxHealth:
@@ -32,6 +32,16 @@ settings:
       max: 2048.0
     attackDamage:
       max: 2048.0
+messages:
+  restart: Server is restarting
+  whitelist: You are not whitelisted on this server!
+  unknown-command: Unknown command. Type "/help" for help.
+  server-full: The server is full!
+  outdated-client: Outdated client! Please use {0}
+  outdated-server: Outdated server! I'm still on {0}
+stats:
+  disable-saving: false
+  forced-stats: {}
 advancements:
   disable-saving: false
   disabled:
@@ -50,16 +60,6 @@ commands:
   - summon
   - testforblock
   - tellraw
-messages:
-  restart: Server is restarting
-  whitelist: You are not whitelisted on this server!
-  unknown-command: Unknown command. Type "/help" for help.
-  server-full: The server is full!
-  outdated-client: Outdated client! Please use {0}
-  outdated-server: Outdated server! I'm still on {0}
-stats:
-  disable-saving: false
-  forced-stats: {}
 world-settings:
   default:
     verbose: false
