@@ -1297,3 +1297,5 @@
 - Rămâne pe coada: (1) gate re-apply cu wait 25-30 min + bootlog în diagnostic; (2) sync
   49 pluginuri pe VPS; (3) FINAL-FORM: redstone/mobs/inventar/light/LRU.
 - Probe-urile sandbox flappy = tranziente (proprie client-boot fereastră).
+
+## DONE139 (rs-110) — CE-MAI-MUTAM-RUST.md la cererea ownerului (înainte de bundle): A=deja Rust (3 straturi), B1=9 kerneluri COMPILED nefire (tick_loop/budget/admit/light/long_map/clumps_xp/stove_cook/spatial_hash + worldgen_noise carantinat) = câștigul cel mai ieftin, B2=redstone(MCHPRS MIT)/inventar(FerrumC)/mobi/light/LRU, C=ce NU se mută (Mohist shell, mods tale), D=ordinea. Decizii bundle blocate: 43+script, fin-final-15, gate DA.
