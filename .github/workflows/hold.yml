@@ -747,7 +747,7 @@ jobs:
             [ -f "$f" ] || continue
             { echo "== PROBE + HEALTH + VERDICT (rs-188, scara de capacitate) din $f ==";
                 grep -hE "PLACE_PROBE|ACTION_PROBE|HELD|SERVER-REFUSED|BOTS-DIED|keepalive_gap_max_ms|Can.t keep up|Running [0-9]+ms behind|overloaded|Done \([0-9.]+s\)" "$f" | tail -200;
-                grep -ahE "boți:|ramp=|RAMP=|ceruți|ceruti" srv/mf/hold-run.txt 2>/dev/null | head -6; } > /tmp/probes.md
+                grep -aE "HELD|SERVER-REFUSED|BOTS-DIED|Can.t keep up|Running [0-9]+ms behind|overloaded|procese" srv/mf/hold-run.txt 2>/dev/null | tail -12; } > /tmp/probes.md
             [ -s /tmp/probes.md ] || continue
             gh issue comment 68 -R "$GITHUB_REPOSITORY" --body-file /tmp/probes.md 2>&1 | tail -1
             echo "::notice title=probes::publicate in #68 din $f"
