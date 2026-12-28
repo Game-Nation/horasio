@@ -171,5 +171,14 @@ jobs:
             echo '```'; gh release view "$GITHUB_REF_NAME" --json tagName,assets --jq '"\(.tagName): \([.assets[].name]|join(", "))"' 2>&1 | head -3; echo '```'
           } > /tmp/soak-body.md
           SOAK_BODY=/tmp/soak-body.md python3 tools/live/soak-post.py
-          echo "post rc=$?"
+          RC=$?
+          echo "post rc=$RC"
+          if [ "$RC" -ne 0 ] || [ ! -f tools/live/soak-post.py ]; then
+            # Clasa asta de esec a fost chiar a mea: pe fin-uniune-1 si -2 pasul 5
+            # a raportat "success" desi tools/live/soak-post.py lipsea din arborele
+            # unificat (venise doar pe linia mea), deci dovada nu ajungea pe issue.
+            echo "soak-post.py NU a functionat — postez direct cu gh issue comment"
+            gh issue comment "${SOAK_ISSUE:-68}" --repo "$GITHUB_REPOSITORY" \
+              --body-file /tmp/soak-body.md 2>&1 | tail -2
+          fi
           exit 0
