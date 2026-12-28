@@ -1331,3 +1331,5 @@
 ## FIX145c (rs-126) — kernel-tests pe push tag/branch = failure cu 0 jobs (anomalie GitHub la tag+branch push simultan) -> workflow dedicat redstone-test.yml (push paths auto-register + dispatch)
 
 ## FIX145d (rs-127) — rc=101 = test fail (build era verde); notices tail nu ajung in API (limitare) -> logul COMPLET postat in #68 cu GH_AGENT_TOKEN (drept de scris issue confirmat) — pattern definitiv pentru orice log CI din sandbox
+
+## FIX145e (rs-129) — 'workflow file issue' (0 jobs): '- env:' cu dash = step invalid -> env mutat in step-ul lui (name+env+run); push branch-only rs-129 (fara tag simultan)
