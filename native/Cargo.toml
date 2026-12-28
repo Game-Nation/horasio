@@ -37,6 +37,10 @@ members = [
     # (Paper-style skip sleeping entities), far-stagger 1/4, cap 20 tick,
     # urgent niciodată dorm; o trecere zero-alloc, counter în-place Java.
     "kernels/physics_decide",
+    # multiversion (kernel #29): handshake mapping pentru gate — 754=forward,
+    # 341..753=limbo, restul=kick curat; varint read raw zero-alloc (idea
+    # PicoLimbo MIT + Soulshale, codul nostru).
+    "kernels/multiversion",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",
