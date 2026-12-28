@@ -1339,3 +1339,14 @@
 ## START147 (rs-132) — owner: testeaza direct cu mods+pluginuri+tot Rust + cauta adanc probleme pe net + rezolva-le instant
 - hold re-test pornit pe rs-131 (100 boti walk 180s, arms arclight-pack+mods-plugins+oxihybrid)
 - PROBLEME-GASITE-2026-12-28.md: 12 probleme din lume (Mohist issues 1764/1974/1901/3531, r/admincraft, hostingbuff, zap-hosting) cu raspunsul nostru pe fiecare
+
+## DONE147 (rs-132..rs-140) — «testeaza DIRECT» indeplinit + 2 bug-uri vechi ucise
+- HOLD re-test rs-131 run 52215161593 = SUCCESS: toate 3 jaruri (arclight-pack, arclight-mods-plugins, oxihybrid) au tinut 100 boti walk 180s; boot 73-80s, CPU 34%/4 nuclee, view-dist 8/sim 6, 19 jars, pluginuri 9 — verdict MODS+PLUGINS = FUNCȚIONEAZĂ
+- rs-133: light kernel (IZOLAT din rs-124 pentru clippy) readus IN workspace — CI-ul a confirmat cauzele vechi: manual_unwrap_or (rs-140 fix unwrap_or(-3)) → kernel-tests SUCCES rs-139/140 cu light IN
+- rs-134..138: wiring FINAL-FORM redstone: jni.rs (registry plot-uri, 7 simboluri NativeLibrary_redstone* + witness ABI, catch_unwind, ERR_BAD_ID double-free guard), Plot::remove() vanilla-faithful cu update-off la vecini (test nou), NativeLibrary.java 7 natives + 6 constante RS_*; Cargo.toml cdylib → liboxihybrid_redstone.so in jar prin glob; verify_jni_names 7/7
+- redstone-test rs-136/138 SUCCES (10 teste: 6 lib + 4 jni); kernel-tests rs-139/140 SUCCES — full suit cu light
+- rs-135: FIX E0499 re-aplicat (worktree wip147 era pe rs-130 pre-fix — lectie: worktree nou = refetch tagul backup)
+- rs-136: FIX unclosed delimiter (inserare python sugrase 2 linii din testul lamp_turns_off)
+- rs-137: FIX semantic registry None=ERR_BAD_ID (testul CI a prins bugul: 15 passed/1 failed)
+- rs-139: FIX REAL kernel-tests 0-jobs = name: cu ': ' necitat in YAML (spart de la rs-124, NU anomalie GitHub); toate 68 workflows validate
+- mod-jar rs-140: BUILD PASS (jar 16.7MB, sha aa427f3b), .so redstone+light impachetate; faza server-real = Forge CDN 'Failed to find Minecraft resource' (STANDING 403, infra, nu cod)
