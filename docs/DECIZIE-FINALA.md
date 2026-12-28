@@ -36,3 +36,8 @@ montează **build-ul NOU direct**: Mohist curent + oxihybrid fin-final-15 + mods
 - live 25574: DESCHIS (public) · java = Mohist + oxihybrid agent · props 0.0.0.0 (public direct)
 - gate Rust: la următorul APPLY (rs-103 yml valid; bins din artefact 18003882022 + release)
 - pluginurile de pe VPS sunt încă vechi-pack (Towny/Cuantic/…) → SYNC cu cele 49 la APPLY următor
+
+## Dovala hibrid câștigător (RE-CONFIRMAT din board rs-103): benchmark ALL-hybrids aceeași sarcină
+**oxihybrid 100% — câștigător** vs catserver-rust 82% · forge 81% · catserver stock 58% (run 50613731364)
++ „Mohist + rust = cel mai bun build (rețeta v7) 100/100 ×6" (hold #665/#668/#674, run 50812929768).
+= Decizia D-012 (Mohist+Rust) e confirmată ȘI de benchmark direct, nu doar de opinie.

@@ -39,3 +39,15 @@ Harvest ranking for our 1.16.5 goal (copy candidates first):
 
 Rule kept from owner 2026-12-26: attribution line goes into the kernel header
 when code or an idea lands in native/kernels/*.
+
+## Census fresh 2026-12-28 (rs-111, web_search live) — 2 proiecte NOI găsite
+| Proiect | Versiune MC | Licență | Relevant pentru noi? |
+|---|---|---|---|
+| bitterteriyaki/oxide (Dec 2026, NOU) | MC 1.0 (protocol 22!) | MIT | NU — altă versiune, flat world 7×7, fără survival |
+| ya7on/mine-rs (Oct 2026) | MC 26.3 (protocol 777) status-only | — | NU — doar status handshake |
+| (refresh) FerrumC | 1.21.8 | MIT | DA — deja luat (palette_codec) |
+| (refresh) SteelMC | 26.3, worldgen parity 7500 chunks | AGPL | idees-only (nu cod) |
+| (refresh) Horizon | 26.3, 281 harnesses, online mode, bench 100 bots 114ms | LGPL citit | DA — deja luat (frame-cache, discipline) |
+
+**CONCLUZIE**: niciun proiect nou nu are ceva mai bun pentru ținta noastră (1.16.5+Forge+Bukkit).
+Census complet = 28+1+2 = 31 proiecte verificate. Nimic ratat.
