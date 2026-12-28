@@ -1409,3 +1409,8 @@
 - gate-ul devine version-aware: clienți 1.12.1–1.16.4 intră pe calea limbo (kernel #25), 1.16.5 direct, versiuni viitoare = kick curat (nu hang)
 - CI rs-179 SUCCESS din prima (6 teste) — forma kernel-gata de legat pe gate
 - RĂMÂN din census: Soulshale WASM host v2 (Apache, cod) + 3 idei (minisign, router, event-guard)
+
+## STATUS (rs-183) — răspunsul la „mai avem ceva de făcut în Rust? + dăm lumea pe server?"
+- MAI MUTĂM (lista finală, în ordine): call-site-uri (AI/fizică/hoppers/lumină pe căile reale — cea mai mare piesă), plugin bus, WASM host v2, hoppers JNI+call-site
+- GATA PENTRU LUME (varianta A hibridă): release versiunea-finala-1.0 publicat (212MB: jar+mods+pluginuri+gate+deploy), hold 100 boti SUCCESS ×N cu pluginuri enable din log, watchdog live activ; jucătorii pot intra; buguri reale = cea mai bună hră pentru call-site-uri (prioritizare după ce se plânge lumea)
+- PLAN: lumea intră PE ACELAȘI BUILD (rs-148) → rapoarte bug → reparăm cu prioritate pe call-site-urile care corespund plângerilor (lag la ferme=AI/hoppers, lag la torțe=light, crash=cod) → release-uri noi la fiecare bucată mare
