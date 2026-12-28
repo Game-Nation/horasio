@@ -105,7 +105,10 @@ jobs:
             echo "Versiunea finala de azi, construita pe un runner gazduit, dintr-un singur arbore."
             echo
             echo "- jar: \`oxihybrid-core-0.1.0.jar\`, $(wc -c < /tmp/oxihybrid-core-0.1.0.jar | tr -d ' ') B, sha256 \`$(cat /tmp/jar.sha256)\`"
-            echo "- 22 nuclee Rust pe disc, 19 biblioteci .so construite, punti JNI numarate mai jos"
+            NUC=$(find native/kernels -maxdepth 1 -mindepth 1 -type d | wc -l | tr -d ' ')
+            SOJAR=$(unzip -l /tmp/oxihybrid-core-0.1.0.jar 2>/dev/null | grep -c '\.so$')
+            CLASA=$(unzip -l /tmp/oxihybrid-core-0.1.0.jar 2>/dev/null | grep -c '\.class$')
+            echo "- $NUC nuclee Rust in arbore, $SOJAR biblioteci .so IN JAR (numarate din arhiva, nu din discourse), $CLASA clase, punti JNI mai jos"
             echo "- clientul: \`mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/ServerSideOnly.java\` declara Forge-ului IGNORESERVERONLY, deci clientul Forge normal nu are nevoie de acest mod"
             echo "- termostat: \`RustThrottle\` — sub 60 de jucatori portile native stau inchise (cifra din bench/lineup: +18,5 % la 30 de jucatori, -50 % la 100 de boti)"
             echo
@@ -117,7 +120,32 @@ jobs:
           } > /tmp/notes.md
           gh release create "$GITHUB_REF_NAME" --title "FINAL $GITHUB_REF_NAME — jar cu tot Rust-ul, construit azi" --notes-file /tmp/notes.md /tmp/oxihybrid-core-0.1.0.jar /tmp/jar.sha256 2>&1 | tail -3
 
-      - name: 5. raportul pe #68, cu tot ce s-a intamplat
+      - name: 4b. proba de integritate a assetului publicat
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p /tmp/dl
+          gh release download "$GITHUB_REF_NAME" -p '*.jar' -D /tmp/dl 2>/tmp/dl.err
+          DESC=$(ls /tmp/dl/*.jar 2>/dev/null | head -1)
+          {
+            if [ -s "$DESC" ]; then
+              A=$(sha256sum "$DESC" | cut -d' ' -f1)
+              B=$(cat /tmp/jar.sha256)
+              echo "jar local:      $(wc -c < /tmp/oxihybrid-core-0.1.0.jar | tr -d ' ') B  sha256 $B"
+              echo "jar descarcat:  $(wc -c < "$DESC" | tr -d ' ') B  sha256 $A"
+              if [ "$A" = "$B" ]; then echo "VERDICT INTEGRITATE: ACELAS FISIER — release-ul public e chist build-ul acestui run"; else echo "VERDICT INTEGRITATE: DIFERA — nu acelasi fisier"; fi
+              echo ".so in jarul descarcat: $(unzip -l "$DESC" | grep -c '\.so$')"
+              echo "nuclee in arborele check-uit: $(find native/kernels -maxdepth 1 -mindepth 1 -type d | wc -l | tr -d ' ')"
+            else
+              echo "NU AM PUTUT descarca assetul (vc: runner are nevoie de objects.githubusercontent.com)"
+              head -3 /tmp/dl.err
+            fi
+          } > /tmp/integrity.txt
+          cat /tmp/integrity.txt
+          exit 0
+
+      - name: "5. raportul pe issue 68, cu tot ce s-a intamplat"
         if: always()
         shell: bash
         run: |
@@ -137,6 +165,8 @@ jobs:
             echo '```'; cat /tmp/jar-check.txt 2>/dev/null; echo '```'
             echo '### suprafata + client'
             echo '```'; cat /tmp/surface.txt 2>/dev/null; echo '```'
+            echo '### asset verificat dupa publicare'
+            echo '```'; cat /tmp/integrity.txt 2>/dev/null; echo '```'
             echo '### release'
             echo '```'; gh release view "$GITHUB_REF_NAME" --json tagName,assets --jq '"\(.tagName): \([.assets[].name]|join(", "))"' 2>&1 | head -3; echo '```'
           } > /tmp/soak-body.md
