@@ -745,7 +745,11 @@ jobs:
         run: |
           for f in srv/mf/*/hold.raw.txt "${HOLD_DIR:-.}"/*/hold.raw.txt .live/*/hold.raw.txt */hold.raw.txt srv/mf/hold.raw.txt; do
             [ -f "$f" ] || continue
-            { echo "== PROBE + HEALTH + VERDICT (rs-188, scara de capacitate) din $f ==";
+            { echo "== PROBE + HEALTH + VERDICT (rs-191) din $f ==";
+                echo "-- diag boti (ce cauta acum):";
+                grep -hE "ACTION_ACK_DIAG|ACTION_CHANGE_DIAG|ACTION_ERROR" "$f" | head -20;
+                grep -hE "PLACE_CONFIRM" "$f" | head -12;
+                echo "-- stats:";
                 grep -hE "PLACE_PROBE|ACTION_PROBE|HELD|SERVER-REFUSED|BOTS-DIED|keepalive_gap_max_ms|Can.t keep up|Running [0-9]+ms behind|overloaded|Done \([0-9.]+s\)" "$f" | tail -200;
                 grep -aE "HELD|SERVER-REFUSED|BOTS-DIED|Can.t keep up|Running [0-9]+ms behind|overloaded|procese" srv/mf/hold-run.txt 2>/dev/null | tail -12; } > /tmp/probes.md
             [ -s /tmp/probes.md ] || continue

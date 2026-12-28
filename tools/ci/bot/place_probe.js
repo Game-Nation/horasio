@@ -64,6 +64,9 @@ function startPlaceProbe (bots, label) {
             const ms = msSince(t0)
             latencies.push(ms)
             if (ms > stats.latency_max) stats.latency_max = ms
+            // rs-191: print per confirmare -- o rulare taiata devine si ea
+            // evidenta in raw log, nu doar la stop (bug-ul rs-175/176).
+            console.log('PLACE_CONFIRM ' + JSON.stringify({ label, ms: Math.round(ms * 100) / 100, blockId, target }))
           } else { stats.failed++ }
         } catch (e) {
           stats.failed++
