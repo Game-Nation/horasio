@@ -76,7 +76,7 @@ def main():
     notes = (
         "## OxiRP TOT-IN-1 v1.0 (rs-112, 2026-12-28)\n"
         "- **bin/**: oxi-mc-server (motor Rust pur, FINAL-FORM) + oxi-ping-gate (0.108 ms) + launcher\n"
-        "- **hybrid/**: fin-final-15 = oxihybrid-core-0.1.0.jar 22.5 MB (22 kerneluri, 100/100 hold x6, board 100% castigator) + sha256\n"
+        "- **hybrid/**: fin-final-15 = oxihybrid-core-0.1.0.jar 22.5 MB (22 kerneluri, 100/100 hold x6, board 100 la 100 castigator) + sha256\n"
         "- **mods/**: %d jar-uri originale owner (nemodificate)\n"
         "- **plugins/**: %d finale (54 minus %d scoase conform FINAL-PLUGIN-CHECKLIST; zero duplicate; LAG-AUDIT 12 clase)\n"
         "- **deploy/** + scripts: montare pe VPS in 4 pasi; folder vechi = backup+sters (regula owner)\n"

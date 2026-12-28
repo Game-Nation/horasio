@@ -1305,3 +1305,5 @@
 ## DONE141 (rs-112) — server-bundle.yml + make_bundle.py: TOT-IN-1 automat (bins+fin-final-15+19 mods+43 pluginuri+deploy kit+script 6 noi) -> release tot-in-1-1.0; decizii owner: 43+script, fin-final-15, gate DA
 
 ## FIX141a (rs-113) — bundle fail la asamblare fara traceback vizibil (loguri blocate) -> instrumentare: notice pe rc-ul fiecarui download + try/except cu traceback in annotations; publish step if:always()
+
+## FIX141b (rs-114) — '%d format: a real number required, not str': '100% castigator' literal = format specifier in notes -> fixat (100 la 100); rerun bundle
