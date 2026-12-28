@@ -20,6 +20,10 @@ members = [
     # (doveada: counting global_allocator, 100k cicluri, delta=0) —
     # "GC-ul nu mai are ce colecta" pe buffer-ele fierbinti.
     "kernels/gc_free",
+    # limbo (kernel #25): holding pen in Rust pe gate (ideea+approach din
+    # PicoLimbo MIT, cod de la zero) — jucatorii asteapta OCUPATI in timp ce
+    # backend-ul hibrid booteaza 73-98s; zero JVM/zero GC pe sesiune.
+    "kernels/limbo",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",

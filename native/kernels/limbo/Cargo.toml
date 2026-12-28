@@ -1,0 +1,10 @@
+[package]
+name = "oxihybrid-limbo"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "OxiLimbo: holding pen in Rust (idea + approach from PicoLimbo MIT, code written from scratch). Zero JVM, zero GC: every encoder writes into caller buffers, never allocates. Holds joining clients while the hybrid backend boots (73-98s), keepalives them, kicks with reconnect when ready."
+
+[lib]
+crate-type = ["rlib"]
+name = "oxihybrid_limbo"
