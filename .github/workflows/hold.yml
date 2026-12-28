@@ -127,6 +127,14 @@ on:
         description: "ms intre join-urile botilor (BOT_CONNECT_SPACING_MS) - 70 de join-uri simultane la rung3 = suspectul"
         type: string
         default: ""
+      place_probe:
+        description: "1 = BOT_PLACE_PROBE: botul PUNE blocuri reale cu confirmare server + latenta p50/p95 (testul suprem de lag la gameplay write)"
+        type: string
+        default: ""
+      action_probe:
+        description: "1 = BOT_ACTION_PROBE: botul SPARGE blocuri naturale cu ack server (action_probe existent)"
+        type: string
+        default: ""
       ramp:
         # The ladder is the whole answer to "how many players". One population
         # produces one number that every server passes, which separates nothing.
@@ -643,6 +651,8 @@ jobs:
           export HOLD_OMIT_PLUGINS="${{ inputs.plugins_omit || '' }}"
           export HOLD_DIAG_STALL="${{ inputs.diag_stall || '0' }}"
           export HOLD_DIAG_CLIENT="${{ inputs.diag_client || '' }}"
+          export BOT_PLACE_PROBE="${{ inputs.place_probe || '0' }}"
+          export BOT_ACTION_PROBE="${{ inputs.action_probe || '0' }}"
           export HOLD_ALLOW_FLIGHT="${{ inputs.allow_flight || '0' }}"
           if [ "${{ inputs.native_off || '0' }}" = "1" ]; then export OXIHYBRID_DISABLE=1; fi
           export BOT_CONNECT_SPACING_MS="${{ inputs.bot_spacing || '0' }}"
