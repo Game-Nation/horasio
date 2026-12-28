@@ -1333,3 +1333,5 @@
 ## FIX145d (rs-127) — rc=101 = test fail (build era verde); notices tail nu ajung in API (limitare) -> logul COMPLET postat in #68 cu GH_AGENT_TOKEN (drept de scris issue confirmat) — pattern definitiv pentru orice log CI din sandbox
 
 ## FIX145e (rs-129) — 'workflow file issue' (0 jobs): '- env:' cu dash = step invalid -> env mutat in step-ul lui (name+env+run); push branch-only rs-129 (fara tag simultan)
+
+## FIX145f (rs-130) — curl POST #68 nu a aterizat (token/silent) -> gh issue comment --body-file (gh CLI respecta GH_TOKEN env; pattern garantat pe runner)
