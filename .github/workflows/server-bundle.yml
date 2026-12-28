@@ -14,6 +14,25 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: "Pregateste jarul cel mai nou: artifact din mod-jar -> release dedicat"
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
+          MODJAR_RUN: "52307371742"
+        run: |
+          set -e
+          rm -rf jarart && mkdir -p jarart
+          gh run download "$MODJAR_RUN" -R "$GITHUB_REPOSITORY" -n oxihybrid-core-jar -D jarart
+          JAR=$(find jarart -name "oxihybrid-core-0.1.0.jar" | head -1)
+          [ -n "$JAR" ] || { echo "::error::artifactul nu conține jarul"; exit 1; }
+          cp "$JAR" ./oxihybrid-core-0.1.0.jar
+          sha256sum oxihybrid-core-0.1.0.jar | awk '{print $1}' > jar.sha256
+          gh release view hybrid-rs148 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create hybrid-rs148 -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "hybrid rs-148: jar cu redstone+light_full+gc_free (23 .so)" \
+              --notes "Jarul mod-hibrid cel mai nou, construit din kernelurile la zi. Sursa pentru bundle-ul versiunea-finala-1.0."
+          gh release upload hybrid-rs148 -R "$GITHUB_REPOSITORY" oxihybrid-core-0.1.0.jar jar.sha256 --clobber
+          echo "JAR_RELEASE=hybrid-rs148" >> "$GITHUB_ENV"
+          echo "BUNDLE_RELEASE=versiunea-finala-1.0" >> "$GITHUB_ENV"
       - name: Asambleaza OxiRP TOT-IN-1
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
@@ -24,5 +43,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
-          gh release view tot-in-1-1.0 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && echo "::notice title=release::există deja (creat din make_bundle.py)" || true
+          REL="${BUNDLE_RELEASE:-tot-in-1-1.0}"
+          gh release view "$REL" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && echo "::notice title=release::$REL publicat" || echo "::notice title=release::$REL lipsă (vezi pașii de mai sus)"
           exit 0

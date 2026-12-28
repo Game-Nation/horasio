@@ -28,7 +28,11 @@ def assemble():
         os.makedirs(d, exist_ok=True)
 
     sh("gh", "release", "download", "oximc-bins-20261227", "-R", GHR, "-D", "B/bin", "--clobber")
-    sh("gh", "release", "download", "fin-final-15", "-R", GHR, "-p", "oxihybrid-core-0.1.0.jar", "-p", "jar.sha256", "-D", "B/hybrid", "--clobber")
+    # rs-149: jarul poate veni dintr-un release nou (JAR_RELEASE env) ca să
+    # includă kernelurile cele mai noi (redstone + light_full + gc_free),
+    # fără să atingem release-ul fin-final-15 istoric.
+    jar_release = os.environ.get("JAR_RELEASE", "fin-final-15")
+    sh("gh", "release", "download", jar_release, "-R", GHR, "-p", "oxihybrid-core-0.1.0.jar", "-p", "jar.sha256", "-D", "B/hybrid", "--clobber")
     sh("gh", "release", "download", "mods", "-R", GHR, "-D", "B/mods", "--clobber")
     sh("gh", "release", "download", "Plugin", "-R", GHR, "-D", "B/plugins", "--clobber")
 
@@ -78,7 +82,7 @@ def assemble():
 
 
 def publish():
-    tag = "tot-in-1-1.0"
+    tag = os.environ.get("BUNDLE_RELEASE", "tot-in-1-1.0")
     sha = os.environ.get("GITHUB_SHA", "main")
     rc = sh("gh", "release", "view", tag, "-R", GHR)
     if rc != 0:
