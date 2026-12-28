@@ -16,13 +16,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Asambleaza OxiRP TOT-IN-1
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           python3 deploy/make_bundle.py
       - name: Publica release-ul
         if: always()
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
           gh release view tot-in-1-1.0 -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 && echo "::notice title=release::există deja (creat din make_bundle.py)" || true
           exit 0

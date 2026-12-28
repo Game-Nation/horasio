@@ -1313,3 +1313,5 @@
 ## FIX141d (rs-116) — NameError sh (def sh nested in main din refactor) -> make_bundle.py rescris curat (assemble/notes/publish module-level)
 
 ## FIX141e (rs-117) — create/upload rc=1 fara mesaj (loguri blocate) -> sh() pune stderr tail in ::notice:: sh-err
+
+## FIX141f (rs-118) — 403 'Resource not accessible by integration' pe releases cu github.token (repo read-only default); FIX: GH_TOKEN = secrets.GH_AGENT_TOKEN (pattern-ul folosit la linia 311 rust-server-hosted care creeaza release-uri verzi)
