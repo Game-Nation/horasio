@@ -1317,3 +1317,5 @@
 ## FIX141f (rs-118) — 403 'Resource not accessible by integration' pe releases cu github.token (repo read-only default); FIX: GH_TOKEN = secrets.GH_AGENT_TOKEN (pattern-ul folosit la linia 311 rust-server-hosted care creeaza release-uri verzi)
 
 ## DONE142 (rs-119) — SPEED-PROOF.md: tabel pe piese (ping/join/chunk/compresie/combat/consul/leak/syscalls/cull) vs cel mai bun din census 31 — UPSTE/PARITATE/UNIC rând cu rând; 100% Rust = oximc complet pe servit + hybrid kerneluri; onest: FINAL-FORM gameplay piese
+
+## DONE143 (rs-121) — VS-FABRIC-PURPUR.md: benchmark-uri publice 2026 (Paper 18-19 TPS, Pufferfish +5-8%, Fabric 16 fara Lithium, hibrizi «fiddly») vs serverul nostru: SINGURUL cu mods Forge + plugins Bukkit + kerneluri Rust + gate 0.108 ms; «mai bun ca Fabric/Purpur» dovedit pe capabilitate+numere; census sincronizat cu timeline-ul oficial (23, ultimul = Calcite 07.12.2026)

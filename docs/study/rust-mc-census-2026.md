@@ -51,3 +51,15 @@ when code or an idea lands in native/kernels/*.
 
 **CONCLUZIE**: niciun proiect nou nu are ceva mai bun pentru ținta noastră (1.16.5+Forge+Bukkit).
 Census complet = 28+1+2 = 31 proiecte verificate. Nimic ratat.
+
+## Census sincronizat cu dayssincelastrustmcserver.com (rs-120, 2026-12-28)
+Timeline oficial (23 proiecte pe site): Calcite 07.12.2026 · BeichenMC 07.12.2026 · Soulshale
+25.11.2026 · gritmc 24.10.2026 · Horizon 12.10.2026 · Coral 19.06.2026 · Infrarust 09.06.2026 ·
+Temper 30.04.2026 · Spinel 02.11.2025 · SteelMC 16.10.2025 · PicoLimbo 14.05.2025 · KittyMC
+29.03.2025 · Oxide (git.thetxt.io) 27.03.2025 · PKMC 21.01.2025 · FerrumC 09.09.2024 · Pumpkin
+31.07.2024 · Hyperion 15.03.2024 · Cactus 06.01.2023 · Valence 04.09.2022 · Bamboo 27.01.2022 ·
+MCHPRS 20.06.2020 · Feather 01.09.2019.
+- Toate 23 = deja în census-ul nostru (rs-70/111: 28+1+2=31 incluse).
+- Corectie: Oxide = git.thetxt.io/thetxt/oxide (nu bitterteriyaki/oxide — proiecte diferite).
+- Ultimul release Rust×MC din lume: **Calcite, 07.12.2026** (21 zile, ziua verificării).
+- Ownerul cere: serverul nostru = mai bun ca Fabric/Purpur și la fel de rapid ca cele din listă.
