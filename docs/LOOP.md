@@ -1335,3 +1335,7 @@
 ## FIX145e (rs-129) — 'workflow file issue' (0 jobs): '- env:' cu dash = step invalid -> env mutat in step-ul lui (name+env+run); push branch-only rs-129 (fara tag simultan)
 
 ## FIX145f (rs-130) — curl POST #68 nu a aterizat (token/silent) -> gh issue comment --body-file (gh CLI respecta GH_TOKEN env; pattern garantat pe runner)
+
+## START147 (rs-132) — owner: testeaza direct cu mods+pluginuri+tot Rust + cauta adanc probleme pe net + rezolva-le instant
+- hold re-test pornit pe rs-131 (100 boti walk 180s, arms arclight-pack+mods-plugins+oxihybrid)
+- PROBLEME-GASITE-2026-12-28.md: 12 probleme din lume (Mohist issues 1764/1974/1901/3531, r/admincraft, hostingbuff, zap-hosting) cu raspunsul nostru pe fiecare
