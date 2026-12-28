@@ -39,3 +39,11 @@ Un server prost = vanilla/Paper/Mohist singur. NOI la nivelul 2 = gate multivers
 (boot ocupat) + kerneluri cu multiplicatori + pluginuri Bukkit NEMODIFICATE + mods Forge
 NEMODIFICATE + ecosistem WASM nou + router multi-backend + release semnate + bot de test continuu.
 Fiecare pilon are sursa citată și starea; nimic nu e „promis fără run".
+
+## CLARIFICARE IMPORTANTĂ (rs-181) — NU trecem la 1.21.1, NICIODATĂ pe mods
+- **Serverul = 1.16.5 + modurile tale + pluginurile tale, neschimbate** — asta e cerința #1 și rămâne.
+- Multiversion NU înseamnă „server 1.21": înseamnă că **POARTA** (gate, în Rust) înțelege și clienții
+  mai VECHI (1.12.1–1.16.4): ei intră ocupat în limbo în loc de eroare. **Clienții NOUI (1.17+/1.21)
+  primesc kick curat** — nu-i suportăm, pentru că MODS-urile tale sunt de 1.16.5 și rămân așa.
+- Pe scurt: SERVER = 1.16.5 fix; GATE = politețea în plus pentru clienți vechi; nimic nu schimbă
+  versiunea, modurile sau pluginurile.
