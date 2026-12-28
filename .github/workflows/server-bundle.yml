@@ -20,6 +20,7 @@ jobs:
         run: |
           python3 deploy/make_bundle.py
       - name: Publica release-ul
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
