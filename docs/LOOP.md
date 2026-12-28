@@ -1391,3 +1391,8 @@
 - #28 physics_decide: entitățile odihnitoare (velocity 0 + onGround + fără urgent) SAR integrarea fizică; cap 20 tickuri (re-check), far-stagger 1/4/tick, urgent (rănit/fluid/călare) NICIODATĂ dorm; counter in-place Java, zero alocări
 - CI rs-169 SUCCESS din prima încercare (7 teste) — forma „decision batch" e acum matură (ai_batch→hoppers→physics)
 - NEXT: JNI physics+ai+physics (o rundă de wiring), plugin bus (#29), light call-site
+
+## DONE155 (rs-171) — WIRING COMPLET #26+#28: aiDecideAll + physicsDecideAll apelabile din jar
+- JNI (batch pinned arrays, commit-on-OK, catch_unwind, fail-open) + decl Java (7 constante AI_*, 9 PH_*); verify_jni_names 2/2; kernel-tests rs-171 SUCCESS
+- mod-jar: jar SUCCESS (kernelurile noi în .so + simboluri cross-check), bridge EssentialsX success, „real server" = Forge CDN STANDING
+- ȚINTA PROPRIU-RUSĂ (rs-171): «tot ce e mai bun din toate proiectele Rust → mulți jucători pe host prost cu mods+plugins nemodificate, fără probleme» — multiplicatorii activabili: ai 2-3×, hoppers 2-3×, physics skip (ferme), lumină 12-28×; NEXT: hoppers JNI + call-site-urile + plugin bus + A/B măsurat
