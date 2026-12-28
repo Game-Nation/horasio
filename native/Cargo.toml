@@ -100,13 +100,18 @@ panic = "unwind"          # catch_unwind requires unwind, not abort
 # unit tests cover the boundaries. A debug build still checks.
 overflow-checks = false
 debug-assertions = false
-# SYMBOLS STAY IN RELEASE FROM NOW ON.
-# strip = "debuginfo" saved a few hundred KB in a .so that is packed inside a
-# jar. What it cost: every profile of a kernel -- cargo flamegraph, perf, the
-# noise_bench numbers broken down by function -- came back as addresses. You
-# cannot optimise what you cannot name, and the first video's whole point is
-# measure -> isolate -> optimise.
-strip = "none"
+# STRIPPED OF DEBUG INFO, NAMES KEPT. Measured 2026-12-28 on fin-uniune-4:
+# `unzip -l` reported 105.659.544 bytes of .so inside a 27.249.252-byte jar,
+# i.e. the unstripped DWARF of 23 kernels was most of the shipped container.
+# The claim in the previous comment ("saved a few hundred KB") was off by two
+# orders of magnitude: it is tens of megabytes of download, of mmap and of
+# page-cache for a file the loader never reads at runtime.
+# strip = "debuginfo" is the middle ground, not "symbols": it drops DWARF but
+# keeps .symtab, so perf, cargo flamegraph and the noise_bench breakdowns still
+# print function names. Full "symbols" is what turns profiles into addresses.
+# If a deep debug session ever needs DWARF, rebuild locally with
+# `--config profile.release.strip=\"none\"`; the kernels are not shipped that way.
+strip = "debuginfo"
 
 [profile.bench]
 inherits = "release"
