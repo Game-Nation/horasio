@@ -24,6 +24,11 @@ members = [
     # PicoLimbo MIT, cod de la zero) — jucatorii asteapta OCUPATI in timp ce
     # backend-ul hibrid booteaza 73-98s; zero JVM/zero GC pe sesiune.
     "kernels/limbo",
+    # ai_batch (kernel #26): decizia AI/pathfinding mobs in O trecere —
+    # activation range 48, far-AI esalonat 1/4 per tick, path la 60 tick-uri
+    # per mob + buget 4/tick, urgent bypass (rănit/țintă, apă nu se throttle).
+    # Coada multiplicatorilor: 2-3x mobs, 20-40% tick pe servere cu ferme.
+    "kernels/ai_batch",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",

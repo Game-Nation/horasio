@@ -1,0 +1,10 @@
+[package]
+name = "oxihybrid-ai-batch"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Mob AI/pathfinding decision kernel: activation range + staggered far-AI (1/4 per tick) + 60-tick path recompute + 4-paths-per-tick budget + urgent bypass. Batched integers in, byte flags out, zero allocations."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_ai_batch"
