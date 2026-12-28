@@ -1403,3 +1403,9 @@
 - HOLD SUPREM CU PROBE ×2 SUCCESS: run 52372546227 (100 boti, 2 jars, boot 94-95s, pluginuri pe server) + run 52375789150 (30 boti, 60s) — mods+plugins FUNCTIONALE dovedit din nou
 - PRIMELE numere probes în #68: ACTION_PROBE attempts=2-3/shard, confirmed=0, failed=2 (ack de dig pe hibrid = neconfirmat în 8s — iterație la calea ack), PLACE_PROBE fără stats (print doar la stop — debug)
 - NEXT (157): ACK_DIAG în #68 (packet shapes reale), fix confirmare dig (event name/fields pe hibrid), print PLACE la fiecare confirm, apoi cifre latenta gameplay write = testul suprem complet
+
+## DONE157 (rs-179) — KERNEL #29 multiversion GREEN (piesa 1 din cele 2 de COD rămase, adaptată în stilul nostru)
+- ideea PicoLimbo+Soulshale, codul NOSTRU (zero-alloc, bytes-in/ints-out): map_protocol (754=forward, 341..753=limbo, altfel kick curat cu mesaj RO) + read_protocol (varint raw din handshake, fail-open la garbage)
+- gate-ul devine version-aware: clienți 1.12.1–1.16.4 intră pe calea limbo (kernel #25), 1.16.5 direct, versiuni viitoare = kick curat (nu hang)
+- CI rs-179 SUCCESS din prima (6 teste) — forma kernel-gata de legat pe gate
+- RĂMÂN din census: Soulshale WASM host v2 (Apache, cod) + 3 idei (minisign, router, event-guard)
