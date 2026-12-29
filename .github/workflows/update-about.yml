@@ -15,11 +15,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
         run: |
           set -o pipefail
+          # Pattern-ul dovedit al proiectelor Rust-MC top (verificat pe API:
+          # Horizon 16.3k, Valence 3.3k, FerrumC 2.5k, Paper 12.9k): descriere
+          # SCURTA, o fraza, EN, identitate nu cifre; topics tehnice.
           gh api -X PATCH "repos/$GITHUB_REPOSITORY" \
-            -f description="The fastest hybrid Minecraft 1.16.5 server — Forge mods + Bukkit plugins UNCHANGED, on 29 Rust kernels. 2000 bots @ p99 21ms, 2ms confirmed block writes, sub-ms Rust ping gate. Mods+plugins nemodificate, motor Rust." \
+            -f description="The hybrid Minecraft server in Rust — your Forge mods and Bukkit plugins unchanged, 29 native kernels on the hot path." \
             -F homepage="https://game-nation.github.io/horasio/" \
             --jq .description
-          printf '%s\n' '{"names":["rust","minecraft","minecraft-server","minecraft-forge","forge","bukkit","performance","optimization","jni","hybrid-server","server-software","low-latency","memory-efficiency","game-server","benchmark","papermc"]}' > /tmp/topics.json
+          printf '%s\n' '{"names":["rust","minecraft","minecraft-server","minecraft-forge","forge","bukkit","performance","minecraft-performance","jni","hybrid-server","server-software","low-latency","game-server","networking","multiplayer","reimplementation"]}' > /tmp/topics.json
           gh api -X PUT "repos/$GITHUB_REPOSITORY/topics" --input /tmp/topics.json --jq '.names'
           echo "=== FINAL VERIFY ==="
           gh api "repos/$GITHUB_REPOSITORY" --jq '"desc=" + .description + " | home=" + .homepage + " | topics=" + (.topics|tostring)'
