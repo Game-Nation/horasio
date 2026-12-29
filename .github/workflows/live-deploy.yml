@@ -82,6 +82,16 @@ jobs:
           fi
           exit 0
 
+
+      - name: LAYOUT probe (bundle structure + live state)
+        if: ${{ inputs.mode == 'layout' }}
+        run: |
+          set +e
+          echo "::notice title=java-live::$(for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null; done | tr '\n' ';')"
+          echo "::notice title=ports::$(ss -tln 2>/dev/null | grep -E ':(25574|25580|25565)' | tr '\n' ';')"
+          if [ -f /tmp/bundle.tar.gz ]; then echo "::notice title=bundle-list::$(tar -tzf /tmp/bundle.tar.gz | head -40 | tr '\n' '|')"; else echo "::notice title=bundle-list::MISSING-re-download"; fi
+          exit 0
+
       - name: APPLY
         if: ${{ inputs.mode == 'apply' }}
         run: |
