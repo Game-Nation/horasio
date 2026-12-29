@@ -74,6 +74,35 @@ jobs:
           grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -30 >> "$HOME/deploy-last-report.txt"
           echo "::notice title=boot-tail::$(tail -3 live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-300)"
           for PT in 25574 25565; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
+          # MC status handshake real din runner (varint corect, protocol 754)
+          python3 - <<'PYEOF2' 2>/dev/null || true
+import socket,struct,json,time
+t0=time.time()
+s=socket.create_connection(("127.0.0.1",25574),timeout=8); s.settimeout(8)
+hb=b"169.58.65.236"
+payload=b"\x00"+b"\xf4\x05"+bytes([len(hb)])+hb+struct.pack(">H",25574)+b"\x01"
+s.sendall(bytes([len(payload)])+payload+b"\x01\x00")
+data=b""
+try:
+    while time.time()-t0<8:
+        c=s.recv(65536)
+        if not c: break
+        data+=c
+except Exception: pass
+s.close()
+i=data.find(b'{"')
+ms=round((time.time()-t0)*1000,1)
+if i>=0:
+    txt=data[i:].decode(errors="ignore")
+    try:
+        j=json.loads(txt[:txt.rindex("}")+1])
+        motd=json.dumps(j.get("description",{}),ensure_ascii=False)[:160]
+        print("::notice title=mc-status::OK "+str(ms)+"ms | players="+json.dumps(j.get("players",{}))+" | motd="+motd)
+    except Exception as e:
+        print("::notice title=mc-status::OPEN "+str(len(data))+"B "+str(ms)+"ms")
+else:
+    print("::notice title=mc-status::fara raspuns JSON ("+str(len(data))+"B, "+str(ms)+"ms)")
+PYEOF2
           exit 0
 
       - name: APPLY
