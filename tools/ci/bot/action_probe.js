@@ -40,7 +40,8 @@ function startActionProbe (bots, label) {
   const stats = { label, attempts: 0, confirmed: 0, failed: 0, no_target: 0, confirmation: 'server-block-air' }
   // rs-193: dig->confirmation latency, same accounting as place_probe
   const latencies = []
-  const msSince = (t) => Number(process.hrtime.bigint() - t) / 1e6
+  const nowBig = () => process.hrtime.bigint()
+  const msSince = (t) => Number(process.hrtime.bigint() - t) / 1e6 // t = bigint (nowBig())
   let diagnostics = 0
   let running = true
   let busy = false
@@ -61,7 +62,7 @@ function startActionProbe (bots, label) {
       const block = positions.map(pos => bot.blockAt(pos)).find(b => b && bot.canDigBlock(b))
       if (!block) { stats.no_target++ } else {
         stats.attempts++
-        const digT0 = msSince(process.hrtime.bigint())
+        const digT0 = nowBig()
         let timeout
         let ackTimeout
         let sawAck = false

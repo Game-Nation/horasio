@@ -5,7 +5,8 @@
 // light_full path), and chunk resends. Confirmation is authoritative: a
 // block_change packet showing OUR chosen block id at the position we picked.
 // Used only in disposable test worlds (same policy as action_probe).
-const msSince = (t) => Number(process.hrtime.bigint() - t) / 1e6
+const nowBig = () => process.hrtime.bigint()
+const msSince = (t) => Number(process.hrtime.bigint() - t) / 1e6 // t = bigint (nowBig())
 
 // A safe spread of real 1.16.5 block ids (registry ids, flat world / stone
 // ground): stone(1), cobblestone(4), oak planks(15), dirt(10), oak slab
@@ -39,7 +40,7 @@ function startPlaceProbe (bots, label) {
       if (!ref || ref.name === 'air') { stats.no_target++ } else {
         stats.attempts++
         const blockId = BLOCK_IDS[stats.attempts % BLOCK_IDS.length]
-        const t0 = msSince(process.hrtime.bigint())
+        const t0 = nowBig()
         let sawPlace = false
         let sawType = -1
         let wake
