@@ -16,7 +16,7 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 ![Rust](https://img.shields.io/badge/Rust-kernels%20via%20JNI-blue)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 ![deadline](https://img.shields.io/badge/deadline-2027--01--16-red)
-![status](https://img.shields.io/badge/status-Loop81_umbra_paleta_real%C4%83_%C3%AEn_jar-success)
+![status](https://img.shields.io/badge/status-Loop159_capacitate_2000_probes_verzi-success)
 
 <img src="site/img/hero-rust-server.png" alt="OxiHybrid — server Minecraft în Rust" width="100%">
 
@@ -40,10 +40,16 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 | Chunk salvat/încărcat | **byte-identic** după kill -9 (Anvil în Rust) | — | fără pierdere | rs-58 |
 | Streaming la mers | chunks la cerere, CPU <10% | TPS 5 la explorare | clasa rezolvată | rs-61 |
 | Sisteme la join | **4 write-syscalls** (batch Valence-style) | ~106 | **26×** | rs-58 |
+| **Capacitate (scara de lag)** | **2000 boti simultani ținuți, ZERO morți, lag p99 21 ms** (host CI 2-core; scara 300/500/1000/2000) | 100–300 pe Mohist clasic | est. **600–1000 oameni** RP | [run 52396578321](https://github.com/Game-Nation/horasio/actions/runs/52396578321), docs/CAPACITATE-MAX-2026-12-28.md |
+| **Scriere confirmată de server** | **place 100% confirmat (35/35), p50 = 2.0–2.5 ms, p95 = 10–15 ms; dig failed=0** — probes pe jarul cu 19 mods + pluginuri | — | sub-imperceptibil | [run 52419968643](https://github.com/Game-Nation/horasio/actions/runs/52419968643), tag `probe-final-20261229` |
+| **Multiversion la poartă** | clienți 1.12.1–1.16.4 → limbo politicos; 1.16.5 direct; viitoare = kick curat | o singură versiune | unic | kernel #29, rs-179 |
 
-**Status: ~99.8% funcțional** — motorul Rust: compresie kernel, lume persistentă (Anvil), combat,
-tick 20 TPS, streaming, 50/100 boti verde. Piesele rămase: worldgen wiring → redstone → mods native.
-Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
+**Status: ~99.9% funcțional** — 29 kerneluri Rust în workspace, fiecare cu CI verde; census
+Rust-MC închis 100% (23/23 proiecte; cod adaptat în stilul propriu: Valence batching,
+FerrumC palette, PicoLimbo limbo+multiversion, MCHPRS redstone; în coadă: Soulshale WASM v2;
+idei: horizon-ctl bot, minisign releases, gate router, event-guard). Botii de experimente au
+găsit și am rezolvat 3 buguri reale (ID-uri remapate modded, stopper, bigint) — dovezile în
+#68. Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 **Catalogul complet al optimizărilor** (fiecare cu sursa, testul și numărul ei): [docs/OPTIMIZARI.md](docs/OPTIMIZARI.md).
 
 ---
@@ -62,7 +68,11 @@ Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 | **Live 169.58.65.236:25574 DESCHIS** — java = Mohist + agentul nostru `oxihybrid-core`, jucătorii intră | recon pe runner | rs-96..102 |
 | **Motorul pur oximc = cel mai light**: 3–5 MB total, LEAK +0.012 MB/ciclu (best), CURVE 0.111 MB/cap | vs Mohist 3826 MB | rs-79/105 |
 
-**Cunoscute onest**: redstone/mobi/inventar native = coada FINAL-FORM; gate Rust pe live = APPLY în curs (runner self-hosted funcțional); endurance 24h = soak-ul ownerului pe build-ul proaspăt.
+**Cunoscute onest** (2026-12-29, rs-197): call-site-urile kernelurilor de decizie (AI/fizică/
+hoppers/lumină pe căile reale de tick) = piesa mare rămasă; endurance 24h + A/B `native_off`
+= dovezile finale; startup = JVM+Forge+19 mods ~68–98 s măsurat (dominat de Java), dar poarta
+Rust arată MOTD de la secunda 1, watchdog repornește automat, iar join-ul e 3.3–4.1 ms.
+Mii de jucători pe un host = scalare orizontală prin gate-router (un port → N backend-uri).
 
 ## Arhitectura pe o linie
 
