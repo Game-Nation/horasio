@@ -69,15 +69,22 @@ function startRedstoneProbe (bots, label) {
         await Promise.race([gotLamp, new Promise(r => setTimeout(r, 5000))])
         if (lampState === -1) { stats.no_echo++; return }
         stats.placed++
+        // v3 geometry lesson (rs-162 diag): a floor TORCH does not power a
+        // same-level neighbour — the lamp must sit ABOVE the torch, or the
+        // source must be a LEVER. We use a lever: it lands on ground+up and
+        // toggles on a right-click with an empty hand.
         await bot._client.write('block_place', { location: torchGround, direction: 1,
-          heldItem: { blockId: 75 }, cursorX: 0.5, cursorY: 0.5, cursorZ: 0.5 })
+          heldItem: { blockId: 69 }, cursorX: 0.5, cursorY: 0.5, cursorZ: 0.5 })
         await Promise.race([gotTorch, new Promise(r => setTimeout(r, 2500))])
         if (torchEcho === -1) {
-          // split: torch never landed -> placement path broken (not redstone)
+          // split: lever never landed -> placement path broken (not redstone)
           stats.failed++
-          console.log('REDSTONE_DIAG ' + JSON.stringify({ label, at: 'torch', state: 'NO_ECHO' }))
+          console.log('REDSTONE_DIAG ' + JSON.stringify({ label, at: 'lever', state: 'NO_ECHO' }))
           return
         }
+        // toggle the lever: click its cell with an empty hand (blockId -1)
+        await bot._client.write('block_place', { location: torch, direction: 1,
+          heldItem: { blockId: -1 }, cursorX: 0.5, cursorY: 0.5, cursorZ: 0.5 })
         await Promise.race([gotLit, new Promise(r => setTimeout(r, 5000))])
         if (litState !== -1) {
           stats.lit++

@@ -1427,3 +1427,9 @@
 - A/B native_off=1 la 1000 (run 52434304623, tag ab-nativeoff): SUCCESS dar receipt GOL (raw fără HOLD_STATUS; poster = doar antete; artifact=EOF infra standing) → INCONCLUSIV în această tură; refacere: re-dispatch cu diag_stall=1 + posterul citește și stdout fallback
 - AMBELE pe commitul meu verificat (1ba81a3) prin TAG imutabile — coliziunea de lane ocolită definitiv
 -consumator ascuns NU există (toate rung-urile: lag p99 21–28ms constant; singurul moment greu = join storm, reparat cu spacing)
+
+## DONE162 (loop162-nbt3-161x, tag loop162-hold-161x) — CERCETARE MOHIST + kernel NBT + redstone v3
+- cercetare fresh probleme Mohist/hibrid: 6 clase cu surse (Mohist #1601 entity-tick crash cu Ice&Fire, Epicfight #295, Arclight #1776 ClassCastException AI targeting, TACZ #751 NPE, AI-Improvements #17 combat 100-150ms/un zombie, Apex farms crash) → docs/PROBLEME-HIBRIZI-2026-12-29.md cu răspunsul Rust per clasă (ai_decide budget, physics sleep, fail-open JNI, nbt_tape, cramming/cull/tracker, gate ping)
+- kernel #30 nbt_tape: simdnbt (4.30 GiB/s) = NIGHTLY-ONLY dovedit (E0554 pe 0.6 SI 0.11) → CLEAN-ROOM STABLE adoptat (walk recursiv bounds-checked, MAX_DEPTH, zero-alloc, 8 teste) — DIAG rc=0
+- REDSTONE v2 diag: torța LANDPE peste tot (echo remapat 10/1342/7898) dar nu aprinde lampa la același nivel → BUG #5 = geometria harness (floor torch nu alimentează vecin same-level) → v3 = LEVER + toggle empty-hand click
+- probes sanity: place 28/28, 31/31, 8/8 (failed=0) pe hibrid

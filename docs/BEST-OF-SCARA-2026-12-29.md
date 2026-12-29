@@ -19,9 +19,10 @@ cu benchmark-uri publice citate, per subsistem:
 
 ## Decizii noi din această verificare
 
-1. **simdnbt (MIT) intră în coadă ca dep direct** pe calea NBT/Anvil — cel mai rapid parser
-   din ecosistem, licență legală integrală. Este EXACT genul de „același lucru, dar mai
-   rapid" pe care l-a întrebat ownerul — și nu-l aveam.
+1. **simdnbt (MIT) = VERDICT: NIGHTLY-ONLY** — dovedit în CI (E0554 `#![feature]` pe 0.6.1
+   ȘI unstable allocator_api pe 0.11.0). ADOPTAT în loc: **kernel nbt_tape clean-room
+   stable** (#30, aceeași familie de tehnici: walk liniar bounds-checked, zero-alloc) pe
+   calea NBT/Anvil. simdnbt = watch pentru un lane nightly viitor.
 2. **zune-inflate** = benchmark pe calea decompress (idee, MIT).
 3. **na_nbt** = watch (claims mai rapid, tânăr; re-verificăm licență+stabilitate la adoptare).
 4. Restul subsistemelor: alternativelor mai lente sau cu licență interzisă — **cel mai bun
