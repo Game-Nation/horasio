@@ -71,3 +71,21 @@ kernelurile noastre NU știu de bază — se mută singure pe gazda următoare.
   apoi **fermele** (cauza reală a „Can't keep up" pe 1.16.5), apoi scară+endurance.
 - Motorul pur (OxiMC, 3–5MB) = endgame-ul „cel mai light din lume", dar NU rulează Forge mods —
   pentru mods+plugins, hibridul cu bază schimbabilă e forma corectă. Ambele trăiesc în repo.
+
+## MĂSURĂTORILE DE AZI (2026-12-29, „copiază maximul posibil" — rezultate reale, run-uri publice)
+
+1. **A/B `native_off` la 200 boti** (run 52527786583): IDENTIC cu ON (0 morți, p99 21ms).
+   Onest: deciziile Rust nu COSTĂ nimic (off = deconectare REALĂ prin OXIHYBRID_DISABLE →
+   lib nu încarcă → hook fail-open permanent). Câștigul lor apare unde coada prezice:
+   ferme + scară, nu idle-walk.
+2. **SWAP zune-inflate (decompresie, MIT): RESPINS de garda proprie** — testul `no_alloc`
+   al kernelului a FAILED în run 52529130631 (alocare Vec per frame vs contractul
+   „zero alocări steady-state" al ownerului). Paritatea bit-cu-bit a trecut (5/5), dar
+   regula zero-alloc > viteza. Codul n-a ajuns pe main niciodată — brancha CI a ars singură.
+   Garda a funcționat exact pentru ce a fost construită.
+3. **Fermele (hoppers/stove/clumps)**: contractele kernelurilor citite (decide_hoppers
+   in-place cu PULL/PUSH/IDLE; stoveCookStep in-place; clumps export în NativePerf) —
+   wiring-ul cere semantica vanilla citată riguros (risc gameplay) → loop-ul următor,
+   cu citirea metodelor, ca la physics/AI.
+4. **WATCH nou**: rust-deflate 0.4 (Sep 2026: constant-memory, never panics) — dacă
+   oferă decode zlib fără alocare, îl testăm cu același prag >1.3× + garda no_alloc.
