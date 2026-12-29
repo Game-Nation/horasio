@@ -1439,3 +1439,11 @@
 - FIX #1: lever toggle raw write(-1) → bot.activateBlock (API dovedit mineflayer)
 - FIX #2: nbt_tape + fuzz determinist 20k payload-uri (niciodată panic) — DIAG rc=0
 - HOLD SUCCESS: place 12/12 + 9/9 (p50 ~2ms), dar redstone FLAKY pe unele shard-uri (echo 0 = celule greșite când botii merg — targetele variază) → v4 în coadă: bot.placeBlock + activateBlock EXCLUSIV (zero raw writes în redstone probe)
+
+## DONE164 (loop164-callsites-v4x) — CALL-SITE-URILE AI/FIZICĂ LIVE + BUG #7 (mixin-mortar)
+- **BUG #7 CRITICAL**: mixins.json avea "mixins":[] GOLĂ de la naștere → cei 5 mixin-i (deflate/sweep/chunk-list/tracking/compress) compilați+pacheți dar NICIODATĂ aplicați de Mixin (call-sites moarte; explică A/B identic la 1000) → REPARAT (5+2)
+- **CALL-SITE-URI NOI**: EntityDecideHook (pattern EntityBoxHook: pur, fail-open, kill switch OXIHYBRID_DECIDE=0) + LivingEntityPhysicsMixin (travel func_213352_e HEAD cancel la SLEEP) + MobAiStepMixin (serverAiStep func_70632_aY HEAD cancel la skip) — idei Pufferfish dovedite (sleeping entities, dab)
+- 4 iterații de compilare cauzal: clippy multiversion (enumerate), stub-uri MC noi (LivingEntity/MobEntity/ServerWorld/Vector3d/PlayerEntity cu membri SRG confirmate prin code-search 1.16.5: func_213352_e/func_70632_aY/func_226277_ct_), refmap regenerat prin gen_refmap (7 mixin-i, 11 mappings)
+- **MOD-JAR BUILD PASS exit=0** (jar cu call-site-uri) + **HOLD SUCCESS: 200 boti, 0 morți, p99 21ms, gap 0** cu deciziile active — fără degradare; A/B native_off următorul pas = cifra Rust
+- probes 0 attempts în acest hold = marcat (next: verificare eligibilitate)
+- RĂMÂN: hoppers batch call-site (level-tick collection), light call-site, A/B, plugin bus, WASM v2, 4000 rung, 24h
