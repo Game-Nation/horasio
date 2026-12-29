@@ -57,7 +57,27 @@ Rust-MC închis 100% (23/23 proiecte; cod adaptat în stilul propriu: Valence ba
 FerrumC palette, PicoLimbo limbo+multiversion, MCHPRS redstone; în coadă: Soulshale WASM v2;
 idei: horizon-ctl bot, minisign releases, gate router, event-guard). Botii de experimente au
 găsit și am rezolvat 3 buguri reale (ID-uri remapate modded, stopper, bigint) — dovezile în
-#68. Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
+#68. 
+## Fiecare piesă, din ce e făcută (surse, licențe, stare)
+
+| Piesă | Sursa/ideea (licență) | Stare |
+|---|---|---|
+| Batching pachete + frame-cache | Valence (MIT) | **LIVE** — 4 syscalls vs ~106 |
+| Palette codec | FerrumC (MIT) | **LIVE** |
+| Compresie | zlib-rs (Apache/MIT, stack standard) | **LIVE** |
+| Limbo + Multiversion | PicoLimbo (MIT) | **LIVE** (kerneluri #25/#29) |
+| Redstone (motor) | MCHPRS (MIT) | motor + probe; adapter în coadă |
+| AI + Fizică (decizii) | Pufferfish-idei (sleeping entities, dab) | **LIVE** (call-site-uri, hold 200 boti p99 21ms) |
+| NBT validation | tehnică tape (simdnbt = nightly-only → clean-room stable + fuzz 20k) | **LIVE** (#30) |
+| Plugin bus / WASM v2 | Soulshale (Apache) + **Qexed (MIT: fuel/epoch, capabilities, hot-reload)** + Pumpkin (GPL, idees) | în coadă |
+| Event bus nativ | **ember (MIT: stable C ABI, priorități, panic-isolation per mod)** | în coadă |
+| Poartă/limbo router | Infrarust (AGPL, idees-only) | în coadă |
+| Boti de test | mineflayer + protocol raw (idee horizon-ctl, LGPL) | **LIVE** |
+| Lumina | Starlight (LGPL, idees-only) | **LIVE** (#23) |
+
+Detaliul complet pe fiecare piesă: **[docs/PROVEN-SCARA-2026-12-29.md](docs/PROVEN-SCARA-2026-12-29.md)** · census-ul lumii Rust-MC: **[docs/study/CENSUS-ADDENDUM-2026-12-28.md](docs/study/CENSUS-ADDENDUM-2026-12-28.md)**
+
+Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 **Catalogul complet al optimizărilor** (fiecare cu sursa, testul și numărul ei): [docs/OPTIMIZARI.md](docs/OPTIMIZARI.md).
 
 ---
@@ -72,7 +92,7 @@ găsit și am rezolvat 3 buguri reale (ID-uri remapate modded, stopper, bigint) 
 | **/spawn nativ** (bucata EssentialsSpawn pe motor) | 0x35 PRIMIT pe fir | [52167183606](https://github.com/Game-Nation/horasio/actions/runs/52167183606) |
 | **Setul final de pluginuri**: 76 → **49 jars**, zero duplicate, zero lag-audit (12 clase, fiecare cu plugin+motor) | docs/PLUGIN-SET-RP.md, docs/PLUGIN-PACK-DECISION.md, docs/LAG-AUDIT.md | rs-88..91 |
 | **Adăugate big-league**: FAWE, CoreProtect, DiscordSRV, Plan, Jobs Reborn + AutoPickup | docs/PLUGIN-FINAL.md | rs-81 |
-| **Hybrid câștigător (D-012): Mohist 1.16.5 + Rust** (banner com.mohistmc confirmat pe live; CatServer arhivat; rețeta v7 100/100 ×6) | docs/DECIZIE-FINALA.md | rs-104 |
+| **Baza hibridă AZI: Arclight 1.16.5 + jarul nostru** (29 kerneluri; pluginuri enable din log; probes confirmate) — Mohist vs CatServer a fost doar DECIZIA ISTORICĂ D-012 (ambele îndepărtate de bench-ul nostru) | docs/DECIZIE-FINALA.md, docs/PROVEN-SCARA-2026-12-29.md | rs-104+ |
 | **Live 169.58.65.236:25574 DESCHIS** — java = Mohist + agentul nostru `oxihybrid-core`, jucătorii intră | recon pe runner | rs-96..102 |
 | **Motorul pur oximc = cel mai light**: 3–5 MB total, LEAK +0.012 MB/ciclu (best), CURVE 0.111 MB/cap | vs Mohist 3826 MB | rs-79/105 |
 
