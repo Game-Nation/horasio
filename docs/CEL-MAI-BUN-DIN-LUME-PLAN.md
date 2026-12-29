@@ -46,3 +46,28 @@ kernelurile noastre NU știu de bază — se mută singure pe gazda următoare.
 | Lag/TPS generic | perf | 29 kerneluri batched: 200 boti 0 morți p99 21ms | **LIVE** |
 
 **Onest (regula repo)**: problemele de PERFORMANCE ale bazei = toate cu răspuns Rust LIVE (cifre publice). Problemele de CRASH care sunt bug-uri INTERNE ale codului Arclight (explozii, scaune, conflicte mod-uri) — NU le putem „repara" în codul lor (GPL + nu e codul nostru); le AMORTIZĂM: fail-open + watchdog + probes pe pachet înainte de live + plan de ruteare prin kerneluri dacă una apare. 24h endurance + A/B atribuire = încă nemăsurate (când se merg, se scriu).
+
+## STRATEGIA ADÂNCĂ (2026-12-29, cererea ownerului: „gândește ca un strateg, nu te mulțumi cu puțin")
+
+### Coada, ordonată după VALOARE per efort (ținta: mii de playeri pe host slab)
+1. **A/B `native_off`** — măsurăm ce AVEM. Fără cifra de atribuire, restul e opinie. (cel mai mare ROI)
+2. **Kernelurile de FERME** (clasa care ucide serverele 1.16.5 — ferme + sate): hoppers batch
+   (colecția pe level-tick), **stove_cook** (cuptoare), **clumps_xp** (orbe XP) — toate compilate, leagarea e call-site.
+3. **Light call-site** + idei Starlight pe light_pool (1.47 → sub 1.0 ms/tick țintă).
+4. **24h endurance + 4000 rung** — dovada finală la scară.
+5. **WASM v2 plugin bus** (Soulshale Apache + Qexed MIT: fuel/epoch, capabilities, hot-reload)
+   + **event bus nativ** (ember MIT: stable ABI, panic-isolation) — diferențiatorul pe termen lung.
+6. **Inventar native** (coada FINAL-FORM).
+
+### „Schimbăm ceva din Rust cu ceva mai bun?" — doar cu PRAG DE MĂSURĂTOARE
+- **zune-inflate** (MIT) pe calea de DECOMPRESIE — țintă: >1.3× vs zlib-rs inflate, măsurat pe flux real; altfel rămânem.
+- **Starlight-idei** (LGPL, idees-only) pe light_pool — țintă <1.0 ms/tick.
+- **PacketAdmit**: legăm DOAR dacă profilul arată admission >1% din tick.
+- **NativeLongMap: DROP** — măsurat 0.58–0.72× vs fastutil = MAI LENT; nu-l legăm niciodată (onestitate > ego).
+- Redstone: MCHPRS rămâne motorul cel mai bun care a existat (MIT) — adapterul rămâne în coadă la pasul 2.
+
+### Unde bate strategia (de unde „provine" serverul)
+- Cel mai mare lever NU e „chiar mai mult Rust" — e **MĂSURAREA A/B** (creditează ce-am construit),
+  apoi **fermele** (cauza reală a „Can't keep up" pe 1.16.5), apoi scară+endurance.
+- Motorul pur (OxiMC, 3–5MB) = endgame-ul „cel mai light din lume", dar NU rulează Forge mods —
+  pentru mods+plugins, hibridul cu bază schimbabilă e forma corectă. Ambele trăiesc în repo.
