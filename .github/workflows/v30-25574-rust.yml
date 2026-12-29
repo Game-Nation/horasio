@@ -1,0 +1,41 @@
+# v30: POARTA RUST pe portul NORMAL 25574 (owner) + stergere taruri vechi
+name: "v30-gate-25574"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  gate:
+    runs-on: self-hosted
+    timeout-minutes: 25
+    steps:
+      - name: backend la 25575 loopback + gate Rust pe 25574 + stergere vechi
+        run: |
+          set +e
+          cd /home/mcrunner
+          # 1) stergem tarurile vechi in afara de cel mai recent COMPLET (asigurarea unica)
+          KEEP=$(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -1)
+          for T in "$HOME"/live-backup-*.tar.gz; do [ "$T" != "$KEEP" ] && rm -f "$T"; done
+          rm -rf "$HOME/live-new" "$HOME/old-live" "$HOME/bx" "$HOME/base-x" "$HOME/px" 2>/dev/null
+          echo "::notice title=cleanup::vechiul STERS; pastrat doar $(basename "$KEEP")"
+          # 2) opreste backend-ul public (0.0.0.0:25574) si muta-l pe 25575 loopback
+          pkill -f run-live.sh 2>/dev/null; sleep 1
+          for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P"; done
+          sleep 8
+          cd "$HOME/live-server"
+          sed -i 's/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25575/' server.properties
+          nohup bash run-live.sh >> live.log 2>&1 &
+          UP=0; for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          echo "::notice title=boot::$UP (pe 127.0.0.1:25575)"
+          # 3) POARTA RUST pe portul NORMAL 25574 + 25580 -> backend 25575
+          if [ "$UP" = "1" ]; then
+            pkill -f oxi-ping-gate 2>/dev/null; sleep 1
+            GT=$(find "$HOME/live-server" -name "oxi-ping-gate" 2>/dev/null | head -1)
+            [ -z "$GT" ] && GT=$(find "$HOME" -maxdepth 3 -name "oxi-ping-gate" -type f 2>/dev/null | head -1)
+            chmod +x "$GT"
+            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP RUST-MAX 100% NOU (29 kerneluri Rust) — Rust la usa, 2026-12-29" 100 >> "$HOME/gate.log" 2>&1 &
+            sleep 2
+            nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP RUST-MAX (alternativa)" 100 >> "$HOME/gate.log" 2>&1 &
+            sleep 2
+            timeout 3 bash -c "</dev/tcp/127.0.0.1/25574" 2>/dev/null && echo "::notice title=gate-25574::OPEN (Rust)" || echo "::notice title=gate-25574::FAIL"
+          fi
+          exit 0
