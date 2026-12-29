@@ -44,7 +44,7 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v29 (folderul care porneste dovedit + jars NOI din release: mods 19, plugins 43)
+      - name: APPLY-FINAL v29 (baza dovedita + jars NOI din release)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
