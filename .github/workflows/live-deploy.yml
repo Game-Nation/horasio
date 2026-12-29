@@ -95,8 +95,17 @@ jobs:
           printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
           # 4) BOOT Arclight (prima pornire descarca bibliotecile Forge oficial)
-          if [ "$AOK" = "1" ]; then nohup "$JAVASRC" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1 & fi
-          UP=0; for i in $(seq 1 90); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          # Arclight pe folder PROASPAT: primul run instaleaza Forge si poate muri;
+          # a doua pornire porneste (pattern dovedit: restart la iesire din run-live.sh vechi)
+          UP=0
+          if [ "$AOK" = "1" ]; then
+            for ATTEMPT in 1 2 3; do
+              nohup "$JAVASRC" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1 &
+              echo "::notice title=boot-attempt::$ATTEMPT"
+              for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break 2; sleep 10; done
+              pgrep -f "arclight.jar" >/dev/null && { sleep 20; pgrep -f "arclight.jar" >/dev/null && break; }
+            done
+          fi
           echo "::notice title=boot-done::$UP"
           tail -60 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
           grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -40 >> "$HOME/deploy-last-report.txt"
