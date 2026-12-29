@@ -64,7 +64,7 @@ jobs:
             rm -f plugins/*.jar && cp /tmp/ox/OxiRP/plugins/*.jar plugins/ 2>/dev/null; echo "::notice title=plugins::NOI $(ls plugins/*.jar 2>/dev/null | wc -l)"
           } || { rm -f mods/*.jar; tar -xzf /tmp/bundle.tar.gz -C /tmp/ox 2>/dev/null; cp -r /tmp/ox/OxiRP/hybrid/oxihybrid-core-0.1.0.jar mods/ 2>/dev/null; echo "::notice title=mods::fallback"; }
           rm -rf /tmp/ox
-          sed -i "s/^server-ip=.*/server-ip=0.0.0.0/; s/^server-port=.*/server-port=25574/" server.properties 2>/dev/null
+          sed -i "s/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25575/" server.properties 2>/dev/null
           # boot cu scriptul DOVEDIT al folderului (care are comanda corecta catserver)
           chmod +x run-live.sh 2>/dev/null; : > live.log
           nohup bash run-live.sh >> live.log 2>&1 &
