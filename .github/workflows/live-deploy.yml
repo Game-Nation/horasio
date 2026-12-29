@@ -44,7 +44,7 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v25 (vechiul sters; DOAR noul; infra asigurata; watchdog gate automat)
+      - name: APPLY-FINAL v28 (vechiul sters; DOAR noul; infra asigurata; watchdog gate automat)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
@@ -98,13 +98,13 @@ jobs:
           while [ "$ATTEMPTS" -lt 50 ]; do
             ATTEMPTS=$((ATTEMPTS+1))
             echo "[run-live] pornire #$ATTEMPTS" >> live.log
-            "$HOME/live-server/jdk11/bin/java" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1
+            "$HOME/live-server/jdk11/bin/java" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar catserver.jar nogui >> live.log 2>&1
             echo "[run-live] iesit rc=$?" >> live.log
             sleep 10
           done
           RLEOF
           chmod +x run-live.sh
-          echo "::notice title=runlive::regenerat no-agent (arclight.jar)"
+          echo "::notice title=runlive::regenerat no-agent (catserver.jar - baza dovedita)"
           # 3) BOOT continuu (run-live 50 retry-uri; lume+configs prima generatie = poate dura mult)
           : > live.log
           nohup bash run-live.sh >> live.log 2>&1 &
