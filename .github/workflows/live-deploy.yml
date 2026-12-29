@@ -27,44 +27,41 @@ jobs:
           echo "::notice title=gate::$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)"
           exit 0
 
-      - name: APPLY-FINAL v9 (backup -> wipe -> baza CatServer dovedita din backup + config moduri + stackul nostru -> boot -> gate)
+      - name: APPLY-FINAL v10 (PUR-NOU: backup tar ramane pe disk, wipe TOTAL, bundle rust-max + Arclight 1.0.25 oficial, NIMIC vechi)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
           cd /home/mcrunner || exit 1
           TS=$(date +%s)
+          JAVA_BIN=$(cat "$HOME/live-server/java-path" 2>/dev/null || command -v java)
+          echo "::notice title=java::$JAVA_BIN ($($JAVA_BIN -version 2>&1 | head -1))"
           tar -czf "$HOME/live-backup-$TS.tar.gz" -C "$HOME" live-server 2>/dev/null
-          echo "::notice title=backup::$HOME/live-backup-$TS.tar.gz ($(du -m $HOME/live-backup-$TS.tar.gz 2>/dev/null | cut -f1) MB)"
+          echo "::notice title=backup-tar::$HOME/live-backup-$TS.tar.gz ($(du -m $HOME/live-backup-$TS.tar.gz 2>/dev/null | cut -f1) MB) - RAMASE pe disk, NU montat (owner: nimic vechi)"
           pkill -f oxi-ping-gate 2>/dev/null; sleep 1
           for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P" && echo "::notice title=killed-old::$P"; done
           sleep 8
-          rm -rf "$HOME/old-live" "$HOME/live-server" && mkdir -p "$HOME/old-live" "$HOME/live-server"
-          tar -xzf "$HOME/live-backup-$TS.tar.gz" -C "$HOME/old-live" 2>/dev/null
-          OLD="$HOME/old-live/live-server"; [ -d "$OLD" ] || OLD=$(find "$HOME/old-live" -maxdepth 2 -name server.properties -exec dirname {} \; | head -1)
-          echo "::notice title=old-found::$OLD"
-          # baza PROVATA din backup: catserver + runtime jars + foxlaunch + configs de mods (masini/arme raman configureate!)
-          for f in catserver.jar guava31.jar failureaccess.jar foxlaunch-libs foxlaunch-data java-path boot.src run-live.sh bukkit.yml catserver.yml commands.yml help.yml config defaultconfigs; do
-            cp -r "$OLD/$f" "$HOME/live-server/" 2>/dev/null && echo "::notice title=kept::$f"
-          done
-          echo "::notice title=old-top::$(ls "$OLD" 2>/dev/null | tr '\n' '|' | cut -c1-500)"
-          # STACKUL NOSTRU din bundle: bin/hybrid/mods 19/plugins 43/deploy
-          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/versiunea-finala-1.0/OxiRP-tot-in-1-linux.tar.gz" -o /tmp/bundle.tar.gz
-          tar -xzf /tmp/bundle.tar.gz -C "$HOME/live-server" && echo "::notice title=bundle-extract::OK"
+          rm -rf "$HOME/live-server" && mkdir -p "$HOME/live-server"
+          echo "::notice title=wipe::TOTAL - nimic vechi montat"
           cd "$HOME/live-server"
-          [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP
+          # 1) STACKUL NOSTRU (rust-max): bin + hybrid jar NOU + mods 19 + plugins 43
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/bundle.tar.gz
+          echo "::notice title=bundle::$(du -m /tmp/bundle.tar.gz | cut -f1) MB"
+          tar -xzf /tmp/bundle.tar.gz && [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP && echo "::notice title=extract::OK"
           cp hybrid/oxihybrid-core-0.1.0.jar mods/ 2>/dev/null
           chmod +x bin/* 2>/dev/null
-          # datele pluginurilor vechi (homes/economy/configs) peste jars NOU de la bundle
-          for D in "$OLD/plugins"/*/; do N=$(basename "$D"); [ -d "plugins/$N" ] && cp -r "$D" "plugins/" 2>/dev/null; done
           echo "::notice title=stack::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
-          # props curate: backend loopback, portul nostru, offline, MOTD; eula
+          # 2) BAZA NOUA oficiala: Arclight 1.0.25 (URL-ul dovedit din bench), hash consemnat
+          curl -sL "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar" -o arclight.jar
+          echo "::notice title=arclight::$(du -m arclight.jar | cut -f1) MB sha256=$(sha256sum arclight.jar | cut -c1-24)..."
+          head -c4 arclight.jar | grep -q PK || { echo "::notice title=arclight-bad::nu e jar"; exit 1; }
+          # 3) props NOU curat: backend doar loopback, portul nostru, offline playeri, MOTD
           printf "server-ip=127.0.0.1\nserver-port=25574\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
-          # BOOT cu scriptul vechi PROVAT (flags + guava + foxlaunch incluse)
-          nohup bash run-live.sh >> live.log 2>&1 &
-          UP=0; for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          # 4) BOOT Arclight (prima pornire descarca bibliotecile Forge oficial)
+          nohup "$JAVA_BIN" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1 &
+          UP=0; for i in $(seq 1 90); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
-          echo "::notice title=boot-tail::$(tail -4 live.log 2>/dev/null | tr '\n' '|' | cut -c1-500)"
+          echo "::notice title=boot-tail::$(tail -6 live.log 2>/dev/null | tr '\n' '|' | cut -c1-700)"
           if [ "$UP" = "1" ]; then
             GT=bin/oxi-ping-gate
             nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
@@ -73,16 +70,11 @@ jobs:
             sleep 2
             echo "::notice title=gates::$(pgrep -af oxi-ping-gate | cut -c1-90 | tr '\n' ';')"
             echo "::notice title=ports-final::$(ss -tln 2>/dev/null | grep -E ':(25574|25580)' | tr '\n' ';')"
-            echo "::notice title=modsenabled::$(grep -c "Enabling mod" live.log 2>/dev/null)"
-            echo "::notice title=pluginsenabled::$(grep -c "Enabling plugin" live.log 2>/dev/null)"
+            echo "::notice title=modsenabled::$(grep -ciE "Enabling mod|mod .*loaded|Loading mod" live.log 2>/dev/null)"
+            echo "::notice title=pluginsenabled::$(grep -ciE "Enabling plugin" live.log 2>/dev/null)"
           else
-            echo "::notice title=rollback::boot esuat -> restauram backupul integral"
-            pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-            for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P"; done; sleep 8
-            rm -rf "$HOME/live-server"; tar -xzf "$HOME/live-backup-$TS.tar.gz" -C "$HOME"
-            cd "$HOME/live-server" && sed -i "s/^server-ip=.*/server-ip=0.0.0.0/" server.properties
-            nohup bash run-live.sh >> live.log 2>&1 &
-            echo "::notice title=restored::vechiul server e din nou LIVE direct"
+            echo "::notice title=boot-failed:: NU restauram vechiul (owner: nimic vechi). Loguri pentru diagnostic:"
+            echo "::notice title=log-diag::$(grep -aE "ERROR|Exception|Caused by|Error" live.log | tail -8 | tr '\n' '|' | cut -c1-1400)"
           fi
           exit 0
 
