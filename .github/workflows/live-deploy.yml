@@ -44,77 +44,36 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v28 (vechiul sters; DOAR noul; infra asigurata; watchdog gate automat)
+      - name: APPLY-FINAL v29 (folderul care porneste dovedit + jars NOI din release: mods 19, plugins 43)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
           cd /home/mcrunner || exit 1
-          pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-          pkill -f run-live.sh 2>/dev/null; sleep 1
+          pkill -f oxi-ping-gate 2>/dev/null; pkill -f run-live.sh 2>/dev/null; sleep 1
           for P in $(pgrep java); do kill "$P" 2>/dev/null; done; sleep 8
-          # 1) VECHIUL = STERS (owner: nimic vechi). Cel mai nou tar COMPLET ramane pe disk ca singura asigurare
-          rm -rf "$HOME/live-server" && echo "::notice title=old-deleted::vechiul server STERS din folder"
-          # 2) NOUL devine SINGURUL server
-          if [ -d "$HOME/live-new" ]; then mv "$HOME/live-new" "$HOME/live-server"; else echo "::notice title=live-new-missing::reconstruim din release"; fi
-          cd "$HOME/live-server"
-          [ -f arclight.jar ] || { curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/b.tar.gz; tar -xzf /tmp/b.tar.gz 2>/dev/null; [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP; }
-          if [ ! -f arclight.jar ]; then
-            for T in 1 2 3; do curl -fsSL --retry 2 --connect-timeout 20 "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar" -o arclight.jar 2>/dev/null && [ -s arclight.jar ] && head -c4 arclight.jar | grep -q PK && break; sleep 5; done
-          fi
-          echo "::notice title=arclight-jar::$(du -m arclight.jar 2>/dev/null | cut -f1) MB"
-          printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
-          printf "eula=true\n" > eula.txt
-          echo "::notice title=stack2::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
-          # 3b) CONFIGURILE PLUGINURILOR ownerului (setari, nu jars - jars sunt NOI de mai sus);
-          #     fara ele unele plugins se blocheaza la primul boot pe folder curat
+          rm -rf "$HOME/live-new"
           BIG=""
           for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -6); do SZ=$(du -m "$T" | cut -f1); if [ "$SZ" -gt 600 ]; then BIG="$T"; break; fi; done
-          if [ -n "$BIG" ]; then
-            mkdir -p "$HOME/px" && tar -xzf "$BIG" -C "$HOME/px" live-server/plugins 2>/dev/null
-            PDIR=$(find "$HOME/px" -maxdepth 3 -name plugins -type d | head -1)
-            if [ -n "$PDIR" ]; then
-              for D in "$PDIR"/*/; do N=$(basename "$D"); mkdir -p "plugins/$N" && cp -r "$D". "plugins/$N/" 2>/dev/null; done
-              cp "$PDIR"/*.yml "plugins/" 2>/dev/null
-              find plugins -name "*.jar" -newer /tmp/bundle.tar.gz -delete 2>/dev/null
-              echo "::notice title=configs::plugin configuri owner pastrate (jars raman NOI)"
-            fi
-            rm -rf "$HOME/px"
-          fi
-          # 3c) LUME 100% NOUA (owner: tot nou - se genereaza de la zero)
-          rm -rf world world_nether world_the_end 2>/dev/null
-          echo "::notice title=world::fresh (se genereaza acum)"
-          chmod +x run-live.sh bin/* 2>/dev/null
-          # 2b) INFRA asigurata: jdk11 din backup (runtime) + run-live.sh scris de noi (no-agent)
-          if [ ! -x "$HOME/live-server/jdk11/bin/java" ]; then
-            for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -5); do
-              tar -tzf "$T" 2>/dev/null | grep -q "live-server/jdk11/bin/java" && tar -xzf "$T" -C "$HOME" live-server/jdk11 2>/dev/null && break
-            done
-            [ -x "$HOME/live-server/jdk11/bin/java" ] || cp -r "$HOME/live-server/jdk11" "$HOME/live-server/" 2>/dev/null
-          fi
-          echo "::notice title=java11::$("$HOME/live-server/jdk11/bin/java" -version 2>&1 | head -1)"
-          cat > run-live.sh <<'RLEOF'
-          #!/usr/bin/env bash
-          ATTEMPTS=0
-          while [ "$ATTEMPTS" -lt 50 ]; do
-            ATTEMPTS=$((ATTEMPTS+1))
-            echo "[run-live] pornire #$ATTEMPTS" >> live.log
-            "$HOME/live-server/jdk11/bin/java" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar catserver.jar nogui >> live.log 2>&1
-            echo "[run-live] iesit rc=$?" >> live.log
-            sleep 10
-          done
-          RLEOF
-          chmod +x run-live.sh
-          echo "::notice title=runlive::regenerat no-agent (catserver.jar - baza dovedita)"
-          # 3) BOOT continuu (run-live 50 retry-uri; lume+configs prima generatie = poate dura mult)
-          : > live.log
+          echo "::notice title=base-from::$BIG (folderul care porneste dovedit)"
+          rm -rf "$HOME/live-server" && tar -xzf "$BIG" -C "$HOME" 2>/dev/null && echo "::notice title=base::restaurat"
+          cd "$HOME/live-server"
+          # jars NOI din release peste baza dovedita (configs+libraries+runtime raman de la care porneste)
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/bundle.tar.gz
+          mkdir -p /tmp/ox && tar -xzf /tmp/bundle.tar.gz -C /tmp/ox && ls /tmp/ox/OxiRP/mods/*.jar > /dev/null 2>&1 && {
+            rm -f mods/*.jar && cp /tmp/ox/OxiRP/mods/*.jar mods/ && echo "::notice title=mods::NOI $(ls mods/*.jar | wc -l)"
+            rm -f plugins/*.jar && cp /tmp/ox/OxiRP/plugins/*.jar plugins/ 2>/dev/null; echo "::notice title=plugins::NOI $(ls plugins/*.jar 2>/dev/null | wc -l)"
+          } || { rm -f mods/*.jar; tar -xzf /tmp/bundle.tar.gz -C /tmp/ox 2>/dev/null; cp -r /tmp/ox/OxiRP/hybrid/oxihybrid-core-0.1.0.jar mods/ 2>/dev/null; echo "::notice title=mods::fallback"; }
+          rm -rf /tmp/ox
+          sed -i "s/^server-ip=.*/server-ip=0.0.0.0/; s/^server-port=.*/server-port=25574/" server.properties 2>/dev/null
+          # boot cu scriptul DOVEDIT al folderului (care are comanda corecta catserver)
+          chmod +x run-live.sh 2>/dev/null; : > live.log
           nohup bash run-live.sh >> live.log 2>&1 &
-          echo "::notice title=booting::DOAR stackul NOU (mods 19, plugins 43, lume proaspata)"
-          # 4) WATCHDOG: cand apare Done, deschide automat poarta Rust (25574+25580 -> 25575)
-          nohup bash -c 'for i in $(seq 1 720); do grep -q "Done (" /home/mcrunner/live-server/live.log 2>/dev/null && { cd /home/mcrunner/live-server; GT=bin/oxi-ping-gate; chmod +x $GT 2>/dev/null; nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> /home/mcrunner/gate.log 2>&1 & sleep 2; nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> /home/mcrunner/gate.log 2>&1 & echo "GATE OPEN la $(date -u +%H:%M:%S)" >> /home/mcrunner/watchdog.log; break; }; sleep 10; done' > /home/mcrunner/watchdog.log 2>&1 &
-          echo "::notice title=watchdog::pornit - gate-ul se deschide SINGUR cand serverul atinge Done"
-          sleep 20
-          echo "::notice title=log-now::$(tail -3 live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-350)"
-          for PT in 25574 25575 25580; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT inchis (pana la Done, watchdog il deschide)"; done
+          UP=0; for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          echo "::notice title=boot-done::$UP"
+          tail -40 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
+          grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -30 >> "$HOME/deploy-last-report.txt"
+          echo "::notice title=boot-tail::$(tail -3 live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-300)"
+          for PT in 25574 25565; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
           exit 0
 
       - name: APPLY
