@@ -1447,3 +1447,9 @@
 - **MOD-JAR BUILD PASS exit=0** (jar cu call-site-uri) + **HOLD SUCCESS: 200 boti, 0 morți, p99 21ms, gap 0** cu deciziile active — fără degradare; A/B native_off următorul pas = cifra Rust
 - probes 0 attempts în acest hold = marcat (next: verificare eligibilitate)
 - RĂMÂN: hoppers batch call-site (level-tick collection), light call-site, A/B, plugin bus, WASM v2, 4000 rung, 24h
+
+## LOOP167 (2026-12-29) — „ce mai putem lua/copia/integra" + FERME FAZA 1 (hoppers wiring)
+- **FERME FAZA 1: HopperTickMixin** (updateHopper func_145887_i, SRG confirmată din trace AgriCraft 1.12→1.16: func_145887_i=updateHopper, func_73660_a=tick, field_145892_a=transferCooldown) + HopperDecideHook pur (fail-open, kill switch OXIHYBRID_DECIDE) — **kernel #27 (decide_hoppers) CHEMAT cu receipts; FAZA 1 = pass-through: vanilla niciodată schimbat (zero risc gameplay)**; stubs TileEntity/TileEntityHopper/World; refmap 8 mixin-i/12 mappings
+- **MOD-JAR BUILD PASS PRIMA ITERAȚIE** (run 52590432028, job jar exit=0; jar sha aff07b72…; failure overall = Forge CDN infra) — pattern-ul hook/mixin acum reutilizabil instant (stove/clumps următorii, contractele deja citite)
+- FAZA 2 (după receipts pe pachetul ownerului): sondele can-pull/can-push + policy de stagger DOAR unde nu schimbă throughput-ul fermelor (regula: gameplay neschimbat)
+- Răspuns la întrebare (integrări din alte proiecte): Qexed (MIT: fuel/epoch, capabilities, hot-reload) + ember (MIT: stable ABI, panic-isolation) = cod pentru plugin bus/WASM v2; Soulshale (Apache) = cod; Starlight = idees; rust-deflate 0.4 = watch cu prag; toate în census
