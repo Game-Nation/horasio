@@ -38,8 +38,10 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v21 (baza catserver dovedita ca infra + TOT CONTINUTUL NOU din bundle + lume/configuri proaspete + gate)
+      - name: APPLY-FINAL v22 (baza catserver dovedita ca infra + TOT CONTINUTUL NOU din bundle + lume/configuri proaspete + gate)
         if: ${{ inputs.mode == 'apply-final' }}
+        env:
+          RL_NOAGENT_B64: "IyEvdXNyL2Jpbi9lbnYgYmFzaApBVFRFTVBUUz0wCndoaWxlIFsgIiRBVFRFTVBUUyIgLWx0IDUwIF07IGRvCiAgQVRURU1QVFM9JCgoQVRURU1QVFMrMSkpCiAgZWNobyAiW3J1bi1saXZlXSBwb3JuaXJlICMkQVRURU1QVFMiID4+IGxpdmUubG9nCiAgIiRKQVZBX1JVTiIgLVhtczNHIC1YbXgzRyAtWFg6K1VzZUcxR0MgLVhYOk1heEdDUGF1c2VNaWxsaXM9NTAgLWphciBjYXRzZXJ2ZXIuamFyIG5vZ3VpID4+IGxpdmUubG9nIDI+JjEKICBlY2hvICJbcnVuLWxpdmVdIGllc2l0IHJjPSQ/IiA+PiBsaXZlLmxvZwogIHNsZWVwIDEwCmRvbmUK"
         run: |
           set +e
           cd /home/mcrunner || exit 1
@@ -58,7 +60,7 @@ jobs:
           mkdir -p "$HOME/bx" && tar -xzf "$BIG" -C "$HOME/bx" 2>/dev/null
           BD=$(find "$HOME/bx" -maxdepth 3 -name catserver.jar -exec dirname {} \; | head -1)
           echo "::notice title=infra-dir::$BD"
-          for f in catserver.jar libraries guava31.jar failureaccess.jar foxlaunch-libs foxlaunch-data java-path jdk11; do cp -r "$BD/$f" . 2>/dev/null && echo "::notice title=infra::$f"; done
+          for f in catserver.jar libraries guava31.jar failureaccess.jar foxlaunch-libs foxlaunch-data java-path jdk11 run-live.sh boot.src; do cp -r "$BD/$f" . 2>/dev/null && echo "::notice title=infra::$f"; done
           rm -rf "$HOME/bx"
           # 2) TOT CONTINUTUL NOU din release (lume/configuri = proaspete, serverul le genereaza)
           curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/bundle.tar.gz
@@ -67,12 +69,14 @@ jobs:
           # 3) props + eula NOI
           printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
-          # 4) run-live.sh AL NOSTRU (restart la iesire)
-          echo IyEvdXNyL2Jpbi9lbnYgYmFzaAojIHJ1bi1saXZlOiByZXN0YXJ0IGxhIGllc2lyZSwgY29udG9yK21vdGl2IChkZSBsYSBwcm9pZWN0ZWxlIG1hcmkpCkFUVEVNUFRTPTAKd2hpbGUgWyAiJEFUVEVNUFRTIiAtbHQgNTAgXTsgZG8KICBBVFRFTVBUUz0kKChBVFRFTVBUUysxKSkKICBlY2hvICJbcnVuLWxpdmVdIHBvcm5pcmUgIyRBVFRFTVBUUyAkKGRhdGUgLXUgKyVIOiVNOiVTKSIgPj4gbGl2ZS5sb2cKICAiJEpBVkFfUlVOIiAtWG1zM0cgLVhteDNHIC1YWDorVXNlRzFHQyAtWFg6TWF4R0NQYXVzZU1pbGxpcz01MCAtamF2YWFnZW50Omd1YXZhMzEuamFyIC1qYXZhYWdlbnQ6ZmFpbHVyZWFjY2Vzcy5qYXIgLWphciBjYXRzZXJ2ZXIuamFyIG5vZ3VpID4+IGxpdmUubG9nIDI+JjEKICBlY2hvICJbcnVuLWxpdmVdIGllc2l0IHJjPSQ/IiA+PiBsaXZlLmxvZwogIHNsZWVwIDEwCmRvbmUKZWNobyAiW3J1bi1saXZlXSA1MCBpbmNlcmNhcmkgY29uc3VtYXRlIiA+PiBsaXZlLmxvZwo= | base64 -d > run-live.sh && chmod +x run-live.sh
-          JP=$(cat java-path 2>/dev/null); JAVA_RUN="$HOME/live-server/jdk11/bin/java"
-          [ -n "$JP" ] && [ -x "$JP/bin/java" ] && JAVA_RUN="$JP/bin/java"
-          export JAVA_RUN; echo "::notice title=java-run::$JAVA_RUN"
+          # 4) rularea = scriptul DOVEDIT din backup (are comanda corecta, fara agenti inventati)
+          chmod +x run-live.sh 2>/dev/null
+          if [ ! -f run-live.sh ] || ! grep -q catserver run-live.sh 2>/dev/null; then
+            echo "$RL_NOAGENT_B64" | base64 -d > run-live.sh && chmod +x run-live.sh
+          fi
+          echo "::notice title=runlive::$(head -3 run-live.sh | tr '\n' '|' | cut -c1-200)"
           # 5) BOOT (fereastra lunga: primul boot genereaza lumea)
+          export JAVA_RUN
           nohup bash run-live.sh >> live.log 2>&1 &
           UP=0; for i in $(seq 1 90); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
