@@ -1,0 +1,57 @@
+name: "v35-gate-fresh"
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build oxi-ping-gate (sursa post-fix8, handshake VarInt)
+        run: |
+          set +e
+          cd rust-server
+          cargo build --release --bin oxi-ping-gate 2>&1 | tee /tmp/build.out > /dev/null
+          RC=${PIPESTATUS[0]}
+          echo "::notice::build rc=$RC"
+          tail -4 /tmp/build.out | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-170
+          if [ "$RC" != "0" ]; then exit 1; fi
+          file target/release/oxi-ping-gate | cut -c1-110
+          sha256sum target/release/oxi-ping-gate | cut -c1-32
+          gh release upload oximc-bins-20261227 target/release/oxi-ping-gate --repo "$GITHUB_REPOSITORY" --clobber
+          echo "::notice::upload release OK (clobber, 20261227)"
+  swap:
+    needs: build
+    runs-on: self-hosted
+    timeout-minutes: 8
+    steps:
+      - name: A/B test gate NOU pe 25591, apoi swap daca raspunde
+        run: |
+          set +e
+          cd /home/mcrunner
+          echo "VECHI: size=$(stat -c%s "$HOME/oximc-bin/oxi-ping-gate" 2>/dev/null) sha=$(sha256sum "$HOME/oximc-bin/oxi-ping-gate" 2>/dev/null | cut -c1-16)"
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o /tmp/gate-new
+          head -c4 /tmp/gate-new | grep -q $'\x7fELF' || { echo "::notice::download NU e ELF"; exit 0; }
+          chmod +x /tmp/gate-new
+          echo "NOU: size=$(stat -c%s /tmp/gate-new) sha=$(sha256sum /tmp/gate-new | cut -c1-16)"
+          echo 'aW1wb3J0IHNvY2tldCxzdHJ1Y3Qsc3lzCnBvcnQ9aW50KHN5cy5hcmd2WzFdKSBpZiBsZW4oc3lzLmFyZ3YpPjEgZWxzZSAyNTU5MQpzPXNvY2tldC5jcmVhdGVfY29ubmVjdGlvbigoJzEyNy4wLjAuMScscG9ydCksdGltZW91dD04KTsgcy5zZXR0aW1lb3V0KDgpCmhiPWInMTY5LjU4LjY1LjIzNicKcD1iJ1x4MDAnK2InXHhmNFx4MDUnK2J5dGVzKFtsZW4oaGIpXSkraGIrc3RydWN0LnBhY2soJz5IJyxwb3J0KStiJ1x4MDEnCnMuc2VuZGFsbChieXRlcyhbbGVuKHApXSkrcCtiJ1x4MDFceDAwJykKZD1iJycKdHJ5OiBkPXMucmVjdig2NTUzNikKZXhjZXB0IEV4Y2VwdGlvbjogcGFzcwpzLmNsb3NlKCkKaT1kLmZpbmQoYid7IicpCm1zZz0ncG9ydD0nK3N0cihwb3J0KSsnIHN6PScrc3RyKGxlbihkKSkrJyBqc29uPScrKGRbaTppKzg1XS5kZWNvZGUoZXJyb3JzPSdyZXBsYWNlJykgaWYgaT49MCBlbHNlICdub25lJykKcHJpbnQoJzo6bm90aWNlIHRpdGxlPWdhdGUtY2hlY2s6OicrbXNnKQpzeXMuZXhpdCgwIGlmIGk+PTAgZWxzZSAxKQo=' | base64 -d > /tmp/ab.py
+          setsid nohup /tmp/gate-new 127.0.0.1:25591 127.0.0.1:25575 "AB-test" 100 > /tmp/gate-ab.log 2>&1 < /dev/null &
+          sleep 2
+          if python3 /tmp/ab.py 25591; then
+            echo "::notice::AB OK -> swap binar"
+            pkill -f oxi-ping-gate; sleep 1
+            cp /tmp/gate-new "$HOME/oximc-bin/oxi-ping-gate"
+            chmod +x "$HOME/oximc-bin/oxi-ping-gate"
+            "$HOME/gate-keeper.sh"; sleep 2
+            echo "::notice::gates-dupa-swap::$(pgrep -af oxi-ping-gate | cut -c1-90 | tr '\n' ';')"
+            python3 /tmp/ab.py 25574
+          else
+            echo "::notice::AB FAIL - nici gate-ul nou nu raspunde; log: $(tail -2 /tmp/gate-ab.log | tr '\n' '|' | cut -c1-150)"
+            pkill -f "oxi-ping-gate.*25591" 2>/dev/null
+          fi
+          exit 0
