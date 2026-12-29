@@ -32,7 +32,9 @@ jobs:
         run: |
           set +e
           echo "::notice title=java-live::$(for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null; done | tr '\n' ';')"
-          echo "::notice title=ports::$(ss -tln 2>/dev/null | grep -E ':(25574|25580|25565|25575)' | tr '\n' ';')"
+          echo "::notice title=ports::$(ss -tln 2>/dev/null | grep -E ':(25574|25580|25565|25575)' | tr '\n' '#' | cut -c1-600)"
+          echo "::notice title=ports2::$(ss -tlnp 2>/dev/null | grep java | tr '\n' '#' | cut -c1-400)"
+          echo "::notice title=gate-proc::$(pgrep -af oxi-ping-gate | tr '\n' '#' | cut -c1-300)"
           if [ -f "$HOME/deploy-last-report.txt" ]; then echo "::notice title=deploy-report::$(tr '\n' '|' < "$HOME/deploy-last-report.txt" | cut -c1-1300)"; fi
           if [ -f "$HOME/live-server/live.log" ]; then echo "::notice title=live-tail::$(tail -10 "$HOME/live-server/live.log" 2>/dev/null | tr '\n' '|' | cut -c1-1100)"; fi
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
