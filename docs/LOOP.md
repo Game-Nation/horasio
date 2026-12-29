@@ -1427,3 +1427,10 @@
 - A/B native_off=1 la 1000 (run 52434304623, tag ab-nativeoff): SUCCESS dar receipt GOL (raw fără HOLD_STATUS; poster = doar antete; artifact=EOF infra standing) → INCONCLUSIV în această tură; refacere: re-dispatch cu diag_stall=1 + posterul citește și stdout fallback
 - AMBELE pe commitul meu verificat (1ba81a3) prin TAG imutabile — coliziunea de lane ocolită definitiv
 -consumator ascuns NU există (toate rung-urile: lag p99 21–28ms constant; singurul moment greu = join storm, reparat cu spacing)
+
+## DONE161 (lane161-diag-161x, taguri lane161-tag-161x/ab2-1000-161x) — NIVELUL URMĂTOR: JNI REAL + REDSTONE probe + A/B onest
+- BUG #4 REGELE (găsit la „ce a mai rămas"): `pub mod jni;` lipsea din ai_batch/physics_decide lib.rs → jni.rs erau COD MORT din rs-171 → .so-urile NU exportau aiDecideAll/physicsDecideAll. FIXAT (+ hoppers jni.rs NOU scris, E0596 mut fix ×2 din JNI DIAG #68) → JNI DIAG rc=0 = TOATE 3 kernelurile de decizie au JNI REAL acum
+- REDSTONE probe #3 (lampă+torță reale, ID-uri comparate nu hardcodate): lampa SE PLASEAZĂ pe ambele jaruri (echo state 34/66 = registry-shift capturat) dar TORȚA NU o aprinde = BUG CANDIDAT #5 (urf. event-thread Tenet?) — iterație: log torch echo + variante USE-flip/lever
+- A/B onest (native_off=1, oxihybrid singur, 1000 boti, run B SUCCESS): TENUT COMPLET (250/shard, 0 morți, p99 22ms, gap 0) ≈ identic cu Rust ON → DOVADA TARE că kernelurile de decizie așteaptă CALL-SITE-urile; A/B va arăta delta abia după prize (rs-178 #1 = exact piesa următoare)
+- PLACE/ACTION sanity: place 16/16 + 34/34 failed=0; action dig confirmat (p50 ~3.7s = animație bare-hand); un spike p95 2775ms pe un shard = de observat la următorul rung
+- workflow nou jni-diag.yml (model rs-165, log complet → #68) — canalul garantat când job-log API e gol
