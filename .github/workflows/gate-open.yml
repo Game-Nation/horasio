@@ -1,0 +1,26 @@
+# gate-open: poarta Rust pe 25580 -> 25574 cu MOTD NOU (diferenta vizibila fara restart)
+name: "gate-open"
+on:
+  workflow_dispatch:
+    inputs:
+      motd:
+        type: string
+        default: "OxiRP RUST-MAX 100% NOU (29 kerneluri Rust) — 2026-12-29"
+permissions: {}
+jobs:
+  gate:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: porneste poarta Rust cu MOTD nou
+        run: |
+          set +e
+          pkill -f "oxi-ping-gate.*25580" 2>/dev/null; sleep 1
+          GT=$(find /home/mcrunner -maxdepth 3 -name "oxi-ping-gate" -type f 2>/dev/null | head -1)
+          [ -z "$GT" ] && GT=$(find /home/mcrunner/live-server /home/mcrunner/live-new -name "oxi-ping-gate" 2>/dev/null | head -1)
+          [ -z "$GT" ] && { echo "::notice title=gate::binar negasit"; exit 0; }
+          chmod +x "$GT"
+          nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25574" "${{ inputs.motd }}" 100 >> /home/mcrunner/gate.log 2>&1 &
+          sleep 2
+          timeout 3 bash -c "</dev/tcp/127.0.0.1/25580" 2>/dev/null && echo "::notice title=gate::25580 OPEN pid=$(pgrep -f 'oxi-ping-gate.*25580' | head -1)" || echo "::notice title=gate::25580 nu s-a deschis"
+          exit 0
