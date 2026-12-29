@@ -1,0 +1,35 @@
+# v32: gate-keeper via cron (asemenea cron resurrect existent) - gate-urile Rust traiesc INDEPENDENT de joburi
+name: "v32-gate-keeper-cron"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  keeper:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: instaleaza gate-keeper + cron
+        run: |
+          set +e
+          GT=$(find /home/mcrunner/live-server -name "oxi-ping-gate" 2>/dev/null | head -1)
+          [ -z "$GT" ] && GT=$(find /home/mcrunner -maxdepth 3 -name "oxi-ping-gate" -type f 2>/dev/null | head -1)
+          chmod +x "$GT"; echo "::notice title=gate-bin::$GT"
+          cat > /home/mcrunner/gate-keeper.sh <<KSH
+          #!/usr/bin/env bash
+          GATE="$GT"
+          if ! pgrep -f "oxi-ping-gate.*25574" >/dev/null 2>&1; then
+            setsid nohup "\$GATE" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP RUST-MAX 100% NOU (29 kerneluri Rust) — Rust la usa" 100 >> /home/mcrunner/gate.log 2>&1 < /dev/null &
+          fi
+          sleep 1
+          if ! pgrep -f "oxi-ping-gate.*25580" >/dev/null 2>&1; then
+            setsid nohup "\$GATE" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP RUST-MAX (alternativa)" 100 >> /home/mcrunner/gate.log 2>&1 < /dev/null &
+          fi
+          KSH
+          chmod +x /home/mcrunner/gate-keeper.sh
+          (crontab -l 2>/dev/null | grep -v gate-keeper; echo "* * * * * /home/mcrunner/gate-keeper.sh >> /home/mcrunner/gate-keeper.log 2>&1") | crontab -
+          echo "::notice title=cron::$(crontab -l | grep -c gate-keeper) intrari"
+          /home/mcrunner/gate-keeper.sh
+          sleep 5
+          for PT in 25574 25580; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
+          echo "::notice title=gates::$(pgrep -f oxi-ping-gate | wc -l)"
+          exit 0
