@@ -9,7 +9,9 @@
     "NetworkCompressMixin",
     "PacketDeflateMixin",
     "PlayerTrackingSetMixin",
-    "VoxelShapeSweepMixin"
+    "VoxelShapeSweepMixin",
+    "LivingEntityPhysicsMixin",
+    "MobAiStepMixin"
   ],
   "client": [],
   "injectors": {
