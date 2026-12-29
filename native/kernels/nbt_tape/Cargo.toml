@@ -6,7 +6,7 @@ license = "MIT"
 description = "NBT tape kernel: simdnbt (MIT, 4.30 GiB/s borrow — the fastest NBT parser in the Rust ecosystem) verifies chunk/level/entity NBT payloads before Java builds its tree. The crash guard for the hybrid 'entity tick causes crash server' class (Mohist #1601) and the 'best of' adoption the owner required."
 
 [dependencies]
-simdnbt = "0.6"
+simdnbt = "0.11"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
