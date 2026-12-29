@@ -1,6 +1,6 @@
 # release-final (2026-12-29): release cu MAXIMUL de Rust — jarul cu call-site-urile
 # physics/AI LIVE (bug #7 fixat) reimprospatat in bundle + gate + binare.
-# Jarurile terte NU se commituiesc si NU se pacheaza; bază = descărcată la deploy.
+# Jarurile terte NU se commituiesc si NU se pacheaza; baza = descarcata la deploy (Arclight 1.0.25 oficial).
 name: "release-final (rust-max)"
 on:
   workflow_dispatch:
