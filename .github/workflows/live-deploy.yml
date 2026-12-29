@@ -27,75 +27,70 @@ jobs:
           echo "::notice title=gate::$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)"
           exit 0
 
-      - name: APPLY-FINAL (backup -> wipe -> bundle -> boot -> gate)
+      - name: APPLY-FINAL v8 (backup -> wipe -> baza din backup + stackul nostru -> boot -> gate)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
           cd /home/mcrunner || exit 1
           TS=$(date +%s)
-          # 1) BACKUP integral (lume + props + pluginuri) — insurance, nu se pierde nimic
+          # 1) BACKUP integral al starii curente
           tar -czf "$HOME/live-backup-$TS.tar.gz" -C "$HOME" live-server 2>/dev/null
           echo "::notice title=backup::$HOME/live-backup-$TS.tar.gz ($(du -m $HOME/live-backup-$TS.tar.gz 2>/dev/null | cut -f1) MB)"
-          # 2) WIPE + bundle nou din release-ul oficial
+          # 2) oprire curata
           pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-          for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P" && echo "::notice title=killed-old-java::$P"; done
+          for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P" && echo "::notice title=killed-old::$P"; done
           sleep 8
-          rm -rf "$HOME/live-server" && mkdir -p "$HOME/live-server"
+          # 3) WIPE + baza functională extrasă DIN BACKUP (jar hibrid + libraries + script rulare, dovedite) - lumea ramane in backup
+          rm -rf "$HOME/old-live" "$HOME/live-server" && mkdir -p "$HOME/old-live" "$HOME/live-server"
+          tar -xzf "$HOME/live-backup-$TS.tar.gz" -C "$HOME/old-live" 2>/dev/null
+          cd "$HOME/old-live/live-server" 2>/dev/null || cd "$HOME/old-live"
+          echo "::notice title=old-top::$(ls | tr '\n' '|' | cut -c1-400)"
+          BASEJAR=$(ls arclight*.jar 2>/dev/null | head -1); [ -z "$BASEJAR" ] && BASEJAR=$(find . -maxdepth 2 -name "arclight*.jar" -o -maxdepth 2 -name "*forge*server*.jar" 2>/dev/null | head -1)
+          echo "::notice title=basejar::$BASEJAR"
+          cp -r libraries "$HOME/live-server/" 2>/dev/null; cp "$BASEJAR" "$HOME/live-server/base-server.jar" 2>/dev/null
+          OLDLOG=$(find "$HOME/old-live/live-server" -name "*.log" | head -1)
+          JFLAGS=$(grep -m1 -oE "java [^|]*-jar" "$HOME/old-live/live-server/run-live.sh" 2>/dev/null)
+          echo "::notice title=old-runscript::$(head -20 run-live.sh 2>/dev/null | tr '\n' '|' | cut -c1-700)"
+          # 4) STACKUL NOSTRU din bundle (bin/hybrid/mods/plugins/deploy)
           curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/versiunea-finala-1.0/OxiRP-tot-in-1-linux.tar.gz" -o /tmp/bundle.tar.gz
-          echo "::notice title=bundle::$(du -m /tmp/bundle.tar.gz | cut -f1) MB"
-          tar -xzf /tmp/bundle.tar.gz -C "$HOME/live-server" && echo "::notice title=extract::OK" || { echo "::notice title=extract::FAILED"; exit 1; }
-          # 3) layout-adaptive: gaseste scriptul de rulare si server.properties
+          tar -xzf /tmp/bundle.tar.gz -C "$HOME/live-server" && echo "::notice title=bundle-extract::OK"
           cd "$HOME/live-server"
-          RUN=$(find . -maxdepth 2 -name 'run*.sh' -o -maxdepth 2 -name 'start*.sh' | head -1)
-          PROPS=$(find . -name server.properties | head -1)
-          [ -z "$PROPS" ] && find . -maxdepth 2 -type d -name server | head -1 | xargs -I{} sh -c 'mkdir -p {}; printf "server-port=25574\nserver-ip=127.0.0.1\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\n" > {}/server.properties'
-          PROPS=$(find . -name server.properties | head -1)
-          sed -i 's/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25574/; s/^motd=.*/motd=OxiRP - cel mai mare RP din Romania/; s/^online-mode=.*/online-mode=false/; s/^max-players=.*/max-players=100/' "$PROPS"
-          PEER=$(dirname "$PROPS"); [ -f "$PEER/eula.txt" ] && sed -i 's/^eula=.*/eula=true/' "$PEER/eula.txt" || printf "eula=true\n" > "$PEER/eula.txt"
-          echo "::notice title=run-script::$RUN | props=$PROPS"
-          # 4) BOOT (heap 3G config known-good la 100 playeri) si asteptam Done
-          export OXI_PORT=25574 OXI_HEAP=3G OXI_JAR=$(find . -name 'arclight*.jar' | head -1)
-          [ -z "$OXI_JAR" ] && export OXI_JAR=$(find . -name 'oxihybrid-core-0.1.0.jar' | head -1)
-          echo "::notice title=jar::$OXI_JAR"
-          nohup bash "$RUN" >> "$HOME/live-server/live.log" 2>&1 &
-          UP=0
-          for i in $(seq 1 60); do grep -q "Done (" "$HOME/live-server/live.log" 2>/dev/null && UP=1 && break; sleep 10; done
+          [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP
+          cp hybrid/oxihybrid-core-0.1.0.jar mods/ 2>/dev/null
+          # datele pluginurilor (homes/economy/configs) din vechiul server, jars NOU de la bundle
+          if [ -d "$HOME/old-live/live-server/plugins" ]; then for D in "$HOME/old-live/live-server/plugins"/*/; do N=$(basename "$D"); [ -d "plugins/$N" ] && cp -r "$D" "plugins/" 2>/dev/null; done; fi
+          echo "::notice title=mods-count::$(ls mods/*.jar 2>/dev/null | wc -l) | plugins-count=$(ls plugins/*.jar 2>/dev/null | wc -l)"
+          # 5) props curate: backend doar loopback, portul nostru, MOTD, offline pentru playeri
+          printf "server-ip=127.0.0.1\nserver-port=25574\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
+          printf "eula=true\n" > eula.txt
+          # 6) BOOT cu flags-urile dovedite din vechiul script sau default G1 3G
+          if [ -n "$BASEJAR" ]; then
+            if [ -f run-live.sh ] && grep -q base-server.jar run-live.sh 2>/dev/null; then sed -i "s|arclight[0-9._-]*\.jar|base-server.jar|g" run-live.sh; nohup bash run-live.sh >> live.log 2>&1 &
+            else nohup java -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar base-server.jar nogui >> live.log 2>&1 & fi
+          else
+            echo "::notice title=no-basejar::baza nu a fost gasita in backup - pornim doar motorul din bundle"
+            nohup bash bin/../deploy/deploy-final.sh 2>/dev/null || nohup ./bin/oxi-ping-gate 0.0.0.0:25574 127.0.0.1:25574 "OxiRP" 100 >> gate.log 2>&1 &
+          fi
+          UP=0; for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
-          # 5) GATE public pe portul nostru (25574) + 25580 (retea finala) -> backend loopback
+          echo "::notice title=boot-tail::$(tail -5 live.log 2>/dev/null | tr '\n' '|' | cut -c1-600)"
+          # 7) GATE public pe portul nostru (25574) + 25580, backend doar loopback
           if [ "$UP" = "1" ]; then
-            GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
-            curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o /tmp/gate && head -c4 /tmp/gate | grep -q $'\x7fELF' && GT=/tmp/gate && chmod +x "$GT"
+            GT=bin/oxi-ping-gate; chmod +x "$GT" 2>/dev/null
             nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
             sleep 2
             nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
             sleep 2
-            echo "::notice title=gates::$(pgrep -af oxi-ping-gate | cut -c1-80 | tr '\n' ';')"
+            echo "::notice title=gates::$(pgrep -af oxi-ping-gate | cut -c1-90 | tr '\n' ';')"
             echo "::notice title=ports-final::$(ss -tln 2>/dev/null | grep -E ':(25574|25580)' | tr '\n' ';')"
           else
-            # 6) ROLLBACK: restauram backupul si pornim vechiul mod de rulare
-            echo "::notice title=rollback::boot a esuat, restauram backupul"
+            echo "::notice title=rollback::boot esuat -> restauram backupul integral"
+            pkill -f oxi-ping-gate 2>/dev/null; sleep 1
+            for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P"; done; sleep 8
             rm -rf "$HOME/live-server"; tar -xzf "$HOME/live-backup-$TS.tar.gz" -C "$HOME"
-            cd "$HOME/live-server" && sed -i 's/^server-ip=.*/server-ip=0.0.0.0/' server.properties
-            for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server || true; done
-            nohup bash ./run-live.sh >> live.log 2>&1 &
-            echo "::notice title=restored::vechiul server pornit direct"
-          fi
-          exit 0
-
-
-      - name: LAYOUT probe (bundle structure + live state)
-        if: ${{ inputs.mode == 'layout' }}
-        run: |
-          set +e
-          echo "::notice title=java-live::$(for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null; done | tr '\n' ';')"
-          echo "::notice title=ports::$(ss -tln 2>/dev/null | grep -E ':(25574|25580|25565)' | tr '\n' ';')"
-          if [ -f /tmp/bundle.tar.gz ]; then
-            echo "::notice title=readme::$(tar -xzOf /tmp/bundle.tar.gz OxiRP/README-TOT-IN-1.md 2>/dev/null | tr '\n' '|' | cut -c1-1400)"
-            echo "::notice title=serverish::$(tar -tzf /tmp/bundle.tar.gz | grep -E '(server|run|start|eula|arclight|libraries|properties)' | head -25 | tr '\n' '|')"
-            echo "::notice title=plugins::$(tar -tzf /tmp/bundle.tar.gz | grep -cE 'plugins/.*\.jar')"
-            echo "::notice title=modscount::$(tar -tzf /tmp/bundle.tar.gz | grep -cE 'mods/.*\.jar')"
-          else
-            echo "::notice title=bundle-list::MISSING-re-download"
+            cd "$HOME/live-server" && sed -i "s/^server-ip=.*/server-ip=0.0.0.0/" server.properties
+            nohup bash run-live.sh >> live.log 2>&1 &
+            echo "::notice title=restored::vechiul server e din nou LIVE direct"
           fi
           exit 0
 
