@@ -39,3 +39,5 @@ jobs:
             timeout 3 bash -c "</dev/tcp/127.0.0.1/25574" 2>/dev/null && echo "::notice title=gate-25574::OPEN (Rust)" || echo "::notice title=gate-25574::FAIL"
           fi
           exit 0
+
+# touch: re-parse
