@@ -34,7 +34,7 @@ pub unsafe extern "C" fn ohi_hoppers_decide_all(
         return crate::OK;
     }
     let n_us = n as usize;
-    let c = match jni_common::pin_int_array(env, cooldown) {
+    let mut c = match jni_common::pin_int_array(env, cooldown) {
         Ok(a) => a,
         Err(e) => return e.code(),
     };
@@ -42,7 +42,7 @@ pub unsafe extern "C" fn ohi_hoppers_decide_all(
         Ok(a) => a,
         Err(e) => return e.code(),
     };
-    let o = match jni_common::pin_byte_array(env, out) {
+    let mut o = match jni_common::pin_byte_array(env, out) {
         Ok(a) => a,
         Err(e) => return e.code(),
     };
@@ -74,8 +74,6 @@ pub unsafe extern "C" fn ohi_hoppers_abi_witness(_env: JniEnv, _clazz: JObject) 
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn vanilla_cooldown_pinned() {
         assert_eq!(crate::HOPPER_COOLDOWN, 8);
