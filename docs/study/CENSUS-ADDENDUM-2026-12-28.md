@@ -32,3 +32,10 @@ PROPRII (AI 2–3×, hoppers 2–3×, lumină 12–28× deja facută).
 - **TCMine/tiny-core packaging**: release-uri server cu **SHA-256 + checksums semnate minisign** → luăm IDEA: semnăm assets-urile release-urilor noastre (versiunea-finala + următoarele) cu minisign — lanț de încredere pentru deploy.
 - **Mohist = EOL oficial** confirmat (mohistmc.com: „no longer maintained", vândut ian 2025) — kernelurile noastre compensează fix-urile care nu mai vin.
 - Rezultat re-verificare: **nimic nou de luat ca COD în afara celor 2 piese deja în coadă** (Soulshale WASM host — Apache, PicoLimbo multiversion — MIT); restul lumii = LGPL/GPL/AGPL → idees-only (horizon-ctl, TCMine signing, Infrarust routing, Tenet event-thread guard — toate deja în coadă cu licența lor).
+
+## UPDATE 2026-12-29 (re-verificare fresh, cerută de owner: „ești SIGUR?")
+
+- **thetxt/oxide** (server MC pur-Rust 1.21.10, 721 commits, foarte activ): LICENSE = **GPL-3.0** → **idees-only** (regula D-015). Ideii luate: e2e_tests cu client_lib propriu (testare end-to-end cu client real = exact ce ne trebuie pentru probes), proxy separat în subdirectory.
+- **tvin4/MineRust** (MC 26.3): M1 = doar handshake/status, dev timpuriu — nu avem ce lua (handshake-ul îl avem deja în gate+multiversion); urmărit.
+- **horizon-rust/horizon**: reconfirmat **LGPL-3.0** („Code merged before the move from MIT stays available under MIT" = doar istoricul vechi; nou = LGPL) → idees-only, cum e deja în census.
+- **Concluzie re-verificare: census rămâne ÎNCHIS ca COD permisiv** — Soulshale (Apache) = singurul cod rămas de luat, în coadă. Restul = idees-only (Oxide, Horizon, MineRust, Temper, Infrarust, Tenet).
