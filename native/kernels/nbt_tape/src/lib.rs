@@ -260,4 +260,23 @@ mod tests {
     fn out_too_short_is_a_contract_error() {
         assert_eq!(verify_nbt(VALID_EMPTY, &mut []), ERR_OUT);
     }
+
+    /// Deterministic fuzz (no external crate): 20k pseudo-random payloads of
+    /// varied length must NEVER panic (the walk is bounds-checked by
+    /// construction) and must always produce an answer byte.
+    #[test]
+    fn fuzz_never_panics() {
+        let mut seed: u64 = 0x4f58_4944; // "OXID"-ish deterministic start
+        let mut buf = vec![0u8; 512];
+        let mut out = [0u8; 1];
+        for _ in 0..20_000 {
+            let len = 4 + (seed % 32) as usize;
+            for b in buf[..len].iter_mut() {
+                seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                *b = (seed >> 33) as u8;
+            }
+            let rc = verify_nbt(&buf[..len], &mut out);
+            assert!(rc == OK);
+        }
+    }
 }

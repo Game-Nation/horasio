@@ -82,9 +82,15 @@ function startRedstoneProbe (bots, label) {
           console.log('REDSTONE_DIAG ' + JSON.stringify({ label, at: 'lever', state: 'NO_ECHO' }))
           return
         }
-        // toggle the lever: click its cell with an empty hand (blockId -1)
-        await bot._client.write('block_place', { location: torch, direction: 1,
-          heldItem: { blockId: -1 }, cursorX: 0.5, cursorY: 0.5, cursorZ: 0.5 })
+        // toggle the lever the PROVEN way: mineflayer's activateBlock
+        // (right-click, same as every player; the raw -1 write was my guess).
+        const lever = bot.blockAt(torch) || null
+        if (!lever) {
+          stats.failed++
+          console.log('REDSTONE_DIAG ' + JSON.stringify({ label, at: 'lever', state: 'NOT_SYNCED' }))
+          return
+        }
+        await bot.activateBlock(lever)
         await Promise.race([gotLit, new Promise(r => setTimeout(r, 5000))])
         if (litState !== -1) {
           stats.lit++
