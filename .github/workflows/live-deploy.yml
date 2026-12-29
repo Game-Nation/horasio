@@ -64,7 +64,25 @@ jobs:
           echo "::notice title=arclight-jar::$(du -m arclight.jar 2>/dev/null | cut -f1) MB"
           printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
-          echo "::notice title=stack2::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)" 
+          echo "::notice title=stack2::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
+          # 3b) CONFIGURILE PLUGINURILOR ownerului (setari, nu jars - jars sunt NOI de mai sus);
+          #     fara ele unele plugins se blocheaza la primul boot pe folder curat
+          BIG=""
+          for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -6); do SZ=$(du -m "$T" | cut -f1); if [ "$SZ" -gt 600 ]; then BIG="$T"; break; fi; done
+          if [ -n "$BIG" ]; then
+            mkdir -p "$HOME/px" && tar -xzf "$BIG" -C "$HOME/px" live-server/plugins 2>/dev/null
+            PDIR=$(find "$HOME/px" -maxdepth 3 -name plugins -type d | head -1)
+            if [ -n "$PDIR" ]; then
+              for D in "$PDIR"/*/; do N=$(basename "$D"); mkdir -p "plugins/$N" && cp -r "$D". "plugins/$N/" 2>/dev/null; done
+              cp "$PDIR"/*.yml "plugins/" 2>/dev/null
+              find plugins -name "*.jar" -newer /tmp/bundle.tar.gz -delete 2>/dev/null
+              echo "::notice title=configs::plugin configuri owner pastrate (jars raman NOI)"
+            fi
+            rm -rf "$HOME/px"
+          fi
+          # 3c) LUME 100% NOUA (owner: tot nou - se genereaza de la zero)
+          rm -rf world world_nether world_the_end 2>/dev/null
+          echo "::notice title=world::fresh (se genereaza acum)"
           chmod +x run-live.sh bin/* 2>/dev/null
           # 2b) INFRA asigurata: jdk11 din backup (runtime) + run-live.sh scris de noi (no-agent)
           if [ ! -x "$HOME/live-server/jdk11/bin/java" ]; then
