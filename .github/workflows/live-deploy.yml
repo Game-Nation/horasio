@@ -44,7 +44,7 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v23 (playerii IN: restore backup pe 25574 + stackul NOU continua sa se booteze singur in live-new)
+      - name: APPLY-FINAL v23 (playerii IN - restore backup 25574 + stackul NOU in live-new)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
