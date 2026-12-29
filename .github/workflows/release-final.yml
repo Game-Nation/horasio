@@ -35,12 +35,12 @@ jobs:
           cp "$JAR" work/oxihybrid-core-0.1.0.jar
           sha256sum "$JAR" > work/oxihybrid-core-0.1.0.jar.sha256
           cat > staging/OxiRP/UPDATE-20261229.md <<'MD'
-# UPDATE 2026-12-29 — MAXIMUL DE RUST
-- jar cu CALL-SITE-URILE LIVE: fizică (sleeping entities) + AI (mob departe = 1/4 tick) + bug #7 FIXAT (mixins.json gol de la naștere → cei 5 mixin-i vechi ACUM APLICAȚI: compresie, sweep, chunk-list, tracking, compress)
-- 200 boti cu deciziile active: 0 morți, p99 21ms (run public)
-- A/B native_off măsurat: identic = deciziile Rust nu costă nimic
-- baza la deploy = Arclight 1.0.25 descărcată oficial (jaruri terțe nu se pachează)
-MD
+          # UPDATE 2026-12-29 — MAXIMUL DE RUST
+          - jar cu CALL-SITE-URILE LIVE: fizică (sleeping entities) + AI (mob departe = 1/4 tick) + bug #7 FIXAT (mixins.json gol de la naștere → cei 5 mixin-i vechi ACUM APLICAȚI: compresie, sweep, chunk-list, tracking, compress)
+          - 200 boti cu deciziile active: 0 morți, p99 21ms (run public)
+          - A/B native_off măsurat: identic = deciziile Rust nu costă nimic
+          - baza la deploy = Arclight 1.0.25 descărcată oficial (jaruri terțe nu se pachează)
+          MD
           tar -czf work/OxiRP-rust-max-20261229.tar.gz -C staging OxiRP
           echo "bundle=$(du -m work/OxiRP-rust-max-20261229.tar.gz | cut -f1) MB"
       - name: Publica release-ul

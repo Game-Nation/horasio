@@ -27,7 +27,7 @@ jobs:
           echo "::notice title=gate::$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)"
           exit 0
 
-      - name: APPLY-FINAL v10 (PUR-NOU: backup tar ramane pe disk, wipe TOTAL, bundle rust-max + Arclight 1.0.25 oficial, NIMIC vechi)
+      - name: APPLY-FINAL v10 (PUR-NOU - wipe TOTAL, bundle rust-max + Arclight oficial, NIMIC vechi)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
