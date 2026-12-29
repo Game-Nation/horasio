@@ -306,28 +306,8 @@ pub enum Inflated {
 
 /// Decompresses the zlib stream at the start of `input` (bytes after its end
 /// are ignored, as `InflaterInputStream` ignores them) into `output`.
-/// Decompression candidates, best-first, both returning the same Inflated
-/// contract (Done/Full/Bad).
-///
-/// 1. `zune-inflate` -- the fastest stable zlib decoder on crates.io
-///    (ZuneScape's; MIT), whose whole job is decode speed. Idea credited in
-///    the BEST-OF survey. It decodes into its own buffer, so one short-lived
-///    allocation per inbound frame is the price of the speed.
-/// 2. `zlib-rs` via the stateful `DECOMPRESS` inflater -- zero allocations,
-///    kept as the fallback so a zune error can never turn a decodable frame
-///    into Bad; the parity tests pin both paths to identical bytes.
 #[must_use]
 pub fn inflate(input: &[u8], output: &mut [u8]) -> Inflated {
-    let mut z = zune_inflate::DeflateDecoder::new(input);
-    if let Ok(bytes) = z.decode_zlib() {
-        return if bytes.len() <= output.len() {
-            output[..bytes.len()].copy_from_slice(&bytes);
-            Inflated::Done(bytes.len())
-        } else {
-            Inflated::Full
-        };
-    }
-    // Fallback: the stateful zlib-rs decoder, the previous implementation.
     DECOMPRESS.with(|d| {
         let mut d = d.borrow_mut();
         d.reset(true);
@@ -466,40 +446,6 @@ mod tests {
         // Full means "ask again with more room" and Bad means "this is not
         // zlib, leave it to the JDK".
         assert_eq!(inflate(&z[..n], &mut out), Inflated::Full);
-    }
-
-    #[test]
-    fn inflate_speed_measurement_zune_vs_zlibrs() {
-        // THE THRESHOLD TEST (owner rule: swap only if > 1.3x measured).
-        // Both decoders on the same chunk-like stream; numbers land in the
-        // CI log, not in a comment. Prints only -- asserts nothing -- because
-        // the DECISION reads the numbers, it does not trust a machine's clock
-        // to be a gate on its own.
-        let data = sample();
-        let mut z = vec![0; bound(data.len())];
-        let n = deflate(&data, &mut z).unwrap();
-        let mut out = vec![0; data.len()];
-        let rounds = 60;
-        let t0 = std::time::Instant::now();
-        for _ in 0..rounds {
-            let _ = inflate(&z[..n], &mut out); // zune path
-        }
-        let zune = t0.elapsed();
-        let t1 = std::time::Instant::now();
-        for _ in 0..rounds {
-            DECOMPRESS.with(|d| {
-                let mut d = d.borrow_mut();
-                d.reset(true);
-                let _ = d.decompress(&z[..n], &mut out, FlushDecompress::Finish);
-            });
-        }
-        let zlibrs = t1.elapsed();
-        println!(
-            "MEASURE zune-inflate: {:?} | zlib-rs: {:?} | ratio: {:.2}x (threshold 1.30x)",
-            zune,
-            zlibrs,
-            zlibrs.as_nanos() as f64 / zune.as_nanos() as f64
-        );
     }
 
     #[test]
