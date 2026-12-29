@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "recon | apply | apply-final (wipe+bundle v7)"
+        description: "recon | layout | apply-final"
         type: string
         default: "recon"
 jobs:
@@ -73,37 +73,13 @@ jobs:
           tail -40 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
           grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -30 >> "$HOME/deploy-last-report.txt"
           echo "::notice title=boot-tail::$(tail -3 live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-300)"
-          for PT in 25574 25565; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
-          exit 0
-
-      - name: APPLY
-        if: ${{ inputs.mode == 'apply' }}
-        run: |
-          set +e
-          cd /home/mcrunner/live-server || exit 0
+          # gate-keeper: gate-urile Rust traiesc INDEPENDENT de job (cron = proces outside job, ca resurrect serverului)
           mkdir -p "$HOME/oximc-bin"
-          curl -sL -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/18003882022/zip" -o /tmp/a.zip
-          python3 -m zipfile -e /tmp/a.zip "$HOME/oximc-bin" 2>/dev/null || unzip -o /tmp/a.zip -d "$HOME/oximc-bin" 2>/dev/null || (command -v jar >/dev/null && jar xf /tmp/a.zip)
-          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o "$HOME/oximc-bin/gate-rel"
-          head -c4 "$HOME/oximc-bin/gate-rel" 2>/dev/null | grep -q $'\x7fELF' && cp "$HOME/oximc-bin/gate-rel" "$HOME/oximc-bin/oxi-ping-gate"
-          GT=$(find "$HOME/oximc-bin" -name 'oxi-ping-gate*' -type f 2>/dev/null | head -1)
-          [ -n "$GT" ] && chmod +x "$GT"
-          echo "::notice title=gate-bin::$GT"
-          [ -z "$GT" ] && exit 0
-          sed -i 's/^server-ip=.*/server-ip=127.0.0.1/' server.properties
-          OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
-          pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
-          UP=0; for i in $(seq 1 90); do (ss -tln 2>/dev/null) | grep -qE '127.0.0.1:25574|::ffff:127.0.0.1' && UP=1 && break; sleep 10; done
-          if [ "$UP" = "1" ]; then
-            pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 > "$HOME/gate.log" 2>&1 &
-            sleep 3
-            echo "::notice title=gate-live::pid=$(pgrep -af oxi-ping-gate | head -1 | cut -c1-120)"
-          else
-            sed -i 's/^server-ip=.*/server-ip=0.0.0.0/' server.properties
-            OLD=$(pgrep -f 'java.*live-server' | head -1); [ -n "$OLD" ] && kill "$OLD" && sleep 8
-            pgrep -f 'java.*live-server' | head -1 | grep -q . || nohup bash ./run-live.sh >> live.log 2>&1 &
-            echo "::notice title=rollback::java nu a venit, public direct restaurat"
-          fi
-          echo "::notice title=ports-final::$((ss -tlnp 2>/dev/null) | grep -E ':(25574|25565)' | tr '\n' ';' | cut -c1-300)"
+          [ -x "$HOME/oximc-bin/oxi-ping-gate" ] || { curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o "$HOME/oximc-bin/gate-rel"; head -c4 "$HOME/oximc-bin/gate-rel" | grep -q $'\x7fELF' && cp "$HOME/oximc-bin/gate-rel" "$HOME/oximc-bin/oxi-ping-gate"; }
+          printf %s "IyEvdXNyL2Jpbi9lbnYgYmFzaApHQVRFPSIkSE9NRS9veGltYy1iaW4vb3hpLXBpbmctZ2F0ZSIKWyAteCAiJEdBVEUiIF0gfHwgZXhpdCAwCnBncmVwIC1mICJveGktcGluZy1nYXRlLioyNTU3NCIgPi9kZXYvbnVsbCAyPiYxIHx8IHNldHNpZCBub2h1cCAiJEdBVEUiICIwLjAuMC4wOjI1NTc0IiAiMTI3LjAuMC4xOjI1NTc1IiAiT3hpUlAgUlVTVC1NQVggMTAwJSBOT1UgKDI5IGtlcm5lbHVyaSBSdXN0KSIgMTAwID4+ICIkSE9NRS9nYXRlLmxvZyIgMj4mMSA8IC9kZXYvbnVsbCAmCnNsZWVwIDEKcGdyZXAgLWYgIm94aS1waW5nLWdhdGUuKjI1NTgwIiA+L2Rldi9udWxsIDI+JjEgfHwgc2V0c2lkIG5vaHVwICIkR0FURSIgIjAuMC4wLjA6MjU1ODAiICIxMjcuMC4wLjE6MjU1NzUiICJPeGlSUCBSVVNULU1BWCAoYWx0ZXJuYXRpdmEpIiAxMDAgPj4gIiRIT01FL2dhdGUubG9nIiAyPiYxIDwgL2Rldi9udWxsICYK" | base64 -d > "$HOME/gate-keeper.sh"
+          chmod +x "$HOME/gate-keeper.sh"
+          (crontab -l 2>/dev/null | grep -v gate-keeper; echo "* * * * * $HOME/gate-keeper.sh >> $HOME/gate-keeper.log 2>&1") | crontab -
+          "$HOME/gate-keeper.sh"
+          echo "::notice title=keeper::cron OK + gate spawn (backend 25575)"
+          for PT in 25565 25574 25575 25580; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
           exit 0
