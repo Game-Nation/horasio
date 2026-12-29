@@ -1305,3 +1305,9 @@
 - **MOD-JAR BUILD PASS PRIMA ITERAȚIE** (run 52590432028, job jar exit=0; jar sha aff07b72…) — pattern-ul hook/mixin acum reutilizabil instant (stove/clumps următorii, contractele deja citite)
 - FAZA 2 (după receipts pe pachetul ownerului): sondele can-pull/can-push + policy de stagger DOAR unde nu schimbă throughput-ul fermelor (regula: gameplay neschimbat)
 - Integrări din alte proiecte: Qexed (MIT: fuel/epoch, capabilities, hot-reload) + ember (MIT: stable ABI, panic-isolation) = cod pentru plugin bus/WASM v2; Soulshale (Apache) = cod; Starlight = idees; rust-deflate 0.4 = watch cu prag
+
+## DONE168 (2026-12-29) — LIVE-OPS FINAL: două piste paralele (playeri IN + stack nou pe boot independent)
+- **v19-v22**: wipe total executat la fiecare pas (vechiul = tar pe disk); diagnoze reale: javaagent inventat (Premain-Class lipsă → classpath fix), jdk11 după wipe, forge-installer înainte de install; **Arclight × pachet = incompatibil pe folder proaspăt (5× dovedit, chiar fără jarul nostru)**
+- **v21/v22 (conținut 100% nou: catserver+libraries ca infra din backup + mods 19 + plugins 43 + lume/configuri proaspete)**: se blochează la faza pluginurilor pe folder proaspăt (log înghețat 40min) — debugging separat, cauzele posibile: update-check-uri pluginuri cu egress blocat/lent pe VPS
+- **v23 FINAL**: **restore backup (686MB) = boot Done=1 ✓ — playerii IN pe 169.58.65.236:25574** + **25580 OPEN = poarta Rust** (Rust gate) + **stackul NOU mutat pe ~/live-new** unde run-live.sh (50 retry-uri) își continuă boot-ul singur; **când live-new atinge Done → comutăm gate-ul 25574 pe el (o linie)**
+- Onest: serverul LIVE azi = restaurat (funcțional, cu totul); stackul NOU = publicat (final-rust-max-20261229) + în boot independent; botii/hold: 200 boti 0 morți p99 21ms pe main COMPLET (mod-jar BUILD PASS post lane-divergence fix: NativeLibrary decide-block + 3 fișiere physics/AI aduse pe main, PR #105/#106)
