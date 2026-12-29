@@ -44,7 +44,7 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v24 (vechiul STERS definitiv; DOAR stackul nou; watchdog deschide gate-ul la Done)
+      - name: APPLY-FINAL v25 (vechiul sters; DOAR noul; infra asigurata; watchdog gate automat)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
@@ -60,6 +60,27 @@ jobs:
           [ -f arclight.jar ] || { curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/b.tar.gz; tar -xzf /tmp/b.tar.gz 2>/dev/null; [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP; }
           sed -i "s/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25575/" server.properties 2>/dev/null
           chmod +x run-live.sh bin/* 2>/dev/null
+          # 2b) INFRA asigurata: jdk11 din backup (runtime) + run-live.sh scris de noi (no-agent)
+          if [ ! -x "$HOME/live-server/jdk11/bin/java" ]; then
+            for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -5); do
+              tar -tzf "$T" 2>/dev/null | grep -q "live-server/jdk11/bin/java" && tar -xzf "$T" -C "$HOME" live-server/jdk11 2>/dev/null && break
+            done
+            [ -x "$HOME/live-server/jdk11/bin/java" ] || cp -r "$HOME/live-server/jdk11" "$HOME/live-server/" 2>/dev/null
+          fi
+          echo "::notice title=java11::$("$HOME/live-server/jdk11/bin/java" -version 2>&1 | head -1)"
+          cat > run-live.sh <<'RLEOF'
+#!/usr/bin/env bash
+ATTEMPTS=0
+while [ "$ATTEMPTS" -lt 50 ]; do
+  ATTEMPTS=$((ATTEMPTS+1))
+  echo "[run-live] pornire #$ATTEMPTS" >> live.log
+  "$HOME/live-server/jdk11/bin/java" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1
+  echo "[run-live] iesit rc=$?" >> live.log
+  sleep 10
+done
+RLEOF
+          chmod +x run-live.sh
+          echo "::notice title=runlive::regenerat no-agent (arclight.jar)"
           # 3) BOOT continuu (run-live 50 retry-uri; lume+configs prima generatie = poate dura mult)
           : > live.log
           nohup bash run-live.sh >> live.log 2>&1 &
