@@ -67,14 +67,21 @@ jobs:
           [ -x "$JAVASRC" ] && echo "::notice title=java-restored::$JAVASRC" || { echo "::notice title=java-missing::cauta alt runtime"; JAVASRC=$(command -v java); }
           echo "::notice title=java-check::$($JAVASRC -version 2>&1 | head -1)"
           # 2) BAZA NOUA oficiala: Arclight 1.0.25 (URL-ul dovedit din bench), hash consemnat
-          curl -sL "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar" -o arclight.jar
-          echo "::notice title=arclight::$(du -m arclight.jar | cut -f1) MB sha256=$(sha256sum arclight.jar | cut -c1-24)..."
-          head -c4 arclight.jar | grep -q PK || { echo "::notice title=arclight-bad::nu e jar"; exit 1; }
+          # descarcare ROBUSTA: 3 incercari URL 1.0.25 + alternativ 1.0.24 (ambele dovedite din bench), fara exit dur
+          AOK=0
+          for U in "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar" "https://github.com/IzzelAliz/Arclight/releases/download/1.16%2F1.0.25/arclight-forge-1.16.5-1.0.25.jar" "https://github.com/IzzelAliz/Arclight/releases/download/1.16%2F1.0.24/arclight-forge-1.16.5-1.0.24.jar"; do
+            for T in 1 2 3; do
+              curl -fsSL --retry 2 --retry-delay 3 --connect-timeout 20 "$U" -o arclight.jar 2>/dev/null
+              if [ -s arclight.jar ] && head -c4 arclight.jar | grep -q PK; then AOK=1; echo "::notice title=arclight::$U [try $T] $(du -m arclight.jar | cut -f1) MB sha256=$(sha256sum arclight.jar | cut -c1-24)..."; break 2; fi
+              sleep 5
+            done
+          done
+          if [ "$AOK" = "0" ]; then echo "::notice title=arclight-missing::toate descarcările au eșuat - boot nu poate porni; diag rest stack-ului urmează"; fi
           # 3) props NOU curat: backend doar loopback, portul nostru, offline playeri, MOTD
           printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
           # 4) BOOT Arclight (prima pornire descarca bibliotecile Forge oficial)
-          nohup "$JAVASRC" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1 &
+          if [ "$AOK" = "1" ]; then nohup "$JAVASRC" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1 & fi
           UP=0; for i in $(seq 1 90); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
           tail -60 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
