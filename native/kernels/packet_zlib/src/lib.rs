@@ -318,7 +318,7 @@ pub enum Inflated {
 ///    into Bad; the parity tests pin both paths to identical bytes.
 #[must_use]
 pub fn inflate(input: &[u8], output: &mut [u8]) -> Inflated {
-    let mut z = zune_inflate::zlib::ZlibDecoder::new(input);
+    let mut z = zune_inflate::DeflateDecoder::new(input);
     if let Ok(bytes) = z.decode_zlib() {
         return if bytes.len() <= output.len() {
             output[..bytes.len()].copy_from_slice(&bytes);
