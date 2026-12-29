@@ -36,3 +36,14 @@ montează **build-ul NOU direct**: Mohist curent + oxihybrid fin-final-15 + mods
 - live 25574: DESCHIS (public) · java = Mohist + oxihybrid agent · props 0.0.0.0 (public direct)
 - gate Rust: la următorul APPLY (rs-103 yml valid; bins din artefact 18003882022 + release)
 - pluginurile de pe VPS sunt încă vechi-pack (Towny/Cuantic/…) → SYNC cu cele 49 la APPLY următor
+
+## UPDATE 2026-12-29 — clarificarea de BAZĂ (întrebarea ownerului)
+
+- **Codul nostru nu se trage din Mohist**: 29 kerneluri Rust + jarul oxihybrid-core + poartă +
+  limbo = scrise de noi / adaptate din surse permisive (PROVEN-SCARA). Din afară vine DOAR
+  baza hibridă care încarcă mods+plugins.
+- **BAZA ACTUALĂ = Arclight 1.16.5 (1.0.25)**: bench-ul (hold) și kit-ul de deploy rulează
+  Arclight de la loop-urile cu pachetul ownerului (boot 68s/100 boti, probes verzi).
+- **Mohist = live-ul legacy** (D-012 din 27 dec) — merge, dar e EOL oficial (vândut ian 2025),
+  deci pe termen lung migrarea pe Arclight + bundle-ul nostru e drumul recomandat.
+- **De ce alegerea e sigură**: kernelurile nu știu de bază — baza e schimbabilă fără rescriere.
