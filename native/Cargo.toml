@@ -41,6 +41,10 @@ members = [
     # 341..753=limbo, restul=kick curat; varint read raw zero-alloc (idea
     # PicoLimbo MIT + Soulshale, codul nostru).
     "kernels/multiversion",
+    # nbt_tape (kernel #30): simdnbt (MIT, 4.30 GiB/s — cel mai rapid NBT din
+    # ecosistem, adoptat dupa comparatia BEST-OF-SCARA) verifica payload-urile
+    # NBT inainte de Java — garda anti-crash pentru clasa Mohist #1601.
+    "kernels/nbt_tape",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",

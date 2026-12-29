@@ -1,0 +1,13 @@
+[package]
+name = "oxihybrid-nbt-tape"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "NBT tape kernel: simdnbt (MIT, 4.30 GiB/s borrow — the fastest NBT parser in the Rust ecosystem) verifies chunk/level/entity NBT payloads before Java builds its tree. The crash guard for the hybrid 'entity tick causes crash server' class (Mohist #1601) and the 'best of' adoption the owner required."
+
+[dependencies]
+simdnbt = "0.6"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_nbt_tape"

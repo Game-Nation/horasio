@@ -9,6 +9,7 @@ on:
       - "native/kernels/ai_batch/**"
       - "native/kernels/physics_decide/**"
       - "native/kernels/hoppers/**"
+      - "native/kernels/nbt_tape/**"
   workflow_dispatch: {}
 jobs:
   test:
@@ -23,7 +24,7 @@ jobs:
         run: |
           set -o pipefail
           rc=0
-          cargo test --manifest-path native/Cargo.toml -p oxihybrid-ai-batch -p oxihybrid-physics-decide -p oxihybrid-hoppers --all-targets > /tmp/j.log 2>&1 || rc=$?
+          cargo test --manifest-path native/Cargo.toml -p oxihybrid-ai-batch -p oxihybrid-physics-decide -p oxihybrid-hoppers -p oxihybrid-nbt-tape --all-targets > /tmp/j.log 2>&1 || rc=$?
           echo "::notice title=rc::$rc"
           {
             echo "== JNI DIAG (loop 161) rc=$rc — compilare primei includeri reale ale jni.rs (ai/physics erau cod mort) =="

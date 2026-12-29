@@ -36,14 +36,23 @@ function startRedstoneProbe (bots, label) {
       const t0 = msSince(process.hrtime.bigint())
       let lampState = -1
       let litState = -1
-      let wakeLamp, wakeLit
+      let torchEcho = -1
+      let wakeLamp, wakeLit, wakeTorch
       const gotLamp = new Promise(r => { wakeLamp = r })
       const gotLit = new Promise(r => { wakeLit = r })
+      const gotTorch = new Promise(r => { wakeTorch = r })
       const onChange = packet => {
         if (!packet || !packet.location) return
         const p = packet.location
-        const at = p.x === lamp.x && p.y === lamp.y && p.z === lamp.z
-        if (!at) return
+        const atLamp = p.x === lamp.x && p.y === lamp.y && p.z === lamp.z
+        const atTorch = p.x === torch.x && p.y === torch.y && p.z === torch.z
+        if (atTorch && torchEcho === -1) {
+          torchEcho = packet.type
+          if (diagnostics < 8) { diagnostics++; console.log('REDSTONE_DIAG ' + JSON.stringify({ label, at: 'torch', state: packet.type })) }
+          wakeTorch()
+          return
+        }
+        if (!atLamp) return
         if (lampState === -1) {
           lampState = packet.type
           if (diagnostics < 8) { diagnostics++; console.log('REDSTONE_DIAG ' + JSON.stringify({ label, at: 'lamp', state: packet.type })) }
@@ -62,11 +71,18 @@ function startRedstoneProbe (bots, label) {
         stats.placed++
         await bot._client.write('block_place', { location: torchGround, direction: 1,
           heldItem: { blockId: 75 }, cursorX: 0.5, cursorY: 0.5, cursorZ: 0.5 })
+        await Promise.race([gotTorch, new Promise(r => setTimeout(r, 2500))])
+        if (torchEcho === -1) {
+          // split: torch never landed -> placement path broken (not redstone)
+          stats.failed++
+          console.log('REDSTONE_DIAG ' + JSON.stringify({ label, at: 'torch', state: 'NO_ECHO' }))
+          return
+        }
         await Promise.race([gotLit, new Promise(r => setTimeout(r, 5000))])
         if (litState !== -1) {
           stats.lit++
           const ms = Math.round(msSince(t0) * 100) / 100
-          console.log('REDSTONE_CONFIRM ' + JSON.stringify({ label, lampState, litState, ms }))
+          console.log('REDSTONE_CONFIRM ' + JSON.stringify({ label, lampState, litState, torchEcho, ms }))
         } else stats.failed++
       } catch (e) {
         stats.failed++
