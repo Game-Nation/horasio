@@ -1,0 +1,33 @@
+# jni-diag (loop 161): cargo test pe cele 3 kerneluri cu JNI nou activat
+# (ai_batch, physics_decide, hoppers) — log complet in #68 (modelul rs-165,
+# singurul canal garantat cand job-log API e gol).
+name: "jni-diag"
+on:
+  push:
+    paths:
+      - ".github/workflows/jni-diag.yml"
+      - "native/kernels/ai_batch/**"
+      - "native/kernels/physics_decide/**"
+      - "native/kernels/hoppers/**"
+  workflow_dispatch: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/rust-toolchain
+      - name: cargo test ai+physics+hoppers + logul complet in #68
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          set -o pipefail
+          rc=0
+          cargo test --manifest-path native/Cargo.toml -p oxihybrid-ai-batch -p oxihybrid-physics-decide -p oxihybrid-hoppers --all-targets > /tmp/j.log 2>&1 || rc=$?
+          echo "::notice title=rc::$rc"
+          {
+            echo "== JNI DIAG (loop 161) rc=$rc — compilare primei includeri reale ale jni.rs (ai/physics erau cod mort) =="
+            tail -120 /tmp/j.log
+          } > /tmp/body.md
+          gh issue comment 68 -R "$GITHUB_REPOSITORY" --body-file /tmp/body.md 2>&1 | tail -1 || echo "::warning::post #68 fail"
+          exit $rc
