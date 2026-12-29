@@ -144,3 +144,6 @@ mod tests {
         assert_eq!(decide_hoppers(&mut cd, &[0u8; 2], &mut [0u8; 1]), ERR_LEN);
     }
 }
+
+/// JNI surface (hoppersDecideAll) — same batch/fail-open contract as ai/physics.
+pub mod jni;
