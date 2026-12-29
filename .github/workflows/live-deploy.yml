@@ -71,18 +71,20 @@ jobs:
           echo "::notice title=arclight::$(du -m arclight.jar | cut -f1) MB sha256=$(sha256sum arclight.jar | cut -c1-24)..."
           head -c4 arclight.jar | grep -q PK || { echo "::notice title=arclight-bad::nu e jar"; exit 1; }
           # 3) props NOU curat: backend doar loopback, portul nostru, offline playeri, MOTD
-          printf "server-ip=127.0.0.1\nserver-port=25574\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
+          printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
           # 4) BOOT Arclight (prima pornire descarca bibliotecile Forge oficial)
           nohup "$JAVASRC" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1 &
           UP=0; for i in $(seq 1 90); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
+          tail -60 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
+          grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -40 >> "$HOME/deploy-last-report.txt"
           echo "::notice title=boot-tail::$(tail -6 live.log 2>/dev/null | tr '\n' '|' | cut -c1-700)"
           if [ "$UP" = "1" ]; then
             GT=bin/oxi-ping-gate
-            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
+            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
             sleep 2
-            nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
+            nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
             sleep 2
             echo "::notice title=gates::$(pgrep -af oxi-ping-gate | cut -c1-90 | tr '\n' ';')"
             echo "::notice title=ports-final::$(ss -tln 2>/dev/null | grep -E ':(25574|25580)' | tr '\n' ';')"
