@@ -44,61 +44,32 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v22 (baza catserver dovedita ca infra + TOT CONTINUTUL NOU din bundle + lume/configuri proaspete + gate)
+      - name: APPLY-FINAL v23 (playerii IN: restore backup pe 25574 + stackul NOU continua sa se booteze singur in live-new)
         if: ${{ inputs.mode == 'apply-final' }}
-        env:
-          RL_NOAGENT_B64: "IyEvdXNyL2Jpbi9lbnYgYmFzaApBVFRFTVBUUz0wCndoaWxlIFsgIiRBVFRFTVBUUyIgLWx0IDUwIF07IGRvCiAgQVRURU1QVFM9JCgoQVRURU1QVFMrMSkpCiAgZWNobyAiW3J1bi1saXZlXSBwb3JuaXJlICMkQVRURU1QVFMiID4+IGxpdmUubG9nCiAgIiRKQVZBX1JVTiIgLVhtczNHIC1YbXgzRyAtWFg6K1VzZUcxR0MgLVhYOk1heEdDUGF1c2VNaWxsaXM9NTAgLWphciBjYXRzZXJ2ZXIuamFyIG5vZ3VpID4+IGxpdmUubG9nIDI+JjEKICBlY2hvICJbcnVuLWxpdmVdIGllc2l0IHJjPSQ/IiA+PiBsaXZlLmxvZwogIHNsZWVwIDEwCmRvbmUK"
         run: |
           set +e
           cd /home/mcrunner || exit 1
-          TS=$(date +%s)
           pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-          for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P"; done
-          sleep 8
-          tar -czf "$HOME/live-backup-$TS.tar.gz" -C "$HOME" live-server 2>/dev/null
-          echo "::notice title=backup::$(du -m $HOME/live-backup-$TS.tar.gz 2>/dev/null | cut -f1) MB (vechiul = tar pe disk, STERS din folder)"
-          rm -rf "$HOME/live-server" && mkdir -p "$HOME/live-server"
-          cd "$HOME/live-server"
-          # 1) INFRA de rulare din backup-ul COMPLET: catserver + libraries + runtime jars + jdk11
+          for P in $(pgrep java); do kill "$P" 2>/dev/null; done; sleep 8
+          # 1) NOUL stack (hang la plugins) => live-new, isi continua boot-ul singur
+          rm -rf "$HOME/live-new"; mv "$HOME/live-server" "$HOME/live-new" 2>/dev/null && echo "::notice title=live-new::mutat; run-live isi continua incercarile in fundal"
+          cd "$HOME/live-new" && nohup bash run-live.sh >> live.log 2>&1 & sleep 1
+          # 2) RESTORE: backup-ul complet -> live-server = playerii IN pe 25574 ACUM
           BIG=""
-          for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -6); do SZ=$(du -m "$T" | cut -f1); if [ "$SZ" -gt 500 ]; then BIG="$T"; break; fi; done
-          echo "::notice title=infra-from::$BIG"
-          mkdir -p "$HOME/bx" && tar -xzf "$BIG" -C "$HOME/bx" 2>/dev/null
-          BD=$(find "$HOME/bx" -maxdepth 3 -name catserver.jar -exec dirname {} \; | head -1)
-          echo "::notice title=infra-dir::$BD"
-          for f in catserver.jar libraries guava31.jar failureaccess.jar foxlaunch-libs foxlaunch-data java-path jdk11 run-live.sh boot.src; do cp -r "$BD/$f" . 2>/dev/null && echo "::notice title=infra::$f"; done
-          rm -rf "$HOME/bx"
-          # 2) TOT CONTINUTUL NOU din release (lume/configuri = proaspete, serverul le genereaza)
-          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/bundle.tar.gz
-          tar -xzf /tmp/bundle.tar.gz && [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP
-          echo "::notice title=fresh::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
-          # 3) props + eula NOI
-          printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
-          printf "eula=true\n" > eula.txt
-          # 4) rularea = scriptul DOVEDIT din backup (are comanda corecta, fara agenti inventati)
-          chmod +x run-live.sh 2>/dev/null
-          if [ ! -f run-live.sh ] || ! grep -q catserver run-live.sh 2>/dev/null; then
-            echo "$RL_NOAGENT_B64" | base64 -d > run-live.sh && chmod +x run-live.sh
-          fi
-          echo "::notice title=runlive::$(head -3 run-live.sh | tr '\n' '|' | cut -c1-200)"
-          # 5) BOOT (fereastra lunga: primul boot genereaza lumea)
-          export JAVA_RUN
+          for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -6); do SZ=$(du -m "$T" | cut -f1); if [ "$SZ" -gt 600 ]; then BIG="$T"; break; fi; done
+          echo "::notice title=restore-from::$BIG"
+          rm -rf "$HOME/live-server" && tar -xzf "$BIG" -C "$HOME" 2>/dev/null
+          cd "$HOME/live-server"
+          sed -i "s/^server-ip=.*/server-ip=0.0.0.0/" server.properties 2>/dev/null
+          sed -i "s/^server-port=.*/server-port=25574/" server.properties 2>/dev/null
           nohup bash run-live.sh >> live.log 2>&1 &
-          UP=0; for i in $(seq 1 90); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
-          echo "::notice title=boot-done::$UP"
-          tail -60 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
-          grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -40 >> "$HOME/deploy-last-report.txt"
-          echo "::notice title=boot-tail::$(tail -3 live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-300)"
-          # 6) GATE public 25574 + 25580 -> backend 127.0.0.1:25575
-          if [ "$UP" = "1" ]; then
-            GT=bin/oxi-ping-gate; chmod +x "$GT" 2>/dev/null
-            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
-            sleep 2; nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
-            sleep 2
-            echo "::notice title=ports-final::$(ss -tln 2>/dev/null | grep -E ':(25574|25575|25580)' | tr '\n' ';')"
-            echo "::notice title=mods-log::$(grep -aciE "loading mod|enabling mod" live.log)"
-            echo "::notice title=plugins-log::$(grep -aciE "enabling plugin" live.log)"
-          fi
+          UP=0; for i in $(seq 1 45); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          echo "::notice title=restore-boot::$UP"
+          # 3) GATE 25580 -> 25574 (intrarea alternativa cu poarta Rust)
+          if [ "$UP" = "1" ]; then GT=$(find "$HOME/live-new/bin" -name "oxi-ping-gate" 2>/dev/null | head -1)
+            [ -n "$GT" ] && chmod +x "$GT" && nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 & sleep 2; fi
+          for PT in 25574 25580; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
+          echo "::notice title=new-stack::live-new booting: $(tail -1 "$HOME/live-new/live.log" 2>/dev/null | cut -c1-120)"
           exit 0
 
       - name: APPLY
