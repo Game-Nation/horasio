@@ -27,6 +27,17 @@ jobs:
           echo "::notice title=gate::$(pgrep -af oxi-ping-gate | head -1 | cut -c1-160)"
           exit 0
 
+      - name: LAYOUT probe (starea live + raportul deploy-ului)
+        if: ${{ inputs.mode == 'layout' }}
+        run: |
+          set +e
+          echo "::notice title=java-live::$(for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null; done | tr '\n' ';')"
+          echo "::notice title=ports::$(ss -tln 2>/dev/null | grep -E ':(25574|25580|25565|25575)' | tr '\n' ';')"
+          if [ -f "$HOME/deploy-last-report.txt" ]; then echo "::notice title=deploy-report::$(tr '\n' '|' < "$HOME/deploy-last-report.txt" | cut -c1-1300)"; fi
+          if [ -f "$HOME/live-server/live.log" ]; then echo "::notice title=live-tail::$(tail -10 "$HOME/live-server/live.log" 2>/dev/null | tr '\n' '|' | cut -c1-1100)"; fi
+          echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
+          exit 0
+
       - name: APPLY-FINAL v10 (PUR-NOU - wipe TOTAL, bundle rust-max + Arclight oficial, NIMIC vechi)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
