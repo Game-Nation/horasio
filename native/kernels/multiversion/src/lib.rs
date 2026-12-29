@@ -50,14 +50,12 @@ pub fn map_protocol(p: i32) -> i32 {
 /// body = [protocol VarInt][server-host string][port u16][next-state VarInt].
 /// Returns the protocol, or negative on garbage (fail-open: gate uses vanilla).
 pub fn read_protocol(body: &[u8]) -> i32 {
-    let mut off = 0usize;
     let mut value: u32 = 0;
-    for shift in (0..32).step_by(7) {
+    for (off, shift) in (0..32).step_by(7).enumerate() {
         if off >= body.len() {
             return ERR_LEN;
         }
         let b = body[off];
-        off += 1;
         value |= ((b & 0x7F) as u32) << shift;
         if b & 0x80 == 0 {
             return value as i32;
