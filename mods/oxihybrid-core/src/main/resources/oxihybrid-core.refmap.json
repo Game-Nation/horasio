@@ -4,6 +4,15 @@
       "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
         "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
       },
+      "ro/oxihybrid/core/mixin/HopperTickMixin": {
+        "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
+      },
+      "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
+        "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
+      },
+      "ro/oxihybrid/core/mixin/MobAiStepMixin": {
+        "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
+      },
       "ro/oxihybrid/core/mixin/NetworkCompressMixin": {
         "Lnet/minecraft/network/NettyCompressionEncoder;": "Lnet/minecraft/network/NettyCompressionEncoder;",
         "Lnet/minecraft/network/NettyCompressionEncoder;func_179299_a(I)V": "Lnet/minecraft/network/NettyCompressionEncoder;func_179299_a(I)V"
@@ -24,6 +33,15 @@
     "searge": {
       "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
         "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
+      },
+      "ro/oxihybrid/core/mixin/HopperTickMixin": {
+        "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
+      },
+      "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
+        "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
+      },
+      "ro/oxihybrid/core/mixin/MobAiStepMixin": {
+        "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
       },
       "ro/oxihybrid/core/mixin/NetworkCompressMixin": {
         "Lnet/minecraft/network/NettyCompressionEncoder;": "Lnet/minecraft/network/NettyCompressionEncoder;",
@@ -46,6 +64,15 @@
   "mappings": {
     "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
       "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
+    },
+    "ro/oxihybrid/core/mixin/HopperTickMixin": {
+      "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
+    },
+    "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
+      "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
+    },
+    "ro/oxihybrid/core/mixin/MobAiStepMixin": {
+      "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
     },
     "ro/oxihybrid/core/mixin/NetworkCompressMixin": {
       "Lnet/minecraft/network/NettyCompressionEncoder;": "Lnet/minecraft/network/NettyCompressionEncoder;",

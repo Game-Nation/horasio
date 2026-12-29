@@ -1,12 +1,21 @@
 {
-  "required": false,
-  "minVersion": "0.8",
-  "package": "ro.oxihybrid.core.mixin",
-  "compatibilityLevel": "JAVA_8",
-  "refmap": "oxihybrid-core.refmap.json",
-  "mixins": [],
   "client": [],
+  "compatibilityLevel": "JAVA_8",
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "minVersion": "0.8",
+  "mixins": [
+    "ChunkListReuseMixin",
+    "NetworkCompressMixin",
+    "PacketDeflateMixin",
+    "PlayerTrackingSetMixin",
+    "VoxelShapeSweepMixin",
+    "LivingEntityPhysicsMixin",
+    "MobAiStepMixin",
+    "HopperTickMixin"
+  ],
+  "package": "ro.oxihybrid.core.mixin",
+  "refmap": "oxihybrid-core.refmap.json",
+  "required": false
 }
