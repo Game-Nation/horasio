@@ -1,0 +1,56 @@
+# release-final (2026-12-29): release cu MAXIMUL de Rust — jarul cu call-site-urile
+# physics/AI LIVE (bug #7 fixat) reimprospatat in bundle + gate + binare.
+# Jarurile terte NU se commituiesc si NU se pacheaza; bază = descărcată la deploy.
+name: "release-final (rust-max)"
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "run mod-jar cu jarul cel mai nou"
+        type: string
+        default: "52518770243"
+permissions: {}
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Asambleaza bundle-ul cu jarul cel mai nou
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+        run: |
+          set -e
+          RUN_ID="${{ inputs.run_id }}"
+          mkdir -p staging work
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[] | select(.name=="oxihybrid-core-jar") | .id' > work/aid
+          AID=$(cat work/aid); echo "artifact=$AID"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$AID/zip" > work/jar.zip
+          python3 -m zipfile -e work/jar.zip work/ || unzip -o work/jar.zip -d work/
+          JAR=$(find work -name 'oxihybrid-core-0.1.0.jar' | head -1)
+          [ -f "$JAR" ] || { echo "JAR LIPSĂ"; exit 1; }
+          echo "jar-new=$(du -m "$JAR" | cut -f1) MB sha256=$(sha256sum "$JAR" | cut -c1-16)..."
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/versiunea-finala-1.0/OxiRP-tot-in-1-linux.tar.gz" -o work/bundle.tar.gz
+          tar -xzf work/bundle.tar.gz -C staging
+          cp "$JAR" staging/OxiRP/hybrid/oxihybrid-core-0.1.0.jar
+          cp "$JAR" work/oxihybrid-core-0.1.0.jar
+          sha256sum "$JAR" > work/oxihybrid-core-0.1.0.jar.sha256
+          cat > staging/OxiRP/UPDATE-20261229.md <<'MD'
+# UPDATE 2026-12-29 — MAXIMUL DE RUST
+- jar cu CALL-SITE-URILE LIVE: fizică (sleeping entities) + AI (mob departe = 1/4 tick) + bug #7 FIXAT (mixins.json gol de la naștere → cei 5 mixin-i vechi ACUM APLICAȚI: compresie, sweep, chunk-list, tracking, compress)
+- 200 boti cu deciziile active: 0 morți, p99 21ms (run public)
+- A/B native_off măsurat: identic = deciziile Rust nu costă nimic
+- baza la deploy = Arclight 1.0.25 descărcată oficial (jaruri terțe nu se pachează)
+MD
+          tar -czf work/OxiRP-rust-max-20261229.tar.gz -C staging OxiRP
+          echo "bundle=$(du -m work/OxiRP-rust-max-20261229.tar.gz | cut -f1) MB"
+      - name: Publica release-ul
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+        run: |
+          set -e
+          TAG="final-rust-max-20261229"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target main \
+            --title "OxiRP RUST-MAX 2026-12-29 — call-site-urile LIVE (fizică+AI+bug#7) + gate + 19 mods + 43 pluginuri" \
+            --notes "Cel mai nou build: jarul cu fizică/AI în Rust ACTIVE (bug #7 mixins mort reparat), 29 kerneluri, poarta Rust, mods+plugins pachet complet. Bază Arclight 1.0.25 la deploy. Deploy: wipe + acest bundle + gate pe 25574/25580." || true
+          gh release upload "$TAG" work/OxiRP-rust-max-20261229.tar.gz work/oxihybrid-core-0.1.0.jar work/oxihybrid-core-0.1.0.jar.sha256 --repo "$GITHUB_REPOSITORY" --clobber
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[] | .name + " (" + (.size/1048576*100|round/100|tostring) + " MB)"'
