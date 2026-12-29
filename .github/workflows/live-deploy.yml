@@ -90,12 +90,13 @@ jobs:
           echo "::notice title=java-live::$(for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null; done | tr '\n' ';')"
           echo "::notice title=ports::$(ss -tln 2>/dev/null | grep -E ':(25574|25580|25565)' | tr '\n' ';')"
           if [ -f /tmp/bundle.tar.gz ]; then
-  tar -xzOf /tmp/bundle.tar.gz OxiRP/README-TOT-IN-1.md 2>/dev/null | head -50 > /tmp/readme.txt
-  echo "::notice title=readme::$(tr '\n' '|' < /tmp/readme.txt | cut -c1-1500)"
-  echo "::notice title=serverish::$(tar -tzf /tmp/bundle.tar.gz | grep -E "server|run|start|eula|arclight|libraries|properties" | head -25 | tr '\n' '|')"
-  echo "::notice title=plugins::$(tar -tzf /tmp/bundle.tar.gz | grep -cE 'plugins/.*\.jar')"
-  echo "::notice title=modscount::$(tar -tzf /tmp/bundle.tar.gz | grep -cE 'mods/.*\.jar')"
-else echo "::notice title=bundle-list::MISSING-re-download"; fi
+            echo "::notice title=readme::$(tar -xzOf /tmp/bundle.tar.gz OxiRP/README-TOT-IN-1.md 2>/dev/null | tr '\n' '|' | cut -c1-1400)"
+            echo "::notice title=serverish::$(tar -tzf /tmp/bundle.tar.gz | grep -E '(server|run|start|eula|arclight|libraries|properties)' | head -25 | tr '\n' '|')"
+            echo "::notice title=plugins::$(tar -tzf /tmp/bundle.tar.gz | grep -cE 'plugins/.*\.jar')"
+            echo "::notice title=modscount::$(tar -tzf /tmp/bundle.tar.gz | grep -cE 'mods/.*\.jar')"
+          else
+            echo "::notice title=bundle-list::MISSING-re-download"
+          fi
           exit 0
 
       - name: APPLY
