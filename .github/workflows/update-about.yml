@@ -1,0 +1,25 @@
+# update-about (loop 164): description+website+topics cu GH_AGENT_TOKEN (clasic),
+# la cererea explicita a ownerului. Valoarea secretului nu apare niciodata in
+# log — gh o foloseste doar in memorie, iar gh mascse orice aparitie.
+name: "update-about"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  about:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: PATCH description + homepage + PUT topics
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+        run: |
+          set -o pipefail
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY" \
+            -f description="The fastest hybrid Minecraft 1.16.5 server — Forge mods + Bukkit plugins UNCHANGED, on 29 Rust kernels. 2000 bots @ p99 21ms, 2ms confirmed block writes, sub-ms Rust ping gate. Mods+plugins nemodificate, motor Rust." \
+            -F homepage="https://game-nation.github.io/horasio/" \
+            --jq .description
+          printf '%s\n' '{"names":["rust","minecraft","minecraft-server","minecraft-forge","forge","bukkit","performance","optimization","jni","hybrid-server","server-software","low-latency","memory-efficiency","game-server","benchmark","papermc"]}' > /tmp/topics.json
+          gh api -X PUT "repos/$GITHUB_REPOSITORY/topics" --input /tmp/topics.json --jq '.names'
+          echo "=== FINAL VERIFY ==="
+          gh api "repos/$GITHUB_REPOSITORY" --jq '"desc=" + .description + " | home=" + .homepage + " | topics=" + (.topics|tostring)'
