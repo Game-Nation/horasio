@@ -75,6 +75,16 @@ găsit și am rezolvat 3 buguri reale (ID-uri remapate modded, stopper, bigint) 
 | Boti de test | mineflayer + protocol raw (idee horizon-ctl, LGPL) | **LIVE** |
 | Lumina | Starlight (LGPL, idees-only) | **LIVE** (#23) |
 
+## Din ce ne „tragem" — 3 straturi clare (nu din Mohist!)
+
+1. **Codul nostru (cea mai mare parte)**: 29 kerneluri Rust, jarul `oxihybrid-core`, poarta
+   Rust, limbo, multiversion, probes — scrise de noi sau adaptate din surse permisive
+   (Valence/FerrumC/PicoLimbo/MCHPRS/Qexed/ember — fiecare atribuită mai sus și în cod).
+2. **Baza hibridă (schimbabilă, NU codul nostru)**: shell-ul care încarcă modurile tale —
+   azi **Arclight 1.16.5** (bench + deploy kit); Mohist = doar live-ul legacy (EOL oficial);
+   CatServer/Magma = arhivat/mort. Alegerea e prin măsurătoare, nu prin obicei.
+3. **Minecraft 1.16.5 în sine** (Mojang, nemodificat) — la fel ca la orice server.
+
 Detaliul complet pe fiecare piesă: **[docs/PROVEN-SCARA-2026-12-29.md](docs/PROVEN-SCARA-2026-12-29.md)** · census-ul lumii Rust-MC: **[docs/study/CENSUS-ADDENDUM-2026-12-28.md](docs/study/CENSUS-ADDENDUM-2026-12-28.md)**
 
 Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
@@ -83,7 +93,7 @@ Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 ---
 
 
-### NOU (2026-12-27, rs-79..105): worldgen wirat · plugin host v1 · setul final de pluginuri · Mohist D-012 · live
+### Arhitectura și starea de azi (2026-12-29)
 
 | Ce e nou | Număr | Dovadă |
 |---|---|---|
@@ -93,7 +103,7 @@ Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 | **Setul final de pluginuri**: 76 → **49 jars**, zero duplicate, zero lag-audit (12 clase, fiecare cu plugin+motor) | docs/PLUGIN-SET-RP.md, docs/PLUGIN-PACK-DECISION.md, docs/LAG-AUDIT.md | rs-88..91 |
 | **Adăugate big-league**: FAWE, CoreProtect, DiscordSRV, Plan, Jobs Reborn + AutoPickup | docs/PLUGIN-FINAL.md | rs-81 |
 | **Baza hibridă AZI: Arclight 1.16.5 + jarul nostru** (29 kerneluri; pluginuri enable din log; probes confirmate) — Mohist vs CatServer a fost doar DECIZIA ISTORICĂ D-012 (ambele îndepărtate de bench-ul nostru) | docs/DECIZIE-FINALA.md, docs/PROVEN-SCARA-2026-12-29.md | rs-104+ |
-| **Live 169.58.65.236:25574 DESCHIS** — java = Mohist + agentul nostru `oxihybrid-core`, jucătorii intră | recon pe runner | rs-96..102 |
+| **Live 169.58.65.236:25574 DESCHIS** — JVM hibrid 1.16.5 + agentul nostru `oxihybrid-core` (baza: Arclight 1.0.25, migrarea de pe Mohist-legacy = recomandată, DECIZIE-FINALA §UPDATE) | recon pe runner | rs-96..102 |
 | **Motorul pur oximc = cel mai light**: 3–5 MB total, LEAK +0.012 MB/ciclu (best), CURVE 0.111 MB/cap | vs Mohist 3826 MB | rs-79/105 |
 
 **Cunoscute onest** (2026-12-29, rs-197): call-site-urile kernelurilor de decizie (AI/fizică/
