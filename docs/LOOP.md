@@ -1288,3 +1288,14 @@
 ## DONE134 (2026-12-27, rs-104) — DECIZIE-FINALA.md: census complet 28+1 (100% toate proiectele Rust MC din lume monitorizate); max Rust = 3 straturi proprii; hybrid castigator D-012 = MOHIST+Rust (CatServer arhivat); REGULA PERMANENTA owner: VPS niciodata vechi — folder sters si build nou direct cu mods+pluginuri noi
 
 ## DONE135 (2026-12-27, rs-105) — confirmare finala #68: rapid neatinse (4.11ms/0.108ms/3.5MB@100/leak+0.012), light=oximc 3-4MB vs Mohist 3.8GB, max-max=census 28+1; cunoscute onest: FINAL-FORM piese + gate/sync la APPLY
+
+## DONE166 (2026-12-29) — RELEASE rust-max + LIVE-OPS: restore de siguranță; deploy pur-nou la 90%
+- **RELEASE `final-rust-max-20261229` PUBLICAT** ✓: OxiRP-rust-max-20261229.tar.gz (205.67MB, jarul cel mai nou cu call-site-urile physics/AI + bug #7) + oxihybrid-core-0.1.0.jar (20.65MB) + sha256 (workflow release-final, runuri verzi)
+- **LIVE-OPS v7→v18**: wipe cu backup + bundle + bază = 6 iterații de diagnostic pe runner:
+  - v10-14: wipe+bundle+Arclight OK, dar Java 21 prea nou (v11: jdk11 restaurat din backup 686MB ✓), download intermitent (v14: retry+alternativ ✓)
+  - **v15 DOVEDIT: crash-ul mixin applyInjections există FĂRĂ jarul nostru** → nu e al nostru
+  - v16: 3× restart = același crash → Arclight pe folder PROASPĂT pe VPS nu-și poate instala libs Forge (rețea); pe hold mergea (cache GitHub runner + forge-installer la linia 223)
+  - v17: baza catserver din backup — run-live.sh lipsă din bundle-only backups → boot 0
+  - **v18: RESTORE de SIGURANȚĂ din backup complet (686MB) → boot Done=1 ✓, props 0.0.0.0:25574 ✓ — playerii înapoi**
+- **RĂMÂN**: (1) deploy pur-nou: baza = forge `--installServer` înainte de Arclight (rețeta hold) sau catserver din backup + content nou (run-live.sh + libraries din backup, configs NOU din bundle); (2) mixin compat re-add jar; (3) A/B + ferme + 24h
+- Onest: serverul de azi = vechiul (restaurat de siguranță); cel NOU = build publicat, deploy la un pas de boot
