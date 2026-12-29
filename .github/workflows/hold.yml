@@ -131,6 +131,10 @@ on:
         description: "1 = BOT_PLACE_PROBE: botul PUNE blocuri reale cu confirmare server + latenta p50/p95 (testul suprem de lag la gameplay write)"
         type: string
         default: ""
+      redstone_probe:
+        description: "1 = one bot per shard builds a lamp+torch circuit and waits for the server to light it (redstone end-to-end on the hybrid)"
+        type: string
+        default: ""
       action_probe:
         description: "1 = BOT_ACTION_PROBE: botul SPARGE blocuri naturale cu ack server (action_probe existent)"
         type: string
@@ -652,6 +656,7 @@ jobs:
           export HOLD_DIAG_STALL="${{ inputs.diag_stall || '0' }}"
           export HOLD_DIAG_CLIENT="${{ inputs.diag_client || '' }}"
           export BOT_PLACE_PROBE="${{ inputs.place_probe || '0' }}"
+          export BOT_REDSTONE_PROBE="${{ inputs.redstone_probe || '0' }}"
           export BOT_ACTION_PROBE="${{ inputs.action_probe || '0' }}"
           export HOLD_ALLOW_FLIGHT="${{ inputs.allow_flight || '0' }}"
           if [ "${{ inputs.native_off || '0' }}" = "1" ]; then export OXIHYBRID_DISABLE=1; fi
@@ -749,7 +754,7 @@ jobs:
                 echo "-- diag boti (ce cauta acum):";
                 grep -hE "ACTION_ACK_DIAG|ACTION_CHANGE_DIAG|ACTION_ERROR" "$f" | head -20;
                 grep -hE "PLACE_CONFIRM" "$f" | head -12;
-                grep -hE "ACTION_ATTEMPT|PLACE_ATTEMPT" "$f" | head -12;
+                grep -hE "ACTION_ATTEMPT|PLACE_ATTEMPT|REDSTONE_CONFIRM|REDSTONE_PROBE|REDSTONE_DIAG|REDSTONE_ERROR" "$f" | head -12;
                 echo "-- stats:";
                 grep -hE "PLACE_PROBE|ACTION_PROBE|HELD|SERVER-REFUSED|BOTS-DIED|keepalive_gap_max_ms|Can.t keep up|Running [0-9]+ms behind|overloaded|Done \([0-9.]+s\)" "$f" | tail -200;
                 grep -aE "HELD|SERVER-REFUSED|BOTS-DIED|Can.t keep up|Running [0-9]+ms behind|overloaded|procese" srv/mf/hold-run.txt 2>/dev/null | tail -12; } > /tmp/probes.md

@@ -10,6 +10,7 @@ const { installFrameDiagnostic } = require('./frame_diagnostic')
 const { motionRandom } = require('./seeded_random')
 const { startActionProbe } = require('./action_probe')
 const { startPlaceProbe } = require('./place_probe')
+const { startRedstoneProbe } = require('./redstone_probe')
 const { startResourceMonitor } = require('./resource_monitor')
 
 // A SHARD PREFIX, BECAUSE THE SERVER REJECTS DUPLICATE NAMES.
@@ -516,6 +517,7 @@ function stopMotion () {
     const end = Date.now() + HOLD
     const stopActionProbe = process.env.BOT_ACTION_PROBE === '1' ? startActionProbe(bots, label) : null
     const stopPlaceProbe = process.env.BOT_PLACE_PROBE === '1' ? startPlaceProbe(bots, label) : null
+    const stopRedstoneProbe = process.env.BOT_REDSTONE_PROBE === '1' ? startRedstoneProbe(bots, label) : null
     if (MOTION !== 'idle') {
       startMotion(bots, MOTION)
       console.log('MOTION ' + MOTION + ' on ' + bots.length + ' bots')
@@ -529,6 +531,7 @@ function stopMotion () {
     holding = false
     if (stopActionProbe) { typeof stopActionProbe === 'function' ? stopActionProbe() : stopActionProbe.stop() }
     if (stopPlaceProbe) { typeof stopPlaceProbe === 'function' ? stopPlaceProbe() : stopPlaceProbe.stop() }
+    if (stopRedstoneProbe) { typeof stopRedstoneProbe === 'function' ? stopRedstoneProbe() : stopRedstoneProbe.stop() }
     stopMotion()
 
     const here = bots.filter(b => b.oxiSpawned && !b.endedEarly).length

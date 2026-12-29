@@ -298,6 +298,17 @@ public final class NativeLibrary {
     public static final int PH_O_SLEEP = 2;
     public static final int PH_O_STAGGER = 4;
     /** One physics decision pass; asleepFor is updated in place. */
+    // Hoppers (#27): vanilla 8-tick cooldown, pull-priority, push fallback.
+    public static final int HOPPER_COOLDOWN = 8;
+    public static final int H_CAN_PULL = 1;
+    public static final int H_CAN_PUSH = 2;
+    public static final int HO_O_PULL = 1;
+    public static final int HO_O_PUSH = 2;
+    public static final int HO_O_IDLE = 4;
+
+    public static native int hoppersDecideAll(int[] cooldown, byte[] can,
+        byte[] out, int n);
+
     public static native int physicsDecideAll(byte[] flags, int[] asleepFor,
                                               long tick, byte[] out, int n);
 }
