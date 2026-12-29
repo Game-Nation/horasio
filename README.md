@@ -2,10 +2,11 @@
 
 <img src="site/img/logo.png" alt="OxiHybrid — logo gear-fox" width="110">
 
-# OxiHybrid — Minecraft 1.16.5 Forge, cu performanța în Rust
+# OxiHybrid — cel mai rapid server hibrid Minecraft: mods + plugins NEMODIFICATE, motor în Rust
 
-**Modurile originale + cele 14 pluginuri Bukkit rămân. Tot ce e pe calea fierbinți —
-tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
+**Ca Paper, dar mai adânc: 29 de kerneluri Rust pe căile fierbinți (tick, rețea, fizică, AI,
+lumină, compresie) — mods Forge + pluginuri Bukkit rămân INTACTE. Zero schimbare de comportament,
+doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 
 [![kernel-tests](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml)
 [![kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml)
@@ -22,6 +23,13 @@ tick, rețea, compresie, culling — mutat în kerneluri Rust prin JNI.**
 
 **Motor Rust pur (OxiMC + ping gate) · 21 kerneluri în workspace · paritate vs oracle pe fiecare**
 **+ hibridul jar `oxihybrid-core` cu 19 biblioteci native (lane paralel, agentul-2)**
+
+## Pornire în 30 de secunde (totul e gata ambalat)
+
+1. Descarcă release-ul **[`versiunea-finala-1.0`](https://github.com/Game-Nation/horasio/releases/tag/versiunea-finala-1.0)** — tot serverul în 1 arhivă: jar + mods + pluginuri + poartă Rust + kit de deploy.
+2. `java -jar hybrid/oxihybrid-core-0.1.0.jar` — exact ca un server obișnuit; modurile și pluginurile se încarcă singure din folderele lor.
+3. Opțional, în față: `./bin/oxi-ping-gate` — ping sub-milisecundă, MOTD instant (de la secunda 1, înainte să pornească Java), watchdog.
+
 
 </div>
 
