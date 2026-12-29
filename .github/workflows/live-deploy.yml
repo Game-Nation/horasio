@@ -58,7 +58,13 @@ jobs:
           if [ -d "$HOME/live-new" ]; then mv "$HOME/live-new" "$HOME/live-server"; else echo "::notice title=live-new-missing::reconstruim din release"; fi
           cd "$HOME/live-server"
           [ -f arclight.jar ] || { curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/b.tar.gz; tar -xzf /tmp/b.tar.gz 2>/dev/null; [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP; }
-          sed -i "s/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25575/" server.properties 2>/dev/null
+          if [ ! -f arclight.jar ]; then
+            for T in 1 2 3; do curl -fsSL --retry 2 --connect-timeout 20 "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar" -o arclight.jar 2>/dev/null && [ -s arclight.jar ] && head -c4 arclight.jar | grep -q PK && break; sleep 5; done
+          fi
+          echo "::notice title=arclight-jar::$(du -m arclight.jar 2>/dev/null | cut -f1) MB"
+          printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
+          printf "eula=true\n" > eula.txt
+          echo "::notice title=stack2::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)" 
           chmod +x run-live.sh bin/* 2>/dev/null
           # 2b) INFRA asigurata: jdk11 din backup (runtime) + run-live.sh scris de noi (no-agent)
           if [ ! -x "$HOME/live-server/jdk11/bin/java" ]; then
