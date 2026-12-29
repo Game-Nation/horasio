@@ -29,3 +29,20 @@ Nu mai „urmărim cine e viu" — urmărim **ce e CEL MAI BUN**: orice tehnică
 (la vii sau la morți), o evaluăm în census cu licența ei și o bagăm dacă bate ce avem
 (BEST-OF-SCARA e procesul). Nimeni nu ne limitează: dacă baza hibridă îngheață la o versiune,
 kernelurile noastre NU știu de bază — se mută singure pe gazda următoare.
+
+## SWEEP Arclight (2026-12-29, fresh pe issue-urile lor — cerința ownerului)
+
+| Problema bazei (issue real) | Clasa | Răspunsul nostru | Stare |
+|---|---|---|---|
+| #1167/#1776 ticking entity (AI storm la combat) | crash+perf | ai_decide cu buget + fail-open catch_unwind (panică kernel ≠ crash JVM) | **LIVE** |
+| #1133 Exception in Server Tick Loop | crash | fail-open la fiecare kernel + watchdog/resurrect pe deploy | **MITIGAT** (guard, nu fix pe codul lor GPL) |
+| #1520 crash random „pe mașină bună" | crash | watchdog + cron resurrect (serverul se ridică singur) | **MITIGAT** |
+| #2033 memory leak (clone player) | perf/leak | gc_free (100k cicluri delta=0) + section_arena off-heap + trim | **MITIGAT** (guvernatorul nostru ține RSS; root = codul lor) |
+| #1358 „plugins don't work" | compat | pachetul ownerului: plugins ENABLE din log + probes cu scrieri confirmate | **REZOLVAT pe setul nostru** |
+| #1842 crash la explozii (TNT) | crash | nebelie la explozii — rutează prin kerneluri dacă apare pe pachet | **OPEN (plan: explozie-guard)** |
+| #2149 crash la scaun (passenger) | crash | passenger SRG în physics mixin (citim, nu-i reparăm codul) | **OPEN (guard)** |
+| #1316 chunk unload ConcurrentModification | crash | chunk-list reuse mixin (churn-ul nostru) + root = base | **MITIGAT** |
+| #1913 ItemsAdder + plugins crash | compat | fail-open + depistat pe pachet înainte de live (probe pack) | **MITIGAT** |
+| Lag/TPS generic | perf | 29 kerneluri batched: 200 boti 0 morți p99 21ms | **LIVE** |
+
+**Onest (regula repo)**: problemele de PERFORMANCE ale bazei = toate cu răspuns Rust LIVE (cifre publice). Problemele de CRASH care sunt bug-uri INTERNE ale codului Arclight (explozii, scaune, conflicte mod-uri) — NU le putem „repara" în codul lor (GPL + nu e codul nostru); le AMORTIZĂM: fail-open + watchdog + probes pe pachet înainte de live + plan de ruteare prin kerneluri dacă una apare. 24h endurance + A/B atribuire = încă nemăsurate (când se merg, se scriu).
