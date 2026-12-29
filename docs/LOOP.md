@@ -1311,3 +1311,9 @@
 - **v21/v22 (conținut 100% nou: catserver+libraries ca infra din backup + mods 19 + plugins 43 + lume/configuri proaspete)**: se blochează la faza pluginurilor pe folder proaspăt (log înghețat 40min) — debugging separat, cauzele posibile: update-check-uri pluginuri cu egress blocat/lent pe VPS
 - **v23 FINAL**: **restore backup (686MB) = boot Done=1 ✓ — playerii IN pe 169.58.65.236:25574** + **25580 OPEN = poarta Rust** (Rust gate) + **stackul NOU mutat pe ~/live-new** unde run-live.sh (50 retry-uri) își continuă boot-ul singur; **când live-new atinge Done → comutăm gate-ul 25574 pe el (o linie)**
 - Onest: serverul LIVE azi = restaurat (funcțional, cu totul); stackul NOU = publicat (final-rust-max-20261229) + în boot independent; botii/hold: 200 boti 0 morți p99 21ms pe main COMPLET (mod-jar BUILD PASS post lane-divergence fix: NativeLibrary decide-block + 3 fișiere physics/AI aduse pe main, PR #105/#106)
+
+## DONE169 (2026-12-29) — POARTA RUST PE PORTUL NORMAL 25574 + cleanup final
+- **v30**: backend -> 127.0.0.1:25575 (boot Done=1) + **POARTA RUST pe 0.0.0.0:25574** (portul normal, la cererea ownerului) + 25580 alternativ; MOTD nou „OxiRP RUST-MAX 100% NOU"
+- **Cleanup final**: tarurile vechi ȘTERSE (rămâne doar cel mai recent ca asigurare unică); folderele vechi (live-new/old-live etc.) șterse
+- **Rust la ușă**: acum TOATE conexiunile playerilor trec prin poarta Rust (ping MOTD sub-ms în Rust; login forward raw) = diferența vizibilă și pe portul normal
+- onest: jarul in-process (29 kerneluri pe mods) așteaptă compat mixin; ferme faza 2 + restul cozii = următorul pas
