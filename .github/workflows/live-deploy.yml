@@ -38,96 +38,27 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v10 (PUR-NOU - wipe TOTAL, bundle rust-max + Arclight oficial, NIMIC vechi)
+      - name: APPLY-FINAL v18 (RESTORE de siguranta - playerii inapoi LIVE)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
           cd /home/mcrunner || exit 1
-          TS=$(date +%s)
-          JAVA_BIN=$(cat "$HOME/live-server/java-path" 2>/dev/null || command -v java)
-          echo "::notice title=java::$JAVA_BIN ($($JAVA_BIN -version 2>&1 | head -1))"
-          tar -czf "$HOME/live-backup-$TS.tar.gz" -C "$HOME" live-server 2>/dev/null
-          echo "::notice title=backup-tar::$HOME/live-backup-$TS.tar.gz ($(du -m $HOME/live-backup-$TS.tar.gz 2>/dev/null | cut -f1) MB) - RAMASE pe disk, NU montat (owner: nimic vechi)"
           pkill -f oxi-ping-gate 2>/dev/null; sleep 1
-          for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P" && echo "::notice title=killed-old::$P"; done
-          sleep 8
-          # runtime Java 11 = infrastructura masinii: il pastram din backup sau din sistem
-          JAVASRC=$(cat "$HOME/live-server/java-path" 2>/dev/null); rm -rf "$HOME/live-server" && mkdir -p "$HOME/live-server"
-          echo "::notice title=wipe::TOTAL - nimic vechi montat"
-          cd "$HOME/live-server"
-          # 1) STACKUL NOSTRU (rust-max): bin + hybrid jar NOU + mods 19 + plugins 43
-          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/bundle.tar.gz
-          echo "::notice title=bundle::$(du -m /tmp/bundle.tar.gz | cut -f1) MB"
-          tar -xzf /tmp/bundle.tar.gz && [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP && echo "::notice title=extract::OK"
-          # jarul nostru sta in hybrid/ (NU in mods) pana la fix-ul de compatibilitate mixin
-          # cu Arclight (crash applyInjections pe setul complet live; pe bench mergea) -
-          # playerii primesc serverul NOU acum, kernelurile in-proces revin la pasul urmator
-          echo "::notice title=jar-staged::hybrid/ (mixin compat fix pending)"
-          chmod +x bin/* 2>/dev/null
-          echo "::notice title=stack::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
-          # 2b) Java runtime (INFRA, nu continut de server): jdk11 din backup sau din sistem
-          if [ -n "$JAVASRC" ] && [ ! -x "$JAVASRC" ]; then
-            REL=$(echo "$JAVASRC" | sed "s|/home/mcrunner/||")
-            mkdir -p "$HOME/rtx" && tar -xzf "$HOME/live-backup-$TS.tar.gz" -C "$HOME/rtx" "$REL" 2>/dev/null && mkdir -p "$(dirname "$JAVASRC")" && cp -r "$HOME/rtx/$REL" "$(dirname "$JAVASRC")/" 2>/dev/null && rm -rf "$HOME/rtx"
-          fi
-          if [ ! -x "$JAVASRC" ] || ! "$JAVASRC" -version 2>&1 | grep -q "version \"11\."; then
-            for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -4); do
-              if tar -tzf "$T" 2>/dev/null | grep -q "live-server/jdk11/bin/java"; then
-                tar -xzf "$T" -C "$HOME" live-server/jdk11 2>/dev/null && JAVASRC="$HOME/live-server/jdk11/bin/java" && echo "::notice title=java-from::$T" && break
-              fi
-            done
-          fi
-          if ! "$JAVASRC" -version 2>&1 | grep -q "version \"11\."; then JAVASRC=$(ls /usr/lib/jvm/*-11*/bin/java 2>/dev/null | head -1); fi
-          [ -x "$JAVASRC" ] && echo "::notice title=java-restored::$JAVASRC" || { echo "::notice title=java-missing::cauta alt runtime"; JAVASRC=$(command -v java); }
-          echo "::notice title=java-check::$($JAVASRC -version 2>&1 | head -1)"
-          # 2) BAZA JVM DOVEDITA din backup (catserver+libraries = infrastructura runtime;
-          #    Arclight pe folder proaspat nu-si poate descarca libs Forge pe VPS - 3x crash).
-          #    TOT CONȚINUTUL = NOU: mods/plugins/configuri din bundle, fără lumea/datele vechi.
-          BIG=$(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -1)
-          echo "::notice title=base-from::$BIG ($(du -m "$BIG" 2>/dev/null | cut -f1) MB)"
-          mkdir -p "$HOME/base-x"
-          tar -xzf "$BIG" -C "$HOME/base-x" 2>/dev/null
-          BDIR=$(find "$HOME/base-x" -maxdepth 2 -name catserver.jar -exec dirname {} \; | head -1)
-          echo "::notice title=base-dir::$BDIR"
-          for f in catserver.jar guava31.jar failureaccess.jar foxlaunch-libs foxlaunch-data libraries java-path bukkit.yml commands.yml help.yml; do
-            cp -r "$BDIR/$f" . 2>/dev/null && echo "::notice title=base-kept::$f"
-          done
-          rm -rf "$HOME/base-x"
-          echo "::notice title=base-jar::$(du -m catserver.jar 2>/dev/null | cut -f1) MB"
-          # 3) props NOU curat: backend doar loopback, portul nostru, offline playeri, MOTD
-          printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
-          printf "eula=true\n" > eula.txt
-          # 4) BOOT Arclight (prima pornire descarca bibliotecile Forge oficial)
-          # Arclight pe folder PROASPAT: primul run instaleaza Forge si poate muri;
-          # a doua pornire porneste (pattern dovedit: restart la iesire din run-live.sh vechi)
-          UP=0
-          if [ -f catserver.jar ]; then
-            chmod +x run-live.sh 2>/dev/null; sed -i 's/server.jar/catserver.jar/g' run-live.sh 2>/dev/null
-            nohup bash run-live.sh >> live.log 2>&1 &
-            echo "::notice title=boot-base::catserver (run-live.sh cu restart la iesire)"
-          elif [ "$AOK" = "1" ]; then
-            nohup "$JAVASRC" -Xms3G -Xmx3G -jar arclight.jar nogui >> live.log 2>&1 &
-            echo "::notice title=boot-base::arclight (fallback)"
-          fi
-          for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P"; done; sleep 8
+          # ultimul backup COMPLET (>500 MB) = serverul cu tot (baza+configs+lume)
+          BIG=""
+          for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -5); do SZ=$(du -m "$T" | cut -f1); if [ "$SZ" -gt 500 ]; then BIG="$T"; break; fi; done
+          echo "::notice title=restore-from::$BIG ($(du -m "$BIG" 2>/dev/null | cut -f1) MB)"
+          [ -z "$BIG" ] && { echo "::notice title=restore-missing::niciun backup complet"; exit 1; }
+          rm -rf "$HOME/live-server" && tar -xzf "$BIG" -C "$HOME" 2>/dev/null
+          cd "$HOME/live-server" && echo "::notice title=restored::OK top=$(ls | head -8 | tr '\n' '|')"
+          sed -i "s/^server-ip=.*/server-ip=0.0.0.0/" server.properties 2>/dev/null
+          nohup bash run-live.sh >> live.log 2>&1 &
+          echo "::notice title=boot::run-live.sh pornit (restart la iesire)"
+          UP=0; for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
-          tail -60 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
-          grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -40 >> "$HOME/deploy-last-report.txt"
-          echo "::notice title=boot-tail::$(tail -6 live.log 2>/dev/null | tr '\n' '|' | cut -c1-700)"
-          if [ "$UP" = "1" ]; then
-            GT=bin/oxi-ping-gate
-            nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
-            sleep 2
-            nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
-            sleep 2
-            echo "::notice title=gates::$(pgrep -af oxi-ping-gate | cut -c1-90 | tr '\n' ';')"
-            echo "::notice title=ports-final::$(ss -tln 2>/dev/null | grep -E ':(25574|25580)' | tr '\n' ';')"
-            echo "::notice title=modsenabled::$(grep -ciE "Enabling mod|mod .*loaded|Loading mod" live.log 2>/dev/null)"
-            echo "::notice title=pluginsenabled::$(grep -ciE "Enabling plugin" live.log 2>/dev/null)"
-          else
-            echo "::notice title=boot-failed:: NU restauram vechiul (owner: nimic vechi). Loguri pentru diagnostic:"
-            echo "::notice title=log-diag::$(grep -aE "ERROR|Exception|Caused by|Error" live.log | tail -8 | tr '\n' '|' | cut -c1-1400)"
-          fi
+          echo "::notice title=ports-final::$(ss -tln 2>/dev/null | grep -E ':(25574|25565)' | tr '\n' ';')"
+          echo "::notice title=live-tail2::$(tail -6 live.log 2>/dev/null | tr '\n' '|' | cut -c1-500)"
           exit 0
 
       - name: APPLY
