@@ -56,7 +56,14 @@ jobs:
             REL=$(echo "$JAVASRC" | sed "s|/home/mcrunner/||")
             mkdir -p "$HOME/rtx" && tar -xzf "$HOME/live-backup-$TS.tar.gz" -C "$HOME/rtx" "$REL" 2>/dev/null && mkdir -p "$(dirname "$JAVASRC")" && cp -r "$HOME/rtx/$REL" "$(dirname "$JAVASRC")/" 2>/dev/null && rm -rf "$HOME/rtx"
           fi
-          if [ ! -x "$JAVASRC" ]; then JAVASRC=$(ls /usr/lib/jvm/*-11*/bin/java 2>/dev/null | head -1); fi
+          if [ ! -x "$JAVASRC" ] || ! "$JAVASRC" -version 2>&1 | grep -q "version \"11\."; then
+            for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -4); do
+              if tar -tzf "$T" 2>/dev/null | grep -q "live-server/jdk11/bin/java"; then
+                tar -xzf "$T" -C "$HOME" live-server/jdk11 2>/dev/null && JAVASRC="$HOME/live-server/jdk11/bin/java" && echo "::notice title=java-from::$T" && break
+              fi
+            done
+          fi
+          if ! "$JAVASRC" -version 2>&1 | grep -q "version \"11\."; then JAVASRC=$(ls /usr/lib/jvm/*-11*/bin/java 2>/dev/null | head -1); fi
           [ -x "$JAVASRC" ] && echo "::notice title=java-restored::$JAVASRC" || { echo "::notice title=java-missing::cauta alt runtime"; JAVASRC=$(command -v java); }
           echo "::notice title=java-check::$($JAVASRC -version 2>&1 | head -1)"
           # 2) BAZA NOUA oficiala: Arclight 1.0.25 (URL-ul dovedit din bench), hash consemnat
