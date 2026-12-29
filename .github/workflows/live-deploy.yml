@@ -38,7 +38,7 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v20 (ordine corectata - wipe apoi jdk11 din backup apoi forge installer apoi arclight)
+      - name: APPLY-FINAL v21 (baza catserver dovedita ca infra + TOT CONTINUTUL NOU din bundle + lume/configuri proaspete + gate)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
@@ -48,52 +48,46 @@ jobs:
           for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null | grep -q live-server && kill "$P"; done
           sleep 8
           tar -czf "$HOME/live-backup-$TS.tar.gz" -C "$HOME" live-server 2>/dev/null
-          echo "::notice title=backup::$(du -m $HOME/live-backup-$TS.tar.gz 2>/dev/null | cut -f1) MB"
+          echo "::notice title=backup::$(du -m $HOME/live-backup-$TS.tar.gz 2>/dev/null | cut -f1) MB (vechiul = tar pe disk, STERS din folder)"
           rm -rf "$HOME/live-server" && mkdir -p "$HOME/live-server"
           cd "$HOME/live-server"
-          # 1) jdk11 = INFRA din backup (DUPA wipe, in folderul nou)
-          for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -4); do
-            if tar -tzf "$T" 2>/dev/null | grep -q "live-server/jdk11/bin/java"; then tar -xzf "$T" -C "$HOME" live-server/jdk11 2>/dev/null && break; fi
-          done
-          JAVA11="$HOME/live-server/jdk11/bin/java"
-          echo "::notice title=java11::$JAVA11 ($("$JAVA11" -version 2>&1 | head -1))"
-          # 2) STACKUL NOSTRU
+          # 1) INFRA de rulare din backup-ul COMPLET: catserver + libraries + runtime jars + jdk11
+          BIG=""
+          for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -6); do SZ=$(du -m "$T" | cut -f1); if [ "$SZ" -gt 500 ]; then BIG="$T"; break; fi; done
+          echo "::notice title=infra-from::$BIG"
+          mkdir -p "$HOME/bx" && tar -xzf "$BIG" -C "$HOME/bx" 2>/dev/null
+          BD=$(find "$HOME/bx" -maxdepth 3 -name catserver.jar -exec dirname {} \; | head -1)
+          echo "::notice title=infra-dir::$BD"
+          for f in catserver.jar libraries guava31.jar failureaccess.jar foxlaunch-libs foxlaunch-data java-path jdk11; do cp -r "$BD/$f" . 2>/dev/null && echo "::notice title=infra::$f"; done
+          rm -rf "$HOME/bx"
+          # 2) TOT CONTINUTUL NOU din release (lume/configuri = proaspete, serverul le genereaza)
           curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/bundle.tar.gz
           tar -xzf /tmp/bundle.tar.gz && [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP
-          echo "::notice title=stack::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
-          # 3) FORGE INSTALLER: descarcare ÎNTÂI, instalare APOI (rețeta bench)
-          curl -fsSL -o forge-installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/1.16.5-36.2.42/forge-1.16.5-36.2.42-installer.jar"
-          echo "::notice title=installer::$(du -m forge-installer.jar 2>/dev/null | cut -f1) MB"
-          "$JAVA11" -jar forge-installer.jar --installServer > install.log 2>&1
-          echo "::notice title=forge-install::$(tail -1 install.log 2>/dev/null | cut -c1-100)"
-          echo "::notice title=forge-jar::$(find . -maxdepth 1 -name "forge-*server*.jar" 2>/dev/null | head -1)"
-          # 4) ARCLIGHT
-          AOK=0
-          for T in 1 2 3; do curl -fsSL --retry 2 --connect-timeout 20 "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar" -o arclight.jar 2>/dev/null && [ -s arclight.jar ] && head -c4 arclight.jar | grep -q PK && { AOK=1; break; }; sleep 5; done
-          echo "::notice title=arclight::$AOK"
+          echo "::notice title=fresh::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
+          # 3) props + eula NOI
           printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
-          # 5) BOOT (3 incercari)
-          UP=0
-          if [ "$AOK" = "1" ]; then
-            for ATTEMPT in 1 2 3; do
-              nohup "$JAVA11" -Xms3G -Xmx3G -XX:+UseG1GC -jar arclight.jar nogui >> live.log 2>&1 &
-              echo "::notice title=boot-attempt::$ATTEMPT"
-              for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break 2; sleep 10; done
-              pgrep -f arclight.jar >/dev/null || break
-              sleep 15
-            done
-          fi
+          # 4) run-live.sh AL NOSTRU (restart la iesire)
+          echo IyEvdXNyL2Jpbi9lbnYgYmFzaAojIHJ1bi1saXZlOiByZXN0YXJ0IGxhIGllc2lyZSwgY29udG9yK21vdGl2IChkZSBsYSBwcm9pZWN0ZWxlIG1hcmkpCkFUVEVNUFRTPTAKd2hpbGUgWyAiJEFUVEVNUFRTIiAtbHQgNTAgXTsgZG8KICBBVFRFTVBUUz0kKChBVFRFTVBUUysxKSkKICBlY2hvICJbcnVuLWxpdmVdIHBvcm5pcmUgIyRBVFRFTVBUUyAkKGRhdGUgLXUgKyVIOiVNOiVTKSIgPj4gbGl2ZS5sb2cKICAiJEpBVkFfUlVOIiAtWG1zM0cgLVhteDNHIC1YWDorVXNlRzFHQyAtWFg6TWF4R0NQYXVzZU1pbGxpcz01MCAtamF2YWFnZW50Omd1YXZhMzEuamFyIC1qYXZhYWdlbnQ6ZmFpbHVyZWFjY2Vzcy5qYXIgLWphciBjYXRzZXJ2ZXIuamFyIG5vZ3VpID4+IGxpdmUubG9nIDI+JjEKICBlY2hvICJbcnVuLWxpdmVdIGllc2l0IHJjPSQ/IiA+PiBsaXZlLmxvZwogIHNsZWVwIDEwCmRvbmUKZWNobyAiW3J1bi1saXZlXSA1MCBpbmNlcmNhcmkgY29uc3VtYXRlIiA+PiBsaXZlLmxvZwo= | base64 -d > run-live.sh && chmod +x run-live.sh
+          JP=$(cat java-path 2>/dev/null); JAVA_RUN="$HOME/live-server/jdk11/bin/java"
+          [ -n "$JP" ] && [ -x "$JP/bin/java" ] && JAVA_RUN="$JP/bin/java"
+          export JAVA_RUN; echo "::notice title=java-run::$JAVA_RUN"
+          # 5) BOOT (fereastra lunga: primul boot genereaza lumea)
+          nohup bash run-live.sh >> live.log 2>&1 &
+          UP=0; for i in $(seq 1 90); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
-          tail -50 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
-          grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -30 >> "$HOME/deploy-last-report.txt"
-          # 6) GATE public -> backend loopback
+          tail -60 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
+          grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -40 >> "$HOME/deploy-last-report.txt"
+          echo "::notice title=boot-tail::$(tail -3 live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-300)"
+          # 6) GATE public 25574 + 25580 -> backend 127.0.0.1:25575
           if [ "$UP" = "1" ]; then
             GT=bin/oxi-ping-gate; chmod +x "$GT" 2>/dev/null
             nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
             sleep 2; nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 &
             sleep 2
             echo "::notice title=ports-final::$(ss -tln 2>/dev/null | grep -E ':(25574|25575|25580)' | tr '\n' ';')"
+            echo "::notice title=mods-log::$(grep -aciE "loading mod|enabling mod" live.log)"
+            echo "::notice title=plugins-log::$(grep -aciE "enabling plugin" live.log)"
           fi
           exit 0
 
