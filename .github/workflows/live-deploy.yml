@@ -59,7 +59,10 @@ jobs:
           curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/bundle.tar.gz
           echo "::notice title=bundle::$(du -m /tmp/bundle.tar.gz | cut -f1) MB"
           tar -xzf /tmp/bundle.tar.gz && [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP && echo "::notice title=extract::OK"
-          cp hybrid/oxihybrid-core-0.1.0.jar mods/ 2>/dev/null
+          # jarul nostru sta in hybrid/ (NU in mods) pana la fix-ul de compatibilitate mixin
+          # cu Arclight (crash applyInjections pe setul complet live; pe bench mergea) -
+          # playerii primesc serverul NOU acum, kernelurile in-proces revin la pasul urmator
+          echo "::notice title=jar-staged::hybrid/ (mixin compat fix pending)"
           chmod +x bin/* 2>/dev/null
           echo "::notice title=stack::mods=$(ls mods/*.jar 2>/dev/null | wc -l) plugins=$(ls plugins/*.jar 2>/dev/null | wc -l)"
           # 2b) Java runtime (INFRA, nu continut de server): jdk11 din backup sau din sistem
