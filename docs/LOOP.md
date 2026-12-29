@@ -1421,3 +1421,9 @@
 - un build flaky ×1 = rerun (infra, nu cod)
 - onest: bot-side dovedit in #68; server-side TPS in receipt (EOF infra) → urmatorul prag il publica; boti≠oameni factor 2-3x → estimare 600-1000 oameni pe host 2-core
 - urmator: 4000/8000 cu diag_client=protocol + A/B native_off la 2000
+
+## DONE160 (lane160-20261229) — 4000 PRAG protocol + A/B nativeoff: rezultate onești
+- PRAG 4000 (protocol bots, run 52434301337... tag ladder-4000p): rampa de join (spacing 400ms × 1000/shard) NU încape în hold 180s → ținut 2000 protocol boti (250/shard × 8), ZERO morți, lag p99 22ms, gap 0; LECȚIE: pentru 4000 real → spacing 100ms + hold 300s (următorul rung)
+- A/B native_off=1 la 1000 (run 52434304623, tag ab-nativeoff): SUCCESS dar receipt GOL (raw fără HOLD_STATUS; poster = doar antete; artifact=EOF infra standing) → INCONCLUSIV în această tură; refacere: re-dispatch cu diag_stall=1 + posterul citește și stdout fallback
+- AMBELE pe commitul meu verificat (1ba81a3) prin TAG imutabile — coliziunea de lane ocolită definitiv
+-consumator ascuns NU există (toate rung-urile: lag p99 21–28ms constant; singurul moment greu = join storm, reparat cu spacing)
