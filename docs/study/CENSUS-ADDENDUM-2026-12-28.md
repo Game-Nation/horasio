@@ -39,3 +39,9 @@ PROPRII (AI 2–3×, hoppers 2–3×, lumină 12–28× deja facută).
 - **tvin4/MineRust** (MC 26.3): M1 = doar handshake/status, dev timpuriu — nu avem ce lua (handshake-ul îl avem deja în gate+multiversion); urmărit.
 - **horizon-rust/horizon**: reconfirmat **LGPL-3.0** („Code merged before the move from MIT stays available under MIT" = doar istoricul vechi; nou = LGPL) → idees-only, cum e deja în census.
 - **Concluzie re-verificare: census rămâne ÎNCHIS ca COD permisiv** — Soulshale (Apache) = singurul cod rămas de luat, în coadă. Restul = idees-only (Oxide, Horizon, MineRust, Temper, Infrarust, Tenet).
+
+## ADDENDUM 2 (2026-12-29, „cel mai bun din fiecare" — cerință owner)
+- **simdnbt (MIT, azalea-rs)**: cel mai rapid parser NBT din ecosistem dovedit (borrow 4.30 GiB/s vs fastnbt 160 MiB/s) → ADOPTAT ÎN COADĂ ca dep direct pe calea NBT/Anvil (kernel NBT-tape).
+- **zune-inflate (MIT)**: decompress mai rapid decât zlib full → benchmark pe calea packet_zlib decompress.
+- **na_nbt**: claims #1 (6.36 GB/s) dar repo tânăr → watch, verificăm licența la adoptare.
+- Sursă: docs/BEST-OF-SCARA-2026-12-29.md (tabelul complet per subsistem cu verdict).
