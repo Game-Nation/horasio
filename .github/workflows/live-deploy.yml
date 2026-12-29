@@ -34,7 +34,11 @@ jobs:
           echo "::notice title=java-live::$(for P in $(pgrep java); do readlink /proc/$P/cwd 2>/dev/null; done | tr '\n' ';')"
           echo "::notice title=ports::$(ss -tln 2>/dev/null | grep -E ':(25574|25580|25565|25575)' | tr '\n' '#' | cut -c1-600)"
           echo "::notice title=ports2::$(ss -tlnp 2>/dev/null | grep java | tr '\n' '#' | cut -c1-400)"
-          echo "::notice title=gate-proc::$(pgrep -af oxi-ping-gate | tr '\n' '#' | cut -c1-300)"
+          for PT in 25565 25574 25575 25580; do
+            if timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null; then echo "::notice title=tcp::$PT OPEN"; else echo "::notice title=tcp::$PORT-$PT CLOSED"; fi
+          done
+          echo "::notice title=java-ps::$(ps aux | grep -a java | grep -av grep | wc -l) java procs | gate: $(ps aux | grep -a oxi-ping-gate | grep -av grep | wc -l)"
+          echo "::notice title=log-end::$(tail -3 $HOME/live-server/live.log 2>/dev/null | tr -d '\033' | tr '\n' '#' | cut -c1-400)"
           if [ -f "$HOME/deploy-last-report.txt" ]; then echo "::notice title=deploy-report::$(tr '\n' '|' < "$HOME/deploy-last-report.txt" | cut -c1-1300)"; fi
           if [ -f "$HOME/live-server/live.log" ]; then echo "::notice title=live-tail::$(tail -10 "$HOME/live-server/live.log" 2>/dev/null | tr '\n' '|' | cut -c1-1100)"; fi
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
