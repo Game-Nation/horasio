@@ -384,6 +384,28 @@ public class MobEntity extends LivingEntity {
     public LivingEntity func_70638_az() { return null; }
 }
 """,
+    "net/minecraft/tileentity/TileEntity.java": """
+package net.minecraft.tileentity;
+
+public class TileEntity {
+    public net.minecraft.world.World field_145850_b;
+}
+""",
+    "net/minecraft/tileentity/TileEntityHopper.java": """
+package net.minecraft.tileentity;
+
+public class TileEntityHopper extends TileEntity {
+    public int field_145892_a;
+    public boolean func_145887_i() { return false; }
+}
+""",
+    "net/minecraft/world/World.java": """
+package net.minecraft.world;
+
+public class World {
+    public long func_82737_E() { return 0L; }
+}
+""",
     "net/minecraft/world/IBlockReader.java": """
 package net.minecraft.world;
 

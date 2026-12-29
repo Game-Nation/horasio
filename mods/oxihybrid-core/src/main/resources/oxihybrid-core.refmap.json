@@ -4,6 +4,9 @@
       "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
         "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
       },
+      "ro/oxihybrid/core/mixin/HopperTickMixin": {
+        "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
+      },
       "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
       },
@@ -30,6 +33,9 @@
     "searge": {
       "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
         "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
+      },
+      "ro/oxihybrid/core/mixin/HopperTickMixin": {
+        "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
       },
       "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
@@ -58,6 +64,9 @@
   "mappings": {
     "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
       "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
+    },
+    "ro/oxihybrid/core/mixin/HopperTickMixin": {
+      "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
     },
     "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
       "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"

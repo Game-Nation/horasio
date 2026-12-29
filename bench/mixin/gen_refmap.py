@@ -107,6 +107,13 @@ MAPPINGS: dict[str, dict[str, str]] = {
             "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;func_234878_a_"
             "(Ljava/util/function/Consumer;)Z",
     },
+    "ro/oxihybrid/core/mixin/HopperTickMixin": {
+        # TileEntityHopper.updateHopper()Z
+        #   SRG: func_145887_i (continuitate 1.9-1.12 -> 1.16.5; trace AgriCraft #1241)
+        # The hopper call-site: kernel #27 decides, FAZA 1 = pass-through.
+        "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z":
+            "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z",
+    },
     "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         # LivingEntity.travel(Vector3d)V
         #   1.16.5 SRG: func_213352_e (Lnet/minecraft/util/math/vector/Vector3d;)V
