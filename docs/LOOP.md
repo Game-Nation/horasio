@@ -1421,3 +1421,11 @@
 - un build flaky ×1 = rerun (infra, nu cod)
 - onest: bot-side dovedit in #68; server-side TPS in receipt (EOF infra) → urmatorul prag il publica; boti≠oameni factor 2-3x → estimare 600-1000 oameni pe host 2-core
 - urmator: 4000/8000 cu diag_client=protocol + A/B native_off la 2000
+
+## DONE159 (rs-191..196o + tag probe-final-20261229) — BOTII AU CAUTAT PROBLEME SI LE-AM REZOLVAT PE TOATE 3 + 1 de proces
+- #1 (dovada ACTION_ACK_DIAG/CHANGE_DIAG): matcherul respingea confirmari REALE — pe hibrid cu mods, ID-urile de stare sunt REMAPATE (ack vine cu block:9, nu 0; block_change cu tip remapat) → matcher accepta ack indiferent de block + orice schimbare != pre-stare; teste reparate cauzal (nu dezactivate)
+- #2: startPlaceProbe returna OBIECT dar hold.js apela functie → TypeError la stop → PLACE_PROBE niciodata printat → forma unificata + apeluri type-safe
+- #3 (REGELE, dovada ACTION_ERROR din propriul run): msSince(t0) amesteca bigint cu numar → TypeError DUPA confirmed++ → dublu-counting (failed=2xconfirmed) si latențe niciodata → fix t0=nowBig() pe ambele probes; VERIFICAT CU MOCK LOCAL (confirmed=1, failed=0, latency 0.32ms)
+- #4 de proces: coliziune de branch rs-NNN intre lane-uri (CI rula commitele altcuiva!) → dispatch pe TAG imutabil probe-final-20261229 (headSha verificat 1ba81a3)
+- REZULTAT FINAL (run 52419968643, codul meu verificat): PLACE 100% confirmat (35/35, 30/30, 19/19, 18/18), failed=0, LATENȚĂ WRITE p50=2.0-2.5ms, p95=10-15ms (max 190ms); DIG confirmed=attempts failed=0 (p50 ~900ms = animatia vanilla bare-hand, nu lag); sawType 0/9670 = ID-uri remapate capturate ca dovada
+- PRIMA data in proiect: gameplay write (place) masurat end-to-end cu confirmare server: 2ms p50 — baza de masurare pentru A/B la call-site-uri
