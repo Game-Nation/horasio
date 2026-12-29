@@ -147,3 +147,7 @@ mod tests {
         assert_eq!(decide_physics(&[0u8; 2], &mut a, 0, &mut [0u8; 1]), ERR_LEN);
     }
 }
+
+/// JNI surface — BUG-FIX loop 161: file existed since rs-171 but was never
+/// declared, so the .so never exported the symbol (dead code). Now compiled.
+pub mod jni;

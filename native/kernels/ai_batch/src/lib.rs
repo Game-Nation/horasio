@@ -191,3 +191,7 @@ mod tests {
         assert_eq!(decide_all(&[100, 200], &[F_GOAL, F_GOAL], &[0, 1], 0, &mut [0u8; 1]), ERR_LEN);
     }
 }
+
+/// JNI surface — BUG-FIX loop 161: file existed since rs-171 but was never
+/// declared, so the .so never exported the symbol (dead code). Now compiled.
+pub mod jni;
