@@ -334,6 +334,53 @@ package net.minecraft.entity;
 public class Entity {
 }
 """,
+    "net/minecraft/util/math/vector/Vector3d.java": """
+package net.minecraft.util.math.vector;
+
+public class Vector3d {
+    public double lengthSquared() { return 0.0D; }
+}
+""",
+    "net/minecraft/entity/player/PlayerEntity.java": """
+package net.minecraft.entity.player;
+
+public class PlayerEntity {
+    public boolean func_70089_S() { return true; }
+    public double func_226277_ct_() { return 0.0D; }
+    public double func_226278_cy_() { return 0.0D; }
+    public double func_226281_cx_() { return 0.0D; }
+}
+""",
+    "net/minecraft/world/server/ServerWorld.java": """
+package net.minecraft.world.server;
+
+public class ServerWorld {
+    public java.util.List func_73033_a() { return null; }
+    public long func_82737_E() { return 0L; }
+}
+""",
+    "net/minecraft/entity/LivingEntity.java": """
+package net.minecraft.entity;
+
+import net.minecraft.util.math.vector.Vector3d;
+import net.minecraft.world.server.ServerWorld;
+
+public class LivingEntity extends Entity {
+    public ServerWorld field_70170_p;
+    public int field_70737_aN;
+    public boolean func_199227_a() { return true; }
+    public Vector3d func_213317_d() { return null; }
+    public boolean func_70055_a() { return false; }
+    public boolean func_184187_bx() { return false; }
+}
+""",
+    "net/minecraft/entity/MobEntity.java": """
+package net.minecraft.entity;
+
+public class MobEntity extends LivingEntity {
+    public LivingEntity func_70638_az() { return null; }
+}
+""",
     "net/minecraft/world/IBlockReader.java": """
 package net.minecraft.world;
 
