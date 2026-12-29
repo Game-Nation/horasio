@@ -44,32 +44,32 @@ jobs:
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
           exit 0
 
-      - name: APPLY-FINAL v23 (playerii IN - restore backup 25574 + stackul NOU in live-new)
+      - name: APPLY-FINAL v24 (vechiul STERS definitiv; DOAR stackul nou; watchdog deschide gate-ul la Done)
         if: ${{ inputs.mode == 'apply-final' }}
         run: |
           set +e
           cd /home/mcrunner || exit 1
           pkill -f oxi-ping-gate 2>/dev/null; sleep 1
+          pkill -f run-live.sh 2>/dev/null; sleep 1
           for P in $(pgrep java); do kill "$P" 2>/dev/null; done; sleep 8
-          # 1) NOUL stack (hang la plugins) => live-new, isi continua boot-ul singur
-          rm -rf "$HOME/live-new"; mv "$HOME/live-server" "$HOME/live-new" 2>/dev/null && echo "::notice title=live-new::mutat; run-live isi continua incercarile in fundal"
-          cd "$HOME/live-new" && nohup bash run-live.sh >> live.log 2>&1 & sleep 1
-          # 2) RESTORE: backup-ul complet -> live-server = playerii IN pe 25574 ACUM
-          BIG=""
-          for T in $(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -6); do SZ=$(du -m "$T" | cut -f1); if [ "$SZ" -gt 600 ]; then BIG="$T"; break; fi; done
-          echo "::notice title=restore-from::$BIG"
-          rm -rf "$HOME/live-server" && tar -xzf "$BIG" -C "$HOME" 2>/dev/null
+          # 1) VECHIUL = STERS (owner: nimic vechi). Cel mai nou tar COMPLET ramane pe disk ca singura asigurare
+          rm -rf "$HOME/live-server" && echo "::notice title=old-deleted::vechiul server STERS din folder"
+          # 2) NOUL devine SINGURUL server
+          if [ -d "$HOME/live-new" ]; then mv "$HOME/live-new" "$HOME/live-server"; else echo "::notice title=live-new-missing::reconstruim din release"; fi
           cd "$HOME/live-server"
-          sed -i "s/^server-ip=.*/server-ip=0.0.0.0/" server.properties 2>/dev/null
-          sed -i "s/^server-port=.*/server-port=25574/" server.properties 2>/dev/null
+          [ -f arclight.jar ] || { curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/OxiRP-rust-max-20261229.tar.gz" -o /tmp/b.tar.gz; tar -xzf /tmp/b.tar.gz 2>/dev/null; [ -d OxiRP ] && cp -r OxiRP/* . && rm -rf OxiRP; }
+          sed -i "s/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25575/" server.properties 2>/dev/null
+          chmod +x run-live.sh bin/* 2>/dev/null
+          # 3) BOOT continuu (run-live 50 retry-uri; lume+configs prima generatie = poate dura mult)
+          : > live.log
           nohup bash run-live.sh >> live.log 2>&1 &
-          UP=0; for i in $(seq 1 45); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
-          echo "::notice title=restore-boot::$UP"
-          # 3) GATE 25580 -> 25574 (intrarea alternativa cu poarta Rust)
-          if [ "$UP" = "1" ]; then GT=$(find "$HOME/live-new/bin" -name "oxi-ping-gate" 2>/dev/null | head -1)
-            [ -n "$GT" ] && chmod +x "$GT" && nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25574" "OxiRP - cel mai mare RP din Romania" 100 >> "$HOME/gate.log" 2>&1 & sleep 2; fi
-          for PT in 25574 25580; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
-          echo "::notice title=new-stack::live-new booting: $(tail -1 "$HOME/live-new/live.log" 2>/dev/null | cut -c1-120)"
+          echo "::notice title=booting::DOAR stackul NOU (mods 19, plugins 43, lume proaspata)"
+          # 4) WATCHDOG: cand apare Done, deschide automat poarta Rust (25574+25580 -> 25575)
+          nohup bash -c 'for i in $(seq 1 720); do grep -q "Done (" /home/mcrunner/live-server/live.log 2>/dev/null && { cd /home/mcrunner/live-server; GT=bin/oxi-ping-gate; chmod +x $GT 2>/dev/null; nohup "$GT" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> /home/mcrunner/gate.log 2>&1 & sleep 2; nohup "$GT" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP - cel mai mare RP din Romania" 100 >> /home/mcrunner/gate.log 2>&1 & echo "GATE OPEN la $(date -u +%H:%M:%S)" >> /home/mcrunner/watchdog.log; break; }; sleep 10; done' > /home/mcrunner/watchdog.log 2>&1 &
+          echo "::notice title=watchdog::pornit - gate-ul se deschide SINGUR cand serverul atinge Done"
+          sleep 20
+          echo "::notice title=log-now::$(tail -3 live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-350)"
+          for PT in 25574 25575 25580; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT inchis (pana la Done, watchdog il deschide)"; done
           exit 0
 
       - name: APPLY
