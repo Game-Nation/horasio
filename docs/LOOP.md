@@ -1433,3 +1433,9 @@
 - kernel #30 nbt_tape: simdnbt (4.30 GiB/s) = NIGHTLY-ONLY dovedit (E0554 pe 0.6 SI 0.11) → CLEAN-ROOM STABLE adoptat (walk recursiv bounds-checked, MAX_DEPTH, zero-alloc, 8 teste) — DIAG rc=0
 - REDSTONE v2 diag: torța LANDPE peste tot (echo remapat 10/1342/7898) dar nu aprinde lampa la același nivel → BUG #5 = geometria harness (floor torch nu alimentează vecin same-level) → v3 = LEVER + toggle empty-hand click
 - probes sanity: place 28/28, 31/31, 8/8 (failed=0) pe hibrid
+
+## DONE163 (loop163-proven-161x, tag loop163-diag-161x) — AUDITUL „NIMIC NEBUN" + 2 fixuri pe căi dovedite
+- PROVEN-SCARA doc: fiecare piesă cu sursa ei dovedită (Valence/FerrumC/PicoLimbo/MCHPRS/zlib-rs/paper-idei) sau idea-only citată; 2 ghiciri proprii GĂSITE și REPARATE azi
+- FIX #1: lever toggle raw write(-1) → bot.activateBlock (API dovedit mineflayer)
+- FIX #2: nbt_tape + fuzz determinist 20k payload-uri (niciodată panic) — DIAG rc=0
+- HOLD SUCCESS: place 12/12 + 9/9 (p50 ~2ms), dar redstone FLAKY pe unele shard-uri (echo 0 = celule greșite când botii merg — targetele variază) → v4 în coadă: bot.placeBlock + activateBlock EXCLUSIV (zero raw writes în redstone probe)
