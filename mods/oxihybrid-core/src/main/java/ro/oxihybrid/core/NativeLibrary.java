@@ -201,4 +201,50 @@ public final class NativeLibrary {
     public static native long storeCapacity();
     public static native int storeClear();
     public static native int storeAbiVersion();
+
+    // THE AI DECISION KERNEL (#26, first queue multiplier): ONE call per tick
+    // for the whole mob lot — activation range 48, far-AI staggered 1/4 per
+    // tick (stable by id), path recompute every 60 ticks with a 4-per-tick
+    // budget, urgent bypass (hurt/target), water never throttled. Flags in:
+    // 1=goal, 2=hurt(urgent), 4=water, 8=attack(urgent). Flags out:
+    // 1=AI now, 2=path now, 4=urgent. Fail-open: negative rc = Java decides.
+    public static final int AI_F_GOAL = 1;
+    public static final int AI_F_HURT = 2;
+    public static final int AI_F_WATER = 4;
+    public static final int AI_F_ATTACK = 8;
+    public static final int AI_O_AI_NOW = 1;
+    public static final int AI_O_PATH_NOW = 2;
+    public static final int AI_O_URGENT = 4;
+    /** One decision pass over the whole lot; 0 ok, negative = Java decides. */
+    public static native int aiDecideAll(int[] dist2, byte[] flags, int[] ids,
+                                         long tick, byte[] out, int n);
+
+    // THE PHYSICS DECISION KERNEL (#28, Paper-style "skip sleeping entities",
+    // batched): flags in — 1 onGround, 2 velocity-0, 4 hurt(never sleeps),
+    // 8 in fluid(never), 16 ridden(never), 32 far; asleepFor kept by Java
+    // across ticks (written in place); out — 1 physics now, 2 sleep,
+    // 4 staggered. Fail-open: negative rc = Java integrates everything.
+    public static final int PH_ON_GROUND = 1;
+    public static final int PH_VELOCITY_0 = 2;
+    public static final int PH_HURT = 4;
+    public static final int PH_IN_FLUID = 8;
+    public static final int PH_RIDDEN = 16;
+    public static final int PH_FAR = 32;
+    public static final int PH_O_NOW = 1;
+    public static final int PH_O_SLEEP = 2;
+    public static final int PH_O_STAGGER = 4;
+    /** One physics decision pass; asleepFor is updated in place. */
+    // Hoppers (#27): vanilla 8-tick cooldown, pull-priority, push fallback.
+    public static final int HOPPER_COOLDOWN = 8;
+    public static final int H_CAN_PULL = 1;
+    public static final int H_CAN_PUSH = 2;
+    public static final int HO_O_PULL = 1;
+    public static final int HO_O_PUSH = 2;
+    public static final int HO_O_IDLE = 4;
+
+    public static native int hoppersDecideAll(int[] cooldown, byte[] can,
+        byte[] out, int n);
+
+    public static native int physicsDecideAll(byte[] flags, int[] asleepFor,
+                                              long tick, byte[] out, int n);
 }
