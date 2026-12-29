@@ -1,0 +1,16 @@
+# mc-status: ping protocol MC real din runner (separat de live-deploy)
+name: "mc-status"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  ping:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: status
+        run: |
+          set +e
+          echo "aW1wb3J0IHNvY2tldCxzdHJ1Y3QsanNvbix0aW1lCnQwPXRpbWUudGltZSgpCnM9c29ja2V0LmNyZWF0ZV9jb25uZWN0aW9uKCgiMTI3LjAuMC4xIiwyNTU3NCksdGltZW91dD04KTsgcy5zZXR0aW1lb3V0KDgpCmhiPWIiMTY5LjU4LjY1LjIzNiIKcGF5bG9hZD1iIlx4MDAiK2IiXHhmNFx4MDUiK2J5dGVzKFtsZW4oaGIpXSkraGIrc3RydWN0LnBhY2soIj5IIiwyNTU3NCkrYiJceDAxIgpzLnNlbmRhbGwoYnl0ZXMoW2xlbihwYXlsb2FkKV0pK3BheWxvYWQrYiJceDAxXHgwMCIpCmRhdGE9YiIiCnRyeToKICAgIHdoaWxlIHRpbWUudGltZSgpLXQwPDg6CiAgICAgICAgYz1zLnJlY3YoNjU1MzYpCiAgICAgICAgaWYgbm90IGM6IGJyZWFrCiAgICAgICAgZGF0YSs9YwpleGNlcHQgRXhjZXB0aW9uOiBwYXNzCnMuY2xvc2UoKQppPWRhdGEuZmluZChiIntcIiIpCm1zPXJvdW5kKCh0aW1lLnRpbWUoKS10MCkqMTAwMCwxKQpwcmludCgiOjpub3RpY2UgdGl0bGU9bWMtc3RhdHVzOjoiLCAoIk9LICIrc3RyKG1zKSsibXMgYnl0ZXM9IitzdHIobGVuKGRhdGEpKSkgaWYgaT49MCBlbHNlICgibm8tanNvbiAiK3N0cihsZW4oZGF0YSkpKyJCICIrc3RyKG1zKSsibXMiKSwgc2VwPSIiKQo=" | base64 -d > /tmp/mcs.py && python3 /tmp/mcs.py || echo "::notice title=mc-status::probe a esuat"
+          timeout 3 bash -c "</dev/tcp/127.0.0.1/25574" 2>/dev/null && echo "::notice title=tcp::25574 OPEN" || echo "::notice title=tcp::25574 CLOSED"
+          exit 0
