@@ -372,6 +372,9 @@ public class LivingEntity extends Entity {
     public Vector3d func_213317_d() { return null; }
     public boolean func_70055_a() { return false; }
     public boolean func_184187_bx() { return false; }
+    public double func_226277_ct_() { return 0.0D; }
+    public double func_226278_cy_() { return 0.0D; }
+    public double func_226281_cx_() { return 0.0D; }
 }
 """,
     "net/minecraft/entity/MobEntity.java": """
