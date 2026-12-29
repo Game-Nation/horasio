@@ -80,17 +80,20 @@ jobs:
           if ! "$JAVASRC" -version 2>&1 | grep -q "version \"11\."; then JAVASRC=$(ls /usr/lib/jvm/*-11*/bin/java 2>/dev/null | head -1); fi
           [ -x "$JAVASRC" ] && echo "::notice title=java-restored::$JAVASRC" || { echo "::notice title=java-missing::cauta alt runtime"; JAVASRC=$(command -v java); }
           echo "::notice title=java-check::$($JAVASRC -version 2>&1 | head -1)"
-          # 2) BAZA NOUA oficiala: Arclight 1.0.25 (URL-ul dovedit din bench), hash consemnat
-          # descarcare ROBUSTA: 3 incercari URL 1.0.25 + alternativ 1.0.24 (ambele dovedite din bench), fara exit dur
-          AOK=0
-          for U in "https://github.com/IzzelAliz/Arclight/releases/download/1.16/1.0.25/arclight-forge-1.16.5-1.0.25.jar" "https://github.com/IzzelAliz/Arclight/releases/download/1.16%2F1.0.25/arclight-forge-1.16.5-1.0.25.jar" "https://github.com/IzzelAliz/Arclight/releases/download/1.16%2F1.0.24/arclight-forge-1.16.5-1.0.24.jar"; do
-            for T in 1 2 3; do
-              curl -fsSL --retry 2 --retry-delay 3 --connect-timeout 20 "$U" -o arclight.jar 2>/dev/null
-              if [ -s arclight.jar ] && head -c4 arclight.jar | grep -q PK; then AOK=1; echo "::notice title=arclight::$U [try $T] $(du -m arclight.jar | cut -f1) MB sha256=$(sha256sum arclight.jar | cut -c1-24)..."; break 2; fi
-              sleep 5
-            done
+          # 2) BAZA JVM DOVEDITA din backup (catserver+libraries = infrastructura runtime;
+          #    Arclight pe folder proaspat nu-si poate descarca libs Forge pe VPS - 3x crash).
+          #    TOT CONȚINUTUL = NOU: mods/plugins/configuri din bundle, fără lumea/datele vechi.
+          BIG=$(ls -S "$HOME"/live-backup-*.tar.gz 2>/dev/null | head -1)
+          echo "::notice title=base-from::$BIG ($(du -m "$BIG" 2>/dev/null | cut -f1) MB)"
+          mkdir -p "$HOME/base-x"
+          tar -xzf "$BIG" -C "$HOME/base-x" 2>/dev/null
+          BDIR=$(find "$HOME/base-x" -maxdepth 2 -name catserver.jar -exec dirname {} \; | head -1)
+          echo "::notice title=base-dir::$BDIR"
+          for f in catserver.jar guava31.jar failureaccess.jar foxlaunch-libs foxlaunch-data libraries java-path bukkit.yml commands.yml help.yml; do
+            cp -r "$BDIR/$f" . 2>/dev/null && echo "::notice title=base-kept::$f"
           done
-          if [ "$AOK" = "0" ]; then echo "::notice title=arclight-missing::toate descarcările au eșuat - boot nu poate porni; diag rest stack-ului urmează"; fi
+          rm -rf "$HOME/base-x"
+          echo "::notice title=base-jar::$(du -m catserver.jar 2>/dev/null | cut -f1) MB"
           # 3) props NOU curat: backend doar loopback, portul nostru, offline playeri, MOTD
           printf "server-ip=127.0.0.1\nserver-port=25575\nonline-mode=false\nmotd=OxiRP - cel mai mare RP din Romania\nmax-players=100\nview-distance=7\nspawn-protection=0\n" > server.properties
           printf "eula=true\n" > eula.txt
@@ -98,14 +101,15 @@ jobs:
           # Arclight pe folder PROASPAT: primul run instaleaza Forge si poate muri;
           # a doua pornire porneste (pattern dovedit: restart la iesire din run-live.sh vechi)
           UP=0
-          if [ "$AOK" = "1" ]; then
-            for ATTEMPT in 1 2 3; do
-              nohup "$JAVASRC" -Xms3G -Xmx3G -XX:+UseG1GC -XX:MaxGCPauseMillis=50 -jar arclight.jar nogui >> live.log 2>&1 &
-              echo "::notice title=boot-attempt::$ATTEMPT"
-              for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break 2; sleep 10; done
-              pgrep -f "arclight.jar" >/dev/null && { sleep 20; pgrep -f "arclight.jar" >/dev/null && break; }
-            done
+          if [ -f catserver.jar ]; then
+            chmod +x run-live.sh 2>/dev/null; sed -i 's/server.jar/catserver.jar/g' run-live.sh 2>/dev/null
+            nohup bash run-live.sh >> live.log 2>&1 &
+            echo "::notice title=boot-base::catserver (run-live.sh cu restart la iesire)"
+          elif [ "$AOK" = "1" ]; then
+            nohup "$JAVASRC" -Xms3G -Xmx3G -jar arclight.jar nogui >> live.log 2>&1 &
+            echo "::notice title=boot-base::arclight (fallback)"
           fi
+          for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
           tail -60 live.log 2>/dev/null > "$HOME/deploy-last-report.txt"
           grep -aE "Done |ERROR|Exception|Loading|Enabling" live.log 2>/dev/null | tail -40 >> "$HOME/deploy-last-report.txt"
