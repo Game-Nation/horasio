@@ -11,6 +11,7 @@ on:
         default: "52661387657"
 permissions:
   contents: write
+  actions: read
 jobs:
   publish:
     runs-on: self-hosted
