@@ -1,0 +1,107 @@
+# probe2: probe cu STATUS REQUEST (pachet 2) + ss + rcon + extern curat.
+name: "probe2"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  box:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: probe complete
+        run: |
+          set +e
+          echo "::notice title=gates::$(pgrep -af oxi-ping-gate | wc -l) vii"
+          echo "::notice title=ss::$(ss -tlnp 2>/dev/null | grep -aE ':(25574|25575|25580|25585) ' | awk '{print $4}' | tr '\n' ' ')"
+          cd /home/mcrunner/live-server || exit 0
+          echo "::notice title=rcon-log::$(grep -a 'RCON' live.log 2>/dev/null | tail -2 | cut -c1-100 | tr '\n' '|')"
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:210}"; done
+          import socket, struct, json, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          def probe(port, proto, host="127.0.0.1", tag="LOC"):
+              try:
+                  s = socket.create_connection((host, port), timeout=6); s.settimeout(6)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  s.sendall(varint(1) + b'\x00')  # STATUS REQUEST
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("%s %d proto_client=%d -> proto=%s | %s" % (tag, port, proto, j["version"]["protocol"], j["description"]["text"][:45]))
+                  s.close()
+              except Exception as e:
+                  print("%s %d proto=%d FAIL %s" % (tag, port, proto, e))
+          probe(25574, 754); probe(25574, 765); probe(25580, 765)
+          import struct as st
+          def pkt(rid, t, body):
+              b = body.encode()
+              return st.pack('<ii', 10 + len(b), rid) + st.pack('<i', t) + b + b'\x00\x00'
+          def read_pkt(s):
+              h = b''
+              while len(h) < 4: h += s.recv(4 - len(h))
+              ln = st.unpack('<i', h)[0]
+              d = b''
+              while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+              return st.unpack('<ii', d[:8])[0], d[8:-2].decode('utf-8', 'replace')
+          try:
+              s = socket.create_connection(("127.0.0.1", 25585), timeout=6); s.settimeout(6)
+              s.sendall(pkt(1, 3, "OxiRcon2026"))
+              rid, msg = read_pkt(s)
+              print("RCON auth:", "OK" if rid == 1 else "FAIL " + msg[:40])
+              for i, cmd in enumerate(["op iZentric", "op djg4554", "list"]):
+                  s.sendall(pkt(10 + i, 2, cmd)); time.sleep(0.4)
+                  print("RCON", cmd, "->", read_pkt(s)[1][:70])
+              s.close()
+          except Exception as e:
+              print("RCON FAIL", e)
+          PY
+          exit 0
+  ext:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ce vede ownerul (afara)
+        run: |
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:210}"; done
+          import socket, struct, json, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          def handshake(host, port, proto):
+              t0 = time.time()
+              try:
+                  s = socket.create_connection((host, port), timeout=8); s.settimeout(8)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  s.sendall(varint(1) + b'\x00')
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  ms = int((time.time() - t0) * 1000)
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("EXT %s:%d proto_client=%d -> proto=%s %sms" % (host, port, proto, j["version"]["protocol"], ms))
+                  s.close()
+              except Exception as e:
+                  print("EXT %s:%d proto=%d FAIL %s" % (host, port, proto, e))
+          handshake("169.58.65.236", 25574, 754)
+          handshake("169.58.65.236", 25574, 765)
+          PY
