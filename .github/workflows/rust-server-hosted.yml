@@ -1,6 +1,7 @@
 name: rust-server build (hosted, error-visible)
 on:
   push:
+    branches: [main]
     tags: ['rs-*']
   workflow_dispatch:
 permissions:
