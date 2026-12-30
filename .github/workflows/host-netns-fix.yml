@@ -1,0 +1,65 @@
+name: "host-netns-fix"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  prep:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: pregateste pentru cron-ul HOST (spawns in netns host)
+        run: |
+          set +e
+          cd /home/mcrunner/live-server || exit 0
+          # backend: bind 127.0.0.1 (host cron il va porni in netns host)
+          sed -i "s/^server-ip=.*/server-ip=127.0.0.1/" server.properties
+          # kill java din container-netns + curata pid/rlock -> cron host reporneste
+          pkill -u mcrunner java 2>/dev/null; sleep 5
+          rm -rf rlock pid 2>/dev/null
+          chmod +x run-live.sh resurrect.sh 2>/dev/null
+          # crontab: resurrect + gate-keeper (host netns)
+          (crontab -l 2>/dev/null | grep -v "resurrect.sh\|gate-keeper.sh"; echo "* * * * * /home/mcrunner/live-server/resurrect.sh >> /home/mcrunner/live-server/resurrect.log 2>&1"; echo "* * * * * $HOME/gate-keeper.sh >> $HOME/gate-keeper.log 2>&1") | crontab -
+          echo "::notice title=crontab::$(crontab -l | grep -cE 'resurrect|gate-keeper') linii cron"
+          echo "::notice title=keeper::$(head -3 "$HOME/gate-keeper.sh" | tr '\n' '~' | cut -c1-160)"
+          echo "::notice title=props::$(grep -aE '^server-ip' server.properties)"
+          exit 0
+  verify:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: asteapta cron host (2 tickuri) + test EXTERN (adevarul ownerului)
+        run: |
+          sleep 130
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:240}"; done
+          import socket, struct, json, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          def handshake(host, port, proto):
+              t0 = time.time()
+              try:
+                  s = socket.create_connection((host, port), timeout=10); s.settimeout(10)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  s.sendall(varint(1) + b'\x00')
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  ms = int((time.time() - t0) * 1000)
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("EXT %s:%d proto_client=%d -> proto=%s %sms | %s" % (host, port, proto, j["version"]["protocol"], ms, j["description"]["text"][:45]))
+                  s.close()
+              except Exception as e:
+                  print("EXT %s:%d proto=%d FAIL %r" % (host, port, proto, e))
+          handshake("169.58.65.236", 25574, 754)
+          handshake("169.58.65.236", 25574, 765)
+          handshake("169.58.65.236", 25580, 754)
+          PY
