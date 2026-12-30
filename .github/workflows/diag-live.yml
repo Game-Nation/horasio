@@ -1,17 +1,52 @@
 name: "diag-live"
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "diag | clean"
+        type: string
+        default: "diag"
 permissions: {}
 jobs:
   diag:
     runs-on: self-hosted
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
-      - name: diag
+      - name: clean (ucide java + watchdoguri VECHI; garde: cwd != live-server)
+        if: ${{ inputs.mode == 'clean' }}
+        run: |
+          set +e
+          echo "::notice title=crontab::$(crontab -l 2>/dev/null | tr '\n' '|' | cut -c1-320)"
+          KL=""
+          for P in $(pgrep -f run-live.sh); do
+            CW=$(readlink /proc/$P/cwd 2>/dev/null)
+            if [ "$CW" != "/home/mcrunner/live-server" ]; then kill -9 "$P"; KL="$KL watch:$P"; fi
+          done
+          for P in $(pgrep java); do
+            CW=$(readlink /proc/$P/cwd 2>/dev/null)
+            if [ "$CW" != "/home/mcrunner/live-server" ]; then
+              RSS=$(ps -o rss= -p $P 2>/dev/null | awk '{print int($1/1024)}')
+              KL="$KL java:$P(${RSS}MB)"; kill -9 "$P"
+            fi
+          done
+          echo "::notice title=killed::$KL"
+          sleep 25
+          KL2=""
+          for P in $(pgrep java); do
+            CW=$(readlink /proc/$P/cwd 2>/dev/null)
+            [ "$CW" != "/home/mcrunner/live-server" ] && KL2="$KL2 $P"
+          done
+          echo "::notice title=respawn-check::[$KL2 ]"
+          echo "::notice title=ram-after::$(free -m | awk '/Mem:/{print $3"MB folosit / "$2"MB total"}')"
+          echo "::notice title=cpu-after::$(uptime | awk -F"average:" '{print $2}' | tr -d ' ')"
+          echo "::notice title=live::live=$(pgrep -f java.*live-server | wc -l) java_total=$(pgrep java | wc -l) gate=$(pgrep -f oxi-ping-gate | wc -l)"
+          timeout 3 bash -c "</dev/tcp/127.0.0.1/25574" 2>/dev/null && echo "::notice title=tcp::25574 OPEN (tu ramai conectat)" || echo "::notice title=tcp::25574 CLOSED"
+          echo 'aW1wb3J0IHNvY2tldCx0aW1lLHN0cnVjdApkZWYgcHJvYmUocG9ydCk6CiAgICB0MD10aW1lLnRpbWUoKQogICAgcz1zb2NrZXQuY3JlYXRlX2Nvbm5lY3Rpb24oKCcxMjcuMC4wLjEnLHBvcnQpLHRpbWVvdXQ9Nik7IHMuc2V0dGltZW91dCg2KQogICAgaGI9YicxNjkuNTguNjUuMjM2JwogICAgcD1iJ1x4MDAnK2InXHhmNFx4MDUnK2J5dGVzKFtsZW4oaGIpXSkraGIrc3RydWN0LnBhY2soJz5IJyxwb3J0KStiJ1x4MDEnCiAgICBzLnNlbmRhbGwoYnl0ZXMoW2xlbihwKV0pK3ArYidceDAxXHgwMCcpCiAgICBkPXMucmVjdig2NTUzNik7IHMuY2xvc2UoKQogICAgcmV0dXJuICh0aW1lLnRpbWUoKS10MCkqMTAwMCwgbGVuKGQpCnI9W10KZm9yIHB0IGluICgyNTU3NSwyNTU3NCk6CiAgICB0cnk6CiAgICAgICAgbXMsc3o9cHJvYmUocHQpOyByLmFwcGVuZCgncG9ydCVkPSUuMWZtcy8lZEInJShwdCxtcyxzeikpCiAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgci5hcHBlbmQoJ3BvcnQlZD1GQUlMKCVzKSclKHB0LGUpKQpwcmludCgnOjpub3RpY2UgdGl0bGU9cGluZy1tczo6JysnIGRpcmVjdCAnLmpvaW4ocikrJyAoZGlmZXJlbnRhID0gY29zdHVsIGdhdGUtdWx1aSknKQo=' | base64 -d > /tmp/pingcost.py && python3 /tmp/pingcost.py
+      - name: diag (doar masuratori)
+        if: ${{ inputs.mode == 'diag' }}
         run: |
           set +e
           echo "::notice title=ram::$(free -m | awk '/Mem:/{print $3"MB folosit / "$2"MB total"}')"
-          echo "::notice title=swap::$(free -m | awk '/Swap:/{print $3"MB folosit / "$2"MB total"}')"
           echo "::notice title=cpu-1min::$(uptime | awk -F"average:" '{print $2}' | tr -d ' ')"
           for P in $(pgrep java); do
             CW=$(readlink /proc/$P/cwd 2>/dev/null)
@@ -21,10 +56,6 @@ jobs:
             echo "::notice title=java::$P cwd=$CW cpu=${CPUP}% rss=$RSS varsta=$ET"
           done
           L=$HOME/live-server/logs/latest.log
-          echo "::notice title=lag::$(grep -ac "Can.t keep up" "$L" 2>/dev/null) avertismente 'cant keep up'"
-          echo "::notice title=lag-last::$(grep -a "Can.t keep up" "$L" 2>/dev/null | tail -1 | cut -c1-90)"
-          echo "::notice title=errs::$(grep -acE "ERROR|FATAL" "$L" 2>/dev/null) linii ERROR/FATAL"
-          echo "::notice title=errs-last::$(grep -aE "ERROR|FATAL" "$L" 2>/dev/null | tail -2 | tr -d "\033" | tr "\n" "|" | cut -c1-200)"
-          echo "::notice title=joins::$(grep -a "logged in with" "$L" 2>/dev/null | tail -2 | cut -c1-80 | tr "\n" "|")"
-          echo 'aW1wb3J0IHNvY2tldCx0aW1lLHN0cnVjdApkZWYgcHJvYmUocG9ydCk6CiAgICB0MD10aW1lLnRpbWUoKQogICAgcz1zb2NrZXQuY3JlYXRlX2Nvbm5lY3Rpb24oKCcxMjcuMC4wLjEnLHBvcnQpLHRpbWVvdXQ9Nik7IHMuc2V0dGltZW91dCg2KQogICAgaGI9YicxNjkuNTguNjUuMjM2JwogICAgcD1iJ1x4MDAnK2InXHhmNFx4MDUnK2J5dGVzKFtsZW4oaGIpXSkraGIrc3RydWN0LnBhY2soJz5IJyxwb3J0KStiJ1x4MDEnCiAgICBzLnNlbmRhbGwoYnl0ZXMoW2xlbihwKV0pK3ArYidceDAxXHgwMCcpCiAgICBkPXMucmVjdig2NTUzNik7IHMuY2xvc2UoKQogICAgcmV0dXJuICh0aW1lLnRpbWUoKS10MCkqMTAwMCwgbGVuKGQpCmZvciBwdCBpbiAoMjU1NzUsMjU1NzQpOgogICAgdHJ5OgogICAgICAgIG1zLHN6PXByb2JlKHB0KQogICAgICAgIHByaW50KCc6Om5vdGljZSB0aXRsZT1waW5nLW1zOjpwb3J0PSVkICUuMWZtcyBieXRlcz0lZCclKHB0LG1zLHN6KSkKICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZToKICAgICAgICBwcmludCgnOjpub3RpY2UgdGl0bGU9cGluZy1tczo6cG9ydD0lZCBGQUlMICVzJyUocHQsZSkpCg==' | base64 -d > /tmp/pingcost.py && python3 /tmp/pingcost.py
+          echo "::notice title=lag::$(grep -ac "Can.t keep up" "$L" 2>/dev/null) avertismente cant-keep-up"
+          echo 'aW1wb3J0IHNvY2tldCx0aW1lLHN0cnVjdApkZWYgcHJvYmUocG9ydCk6CiAgICB0MD10aW1lLnRpbWUoKQogICAgcz1zb2NrZXQuY3JlYXRlX2Nvbm5lY3Rpb24oKCcxMjcuMC4wLjEnLHBvcnQpLHRpbWVvdXQ9Nik7IHMuc2V0dGltZW91dCg2KQogICAgaGI9YicxNjkuNTguNjUuMjM2JwogICAgcD1iJ1x4MDAnK2InXHhmNFx4MDUnK2J5dGVzKFtsZW4oaGIpXSkraGIrc3RydWN0LnBhY2soJz5IJyxwb3J0KStiJ1x4MDEnCiAgICBzLnNlbmRhbGwoYnl0ZXMoW2xlbihwKV0pK3ArYidceDAxXHgwMCcpCiAgICBkPXMucmVjdig2NTUzNik7IHMuY2xvc2UoKQogICAgcmV0dXJuICh0aW1lLnRpbWUoKS10MCkqMTAwMCwgbGVuKGQpCnI9W10KZm9yIHB0IGluICgyNTU3NSwyNTU3NCk6CiAgICB0cnk6CiAgICAgICAgbXMsc3o9cHJvYmUocHQpOyByLmFwcGVuZCgncG9ydCVkPSUuMWZtcy8lZEInJShwdCxtcyxzeikpCiAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgci5hcHBlbmQoJ3BvcnQlZD1GQUlMKCVzKSclKHB0LGUpKQpwcmludCgnOjpub3RpY2UgdGl0bGU9cGluZy1tczo6JysnIGRpcmVjdCAnLmpvaW4ocikrJyAoZGlmZXJlbnRhID0gY29zdHVsIGdhdGUtdWx1aSknKQo=' | base64 -d > /tmp/pingcost.py && python3 /tmp/pingcost.py
           exit 0
