@@ -91,7 +91,7 @@ pub unsafe extern "C" fn ohi_plugin_bus_dispatch(
                 })
                 .collect();
             let event = crate::EventIn {
-                kind: event_kind,
+                kind: event_kind as u32,
                 flags: (event_flags & 0xFF) as u8,
             };
             let rc = crate::dispatch(
