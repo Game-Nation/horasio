@@ -2,7 +2,8 @@
 name: "v32-gate-keeper-cron"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   keeper:
     runs-on: self-hosted

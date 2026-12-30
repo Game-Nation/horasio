@@ -2,7 +2,8 @@
 name: "inspect-logs"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   see:
     runs-on: self-hosted

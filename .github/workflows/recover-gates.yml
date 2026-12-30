@@ -3,7 +3,8 @@
 name: "recover-gates"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   recover:
     runs-on: self-hosted

@@ -1,6 +1,7 @@
 name: "host-netns-fix"
 on: { workflow_dispatch: {} }
-permissions: {}
+permissions:
+  contents: read
 jobs:
   prep:
     runs-on: self-hosted

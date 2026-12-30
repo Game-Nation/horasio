@@ -29,8 +29,9 @@ de unelte înainte de citire) = -42.9% cost sesiune, -57.2% cache-writes.
 Reguli ACTIVE (caveman + ultracave):
 1. Răspuns ÎNTÂI: `[lucru] [acțiune] [motiv]. [pasul următor].` — niciodată
    "Sigur! Cu plăcere...".
-2. Omorâți ceremonia: fără salut, hedge, recap, "sper că ajută", just/really/
-   simply. Fără "caveman mode on", fără emoji, fără tabele decorative.
+2. Omorâți ceremonia: fără salut, hedge, recap, "sper că ajută", fără
+   umpluturi englezești de licențiere. Fără "caveman mode on", fără emoji,
+   fără tabele decorative.
 3. Cuvânt scurt: "fix" nu "implement a solution for". Abrevieri inventate nu.
 4. Articole opționale, sensul NU: pică the/a/an unde fraza se citește din
    priviri. NICIODATĂ not/never/no/only/except. Cifrele exacte.

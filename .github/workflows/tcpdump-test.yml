@@ -1,6 +1,7 @@
 name: "tcpdump-test"
 on: { workflow_dispatch: {} }
-permissions: {}
+permissions:
+  contents: read
 jobs:
   cap:
     runs-on: self-hosted

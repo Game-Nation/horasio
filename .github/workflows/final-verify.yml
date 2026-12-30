@@ -2,7 +2,8 @@
 name: "final-verify"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   box:
     runs-on: self-hosted

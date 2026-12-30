@@ -2,7 +2,8 @@
 name: "chmod-gate"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   fix:
     runs-on: self-hosted

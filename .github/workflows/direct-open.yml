@@ -1,6 +1,7 @@
 name: "direct-open"
 on: { workflow_dispatch: {} }
-permissions: {}
+permissions:
+  contents: read
 jobs:
   open:
     runs-on: self-hosted

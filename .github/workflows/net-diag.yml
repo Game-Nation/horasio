@@ -2,7 +2,8 @@
 name: "net-diag"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   net:
     runs-on: self-hosted

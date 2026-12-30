@@ -1,6 +1,7 @@
 name: "whoowns"
 on: { workflow_dispatch: {} }
-permissions: {}
+permissions:
+  contents: read
 jobs:
   own:
     runs-on: self-hosted

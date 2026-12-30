@@ -2,7 +2,8 @@
 name: "v31-gate-setsid"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   gate:
     runs-on: self-hosted

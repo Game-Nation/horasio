@@ -1,6 +1,7 @@
 name: "final-check"
 on: { workflow_dispatch: {} }
-permissions: {}
+permissions:
+  contents: read
 jobs:
   ext:
     runs-on: ubuntu-latest

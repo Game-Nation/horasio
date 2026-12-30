@@ -2,7 +2,8 @@
 name: "gate-fg"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   fg:
     runs-on: self-hosted

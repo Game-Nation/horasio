@@ -6,7 +6,8 @@ on:
       motd:
         type: string
         default: "OxiRP RUST-MAX 100% NOU (29 kerneluri Rust) — 2026-12-29"
-permissions: {}
+permissions:
+  contents: read
 jobs:
   gate:
     runs-on: self-hosted
