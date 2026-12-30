@@ -81,6 +81,12 @@ jobs:
           echo "jars in branch: $n"
           test "$n" -ge 14 || { echo "branch holds $n jars, expected at least 14"; exit 1; }
 
+      # CUANTIC json e în afara git-ului (owner rule b6afed987) — manifestul
+      # se reconstruiește din jarurile chiar descărcate (transportul care
+      # merge), apoi check/prepare își păstrează verificările sounding.
+      - name: rebuild the pack manifest from the fetched jars
+        run: python3 tools/ci/owner_pack.py rebuild-pack --jars-dir google_drive_pack/mods-2026-12-08-29 --out bench/lineup/modpack/CUANTIC-FULL.json
+
       - name: the mod list still matches the pack
         run: python3 tools/ci/owner_pack.py check --pack bench/lineup/modpack/CUANTIC-FULL.json
 

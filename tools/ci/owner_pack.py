@@ -298,6 +298,43 @@ def cmd_check(a) -> int:
     return 0
 
 
+def cmd_rebuild_pack(a) -> int:
+    """Rebuild the pack manifest from the jars actually fetched.
+
+    The CUANTIC json left git by owner rule (b6afed987: the pack is not ours
+    to redistribute), but the workflows still check and stage against it.
+    The branch `mods-part` is the transport that works; its jars ARE the
+    pack content this run installs, so the manifest is rebuilt from them
+    (name, size, sha1, kind=local) into the path every command already
+    defaults to. `check` and `prepare` keep their loud cross-checks against
+    SERVER_MODS — the manifest is derived, the EXPECTATIONS are not.
+    """
+    import hashlib
+    from pathlib import Path as _P
+    jars = _P(a.jars_dir)
+    out = _P(a.out)
+    files = []
+    for jar in sorted(jars.glob("*.jar")):
+        data = jar.read_bytes()
+        files.append({
+            "file": jar.name,
+            "size": len(data),
+            "sha1": hashlib.sha1(data).hexdigest(),
+            "kind": "local",
+        })
+    if not files:
+        raise SystemExit(f"no jars found in {jars}")
+    pack = {
+        "_source": "rebuilt from branch mods-part (CUANTIC json out of git by owner rule b6afed987)",
+        "_counts": {"local": len(files), "modrinth": 0},
+        "files": files,
+    }
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(pack, indent=2) + "\n")
+    print(f"rebuilt {out} with {len(files)} jars")
+    return 0
+
+
 def cmd_prepare(a) -> int:
     pack = load_pack(Path(a.pack))
     entries = select(pack)
@@ -448,6 +485,10 @@ def main(argv: list[str]) -> int:
     z.add_argument("--pack", default="bench/lineup/modpack/CUANTIC-FULL.json")
     z.set_defaults(func=cmd_check)
 
+    zr = sub.add_parser("rebuild-pack")
+    zr.add_argument("--jars-dir", required=True)
+    zr.add_argument("--out", default="bench/lineup/modpack/CUANTIC-FULL.json")
+    zr.set_defaults(func=cmd_rebuild_pack)
     a = sub.add_parser("prepare")
     a.add_argument("--dir", required=True)
     # The 29-entry manifest, the one LISTA-TA.md calls the spec. The default
