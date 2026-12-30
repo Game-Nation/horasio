@@ -19,17 +19,17 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (native/target/debug/deps/oxihybrid_heightmap_codec-8dc379a0200b9174)
 
 running 11 tests
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-[OxiHybrid/native] test: first
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+[OxiHybrid/native] test: first
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test jni::jni_common::tests::once_log_flips_only_once ... ok
 test tests::exemplu_calculat_manual ... ok
-test tests::paritate_bit_cu_bit_pe_256_cu_xorshift ... ok
 test tests::formatul_1_16_5_este_7_pe_long_37_longi ... ok
 test tests::refuzuri_fara_panica ... ok
+test tests::paritate_bit_cu_bit_pe_256_cu_xorshift ... ok
 test tests::toate_zero_raman_zero ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -46,37 +46,37 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 warning: /home/runner/work/horasio/horasio/native/kernels/worldgen_noise/Cargo.toml: file `/home/runner/work/horasio/horasio/native/kernels/worldgen_noise/benches/noise.rs` found to be present in multiple build targets:
   * `bin` target `noise_bench`
   * `bench` target `noise`
-    Checking oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
-    Checking oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
-    Checking oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
-    Checking oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
-    Checking oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
-    Checking oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
-    Checking oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
-    Checking oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
-    Checking oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
-    Checking oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
-    Checking oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
     Checking oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
-    Checking oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
-    Checking oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
-    Checking oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
     Checking oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
-    Checking oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
-    Checking oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
+    Checking oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
+    Checking oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
+    Checking oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
+    Checking oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
+    Checking oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
+    Checking oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
     Checking oxihybrid-static-store v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/static_store)
+    Checking oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
     Checking oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.67s
+    Checking oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
+    Checking oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
+    Checking oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
+    Checking oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
+    Checking oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
+    Checking oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
+    Checking oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
+    Checking oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
+    Checking oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s
 warning: /home/runner/work/horasio/horasio/native/kernels/worldgen_noise/Cargo.toml: file `/home/runner/work/horasio/horasio/native/kernels/worldgen_noise/benches/noise.rs` found to be present in multiple build targets:
   * `bin` target `noise_bench`
   * `bench` target `noise`
-   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
-   Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
+   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
+   Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
    Compiling oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
    Compiling oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
-   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
-   Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
-   Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
+   Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
+   Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
+   Compiling oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
    Compiling oxihybrid-static-store v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/static_store)
 warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
   --> kernels/worldgen_noise/benches/noise.rs:13:5
@@ -86,20 +86,20 @@ warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
    |
    = note: `#[warn(unused_imports)]` on by default
 
-   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
-   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
-   Compiling oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
-   Compiling oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
-   Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
-   Compiling oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
-   Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
-   Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
-   Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
+   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
+   Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
    Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
+   Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
    Compiling oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
-   Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
+   Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
+   Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
+   Compiling oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
+   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+   Compiling oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
+   Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
+   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
 warning: `oxihybrid-worldgen-noise` (bin "noise_bench") generated 1 warning (run `cargo fix --bin "noise_bench"` to apply 1 suggestion)
-    Finished `release` profile [optimized] target(s) in 5.72s
+    Finished `release` profile [optimized] target(s) in 3.48s
 PASS  ABI_VERSION consistent: Rust=1, Java=1
 PASS  exportul 'ohi_abi_version' exista in Rust si e declarat in Java
 
@@ -391,7 +391,7 @@ all required entries present
 == local artifact ==
 path:   /home/runner/work/horasio/horasio/mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
 size:   15111096 bytes
-sha256: af50038e70329e2c488a1f7368bbc1f468b267ae9fb81ab8b91124e20a462dce
+sha256: ebd2850ad55acd96e1f3d67f4a473d971bb09ae461cc4675a1eb55d341627b95
 
 BUILD PASS: Rust kernels and OxiHybrid mod jar built and inspected.
 NOT TESTED: a full hybrid server, private owner pack, real Forge client,
