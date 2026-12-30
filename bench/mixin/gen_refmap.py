@@ -114,6 +114,14 @@ MAPPINGS: dict[str, dict[str, str]] = {
         "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z":
             "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z",
     },
+    "ro/oxihybrid/core/mixin/LivingEntityPushMixin": {
+        # LivingEntity.pushEntities()V
+        #   1.16.5 SRG: func_85033_bc — confirmat de srg-research (server.txt
+        #   sha1 41285beda... x joined.tsrg, potrivire pe descriptor complet,
+        #   rulare cu MOTOR PROBAT pe perechile cunoscute).
+        "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V":
+            "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V",
+    },
     "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         # LivingEntity.travel(Vector3d)V
         #   1.16.5 SRG: func_213352_e (Lnet/minecraft/util/math/vector/Vector3d;)V
