@@ -23,8 +23,10 @@ jobs:
           set +e
           cd /tmp && rm -rf pubjar && mkdir pubjar && cd pubjar
           RID="${{ inputs.run_id }}"
-          ART=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RID/artifacts" --jq '.artifacts[] | select(.name | contains("jar")) | .id' | head -1)
-          [ -n "$ART" ] || { echo "::notice::fara artifact jar in run $RID"; exit 0; }
+          ART=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RID/artifacts" --jq '.artifacts[] | select(.name == "oxihybrid-core-jar") | .id' | head -1)
+          [ -n "$ART" ] || ART=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RID/artifacts" --jq '.artifacts[0].id' 2>/dev/null)
+          echo "::notice title=artifact-id::$ART"
+          [ -n "$ART" ] || { echo "::notice::fara artifact in run $RID"; exit 0; }
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART/zip" -H "Authorization: Bearer $GH_TOKEN" > a.zip 2>/dev/null
           python3 -m zipfile -e a.zip d/ 2>/dev/null || unzip -o -q a.zip -d d/
           J=$(find d -name "oxihybrid-core-*.jar" -type f | head -1)
