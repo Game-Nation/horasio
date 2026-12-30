@@ -5,8 +5,8 @@ running 5 tests
 test octave_stack_is_sum_of_its_octaves ... ok
 test different_seeds_give_different_worlds ... ok
 test same_seed_same_point_same_bits ... ok
-test distribution_is_normalised_not_flat ... ok
 test single_octave_stays_inside_the_declared_band ... ok
+test distribution_is_normalised_not_flat ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -41,7 +41,7 @@ test the_counter_actually_counts ... ok
 test a_fresh_vec_per_map_allocates ... ok
 test a_warm_round_trip_allocates_nothing ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
 warning: /home/runner/work/horasio/horasio/native/kernels/worldgen_noise/Cargo.toml: file `/home/runner/work/horasio/horasio/native/kernels/worldgen_noise/benches/noise.rs` found to be present in multiple build targets:
   * `bin` target `noise_bench`
