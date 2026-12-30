@@ -367,6 +367,7 @@ import net.minecraft.world.server.ServerWorld;
 
 public class LivingEntity extends Entity {
     public ServerWorld field_70170_p;
+    public void func_85033_bc() { }
     public int field_70737_aN;
     public boolean func_199227_a() { return true; }
     public Vector3d func_213317_d() { return null; }
