@@ -51,11 +51,11 @@ jobs:
           for P in $(pgrep java); do
             echo "::notice title=java::$P user=$(ps -o user= -p $P 2>/dev/null) st=$(ps -o stat= -p $P 2>/dev/null) cpu=$(ps -o %cpu= -p $P 2>/dev/null) rss=$(ps -o rss= -p $P 2>/dev/null | awk '{print int($1/1024)}' 2>/dev/null)MB varsta=$(ps -o etime= -p $P 2>/dev/null)"
           done
-          L=$HOME/live-server/logs/latest.log
-          echo "::notice title=lag::$(grep -ac "Can.t keep up" "$L" 2>/dev/null) avertismente cant-keep-up"
-          echo "::notice title=receipts::kernel-apelat=$(grep -ac "kernel apelat" "$L" 2>/dev/null) | hook=$(grep -ac "OxiHybrid hook" "$L" 2>/dev/null) | declined=$(grep -ac "performance kernel declined" "$L" 2>/dev/null)"
-          echo "::notice title=receipts-detaliu::$(grep -a "kernel apelat" "$L" 2>/dev/null | sed 's/.*kernel apelat: //' | cut -c1-40 | sort -u | head -8 | tr '\n' '|')"
-          echo "::notice title=receipts-hooks::$(grep -a "OxiHybrid hook" "$L" 2>/dev/null | sed 's/.*hook: //' | cut -c1-60 | sort -u | head -6 | tr '\n' '|')"
+          L1=$HOME/live-server/live.log; L2=$HOME/live-server/logs/latest.log
+          echo "::notice title=lag::$(grep -ac "Can.t keep up" "$L1" 2>/dev/null) avertismente cant-keep-up (live.log)"
+          echo "::notice title=receipts::kernel-apelat=$(grep -ac "kernel apelat" "$L1" 2>/dev/null) | hook=$(grep -ac "OxiHybrid hook" "$L1" 2>/dev/null) | declined=$(grep -ac "performance kernel declined" "$L1" 2>/dev/null)"
+          echo "::notice title=receipts-detaliu::$(grep -a "kernel apelat" "$L1" 2>/dev/null | sed 's/.*kernel apelat: //' | cut -c1-42 | sort -u | head -9 | tr '\n' '|')"
+          echo "::notice title=receipts-hooks::$(grep -a "OxiHybrid hook" "$L1" 2>/dev/null | sed 's/.*hook: //' | cut -c1-55 | sort -u | head -4 | tr '\n' '|')"
           echo "::notice title=user::$(whoami) grupuri=$(groups | tr ' ' ',')"
           echo "::notice title=sudo::sudo-n=$(sudo -n true 2>&1 | head -1 | cut -c1-50)"
           echo "::notice title=docker::$(docker ps --format '{{.Names}}|{{.Status}}|{{.Image}}' 2>&1 | head -8 | cut -c1-90 | tr '\n' ';')"
