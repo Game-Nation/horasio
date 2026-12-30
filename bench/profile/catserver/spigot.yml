@@ -11,7 +11,30 @@
 # Forums: http://www.spigotmc.org/
 
 config-version: 12
+settings:
+  bungeecord: false
+  sample-count: 12
+  player-shuffle: 0
+  user-cache-size: 1000
+  moved-wrongly-threshold: 0.0625
+  moved-too-quickly-multiplier: 10.0
+  log-villager-deaths: true
+  save-user-cache-on-stop-only: false
+  timeout-time: 60
+  restart-on-crash: true
+  restart-script: ./start.sh
+  netty-threads: 4
+  debug: false
+  attribute:
+    maxHealth:
+      max: 2048.0
+    movementSpeed:
+      max: 2048.0
+    attackDamage:
+      max: 2048.0
 commands:
+  tab-complete: 0
+  send-namespaced: true
   log: true
   spam-exclusions:
   - /skill
@@ -21,29 +44,6 @@ commands:
   - summon
   - testforblock
   - tellraw
-  tab-complete: 0
-  send-namespaced: true
-settings:
-  netty-threads: 4
-  user-cache-size: 1000
-  moved-wrongly-threshold: 0.0625
-  moved-too-quickly-multiplier: 10.0
-  log-villager-deaths: true
-  save-user-cache-on-stop-only: false
-  bungeecord: false
-  sample-count: 12
-  player-shuffle: 0
-  timeout-time: 60
-  restart-on-crash: true
-  restart-script: ./start.sh
-  debug: false
-  attribute:
-    maxHealth:
-      max: 2048.0
-    movementSpeed:
-      max: 2048.0
-    attackDamage:
-      max: 2048.0
 advancements:
   disable-saving: false
   disabled:
