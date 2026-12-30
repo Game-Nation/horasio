@@ -1,6 +1,7 @@
-# srg-research: SRG-urile 1.16.5 CONFIRMATE din cele doua tabele oficiale
-# (mcp_stable methods.csv = srg->nume; mcp_config joined.tsrg = clasa->srg).
-# Nu se ghiceste nimic: orice nume printat aici exista in ambele tabele.
+# srg-research v2: join server.txt Mojang (obf->mojmap) cu joined.tsrg Forge
+# (obf->SRG). Motorul se valideaza singur: trebuie sa reproduca perechile
+# cunoscute (travel=func_213352_e, tick=func_70071_h_, updateHopper=func_145887_i,
+# serverAiStep=func_70632_aY); doar apoi raspunsurile noi sunt confirmate.
 name: "srg-research"
 on:
   workflow_dispatch: {}
@@ -10,53 +11,96 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 8
     steps:
-      - name: join tabelele oficiale si cauta tinte
+      - name: join server.txt x joined.tsrg
         run: |
           set +e
-          cd /tmp && rm -rf srgwork && mkdir srgwork && cd srgwork
-          META=$(curl -s https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/maven-metadata.xml)
-          V=$(echo "$META" | grep -oE "1\.16\.5-[0-9.]+" | tail -1)
-          echo "::notice title=versiune::mcp_stable $V"
-          curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/$V/mcp_stable-$V.zip" -o stable.zip && unzip -o -q stable.zip -d stable
+          cd /tmp && rm -rf srgwork2 && mkdir srgwork2 && cd srgwork2
           curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip" -o cfg.zip && unzip -o -q cfg.zip config/joined.tsrg -d cfg
-          ls stable cfg/config 2>/dev/null | head -6
+          curl -sL "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.16.5/mappings/server.txt" -o server.txt
+          echo "::notice title=fisiere::tsrg=$(wc -l < cfg/config/joined.tsrg) linii | server.txt=$(wc -l < server.txt) linii"
           python3 - <<'PY'
-          import csv, re, sys
-          # methods.csv: srg -> nume
-          names = {}
-          import glob
-          for f in glob.glob('stable/*.csv'):
-              with open(f, encoding='utf-8', errors='replace') as fh:
-                  for row in csv.reader(fh):
-                      if row and row[0].startswith('func_'):
-                          names[row[0]] = row[1] if len(row) > 1 else '?'
-          print('::notice title=methods::%d metode in methods.csv' % len(names))
-          # joined.tsrg: clasa srg -> [srg membri]
+          import re
+          # server.txt: clasa moj -> obf ; metode: moj semnatura -> obf
+          srv = {}
+          cls_map = {}
           cls = None
-          members = {}
+          for line in open('server.txt', encoding='utf-8', errors='replace'):
+              line = line.rstrip('\n')
+              if not line or line.startswith('#') or line.startswith(' '):
+                  continue
+              m = re.match(r'([^\s]+)\s+->\s+(\S+):', line)
+              if m:
+                  cls = m.group(1)
+                  cls_map[m.group(2)] = cls
+                  srv[cls] = []
+                  continue
+              if cls is None: continue
+          for line in open('server.txt', encoding='utf-8', errors='replace'):
+              line = line.rstrip('\n')
+              if not line.startswith('    ') or line.startswith('#'):
+                  continue
+              m = re.match(r'\s+(.*?)\s+->\s+(\S+)\(\)$', line)
+              if m:
+                  if cls:
+                      srv[cls].append((m.group(1), m.group(2)))
+          print('::notice title=server::%d clase, exemplu: %s metode in LivingEntity' % (len(srv), len(srv.get('net.minecraft.entity.LivingEntity', []))))
+          # joined.tsrg: clasa srg -> (obf, desc) -> srg
+          tsrg = {}
+          cls = None
           for line in open('cfg/config/joined.tsrg', encoding='utf-8', errors='replace'):
               line = line.rstrip('\n')
               if not line.startswith(' '):
-                  cls = line.split(' -> ')[0]
-                  members[cls] = []
-              elif cls and ' -> ' in line:
-                  m = re.match(r'\s*(\S+)\s*(\([^)]*\))?\s*->\s*(func_\d+_\w+)', line)
+                  m = re.match(r'(\S+)\s+->\s+(\S+)', line)
                   if m:
-                      members[cls].append((m.group(3), m.group(2) or ''))
-          print('::notice title=tsrg::%d clase in joined.tsrg' % len(members))
-          def look(path, wanted):
-              out = []
-              for srg, desc in members.get(path, []):
-                  nm = names.get(srg, '?')
-                  if nm in wanted or srg in wanted:
-                      out.append('%s %s = %s' % (nm, desc, srg))
-              print('::notice title=%s::%s' % (path.split('/')[-1], ' | '.join(out[:8]) if out else 'NIMIC'))
-          look('net/minecraft/entity/LivingEntity', {'pushEntities', 'travel', 'serverAiStep'})
-          look('net/minecraft/entity/MobEntity', {'serverAiStep', 'travel'})
-          look('net/minecraft/tileentity/AbstractFurnaceTileEntity', {'tick', 'isBurning', 'tick:()V'})
-          look('net/minecraft/entity/item/EntityXPOrb', {'tick', 'getAge', 'searchForOtherPlayersNearby'})
-          look('net/minecraft/entity/Entity', {'tick', 'onGround'})
-          look('net/minecraft/world/server/ServerChunkProvider', {'tick'})
-          look('net/minecraft/tileentity/TileEntityHopper', {'updateHopper', 'tick'})
+                      cls = m.group(2)
+                      tsrg[cls] = {}
+                  continue
+              if cls is None: continue
+              m = re.match(r'\s*(\S+)\s*(\([^)]*\))?\s*->\s*(func_\d+_\w+)', line)
+              if m:
+                  tsrg[cls][(m.group(1), m.group(2) or '')] = m.group(3)
+          print('::notice title=tsrg::%d clase' % len(tsrg))
+          def moj2obf(cls_moj, mojname):
+              hits = [(sig, o) for (sig, o) in srv.get(cls_moj, []) if re.match(r'\b'+re.escape(mojname)+r'\(', sig)]
+              return hits
+          def resolve(cls_moj, mojname):
+              hits = moj2obf(cls_moj, mojname)
+              if not hits:
+                  return 'LIPSA in server.txt'
+              obfs = set(o for _, o in hits)
+              cls_path = cls_map.get([k for k in cls_map if cls_map[k] == cls_moj][0], cls_moj)
+              # clasa srg in tsrg = calea moj cu '/' (numele de clasa srg sunt numele oficiale)
+              ts = tsrg.get(cls_moj.replace('.', '/'), {})
+              cands = set()
+              for o in obfs:
+                  for (obf_m, desc), srg in ts.items():
+                      if obf_m == o:
+                          cands.add(srg)
+              if len(cands) == 1:
+                  return list(cands)[0]
+              return 'AMBIGUU: ' + ','.join(sorted(cands)) + ' (obf=%s, %d semnaturi)' % (obfs, len(hits))
+          # validare motor: perechile cunoscute
+          known = [
+              ('net.minecraft.entity.LivingEntity', 'travel', 'func_213352_e'),
+              ('net.minecraft.entity.Entity', 'tick', 'func_70071_h_'),
+              ('net.minecraft.entity.MobEntity', 'serverAiStep', 'func_70632_aY'),
+              ('net.minecraft.tileentity.TileEntityHopper', 'updateHopper', 'func_145887_i'),
+          ]
+          ok = True
+          for c, n, exp in known:
+              got = resolve(c, n)
+              st = 'OK' if got == exp else 'DIF'
+              if got != exp: ok = False
+              print('::notice title=validare-%s::%s.%s = %s (asteptat %s) [%s]' % (st, c.split('.')[-1], n, got, exp, st))
+          print('::notice title=validare::MOTOR %s' % ('PROBAT' if ok else 'GRESIT — nu folosi raspunsurile noi'))
+          # raspunsurile noi (tinte faza 2)
+          new = [
+              ('net.minecraft.entity.LivingEntity', 'pushEntities'),
+              ('net.minecraft.tileentity.AbstractFurnaceTileEntity', 'tick'),
+              ('net.minecraft.tileentity.AbstractFurnaceTileEntity', 'isBurning'),
+              ('net.minecraft.entity.item.EntityXPOrb', 'tick'),
+          ]
+          for c, n in new:
+              print('::notice title=NOU-%s::%s.%s = %s' % (n, c.split('.')[-1], n, resolve(c, n)))
           PY
           exit 0
