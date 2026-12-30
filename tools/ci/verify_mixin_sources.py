@@ -1915,7 +1915,13 @@ def main() -> int:
                   own / "core/backend/Backend.java",
                   own / "core/backend/BackendSelector.java"]
                + sorted((own / "jni").glob("*.java"))
-               + sorted((own / "core" / "light").glob("*.java")))
+               + sorted((own / "core" / "light").glob("*.java"))
+               + sorted((own / "light").glob("*.java"))
+               + sorted((own / "entity").glob("*.java"))
+               + sorted((own / "longmap").glob("*.java"))
+               + sorted((own / "palette").glob("*.java"))
+               + sorted((own / "parity").glob("*.java"))
+               + sorted((own / "tracker").glob("*.java")))
     ok(bool(sources), f"{len(sources)} source file(s) to compile")
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="mixincheck-"))
