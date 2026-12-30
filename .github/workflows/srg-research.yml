@@ -103,6 +103,13 @@ jobs:
               ('net/minecraft/entity/item/EntityXPOrb', 'tick'),
           ]:
               print('::notice title=NOU::%s.%s = %s' % (c.split('/')[-1], n, resolve(c, n)))
+          le_moj = srg2moj.get('net/minecraft/entity/LivingEntity')
+          hits = [(sig[:70], o) for (sig, o) in srv.get(le_moj, []) if re.search(r'\btravel\(', sig)]
+          tents = [(om, dd) for (om, dd), s in tsrg.get('net/minecraft/entity/LivingEntity', {}).items() if s == 'func_213352_e']
+          print('::notice title=DIAG-travel::hits=%s | tsrg-entry=%s' % ([(h[0], h[1], desc_of(h[0])) for h in hits], tents))
+          xp = [p for p in tsrg if 'XPOrb' in p or 'ExperienceOrb' in p]
+          xpobf = [k for k, v in obf2srg.items() if v in xp]
+          print('::notice title=DIAG-xporb::paths=%s | obf=%s | moj=%s' % (xp, xpobf, [cls_map.get(o) for o in xpobf]))
           names2 = {}
           for row in csv.reader(open('snap/methods.csv', encoding='utf-8', errors='replace')):
               if row and row[0].startswith('func_'):
