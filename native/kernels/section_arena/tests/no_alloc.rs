@@ -82,6 +82,13 @@ fn a_warm_release_put_cycle_allocates_nothing() {
     let data = vec![7u8; SECTION_BYTES];
     let id = arena.put(&data).expect("empty arena accepts the section");
 
+    // One warm-up release/put cycle outside the measurement: the first
+    // release grows the free list (capacity 0 -> 1) and that is lazy
+    // first-touch, not steady state. After this cycle the free list holds
+    // and reuses its slot forever.
+    assert!(arena.release(id));
+    assert_eq!(arena.put(&data).expect("released slot is reusable"), id);
+
     let allocs = count_allocs(|| {
         for _ in 0..ROUNDS {
             assert!(arena.release(id));
