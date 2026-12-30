@@ -31,7 +31,7 @@ jobs:
           echo "jar-new=$(du -m "$JAR" | cut -f1) MB sha256=$(sha256sum "$JAR" | cut -c1-16)..."
           curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/versiunea-finala-1.0/OxiRP-tot-in-1-linux.tar.gz" -o work/bundle.tar.gz
           tar -xzf work/bundle.tar.gz -C staging
-          cp "$JAR" staging/OxiRP/hybrid/oxihybrid-core-0.1.0.jar
+          rm -f staging/OxiRP/mods/oxihybrid-core-*.jar 2>/dev/null; cp "$JAR" staging/OxiRP/mods/oxihybrid-core-0.1.0.jar 2>/dev/null || true; cp "$JAR" staging/OxiRP/hybrid/oxihybrid-core-0.1.0.jar
           cp "$JAR" work/oxihybrid-core-0.1.0.jar
           sha256sum "$JAR" > work/oxihybrid-core-0.1.0.jar.sha256
           cat > staging/OxiRP/UPDATE-20261229.md <<'MD'
