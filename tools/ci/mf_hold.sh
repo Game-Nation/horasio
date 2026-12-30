@@ -884,6 +884,15 @@ PY
   else
     say "  jvm: $JVM_FLAGS_SET ($(echo "$FLAGS" | wc -l) flags)"
   fi
+  if [ "${HOLD_JFR:-0}" = 1 ]; then
+    # Fail-safe: pe un JVM fara JFR optiunea necunoscuta e IGNORATA, nu ucide
+    # boot-ul — un flag de profilare nu are voie sa transforme un rand verde
+    # in SERVER-REFUSED (rulat si murit la prima incercare).
+    FLAGS="$FLAGS
+-XX:+IgnoreUnrecognizedVMOptions
+-XX:StartFlightRecording=filename=$dir/server.jfr,dumponexit=true,maxsize=512m"
+    say "  jfr: pornit -> $dir/server.jfr (dumponexit, fail-safe)"
+  fi
   # Only this disposable experiment needs a console for repeatable save-all
   # commands while players are connected. Opening the FIFO read/write first
   # prevents either side blocking; never applied to ordinary benchmark rows.
@@ -955,9 +964,38 @@ PY
     if grep -qa 'Done (' "$dir/stdout.log" "$dir/logs/latest.log" 2>/dev/null; then
       booted=$(( $(date +%s) - start )); break
     fi
-    kill -0 "$pid" 2>/dev/null || { say "  procesul a murit înainte de Done"; died=1; break; }
+    kill -0 "$pid" 2>/dev/null || {
+      say "  procesul a murit înainte de Done"
+      # CAUZA CITIBILA FĂRĂ ARTIFACT (blob host = EOF la outage): primele
+      # linii cu Vină din stdout.log merg ca ::error -> annotations API.
+      grep -am3 -aE "Unrecognized|Invalid|Exception|Error|FATAL" "$dir/stdout.log" 2>/dev/null \
+        | cut -c1-300 | while IFS= read -r l; do echo "::error title=boot-tail::$l"; done
+      died=1; break; }
     sleep 2
   done
+
+  # ASYNC-PROFILER (Apache-2.0, GitHub Releases — vede și frame-urile NATIVE
+  # din .so-urile noastre, ceea ce spark/JVM nu poate). Un sampler în fundal:
+  # se atașează la pid, eșantionează HOLD_ASPROF secunde (cpu), scrie stive
+  # collapsed în row (grep-abil în receipt: cota `oxi_`).
+  if [ "$booted" -gt 0 ] && [ "${HOLD_ASPROF:-0}" != "0" ] && [ "$died" != 1 ]; then
+    ASPT="${HOLD_ASPROF}"
+    APD="$OUTABS/asprof"
+    if [ ! -s "$APD/asprof" ]; then
+      mkdir -p "$APD"
+      if curl -fsSL --retry 2 -o "$APD/ap.tar.gz" \
+           "https://github.com/async-profiler/async-profiler/releases/download/v4.6/async-profiler-4.6-linux-x64.tar.gz"; then
+        tar -xzf "$APD/ap.tar.gz" -C "$APD" --strip-components=1
+      else
+        say "  asprof: download esuat (fara profil)"; rm -rf "$APD"
+      fi
+    fi
+    if [ -s "$APD/asprof" ]; then
+      sudo sysctl -w kernel.yama.ptrace_scope=0 >/dev/null 2>&1 || true
+      say "  asprof: ${ASPT}s cpu -> $dir/asprof.txt"
+      ( "$APD/asprof" -d "$ASPT" -o collapsed -f "$dir/asprof.txt" "$pid" >"$dir/asprof.log" 2>&1 ) &
+    fi
+  fi
 
   # GUAVA PATCH RETRY (mohist rows): died before Done and we have the modern
   # jar -> overwrite EVERY libraries/**/guava-*.jar with it and relaunch once.
