@@ -1,6 +1,6 @@
-# srg-research v4: joined.tsrg (obf->srg, format SRG clasic) x methods.csv
-# MCPBot 1.16.5 (srg->nume, din MCP-Archive pe GitHub). Listeaza TOATA
-# tabelul numit al claselor- tintia fazei 2 + probe piston pentru server.txt.
+# srg-research v5: join COMPLET server.txt Mojang 1.16.5 (obf->mojmap, piston)
+# x joined.tsrg Forge (obf desc -> srg, format SRG clasic: desc include tipul
+# de retur). Motorul se valideaza pe perechile cunoscute inainte de a raspunde.
 name: "srg-research"
 on:
   workflow_dispatch: {}
@@ -8,44 +8,92 @@ permissions: {}
 jobs:
   srg:
     runs-on: self-hosted
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
-      - name: join tsrg x methods.csv
+      - name: join piston x tsrg
         run: |
           set +e
-          cd /tmp && rm -rf srgwork4 && mkdir srgwork4 && cd srgwork4
+          cd /tmp && rm -rf srgwork5 && mkdir srgwork5 && cd srgwork5
           curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip" -o cfg.zip && unzip -o -q cfg.zip config/joined.tsrg -d cfg
-          curl -sL "https://raw.githubusercontent.com/Aizistral-Studios/MCP-Archive/HEAD/de/oceanlabs/mcp/mcp_snapshot/20210309-1.16.5/mcp_snapshot-20210309-1.16.5.zip" -o snap.zip && unzip -o -q snap.zip -d snap
-          echo "::notice title=piston::piston-meta HTTP $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json 2>/dev/null)"
-          echo "::notice title=mappings-lab::$(ls $HOME/live-server/libraries/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/ 2>/dev/null | tr '\n' ' ' | cut -c1-120)"
+          URL=$(curl -s --max-time 15 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "import json,sys; d=json.load(sys.stdin); print([v['url'] for v in d['versions'] if v['id']=='1.16.5'][0])")
+          SMURL=$(curl -s --max-time 15 "$URL" | python3 -c "import json,sys; print(json.load(sys.stdin)['downloads']['server_mappings']['url'])")
+          curl -sL --max-time 60 "$SMURL" -o server.txt
+          echo "::notice title=fisiere::server.txt=$(wc -l < server.txt) linii | tsrg=$(wc -l < cfg/config/joined.tsrg) linii"
           python3 - <<'PY'
-          import csv, re
-          names = {}
-          for row in csv.reader(open('snap/methods.csv', encoding='utf-8', errors='replace')):
-              if row and row[0].startswith('func_'):
-                  names[row[0]] = row[1]
-          print('::notice title=csv::%d metode numite' % len(names))
+          import re
+          TYPE = {'void':'V','boolean':'Z','byte':'B','char':'C','short':'S','int':'I','long':'J','float':'F','double':'D'}
+          srv = {}; cls_map = {}; cls = None
+          for line in open('server.txt', encoding='utf-8', errors='replace'):
+              line = line.rstrip('\n')
+              if not line or line.startswith('#'): continue
+              if line[0].isspace():
+                  if cls is None: continue
+                  m = re.match(r'\s*(.*?)\s+->\s+(\S+)\(\)$', line)
+                  if m: srv[cls].append((m.group(1), m.group(2)))
+              else:
+                  m = re.match(r'(\S+)\s+->\s+(\S+):$', line)
+                  if m:
+                      cls = m.group(1); cls_map[m.group(2)] = cls; srv[cls] = []
+          print('::notice title=server::%d clase; LivingEntity=%d metode' % (len(srv), len(srv.get('net.minecraft.entity.LivingEntity', []))))
           tsrg = {}; cls = None
           for line in open('cfg/config/joined.tsrg', encoding='utf-8', errors='replace'):
               line = line.rstrip('\n')
               if not line or line.startswith('#') or line.startswith('TSRG'): continue
               if line[0].isspace():
                   if cls is None: continue
-                  m = re.match(r'\s*(\S+)\s+(\([^)]*\))\s+(func_\d+_\w+)$', line)
-                  if m: tsrg[cls][m.group(3)] = m.group(1) + m.group(2)
+                  m = re.match(r'\s*(\S+)\s+(\([^)]*\)\S+)\s+(func_\d+_\w+)$', line)
+                  if m: tsrg[cls][(m.group(1), m.group(2))] = m.group(3)
                   continue
               m = re.match(r'(\S+)\s+(\S+)$', line)
               if m and '/' in m.group(2):
                   cls = m.group(2); tsrg[cls] = {}
           print('::notice title=tsrg::%d clase; LivingEntity=%d membri' % (len(tsrg), len(tsrg.get('net/minecraft/entity/LivingEntity', {}))))
-          def table(path):
-              out = []
-              for srg, obf in sorted(tsrg.get(path, {}).items()):
-                  out.append('%s=%s' % (names.get(srg, '?'), srg))
-              print('::notice title=%s::%s' % (path.split('/')[-1], ' | '.join(out)[:1500]))
-          table('net/minecraft/tileentity/AbstractFurnaceTileEntity')
-          table('net/minecraft/entity/item/EntityXPOrb')
-          table('net/minecraft/tileentity/ITickableTileEntity')
-          table('net/minecraft/entity/LivingEntity')
+          def desc_of(sig):
+              m = re.match(r'\s*\S+\s+([^\s(]+)\(([^)]*)\)', sig)
+              if not m: return ''
+              ret, args = m.group(1), m.group(2)
+              def one(t):
+                  t = t.strip()
+                  if t.endswith('[]'): return '[' + one(t[:-2])
+                  if t in TYPE: return TYPE[t]
+                  o = cls_map.get(t)
+                  return 'L' + (o if o else t.replace('.', '/')) + ';'
+              return '(' + ''.join(one(x) for x in args.split(',') if x.strip()) + ')' + one(ret)
+          def resolve(cmoj, mojname):
+              hits = [(sig, o) for (sig, o) in srv.get(cmoj, []) if re.search(r'\b'+re.escape(mojname)+r'\(', sig)]
+              if not hits: return 'LIPSA server.txt'
+              ts = tsrg.get(cmoj.replace('.', '/'), {})
+              if not ts: return 'LIPSA tsrg'
+              cands = set()
+              for sig, o in hits:
+                  if (o, desc_of(sig)) in ts:
+                      cands.add(ts[(o, desc_of(sig))])
+                  else:
+                      for (obf_m, d), srg in ts.items():
+                          if obf_m == o: cands.add(srg + ' (obf-presupus)')
+              if len(cands) == 1: return list(cands)[0]
+              if not cands: return 'FARA MATCH'
+              return 'AMBIGUU ' + ','.join(sorted(cands))
+          known = [
+              ('net.minecraft.entity.LivingEntity', 'travel', 'func_213352_e'),
+              ('net.minecraft.entity.Entity', 'tick', 'func_70071_h_'),
+              ('net.minecraft.entity.MobEntity', 'serverAiStep', 'func_70632_aY'),
+              ('net.minecraft.tileentity.TileEntityHopper', 'updateHopper', 'func_145887_i'),
+          ]
+          ok = True
+          for c, n, exp in known:
+              got = resolve(c, n)
+              if got != exp: ok = False
+              print('::notice title=valid::%s.%s = %s (asteptat %s) %s' % (c.split('.')[-1], n, got, exp, 'OK' if got == exp else 'DIF'))
+          print('::notice title=motor::%s' % ('PROBAT — raspunsurile noi sunt confirmate' if ok else 'GRESIT'))
+          for c, n in [
+              ('net.minecraft.entity.LivingEntity', 'pushEntities'),
+              ('net.minecraft.tileentity.AbstractFurnaceTileEntity', 'tick'),
+              ('net.minecraft.tileentity.AbstractFurnaceTileEntity', 'isBurning'),
+              ('net.minecraft.entity.item.EntityXPOrb', 'tick'),
+              ('net.minecraft.entity.LivingEntity', 'tick'),
+              ('net.minecraft.entity.LivingEntity', 'aiStep'),
+          ]:
+              print('::notice title=NOU::%s.%s = %s' % (c.split('.')[-1], n, resolve(c, n)))
           PY
           exit 0
