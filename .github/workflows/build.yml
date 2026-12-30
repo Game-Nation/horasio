@@ -306,9 +306,11 @@ jobs:
           find hybrid/src/main/java mods/oxihybrid-core/src/main/java \
                -name '*.java' \
                ! -name 'OxiHybridCore.java' \
-               ! -path '*/core/mixin/*' > build/srcs.txt
+               ! -path '*/core/mixin/*' \
+               ! -path '*/core/agent/*' > build/srcs.txt
           echo "compiling $(wc -l < build/srcs.txt) files"
           echo "NOT compiled (needs Forge userdev classpath): entry point + $(grep -c '/core/mixin/' build/srcs.txt || true) mixins (excluded by path)"
+          echo "NOT compiled here (needs ASM on the classpath, build_mod.sh compiles it with ASM): $(grep -c '/core/agent/' build/srcs.txt || true) agent sources (excluded by path)"
           # -Xlint:all without -Werror on purpose: a deprecation warning in a
           # 1.16.5-era port is expected, and turning warnings into errors here
           # would make the job red for reasons nobody can fix. Warnings are
