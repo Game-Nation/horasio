@@ -15,10 +15,12 @@ jobs:
           set +e
           cd /tmp && rm -rf srgwork5 && mkdir srgwork5 && cd srgwork5
           curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip" -o cfg.zip && unzip -o -q cfg.zip config/joined.tsrg -d cfg
-          URL=$(curl -s --max-time 15 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "import json,sys; d=json.load(sys.stdin); print([v['url'] for v in d['versions'] if v['id']=='1.16.5'][0])")
-          SMURL=$(curl -s --max-time 15 "$URL" | python3 -c "import json,sys; print(json.load(sys.stdin)['downloads']['server_mappings']['url'])")
-          curl -sL --max-time 60 "$SMURL" -o server.txt
-          echo "::notice title=fisiere::server.txt=$(wc -l < server.txt) linii | tsrg=$(wc -l < cfg/config/joined.tsrg) linii"
+          SMURL=$(curl -s --max-time 15 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "import json,sys; d=json.load(sys.stdin); v=[x for x in d['versions'] if x['id']=='1.16.5'][0]; print(v['url'])" 2>/dev/null | xargs -I{} curl -s --max-time 15 {} | python3 -c "import json,sys; print(json.load(sys.stdin)['downloads']['server_mappings']['url'])" 2>/dev/null)
+          echo "::notice title=smurl::${SMURL:-GOL}"
+          echo "::notice title=launcher::HTTP $(curl -s -o /dev/null -w '%{http_code}' --max-time 10 -A 'Mozilla/5.0' https://launcher.mojang.com/v1/objects/ 2>/dev/null)"
+          curl -sL --max-time 60 -A 'Mozilla/5.0' "$SMURL" -o server.txt
+          echo "::notice title=srv-diag::linii=$(wc -l < server.txt 2>/dev/null) | head2=$(head -2 server.txt 2>/dev/null | tr '\n' '|' | cut -c1-140)"
+          curl -sL "https://raw.githubusercontent.com/Aizistral-Studios/MCP-Archive/HEAD/de/oceanlabs/mcp/mcp_snapshot/20210309-1.16.5/mcp_snapshot-20210309-1.16.5.zip" -o snap.zip && unzip -o -q snap.zip -d snap
           python3 - <<'PY'
           import re
           TYPE = {'void':'V','boolean':'Z','byte':'B','char':'C','short':'S','int':'I','long':'J','float':'F','double':'D'}
@@ -95,5 +97,21 @@ jobs:
               ('net.minecraft.entity.LivingEntity', 'aiStep'),
           ]:
               print('::notice title=NOU::%s.%s = %s' % (c.split('.')[-1], n, resolve(c, n)))
+          names2 = {}
+          import csv as _csv
+          for row in _csv.reader(open('snap/methods.csv', encoding='utf-8', errors='replace')):
+              if row and row[0].startswith('func_'):
+                  names2[row[0]] = row[1]
+          def table(path):
+              out = []
+              for srg, (obf, d) in sorted(tsrg.get(path, {}).items()):
+                  nm = names2.get(srg, '?')
+                  if nm != '?':
+                      out.append('%s=%s' % (nm, srg))
+              print('::notice title=TBL-%s::%s' % (path.split('/')[-1], ' | '.join(out)[:1400]))
+          table('net/minecraft/tileentity/AbstractFurnaceTileEntity')
+          table('net/minecraft/entity/item/EntityXPOrb')
+          table('net/minecraft/entity/LivingEntity')
+          table('net/minecraft/entity/MobEntity')
           PY
           exit 0
