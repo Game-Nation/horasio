@@ -79,7 +79,7 @@ jobs:
                       cands.add(ts[(o, desc_of(sig))])
                   else:
                       for (obf_m, dd), srg in ts.items():
-                          if obf_m == o: cands.add(srg + '?')
+                          if obf_m == o and dd: cands.add(srg + '?')
               if len(cands) == 1: return list(cands)[0]
               if not cands: return 'FARA-MATCH'
               return 'AMB:' + ','.join(sorted(cands))[:100]
@@ -100,8 +100,6 @@ jobs:
               ('net/minecraft/tileentity/AbstractFurnaceTileEntity', 'tick'),
               ('net/minecraft/tileentity/AbstractFurnaceTileEntity', 'isBurning'),
               ('net/minecraft/entity/item/EntityXPOrb', 'tick'),
-              ('net/minecraft/entity/LivingEntity', 'tick'),
-              ('net/minecraft/entity/LivingEntity', 'aiStep'),
           ]:
               print('::notice title=NOU::%s.%s = %s' % (c.split('/')[-1], n, resolve(c, n)))
           names2 = {}
@@ -115,6 +113,8 @@ jobs:
                   if nm != '?': out.append('%s=%s' % (nm, srg))
               print('::notice title=TBL-%s::%s' % (path.split('/')[-1], ' | '.join(out)[:1200]))
           table('net/minecraft/tileentity/AbstractFurnaceTileEntity')
-          table('net/minecraft/entity/item/EntityXPOrb')
+          for p in tsrg:
+              if 'XPOrb' in p or 'ExperienceOrb' in p:
+                  table(p)
           PY
           exit 0
