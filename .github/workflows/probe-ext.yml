@@ -1,0 +1,89 @@
+# probe-ext: test extern CURAT (fara swap) + diagnostic box in acelasi timp.
+name: "probe-ext"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  ext:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ce vede ownerul
+        run: |
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:200}"; done
+          import socket, struct, json, time
+          def handshake(host, port, proto):
+              def varint(n):
+                  out = b''
+                  while True:
+                      b = n & 0x7f; n >>= 7
+                      out += bytes([b | (0x80 if n else 0)])
+                      if not n: return out
+              t0 = time.time()
+              try:
+                  s = socket.create_connection((host, port), timeout=8); s.settimeout(8)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  ms = int((time.time() - t0) * 1000)
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("EXT %s:%d proto_client=%d -> proto=%s %sms" % (host, port, proto, j["version"]["protocol"], ms))
+                  s.close()
+              except Exception as e:
+                  print("EXT %s:%d proto=%d FAIL %s" % (host, port, proto, e))
+          handshake("169.58.65.236", 25574, 754)
+          handshake("169.58.65.236", 25574, 765)
+          handshake("169.58.65.236", 25580, 754)
+          handshake("169.58.65.236", 25565, 754)
+          PY
+  box:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: diagnostic box
+        run: |
+          set +e
+          echo "::notice title=gates::$(pgrep -af oxi-ping-gate | cut -c1-90 | tr '\n' '|')"
+          echo "::notice title=backend::$(ss -tlnp 2>/dev/null | grep -aE ":(25575|25585)" | cut -c1-110 | tr '\n' '|')"
+          cd /home/mcrunner/live-server || exit 0
+          echo "::notice title=rcon-props::$(grep -aE "^enable-rcon|^rcon" server.properties | tr '\n' ' ' | sed 's/password=.*/password=X/')"
+          echo "::notice title=rcon-log::$(grep -aiE "rcon" live.log 2>/dev/null | tail -3 | cut -c1-120 | tr '\n' '|')"
+          echo "::notice title=probe-loc::$(python3 - <<'PY'
+          import socket, struct, json
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          for port, proto in ((25574, 754), (25574, 765)):
+              try:
+                  s = socket.create_connection(("127.0.0.1", port), timeout=6); s.settimeout(6)
+                  body = varint(proto) + varint(9) + b"127.0.0.1" + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("loc:%d proto=%d -> %s" % (port, proto, j["version"]["protocol"]), end=" | ")
+                  s.close()
+              except Exception as e:
+                  print("loc:%d FAIL %s" % (port, e), end=" | ")
+          PY
+          )"
+          echo "::notice title=iptables::$(sudo -n iptables -L INPUT -n 2>&1 | grep -avE "^(Chain|target| pkts|$)" | tail -6 | cut -c1-90 | tr '\n' '|')"
+          M=$(find "$HOME" -name mappings.txt -path "*mcp_config*" 2>/dev/null | head -1)
+          echo "::notice title=tsrg::$M | $(grep -a 'VoxelShapeSpliterator' "$M" 2>/dev/null | head -1 | cut -c1-100)"
+          exit 0
