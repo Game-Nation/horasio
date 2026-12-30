@@ -49,11 +49,7 @@ jobs:
           echo "::notice title=ram::$(free -m | awk '/Mem:/{print $3"MB folosit / "$2"MB total"}')"
           echo "::notice title=cpu-1min::$(uptime | awk -F"average:" '{print $2}' | tr -d ' ')"
           for P in $(pgrep java); do
-            CW=$(readlink /proc/$P/cwd 2>/dev/null)
-            CPUP=$(ps -o %cpu= -p $P 2>/dev/null)
-            RSS=$(ps -o rss= -p $P 2>/dev/null | awk '{print int($1/1024)"MB"}')
-            ET=$(ps -o etime= -p $P 2>/dev/null)
-            echo "::notice title=java::$P cwd=$CW cpu=${CPUP}% rss=$RSS varsta=$ET"
+            echo "::notice title=java::$P user=$(ps -o user= -p $P 2>/dev/null) st=$(ps -o stat= -p $P 2>/dev/null) cpu=$(ps -o %cpu= -p $P 2>/dev/null) rss=$(ps -o rss= -p $P 2>/dev/null | awk '{print int($1/1024)}' 2>/dev/null)MB varsta=$(ps -o etime= -p $P 2>/dev/null)"
           done
           L=$HOME/live-server/logs/latest.log
           echo "::notice title=lag::$(grep -ac "Can.t keep up" "$L" 2>/dev/null) avertismente cant-keep-up"
