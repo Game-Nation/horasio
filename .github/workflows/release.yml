@@ -33,8 +33,12 @@ concurrency:
   cancel-in-progress: true
 
 on:
+  # TAGS ONLY. The `branches: [main]` trigger made this workflow run on
+  # every push with `tag=main` (github.ref_name), a tag that does not exist:
+  # docs/releases/main.md is missing, publish exits 1, and the scoreboard
+  # carries a standing red that nobody can fix from the push side. Releases
+  # come from v* tags and from manual dispatch with an explicit tag.
   push:
-    branches: [main]
     tags:
       - "v*"
   workflow_dispatch:
