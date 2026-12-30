@@ -1,0 +1,44 @@
+# gate-fg: gate in foreground pe port aruncator + probe imediat — izoleaza aplicatie vs mediu.
+name: "gate-fg"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  fg:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: foreground test
+        run: |
+          set +e
+          GATE="$HOME/oximc-bin/oxi-ping-gate"
+          # gate pe 25591, log in direct in fisierul jobului
+          setsid "$GATE" "0.0.0.0:25591" "127.0.0.1:25575" "fg-test" 5 > /tmp/fg-gate.log 2>&1 < /dev/null &
+          FPID=$!
+          sleep 2
+          echo "::notice title=fg-proc::$(ss -tlnp 2>/dev/null | grep -a 25591 | cut -c1-110)"
+          echo "::notice title=fg-probe::$(python3 - <<'PY'
+          import socket, struct, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          try:
+              s = socket.create_connection(("127.0.0.1", 25591), timeout=8); s.settimeout(8)
+              body = varint(754) + varint(9) + b"127.0.0.1" + struct.pack('>H', 25591) + varint(1)
+              s.sendall(varint(len(body)) + body)
+              time.sleep(0.3)
+              s.sendall(varint(1) + b'\x00')
+              time.sleep(0.5)
+              data = s.recv(4096)
+              print("primit %d bytes: %s" % (len(data), data[:50]))
+              s.close()
+          except Exception as e:
+              print("ERR %r" % e)
+          PY
+          )"
+          echo "::notice title=fg-log::$(cat /tmp/fg-gate.log 2>/dev/null | tail -6 | tr '\n' '~' | cut -c1-350)"
+          kill -9 $FPID 2>/dev/null; pkill -9 -f "25591" 2>/dev/null
+          exit 0
