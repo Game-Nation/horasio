@@ -1,7 +1,6 @@
-# srg-research v2: join server.txt Mojang (obf->mojmap) cu joined.tsrg Forge
-# (obf->SRG). Motorul se valideaza singur: trebuie sa reproduca perechile
-# cunoscute (travel=func_213352_e, tick=func_70071_h_, updateHopper=func_145887_i,
-# serverAiStep=func_70632_aY); doar apoi raspunsurile noi sunt confirmate.
+# srg-research v3: join server.txt Mojang (obf->mojmap) cu joined.tsrg Forge
+# (obf->SRG), parsare robusta intr-o trecere, head-uri de diagnostic,
+# overload-uri rezolvate prin descriptor construit din semnatura mojmap.
 name: "srg-research"
 on:
   workflow_dispatch: {}
@@ -11,75 +10,71 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 8
     steps:
-      - name: join server.txt x joined.tsrg
+      - name: join cu diagnostic
         run: |
           set +e
-          cd /tmp && rm -rf srgwork2 && mkdir srgwork2 && cd srgwork2
+          cd /tmp && rm -rf srgwork3 && mkdir srgwork3 && cd srgwork3
           curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip" -o cfg.zip && unzip -o -q cfg.zip config/joined.tsrg -d cfg
           curl -sL "https://raw.githubusercontent.com/InventivetalentDev/minecraft-assets/1.16.5/mappings/server.txt" -o server.txt
-          echo "::notice title=fisiere::tsrg=$(wc -l < cfg/config/joined.tsrg) linii | server.txt=$(wc -l < server.txt) linii"
+          echo "::notice title=head-tsrg::$(head -4 cfg/config/joined.tsrg | tr '\n' '|' | cut -c1-190)"
+          echo "::notice title=head-srv::$(grep -n 'LivingEntity ->' server.txt | head -1) | $(grep -A1 'entity.LivingEntity ->' server.txt | tail -1 | cut -c1-90)"
           python3 - <<'PY'
           import re
-          # server.txt: clasa moj -> obf ; metode: moj semnatura -> obf
-          srv = {}
-          cls_map = {}
-          cls = None
+          TYPE = {'void':'V','boolean':'Z','byte':'B','char':'C','short':'S','int':'I','long':'J','float':'F','double':'D'}
+          # --- server.txt: intr-o trecere ---
+          srv = {}; cls_map = {}; cls = None
           for line in open('server.txt', encoding='utf-8', errors='replace'):
               line = line.rstrip('\n')
-              if not line or line.startswith('#') or line.startswith(' '):
-                  continue
-              m = re.match(r'([^\s]+)\s+->\s+(\S+):', line)
-              if m:
-                  cls = m.group(1)
-                  cls_map[m.group(2)] = cls
-                  srv[cls] = []
-                  continue
-              if cls is None: continue
-          for line in open('server.txt', encoding='utf-8', errors='replace'):
-              line = line.rstrip('\n')
-              if not line.startswith('    ') or line.startswith('#'):
-                  continue
-              m = re.match(r'\s+(.*?)\s+->\s+(\S+)\(\)$', line)
-              if m:
-                  if cls:
-                      srv[cls].append((m.group(1), m.group(2)))
-          print('::notice title=server::%d clase, exemplu: %s metode in LivingEntity' % (len(srv), len(srv.get('net.minecraft.entity.LivingEntity', []))))
-          # joined.tsrg: clasa srg -> (obf, desc) -> srg
-          tsrg = {}
-          cls = None
+              if not line or line.startswith('#'): continue
+              if line[0].isspace():
+                  if cls is None: continue
+                  m = re.match(r'\s*(.*?)\s+->\s+(\S+)\(\)$', line)
+                  if m: srv[cls].append((m.group(1), m.group(2)))
+              else:
+                  m = re.match(r'(\S+)\s+->\s+(\S+):$', line)
+                  if m:
+                      cls = m.group(1); cls_map[m.group(2)] = cls; srv[cls] = []
+          print('::notice title=server::%d clase; LivingEntity are %d metode' % (len(srv), len(srv.get('net.minecraft.entity.LivingEntity', []))))
+          # --- joined.tsrg: intr-o trecere, tab sau spatiu ---
+          tsrg = {}; cls = None
           for line in open('cfg/config/joined.tsrg', encoding='utf-8', errors='replace'):
               line = line.rstrip('\n')
-              if not line.startswith(' '):
-                  m = re.match(r'(\S+)\s+->\s+(\S+)', line)
+              if not line or line.startswith('#') or line.startswith('TSRG'): continue
+              if line[0].isspace():
+                  if cls is None: continue
+                  m = re.match(r'\s*(\S+)\s*(\([^)]*\))?\s*->\s*(func_\d+_\w+)', line)
+                  if m: tsrg[cls][(m.group(1), m.group(2) or '')] = m.group(3)
+              else:
+                  m = re.match(r'(\S+)\s*->\s*(\S+?)(:.*)?$', line)
                   if m:
-                      cls = m.group(2)
-                      tsrg[cls] = {}
-                  continue
-              if cls is None: continue
-              m = re.match(r'\s*(\S+)\s*(\([^)]*\))?\s*->\s*(func_\d+_\w+)', line)
-              if m:
-                  tsrg[cls][(m.group(1), m.group(2) or '')] = m.group(3)
-          print('::notice title=tsrg::%d clase' % len(tsrg))
-          def moj2obf(cls_moj, mojname):
-              hits = [(sig, o) for (sig, o) in srv.get(cls_moj, []) if re.match(r'\b'+re.escape(mojname)+r'\(', sig)]
-              return hits
-          def resolve(cls_moj, mojname):
-              hits = moj2obf(cls_moj, mojname)
-              if not hits:
-                  return 'LIPSA in server.txt'
-              obfs = set(o for _, o in hits)
-              cls_path = cls_map.get([k for k in cls_map if cls_map[k] == cls_moj][0], cls_moj)
-              # clasa srg in tsrg = calea moj cu '/' (numele de clasa srg sunt numele oficiale)
-              ts = tsrg.get(cls_moj.replace('.', '/'), {})
-              cands = set()
-              for o in obfs:
-                  for (obf_m, desc), srg in ts.items():
-                      if obf_m == o:
-                          cands.add(srg)
-              if len(cands) == 1:
-                  return list(cands)[0]
-              return 'AMBIGUU: ' + ','.join(sorted(cands)) + ' (obf=%s, %d semnaturi)' % (obfs, len(hits))
-          # validare motor: perechile cunoscute
+                      cls = m.group(2); tsrg[cls] = {}
+          print('::notice title=tsrg::%d clase; LivingEntity are %d membri' % (len(tsrg), len(tsrg.get('net/minecraft/entity/LivingEntity', {}))))
+          def desc_of(sig):
+              # "net.minecraft.world.World getLevel(net.minecraft.util.math.BlockPos)" -> "(L...;)L...;"
+              m = re.match(r'\s*\S+\s+([^\s(]+)\(([^)]*)\)', sig)
+              if not m: return ''
+              ret, args = m.group(1), m.group(2)
+              def one(t):
+                  t = t.strip()
+                  if t.endswith('[]'):
+                      return '[' + one(t[:-2])
+                  if t in TYPE: return TYPE[t]
+                  o = cls_map.get(t)
+                  return 'L' + (o if o else t.replace('.', '/')) + ';'
+              return '(' + ''.join(one(x) for x in args.split(',') if x.strip()) + ')' + one(ret)
+          def resolve(cmoj, mojname):
+              hits = [(sig, o) for (sig, o) in srv.get(cmoj, []) if re.search(r'\b'+re.escape(mojname)+r'\(', sig)]
+              if not hits: return 'LIPSA server.txt'
+              ts = tsrg.get(cmoj.replace('.', '/'), {})
+              if not ts: return 'LIPSA tsrg (clasa)'
+              cands = []
+              for sig, o in hits:
+                  for (obf_m, d), srg in ts.items():
+                      if obf_m == o and (d == '' or d == desc_of(sig)):
+                          cands.append(srg + d)
+              if not cands: return 'FARA MATCH tsrg (obf=%s)' % set(o for _, o in hits)
+              if len(set(cands)) == 1: return cands[0]
+              return 'AMBIGUU ' + ','.join(sorted(set(cands)))
           known = [
               ('net.minecraft.entity.LivingEntity', 'travel', 'func_213352_e'),
               ('net.minecraft.entity.Entity', 'tick', 'func_70071_h_'),
@@ -89,18 +84,16 @@ jobs:
           ok = True
           for c, n, exp in known:
               got = resolve(c, n)
-              st = 'OK' if got == exp else 'DIF'
               if got != exp: ok = False
-              print('::notice title=validare-%s::%s.%s = %s (asteptat %s) [%s]' % (st, c.split('.')[-1], n, got, exp, st))
-          print('::notice title=validare::MOTOR %s' % ('PROBAT' if ok else 'GRESIT — nu folosi raspunsurile noi'))
-          # raspunsurile noi (tinte faza 2)
-          new = [
+              print('::notice title=valid::%s.%s = %s (asteptat %s) %s' % (c.split('.')[-1], n, got, exp, 'OK' if got == exp else 'DIF'))
+          print('::notice title=motor::%s' % ('PROBAT — raspunsurile noi sunt confirmate' if ok else 'GRESIT'))
+          for c, n in [
               ('net.minecraft.entity.LivingEntity', 'pushEntities'),
               ('net.minecraft.tileentity.AbstractFurnaceTileEntity', 'tick'),
               ('net.minecraft.tileentity.AbstractFurnaceTileEntity', 'isBurning'),
               ('net.minecraft.entity.item.EntityXPOrb', 'tick'),
-          ]
-          for c, n in new:
-              print('::notice title=NOU-%s::%s.%s = %s' % (n, c.split('.')[-1], n, resolve(c, n)))
+              ('net.minecraft.tileentity.ITickableTileEntity', 'tick'),
+          ]:
+              print('::notice title=NOU::%s.%s = %s' % (c.split('.')[-1], n, resolve(c, n)))
           PY
           exit 0
