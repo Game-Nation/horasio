@@ -5,7 +5,7 @@ implementare din TOATE proiectele; înlocuirea se decide CU NUMĂR; fără măsu
 intră nimic. Licențele: doar permissive se copiază (MIT/Apache); GPL/AGPL = doar idei,
 read-only; ARR (ForgeRust) = doar idei. Auditul complet: [LICENSE-AUDIT.md](study/LICENSE-AUDIT.md).
 
-## A. Kernels (21 în workspace, toate cu teste de paritate în CI)
+## A. Kernels (24 în workspace, toate cu teste de paritate în CI)
 
 | Kernel | Zonă | Sursa (proiect, licență) | Tehnică | Număr măsurat | Stare |
 |---|---|---|---|---|---|
@@ -26,6 +26,9 @@ read-only; ARR (ForgeRust) = doar idei. Auditul complet: [LICENSE-AUDIT.md](stud
 | tick_budget / tick_loop | tick 20 TPS | intern | buget per tick, loop real | CPU 6.4% @100 boti | motor |
 | spatial_hash / static_store | căutări spațiale / store | intern | hash pe loturi | paritate CI | wirmat |
 | stove_cook / long_map / light / host | cuptor / long map / lumini / host | intern | paritate CI | paritate CI | wirmat |
+| ai_decide (#26) | decizia AI pe loturi | Pufferfish-idei (DAB, sleeping entities), reimplementat | urgent/water/aproape rulează acum, departe = 1 pas din 4, stagger pe id | paritate + no_alloc CI | **WIRAT** (kernels/ai_decide) |
+| hoppers (#27) | timingul hopperelor | vanilla 8-tick cooldown, pull priority, push fallback | cooldown in-place, decizie pe lot | paritate + no_alloc CI | **WIRAT** (kernels/hoppers; FAZA 1 receipts-only) |
+| physics_decide (#28) | decizia de fizică pe loturi | Pufferfish "skip sleeping entities" | odihnă+departe = SLEEP, urgent = acum, contor in-place | paritate + no_alloc CI | **WIRAT** (kernels/physics_decide) |
 | — ASM kernels | — | intern | fail-closed (nu tace la greșită) | — | gardă |
 
 ## B. Motorul Rust pur (OxiMC + gate) — fiecare piesă cu run-ul ei

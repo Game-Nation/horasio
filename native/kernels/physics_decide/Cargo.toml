@@ -1,0 +1,12 @@
+[package]
+name = "oxihybrid-physics-decide"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pufferfish-style batched physics decision: resting far entities skip integration, urgent entities always integrate. Integers in, bytes out."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_physics_decide"
+
+[dependencies]
