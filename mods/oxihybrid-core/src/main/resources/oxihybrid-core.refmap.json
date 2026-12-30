@@ -10,6 +10,9 @@
       "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
       },
+      "ro/oxihybrid/core/mixin/LivingEntityPushMixin": {
+        "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V": "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V"
+      },
       "ro/oxihybrid/core/mixin/MobAiStepMixin": {
         "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
       },
@@ -39,6 +42,9 @@
       },
       "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
+      },
+      "ro/oxihybrid/core/mixin/LivingEntityPushMixin": {
+        "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V": "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V"
       },
       "ro/oxihybrid/core/mixin/MobAiStepMixin": {
         "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
@@ -70,6 +76,9 @@
     },
     "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
       "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
+    },
+    "ro/oxihybrid/core/mixin/LivingEntityPushMixin": {
+      "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V": "Lnet/minecraft/entity/LivingEntity;func_85033_bc()V"
     },
     "ro/oxihybrid/core/mixin/MobAiStepMixin": {
       "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
