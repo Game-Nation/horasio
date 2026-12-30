@@ -1,0 +1,25 @@
+# receipts-audit: adevarul despre Rust-ul LIVE — mod incarcat, natives in jar,
+# receipt-uri reale din loguri. Max 10 notice-uri.
+name: "receipts-audit"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  audit:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: audit
+        run: |
+          set +e
+          cd /home/mcrunner/live-server || exit 0
+          J=$(ls -la mods/oxihybrid-core-0.1.0.jar 2>/dev/null | awk '{print $5, $9}')
+          echo "::notice title=jar::$J"
+          echo "::notice title=jar-natives::$(unzip -l mods/oxihybrid-core-0.1.0.jar 2>/dev/null | grep -ac "\.so") fisiere .so in jar"
+          echo "::notice title=jar-natives-list::$(unzip -l mods/oxihybrid-core-0.1.0.jar 2>/dev/null | grep -a "\.so" | awk '{print $4}' | head -5 | tr '\n' ' ')"
+          echo "::notice title=mod-log::$(grep -ac "OxiHybrid" live.log 2>/dev/null) linii OxiHybrid in live.log"
+          echo "::notice title=mod-log-sample::$(grep -a "OxiHybrid" live.log 2>/dev/null | head -6 | sed 's/.*OxiHybrid/OxiHybrid/' | cut -c1-120 | tr '\n' '|')"
+          echo "::notice title=kernel-apelat::$(grep -ac "kernel apelat" live.log 2>/dev/null) apeluri | $(grep -a "kernel apelat" live.log 2>/dev/null | sed 's/.*kernel apelat: //' | cut -c1-40 | sort -u | head -6 | tr '\n' '|')"
+          echo "::notice title=backend::$(grep -a "backend:" live.log 2>/dev/null | tail -1 | cut -c1-140)"
+          echo "::notice title=probe-log::$(grep -a "NativeProbe\|fara parte nativa\|ABI" live.log 2>/dev/null | tail -2 | cut -c1-150 | tr '\n' '|')"
+          exit 0
