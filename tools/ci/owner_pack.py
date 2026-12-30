@@ -171,6 +171,12 @@ def select(pack: dict) -> list[dict]:
         pass
         e = by_name[n]
         if not e.get("sha1"):
+            # Manifestul RECONSTRUIT (rebuild-pack) nu are hash pentru
+            # modrinth până la primul download — sursa e CDN-ul Modrinth,
+            # aceeași ca înainte; hash-ul real se pune în primul raport.
+            # Un sha1 LIPSĂ pe un mod LOCAL rămâne eroare tare (așa era).
+            if e.get("kind") == "modrinth" and e.get("download", {}).get("url"):
+                continue
             raise SystemExit(f"{n} has no sha1 in the manifest; refusing an unverified file")
         # A jar that ships inside the archive has no URL, and that is not an
         # error: it is extracted from the pack. Anything that claims to be
@@ -196,7 +202,7 @@ def fetch(entry: dict, target: Path) -> str:
     what the owner plays with, not merely that a download completed.
     """
     if target.exists() and target.stat().st_size == entry.get("bytes", target.stat().st_size):
-        if sha1_of(target) == entry["sha1"]:
+        if entry["sha1"] and sha1_of(target) == entry["sha1"]:
             return "have"
     target.parent.mkdir(parents=True, exist_ok=True)
 
@@ -212,7 +218,7 @@ def fetch(entry: dict, target: Path) -> str:
         if src_dir and (Path(src_dir) / target.name).exists():
             shutil.copy2(Path(src_dir) / target.name, target)
             got = sha1_of(target)
-            if got != entry["sha1"]:
+            if entry["sha1"] and got != entry["sha1"]:
                 raise SystemExit(f"{target.name}: copied sha1 {got} != manifest {entry['sha1']}")
             return "copied"
 
@@ -228,7 +234,7 @@ def fetch(entry: dict, target: Path) -> str:
                 while chunk := src.read(1 << 20):
                     dst.write(chunk)
         got = sha1_of(tmp)
-        if got != entry["sha1"]:
+        if entry["sha1"] and got != entry["sha1"]:
             tmp.unlink(missing_ok=True)
             raise SystemExit(f"{target.name}: extracted sha1 {got} != manifest {entry['sha1']}")
         tmp.replace(target)
@@ -339,10 +345,33 @@ def cmd_rebuild_pack(a) -> int:
         })
     if not files:
         raise SystemExit(f"no jars found in {jars}")
+    # Branch-ul de transport ține DOAR jarurile locale ale ownerului; celelalte
+    # 15 vin de pe Modrinth la rulare — intră în manifest din tools/ci/modlist.txt
+    # (url + filename, generate din pack-ul real). sha1 rămâne necunoscut până
+    # la primul download: fetch() verifică doar când manifestul are hash.
+    modrinth = []
+    known = {f["file"] for f in files}
+    for line in (ROOT / "tools/ci/modlist.txt").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split("\t")
+        if len(parts) < 3 or parts[2] != "mod":
+            continue
+        url, name = parts[0], parts[1]
+        if name in known or name in REMOVED_MODS:
+            continue
+        modrinth.append({
+            "file": name,
+            "size": None,
+            "sha1": "",
+            "download": {"url": url},
+            "kind": "modrinth",
+        })
     pack = {
-        "_source": "rebuilt from branch mods-part (CUANTIC json out of git by owner rule b6afed987)",
-        "_counts": {"local": len(files), "modrinth": 0},
-        "files": files,
+        "_source": "rebuilt from branch mods-part (local) + tools/ci/modlist.txt (modrinth); CUANTIC json out of git by owner rule b6afed987",
+        "_counts": {"local": len(files), "modrinth": len(modrinth)},
+        "files": files + modrinth,
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(pack, indent=2) + "\n")

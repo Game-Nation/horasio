@@ -33,6 +33,12 @@ on:
     branches:
       - "**"
     paths:
+      # Drive (sursa client pack) e ENV-BLOCKED din CI (pagină de cotă) — un
+      # push generic producea un roșu care nu spunea nimic nou. Triggerul există
+      # doar ca GitHub să înregistreze workflow-ul (registration discipline,
+      # vezi hold.yml); rulările reale = workflow_dispatch.
+      - ".github/workflows/modpack.yml"
+    paths:
       - tools/ci/**
       - ".github/workflows/modpack.yml"
   workflow_dispatch:
