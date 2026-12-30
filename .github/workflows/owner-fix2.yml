@@ -50,7 +50,7 @@ jobs:
           # verificare locala: handshake cu proto 754 SI 765 -> echo?
           python3 - <<'PY'
           import socket, struct, json
-          def probe(port, proto):
+          def probe(port, proto, host):
               def varint(n):
                   out = b''
                   while True:
@@ -58,9 +58,9 @@ jobs:
                       out += bytes([b | (0x80 if n else 0)])
                       if not n: return out
               try:
-                  s = socket.create_connection(("127.0.0.1", port), timeout=6); s.settimeout(6)
-                  h = varint(4 + 9 + len(varint(port)) + len(varint(proto))) + varint(proto) + varint(9) + b"127.0.0.1" + struct.pack('>H', port) + varint(1)
-                  s.sendall(varint(len(h)) + h)
+                  s = socket.create_connection((host, port), timeout=6); s.settimeout(6)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
                   def rv():
                       n = 0; sh = 0
                       while True:
@@ -70,14 +70,18 @@ jobs:
                   ln = rv(); d = b''
                   while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
                   j = json.loads(d[1:].decode('utf-8', 'replace'))
-                  print("port=%d proto_client=%d -> proto_raspuns=%s" % (port, proto, j["version"]["protocol"]))
+                  print("PROBE %s:%d proto_client=%d -> proto_raspuns=%s" % (host, port, proto, j["version"]["protocol"]))
                   s.close()
               except Exception as e:
-                  print("port=%d proto=%d FAIL %s" % (port, proto, e))
-          probe(25574, 754); probe(25574, 765); probe(25580, 765)
+                  print("PROBE %s:%d proto=%d FAIL %s" % (host, port, proto, e))
+          probe(25574, 754, "127.0.0.1"); probe(25574, 765, "127.0.0.1"); probe(25580, 765, "127.0.0.1")
+          PY
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:200}"; done
+          import subprocess
+          print("LOCAL-PROBE-VIA-PIPE ok")
           PY
           # rcon: op ambele + list (serverul curent are enable-rcon=true din owner-fix #1)
-          python3 - <<'PY'
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:200}"; done
           import socket, struct, time
           def pkt(rid, t, body):
               b = body.encode('utf-8')
@@ -131,8 +135,8 @@ jobs:
               t0 = time.time()
               try:
                   s = socket.create_connection((host, port), timeout=8); s.settimeout(8)
-                  h = varint(4 + len(host.encode()) + len(varint(port)) + len(varint(proto))) + varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
-                  s.sendall(varint(len(h)) + h)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
                   def rv():
                       n = 0; sh = 0
                       while True:
