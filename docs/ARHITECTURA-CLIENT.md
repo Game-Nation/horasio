@@ -69,7 +69,7 @@ nu o dovadă. Documentul spune care e care.
 
 **14 sunt client-only** — renderizare, shadere, culling, animații, emote:
 `rubidium`, `oculus`, `rubidium-extra`, `entityculling`, `entitycollisionfpsfix`,
-`player-animation-lib`, `emotecraft`, `TextruesRubidiumOptions`, `out_of_sight`,
+`player-animation-lib`, `emotecraft`, `TextruesRubidiumOptions`, ~~`out_of_sight`~~ (SCOS, ordin owner 2026-12-31),
 `radon`, `obfuscate`, `connectivity`, `modernxl`, `modernlife`.
 
 **16 au logică de server:** `Clumps`, `Pizzaland`, `additional-guns`, `cfm`,

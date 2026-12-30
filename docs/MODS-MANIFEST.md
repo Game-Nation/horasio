@@ -8,10 +8,10 @@ Jars are NOT in git. They are in a private cache outside the repo (`/home/user/p
 - GAMEPLAY: kept on the server (rule: gameplay mods always kept).
 - LIBRARY: kept only as a dependency of a kept gameplay mod.
 - OPTIMIZATION: kept only after A/B on the same load (not yet run).
-- CLIENT-ONLY: never loaded on the server. Only the owner's named list counts: Rubidium, Rubidium Extra, Oculus, Radon, EntityCulling, TextruesRubidiumOptions, out_of_sight. None is in the folder.
+- CLIENT-ONLY: never loaded on the server. Only the owner's named list counts: Rubidium, Rubidium Extra, Oculus, Radon, EntityCulling, TextruesRubidiumOptions. None is in the folder. ~~out_of_sight~~ SCOS DEFINITIV (ordin owner 2026-12-31, REMOVED_MODS — niciodată din nou).
 - UNVERIFIED: not loaded until its function is checked.
 
-Client-only mods named by the owner (Rubidium, Rubidium Extra, Oculus, Radon, EntityCulling, TextruesRubidiumOptions, out_of_sight): none is in this folder. Nothing to exclude for those.
+Client-only mods named by the owner (Rubidium, Rubidium Extra, Oculus, Radon, EntityCulling, TextruesRubidiumOptions): none is in this folder. out_of_sight: SCOS definitiv (ordin owner 2026-12-31).
 
 Correction (2026-12-04, owner rule: the only mods are the 20 listed): connectivity, emotecraft and player-animation-lib are IN the owner set and are kept. They are not client-only under the owner's list. They must boot cleanly on the server; if one crashes, it is reported, not replaced with another mod.
 
