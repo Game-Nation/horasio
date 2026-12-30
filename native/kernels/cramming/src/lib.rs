@@ -864,3 +864,5 @@ mod tests {
         assert_eq!(out, [7.0; 2], "a refused call must not touch the output");
     }
 }
+
+pub mod jni;
