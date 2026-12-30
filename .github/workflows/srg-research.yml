@@ -56,9 +56,9 @@ jobs:
           print('::notice title=dim::srv=%d clase | tsrg=%d clase | punte=%d clase legate' % (len(srv), len(tsrg), len(srg2moj)))
           def desc_of(sig):
               sig = re.sub(r'^\s*\d+:\d+:', '', sig)
-              m = re.match(r'\s*(\S+)\s+([^\s(]+)\(([^)]*)\)', sig)
+              m = re.match(r'\s*(\S+)\s+(\S+)\s*\(([^)]*)\)', sig)
               if not m: return ''
-              ret, args = m.group(1), m.group(2)
+              ret, args = m.group(1), m.group(3)
               def one(t):
                   t = t.strip()
                   if t.endswith('[]'): return '[' + one(t[:-2])
@@ -100,7 +100,8 @@ jobs:
               ('net/minecraft/entity/LivingEntity', 'pushEntities'),
               ('net/minecraft/tileentity/AbstractFurnaceTileEntity', 'tick'),
               ('net/minecraft/tileentity/AbstractFurnaceTileEntity', 'isBurning'),
-              ('net/minecraft/entity/item/EntityXPOrb', 'tick'),
+              ('net/minecraft/tileentity/AbstractFurnaceTileEntity', 'isLit'),
+              ('net/minecraft/entity/item/ExperienceOrbEntity', 'tick'),
           ]:
               print('::notice title=NOU::%s.%s = %s' % (c.split('/')[-1], n, resolve(c, n)))
           le_moj = srg2moj.get('net/minecraft/entity/LivingEntity')
