@@ -986,7 +986,7 @@ PY
   # collapsed în row (grep-abil în receipt: cota `oxi_`).
   # Gate-ul e CONSEMnat: run-ul 52850743308 a bootat (77s) dar sampler-ul a
   # lipsit, fără nicio urmă — gate-ul devine o linie în annotations.
-  say "  asprof-gate: booted=$booted died=$died HOLD_ASPROF=${HOLD_ASPROF:-UNSET} OUTABS=${OUTABS:-UNSET} args_in_dispatch=${@}"
+  echo "::notice title=asprof-decision::booted=$booted died=$died HOLD_ASPROF=${HOLD_ASPROF:-UNSET} OUTABS=${OUTABS:-UNSET}"
   if [ "$booted" -gt 0 ] && [ "${HOLD_ASPROF:-0}" != "0" ] && [ "$died" != 1 ]; then
     ASPT="${HOLD_ASPROF}"
     APD="$OUTABS/asprof"
@@ -1002,7 +1002,12 @@ PY
     if [ -s "$APD/asprof" ]; then
       sudo sysctl -w kernel.yama.ptrace_scope=0 >/dev/null 2>&1 || true
       say "  asprof: ${ASPT}s cpu -> $dir/asprof.txt"
-      ( "$APD/asprof" -d "$ASPT" -o collapsed -f "$dir/asprof.txt" "$pid" >"$dir/asprof.log" 2>&1 ) &
+      echo "::notice title=asprof-start::pid=$pid durata=${ASPT}s iesire=$dir/asprof.txt"
+      ( "$APD/asprof" -d "$ASPT" -o collapsed -f "$dir/asprof.txt" "$pid" >"$dir/asprof.log" 2>&1 )
+      rc=$?
+      [ -s "$dir/asprof.txt" ] \
+        && echo "::notice title=asprof-done::asprof.txt=$(stat -c%s "$dir/asprof.txt") bytes rc=$rc" \
+        || echo "::error title=asprof-fail::rc=$rc log=$(tail -c 200 "$dir/asprof.log" 2>/dev/null | tr '\n' '|')"
     fi
   fi
 
