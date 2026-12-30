@@ -1,0 +1,30 @@
+name: "whoowns"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  own:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: cui ii apartine conexiunea
+        run: |
+          set +e
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:240}"; done
+          import socket, struct, time, subprocess
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          s = socket.create_connection(("127.0.0.1", 25574), timeout=8); s.settimeout(8)
+          body = varint(754) + varint(9) + b"127.0.0.1" + struct.pack('>H', 25574) + varint(1)
+          s.sendall(varint(len(body)) + body)
+          time.sleep(2.0)  # tine conexiunea deschisa
+          out = subprocess.run(["ss", "-tnp"], capture_output=True, text=True).stdout
+          for line in out.split("\n"):
+              if "25574" in line and "ESTAB" in line:
+                  print("ESTAB:", line.strip()[:180])
+          s.close()
+          PY
+          exit 0
