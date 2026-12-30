@@ -1,0 +1,152 @@
+# owner-fix2: gate cu protocol echo — build pe ubuntu-latest (are rust), swap pe box,
+# rcon op + list, tsrg truth, test extern. Toate rezultatele in ::notice:: (annotations).
+name: "owner-fix2"
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  gate-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build + test gate (protocol echo)
+        run: |
+          set +e
+          cd rust-server
+          cargo build --release --bin oxi-ping-gate 2>&1 | tail -3
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" = "0" ]; then
+            T=$(cargo test --release --bin oxi-ping-gate 2>&1 | grep -aE "test result" | head -1)
+            echo "::notice title=gate-build::rc=$RC $T"
+            cp target/release/oxi-ping-gate ../gate-echo
+            gh release upload oximc-bins-20261227 ../gate-echo --repo "$GITHUB_REPOSITORY" --clobber
+            echo "::notice title=gate-published::gate-echo pe oximc-bins-20261227"
+          else
+            echo "::notice title=gate-build::RC=$RC — vezi log"
+          fi
+          exit 0
+  swap-and-verify:
+    needs: gate-build
+    runs-on: self-hosted
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - name: swap + rcon + tsrg
+        run: |
+          set +e
+          cd /tmp && curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/gate-echo" -o gate-echo
+          head -c4 gate-echo | grep -q $'\x7fELF' && {
+            mv -f gate-echo "$HOME/oximc-bin/oxi-ping-gate"
+            pkill -f oxi-ping-gate 2>/dev/null; sleep 2
+            "$HOME/gate-keeper.sh" 2>/dev/null; sleep 3
+            echo "::notice title=swap::binar NOU (protocol echo) instalat + respawnat"
+          } || echo "::notice title=swap::download nu e ELF — pastram vechiul"
+          # verificare locala: handshake cu proto 754 SI 765 -> echo?
+          python3 - <<'PY'
+          import socket, struct, json
+          def probe(port, proto):
+              def varint(n):
+                  out = b''
+                  while True:
+                      b = n & 0x7f; n >>= 7
+                      out += bytes([b | (0x80 if n else 0)])
+                      if not n: return out
+              try:
+                  s = socket.create_connection(("127.0.0.1", port), timeout=6); s.settimeout(6)
+                  h = varint(4 + 9 + len(varint(port)) + len(varint(proto))) + varint(proto) + varint(9) + b"127.0.0.1" + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(h)) + h)
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("port=%d proto_client=%d -> proto_raspuns=%s" % (port, proto, j["version"]["protocol"]))
+                  s.close()
+              except Exception as e:
+                  print("port=%d proto=%d FAIL %s" % (port, proto, e))
+          probe(25574, 754); probe(25574, 765); probe(25580, 765)
+          PY
+          # rcon: op ambele + list (serverul curent are enable-rcon=true din owner-fix #1)
+          python3 - <<'PY'
+          import socket, struct, time
+          def pkt(rid, t, body):
+              b = body.encode('utf-8')
+              return struct.pack('<ii', 10 + len(b), rid) + struct.pack('<i', t) + b + b'\x00\x00'
+          def read_pkt(s):
+              h = b''
+              while len(h) < 4: h += s.recv(4 - len(h))
+              ln = struct.unpack('<i', h)[0]
+              d = b''
+              while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+              rid, t = struct.unpack('<ii', d[:8])
+              return rid, t, d[8:-2].decode('utf-8', 'replace')
+          try:
+              s = socket.create_connection(("127.0.0.1", 25585), timeout=8); s.settimeout(8)
+              s.sendall(pkt(1, 3, "OxiRcon2026"))
+              rid, _, _ = read_pkt(s)
+              auth = "OK" if rid == 1 else "FAIL"
+              print("RCON auth:", auth)
+              outs = []
+              for i, cmd in enumerate(["op iZentric", "op djg4554", "list"]):
+                  s.sendall(pkt(10 + i, 2, cmd)); time.sleep(0.4)
+                  outs.append(cmd + "=" + read_pkt(s)[2][:80])
+              print("RCON " + " | ".join(outs))
+              s.close()
+          except Exception as e:
+              print("RCON error:", e)
+          PY
+          # tsrg truth cu fallback find
+          M=$(ls libraries/de/oceanlabs/mcp/mcp_config/*/mappings.txt 2>/dev/null | head -1)
+          [ -z "$M" ] && M=$(find "$HOME" -name mappings.txt -path "*mcp_config*" 2>/dev/null | head -1)
+          echo "::notice title=tsrg-file::$M"
+          echo "::notice title=tsrg-spliterator::$(grep -a 'VoxelShapeSpliterator' "$M" 2>/dev/null | head -1 | cut -c1-120)"
+          echo "::notice title=tsrg-hopper::$(grep -a 'TileEntityHopper' "$M" 2>/dev/null | head -1 | cut -c1-120)"
+          echo "::notice title=tsrg-living::$(grep -a 'entity/LivingEntity' "$M" 2>/dev/null | head -1 | cut -c1-120)"
+          exit 0
+  extern:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ce vede ownerul (afara)
+        run: |
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:200}"; done
+          import socket, struct, json, time
+          def handshake(host, port, proto):
+              def varint(n):
+                  out = b''
+                  while True:
+                      b = n & 0x7f; n >>= 7
+                      out += bytes([b | (0x80 if n else 0)])
+                      if not n: return out
+              t0 = time.time()
+              try:
+                  s = socket.create_connection((host, port), timeout=8); s.settimeout(8)
+                  h = varint(4 + len(host.encode()) + len(varint(port)) + len(varint(proto))) + varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(h)) + h)
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  ms = int((time.time() - t0) * 1000)
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("EXTERIOR proto_client=%s -> proto=%s %sms motd=%s" % (proto, j["version"]["protocol"], ms, j["description"]["text"][:50]))
+                  s.close()
+              except Exception as e:
+                  print("EXTERIOR proto_client=%s FAIL %s" % (proto, e))
+          handshake("169.58.65.236", 25574, 754)
+          handshake("169.58.65.236", 25574, 765)
+          PY
