@@ -9,7 +9,8 @@ on:
         description: "run mod-jar cu jarul cel mai nou"
         type: string
         default: "52518770243"
-permissions: {}
+permissions:
+  contents: read
 jobs:
   release:
     runs-on: ubuntu-latest

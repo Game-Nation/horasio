@@ -6,7 +6,8 @@ on:
         description: "diag | clean"
         type: string
         default: "diag"
-permissions: {}
+permissions:
+  contents: read
 jobs:
   diag:
     runs-on: self-hosted

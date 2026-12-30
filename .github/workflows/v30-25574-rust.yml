@@ -2,7 +2,8 @@
 name: "v30-gate-25574"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   gate:
     runs-on: self-hosted

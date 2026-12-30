@@ -1,6 +1,7 @@
 name: "nat-steal"
 on: { workflow_dispatch: {} }
-permissions: {}
+permissions:
+  contents: read
 jobs:
   nat:
     runs-on: self-hosted

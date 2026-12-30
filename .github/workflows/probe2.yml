@@ -2,7 +2,8 @@
 name: "probe2"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   box:
     runs-on: self-hosted

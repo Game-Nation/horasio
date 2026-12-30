@@ -3,7 +3,8 @@
 name: "recover2"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   fix:
     runs-on: self-hosted

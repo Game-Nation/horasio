@@ -1,6 +1,7 @@
 name: "strace-gate"
 on: { workflow_dispatch: {} }
-permissions: {}
+permissions:
+  contents: read
 jobs:
   st:
     runs-on: self-hosted

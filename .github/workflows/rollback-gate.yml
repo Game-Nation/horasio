@@ -2,7 +2,8 @@
 name: "rollback-gate"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   rollback:
     runs-on: self-hosted

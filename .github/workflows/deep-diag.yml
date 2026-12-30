@@ -2,7 +2,8 @@
 name: "deep-diag"
 on:
   workflow_dispatch: {}
-permissions: {}
+permissions:
+  contents: read
 jobs:
   deep:
     runs-on: self-hosted
