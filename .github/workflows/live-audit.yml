@@ -1,0 +1,44 @@
+# live-audit: starea reala pentru owner — ping timing, gate, ops, rcon, mixin APPLIED.
+name: "live-audit"
+on:
+  workflow_dispatch:
+    inputs:
+      mode: { description: "audit | op", type: string, default: "audit" }
+      user: { description: "username pentru op", type: string, default: "" }
+permissions: {}
+jobs:
+  audit:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: audit
+        run: |
+          set +e
+          cd /home/mcrunner/live-server || exit 0
+          echo "::notice title=ping-gate::$(for i in 1 2 3; do curl -s -o /dev/null -w '%{time_total}s ' --max-time 8 127.0.0.1:25574; done) | $(curl -s --max-time 8 127.0.0.1:25574 | head -c 120)"
+          echo "::notice title=gate-proc::$(pgrep -af oxi-ping-gate | head -2 | cut -c1-150 | tr '\n' '|')"
+          echo "::notice title=nice::$(ps -o pid,ni,comm -p $(pgrep -f oxi-ping-gate | head -1) 2>/dev/null | tail -1)"
+          echo "::notice title=ops::$(cat ops.json 2>/dev/null | head -c 300)"
+          echo "::notice title=usercache::$(cat usercache.json 2>/dev/null | python3 -c 'import json,sys; print(" | ".join(u["name"] for u in json.load(sys.stdin)[:10]))' 2>/dev/null | cut -c1-200)"
+          echo "::notice title=rcon::$(grep -aE "enable-rcon|rcon.port|rcon.password" server.properties 2>/dev/null | tr '\n' ' ' | sed 's/password=.*/password=PREZENT/')"
+          echo "::notice title=joins-recent::$(grep -a "joined the game\|logged in with" live.log 2>/dev/null | tail -4 | cut -c1-90 | tr '\n' '|')"
+          echo "::notice title=mixin-applied::$(grep -a "mixin config" live.log 2>/dev/null | tail -1 | cut -c1-220)"
+          echo "::notice title=hook-prim-lines::$(grep -a "OxiHybrid" live.log 2>/dev/null | tail -8 | sed 's/.*OxiHybrid/OH/' | cut -c1-110 | tr '\n' '|')"
+          if [ "${{ inputs.mode }}" = "op" ]; then
+            U="${{ inputs.user }}"
+            if [ -n "$U" ]; then
+              PID=$(cat /proc/sys/kernel/random/uuid)
+              python3 - "$U" <<'PY'
+              import json, sys, uuid
+              name = sys.argv[1]
+              try: ops = json.load(open("ops.json"))
+              except Exception: ops = []
+              ops = [o for o in ops if o.get("name") != name]
+              ops.append({"uuid": str(uuid.uuid5(uuid.NAMESPACE_URL, "offline:" + name)), "name": name, "level": 4, "bypassesPlayerLimit": True})
+              json.dump(ops, open("ops.json","w"))
+              print("ops.json:", [o["name"] for o in ops])
+              PY
+              echo "::notice title=op-done::$U adaugat level 4 (offline uuid) in ops.json"
+            fi
+          fi
+          exit 0
