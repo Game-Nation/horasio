@@ -64,7 +64,6 @@ use oxihybrid_physics_decide::decide_all;
 
 const PASSES: usize = 10_000;
 const ENTITIES: usize = 200;
-const ENTITIES: usize = 200;
 
 /// Steady state: the batch buffers are allocated once, outside the
 /// measurement; the decision loop itself allocates nothing.
