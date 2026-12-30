@@ -1,0 +1,42 @@
+# publish-natives-jar: ia artifactul mod-jar din run_id, VERIFICA ca are
+# natives (.so) si publicifica pe release-ul final-rust-max-20261229.
+# NU publica un jar fara Rust (asta a fost gafa: live-ul a rulat java pur).
+name: "publish-natives-jar"
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "run mod-jar cu jarul cel mai nou"
+        type: string
+        default: "52661387657"
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - name: descarca + verifica + publica
+        run: |
+          set +e
+          cd /tmp && rm -rf pubjar && mkdir pubjar && cd pubjar
+          RID="${{ inputs.run_id }}"
+          ART=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RID/artifacts" --jq '.artifacts[] | select(.name | contains("jar")) | .id' | head -1)
+          [ -n "$ART" ] || { echo "::notice::fara artifact jar in run $RID"; exit 0; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ART/zip" -H "Authorization: Bearer $GH_TOKEN" > a.zip 2>/dev/null
+          python3 -m zipfile -e a.zip d/ 2>/dev/null || unzip -o -q a.zip -d d/
+          J=$(find d -name "oxihybrid-core-*.jar" -type f | head -1)
+          [ -n "$J" ] || { echo "::notice::fara jar in artifact"; exit 0; }
+          SO=$(unzip -l "$J" 2>/dev/null | grep -ac "\.so")
+          echo "::notice title=jar::$(basename "$J") size=$(stat -c%s "$J") so=$SO"
+          if [ "$SO" -lt 5 ]; then
+            echo "::notice title=decizie::NU public (jar fara natives, Rust nu ar rula)"
+            exit 0
+          fi
+          echo "::notice title=decizie::public (natives OK)"
+          sha256sum "$J" | cut -c1-32
+          gh release upload final-rust-max-20261229 "$J" --repo "$GITHUB_REPOSITORY" --clobber
+          echo "::notice title=publicat::oxihybrid-core-0.1.0.jar cu $SO natives, pe final-rust-max-20261229"
+          exit 0
