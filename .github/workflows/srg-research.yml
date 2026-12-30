@@ -1,0 +1,62 @@
+# srg-research: SRG-urile 1.16.5 CONFIRMATE din cele doua tabele oficiale
+# (mcp_stable methods.csv = srg->nume; mcp_config joined.tsrg = clasa->srg).
+# Nu se ghiceste nimic: orice nume printat aici exista in ambele tabele.
+name: "srg-research"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  srg:
+    runs-on: self-hosted
+    timeout-minutes: 8
+    steps:
+      - name: join tabelele oficiale si cauta tinte
+        run: |
+          set +e
+          cd /tmp && rm -rf srgwork && mkdir srgwork && cd srgwork
+          META=$(curl -s https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/maven-metadata.xml)
+          V=$(echo "$META" | grep -oE "1\.16\.5-[0-9.]+" | tail -1)
+          echo "::notice title=versiune::mcp_stable $V"
+          curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_stable/$V/mcp_stable-$V.zip" -o stable.zip && unzip -o -q stable.zip -d stable
+          curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip" -o cfg.zip && unzip -o -q cfg.zip config/joined.tsrg -d cfg
+          ls stable cfg/config 2>/dev/null | head -6
+          python3 - <<'PY'
+          import csv, re, sys
+          # methods.csv: srg -> nume
+          names = {}
+          import glob
+          for f in glob.glob('stable/*.csv'):
+              with open(f, encoding='utf-8', errors='replace') as fh:
+                  for row in csv.reader(fh):
+                      if row and row[0].startswith('func_'):
+                          names[row[0]] = row[1] if len(row) > 1 else '?'
+          print('::notice title=methods::%d metode in methods.csv' % len(names))
+          # joined.tsrg: clasa srg -> [srg membri]
+          cls = None
+          members = {}
+          for line in open('cfg/config/joined.tsrg', encoding='utf-8', errors='replace'):
+              line = line.rstrip('\n')
+              if not line.startswith(' '):
+                  cls = line.split(' -> ')[0]
+                  members[cls] = []
+              elif cls and ' -> ' in line:
+                  m = re.match(r'\s*(\S+)\s*(\([^)]*\))?\s*->\s*(func_\d+_\w+)', line)
+                  if m:
+                      members[cls].append((m.group(3), m.group(2) or ''))
+          print('::notice title=tsrg::%d clase in joined.tsrg' % len(members))
+          def look(path, wanted):
+              out = []
+              for srg, desc in members.get(path, []):
+                  nm = names.get(srg, '?')
+                  if nm in wanted or srg in wanted:
+                      out.append('%s %s = %s' % (nm, desc, srg))
+              print('::notice title=%s::%s' % (path.split('/')[-1], ' | '.join(out[:8]) if out else 'NIMIC'))
+          look('net/minecraft/entity/LivingEntity', {'pushEntities', 'travel', 'serverAiStep'})
+          look('net/minecraft/entity/MobEntity', {'serverAiStep', 'travel'})
+          look('net/minecraft/tileentity/AbstractFurnaceTileEntity', {'tick', 'isBurning', 'tick:()V'})
+          look('net/minecraft/entity/item/EntityXPOrb', {'tick', 'getAge', 'searchForOtherPlayersNearby'})
+          look('net/minecraft/entity/Entity', {'tick', 'onGround'})
+          look('net/minecraft/world/server/ServerChunkProvider', {'tick'})
+          look('net/minecraft/tileentity/TileEntityHopper', {'updateHopper', 'tick'})
+          PY
+          exit 0
