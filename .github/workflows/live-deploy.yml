@@ -4,6 +4,7 @@ concurrency:
   cancel-in-progress: false
 on:
   push:
+    branches: [main]
     paths:
       - ".github/workflows/live-deploy.yml"
   workflow_dispatch:
