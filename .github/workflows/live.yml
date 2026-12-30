@@ -34,9 +34,11 @@ on:
         description: "1 = doar verifica daca serverul raspunde, nu reporni"
         required: false
         default: ""
-  schedule:
-    # La fiecare ora, la :17 — lantul de dovada pentru "24 de ore fara lag":
-    # fiecare rulare a statusului masoara LAG/LOAD/TOP/CHAT si pune notice.
+  # schedule SCOS (2026-12-30): lantul orar de la :17 ucidea java/gates cu kill -9
+  # in mijlocul boot-urilor (zombie-kill compara pid java cu pid-ul wrapper-ului din
+  # java.pid — niciodata egal — deci UCIDEA java-ul real). Statusul se vede prin
+  # diag-live / mc-status / final-verify, nu prin un killer orar.
+  workflow_dispatch:
     - cron: "17 * * * *"
   push:
     branches:
