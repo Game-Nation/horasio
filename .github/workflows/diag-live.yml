@@ -12,7 +12,7 @@ jobs:
     runs-on: self-hosted
     timeout-minutes: 6
     steps:
-      - name: clean (ucide java + watchdoguri VECHI; garde: cwd != live-server)
+      - name: clean (ucide java si watchdoguri VECHI - gard cwd diferit de live-server)
         if: ${{ inputs.mode == 'clean' }}
         run: |
           set +e
