@@ -19,9 +19,10 @@ jobs:
           pkill -u mcrunner java 2>/dev/null; sleep 6
           rm -rf rlock pid 2>/dev/null
           chmod +x run-live.sh
+          : > live.log
           setsid nohup ./run-live.sh >> live.log 2>&1 < /dev/null &
           echo $! > pid
-          UP=0; for i in $(seq 1 48); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          UP=0; for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
           echo "::notice title=boot::$UP | listening: $(ss -tlnp 2>/dev/null | grep -a 25575 | awk '{print $4}' | head -2 | tr '\n' ' ')"
           # 4) probe local direct pe 25575 (status request la java)
           python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:240}"; done
