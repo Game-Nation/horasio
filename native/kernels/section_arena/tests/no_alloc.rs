@@ -94,6 +94,12 @@ fn a_warm_release_put_cycle_allocates_nothing() {
             assert!(arena.release(id));
             let got = arena.put(&data).expect("released slot is reusable");
             assert_eq!(got, id, "the free list must hand the same slot back");
+            // The reclaim path is part of the steady state: `put` never
+            // recycles dead bytes on its own (by design -- released bytes
+            // stay until compaction), so a cycle that skips compact would
+            // grow the slab forever. compact itself is a pure copy pass.
+            let moved = arena.compact();
+            std::hint::black_box(moved);
             let borrowed = arena.get(id).expect("live slot reads back");
             assert_eq!(borrowed.len(), SECTION_BYTES);
             let mut stats = [0i32; 8];
@@ -105,8 +111,8 @@ fn a_warm_release_put_cycle_allocates_nothing() {
 
     assert_eq!(
         allocs, 0,
-        "{ROUNDS} release/put cycles allocated {allocs} times; the arena \
-         reuses its slab, so something started allocating"
+        "{ROUNDS} release/put/compact cycles allocated {allocs} times; the \
+         arena reuses its slab, so something started allocating"
     );
 }
 
