@@ -1,0 +1,132 @@
+# gate-log: gate cu protocol echo + LOGGING COMPLET (eroari silentioase => vizibile),
+# build hosted, swap pe box, backend state + FATAL mod, probe reale, extern.
+name: "gate-log"
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: build + test + publish
+        run: |
+          set +e
+          cd rust-server
+          cargo build --release --bin oxi-ping-gate 2>&1 | tail -3
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" = "0" ]; then
+            cargo test --release --bin oxi-ping-gate 2>&1 | grep -aE "test result" | head -1
+            cp target/release/oxi-ping-gate ../oxi-ping-gate-v2
+            gh release upload oximc-bins-20261227 ../oxi-ping-gate-v2 --repo "$GITHUB_REPOSITORY" --clobber
+            echo "::notice title=published::oxi-ping-gate-v2 (echo + logging)"
+          else
+            echo "::notice title=build::RC=$RC"
+          fi
+          exit 0
+  box:
+    needs: build
+    runs-on: self-hosted
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+    steps:
+      - name: backend state + swap + probe + gate log
+        run: |
+          set +e
+          # 0) starea backend-ului + FATAL mod
+          cd /home/mcrunner/live-server || exit 0
+          echo "::notice title=boot-state::java=$(pgrep -u mcrunner java | wc -l) proc | Done=$(grep -ac 'Done (' live.log 2>/dev/null) | $(tail -1 live.log | tr -d '\033' | cut -c1-80)"
+          echo "::notice title=fatal-ctx::$(grep -aB2 -A12 'FATAL' live.log 2>/dev/null | grep -aE 'TRANSFORMER|\.jar|Mod file|FATAL|Caused by|Invalid' | head -6 | cut -c1-110 | tr '\n' '~')"
+          # 1) gate nou cu logging
+          cd /tmp && rm -f oxi-ping-gate-v2
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate-v2" -o oxi-ping-gate-v2
+          head -c4 oxi-ping-gate-v2 | grep -q $'\x7fELF' && {
+            pkill -9 -f oxi-ping-gate 2>/dev/null; sleep 2
+            cp -f oxi-ping-gate-v2 "$HOME/oximc-bin/oxi-ping-gate"
+            chmod 755 "$HOME/oximc-bin/oxi-ping-gate"
+            "$HOME/gate-keeper.sh" 2>/dev/null
+            sleep 4
+            echo "::notice title=swap::gate-v2 (echo+logging) instalat + spawn: $(pgrep -af oxi-ping-gate | wc -l) gate-uri"
+          } || echo "::notice title=swap::download nu e ELF"
+          # 2) probe REALE (handshake + status request + pong)
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:230}"; done
+          import socket, struct, json, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          def probe(port, proto, host="127.0.0.1", tag="LOC"):
+              t0 = time.time()
+              try:
+                  s = socket.create_connection((host, port), timeout=8); s.settimeout(8)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  s.sendall(varint(1) + b'\x00')
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  ms = int((time.time() - t0) * 1000)
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  s.sendall(varint(9) + b'\x01' + struct.pack('>q', 12345))
+                  pong = s.recv(16)
+                  print("%s %d proto_client=%d -> proto=%s %sms pong=%s | %s" % (tag, port, proto, j["version"]["protocol"], ms, "OK" if len(pong) > 2 else "NO", j["description"]["text"][:38]))
+                  s.close()
+              except Exception as e:
+                  print("%s %d proto=%d FAIL %r" % (tag, port, proto, e))
+          probe(25574, 754); probe(25574, 765); probe(25580, 765)
+          PY
+          # 3) gate.log — CE A AJUNS LA GATE (reveal-ul)
+          echo "::notice title=gate-log::$(tail -10 "$HOME/gate.log" 2>/dev/null | cut -c1-140 | tr '\n' '~')"
+          exit 0
+  ext:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: extern (ce vede ownerul)
+        run: |
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:230}"; done
+          import socket, struct, json, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          def handshake(host, port, proto):
+              t0 = time.time()
+              try:
+                  s = socket.create_connection((host, port), timeout=10); s.settimeout(10)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  s.sendall(varint(1) + b'\x00')
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  ms = int((time.time() - t0) * 1000)
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("EXT %s:%d proto_client=%d -> proto=%s %sms | %s" % (host, port, proto, j["version"]["protocol"], ms, j["description"]["text"][:40]))
+                  s.close()
+              except Exception as e:
+                  print("EXT %s:%d proto=%d FAIL %r" % (host, port, proto, e))
+          handshake("169.58.65.236", 25574, 754)
+          handshake("169.58.65.236", 25574, 765)
+          PY
