@@ -1,0 +1,49 @@
+# rollback-gate: binarul vechi PROBAT inapoi (protocol 754 fix) + probe reale.
+name: "rollback-gate"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  rollback:
+    runs-on: self-hosted
+    timeout-minutes: 8
+    steps:
+      - name: binar vechi + spawn + probe
+        run: |
+          set +e
+          cd /tmp && rm -f gate-old
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/oximc-bins-20261227/oxi-ping-gate" -o gate-old
+          echo "::notice title=old-gate::size=$(stat -c%s gate-old 2>/dev/null) | $(file -b gate-old 2>/dev/null | cut -c1-30)"
+          head -c4 gate-old | grep -q $'\x7fELF' && {
+            pkill -9 -f oxi-ping-gate 2>/dev/null; sleep 2
+            cp -f gate-old "$HOME/oximc-bin/oxi-ping-gate"
+            chmod 755 "$HOME/oximc-bin/oxi-ping-gate"
+            "$HOME/gate-keeper.sh" 2>/dev/null
+            sleep 4
+            echo "::notice title=swap::binar VECHI PROBAT instalat (chmod 755) + spawn"
+          } || echo "::notice title=swap::download nu e ELF — raman cu binarul nou"
+          sleep 2
+          echo "::notice title=raw-probe::$(python3 - <<'PY'
+          import socket, struct, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          for port in (25574, 25580):
+              try:
+                  s = socket.create_connection(("127.0.0.1", port), timeout=8); s.settimeout(8)
+                  body = varint(754) + varint(9) + b"127.0.0.1" + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  time.sleep(0.2)
+                  s.sendall(varint(1) + b'\x00')
+                  time.sleep(0.5)
+                  data = s.recv(4096)
+                  print("port=%d primit %d bytes: %s..." % (port, len(data), data[:40].hex()), end=" | ")
+                  s.close()
+              except Exception as e:
+                  print("port=%d ERR %r" % (port, e), end=" | ")
+          PY
+          )"
+          exit 0
