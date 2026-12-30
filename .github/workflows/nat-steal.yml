@@ -1,0 +1,17 @@
+name: "nat-steal"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  nat:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: cine fură 25574
+        run: |
+          set +e
+          echo "::notice title=ipt-nat-DOCKER::$(sudo -n iptables -t nat -L DOCKER -n -v 2>&1 | grep -a 25574 | sed 's/  */ /g' | cut -c1-130 | tr '\n' '~')"
+          echo "::notice title=ipt-nat-ALL::$(sudo -n iptables -t nat -S 2>&1 | grep -a 25574 | cut -c1-130 | tr '\n' '~')"
+          echo "::notice title=nft-25574::$(sudo -n nft list ruleset 2>/dev/null | grep -an "25574" | head -10 | cut -c1-130 | tr '\n' '~')"
+          echo "::notice title=docker-proxy::$(ps aux | grep -a "docker-proxy\|25574" | grep -av grep | cut -c1-120 | tr '\n' '~')"
+          echo "::notice title=containers::$(sudo -n docker ps --format '{{.Names}} {{.Ports}}' 2>/dev/null | grep -a 25574 | cut -c1-130 | tr '\n' '~')"
+          exit 0
