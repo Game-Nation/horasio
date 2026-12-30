@@ -203,7 +203,12 @@ jobs:
     #
     # 120 leaves room for two arms plus the rebuilds. GitHub-hosted jobs are
     # capped at 6h, so this fits with room to spare.
-    timeout-minutes: 120
+    # 120 UCIDEA ENDURANCE-UL: un hold de 6h (21600s) + boot + build nu încape
+    # în 2h — ambele încercări (52832521170, 52858278942) au murit înainte de
+    # verdict. Capul GITHUB pe runner hosted e 6h/job, deci maximul real care
+    # încape e un hold de ~4h. 355 = 4h hold + boot + build + publish, cu rost.
+    # Un al doilea ciclu de 4h rulat imediat după = acoperirea de 8h.
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
 

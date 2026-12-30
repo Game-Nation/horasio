@@ -60,6 +60,15 @@ ROOT = Path(__file__).resolve().parents[2]
 # This list is the honest version of "all of them": every jar he named is in the
 # folder except the ones a dedicated server physically cannot hold, and each
 # exclusion carries the log line that proves it.
+# ORDIN OWNER 2026-12-31: out_of_sight e SCOS DEFINITIV — din liste, din
+# manifestele reconstruite, din orice ambalaj. „Să nu-l mai văd niciodată."
+# Nu e o excludere de server (acea decât exista deja în CLIENT_MODS); e o
+# ștergere din tot ce controlăm noi. Jar-ul pe branch-ul de transport rămâne
+# doar ca backup istoric al fișierelor ownerului — nu e niciodată pus pe server.
+REMOVED_MODS = {
+    "out_of_sight-1.16.4-1.0.1.jar": "ordin owner 2026-12-31: scos definitiv, niciodată din nou",
+}
+
 SERVER_MODS = [
     # THE OWNER'S OWN LIST, 2026-12-08. Twenty-nine jars, given by him by name.
     # This replaced a 36-mod list recovered from a two-month-old backup and a
@@ -104,7 +113,6 @@ CLIENT_MODS = {
     "rubidium-extra-0.4.18+mc1.16.5-build.107.jar": "render settings for rubidium",
     "TextruesRubidiumOptions-1.0.8-mc1.16.5.jar": "rubidium options screen",
     "entityculling-forge-mc1.16.5-1.5.2.jar": "decides what the client draws",
-    "out_of_sight-1.16.4-1.0.1.jar": "skips client-side rendering",
     "selene-1.16.5-1.9.0.jar": "config UI library (screen classes)",
     "lazydfu-0.1.3.jar": "faster client boot",
     "connectivity-2.4-1.16.5.jar":
@@ -293,6 +301,10 @@ def cmd_check(a) -> int:
     not_in_pack = [n for n in CLIENT_ONLY if n not in by_name]
     if not_in_pack:
         print(f"note: client-only list names {len(not_in_pack)} file(s) absent from the pack: {not_in_pack}")
+    banned = [n for n in REMOVED_MODS if n in by_name]
+    if banned:
+        # ORDIN OWNER: un mod din REMOVED_MODS în manifest = eroare, nu notă.
+        raise SystemExit(f"REMOVED_MODS in pack manifest (owner order violated): {banned}")
     plugins = plugins_from_modlist(ROOT / "tools/ci/modlist.txt")
     print(f"plugins from modlist.txt: {[n for _, n in plugins] or 'none'}")
     return 0
@@ -315,6 +327,9 @@ def cmd_rebuild_pack(a) -> int:
     out = _P(a.out)
     files = []
     for jar in sorted(jars.glob("*.jar")):
+        if jar.name in REMOVED_MODS:
+            print(f"rebuild: {jar.name} EXCLUS ({REMOVED_MODS[jar.name]})")
+            continue
         data = jar.read_bytes()
         files.append({
             "file": jar.name,
@@ -337,7 +352,7 @@ def cmd_rebuild_pack(a) -> int:
 
 def cmd_prepare(a) -> int:
     pack = load_pack(Path(a.pack))
-    entries = select(pack)
+    entries = [e for e in select(pack) if e["file"] not in REMOVED_MODS]
     # A local jar is extracted from the archive named on the command line, so
     # each such entry has to carry that path. Done here, once, rather than in
     # fetch(), which cannot know which file the caller meant.

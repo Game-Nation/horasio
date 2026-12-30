@@ -8,6 +8,16 @@ alea erau o jumătate de pack.
 
 ---
 
+## AMENDAMENT 2026-12-31 (ordin owner, direct)
+
+**`out_of_sight-1.16.4-1.0.1.jar` — SCOS DEFINITIV.** „Să nu-l mai văd niciodată."
+Client-only dovedit (0.0 ms pe server), ownerul l-a scos din tot ce controlăm noi:
+liste, manifest, ambalaje. Lista activă e acum **28 de moduri**. Registrul:
+`REMOVED_MODS` în `tools/ci/owner_pack.py` — tool-ul REFUZĂ un manifest care îl
+conține.
+
+---
+
 ## Lista, exact cum a fost dată
 
 ```
