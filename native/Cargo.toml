@@ -62,6 +62,12 @@ members = [
     "kernels/ai_decide",
     "kernels/hoppers",
     "kernels/physics_decide",
+    # plugin_bus (#30): the census verdict's next real code — a versioned C-ABI
+    # host with per-plugin capability grants and tick budgets. Sources:
+    # ember (MIT, ABI versioning + panic isolation) and Qexed (MIT, glob
+    # capabilities + budget watchdog), reimplemented in the house style and
+    # attributed in-file. The Java side crosses the table once per tick.
+    "kernels/plugin_bus",
 ]
 
 [workspace.package]

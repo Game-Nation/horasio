@@ -420,6 +420,7 @@ macro_rules! array_accessor {
 array_accessor!(pin_byte_array, u8);
 array_accessor!(pin_int_array, i32);
 array_accessor!(pin_long_array, i64);
+array_accessor!(pin_float_array, f32);
 array_accessor!(pin_double_array, f64);
 
 /// Write one line to the server's stderr, which is where its log captures.

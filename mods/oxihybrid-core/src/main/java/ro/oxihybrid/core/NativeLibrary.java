@@ -262,4 +262,20 @@ public final class NativeLibrary {
 
     public static native int physicsDecideAll(byte[] flags, int[] asleepFor,
                                               long tick, byte[] out, int n);
+
+    // The native plugin bus (#30): ember's versioned-ABI + panic-isolation
+    // host with Qexed's per-plugin capability grants and tick budgets, as a
+    // flat table crossing (one JNI call per tick, never per event). Verdict
+    // bits mirror O_* in kernel #30; a plugin the budget refuses is out of
+    // the hot path, never a crash. Fail-open: negative rc = Java decides.
+    public static final int PB_O_RAN = 1;
+    public static final int PB_O_CANCELLED = 2;
+    public static final int PB_O_BUDGET = 4;
+    public static final int PB_O_DISABLED = 8;
+    public static final int PB_EV_CANCELABLE = 1;
+
+    /** One dispatch pass over the whole slot table; 0 ok, negative = Java. */
+    public static native int pluginBusDispatch(int[] abi, byte[] disabled,
+        float[] tickBudgetMs, int eventKind, int eventFlags,
+        float[] elapsedMs, byte[] cancelled, byte[] out, int n);
 }

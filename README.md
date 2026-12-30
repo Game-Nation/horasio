@@ -21,7 +21,7 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 
 <img src="site/img/hero-rust-server.png" alt="OxiHybrid — server Minecraft în Rust" width="100%">
 
-**Motor Rust pur (OxiMC + ping gate) · 24 kerneluri în workspace · paritate vs oracle pe fiecare**
+**Motor Rust pur (OxiMC + ping gate) · 25 kerneluri în workspace · paritate vs oracle pe fiecare**
 **+ hibridul jar `oxihybrid-core` cu 19 biblioteci native (lane paralel, agentul-2)**
 
 ## Pornire în 30 de secunde (totul e gata ambalat)
@@ -123,7 +123,7 @@ client Forge 1.16.5
 [oxi-ping-gate]  Rust: răspunde ping sub ms, forward login brut     ← înlocuiește JVM-ul la poartă
    ▼
 [oxi-mc-server]  Rust: tick 20 TPS · compresie zlib-rs (frame cache)
-   │               lume: Anvil-NBT în Rust (salvare atomică)          ← 24 kerneluri în workspace
+   │               lume: Anvil-NBT în Rust (salvare atomică)          ← 25 kerneluri în workspace
    ▼
 [oxihybrid-core jar]  lane paralel: JNI către 19 .so — mods + 14 pluginuri Bukkit, nemodificate
 ```
@@ -162,7 +162,7 @@ cel mai light și cel mai performant, cu cât mai mulți jucatori și FĂRĂ lag
 - **Dovezile sunt publice**: fiecare afirmație de mai sus are run GitHub Actions,
   raport pe issue #68 și rând în docs/BENCH-INDEX.md. Nimic nu rămâne doar promis.
 - **Termen**: până la **2027-01-16**, cum a cerut ownerul. Starea de azi: motorul Rust
-  (OxiMC + gate + 24 kerneluri) are compresie kernel și salvarea lumii în Anvil-Rust
+  (OxiMC + gate + 25 kerneluri) are compresie kernel și salvarea lumii în Anvil-Rust
   funcționale end-to-end, dovedite cu client real.
 
 ---
