@@ -163,17 +163,17 @@ fn frame(id: i32, body: &[u8]) -> Vec<u8> {
     out
 }
 
-fn status_json(motd: &str, max: usize) -> String {
+fn status_json(motd: &str, max: usize, protocol: i32) -> String {
     let online = ONLINE.load(Ordering::SeqCst);
     format!(
-        "{{\"version\":{{\"name\":\"1.16.5\",\"protocol\":754}},\"players\":{{\"max\":{},\"online\":{}}},\"description\":{{\"text\":\"{}\"}}}}",
-        max, online, motd
+        "{{\"version\":{{\"name\":\"1.16.5\",\"protocol\":{}}},\"players\":{{\"max\":{},\"online\":{}}},\"description\":{{\"text\":\"{}\"}}}}",
+        protocol, max, online, motd
     )
 }
 
 /// The status state, answered entirely here. 0x00 -> JSON, 0x01 -> echo.
 /// The JVM is never involved; this is the whole point of the gate.
-fn handle_status(stream: &mut TcpStream, motd: &str, max: usize) -> io::Result<()> {
+fn handle_status(stream: &mut TcpStream, motd: &str, max: usize, protocol: i32) -> io::Result<()> {
     loop {
         let pkt = match read_packet(stream)? {
             Some(p) => p,
@@ -181,7 +181,7 @@ fn handle_status(stream: &mut TcpStream, motd: &str, max: usize) -> io::Result<(
         };
         match pkt.id {
             0x00 => {
-                let body = status_json(motd, max);
+                let body = status_json(motd, max, protocol);
                 stream.write_all(&frame(0x00, body.as_bytes()))?;
                 stream.flush()?;
                 eprintln!("[ping-gate] status answered ({} bytes)", body.len());
@@ -237,7 +237,7 @@ fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max:
     if first.id != 0x00 {
         return; // no handshake, no service
     }
-    let (_protocol, next) = match parse_handshake(&first.payload) {
+    let (protocol, next) = match parse_handshake(&first.payload) {
         Some(v) => v,
         None => {
             eprintln!("[ping-gate] handshake unparsable ({} bytes body)", first.payload.len());
@@ -246,8 +246,8 @@ fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max:
     };
     match next {
         1 => {
-            eprintln!("[ping-gate] status state, answering here");
-            let _ = handle_status(&mut stream, motd, max);
+            eprintln!("[ping-gate] status state, answering here (client protocol {})", protocol);
+            let _ = handle_status(&mut stream, motd, max, protocol);
         }
         2 => {
             eprintln!("[ping-gate] login state, forwarding to {}", backend_addr);
@@ -352,8 +352,9 @@ mod tests {
 
     #[test]
     fn status_json_carries_protocol_and_counts() {
-        let j = status_json("test", 100);
+        let j = status_json("test", 100, 754);
         assert!(j.contains("\"protocol\":754"));
+        assert!(status_json("test", 100, 765).contains("\"protocol\":765"));
         assert!(j.contains("\"max\":100"));
         assert!(j.contains("\"online\":0"));
         assert!(j.contains("\"text\":\"test\""));
