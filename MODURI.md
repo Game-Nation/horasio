@@ -36,7 +36,7 @@ două jumătăți, iar prima citire a văzut doar una.
 | `Clumps-6.0.0.28` | 0.0 | `clumps` |
 | `entitycollisionfpsfix` | 0.0 | `entitycollisionfpsfix` |
 | `lazydfu-0.1.3` | 0.0 | `lazydfu` |
-| `out_of_sight-1.16.4` | 0.0 | `out_of_sight` |
+| ~~`out_of_sight-1.16.4`~~ | 0.0 | **SCOS** (ordin owner 2026-12-31, REMOVED_MODS) |
 
 ### Cele 15 de pe Modrinth
 
