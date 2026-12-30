@@ -53,6 +53,15 @@ members = [
     # on the owner's seed. Compiling is not the same as being correct, and wrong
     # terrain is the one bug a player cannot report as a bug.
     "kernels/worldgen_noise",
+    # ai_decide / hoppers / physics_decide (#26/#27/#28): the three decide-all
+    # declarations the jar has carried as fail-open debt since the hooks were
+    # written. The call sites exist (EntityDecideHook, HopperDecideHook); the
+    # kernels are the last piece, and they follow the afk_idle JNI pattern
+    # (pin, bounds-check, catch_unwind, commit on OK) with the same zero-alloc
+    # rule, proven by tests/no_alloc.rs in each crate.
+    "kernels/ai_decide",
+    "kernels/hoppers",
+    "kernels/physics_decide",
 ]
 
 [workspace.package]

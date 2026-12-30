@@ -1,0 +1,12 @@
+[package]
+name = "oxihybrid-ai-decide"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Pufferfish-style batched AI decision: urgent/water/near run now, far mobs stagger to one pass in four. Integers in, bytes out."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_ai_decide"
+
+[dependencies]

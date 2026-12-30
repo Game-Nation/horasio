@@ -159,11 +159,11 @@ def main() -> int:
     # FAZA-2 batch work (EntityDecideHook/HopperDecideHook javadocs carry the
     # plan). Their call sites fail open to pure Java today. They are listed by
     # name -- a pending declaration is honest only while it is visible.
-    PENDING = {
-        "Java_ro_oxihybrid_core_NativeLibrary_aiDecideAll",
-        "Java_ro_oxihybrid_core_NativeLibrary_hoppersDecideAll",
-        "Java_ro_oxihybrid_core_NativeLibrary_physicsDecideAll",
-    }
+    # The three decide-all declarations were the documented debt (kernels
+    # missing, call sites fail-open). ai_decide, hoppers and physics_decide
+    # now export exactly those symbols, so PENDING is empty by construction:
+    # a declaration is either symbol-backed (PASS) or it fails loudly.
+    PENDING: set[str] = set()
     pending = [(s, m, c, n) for (s, m, c, n, _t) in decls if m not in exports and m in PENDING]
     missing = [(s, m, c, n) for (s, m, c, n, _t) in decls if m not in exports and m not in PENDING]
 

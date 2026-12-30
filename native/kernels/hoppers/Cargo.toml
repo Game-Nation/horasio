@@ -1,0 +1,12 @@
+[package]
+name = "oxihybrid-hoppers"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Vanilla hopper timing decision, batched: 8-tick cooldown, pull priority, push fallback. Integers in, bytes out."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_hoppers"
+
+[dependencies]
