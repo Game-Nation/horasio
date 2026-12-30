@@ -53,5 +53,11 @@ jobs:
           done
           L=$HOME/live-server/logs/latest.log
           echo "::notice title=lag::$(grep -ac "Can.t keep up" "$L" 2>/dev/null) avertismente cant-keep-up"
+          echo "::notice title=user::$(whoami) grupuri=$(groups | tr ' ' ',')"
+          echo "::notice title=sudo::sudo-n=$(sudo -n true 2>&1 | head -1 | cut -c1-50)"
+          echo "::notice title=docker::$(docker ps --format '{{.Names}}|{{.Status}}|{{.Image}}' 2>&1 | head -8 | cut -c1-90 | tr '\n' ';')"
+          echo "::notice title=resurrect::$(head -25 $HOME/live-server/resurrect.sh 2>/dev/null | grep -v '^#' | grep -v '^$' | tr '\n' '|' | cut -c1-420)"
+          echo "::notice title=ports-vechi::$(ss -tlnp 2>/dev/null | grep -aE 'users:.*"java"' | cut -c1-260)"
+          echo "::notice title=conexiuni::$(ss -tn state established 2>/dev/null | grep -cE ':(25565|25574|25580|25575)') conexiuni active pe porturile noastre"
           echo 'aW1wb3J0IHNvY2tldCx0aW1lLHN0cnVjdApkZWYgcHJvYmUocG9ydCk6CiAgICB0MD10aW1lLnRpbWUoKQogICAgcz1zb2NrZXQuY3JlYXRlX2Nvbm5lY3Rpb24oKCcxMjcuMC4wLjEnLHBvcnQpLHRpbWVvdXQ9Nik7IHMuc2V0dGltZW91dCg2KQogICAgaGI9YicxNjkuNTguNjUuMjM2JwogICAgcD1iJ1x4MDAnK2InXHhmNFx4MDUnK2J5dGVzKFtsZW4oaGIpXSkraGIrc3RydWN0LnBhY2soJz5IJyxwb3J0KStiJ1x4MDEnCiAgICBzLnNlbmRhbGwoYnl0ZXMoW2xlbihwKV0pK3ArYidceDAxXHgwMCcpCiAgICBkPXMucmVjdig2NTUzNik7IHMuY2xvc2UoKQogICAgcmV0dXJuICh0aW1lLnRpbWUoKS10MCkqMTAwMCwgbGVuKGQpCnI9W10KZm9yIHB0IGluICgyNTU3NSwyNTU3NCk6CiAgICB0cnk6CiAgICAgICAgbXMsc3o9cHJvYmUocHQpOyByLmFwcGVuZCgncG9ydCVkPSUuMWZtcy8lZEInJShwdCxtcyxzeikpCiAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgci5hcHBlbmQoJ3BvcnQlZD1GQUlMKCVzKSclKHB0LGUpKQpwcmludCgnOjpub3RpY2UgdGl0bGU9cGluZy1tczo6JysnIGRpcmVjdCAnLmpvaW4ocikrJyAoZGlmZXJlbnRhID0gY29zdHVsIGdhdGUtdWx1aSknKQo=' | base64 -d > /tmp/pingcost.py && python3 /tmp/pingcost.py
           exit 0
