@@ -72,6 +72,21 @@ public final class NativeLibrary {
     public static native int stoveCountReady(byte[] ready, int n);
 
     /**
+     * One cramming tick for {@code n} mobs, in place.
+     *
+     * <p>{@code boxes} holds {@code n * 6} doubles (min/max per axis, the
+     * {@code AxisAlignedBB} field order), {@code posX} and {@code posZ} hold
+     * {@code n} doubles each, and {@code out} receives {@code n * 3} doubles
+     * (the push deltas, zeroed when nothing pushes). The Rust side keeps its
+     * scratch between calls: the hot path allocates nothing.
+     *
+     * @return the number of pairs that got a delta this tick, or a negative
+     *         code that refuses (Java then pushes vanilla).
+     */
+    public static native int crammingTick(double[] boxes, double[] posX,
+                                          double[] posZ, double[] out, int n);
+
+    /**
      * Compresses {@code input_len} bytes of the direct buffer {@code input}
      * into the direct buffer {@code output}.
      *
