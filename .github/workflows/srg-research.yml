@@ -37,7 +37,7 @@ jobs:
                   if m:
                       cls = m.group(1); cls_map[m.group(2)] = cls; srv[cls] = []
           print('::notice title=server::%d clase; LivingEntity=%d metode' % (len(srv), len(srv.get('net.minecraft.entity.LivingEntity', []))))
-          tsrg = {}; cls = None
+          tsrg = {}; obf2srg = {}; cls = None
           for line in open('cfg/config/joined.tsrg', encoding='utf-8', errors='replace'):
               line = line.rstrip()
               if not line or line.startswith('#') or line.startswith('TSRG'): continue
@@ -49,7 +49,12 @@ jobs:
               m = re.match(r'(\S+)\s+(\S+)$', line)
               if m and '/' in m.group(2):
                   cls = m.group(2); tsrg[cls] = {}
+                      obf2srg[m.group(1)] = cls
           print('::notice title=tsrg::%d clase; LivingEntity=%d membri' % (len(tsrg), len(tsrg.get('net/minecraft/entity/LivingEntity', {}))))
+          srg2moj = {}
+          for o_c, s_p in obf2srg.items():
+              m_p = cls_map.get(o_c)
+              if m_p: srg2moj[s_p] = m_p
           def desc_of(sig):
               sig = re.sub(r'^\s*\d+:\d+:', '', sig)
               m = re.match(r'\s*(\S+)\s+([^\s(]+)\(([^)]*)\)', sig)
@@ -65,6 +70,7 @@ jobs:
           def resolve(cmoj, mojname):
               hits = [(sig, o) for (sig, o) in srv.get(cmoj, []) if re.search(r'\b'+re.escape(mojname)+r'\(', sig)]
               if not hits: return 'LIPSA server.txt'
+              cmoj = srg2moj.get(cmoj.replace('.', '/'), cmoj)
               ts = tsrg.get(cmoj.replace('.', '/'), {})
               if not ts: return 'LIPSA tsrg'
               cands = set()
