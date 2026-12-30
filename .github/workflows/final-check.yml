@@ -1,0 +1,65 @@
+name: "final-check"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  ext:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: extern robust (read-to-eof + hex vizibil)
+        run: |
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:260}"; done
+          import socket, struct, json, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          def handshake(host, port, proto):
+              t0 = time.time()
+              try:
+                  s = socket.create_connection((host, port), timeout=10); s.settimeout(10)
+                  body = varint(proto) + varint(len(host)) + host.encode() + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  s.sendall(varint(1) + b'\x00')
+                  buf = b''
+                  try:
+                      while len(buf) < 4096:
+                          chunk = s.recv(4096)
+                          if not chunk: break
+                          buf += chunk
+                          # avem frame complet? len varint + id + json
+                          if len(buf) > 3:
+                              ln = buf[0]
+                              if not (ln & 0x80) and len(buf) >= ln + 1: break
+                  except socket.timeout: pass
+                  ms = int((time.time() - t0) * 1000)
+                  if buf:
+                      try:
+                          # cauta inceputul JSON-ului
+                          i = buf.find(b'{')
+                          j = json.loads(buf[i:].decode('utf-8', 'replace'))
+                          print("EXT %d proto_client=%d -> proto=%s %sms | %s" % (port, proto, j["version"]["protocol"], ms, j["description"]["text"][:45]))
+                      except Exception as e2:
+                          print("EXT %d proto=%d %sms bytes=%d hex=%s err=%r" % (port, proto, ms, len(buf), buf[:20].hex(), e2))
+                  else:
+                      print("EXT %d proto=%d %sms ZERO bytes (EOF fara raspuns)" % (port, proto, ms))
+                  s.close()
+              except Exception as e:
+                  print("EXT %d proto=%d FAIL %r" % (port, proto, e))
+          handshake("169.58.65.236", 25574, 754)
+          handshake("169.58.65.236", 25574, 765)
+          PY
+  box:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: starea backend + gate din cron
+        run: |
+          set +e
+          cd /home/mcrunner/live-server
+          echo "::notice title=backend::Done=$(grep -ac 'Done (' live.log 2>/dev/null) | java-host=$(grep -a 'java' /proc/1/cmdline 2>/dev/null | head -c1) | $(tail -1 live.log | tr -d '\033' | cut -c1-70)"
+          echo "::notice title=resurrect-log::$(tail -3 resurrect.log 2>/dev/null | cut -c1-90 | tr '\n' '~')"
+          echo "::notice title=gate-log::$(tail -4 "$HOME/gate.log" 2>/dev/null | cut -c1-110 | tr '\n' '~')"
+          exit 0
