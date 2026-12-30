@@ -1,0 +1,12 @@
+[package]
+name = "oxihybrid-plugin-bus"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "The native plugin bus: versioned C-ABI host (ember pattern), per-plugin capability glob grants and tick budgets (qexed pattern), panic isolation per plugin. Ideas and code attribution in-file."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_plugin_bus"
+
+[dependencies]
