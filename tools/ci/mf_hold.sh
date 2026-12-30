@@ -995,15 +995,23 @@ PY
       if curl -fsSL --retry 2 -o "$APD/ap.tar.gz" \
            "https://github.com/async-profiler/async-profiler/releases/download/v4.6/async-profiler-4.6-linux-x64.tar.gz"; then
         tar -xzf "$APD/ap.tar.gz" -C "$APD" --strip-components=1
+        echo "::notice title=asprof-extract::$(ls "$APD" 2>/dev/null | head -6 | tr '\n' ' ')"
       else
-        say "  asprof: download esuat (fara profil)"; rm -rf "$APD"
+        echo "::error title=asprof-curl::download esuat (fara profil)"
+        rm -rf "$APD"
       fi
     fi
-    if [ -s "$APD/asprof" ]; then
+    # layout-ul tar-ului poate muta asprof (root sau bin/): îl căutăm, nu îl
+    # presupunem.
+    APB=""
+    if [ -s "$APD/asprof" ]; then APB="$APD/asprof";
+    else APB=$(find "$APD" -maxdepth 3 -type f -name asprof 2>/dev/null | head -1); fi
+    echo "::notice title=asprof-bin::APB=${APB:-GOL} size=$(stat -c%s "${APB:-/dev/null}" 2>/dev/null)"
+    if [ -n "$APB" ]; then
       sudo sysctl -w kernel.yama.ptrace_scope=0 >/dev/null 2>&1 || true
       say "  asprof: ${ASPT}s cpu -> $dir/asprof.txt"
       echo "::notice title=asprof-start::pid=$pid durata=${ASPT}s iesire=$dir/asprof.txt"
-      ( "$APD/asprof" -d "$ASPT" -o collapsed -f "$dir/asprof.txt" "$pid" >"$dir/asprof.log" 2>&1 )
+      ( "$APB" -d "$ASPT" -o collapsed -f "$dir/asprof.txt" "$pid" >"$dir/asprof.log" 2>&1 )
       rc=$?
       [ -s "$dir/asprof.txt" ] \
         && echo "::notice title=asprof-done::asprof.txt=$(stat -c%s "$dir/asprof.txt") bytes rc=$rc" \
@@ -1062,6 +1070,15 @@ PY
       grep -aE "^\s+at (ro\.oxihybrid|net\.minecraft\.server\.Main)" "$dir/stdout.log" 2>/dev/null \
         | head -8 | cut -c1-300 | sed 's/^/    at /'
     } | tee -a "$RECEIPT"
+    # dumponexit NU apucă la kill (run 52854343999: procesul n-a ajuns la
+    # shutdown summary) — dump EXPLICIT al recording-ului înainte de kill.
+    if [ "${HOLD_JFR:-0}" = 1 ]; then
+      JAVA_BIN=$(tr '\0' ' ' < /proc/$pid/cmdline 2>/dev/null | grep -aoE '(^| )(java|java[0-9]*)' | head -1 || echo java)
+      JCMD_BIN=$(dirname "$(command -v "$JAVA_BIN" 2>/dev/null || echo java)")/jcmd
+      "$JCMD_BIN" $pid JFR.dump filename="$dir/server-dump.jfr" >/dev/null 2>&1 \
+        && echo "::notice title=jfr-dump::ok ($(stat -c%s "$dir/server-dump.jfr" 2>/dev/null) bytes)" \
+        || echo "::notice title=jfr-dump::eșuat (jcmd/JVM incompat) — rămâne dumponexit"
+    fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     say ""
     continue
