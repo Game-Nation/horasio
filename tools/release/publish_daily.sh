@@ -6,7 +6,7 @@ cd "$root"
 : "${REPORT_BRANCH:?set to the branch whose HEAD is being published}"
 : "${REPORT_REPO:?set to owner/repository}"
 : "${REPORT_DAY:?set to the UTC reporting day YYYY-MM-DD}"
-[[ "$REPORT_REPO" == 'iZentric/horasio' ]] || { echo 'Wrong repository' >&2; exit 1; }
+[[ "$REPORT_REPO" == 'Game-Nation/horasio' || "$REPORT_REPO" == 'iZentric/horasio' ]] || { echo 'Wrong repository' >&2; exit 1; }
 git check-ref-format --branch "$REPORT_BRANCH" >/dev/null
 sha=$(git rev-parse --verify 'HEAD^{commit}')
 remote_sha=$(git ls-remote --exit-code origin "refs/heads/$REPORT_BRANCH" | cut -f1)

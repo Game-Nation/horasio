@@ -409,10 +409,11 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 44 de versiuni.
+      are 45 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-86340ad">v0.44 — release zilnic deblocat, site din CSV, gate extern răspunde</a></li>
       <li><a href="#rel-37cdae2">v0.43 — poarta ASM e vie, iar golul de 232% are nume</a></li>
       <li><a href="#rel-1de4b5e">v0.42 — compresia standard, FML2 pe trei surse</a></li>
       <li><a href="#rel-7c7e2d7">v0.41 — clasamentul urmăreşte profilul</a></li>
@@ -443,6 +444,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-86340ad">
+        <span>v0.44</span>
+        <b>Release zilnic deblocat, site din CSV, gate extern răspunde</b>
+        <code>86340ad</code>
+      </a>
       <a class="cl-card" href="#rel-37cdae2">
         <span>v0.43</span>
         <b>Poarta ASM e vie, iar golul de 232% are nume</b>
@@ -678,6 +684,22 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-86340ad" data-commit="86340ad" data-date="2026-12-30">
+      <div class="rel-head">
+        <span class="rel-ver">v0.44</span>
+        <h3>Verigile rupte sudate: release zilnic deblocat, site din CSV, gate extern răspunde.</h3>
+        <code class="rel-sha">86340ad</code>
+        <time>2026-12-30</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">reparat</span>release-ul zilnic era blocat de 428 de commits: <code>publish_daily.sh</code> respingea repoul cu guard-ul hardcodat <code>iZentric/horasio</code>; guard-ul e acum <code>Game-Nation/horasio</code>, release <code>shipping-20261230</code> publicat la HEAD</li>
+        <li><span class="tag fix">reparat</span>site-ul era desincronizat de CSV: <code>index.html</code> + <code>detalii.html</code> + <code>clasament/comparatie</code> regenerate cu generatoarele (<code>chart.py</code>/<code>board.py</code>), 162 verificări locale PASS, <code>site.yml</code> verde</li>
+        <li><span class="tag dovedit">dovedit</span>serverul live <code>169.58.65.236:25574</code>: gate Rust <code>oxi-ping-gate-v2</code> (protocol echo + logging total) pe <code>0.0.0.0:25574</code> → backend <code>127.0.0.1:25575</code>; <code>gate.log</code>: handshake-uri externe „status answered (147 bytes)”; porniri pe cron HOST (resurrect.sh + gate-keeper.sh, minutal)</li>
+        <li><span class="tag dovedit">dovedit</span>jarul live: 17 <code>.so</code> natives, ABI 1, „nativ activ”; <code>verify_jni_names</code>: 59/62 declarații cu simbol exportat, 3 PENDING documentate pe registru (fail-open pe Java)</li>
+        <li><span class="tag add">adăugat</span><code>fast-anything</code> pin 4.0.1 + sha256; 33 de workflow-uri cu <code>permissions: contents: read</code>; <code>ci</code> de la 1 FAIL la 0</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-37cdae2" data-commit="37cdae2" data-date="2026-12-23">
       <div class="rel-head">
         <span class="rel-ver">v0.43</span>
