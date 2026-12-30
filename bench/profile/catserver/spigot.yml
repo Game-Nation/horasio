@@ -23,14 +23,14 @@ settings:
   timeout-time: 60
   restart-on-crash: true
   restart-script: ./start.sh
-  bungeecord: false
-  sample-count: 12
-  player-shuffle: 0
+  netty-threads: 4
   user-cache-size: 1000
   moved-wrongly-threshold: 0.0625
   moved-too-quickly-multiplier: 10.0
   log-villager-deaths: true
-  netty-threads: 4
+  bungeecord: false
+  sample-count: 12
+  player-shuffle: 0
   debug: false
   attribute:
     maxHealth:
@@ -43,17 +43,17 @@ stats:
   disable-saving: false
   forced-stats: {}
 commands:
+  replace-commands:
+  - setblock
+  - summon
+  - testforblock
+  - tellraw
   tab-complete: 0
   send-namespaced: true
   log: true
   spam-exclusions:
   - /skill
   silent-commandblock-console: false
-  replace-commands:
-  - setblock
-  - summon
-  - testforblock
-  - tellraw
 advancements:
   disable-saving: false
   disabled:
@@ -63,6 +63,7 @@ players:
 world-settings:
   default:
     verbose: false
+    mob-spawn-range: 6
     hopper-amount: 1
     dragon-death-sound-radius: 0
     seed-village: 10387312
@@ -82,14 +83,13 @@ world-settings:
     seed-fossil: 14357921
     seed-portal: 34222645
     max-tnt-per-tick: 100
-    mob-spawn-range: 6
     wither-spawn-sound-radius: 0
     view-distance: default
-    item-despawn-rate: 6000
-    enable-zombie-pigmen-portal-spawns: true
+    hanging-tick-frequency: 100
     arrow-despawn-rate: 1200
     trident-despawn-rate: 1200
-    hanging-tick-frequency: 100
+    item-despawn-rate: 6000
+    enable-zombie-pigmen-portal-spawns: true
     zombie-aggressive-towards-villager: true
     nerf-spawner-mobs: false
     end-portal-sound-radius: 0
@@ -110,6 +110,9 @@ world-settings:
       bamboo-modifier: 100
       sweetberry-modifier: 100
       kelp-modifier: 100
+    merge-radius:
+      exp: 3.0
+      item: 2.5
     entity-activation-range:
       animals: 32
       monsters: 32
@@ -138,6 +141,3 @@ world-settings:
       entity: 50
     squid-spawn-range:
       min: 45.0
-    merge-radius:
-      exp: 3.0
-      item: 2.5
