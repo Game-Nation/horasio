@@ -30,7 +30,7 @@ jobs:
               if not line or line.startswith('#'): continue
               if line[0].isspace():
                   if cls is None: continue
-                  m = re.match(r'\s*(.*?)\s+->\s+(\S+)\(\)$', line)
+                  m = re.match(r'\s*(\S.*?\(.*?\))\s+->\s+(\S+)\s*$', line)
                   if m: srv[cls].append((m.group(1), m.group(2)))
               else:
                   m = re.match(r'(\S+)\s+->\s+(\S+):$', line)
