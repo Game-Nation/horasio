@@ -968,8 +968,10 @@ PY
       say "  procesul a murit înainte de Done"
       # CAUZA CITIBILA FĂRĂ ARTIFACT (blob host = EOF la outage): primele
       # linii cu Vină din stdout.log merg ca ::error -> annotations API.
-      grep -am3 -aE "Unrecognized|Invalid|Exception|Error|FATAL" "$dir/stdout.log" 2>/dev/null \
+      # 5 linii + linia de CAUZĂ (VM init eșuat afișează motivul PE LINIA URMĂTOARE)
+      grep -am5 -aE "Unrecognized|Invalid|Exception|Error|FATAL|space for|heap|agent|Failed|failed|JFR|Could not" "$dir/stdout.log" 2>/dev/null \
         | cut -c1-300 | while IFS= read -r l; do echo "::error title=boot-tail::$l"; done
+      echo "::error title=boot-last::$(tail -c 400 "$dir/stdout.log" 2>/dev/null | tr '\n' '|' | cut -c1-320)"
       died=1; break; }
     sleep 2
   done
