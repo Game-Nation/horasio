@@ -1914,7 +1914,8 @@ def main() -> int:
                   own / "core/NativeProbe.java",
                   own / "core/backend/Backend.java",
                   own / "core/backend/BackendSelector.java"]
-               + sorted((own / "jni").glob("*.java")))
+               + sorted((own / "jni").glob("*.java"))
+               + sorted((own / "light").glob("*.java")))
     ok(bool(sources), f"{len(sources)} source file(s) to compile")
 
     work = pathlib.Path(tempfile.mkdtemp(prefix="mixincheck-"))
