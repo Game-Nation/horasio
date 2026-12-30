@@ -111,6 +111,10 @@ jobs:
             rm -f mods/*.jar && cp /tmp/ox/OxiRP/mods/*.jar mods/ && echo "::notice title=mods::NOI $(ls mods/*.jar | wc -l)"
             rm -f plugins/*.jar && cp /tmp/ox/OxiRP/plugins/*.jar plugins/ 2>/dev/null; echo "::notice title=plugins::NOI $(ls plugins/*.jar 2>/dev/null | wc -l)"
           } || { rm -f mods/*.jar; tar -xzf /tmp/bundle.tar.gz -C /tmp/ox 2>/dev/null; cp -r /tmp/ox/OxiRP/hybrid/oxihybrid-core-0.1.0.jar mods/ 2>/dev/null; echo "::notice title=mods::fallback"; }
+          # jarul de hybrid CU NATIVES vine ca asset separat pe release (copia din bundle
+          # poate fi veche): il punem peste, si numaram .so-urile in annotation ca dovada.
+          curl -sL "https://github.com/$GITHUB_REPOSITORY/releases/download/final-rust-max-20261229/oxihybrid-core-0.1.0.jar" -o mods/oxihybrid-core-0.1.0.jar
+          echo "::notice title=hybrid::jar=$(stat -c%s mods/oxihybrid-core-0.1.0.jar 2>/dev/null)B so=$(unzip -l mods/oxihybrid-core-0.1.0.jar 2>/dev/null | grep -ac '\.so')"
           rm -rf /tmp/ox
           sed -i "s/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25575/" server.properties 2>/dev/null
           # boot cu scriptul DOVEDIT al folderului (care are comanda corecta catserver)
