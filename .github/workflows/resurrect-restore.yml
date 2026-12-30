@@ -1,0 +1,30 @@
+name: "resurrect-restore"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  fix:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: rescrie resurrect.sh (lipsa!) + cron
+        run: |
+          set +e
+          cd /home/mcrunner/live-server || exit 0
+          cat > resurrect.sh <<'RS'
+          #!/bin/bash
+          # Daca watchdog-ul (pid) mai traieste, el se ocupa de java.
+          # Daca NU, repornim (cron host = netns host = accesibil public).
+          cd "$(dirname "$0")"
+          wp=$(cat pid 2>/dev/null)
+          if [ -n "$wp" ] && kill -0 "$wp" 2>/dev/null; then exit 0; fi
+          mkdir rlock 2>/dev/null || exit 0
+          setsid nohup ./run-live.sh >> live.log 2>&1 < /dev/null &
+          echo $! > pid
+          sleep 1
+          rmdir rlock 2>/dev/null || true
+          RS
+          chmod +x resurrect.sh run-live.sh
+          (crontab -l 2>/dev/null | grep -vE "resurrect.sh|gate-keeper.sh"; echo "* * * * * /home/mcrunner/live-server/resurrect.sh >> /home/mcrunner/live-server/resurrect.log 2>&1"; echo "* * * * * $HOME/gate-keeper.sh >> $HOME/gate-keeper.log 2>&1") | crontab -
+          echo "::notice title=done::resurrect.sh rescris $(wc -l < resurrect.sh) linii + cron $(crontab -l | grep -cE 'resurrect|gate-keeper') linii"
+          echo "::notice title=gates::$(pgrep -af oxi-ping-gate | wc -l) | java: $(pgrep -u mcrunner java | wc -l) | $(ss -tlnp 2>/dev/null | grep -aE ':(25574|25575) ' | awk '{print $4}' | tr '\n' ' ')"
+          exit 0
