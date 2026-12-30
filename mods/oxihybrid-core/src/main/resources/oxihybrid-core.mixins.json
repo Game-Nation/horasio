@@ -13,7 +13,8 @@
     "VoxelShapeSweepMixin",
     "LivingEntityPhysicsMixin",
     "MobAiStepMixin",
-    "HopperTickMixin"
+    "HopperTickMixin",
+    "LivingEntityPushMixin"
   ],
   "package": "ro.oxihybrid.core.mixin",
   "refmap": "oxihybrid-core.refmap.json",
