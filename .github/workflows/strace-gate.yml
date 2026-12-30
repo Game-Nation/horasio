@@ -1,0 +1,68 @@
+name: "strace-gate"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  st:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: strace + echo control
+        run: |
+          set +e
+          # CONTROL: python echo server pe 25593 (acelasi pattern ca gate)
+          python3 - <<'PY' &
+          import socket, threading, time
+          srv = socket.socket()
+          srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          srv.bind(("0.0.0.0", 25593)); srv.listen(5)
+          def ech():
+              c, _ = srv.accept()
+              d = c.recv(100)
+              c.sendall(b"CTRL-" + d)
+              time.sleep(0.5)
+              c.close()
+          threading.Thread(target=ech, daemon=True).start()
+          time.sleep(25)
+          PY
+          EPID=$!
+          sleep 1
+          # GATE pe 25594 cu strace
+          GATE="$HOME/oximc-bin/oxi-ping-gate"
+          sudo -n strace -f -e trace=accept,accept4,recvfrom,recv,read,write,sendto,send -s 60 -o /tmp/gate.strace setsid "$GATE" "0.0.0.0:25594" "127.0.0.1:25575" "st-test" 5 > /tmp/st-gate.log 2>&1 < /dev/null &
+          sleep 3
+          # probe AMBELE porturi
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:250}"; done
+          import socket, struct, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          # echo control
+          try:
+              s = socket.create_connection(("127.0.0.1", 25593), timeout=6); s.settimeout(6)
+              s.sendall(b"ping")
+              print("ECHO-CTRL raspuns: %r" % s.recv(100))
+              s.close()
+          except Exception as e:
+              print("ECHO-CTRL FAIL %r" % e)
+          # gate cu handshake real
+          try:
+              s = socket.create_connection(("127.0.0.1", 25594), timeout=6); s.settimeout(6)
+              body = varint(754) + varint(9) + b"127.0.0.1" + struct.pack('>H', 25594) + varint(1)
+              s.sendall(varint(len(body)) + body)
+              time.sleep(0.3)
+              s.sendall(varint(1) + b'\x00')
+              time.sleep(1)
+              d = s.recv(4096)
+              print("GATE primit: %d bytes %s" % (len(d), d[:30]))
+              s.close()
+          except Exception as e:
+              print("GATE FAIL %r" % e)
+          PY
+          sleep 1
+          echo "::notice title=strace::$(grep -avE 'futex|epoll' /tmp/gate.strace 2>/dev/null | tail -14 | sed 's/  */ /g' | cut -c1-110 | tr '\n' '~')"
+          echo "::notice title=gate-log::$(tail -5 /tmp/st-gate.log 2>/dev/null | tr '\n' '~' | cut -c1-300)"
+          sudo -n pkill -9 -f 25594 2>/dev/null; kill $EPID 2>/dev/null
+          exit 0
