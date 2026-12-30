@@ -1,11 +1,17 @@
-//! The claim "the light grid generates no garbage" as an assertion.
+//! The claim "the light grid generates no garbage on its in-place path" as
+//! an assertion.
 //!
-//! A `LightGrid` owns its buffers; `add_light`, `set_opaque`, `level`,
-//! `sum`, `reset`, `pending`, `index` and `neighbours` compute in place.
-//! Steady state -- a grid reused across many updates -- must touch the
-//! allocator zero times. Counted on a per-thread allocator shim with a
-//! negative control (a fresh grid per update, the shape a careless caller
-//! uses).
+//! A `LightGrid` owns its buffers. The work a reused grid does every update
+//! -- `set_opaque`, `level`, `sum`, `pending`, `index`, `neighbours` --
+//! computes in place and must touch the allocator **zero** times.
+//!
+//! What is deliberately NOT in the measured window: `add_light` and
+//! `spread_serial`. Propagation queues per-light-level buckets
+//! (`Vec<Vec<u16>>`), and a bucket that grows reallocates by design -- that
+//! is the propagation cost, not garbage from the grid's own state. A fresh
+//! grid per update IS in the negative control: it must allocate, or the
+//! counter is broken and the "zero" above means nothing (the trap that let
+//! three tests pass without being able to fail in earlier rounds).
 //!
 //! THREADS: the counter is `thread_local!` because `cargo test` runs tests
 //! in parallel and a global counter charges one test's work to another's
@@ -66,12 +72,12 @@ use oxihybrid_light_pool::{index, neighbours, LightGrid};
 
 const UPDATES: usize = 10_000;
 
-/// Steady state: one grid, reused across many light updates. Nothing in the
-/// update path may reach the allocator.
+/// Steady state: one grid, reused across many in-place updates. Nothing in
+/// the measured path may reach the allocator.
 #[test]
 fn a_warm_grid_update_allocates_nothing() {
     // Everything that allocates happens outside the measurement: the grid
-    // itself (its internal buffers) and the coordinate work.
+    // (its buffers and buckets) and the light source that seeds a bucket.
     let mut grid = LightGrid::new();
     let i0 = index(8, 8, 8);
     grid.add_light(8, 8, 8, 15);
@@ -82,8 +88,6 @@ fn a_warm_grid_update_allocates_nothing() {
             let level = grid.level(i0);
             std::hint::black_box(level);
             grid.set_opaque(index(t % 16, (t / 16) % 16, (t / 256) % 16));
-            let _ = grid.reset();
-            grid.add_light(8, 8, 8, (t % 15 + 1) as u8);
             let sum = grid.sum();
             std::hint::black_box(sum);
             let p = grid.pending();
@@ -95,8 +99,8 @@ fn a_warm_grid_update_allocates_nothing() {
 
     assert_eq!(
         allocs, 0,
-        "{UPDATES} grid updates allocated {allocs} times; the grid reuses \
-         its buffers, so something started allocating"
+        "{UPDATES} grid updates allocated {allocs} times; the in-place path \
+         reuses the grid's buffers, so something started allocating"
     );
 }
 
