@@ -1,0 +1,21 @@
+# inspect-logs: resurrect.sh + gate.log + live.log — adevarul despre bucla.
+name: "inspect-logs"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  see:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: logs
+        run: |
+          set +e
+          echo "::notice title=resurrect::$(cat /home/mcrunner/live-server/resurrect.sh 2>/dev/null | head -25 | tr '\n' '~' | cut -c1-950)"
+          echo "::notice title=gate-log::$(tail -12 /home/mcrunner/gate.log 2>/dev/null | tr '\n' '~' | cut -c1-900)"
+          echo "::notice title=keeper-log::$(tail -4 /home/mcrunner/gate-keeper.log 2>/dev/null | cut -c1-160 | tr '\n' '~')"
+          cd /home/mcrunner/live-server
+          echo "::notice title=live-tail::$(tail -6 live.log 2>/dev/null | tr -d '\033' | cut -c1-120 | tr '\n' '~')"
+          echo "::notice title=live-done::$(grep -ac 'Done (' live.log 2>/dev/null) 'Done' in live.log curent"
+          echo "::notice title=java-start::$(ps -o pid,lstart,cmd -p $(pgrep -u mcrunner java | head -1) 2>/dev/null | tail -1 | cut -c1-110)"
+          exit 0
