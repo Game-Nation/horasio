@@ -15,35 +15,40 @@ warning: /home/runner/work/horasio/horasio/native/kernels/worldgen_noise/Cargo.t
       Adding md5 v0.7.0 (available: v0.8.1)
       Adding sirocco v0.4.3 (requires Rust 1.89)
    Compiling oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
+   Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
    Compiling oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
    Compiling oxihybrid-worldgen-noise v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/worldgen_noise)
-   Compiling oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
    Compiling oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
-   Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
+   Compiling oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
    Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
-   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
    Compiling oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
+   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
    Compiling oxihybrid-static-store v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/static_store)
-   Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
-   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
-   Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
-   Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
    Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+   Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
+   Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
+   Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
    Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
-warning: unused `Result` that must be used
-   --> kernels/net_stage/tests/no_alloc.rs:102:17
+   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
+warning: variable does not need to be mutable
+   --> kernels/light_pool/tests/parity.rs:102:22
     |
-102 |                 std::hint::black_box(at);
-    |                 ^^^^^^^^^^^^^^^^^^^^^^^^
+102 |                 let (mut g, _, _) = cladeste(seed * 31 + 5, 80, seed % 2 == 0);
+    |                      ----^
+    |                      |
+    |                      help: remove this `mut`
     |
-    = note: this `Result` may be an `Err` variant, which should be handled
-    = note: `#[warn(unused_must_use)]` on by default
-help: use `let _ = ...` to ignore the resulting value
-    |
-102 |                 let _ = std::hint::black_box(at);
-    |                 +++++++
+    = note: `#[warn(unused_mut)]` on by default
 
-warning: `oxihybrid-net-stage` (test "no_alloc") generated 1 warning
+warning: variable does not need to be mutable
+   --> kernels/light_pool/tests/parity.rs:230:13
+    |
+230 |         let mut opac = vec![false; CELLS];
+    |             ----^^^^
+    |             |
+    |             help: remove this `mut`
+
+warning: `oxihybrid-light-pool` (test "parity") generated 2 warnings (run `cargo fix --test "parity"` to apply 2 suggestions)
 warning: unused return value of `inflate` that must be used
   --> kernels/packet_zlib/tests/bytes_match.rs:27:5
    |
@@ -65,6 +70,7 @@ warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
    |
    = note: `#[warn(unused_imports)]` on by default
 
+warning: `oxihybrid-worldgen-noise` (bench "noise") generated 1 warning (run `cargo fix --bench "noise"` to apply 1 suggestion)
 warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
   --> kernels/worldgen_noise/tests/vanilla_parity.rs:58:5
    |
@@ -73,28 +79,22 @@ warning: unused import: `oxihybrid_worldgen_noise::random::RandomImpl`
    |
    = note: `#[warn(unused_imports)]` on by default
 
-warning: `oxihybrid-worldgen-noise` (bench "noise") generated 1 warning (run `cargo fix --bench "noise"` to apply 1 suggestion)
+warning: `oxihybrid-worldgen-noise` (bin "noise_bench" test) generated 1 warning (1 duplicate)
 warning: `oxihybrid-worldgen-noise` (bin "noise_bench") generated 1 warning (1 duplicate)
-warning: variable does not need to be mutable
-   --> kernels/light_pool/tests/parity.rs:102:22
+warning: unused `Result` that must be used
+   --> kernels/net_stage/tests/no_alloc.rs:102:17
     |
-102 |                 let (mut g, _, _) = cladeste(seed * 31 + 5, 80, seed % 2 == 0);
-    |                      ----^
-    |                      |
-    |                      help: remove this `mut`
+102 |                 std::hint::black_box(at);
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^
     |
-    = note: `#[warn(unused_mut)]` on by default
-
-warning: variable does not need to be mutable
-   --> kernels/light_pool/tests/parity.rs:230:13
+    = note: this `Result` may be an `Err` variant, which should be handled
+    = note: `#[warn(unused_must_use)]` on by default
+help: use `let _ = ...` to ignore the resulting value
     |
-230 |         let mut opac = vec![false; CELLS];
-    |             ----^^^^
-    |             |
-    |             help: remove this `mut`
+102 |                 let _ = std::hint::black_box(at);
+    |                 +++++++
 
 warning: `oxihybrid-worldgen-noise` (test "vanilla_parity") generated 1 warning (run `cargo fix --test "vanilla_parity"` to apply 1 suggestion)
-warning: `oxihybrid-worldgen-noise` (bin "noise_bench" test) generated 1 warning (1 duplicate)
 warning: unused import: `crate::random::RandomImpl`
     --> kernels/worldgen_noise/src/perlin.rs:1001:9
      |
@@ -115,6 +115,7 @@ warning: unused import: `crate::random::RandomImpl`
 43 |         use crate::random::RandomImpl;
    |             ^^^^^^^^^^^^^^^^^^^^^^^^^
 
+warning: `oxihybrid-net-stage` (test "no_alloc") generated 1 warning
 warning: function `lerp3_hits_both_corners` is never used
    --> kernels/worldgen_noise/src/math.rs:159:8
     |
@@ -141,7 +142,6 @@ warning: function `smoothstep_matches_its_own_definition` is never used
 200 |     fn smoothstep_matches_its_own_definition() {
     |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-warning: `oxihybrid-light-pool` (test "parity") generated 2 warnings (run `cargo fix --test "parity"` to apply 2 suggestions)
 warning: unused variable: `h0`
    --> kernels/packet_zlib/src/lib.rs:538:14
     |
@@ -150,13 +150,13 @@ warning: unused variable: `h0`
     |
     = note: `#[warn(unused_variables)]` on by default
 
-warning: `oxihybrid-worldgen-noise` (lib test) generated 7 warnings (run `cargo fix --lib -p oxihybrid-worldgen-noise --tests` to apply 3 suggestions)
    Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
-warning: `oxihybrid-packet-zlib` (lib test) generated 1 warning
    Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
-   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
+warning: `oxihybrid-worldgen-noise` (lib test) generated 7 warnings (run `cargo fix --lib -p oxihybrid-worldgen-noise --tests` to apply 3 suggestions)
+warning: `oxihybrid-packet-zlib` (lib test) generated 1 warning
    Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 12.81s
+   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.15s
      Running unittests src/lib.rs (native/target/debug/deps/oxi_host-aa347a6b62d715f1)
 
 running 3 tests
@@ -169,20 +169,20 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running unittests src/lib.rs (native/target/debug/deps/oxihybrid_afk_idle-fe5e04748f9132d2)
 
 running 14 tests
-test arena::tests::a_shorter_slice_than_n_is_clamped_not_read_past ... ok
 test arena::tests::a_stale_buffer_past_n_is_never_returned ... ok
-test arena::tests::asking_for_more_players_than_capacity_is_refused_not_grown ... ok
+test arena::tests::a_shorter_slice_than_n_is_clamped_not_read_past ... ok
 test arena::tests::a_tick_writes_the_decisions_it_should ... ok
+test arena::tests::asking_for_more_players_than_capacity_is_refused_not_grown ... ok
 test arena::tests::the_kernel_error_path_leaves_the_arena_usable ... ok
 test arena::tests::zero_players_is_a_valid_tick ... ok
+test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test arena::tests::capacity_never_changes_after_construction ... ok
 test arena::tests::last_none_count_reflects_the_latest_tick ... ok
-test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 [OxiHybrid/native] test: first
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test jni::jni_common::tests::once_log_flips_only_once ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 
 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -191,9 +191,9 @@ test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 
 running 5 tests
 test batch_matches_java_per_player_loop ... ok
+test grace_is_inclusive ... ok
 test last_activity_zero_marks_afk_java_quirk ... ok
 test overflow_refused_before_write ... ok
-test grace_is_inclusive ... ok
 test single_player_cases_match_java ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -201,26 +201,26 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/no_alloc.rs (native/target/debug/deps/no_alloc-aa2ccf97faf4a602)
 
 running 5 tests
-test the_counter_actually_counts ... ok
 test a_smaller_tick_does_not_allocate_or_shrink ... ok
+test the_counter_actually_counts ... ok
 test the_refusal_path_does_not_allocate ... ok
 test the_java_shape_allocates_every_tick ... ok
 test a_warm_tick_allocates_nothing ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running unittests src/lib.rs (native/target/debug/deps/oxihybrid_clumps_xp-afad4ef304a3eb9a)
 
 running 11 tests
-test tests::empty_batch_means_spawn_a_new_orb ... ok
 test tests::dead_orb_is_never_the_absorber ... ok
 test tests::null_pointers_are_refused ... ok
 test tests::first_eligible_in_batch_order_wins ... ok
 test tests::orb_a_block_away_is_not_found ... ok
-test tests::orb_just_inside_the_box_is_found ... ok
-test tests::short_output_is_refused_not_truncated ... ok
+test tests::empty_batch_means_spawn_a_new_orb ... ok
 test tests::orb_at_same_spot_is_absorbed ... ok
 test tests::orb_exactly_on_the_upper_edge_is_outside ... ok
+test tests::orb_just_inside_the_box_is_found ... ok
+test tests::short_output_is_refused_not_truncated ... ok
 test tests::skips_the_ineligible_and_finds_the_next ... ok
 test tests::the_orb_being_merged_is_never_its_own_absorber ... ok
 
@@ -229,27 +229,27 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running unittests src/lib.rs (native/target/debug/deps/oxihybrid_cramming-803d9cd540a98eb7)
 
 running 20 tests
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 [OxiHybrid/native] test: first
-test tests::a_nan_is_refused_rather_than_propagated ... ok
+test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test tests::a_close_pair_gets_the_clamp ... ok
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test tests::a_nan_is_refused_rather_than_propagated ... ok
 test tests::a_push_matches_vanilla_exactly ... ok
 test tests::below_the_threshold_there_is_no_push ... ok
-test tests::intersection_is_strict_on_both_sides ... ok
 test tests::a_wrong_slice_length_is_refused_and_writes_nothing ... ok
-test tests::mobs_in_different_cells_still_pair_up ... ok
 test tests::each_pair_is_pushed_exactly_once_not_twice ... ok
-test tests::mobs_across_cell_boundaries_are_not_dropped ... ok
+test tests::mobs_in_different_cells_still_pair_up ... ok
 test tests::mobs_two_blocks_apart_do_not_push ... ok
 test tests::the_push_at_close_range_is_vanillas_not_this_file_s_old_formula ... ok
-test tests::two_overlapping_mobs_push_apart_in_opposite_directions ... ok
 test tests::the_cell_key_orders_exactly_like_the_cell_coordinates ... ok
 test tests::the_window_edges_bracket_their_cell ... ok
+test tests::two_overlapping_mobs_push_apart_in_opposite_directions ... ok
+test tests::intersection_is_strict_on_both_sides ... ok
+test tests::mobs_across_cell_boundaries_are_not_dropped ... ok
 
 test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -262,30 +262,30 @@ test the_hashmap_shape_allocates ... ok
 test growth_allocates_once ... ok
 test a_full_cramming_tick_allocates_nothing ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.16s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
 
      Running unittests src/lib.rs (native/target/debug/deps/oxihybrid_entity_cull-75bc9bc0703aad87)
 
 running 19 tests
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 test cross_language_case::nine_boxes_five_visible ... ok
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-[OxiHybrid/native] test: first
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
-test simd::parity::parity_on_a_second_plane_set_culled_heavy ... ok
+[OxiHybrid/native] test: first
+test jni::jni_common::tests::once_log_flips_only_once ... ok
+test simd::parity::parity_on_the_doc_fixtures ... ok
 test tests::a_batch_of_many_is_decided_correctly ... ok
 test tests::a_box_at_the_origin_is_kept ... ok
 test tests::a_box_exactly_on_the_plane_is_kept ... ok
-test tests::a_box_far_behind_is_culled ... ok
+test simd::parity::parity_on_a_second_plane_set_culled_heavy ... ok
 test tests::a_box_just_outside_that_plane_is_culled ... ok
-test simd::parity::parity_on_the_doc_fixtures ... ok
-test tests::a_ragged_box_buffer_is_refused ... ok
-test tests::nan_is_kept_not_culled ... ok
+test tests::a_box_far_behind_is_culled ... ok
 test tests::a_short_output_is_an_error_not_a_partial_write ... ok
+test tests::nan_is_kept_not_culled ... ok
 test tests::pairs_avoided_counts_what_was_skipped ... ok
+test tests::a_ragged_box_buffer_is_refused ... ok
 test simd::parity::parity_on_random_batches_including_odd_counts_and_nan ... ok
 
 test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -301,8 +301,8 @@ test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 6 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-test jni::jni_common::tests::log_int_formats_without_allocating ... [OxiHybrid/native] test: first
-ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+[OxiHybrid/native] test: first
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
@@ -312,8 +312,8 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
      Running tests/no_alloc.rs (native/target/debug/deps/no_alloc-cf7f5fdb268f5a7a)
 
 running 3 tests
-test a_fresh_grid_per_update_allocates ... ok
 test the_counter_actually_counts ... ok
+test a_fresh_grid_per_update_allocates ... ok
 test a_warm_grid_update_allocates_nothing ... FAILED
 
 failures:
@@ -330,7 +330,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 failures:
     a_warm_grid_update_allocates_nothing
 
-test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.32s
 
 error: test failed, to rerun pass `-p oxihybrid-light-pool --test no_alloc`
 exit=101
