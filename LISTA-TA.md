@@ -8,13 +8,28 @@ alea erau o jumătate de pack.
 
 ---
 
-## AMENDAMENT 2026-12-31 (ordin owner, direct)
+## AMENDAMENT 2026-12-31 (ordin owner, direct) — LISTA NOUĂ
 
-**`out_of_sight-1.16.4-1.0.1.jar` — SCOS DEFINITIV.** „Să nu-l mai văd niciodată."
-Client-only dovedit (0.0 ms pe server), ownerul l-a scos din tot ce controlăm noi:
-liste, manifest, ambalaje. Lista activă e acum **28 de moduri**. Registrul:
-`REMOVED_MODS` în `tools/ci/owner_pack.py` — tool-ul REFUZĂ un manifest care îl
-conține.
+**CUANTIC e VECHI. Lista activă = release-urile GitHub `mods` + `Plugin`:**
+* **19 mods** (release `mods`): additional-guns, cfm, cgm, emotecraft, ferritecore,
+  lazydfu, mapperbase, modernfix, modernlife, Modernxl, obfuscate, pamhc2foodcore,
+  Pizzaland, player-animation-lib, roadstuff, selene, supplementaries, vehicle-mod,
+  voicechat
+* **54 plugins** (release `Plugin`): set RP complet — ajLeaderboards, AuthMe, BanItem,
+  BetterRevive, ChatManager, Citizens, Clearlag, CommandItems, CratesPlus,
+  DecentHolograms, DeluxeCoinflip, DeluxeMenus, EconomyShopGUI-Premium, eGlow,
+  EssentialsX (3), ExamsPlus, FindPlayer, griefdefender, Handcuffs, HeadDatabase,
+  HolographicDisplays, ImageMaps, IronDoors, item-nbt-api, ItemEdit, LiteBans,
+  LuckPerms, MyCommand, nuvotifier, OreRegenerator, PixelMOTD, PlaceholderAPI,
+  PlayTimes, PlugManX, ProtocolLib, PuzzlePayday, Resources, Robbery, Shopkeepers,
+  SkinsRestorer, Skript (2), slotmachine, spark, CommandSigns, TAB, Taxi,
+  TicketSystem, Vault, Vulcan, WorldEdit, WorldGuard
+
+**`out_of_sight` — SCOS DEFINITIV** (nu mai apare nici măcar în lista veche).
+Ieșite vs lista de 2026-12-08: Clumps, connectivity, entitycollisionfpsfix,
+entityculling, oculus, radon, rubidium (2), TextruesRubidiumOptions, out_of_sight.
+Registrul: `REMOVED_MODS` + `RELEASE_MODS`/`RELEASE_PLUGINS` în
+`tools/ci/owner_pack.py`. Lista veche de 29 = arhivată în docs/arhiva/.
 
 ---
 

@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild plugins/ from bench/lineup/plugins.json, hash-checked.
+"""Fetch plugins from the owner's release `Plugin` (2026-12-31 — CUANTIC set = vechi).
+
+Ordin owner 2026-12-31: „facem strict pe releases `mods` + `Plugin`". Manifestul
+bench/lineup/plugins.json numește cele 54 jaruri; descărcarea merge pe CI cu
+`gh release download` (release assets sunt blocante din sandbox, nu din CI).
+hash-check: gh verifică sha256 la download; lista e spec, nu numele goale.
+Rebuild plugins/ from bench/lineup/plugins.json, hash-checked.
 
 WHY THIS EXISTS
 ---------------
