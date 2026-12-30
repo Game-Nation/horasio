@@ -84,8 +84,33 @@ jobs:
       # CUANTIC json e în afara git-ului (owner rule b6afed987) — manifestul
       # se reconstruiește din jarurile chiar descărcate (transportul care
       # merge), apoi check/prepare își păstrează verificările sounding.
-      - name: rebuild the pack manifest from the fetched jars
-        run: python3 tools/ci/owner_pack.py rebuild-pack --jars-dir google_drive_pack/mods-2026-12-08-29 --out bench/lineup/modpack/CUANTIC-FULL.json
+      # ORDIN OWNER 2026-12-31: CUANTIC e VECHI — lista = release-urile
+      # `mods` + `Plugin`. Sursa primară = release assets (CI le poate lua);
+      # branch-ul mods-part rămâne fallback pentru jarurile locale.
+      - name: fetch the owner's mods from the release `mods`
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
+        run: python3 tools/ci/owner_pack.py fetch-release --tag mods --dir srv-owner/mods
+
+      - name: fetch the owner's plugins from the release `Plugin`
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
+        run: python3 tools/ci/owner_pack.py fetch-release --tag Plugin --dir srv-owner/plugins
+
+      - name: the mod list still matches the release (19 mods, no REMOVED)
+        run: |
+          set -euo pipefail
+          n=$(ls -1 srv-owner/mods/*.jar | wc -l)
+          echo "mods from release: $n"
+          test "$n" -eq 19 || { echo "release `mods` holds $n jars, expected 19"; exit 1; }
+          for banned in out_of_sight-1.16.4-1.0.1.jar; do
+            if ls srv-owner/mods/$banned >/dev/null 2>&1; then
+              echo "REMOVED mod present: $banned (owner order violated)"; exit 1
+            fi
+          done
+          p=$(ls -1 srv-owner/plugins/*.jar | wc -l)
+          echo "plugins from release: $p"
+          test "$p" -eq 54 || { echo "release `Plugin` holds $p jars, expected 54"; exit 1; }
 
       - name: the mod list still matches the pack
         run: python3 tools/ci/owner_pack.py check --pack bench/lineup/modpack/CUANTIC-FULL.json

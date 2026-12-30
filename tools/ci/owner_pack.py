@@ -69,36 +69,62 @@ REMOVED_MODS = {
     "out_of_sight-1.16.4-1.0.1.jar": "ordin owner 2026-12-31: scos definitiv, niciodată din nou",
 }
 
-SERVER_MODS = [
-    # THE OWNER'S OWN LIST, 2026-12-08. Twenty-nine jars, given by him by name.
-    # This replaced a 36-mod list recovered from a two-month-old backup and a
-    # 21-mod list derived from the client pack's manifest; both described a
-    # server he does not run. When the owner names the list, the list is the spec.
-    #
-    # Order is deliberate: content the server must have first, then the
-    # performance mods, then the rendering ones he wants in the folder anyway.
-    "Pizzaland_v68.jar",
-    "Modernxl 1.16.5.jar",
-    "vehicle-mod-0.45.2-1.16.5 (1).jar",
-    "modernlife-1.16.5-1.15.jar",
+# ORDIN OWNER 2026-12-31: CUANTIC e VECHI; lista NOUĂ = release-urile GitHub
+# `mods` + `Plugin` (assets-urile sunt lista, exact ca la D-014: „ownerul numește,
+# lista e spec"). Moduri: 19, pluginuri: 54. Lista veche (29 mods, 2026-12-08)
+# e arhivată în docs/arhiva/LISTA-TA.md; diferențele nu se uita (degraded lists
+# rămân în REMOVED/reject-urile vechi).
+OWNER_RELEASE_MODS = "mods"        # tag-ul release-ului cu cele 19 mods
+OWNER_RELEASE_PLUGINS = "Plugin"   # tag-ul release-ului cu cele 54 plugins
+
+RELEASE_MODS = [
+    "additional-guns-0.7.1-1.16.5.jar",
     "cfm-7.0.0pre22-1.16.3.jar",
     "cgm-1.2.6-1.16.5.jar",
-    "additional-guns-0.7.1-1.16.5.jar",
+    "emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar",
+    "ferritecore-2.1.1-forge.jar",
+    "lazydfu-0.1.3.jar",
+    "mapperbase-1.16.5-2.4.0.0.jar",
+    "modernfix-forge-5.18.0+mc1.16.5.jar",
+    "modernlife-1.16.5-1.15.jar",
+    "Modernxl.1.16.5.jar",
     "obfuscate-0.6.3-1.16.5.jar",
     "pamhc2foodcore-1.16.3-1.0.2.jar",
-    "mapperbase-1.16.5-2.4.0.0.jar",
-    "supplementaries-1.16.5-0.18.4b.jar",
-    "roadstuff-1.16.5-4.3.0.jar",
-    "emotecraft-for-MC1.16.5-2.2.7-b.build.47-forge.jar",
+    "Pizzaland_v68.jar",
     "player-animation-lib-forge-0.4.0+1.16.5.jar",
+    "roadstuff-1.16.5-4.3.0.jar",
+    "selene-1.16.5-1.9.0.jar",
+    "supplementaries-1.16.5-0.18.4b.jar",
+    "vehicle-mod-0.45.2-1.16.5.1.jar",
     "voicechat-forge-1.16.5-2.3.23.jar",
-    "Clumps-6.0.0.28.jar",
-    "ferritecore-2.1.1-forge.jar",
-    "modernfix-forge-5.18.0+mc1.16.5.jar",
-    "entitycollisionfpsfix-1.16-1.0.1.jar",
-    # rendering: the owner wants them in the folder; whether Forge skips them on
-    # a dedicated server is what the boot receipt will say, not what I assume
 ]
+RELEASE_PLUGINS = [
+    "ajLeaderboards-2.9.0.jar", "AuthMe-5.6.0-beta2.jar", "BanItem-3.5.jar",
+    "BetterRevive-v0.9.1-BETA.jar", "ChatManager_3.7.7.jar", "Citizens.jar",
+    "Clearlag.jar", "CommandItems-2.4.0-all.2.jar", "CratesPlus-4.5.3.jar",
+    "DecentHolograms-2.8.9.jar", "DeluxeCoinflip-2.6.0.jar",
+    "DeluxeMenus-1.14.0-Release.jar", "EconomyShopGUI-Premium-5.14.1.jar",
+    "eGlow.3.3.2.1.9.4-1.21.jar", "EssentialsX-2.20.1.jar",
+    "EssentialsXChat-2.20.1.jar", "EssentialsXSpawn-2.20.1.jar",
+    "ExamsPlus.2.jar", "FindPlayer-1.2.jar",
+    "griefdefender-bukkit-2.5.13.jar", "Handcuffs-1.3.jar",
+    "HeadDatabase-4.19.8.jar", "HolographicDisplays.jar", "ImageMaps.jar",
+    "IronDoors-1.8.jar", "item-nbt-api-plugin-2.13.1.jar", "ItemEdit-3.4.2.jar",
+    "LiteBans.jar", "LuckPerms-Bukkit-5.4.131.jar", "MyCommand.jar",
+    "nuvotifier-2.7.2.jar", "OreRegenerator-2.3.0.jar",
+    "PixelMOTD-9.4.1-SNAPSHOT.jar", "PlaceholderAPI-2.11.6.jar",
+    "PlayTimes-1.6.2b.jar", "PlugManX-2.4.1.jar", "ProtocolLib.jar",
+    "PuzzlePayday-1.2.jar", "Resources-2.7.0.jar", "Robbery.jar",
+    "Shopkeepers-2.22.0.jar", "SkinsRestorer.jar", "Skript-2.8.7.1.jar",
+    "skript-gui-1.3.jar", "slotmachine-6.8.2.jar", "spark-1.10.92-bukkit.jar",
+    "Spigot-CommandSigns.jar", "TAB.v4.1.5.jar", "Taxi.1.jar",
+    "TicketSystem-1.2.1.jar", "Vault.jar", "Vulcan-2.9.0.jar",
+    "worldedit-bukkit-7.2.16.jar", "worldguard-bukkit-7.0.5-dist.1.jar",
+]
+assert len(RELEASE_MODS) == 19, len(RELEASE_MODS)
+assert len(RELEASE_PLUGINS) == 54, len(RELEASE_PLUGINS)
+
+SERVER_MODS = RELEASE_MODS  # lista activă = assets-urile release-ului `mods`
 
 # Owner's instruction, 2026-12-08: "cele de client le scoti". These render,
 # open windows, or optimise the client's own frame. A dedicated server has no
@@ -113,8 +139,7 @@ CLIENT_MODS = {
     "rubidium-extra-0.4.18+mc1.16.5-build.107.jar": "render settings for rubidium",
     "TextruesRubidiumOptions-1.0.8-mc1.16.5.jar": "rubidium options screen",
     "entityculling-forge-mc1.16.5-1.5.2.jar": "decides what the client draws",
-    "selene-1.16.5-1.9.0.jar": "config UI library (screen classes)",
-    "lazydfu-0.1.3.jar": "faster client boot",
+    # selene + lazydfu: owner le vrea pe server (release `mods`, 2026-12-31)
     "connectivity-2.4-1.16.5.jar":
         "connected textures render only on the client; owner 2026-12-23: "
         "\"connectivity e degeaba in server\" -- OUT of the server folder, "
@@ -187,6 +212,39 @@ def sha1_of(path: Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def fetch_release_asset(tag: str, name: str, target: Path) -> str:
+    """Download one jar from the owner's release (`mods` / `Plugin`).
+
+    The asset URL comes from the release itself (never typed): the API answers
+    with JSON unless the Accept header asks for octet-stream, in which case the
+    bytes come down. CI runners reach release-assets; this sandbox does not
+    (SSL EOF), which is exactly why the download happens in the workflow.
+    """
+    import json as _json
+    import urllib.request
+    api = f"https://api.github.com/repos/{os.environ.get('GH_REPO', 'Game-Nation/horasio')}/releases/tags/{tag}"
+    req = urllib.request.Request(api, headers={
+        "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+        "Accept": "application/vnd.github+json",
+    })
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rel = _json.loads(r.read())
+    asset = next((a for a in rel.get("assets", []) if a["name"] == name), None)
+    if asset is None:
+        raise SystemExit(f"release {tag}: asset {name} not found")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    req2 = urllib.request.Request(asset["url"], headers={
+        "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+        "Accept": "application/octet-stream",
+    })
+    tmp = target.with_suffix(target.suffix + ".tmp")
+    with urllib.request.urlopen(req2, timeout=600) as r, open(tmp, "wb") as f:
+        shutil.copyfileobj(r, f)
+    tmp.rename(target)
+    print(f"release fetch: {tag}/{name} ({target.stat().st_size} bytes)")
+    return "release"
 
 
 def fetch(entry: dict, target: Path) -> str:
@@ -307,6 +365,46 @@ def cmd_check(a) -> int:
         raise SystemExit(f"REMOVED_MODS in pack manifest (owner order violated): {banned}")
     plugins = plugins_from_modlist(ROOT / "tools/ci/modlist.txt")
     print(f"plugins from modlist.txt: {[n for _, n in plugins] or 'none'}")
+    return 0
+
+
+def cmd_fetch_release(a) -> int:
+    """Fetch every jar from an owner release tag into a directory.
+
+    The release IS the list (owner 2026-12-31): nothing else is consulted.
+    """
+    from pathlib import Path as _P
+    import json as _json
+    import urllib.request
+    tag = a.tag
+    dest = _P(a.dir)
+    dest.mkdir(parents=True, exist_ok=True)
+    api = f"https://api.github.com/repos/{os.environ.get('GH_REPO', 'Game-Nation/horasio')}/releases/tags/{tag}"
+    req = urllib.request.Request(api, headers={
+        "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+        "Accept": "application/vnd.github+json",
+    })
+    with urllib.request.urlopen(req, timeout=60) as r:
+        rel = _json.loads(r.read())
+    got = 0
+    for asset in rel.get("assets", []):
+        name = asset["name"]
+        if not name.endswith(".jar"):
+            continue
+        target = dest / name
+        if target.exists() and target.stat().st_size > 1000:
+            got += 1
+            continue
+        req2 = urllib.request.Request(asset["url"], headers={
+            "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+            "Accept": "application/octet-stream",
+        })
+        tmp = target.with_suffix(target.suffix + ".tmp")
+        with urllib.request.urlopen(req2, timeout=600) as r, open(tmp, "wb") as f:
+            shutil.copyfileobj(r, f)
+        tmp.rename(target)
+        got += 1
+    print(f"release {tag}: {got} jars in {dest}")
     return 0
 
 
@@ -500,6 +598,10 @@ def main(argv: list[str]) -> int:
     z.add_argument("--pack", default="bench/lineup/modpack/CUANTIC-FULL.json")
     z.set_defaults(func=cmd_check)
 
+    zf = sub.add_parser("fetch-release")
+    zf.add_argument("--tag", required=True)
+    zf.add_argument("--dir", required=True)
+    zf.set_defaults(func=cmd_fetch_release)
     zr = sub.add_parser("rebuild-pack")
     zr.add_argument("--jars-dir", required=True)
     zr.add_argument("--out", default="bench/lineup/modpack/CUANTIC-FULL.json")
