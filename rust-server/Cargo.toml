@@ -25,6 +25,10 @@ path = "src/main.rs"
 name = "oxi-ping-gate"
 path = "src/bin/ping_gate.rs"
 
+[[bin]]
+name = "oxi-gate-router"
+path = "src/bin/oxi-gate-router.rs"
+
 [profile.release]
 lto = true
 codegen-units = 1
