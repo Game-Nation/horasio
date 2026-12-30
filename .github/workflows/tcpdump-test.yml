@@ -1,0 +1,40 @@
+name: "tcpdump-test"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  cap:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: tcpdump + probe
+        run: |
+          set +e
+          GATE="$HOME/oximc-bin/oxi-ping-gate"
+          setsid "$GATE" "0.0.0.0:25592" "127.0.0.1:25575" "cap-test" 5 > /tmp/cap-gate.log 2>&1 < /dev/null &
+          sleep 2
+          sudo -n timeout 12 tcpdump -i any -c 30 "port 25592" -nn 2>/dev/null > /tmp/cap.txt &
+          sleep 1
+          python3 - <<'PY'
+          import socket, struct, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          s = socket.create_connection(("127.0.0.1", 25592), timeout=8); s.settimeout(8)
+          body = varint(754) + varint(9) + b"127.0.0.1" + struct.pack('>H', 25592) + varint(1)
+          s.sendall(varint(len(body)) + body)
+          time.sleep(0.3)
+          s.sendall(varint(1) + b'\x00')
+          time.sleep(1.5)
+          try:
+              d = s.recv(4096); print("recv %d bytes" % len(d))
+          except Exception as e: print("recv err %r" % e)
+          s.close()
+          PY
+          sleep 2
+          echo "::notice title=cap::$(grep -avE 'listening|tcpdump' /tmp/cap.txt 2>/dev/null | head -14 | sed 's/  */ /g' | cut -c1-90 | tr '\n' '~')"
+          echo "::notice title=cap-gate-log::$(cat /tmp/cap-gate.log 2>/dev/null | tail -4 | tr '\n' '~' | cut -c1-250)"
+          pkill -9 -f 25592 2>/dev/null
+          exit 0
