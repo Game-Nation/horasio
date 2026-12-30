@@ -1,0 +1,43 @@
+# net-diag: loopback echo pur + NAT/ufw — cine rupe raspunsurile.
+name: "net-diag"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  net:
+    runs-on: self-hosted
+    timeout-minutes: 6
+    steps:
+      - name: loopback + nat
+        run: |
+          set +e
+          echo "::notice title=lo::$(ip addr show lo 2>/dev/null | grep -a 'inet ' | cut -c1-60 | tr '\n' ' ')"
+          echo "::notice title=echo-test::$(python3 - <<'PY'
+          import socket, threading, time
+          srv = socket.socket()
+          srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+          srv.bind(("0.0.0.0", 25597)); srv.listen(5)
+          def echo():
+              c, _ = srv.accept()
+              d = c.recv(100)
+              c.sendall(b"OK-" + d)
+              time.sleep(0.3)
+              c.close()
+          t = threading.Thread(target=echo); t.start()
+          time.sleep(0.3)
+          try:
+              s = socket.create_connection(("127.0.0.1", 25597), timeout=5); s.settimeout(5)
+              s.sendall(b"x")
+              r = s.recv(100)
+              print("loopback echo: %r" % r)
+              s.close()
+          except Exception as e:
+              print("loopback echo ERR %r" % e)
+          t.join(2); srv.close()
+          PY
+          )"
+          echo "::notice title=net-conntrack::$(grep -c . /proc/sys/net/netfilter/nf_conntrack_count 2>/dev/null) | $(cat /proc/sys/net/netfilter/nf_conntrack_count 2>/dev/null)/$(cat /proc/sys/net/netfilter/nf_conntrack_max 2>/dev/null)"
+          echo "::notice title=nat::$(sudo -n iptables -t nat -L -n 2>&1 | grep -aE "25574|25575|25580|MASQ|DNAT" | head -4 | cut -c1-100 | tr '\n' '~')"
+          echo "::notice title=ufw::$(sudo -n ufw status 2>/dev/null | grep -aE "25574|25575|25580|25565" | head -5 | cut -c1-60 | tr '\n' '~')"
+          echo "::notice title=ipt-counter::$(sudo -n iptables -L INPUT -n -v 2>&1 | grep -aE "2557|2558" | head -4 | cut -c1-100 | tr '\n' '~')"
+          exit 0
