@@ -20,7 +20,7 @@ jobs:
           URL=$(curl -s --max-time 15 https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | python3 -c "import json,sys; d=json.load(sys.stdin); print([v['url'] for v in d['versions'] if v['id']=='1.16.5'][0])" 2>/dev/null)
           SMURL=$(curl -s --max-time 15 "$URL" | python3 -c "import json,sys; print(json.load(sys.stdin)['downloads']['server_mappings']['url'])" 2>/dev/null)
           curl -sL --max-time 60 "$SMURL" -o server.txt
-          echo "::notice title=pregat::tsrg=$(wc -l < cfg/config/joined.tsrg 2>/dev/null) linii | srv=$(wc -l < server.txt 2>/dev/null) linii | sha1=$(sha1sum server.txt 2>/dev/null | cut -c1-12)"
+
           python3 - <<'PY'
           import re, csv
           TYPE = {'void':'V','boolean':'Z','byte':'B','char':'C','short':'S','int':'I','long':'J','float':'F','double':'D'}
@@ -64,7 +64,8 @@ jobs:
                   if t.endswith('[]'): return '[' + one(t[:-2])
                   if t in TYPE: return TYPE[t]
                   o = cls_map.get(t)
-                  return 'L' + (o if o else t.replace('.', '/')) + ';'
+                  s = obf2srg.get(o) if o else None
+                  return 'L' + (s if s else (o if o else t.replace('.', '/'))) + ';'
               return '(' + ''.join(one(x) for x in args.split(',') if x.strip()) + ')' + one(ret)
           def resolve(srg_path, mojname):
               cmoj = srg2moj.get(srg_path)
