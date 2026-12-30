@@ -38,8 +38,6 @@ on:
   # in mijlocul boot-urilor (zombie-kill compara pid java cu pid-ul wrapper-ului din
   # java.pid — niciodata egal — deci UCIDEA java-ul real). Statusul se vede prin
   # diag-live / mc-status / final-verify, nu prin un killer orar.
-  workflow_dispatch:
-    - cron: "17 * * * *"
   push:
     branches:
       - "**"
