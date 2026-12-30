@@ -1,0 +1,30 @@
+# runtime-check: numele claselor MC la runtime (forge jar), ViaVersion, online-mode,
+# starea completa a mixin-urilor din boot-ul live.
+name: "runtime-check"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  check:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: check
+        run: |
+          set +e
+          cd /home/mcrunner/live-server || exit 0
+          FJ=$(find libraries/net/minecraftforge/forge -name "*server.jar" 2>/dev/null | head -1)
+          [ -z "$FJ" ] && FJ=$(find . -name "forge-1.16.5-*.jar" 2>/dev/null | head -1)
+          echo "::notice title=forge-jar::$FJ"
+          if [ -n "$FJ" ]; then
+            echo "::notice title=cls-spliterator::$(unzip -l "$FJ" 2>/dev/null | grep -ac "VoxelShapeSpliterator") | $(unzip -l "$FJ" 2>/dev/null | grep -a "VoxelShapeSpliterator" | head -1 | awk '{print $4}' | head -c 80)"
+            echo "::notice title=cls-hopper::$(unzip -l "$FJ" 2>/dev/null | grep -ac "TileEntityHopper") | $(unzip -l "$FJ" 2>/dev/null | grep -a "TileEntityHopper" | head -1 | awk '{print $4}' | head -c 80)"
+          fi
+          ARJ=$(find . -maxdepth 2 -name "*.jar" -path "*arclight*" 2>/dev/null | head -1); [ -z "$ARJ" ] && ARJ=$(ls *.jar 2>/dev/null | head -1)
+          echo "::notice title=arclight-jar::$ARJ"
+          echo "::notice title=via::$(ls plugins/ 2>/dev/null | grep -ai via | tr '\n' ' ')"
+          echo "::notice title=online-mode::$(grep -aE "^online-mode|^compression-threshold|^view-distance" server.properties 2>/dev/null | tr '\n' ' ')"
+          echo "::notice title=mixin-lines-1::$(grep -a "mixin config\|mixin class" live.log 2>/dev/null | tail -6 | cut -c1-160 | tr '\n' '|')"
+          echo "::notice title=mixin-lines-2::$(grep -a "mixin class" live.log 2>/dev/null | tail -12 | tail -6 | sed 's/.*mixin class/mc/' | cut -c1-160 | tr '\n' '|')"
+          echo "::notice title=hook-kernel::$(grep -a "OxiHybrid kernel\|backend:" live.log 2>/dev/null | tail -4 | sed 's/.*OxiHybrid/OH/' | cut -c1-120 | tr '\n' '|')"
+          exit 0
