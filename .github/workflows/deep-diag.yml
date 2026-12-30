@@ -1,0 +1,47 @@
+# deep-diag: ce e cu adevarat pe 25574 (proces, raspunsuri brute, panic), cine restarteaza java.
+name: "deep-diag"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  deep:
+    runs-on: self-hosted
+    timeout-minutes: 8
+    steps:
+      - name: adevarul de jos
+        run: |
+          set +e
+          echo "::notice title=gate-procs::$(pgrep -af oxi-ping-gate | tr '\n' '~' | cut -c1-200)"
+          echo "::notice title=gate-listen::$(ss -tlnp 2>/dev/null | grep -a 25574 | cut -c1-140)"
+          echo "::notice title=gate-panic::$(grep -ac 'panic' /home/mcrunner/gate.log 2>/dev/null) panic | $(grep -a 'panic' /home/mcrunner/gate.log 2>/dev/null | tail -2 | cut -c1-150 | tr '\n' '~')"
+          echo "::notice title=gate-last::$(tail -6 /home/mcrunner/gate.log 2>/dev/null | tr '\n' '~' | cut -c1-450)"
+          echo "::notice title=java-parent::$(ps -o pid,ppid,lstart,cmd -p $(pgrep -u mcrunner java | head -1) 2>/dev/null | tail -1 | cut -c1-90) | ppid-cmd: $(ps -o cmd= -p $(ps -o ppid= -p $(pgrep -u mcrunner java | head -1) | tr -d ' ') 2>/dev/null | cut -c1-80)"
+          echo "::notice title=runlive-head::$(head -30 /home/mcrunner/live-server/run-live.sh 2>/dev/null | grep -aE 'while|java|sleep|exec' | head -6 | tr '\n' '~' | cut -c1-300)"
+          cd /home/mcrunner/live-server
+          echo "::notice title=stops::$(grep -aE 'Stopping server| stopping|FATAL|Exception in thread' live.log 2>/dev/null | tail -4 | cut -c1-110 | tr '\n' '~')"
+          echo "::notice title=raw-probe::$(python3 - <<'PY'
+          import socket, struct, time
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          try:
+              s = socket.create_connection(("127.0.0.1", 25574), timeout=8); s.settimeout(8)
+              body = varint(754) + varint(9) + b"127.0.0.1" + struct.pack('>H', 25574) + varint(1)
+              s.sendall(varint(len(body)) + body)
+              time.sleep(0.2)
+              s.sendall(varint(1) + b'\x00')
+              time.sleep(0.5)
+              try:
+                  data = s.recv(4096)
+                  print("primit %d bytes: %s" % (len(data), data[:60].hex()))
+              except Exception as e2:
+                  print("recv err: %r" % e2)
+              s.close()
+          except Exception as e:
+              print("conn err: %r" % e)
+          PY
+          )"
+          exit 0
