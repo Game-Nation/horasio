@@ -36,20 +36,11 @@ jobs:
                   m = re.match(r'(\S+)\s+->\s+(\S+):$', line)
                   if m:
                       cls = m.group(1); cls_map[m.group(2)] = cls; srv[cls] = []
-          print('::notice title=server::%d clase; LivingEntity=%d metode' % (len(srv), len(srv.get('net.minecraft.entity.LivingEntity', []))))
-          tsrg = {}; cls = None
-          for line in open('cfg/config/joined.tsrg', encoding='utf-8', errors='replace'):
-              line = line.rstrip()
-              if not line or line.startswith('#') or line.startswith('TSRG'): continue
-              if line[0].isspace():
-                  if cls is None: continue
-                  m = re.match(r'\s*(\S+)\s+(\([^)]*\)\S+)\s+(func_\d+_\w+)$', line)
-                  if m: tsrg[cls][(m.group(1), m.group(2))] = m.group(3)
-                  continue
-              m = re.match(r'(\S+)\s+(\S+)$', line)
-              if m and '/' in m.group(2):
-                  cls = m.group(2); tsrg[cls] = {}
-          print('::notice title=tsrg::%d clase; LivingEntity=%d membri' % (len(tsrg), len(tsrg.get('net/minecraft/entity/LivingEntity', {}))))
+          names2 = {}
+          import csv as _csv
+          for row in _csv.reader(open('snap/methods.csv', encoding='utf-8', errors='replace')):
+              if row and row[0].startswith('func_'):
+                  names2[row[0]] = row[1]
           def desc_of(sig):
               sig = re.sub(r'^\s*\d+:\d+:', '', sig)
               m = re.match(r'\s*(\S+)\s+([^\s(]+)\(([^)]*)\)', sig)
@@ -64,31 +55,33 @@ jobs:
               return '(' + ''.join(one(x) for x in args.split(',') if x.strip()) + ')' + one(ret)
           def resolve(cmoj, mojname):
               hits = [(sig, o) for (sig, o) in srv.get(cmoj, []) if re.search(r'\b'+re.escape(mojname)+r'\(', sig)]
-              if not hits: return 'LIPSA server.txt'
+              if not hits: return 'LIPSA-srv'
               ts = tsrg.get(cmoj.replace('.', '/'), {})
-              if not ts: return 'LIPSA tsrg'
+              if not ts: return 'LIPSA-tsrg'
               cands = set()
               for sig, o in hits:
-                  if (o, desc_of(sig)) in ts:
-                      cands.add(ts[(o, desc_of(sig))])
+                  d = desc_of(sig)
+                  if (o, d) in ts:
+                      cands.add(ts[(o, d)])
                   else:
-                      for (obf_m, d), srg in ts.items():
-                          if obf_m == o: cands.add(srg + ' (obf-presupus)')
+                      for (obf_m, dd), srg in ts.items():
+                          if obf_m == o: cands.add(srg + '?')
               if len(cands) == 1: return list(cands)[0]
-              if not cands: return 'FARA MATCH'
-              return 'AMBIGUU ' + ','.join(sorted(cands))
-          known = [
+              if not cands: return 'FARA-MATCH'
+              return 'AMB:' + ','.join(sorted(cands))[:120]
+          v = []
+          ok = True
+          for c, n, exp in [
               ('net.minecraft.entity.LivingEntity', 'travel', 'func_213352_e'),
               ('net.minecraft.entity.Entity', 'tick', 'func_70071_h_'),
               ('net.minecraft.entity.MobEntity', 'serverAiStep', 'func_70632_aY'),
               ('net.minecraft.tileentity.TileEntityHopper', 'updateHopper', 'func_145887_i'),
-          ]
-          ok = True
-          for c, n, exp in known:
+          ]:
               got = resolve(c, n)
-              if got != exp: ok = False
-              print('::notice title=valid::%s.%s = %s (asteptat %s) %s' % (c.split('.')[-1], n, got, exp, 'OK' if got == exp else 'DIF'))
-          print('::notice title=motor::%s' % ('PROBAT — raspunsurile noi sunt confirmate' if ok else 'GRESIT'))
+              good = got == exp
+              ok = ok and good
+              v.append('%s=%s' % (n, got if good else got + '/asteptat:' + exp))
+          print('::notice title=motor::%s' % ('PROBAT ' if ok else 'GRESIT ') + ' | '.join(v))
           for c, n in [
               ('net.minecraft.entity.LivingEntity', 'pushEntities'),
               ('net.minecraft.tileentity.AbstractFurnaceTileEntity', 'tick'),
@@ -98,21 +91,15 @@ jobs:
               ('net.minecraft.entity.LivingEntity', 'aiStep'),
           ]:
               print('::notice title=NOU::%s.%s = %s' % (c.split('.')[-1], n, resolve(c, n)))
-          names2 = {}
-          import csv as _csv
-          for row in _csv.reader(open('snap/methods.csv', encoding='utf-8', errors='replace')):
-              if row and row[0].startswith('func_'):
-                  names2[row[0]] = row[1]
           def table(path):
               out = []
               for srg, (obf, d) in sorted(tsrg.get(path, {}).items()):
                   nm = names2.get(srg, '?')
                   if nm != '?':
                       out.append('%s=%s' % (nm, srg))
-              print('::notice title=TBL-%s::%s' % (path.split('/')[-1], ' | '.join(out)[:1400]))
+              print('::notice title=TBL-%s::%s' % (path.split('/')[-1], ' | '.join(out)[:1300]))
           table('net/minecraft/tileentity/AbstractFurnaceTileEntity')
           table('net/minecraft/entity/item/EntityXPOrb')
-          table('net/minecraft/entity/LivingEntity')
-          table('net/minecraft/entity/MobEntity')
+
           PY
           exit 0
