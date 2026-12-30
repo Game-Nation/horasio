@@ -1070,15 +1070,6 @@ PY
       grep -aE "^\s+at (ro\.oxihybrid|net\.minecraft\.server\.Main)" "$dir/stdout.log" 2>/dev/null \
         | head -8 | cut -c1-300 | sed 's/^/    at /'
     } | tee -a "$RECEIPT"
-    # dumponexit NU apucă la kill (run 52854343999: procesul n-a ajuns la
-    # shutdown summary) — dump EXPLICIT al recording-ului înainte de kill.
-    if [ "${HOLD_JFR:-0}" = 1 ]; then
-      JAVA_BIN=$(tr '\0' ' ' < /proc/$pid/cmdline 2>/dev/null | grep -aoE '(^| )(java|java[0-9]*)' | head -1 || echo java)
-      JCMD_BIN=$(dirname "$(command -v "$JAVA_BIN" 2>/dev/null || echo java)")/jcmd
-      "$JCMD_BIN" $pid JFR.dump filename="$dir/server-dump.jfr" >/dev/null 2>&1 \
-        && echo "::notice title=jfr-dump::ok ($(stat -c%s "$dir/server-dump.jfr" 2>/dev/null) bytes)" \
-        || echo "::notice title=jfr-dump::eșuat (jcmd/JVM incompat) — rămâne dumponexit"
-    fi
     kill "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
     say ""
     continue
@@ -1659,6 +1650,16 @@ print("n=0 (csv gol)" if n==0 else "p50=%.3fms p99=%.3fms max=%.3fms n=%d"%(rows
     say "  GC: nemăsurat (fără gc.log)"
   fi
   say ""
+
+  # dumponexit NU apucă la kill (procesul nu ajunge la shutdown summary) —
+  # dump EXPLICIT al recording-ului JFR înainte de kill.
+  if [ "${HOLD_JFR:-0}" = 1 ] && [ -s /proc/$pid/cmdline ]; then
+    JAVA_BIN=$(tr '\0' '\n' < /proc/$pid/cmdline 2>/dev/null | grep -am1 '^java' || echo java)
+    JCMD_BIN=$(dirname "$(command -v "$JAVA_BIN" 2>/dev/null || echo java)")/jcmd
+    "$JCMD_BIN" $pid JFR.dump filename="$dir/server-dump.jfr" >/dev/null 2>&1 \
+      && echo "::notice title=jfr-dump::ok ($(stat -c%s "$dir/server-dump.jfr" 2>/dev/null) bytes)" \
+      || echo "::notice title=jfr-dump::eșuat (jcmd/JVM incompat)"
+  fi
 
   kill "$pid" 2>/dev/null
   for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
