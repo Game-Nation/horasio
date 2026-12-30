@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "recon | layout | apply-final"
+        description: "recon | layout | tune | apply-final"
         type: string
         default: "recon"
 jobs:
@@ -42,6 +42,34 @@ jobs:
           if [ -f "$HOME/deploy-last-report.txt" ]; then echo "::notice title=deploy-report::$(tr '\n' '|' < "$HOME/deploy-last-report.txt" | cut -c1-1300)"; fi
           if [ -f "$HOME/live-server/live.log" ]; then echo "::notice title=live-tail::$(tail -10 "$HOME/live-server/live.log" 2>/dev/null | tr '\n' '|' | cut -c1-1100)"; fi
           echo "::notice title=gate-tail::$(tail -3 "$HOME/gate.log" 2>/dev/null | tr '\n' '|' | cut -c1-300)"
+          exit 0
+
+      - name: TUNE (consum mai mic pe boxa partajata - fara sa atingem pterodactyl)
+        if: ${{ inputs.mode == 'tune' }}
+        run: |
+          set +e
+          cd /home/mcrunner/live-server || exit 0
+          echo "::notice title=ptero-inainte::$(ps -u pterodactyl -o comm= --no-headers 2>/dev/null | grep -c java) java pterodactyl (NEATINSE, doar numaratoare)"
+          echo "::notice title=vd-inainte::$(grep -a '^view-distance=' server.properties | tr -d '\n') | max-players=$(grep -a '^max-players=' server.properties | tr -d '\n')"
+          CUR=$(grep -a '^view-distance=' server.properties | cut -d= -f2 | tr -dc '0-9')
+          [ -z "$CUR" ] && CUR=10
+          if [ "$CUR" -gt 7 ]; then NEW=7; else NEW=$((CUR-1)); [ "$NEW" -lt 5 ] && NEW=5; fi
+          sed -i "s/^view-distance=.*/view-distance=$NEW/" server.properties
+          echo "::notice title=vd-setat::view-distance=$CUR -> $NEW (consum chunk-uri mai mic)"
+          echo "::notice title=load-inainte::$(uptime | awk -F"average:" '{print $2}' | tr -d ' ')"
+          OLD=$(pgrep -f 'java.*live-server' | head -1)
+          [ -n "$OLD" ] && kill "$OLD" && sleep 12
+          chmod +x run-live.sh 2>/dev/null
+          nohup bash run-live.sh >> live.log 2>&1 &
+          UP=0; for i in $(seq 1 45); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          echo "::notice title=boot-done::$UP"
+          for PT in 25574 25575 25580; do timeout 3 bash -c "</dev/tcp/127.0.0.1/$PT" 2>/dev/null && echo "::notice title=tcp::$PT OPEN" || echo "::notice title=tcp::$PT CLOSED"; done
+          sleep 20
+          echo "::notice title=load-dupa::$(uptime | awk -F"average:" '{print $2}' | tr -d ' ')"
+          LIVEPID=$(pgrep -f 'java.*live-server' | head -1)
+          echo "::notice title=cpu-live::top=$(top -bn1 -p "$LIVEPID" 2>/dev/null | grep -a java | awk '{print $9"% CPU instant"}')"
+          echo "::notice title=ptero-dupa::$(ps -u pterodactyl -o comm= --no-headers 2>/dev/null | grep -c java) java pterodactyl (aceleasi, neatinse)"
+          echo "::notice title=gate::$(pgrep -f oxi-ping-gate | wc -l) gate-uri vii"
           exit 0
 
       - name: APPLY-FINAL v29 (baza dovedita + jars NOI din release)
