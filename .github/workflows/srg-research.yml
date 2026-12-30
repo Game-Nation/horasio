@@ -51,7 +51,8 @@ jobs:
                   cls = m.group(2); tsrg[cls] = {}
           print('::notice title=tsrg::%d clase; LivingEntity=%d membri' % (len(tsrg), len(tsrg.get('net/minecraft/entity/LivingEntity', {}))))
           def desc_of(sig):
-              m = re.match(r'\s*\S+\s+([^\s(]+)\(([^)]*)\)', sig)
+              sig = re.sub(r'^\s*\d+:\d+:', '', sig)
+              m = re.match(r'\s*(\S+)\s+([^\s(]+)\(([^)]*)\)', sig)
               if not m: return ''
               ret, args = m.group(1), m.group(2)
               def one(t):
