@@ -808,6 +808,36 @@ jobs:
             grep -oE 'oxi_[a-zA-Z_]*' "$t" | sort | uniq -c | sort -rn | head -8 | while IFS= read -r l; do echo "::notice title=oxi-share::$l"; done || true
           done
 
+      # FIȘIERELE DE PROFIL AJUNG ÎN REPO (blob host = EOF la outage; git e
+      # singurul drum care nu cade). asprof.txt e KB-uri; server.jfr se urcă
+      # doar sub 5 MB.
+      - name: commit profiling files to the repo
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
+        run: |
+          set -uo pipefail
+          mkdir -p bench/hold/prof
+          found=0
+          shopt -s nullglob
+          for t in srv/mf/*/asprof.txt; do
+            cp -f "$t" "bench/hold/prof/asprof-$(basename "$(dirname "$t")")-$(date -u +%H-%M-%S).txt"; found=1
+          done
+          for j in srv/mf/*/server.jfr; do
+            sz=$(stat -c%s "$j" 2>/dev/null || echo 999999999)
+            if [ "$sz" -lt 5000000 ]; then
+              cp -f "$j" "bench/hold/prof/server-$(basename "$(dirname "$j")")-$(date -u +%H-%M-%S).jfr"; found=1
+            else
+              echo "::notice title=jfr-size::server.jfr=$sz bytes — prea mare pt repo, rămâne în artifact"
+            fi
+          done
+          if [ "$found" = 1 ]; then
+            git config user.name "prof-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add bench/hold/prof
+            git commit -m "prof: asprof/jfr files ($(date -u +%H-%M-%S))" || true
+            git push origin "HEAD:${GITHUB_REF_NAME:-main}" || echo "::warning::prof push failed (branch în urmă)"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

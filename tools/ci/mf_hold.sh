@@ -984,6 +984,9 @@ PY
   # din .so-urile noastre, ceea ce spark/JVM nu poate). Un sampler în fundal:
   # se atașează la pid, eșantionează HOLD_ASPROF secunde (cpu), scrie stive
   # collapsed în row (grep-abil în receipt: cota `oxi_`).
+  # Gate-ul e CONSEMnat: run-ul 52850743308 a bootat (77s) dar sampler-ul a
+  # lipsit, fără nicio urmă — gate-ul devine o linie în annotations.
+  say "  asprof-gate: booted=$booted died=$died HOLD_ASPROF=${HOLD_ASPROF:-UNSET} OUTABS=${OUTABS:-UNSET} args_in_dispatch=${@}"
   if [ "$booted" -gt 0 ] && [ "${HOLD_ASPROF:-0}" != "0" ] && [ "$died" != 1 ]; then
     ASPT="${HOLD_ASPROF}"
     APD="$OUTABS/asprof"
