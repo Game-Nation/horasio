@@ -888,9 +888,13 @@ PY
     # Fail-safe: pe un JVM fara JFR optiunea necunoscuta e IGNORATA, nu ucide
     # boot-ul — un flag de profilare nu are voie sa transforme un rand verde
     # in SERVER-REFUSED (rulat si murit la prima incercare).
+    # JAVA 8 REZOLVĂ FILENAME-UL RELATIV FAȚĂ DE CWD-UL SERVERULUI (ucide
+    # VM-ul cu "Failure when starting JFR on_create_vm_3" pe cale inexistentă,
+    # annotations 2026-12-30). Cale absolută, calculată din $dir.
+    JFR_PATH="$(cd "$dir" && pwd)/server.jfr"
     FLAGS="$FLAGS
 -XX:+IgnoreUnrecognizedVMOptions
--XX:StartFlightRecording=filename=$dir/server.jfr,dumponexit=true,maxsize=512m"
+-XX:StartFlightRecording=filename=$JFR_PATH,dumponexit=true,maxsize=512m"
     say "  jfr: pornit -> $dir/server.jfr (dumponexit, fail-safe)"
   fi
   # Only this disposable experiment needs a console for repeatable save-all
