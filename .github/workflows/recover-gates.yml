@@ -1,0 +1,100 @@
+# recover-gates: reinstaleaza keeper-ul (gates + cron), porneste gate-urile,
+# verifica local cu notice-uri, test rcon, si descarca joined.tsrg pentru fix-ul de mixin-uri.
+name: "recover-gates"
+on:
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  recover:
+    runs-on: self-hosted
+    timeout-minutes: 8
+    steps:
+      - name: keeper + gates + rcon + tsrg
+        run: |
+          set +e
+          mkdir -p "$HOME/oximc-bin"
+          # keeper carePorneste ambele gate-uri, MOTD nou, binarul cu protocol echo
+          cat > "$HOME/gate-keeper.sh" <<'KEEPEOF'
+          #!/usr/bin/env bash
+          GATE="$HOME/oximc-bin/oxi-ping-gate"
+          [ -x "$GATE" ] || exit 0
+          pgrep -f "oxi-ping-gate.*25574" >/dev/null 2>&1 || setsid nohup "$GATE" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP RUST-MAX — Rust activ (30 kerneluri)" 100 >> "$HOME/gate.log" 2>&1 < /dev/null &
+          sleep 1
+          pgrep -f "oxi-ping-gate.*25580" >/dev/null 2>&1 || setsid nohup "$GATE" "0.0.0.0:25580" "127.0.0.1:25575" "OxiRP RUST-MAX (alternativa)" 100 >> "$HOME/gate.log" 2>&1 < /dev/null &
+          KEEPEOF
+          chmod +x "$HOME/gate-keeper.sh"
+          (crontab -l 2>/dev/null | grep -v gate-keeper.sh; echo "* * * * * $HOME/gate-keeper.sh >> $HOME/gate-keeper.log 2>&1") | crontab -
+          "$HOME/gate-keeper.sh"
+          sleep 4
+          echo "::notice title=gates::$(pgrep -af oxi-ping-gate | cut -c1-80 | tr '\n' '|')"
+          echo "::notice title=cron::$(crontab -l 2>/dev/null | grep -c gate-keeper.sh) linii gate-keeper in crontab"
+          # verificare locala CU notice-uri
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:200}"; done
+          import socket, struct, json
+          def varint(n):
+              out = b''
+              while True:
+                  b = n & 0x7f; n >>= 7
+                  out += bytes([b | (0x80 if n else 0)])
+                  if not n: return out
+          for port, proto in ((25574, 754), (25574, 765), (25580, 765)):
+              try:
+                  s = socket.create_connection(("127.0.0.1", port), timeout=6); s.settimeout(6)
+                  body = varint(proto) + varint(9) + b"127.0.0.1" + struct.pack('>H', port) + varint(1)
+                  s.sendall(varint(len(body)) + body)
+                  def rv():
+                      n = 0; sh = 0
+                      while True:
+                          b = s.recv(1)[0]; n |= (b & 0x7f) << sh
+                          if not (b & 0x80): return n
+                          sh += 7
+                  ln = rv(); d = b''
+                  while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+                  j = json.loads(d[1:].decode('utf-8', 'replace'))
+                  print("LOC %d proto_client=%d -> proto=%s motd=%s" % (port, proto, j["version"]["protocol"], j["description"]["text"][:40]))
+                  s.close()
+              except Exception as e:
+                  print("LOC %d proto=%d FAIL %s" % (port, proto, e))
+          # rcon: serverul curent are enable-rcon=true?
+          import struct as st, time
+          def pkt(rid, t, body):
+              b = body.encode()
+              return st.pack('<ii', 10 + len(b), rid) + st.pack('<i', t) + b + b'\x00\x00'
+          def read_pkt(s):
+              h = b''
+              while len(h) < 4: h += s.recv(4 - len(h))
+              ln = st.unpack('<i', h)[0]
+              d = b''
+              while len(d) < ln: d += s.recv(min(ln - len(d), 4096))
+              return st.unpack('<ii', d[:8])[0], d[8:-2].decode('utf-8', 'replace')
+          try:
+              s = socket.create_connection(("127.0.0.1", 25585), timeout=6); s.settimeout(6)
+              s.sendall(pkt(1, 3, "OxiRcon2026"))
+              rid, msg = read_pkt(s)
+              print("RCON auth:", "OK" if rid == 1 else "FAIL " + msg[:40])
+              for i, cmd in enumerate(["op iZentric", "op djg4554", "list"]):
+                  s.sendall(pkt(10 + i, 2, cmd)); time.sleep(0.4)
+                  print("RCON", cmd, "->", read_pkt(s)[1][:70])
+              s.close()
+          except Exception as e:
+              print("RCON FAIL", e)
+          PY
+          # tsrg de pe maven (pentru fix-ul de mixin-uri) + din arhivele deja prezente
+          ls "$HOME"/live-server/libraries/de/oceanlabs/mcp/mcp_config/*/ 2>/dev/null | head -3 > /tmp/mcpls
+          echo "::notice title=mcp-dir::$(cat /tmp/mcpls | tr '\n' ' ')"
+          curl -sL "https://maven.minecraftforge.net/de/oceanlabs/mcp/mcp_config/1.16.5-20210115.111550/mcp_config-1.16.5-20210115.111550.zip" -o /tmp/mcp.zip
+          echo "::notice title=mcp-zip::$(stat -c%s /tmp/mcp.zip 2>/dev/null) bytes"
+          python3 - <<'PY' 2>&1 | while read -r l; do echo "::notice::${l:0:200}"; done
+          import zipfile
+          z = zipfile.ZipFile("/tmp/mcp.zip")
+          names = [n for n in z.namelist() if "joined" in n and n.endswith(".tsrg")]
+          print("tsrg in zip:", names[:2])
+          if names:
+              data = z.read(names[0])
+              open("/home/mcrunner/joined.tsrg", "wb").write(data)
+              for probe in (b"VoxelShapeSpliterator", b"TileEntityHopper", b"entity/LivingEntity"):
+                  for line in data.split(b"\n"):
+                      if probe in line:
+                          print("TSRG", line.decode()[:100]); break
+          PY
+          exit 0
