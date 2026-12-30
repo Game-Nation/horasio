@@ -1,0 +1,17 @@
+name: "nat-full"
+on: { workflow_dispatch: {} }
+permissions: {}
+jobs:
+  nat:
+    runs-on: self-hosted
+    timeout-minutes: 5
+    steps:
+      - name: nat complet
+        run: |
+          set +e
+          echo "::notice title=nat-out::$(sudo -n iptables -t nat -L OUTPUT -n -v 2>&1 | sed 's/  */ /g' | tail -8 | cut -c1-110 | tr '\n' '~')"
+          echo "::notice title=nat-pre::$(sudo -n iptables -t nat -L PREROUTING -n -v 2>&1 | sed 's/  */ /g' | tail -8 | cut -c1-110 | tr '\n' '~')"
+          echo "::notice title=mangle::$(sudo -n iptables -t mangle -L OUTPUT -n -v 2>&1 | sed 's/  */ /g' | tail -5 | cut -c1-110 | tr '\n' '~')"
+          echo "::notice title=raw-out::$(sudo -n nft list ruleset 2>/dev/null | grep -aE "2557[0-9]|2558[0-9]|redirect|REDIRECT" | head -6 | cut -c1-110 | tr '\n' '~')"
+          echo "::notice title=docker-user::$(sudo -n iptables -L DOCKER-USER -n -v 2>&1 | sed 's/  */ /g' | tail -5 | cut -c1-110 | tr '\n' '~')"
+          exit 0
