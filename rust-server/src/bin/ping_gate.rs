@@ -226,11 +226,14 @@ fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max:
     let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(30)));
     let first = match read_packet(&mut stream) {
         Ok(Some(p)) => p,
-        _ => {
+        Ok(None) => {
             let n = JUNK.fetch_add(1, Ordering::SeqCst) + 1;
-            if n % 100 == 0 {
-                eprintln!("[ping-gate] {} conexiuni junk inchise pana acum (threaduri libere)", n);
-            }
+            eprintln!("[ping-gate] conexiune fara date (peer a inchis inainte de handshake), nr={}", n);
+            return;
+        }
+        Err(e) => {
+            let n = JUNK.fetch_add(1, Ordering::SeqCst) + 1;
+            eprintln!("[ping-gate] EROARE citire handshake nr={}: {} (kind={:?})", n, e, e.kind());
             return;
         }
     };
@@ -240,7 +243,8 @@ fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max:
     let (protocol, next) = match parse_handshake(&first.payload) {
         Some(v) => v,
         None => {
-            eprintln!("[ping-gate] handshake unparsable ({} bytes body)", first.payload.len());
+            let hex: Vec<String> = first.payload.iter().take(24).map(|b| format!("{:02x}", b)).collect();
+            eprintln!("[ping-gate] handshake unparsable ({} bytes body): {} (posibil PROXY protocol sau middleware)", first.payload.len(), hex.join(" "));
             return;
         }
     };
