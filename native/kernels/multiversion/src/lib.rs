@@ -114,3 +114,5 @@ mod tests {
         assert_eq!(read_protocol(&body), -1, "u32::MAX as i32 = garbage → ERR_LEN");
     }
 }
+
+mod jni;
