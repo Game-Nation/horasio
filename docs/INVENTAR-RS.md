@@ -84,8 +84,9 @@ site (site.yml, site-pages.yml, update-about.yml).
 | Read-back call-sites | rs-221 | limbo: shadow call pe calea de save (encodere 754 pe buffer real) — exercita kernelul pe serverul real (fail-open) |
 | Read-back call-sites | rs-222 | redstone: shadow call pe calea de save (plot + torch + wire + lamp + tick + free) — exercita kernelul pe serverul real (fail-open) |
 | Read-back call-sites | rs-223 | multiversion: shadow call pe calea de save (map_protocol 754/578/1 + read_protocol) — exercita kernelul pe serverul real (fail-open) |
+| Read-back call-sites | rs-224 | light_propagate: shadow call pe calea de save (propagare bloc pe grila 3x3x3 reala) — exercita kernelul pe serverul real (fail-open) |
 
-Următorul număr liber: **rs-224**.
+Următorul număr liber: **rs-225**.
 
 ## E. Infra live (pe host, dovedită)
 
