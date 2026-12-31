@@ -341,8 +341,9 @@ final class NativeSelfTest {
             final String paletteNote = paletteSelfTest();
             final String heightNote = heightmapSelfTest();
             final String wiringNote = wiringSelfTest();
+            final String readbackNote = ro.oxihybrid.core.hook.ReadbackHook.selfTest();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote + arenaNote + lightNote + paletteNote + heightNote + wiringNote);
+                    + sinkNote + arenaNote + lightNote + paletteNote + heightNote + wiringNote + readbackNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.

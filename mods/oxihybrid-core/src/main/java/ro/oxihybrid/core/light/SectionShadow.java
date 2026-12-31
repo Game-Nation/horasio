@@ -189,6 +189,9 @@ public final class SectionShadow {
                     } else {
                         kernelRefused++;
                     }
+                    // rs-218: light_full pe o COPIE a aceluiasi nibble real
+                    // (sky + block, 16x16x16). Nimic nu se intoarce in world.
+                    ro.oxihybrid.core.hook.ReadbackHook.lightFull(opaque, level, 16, 16, 16);
                 }
                 if (sectionReal) {
                     // primul nibble real al sectiunii e destul pentru faza-alfa
