@@ -413,7 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
-      <li><a href="#rel-2240325e">v0.44 — release zilnic deblocat, site din CSV, gate extern răspunde</a></li>
+      <li><a href="#rel-a6a36d2">v0.45 — FAZA 1 wirings (stove_cook, plugin_bus FAZA 2) + lista nouă din releases</a></li>
       <li><a href="#rel-37cdae2">v0.43 — poarta ASM e vie, iar golul de 232% are nume</a></li>
       <li><a href="#rel-1de4b5e">v0.42 — compresia standard, FML2 pe trei surse</a></li>
       <li><a href="#rel-7c7e2d7">v0.41 — clasamentul urmăreşte profilul</a></li>
@@ -438,16 +438,16 @@
       <li><a href="#rel-301145e">v0.23 — testele se măsurau pe ele însele</a></li>
       <li><a href="#rel-586ba6d">v0.22 — prima cifră de RAM de pe un server real</a></li>
       <li><a href="#rel-dd1d540">v0.21 — RAM măsurat, nu recomandat</a></li>
-      <li class="cl-more"><a href="#toate">toate cele 44 de versiuni</a></li>
+      <li class="cl-more"><a href="#toate">toate cele 46 de versiuni</a></li>
     </ul>
   </section>
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
-      <a class="cl-card" href="#rel-2240325e">
-        <span>v0.44</span>
-        <b>Release zilnic deblocat, site din CSV, gate extern răspunde</b>
-        <code>2240325e</code>
+      <a class="cl-card" href="#rel-a6a36d2">
+        <span>v0.45</span>
+        <b>FAZA 1 wirings: stove_cook + plugin_bus FAZA 2; lista nouă din releases mods + Plugin</b>
+        <code>a6a36d2</code>
       </a>
       <a class="cl-card" href="#rel-37cdae2">
         <span>v0.43</span>
@@ -684,12 +684,18 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
-    <div class="rel" id="rel-2240325e" data-commit="2240325e" data-date="2026-12-30">
+    <div class="rel" id="rel-a6a36d2" data-commit="a6a36d2" data-date="2026-12-31">
       <div class="rel-head">
-        <span class="rel-ver">v0.44</span>
-        <h3>Verigile rupte sudate: release zilnic deblocat, site din CSV, gate extern răspunde.</h3>
-        <code class="rel-sha">2240325e</code>
-        <time>2026-12-30</time>
+        <span class="rel-ver">v0.45</span>
+        <h3>Primele FAZA-1 wirings pe firul real: cuptorul raportează, plugin-busul primește evenimente; lista ownerului = releases.</h3>
+        <code class="rel-sha">a6a36d2</code>
+        <time>2026-12-31</time>
+      <h4 class="rel-group">ce a intrat azi</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>stove_cook</code> FAZA 1 wirat: <code>StoveCookHook</code> + <code>FurnaceTickMixin</code> (SRG <code>func_73660_a</code> din ledger) — receipts-only, fail-open; stub + refmap regenerat (10 mixins, 14 mappings)</li>
+        <li><span class="tag add">adăugat</span><code>plugin_bus</code> FAZA 2: <code>PluginBusHook</code> — tabelă plată, dispatch per tick, verdicts = receipts, buget 2 ms/tick/slot, kill switch <code>OXIHYBRID_DECIDE</code></li>
+        <li><span class="tag dec">hotărât</span>ORDIN OWNER: lista activă = releases <code>mods</code> (19) + <code>Plugin</code> (54); <code>fetch-release</code> în CI; <code>out_of_sight</code> REMOVED</li>
+      </ul>
       </div>
       <h4 class="rel-group">ce a intrat</h4>
       <ul class="rel-list">
