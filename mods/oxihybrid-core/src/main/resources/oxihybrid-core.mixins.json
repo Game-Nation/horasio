@@ -7,14 +7,15 @@
   "minVersion": "0.8",
   "mixins": [
     "ChunkListReuseMixin",
+    "FurnaceTickMixin",
+    "HopperTickMixin",
+    "LivingEntityPhysicsMixin",
+    "LivingEntityPushMixin",
+    "MobAiStepMixin",
     "NetworkCompressMixin",
     "PacketDeflateMixin",
     "PlayerTrackingSetMixin",
-    "VoxelShapeSweepMixin",
-    "LivingEntityPhysicsMixin",
-    "MobAiStepMixin",
-    "HopperTickMixin",
-    "LivingEntityPushMixin"
+    "VoxelShapeSweepMixin"
   ],
   "package": "ro.oxihybrid.core.mixin",
   "refmap": "oxihybrid-core.refmap.json",
