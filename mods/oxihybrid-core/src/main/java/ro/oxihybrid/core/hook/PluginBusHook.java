@@ -122,6 +122,71 @@ public final class PluginBusHook {
         }
     }
 
+    // rs-208: the ASM call-site (OxiAgent.PluginGate) books the start time
+    // here and settles the receipt here, so the injected bytecode stays two
+    // plain INVOKESTATICs (no new locals, no frame changes).
+    private static final ThreadLocal<Long> T0 = new ThreadLocal<>();
+    private static volatile Class<?> cancellableClass;
+
+    /** Call-site HEAD: book the start time for this listener dispatch. */
+    public static void busBegin() {
+        if (!disabled) {
+            T0.set(System.nanoTime());
+        }
+    }
+
+    /**
+     * Call-site RETURN: resolve plugin -> slot (register->slot), forward the
+     * real elapsed time. Fail-open: any miss is swallowed, vanilla keeps it.
+     */
+    public static void busEnd(final Object pluginOwner, final Object event) {
+        final Long t0 = T0.get();
+        T0.remove();
+        if (t0 == null || disabled || pluginOwner == null || event == null) {
+            return;
+        }
+        try {
+            String name = pluginName(pluginOwner);
+            if (name == null) {
+                return;
+            }
+            Class<?> cc = cancellableClass;
+            if (cc == null) {
+                cc = Class.forName("org.bukkit.event.Cancellable");
+                cancellableClass = cc;
+            }
+            final boolean cancelable = cc.isInstance(event);
+            final int kind = event.getClass().getName().hashCode();
+            dispatch(slotFor(name), kind, cancelable, System.nanoTime() - t0.longValue());
+        } catch (final Throwable t) {
+            T0.remove();
+        }
+    }
+
+    private static String pluginName(final Object pluginOwner) {
+        try {
+            return (String) pluginOwner.getClass().getMethod("getName").invoke(pluginOwner);
+        } catch (final Throwable t) {
+            return null;
+        }
+    }
+
+    /**
+     * rs-208 call-site resolver: plugin name -> slot, registering lazily the
+     * first time that plugin fires an event (register->slot FAZA 2 shape).
+     * Fail-open: any problem returns -1, vanilla keeps the event.
+     */
+    public static int slotFor(final String pluginName) {
+        if (pluginName == null || pluginName.isEmpty() || disabled) {
+            return -1;
+        }
+        try {
+            return register(pluginName);
+        } catch (final Throwable t) {
+            return -1;
+        }
+    }
+
     /** One line for the boot receipt. */
     public static String receipt() {
         synchronized (LOCK) {

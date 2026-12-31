@@ -38,7 +38,12 @@ public final class OxiAgent {
             inst.addTransformer(new LightGate(), false);
             inst.addTransformer(new SaveGate(), false);
             inst.addTransformer(new NamePrintGate(), false);
+            inst.addTransformer(new PluginGate(), false);
             System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save + census gates)");
+            // rs-207: boot receipts -- wired hooks print their counters once
+            // at agent start, so every boot proves the wirings loaded.
+            System.out.println("OxiBoot receipts: " + ro.oxihybrid.core.hook.StoveCookHook.receipt()
+                    + " | " + ro.oxihybrid.core.hook.PluginBusHook.receipt());
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }
@@ -455,6 +460,80 @@ public final class OxiAgent {
      * reflexia pe campuri (sectiuni, NibbleArray.data, storage-ul de lumina)
      * si routeaza LightSpread/SectionArena pe datele REALE.
      */
+    /**
+     * rs-208: the plugin-bus call-site. Bukkit's per-listener dispatch is the
+     * one choke point every plugin event crosses; HEAD books the start time,
+     * RETURN settles the receipt. The injected bytecode is two plain
+     * INVOKESTATICs -- no new locals, no branch, no frame change.
+     */
+    static final class PluginGate implements ClassFileTransformer {
+        private static final String HOOK = "ro/oxihybrid/core/hook/PluginBusHook";
+        private static final String TARGET = "org/bukkit/plugin/RegisteredListener";
+        private static volatile boolean announced = false;
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (className == null || !TARGET.equals(className)) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                // COMPUTE_MAXS: stack creste cu 2 (ALOAD0+ALLOAD1), frame-urile
+                // rămân cele originale -- injectia nu creează niciun branch.
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
+                        cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                final boolean[] hit = {false};
+                final StringBuilder shape = new StringBuilder();
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv =
+                                super.visitMethod(access, name, desc, signature, exceptions);
+                        shape.append(' ').append(name).append(desc);
+                        if (!"callEvent(Lorg/bukkit/event/Event;)V".equals(name + desc) || hit[0]) {
+                            return mv;
+                        }
+                        hit[0] = true;
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitCode() {
+                                super.visitCode();
+                                visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                        HOOK, "busBegin", "()V", false);
+                            }
+
+                            @Override
+                            public void visitInsn(int opcode) {
+                                if (opcode == org.objectweb.asm.Opcodes.RETURN) {
+                                    visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                                    visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+                                    visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                            HOOK, "busEnd", "(Ljava/lang/Object;Ljava/lang/Object;)V", false);
+                                }
+                                super.visitInsn(opcode);
+                            }
+                        };
+                    }
+                }, 0);
+                if (hit[0] && !announced) {
+                    announced = true;
+                    System.out.println("OxiAgent: pluginbus gate aplicat pe " + className
+                            + " (callEvent head/return -> PluginBusHook.busBegin/busEnd)");
+                }
+                if (!hit[0] && !announced) {
+                    announced = true;
+                    System.out.println("OxiAgent: pluginbus discover (fara callEvent)" + shape);
+                }
+                return hit[0] ? cw.toByteArray() : null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: pluginbus gate esuat, vanilla: " + t);
+                return null;
+            }
+        }
+    }
+
     static final class NamePrintGate implements ClassFileTransformer {
         private static final String[] TARGETS = {
                 "net/minecraft/world/chunk/Chunk",
@@ -466,6 +545,9 @@ public final class OxiAgent {
                 "net/minecraft/world/lighting/SkyLightEngine",
                 "net/minecraft/world/chunk/ChunkSerializer",
                 "net/minecraft/world/server/ChunkManager$EntityTracker",
+                // rs-209: sondă tracker V4 -- holder FULL (func_219298_c) și
+                // access$500 se rezolvă din numele reale printate o dată.
+                "net/minecraft/world/ChunkHolder",
         };
         private static final java.util.Set<String> done =
                 java.util.Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<String, Boolean>());
