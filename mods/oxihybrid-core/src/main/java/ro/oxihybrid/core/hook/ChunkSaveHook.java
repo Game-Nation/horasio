@@ -68,6 +68,20 @@ public final class ChunkSaveHook {
                     ro.oxihybrid.core.NativeLibrary.redstoneFree(rid);
                 }
             } catch (Throwable t) { }
+            // rs-236: redstone extras shadow — remove + powerAt + isLit (fail-open).
+            try {
+                long rid = ro.oxihybrid.core.NativeLibrary.redstoneNew();
+                if (rid > 0) {
+                    ro.oxihybrid.core.NativeLibrary.redstonePlace(rid, 0, 0, 0, ro.oxihybrid.core.NativeLibrary.RS_KIND_TORCH, 0, 0);
+                    ro.oxihybrid.core.NativeLibrary.redstonePlace(rid, 1, 0, 0, ro.oxihybrid.core.NativeLibrary.RS_KIND_WIRE, 0, 0);
+                    int p = ro.oxihybrid.core.NativeLibrary.redstonePowerAt(rid, 1, 0, 0);
+                    int l = ro.oxihybrid.core.NativeLibrary.redstoneIsLit(rid, 0, 0, 0);
+                    ro.oxihybrid.core.NativeLibrary.redstoneRemove(rid, 1, 0, 0);
+                    ro.oxihybrid.core.NativeLibrary.redstoneTick(rid);
+                    ro.oxihybrid.core.NativeLibrary.redstoneFree(rid);
+                    if (p < 0 || l < 0) { }
+                }
+            } catch (Throwable t) { }
             // rs-223: multiversion shadow — map_protocol + read_protocol (fail-open).
             try {
                 ro.oxihybrid.core.NativeLibrary.mvMapProtocol(754);
