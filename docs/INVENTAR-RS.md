@@ -1,0 +1,82 @@
+# INVENTAR-RS — tot ce avem, de la rs-0 până azi (2026-12-31)
+
+Census al uneltelor și pieselor construite în seria rs (receipts pe issue #68).
+Fiecare rând = piesă reală în repo, cu starea ei. Nimic „doar promis".
+
+## A. Kerneli Rust pe main (25, `native/kernels/`)
+
+| Kernel | Ce face | Stare |
+|--------|---------|-------|
+| packet_zlib | deflate + frame-cache la broadcast | LIVE în jar |
+| entity_cull | SSE2, strict IEEE | LIVE (3.81×) |
+| afk_idle | decizia AFK, 1 JNI/tick | LIVE |
+| net_stage | staging bytes | LIVE (−47% mem/tick) |
+| static_store | store off-heap | LIVE |
+| light_pool | propagare lumină/secțiune | LIVE (2.05×) |
+| section_arena | off-heap arena | LIVE (2.80×) |
+| palette_codec | codec 1.16.5 (FerrumC MIT) | LIVE (parity 4096×7) |
+| tracker_delta | batch per-tracker | WIRAT FAZA 1.b (rs-205: datele V4 pleacă din hook) |
+| cramming | mob-vs-mob push | WIRAT FAZA 2 (rs-206: lotul real, verdict=receipts) |
+| stove_cook | cuptoare | WIRAT FAZA 1 (FurnaceTickMixin func_73660_a) |
+| plugin_bus | dispatch evenimente pluginuri | WIRAT FAZA 2 + call-site (rs-208 PluginGate) |
+| clumps_xp | grupare XP orb | COMPILED + hook stub (rs-205 blocker SRG → receipts endurance) |
+| tick_loop / tick_budget | control TPS / anti-spike | COMPILED |
+| packet_admit | protecție flood la admitere | COMPILED |
+| light / long_map / spatial_hash | lumină / long-map / căutări O(1) | COMPILED |
+| host / heightmap_codec / worldgen_noise | host kernel / heightmap / zgomot teren | COMPILED (worldgen_noise = GPL carantinat, idees-only) |
+| ai_decide (#26) | decizii AI batch | WIRAT (rs-171) |
+| physics_decide (#28) | fizică batch | WIRAT (rs-171) |
+| hoppers (#27) | hopper batch | COMPILED (testat rs-165/167) |
+
+Istoric rs (lanes vechi, neîn main-ul curent): redstone MIT (rs-126..141, 5 teste CI),
+light_full #23 (rs-143, parity cu oracle pe 30 lumi), multiversion #29 (rs-179),
+nbt_tape #30 simdnbt (loop162). Codul există în istoria branch-urilor; readucerea
+în main = decizie separată cu garda de licență la fel.
+
+## B. Unelte Python — verificatoare + bench (123 scripturi)
+
+- `bench/` (37): verify_changelog (catalog 6 checks), verify_jni_names (decl ≡ export),
+  holdout_parity, kernel_bench, hybrids (scor hibrizi), verify_hybrid_choice,
+  verify_abi_contract, verify_fml_bytes/handshake (FML2 wire), loadbot helpers.
+- `tools/ci/` (86): caveman_lint, verify_arg_counts, verify_mixin_sources (STUBS),
+  verify_packet_hook, verify_owner_pack (RELEASE_MODS 19 + REMOVED_MODS),
+  owner_pack (fetch-release), parity_gate/parity_fuzz (self-hosted only),
+  mc_status, rcon*, soak_24h, hotspots, rank_jfr, gc_parse/summary.
+- `bench/mixin/gen_refmap.py`: MAPPINGS + regenerare refmap (10 mixins / 14 mappings).
+
+## C. Workflows GitHub Actions (99)
+
+Grupuri: build (build.yml, mod-jar.yml, jni-wiring.yml, rust-build.yml), test
+(kernel-tests.yml, kernels-matrix.yml, parity-gate.yml, soak.yml, hold.yml),
+live (live.yml, mc-status.yml, recover-gates.yml, resurrect-restore.yml),
+receipts (receipts-audit.yml, turn-verdict.yml, daily-release.yml, owner-pack.yml),
+site (site.yml, site-pages.yml, update-about.yml).
+
+## D. Seria rs — valurile (receipts pe #68)
+
+| Val | rs | Ce a livrat |
+|-----|----|-------------|
+| Flux + motor | rs-1..7 | flux nou, OxiMC compilabil, client real 1.16.5 SPAWN OK |
+| Poarta | rs-19..25 | ping gate Rust sub-ms, 100/100 boți prin gate, RSS 6.5 MB |
+| Probleme + cost | rs-26..31 | catalog 22 clase probleme, cost per cap scade monoton, .jar+binar |
+| Audit + cod luat | rs-32..35 | audit TOT-în-1, batching Valence MIT (1 syscall la join) |
+| Kernel live | rs-44..61 | compresie kernel end-to-end, persist Anvil A==B kill -9, leak −50% |
+| Fața publică | rs-62..67 | site, logo, tabel Server normal vs OxiHybrid |
+| Census + licențe | rs-70..72 | lista completă proiecte Rust×MC, audit licențe 16/23 cod luabil, worldgen wirat |
+| Pluginuri + hold | rs-77..82 | plugin host v1, setul final de pluginuri, hold cu mods+plugins reale |
+| Bundle | rs-118 | release TOT-ÎN-1 206 MB (bin + hybrid + mods + pluginuri + deploy) |
+| Cod public MIT | rs-126..141 | redstone MCHPRS MIT în CI, wiring + light readus, 68 workflows validate |
+| Multiplicatori | rs-142..146 | PERF-MULTIPLICATORI, light_full parity-oracle, release versiunea-finala-1.0 |
+| Piese mari | rs-151..172 | PicoLimbo MIT, kernel #26 ai_decide + JNI batch, #27 hoppers, #28 physics, wirings #26/#28 |
+| Boti + scară | rs-173..191 | botul de experimente pe hibrid, 4000 boți, A/B Rust-OFF, multiversion #29, scara de capacitate |
+| FAZA 1 wirings | rs-197..204 | stove_cook + plugin_bus + disciplina rs + releases = spec |
+| FAZA 1 continuă | rs-205..209 | tracker V4-dati, cramming lot real, boot receipts, PluginGate call-site, sondă ChunkHolder |
+
+Următorul număr liber: **rs-210**.
+
+## E. Infra live (pe host, dovedită)
+
+gate oxi-ping-gate v2 (0.0.0.0:25574 → 127.0.0.1:25575, cron HOST minutal),
+resurrect.sh + run-live.sh (watchdog), RCON 25585 (pass în SERVER-REAL.md),
+ops.json iZentric + djg4554 (level 4), jar live cu 17 .so ABI 1,
+SRG v17: pushEntities=func_85033_bc, furnace.tick=func_73660_a, isLit=func_214006_r.
