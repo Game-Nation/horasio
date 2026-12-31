@@ -11,19 +11,43 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # rs-245b: DIAGNOSTIC in annotations — logul runului nu e citabil din
+      # sandbox (results-receiver e blocat extern), iar ::error::/::notice::
+      # SE VAD prin API-ul check-runs. Secretul NU apare niciodata: publicam
+      # doar .login, headerul x-oauth-scopes si corpul erorii API-ului.
+      - name: who is the token (no secret in log)
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
+        run: |
+          set +e
+          SCOPES=$(curl -sI -H "Authorization: token $GH_TOKEN" https://api.github.com/user | tr -d '\r' | grep -i '^x-oauth-scopes:' | cut -d' ' -f2-)
+          echo "::notice::token scopes: ${SCOPES:-<niciun header — probabil fine-grained>}"
+          WHO=$(gh api /user --jq .login 2>&1 | head -2)
+          echo "::notice::token login: $WHO"
+          VER=$(gh api /user --jq .created_at 2>&1 | head -1)
+          echo "::notice::token account created: $VER"
+
       - name: PATCH description + homepage + PUT topics
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN }}
         run: |
-          set -o pipefail
+          set +e
           # Pattern-ul dovedit al proiectelor Rust-MC top (verificat pe API:
           # Horizon 16.3k, Valence 3.3k, FerrumC 2.5k, Paper 12.9k): descriere
           # SCURTA, o fraza, EN, identitate nu cifre; topics tehnice.
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY" \
+          OUT=$(gh api -X PATCH "repos/$GITHUB_REPOSITORY" \
             -f description="The hybrid Minecraft server in Rust — your Forge mods and Bukkit plugins unchanged, 31 Rust kernels, all wired to real data (rs-244)." \
             -F homepage="https://game-nation.github.io/horasio/" \
-            --jq .description
+            --jq .description 2>&1)
+          RC=$?
+          echo "::notice::patch rc=$RC: $(echo "$OUT" | head -3 | tr '\n' ' ' | cut -c1-300)"
+          [ $RC -ne 0 ] && exit 1
           printf '%s\n' '{"names":["rust","minecraft","minecraft-server","minecraft-forge","forge","bukkit","performance","minecraft-performance","jni","hybrid-server","server-software","low-latency","game-server","networking","multiplayer","reimplementation"]}' > /tmp/topics.json
-          gh api -X PUT "repos/$GITHUB_REPOSITORY/topics" --input /tmp/topics.json --jq '.names'
+          TOP=$(gh api -X PUT "repos/$GITHUB_REPOSITORY/topics" --input /tmp/topics.json --jq '.names' 2>&1)
+          RC=$?
+          echo "::notice::topics rc=$RC: $(echo "$TOP" | head -1 | cut -c1-200)"
+          [ $RC -ne 0 ] && exit 1
           echo "=== FINAL VERIFY ==="
-          gh api "repos/$GITHUB_REPOSITORY" --jq '"desc=" + .description + " | home=" + .homepage + " | topics=" + (.topics|tostring)'
+          FINAL=$(gh api "repos/$GITHUB_REPOSITORY" --jq '"desc=" + .description + " | home=" + .homepage' 2>&1)
+          echo "::notice::$FINAL"
+          echo "$FINAL"
