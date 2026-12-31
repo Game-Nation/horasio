@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-4e2b0d6">v0.46 — tracker V4 wiring data (rs-205)</a></li>
       <li><a href="#rel-a6a36d2">v0.45 — FAZA 1 wirings (stove_cook, plugin_bus FAZA 2) + lista nouă din releases</a></li>
       <li><a href="#rel-37cdae2">v0.43 — poarta ASM e vie, iar golul de 232% are nume</a></li>
       <li><a href="#rel-1de4b5e">v0.42 — compresia standard, FML2 pe trei surse</a></li>
@@ -444,6 +445,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-4e2b0d6">
+        <span>v0.46</span>
+        <b>tracker V4 wiring data (rs-205): chunk axes + passenger ranges la hook</b>
+        <code>4e2b0d6</code>
+      </a>
       <a class="cl-card" href="#rel-a6a36d2">
         <span>v0.45</span>
         <b>FAZA 1 wirings: stove_cook + plugin_bus FAZA 2; lista nouă din releases mods + Plugin</b>
@@ -684,6 +690,18 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-4e2b0d6" data-commit="4e2b0d6" data-date="2026-12-31">
+      <div class="rel-head">
+        <span class="rel-ver">v0.46</span>
+        <h3>Tracker V4: hook-ul primește chunk axes (ah/aj) + passenger ranges; verdictul chunk-rule rămâne Java contra vanilla (holder FULL) până la 0-mismatch dovedit.</h3>
+        <code class="rel-sha">4e2b0d6</code>
+        <time>2026-12-31</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-205</code>: <code>TrackerDeltaHook</code> trimite datele V4 (ledger 2026-12-17, sonda 0 mismatch / 14.5M pairs — axes corecte ah=X, aj=Z); kernelul <code>chunkStep</code> (gate-ul vanilla V4 complet) e gata de FAZA 2</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-a6a36d2" data-commit="a6a36d2" data-date="2026-12-31">
       <div class="rel-head">
         <span class="rel-ver">v0.45</span>
