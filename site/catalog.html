@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-6ed4806">v0.52 — cutia de unelte (rs-235)</a></li>
       <li><a href="#rel-efcd6e5">v0.51 — census V2 (53 proiecte) + planul 5×</a></li>
       <li><a href="#rel-d89b910">v0.50 — read-back 6 kerneli din lanes vechi (31 total)</a></li>
       <li><a href="#rel-fc74656">v0.49 — INVENTAR-RS complet (de la 0)</a></li>
@@ -450,6 +451,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-6ed4806">
+        <span>v0.52</span>
+        <b>Cutia de unelte: jdk4py (jfr/jcmd în sandbox), async-profiler în checker, spark ca unealtă de bench, matricea mâinilor 53→stare</b>
+        <code>6ed4806</code>
+      </a>
       <a class="cl-card" href="#rel-efcd6e5">
         <span>v0.51</span>
         <b>CADOU: census V2 — 53 proiecte Rust×MC, licențe verificate LIVE via API; intel plugin-host + planul 5×</b>
@@ -720,6 +726,18 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-6ed4806" data-commit="6ed4806" data-date="2026-12-31">
+      <div class="rel-head">
+        <span class="rel-ver">v0.52</span>
+        <h3>rs-235 CUTIA DE UNELTE: jdk4py (JRE 25 + jfr/jcmd/jstack probat live în sandbox), async-profiler adăugat în verify_tool_versions (4 perechi pin↔registry curente), spark = unealtă de profilare pe bench (GPL: rulăm, nu copiem), matricea mâinilor — 53 proiecte cu starea lor.</h3>
+        <code class="rel-sha">6ed4806</code>
+        <time>2026-12-31</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-235</code>: <code>docs/TOOL-CHEST.md</code> + checker extins (asprof 4.6 current) + jdk4py local (jwebserver probat pe 18080); onest: javac/cargo = CI-only (hosturi blocate în sandbox)</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-efcd6e5" data-commit="efcd6e5" data-date="2026-12-31">
       <div class="rel-head">
         <span class="rel-ver">v0.51</span>
