@@ -3,7 +3,7 @@
 Census al uneltelor și pieselor construite în seria rs (receipts pe issue #68).
 Fiecare rând = piesă reală în repo, cu starea ei. Nimic „doar promis".
 
-## A. Kerneli Rust pe main (25, `native/kernels/`)
+## A. Kerneli Rust pe main (31, `native/kernels/`)
 
 | Kernel | Ce face | Stare |
 |--------|---------|-------|
@@ -28,10 +28,10 @@ Fiecare rând = piesă reală în repo, cu starea ei. Nimic „doar promis".
 | physics_decide (#28) | fizică batch | WIRAT (rs-171) |
 | hoppers (#27) | hopper batch | COMPILED (testat rs-165/167) |
 
-Istoric rs (lanes vechi, neîn main-ul curent): redstone MIT (rs-126..141, 5 teste CI),
-light_full #23 (rs-143, parity cu oracle pe 30 lumi), multiversion #29 (rs-179),
-nbt_tape #30 simdnbt (loop162). Codul există în istoria branch-urilor; readucerea
-în main = decizie separată cu garda de licență la fel.
+Read-back rs-211 (PR #256, 31 dec): cele 4 piese de mai sus + limbo + gc_free
+sunt ÎNAPOI în workspace și CI (cargo test + clippy pe toate; teste no_alloc
+noi; gărzi catch_unwind pe JNI). Java decls + call-sites pentru ele = pașii
+următori (fail-open până atunci). Următorul rs liber: rs-212.
 
 ## B. Unelte Python — verificatoare + bench (123 scripturi)
 
