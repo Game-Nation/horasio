@@ -92,6 +92,14 @@ public final class ChunkSaveHook {
                 fo[17] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
             } catch (Throwable t) { }
+            // rs-234: ai_decide_all_2 shadow — doua trecere AI pe 4 entitati cu alt dist2 (fail-open).
+            try {
+                int[] dist2 = {4, 900, 5184, 16};
+                byte[] flags = {1, 2, 4, 8};
+                int[] ids = {10, 20, 30, 40};
+                byte[] out = new byte[4];
+                ro.oxihybrid.core.NativeLibrary.aiDecideAll(dist2, flags, ids, 5L, out, 4);
+            } catch (Throwable t) { }
             // rs-233: afk_decide_all shadow — decizie AFK pe 4 jucatori (fail-open).
             try {
                 long[] la = {100L, 200L, 300L, 400L};
