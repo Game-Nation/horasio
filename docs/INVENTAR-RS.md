@@ -87,6 +87,10 @@ site (site.yml, site-pages.yml, update-about.yml).
 | Read-back call-sites | rs-224 | light_propagate: shadow call pe calea de save (propagare bloc pe grila 3x3x3 reala) — exercita kernelul pe serverul real (fail-open) |
 | Read-back call-sites | rs-225 | static_store: shadow call pe calea de save (put/get 64 bytes reali off-heap) — exercita kernelul pe serverul real (fail-open) |
 | Read-back call-sites | rs-226 | light_full: shadow call pe calea de save (propagare completa 16x16x16 pe buffer real) — exercita kernelul pe serverul real (fail-open) |
+| REAL call-sites | rs-238 | redstone: paleta REALA din NBT-ul salvat (NbtWalk reflexie pe TIPURI, unpack 1.16.5 non-spanning) -> lume kernel -> tick -> sonde isLit/powerAt, cap 16 chunkuri/256 comps (ChunkSaveHook.onWriteReturn) |
+| REAL call-sites | rs-238 | multiversion: HandshakeGate (ASM, descriptor-matched pe ServerHandshakeNetHandler, SRG-proof) -> HandshakeHook citeste protocolul REAL (2 int-uri by-type, heuristica 107..1200, refuz la ambiguitate) -> mvMapProtocol |
+| REAL call-sites | rs-238 | limbo: kernelul Session (join/keepalive/kick-reconnect) legat DIRECT in ping_gate.rs (rlib, fara JNI); hold flag-gated OXI_GATE_HOLD (default OFF) la backend jos |
+| REAL call-sites | rs-238 | gc_free: pool de productie 256x32KiB (8 MiB off-heap) armat la premain de GcPoolBoot — consumatorii vin cu FAZA 2 tracker; sinteticele rs-220..235 mutate la boot (BootExercisers, 1x)
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |

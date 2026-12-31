@@ -39,11 +39,18 @@ public final class OxiAgent {
             inst.addTransformer(new SaveGate(), false);
             inst.addTransformer(new NamePrintGate(), false);
             inst.addTransformer(new PluginGate(), false);
-            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save + census gates)");
+            inst.addTransformer(new HandshakeGate(), false);
+            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save + census + handshake gates)");
             // rs-207: boot receipts -- wired hooks print their counters once
             // at agent start, so every boot proves the wirings loaded.
+            // rs-238: pool-ul de productie gc_free se armeaza AICI (primul
+            // init din JVM ia marimea reala), iar handshake + redstone au
+            // propriile contori in acelasi rand de boot.
             System.out.println("OxiBoot receipts: " + ro.oxihybrid.core.hook.StoveCookHook.receipt()
-                    + " | " + ro.oxihybrid.core.hook.PluginBusHook.receipt());
+                    + " | " + ro.oxihybrid.core.hook.PluginBusHook.receipt()
+                    + " | " + ro.oxihybrid.core.hook.GcPoolBoot.arm()
+                    + " | " + ro.oxihybrid.core.hook.HandshakeHook.summary()
+                    + " | " + ro.oxihybrid.core.redstone.RedstoneShadow.summary());
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }
@@ -597,6 +604,82 @@ public final class OxiAgent {
                 return null;
             } catch (Throwable t) {
                 System.out.println("OxiAgent: census esuat " + className + ": " + t);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * rs-238: poarta handshake -- call-site-ul REAL al kernelului
+     * {@code multiversion}. Tinta: metoda unica a
+     * {@code ServerHandshakeNetHandler} cu descriptorul
+     * {@code (Lnet/minecraft/network/play/client/CHandshakePacket;)V} -- la
+     * fel ca encode gate, potrivire DUPA DESCRIPTOR, deci numele SRG al
+     * metodei nu conteaza. Injectia: {@code ALOAD 1 + INVOKESTATIC
+     * HandshakeHook.onHandshake} la HEAD (stack gol la intrare, +1/+0 net,
+     * frame-uri neschimbate, max-stack recalculat).
+     *
+     * <p>Daca clasa sau metoda lipseste: null = clasa vanilla exact.
+     */
+    static final class HandshakeGate implements ClassFileTransformer {
+        private static final String TARGET_SUFFIX = "ServerHandshakeNetHandler";
+        private static final String DESC =
+                "(Lnet/minecraft/network/play/client/CHandshakePacket;)V";
+        private static final String HOOK_OWNER = "ro/oxihybrid/core/hook/HandshakeHook";
+        private static final String HOOK_NAME = "onHandshake";
+        private static final String HOOK_DESC = "(Ljava/lang/Object;)V";
+        private static volatile boolean announced = false;
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (className == null || !className.endsWith(TARGET_SUFFIX)) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
+                        cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                final boolean[] hit = {false};
+                final StringBuilder shape = new StringBuilder();
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv =
+                                super.visitMethod(access, name, desc, signature, exceptions);
+                        shape.append(' ').append(name).append(desc);
+                        if (!DESC.equals(desc) || hit[0]) {
+                            return mv;
+                        }
+                        hit[0] = true;
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitCode() {
+                                super.visitCode();
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+                                visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                        HOOK_OWNER, HOOK_NAME, HOOK_DESC, false);
+                            }
+                        };
+                    }
+                }, 0);
+                if (hit[0]) {
+                    if (!announced) {
+                        announced = true;
+                        System.out.println("OxiAgent: handshake gate aplicat pe " + className
+                                + " (head -> HandshakeHook.onHandshake, multiversion real)");
+                    }
+                    return cw.toByteArray();
+                }
+                if (!announced) {
+                    announced = true;
+                    System.out.println("OxiAgent: handshake discover (fara tinta) " + className
+                            + " metode:" + shape);
+                }
+                return null;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: handshake gate esuat, vanilla: " + t);
                 return null;
             }
         }
