@@ -843,6 +843,16 @@ def check_every_kernel_proves_no_allocation() -> list[str]:
         "tracker_delta": "written and parity-tested, zero call sites in the "
                          "Java tree -- a no_alloc test would prove a kernel "
                          "nothing calls",
+        "gc_free": "read back from probe/cs4 (rs-211), zero call sites in the "
+                   "Java tree yet -- the no_alloc test arrives with the wiring",
+        "light_full": "read back from probe/cs4 (rs-211); like light, "
+                      "propagate_full() allocates its 16 level buckets and the "
+                      "sky-direct scratch per call by design, and it is not "
+                      "wired yet -- the test arrives with the caller-buffered "
+                      "shape at wiring time",
+        "limbo": "read back from probe/cs4 (rs-211), runs on the gate not the "
+                 "tick loop, and is not wired yet -- a no_alloc test would "
+                 "prove a kernel nothing calls",
     }
 
     problems = []
