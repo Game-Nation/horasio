@@ -1,0 +1,10 @@
+[package]
+name = "oxihybrid-multiversion"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Multiversion handshake mapping for the gate (idea from PicoLimbo MIT + Soulshale, code written from scratch on our zero-alloc shape): protocol table 1.7.2..1.16.5, forward/limbo/kick decision, raw varint handshake read."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_multiversion"

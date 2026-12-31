@@ -68,6 +68,27 @@ members = [
     # capabilities + budget watchdog), reimplemented in the house style and
     # attributed in-file. The Java side crosses the table once per tick.
     "kernels/plugin_bus",
+    # rs-211 read-back din probe/cs4 (verde la 29 dec, jni_common identic):
+    # light_full (#23): sky+block complet, clean-room pe IDEILE Starlight
+    # (LGPL = idees-only, cod de la zero); parity cu oracle Dijkstra pe 30
+    # lumi random — 12-28x masurat la update-uri de lumina.
+    "kernels/light_full",
+    # redstone (MCHPRS MIT, patternuri): plot-uri izolate, update-ordered
+    # BFS, putere 0..=15, torch cooldown; 10 teste CI verzi (rs-126..141).
+    "kernels/redstone",
+    # gc_free (#24): pool off-heap, zero alocari in stare stabila (doveada:
+    # counting global_allocator 100k cicluri, delta=0).
+    "kernels/gc_free",
+    # limbo (#25): holding pen Rust pe gate (ideea PicoLimbo MIT, cod
+    # de la zero); rlib-only, jucatori ocupati in timpul boot-ului.
+    "kernels/limbo",
+    # multiversion (#29): handshake 1.7.2..1.16.5 pe gate (idei PicoLimbo
+    # MIT + Soulshale, cod propriu zero-alloc).
+    "kernels/multiversion",
+    # nbt_tape (#30): NBT validation walk zero-alloc (tehnica tape,
+    # clean-room; simdnbt = nightly-only, E0554 dovedit in CI); garda
+    # anti-crash clasa Mohist #1601.
+    "kernels/nbt_tape",
 ]
 
 [workspace.package]
