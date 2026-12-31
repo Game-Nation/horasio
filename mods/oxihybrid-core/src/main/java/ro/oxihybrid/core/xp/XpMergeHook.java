@@ -72,6 +72,7 @@ public final class XpMergeHook {
         final long[] pz = new long[1];
         final int[] out = new int[1];
         final Object[] orbs = new Object[MAX_NEARBY];
+        int prevN = 0;
     }
 
     private static final ThreadLocal<Scratch> SCRATCH = ThreadLocal.withInitial(Scratch::new);
@@ -138,6 +139,14 @@ public final class XpMergeHook {
                 s.isSelf[n] = (byte) (o == self ? 1 : 0);
                 n++;
             }
+            // Clear stale entries left over from a larger previous tick so
+            // clumps_xp never matches them and dead entity references can be GC'd.
+            for (int i = n; i < s.prevN; i++) {
+                s.orbs[i] = null;
+                s.alive[i] = 0;
+                s.isSelf[i] = 0;
+            }
+            s.prevN = n;
             if (n <= 1) {
                 return;
             }
@@ -165,12 +174,18 @@ public final class XpMergeHook {
                 return;
             }
             int selfVal = valueField.getInt(self);
+            if (selfVal <= 0) {
+                return;
+            }
             int targetVal = valueField.getInt(target);
             long combined = (long) targetVal + (long) selfVal;
             if (combined > Integer.MAX_VALUE) {
                 combined = Integer.MAX_VALUE;
             }
             valueField.setInt(target, (int) combined);
+            // Zero self's value before remove() so the trailing vanilla tick()
+            // body cannot award duplicate XP if touched during this tick.
+            valueField.setInt(self, 0);
             removeMethod.invoke(self);
             mergedCount.incrementAndGet();
             if (!announcedMerge) {
