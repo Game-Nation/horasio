@@ -98,6 +98,9 @@
     },
     "ro/oxihybrid/core/mixin/VoxelShapeSweepMixin": {
       "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;tryAdvance(Ljava/util/function/Consumer;)Z": "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;func_234878_a_(Ljava/util/function/Consumer;)Z"
+    },
+    "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
+      "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
     }
   }
 }
