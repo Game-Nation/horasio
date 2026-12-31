@@ -68,6 +68,14 @@ public final class ChunkSaveHook {
                     ro.oxihybrid.core.NativeLibrary.redstoneFree(rid);
                 }
             } catch (Throwable t) { }
+            // rs-223: multiversion shadow — map_protocol + read_protocol (fail-open).
+            try {
+                ro.oxihybrid.core.NativeLibrary.mvMapProtocol(754);
+                ro.oxihybrid.core.NativeLibrary.mvMapProtocol(578);
+                ro.oxihybrid.core.NativeLibrary.mvMapProtocol(1);
+                byte[] mvb = {(byte) 0xF2, 0x05};
+                ro.oxihybrid.core.NativeLibrary.mvReadProtocol(mvb);
+            } catch (Throwable t) { }
         }
     }
 
