@@ -92,6 +92,21 @@ public final class ChunkSaveHook {
                 fo[17] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
             } catch (Throwable t) { }
+            // rs-227: packet deflate+inflate round-trip shadow pe buffer direct real (fail-open).
+            try {
+                java.nio.ByteBuffer in = java.nio.ByteBuffer.allocateDirect(64);
+                byte[] inb = new byte[64];
+                for (int i = 0; i < inb.length; i++) inb[i] = (byte)(i * 3 + 1);
+                in.put(inb); in.flip();
+                int bound = ro.oxihybrid.core.NativeLibrary.packetBound(64);
+                java.nio.ByteBuffer out = java.nio.ByteBuffer.allocateDirect(bound);
+                int n = ro.oxihybrid.core.NativeLibrary.packetDeflate(in, 64, out);
+                if (n > 0) {
+                    out.flip();
+                    java.nio.ByteBuffer dec = java.nio.ByteBuffer.allocateDirect(64);
+                    ro.oxihybrid.core.NativeLibrary.packetInflate(out, n, dec, 64);
+                }
+            } catch (Throwable t) { }
             // rs-225: static_store shadow — put/get pe 64 bytes reali (fail-open).
             try {
                 ro.oxihybrid.core.NativeLibrary.storeInit(1L << 16);
