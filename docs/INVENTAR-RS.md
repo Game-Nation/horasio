@@ -26,12 +26,12 @@ Fiecare rând = piesă reală în repo, cu starea ei. Nimic „doar promis".
 | host / heightmap_codec / worldgen_noise | host kernel / heightmap / zgomot teren | COMPILED (worldgen_noise = GPL carantinat, idees-only) |
 | ai_decide (#26) | decizii AI batch | WIRAT (rs-171) |
 | physics_decide (#28) | fizică batch | WIRAT (rs-171) |
-| hoppers (#27) | hopper batch | COMPILED (testat rs-165/167) |
+| hoppers (#27) | hopper batch | WIRAT FAZA 2 (rs-213: lotul real pe tick, verdict = receipts) |
 
 Read-back rs-211 (PR #256, 31 dec): cele 4 piese de mai sus + limbo + gc_free
 sunt ÎNAPOI în workspace și CI (cargo test + clippy pe toate; teste no_alloc
 noi; gărzi catch_unwind pe JNI). Java decls + call-sites pentru ele = pașii
-următori (fail-open până atunci). Următorul rs liber: rs-212.
+următori (fail-open până atunci). Următorul rs liber: rs-214.
 
 ## B. Unelte Python — verificatoare + bench (123 scripturi)
 
@@ -71,8 +71,9 @@ site (site.yml, site-pages.yml, update-about.yml).
 | Boti + scară | rs-173..191 | botul de experimente pe hibrid, 4000 boți, A/B Rust-OFF, multiversion #29, scara de capacitate |
 | FAZA 1 wirings | rs-197..204 | stove_cook + plugin_bus + disciplina rs + releases = spec |
 | FAZA 1 continuă | rs-205..209 | tracker V4-dati, cramming lot real, boot receipts, PluginGate call-site, sondă ChunkHolder |
+| Ferme FAZA 2 | rs-213 | hoppers: lotul real pe tick, 1 JNI/tick, verdict = receipts |
 
-Următorul număr liber: **rs-210**.
+Următorul număr liber: **rs-214**.
 
 ## E. Infra live (pe host, dovedită)
 
