@@ -101,11 +101,14 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneNew(
     _env: JniEnv,
     _clazz: JObject,
 ) -> i64 {
-    let Ok(mut guard) = PLOTS.lock() else { return 0 };
-    let plots = guard.get_or_insert_with(HashMap::new);
-    let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
-    plots.insert(id, Plot::new());
-    id
+    catch_unwind(AssertUnwindSafe(|| {
+        let Ok(mut guard) = PLOTS.lock() else { return 0 };
+        let plots = guard.get_or_insert_with(HashMap::new);
+        let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);
+        plots.insert(id, Plot::new());
+        id
+    }))
+    .unwrap_or(0)
 }
 
 /// FFI: places (or replaces) one block. `facing`/`delay` are only read for
@@ -175,14 +178,17 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneTick(
     id: i64,
 ) -> i32 {
     let _ = env;
-    match with_plot(id, |p| {
-        let steps = p.tick();
-        FIRST_TICK.log("redstone", "native tick active");
-        i32::try_from(steps).unwrap_or(i32::MAX)
-    }) {
-        Ok(rc) => rc,
-        Err(e) => e,
-    }
+    catch_unwind(AssertUnwindSafe(|| {
+        match with_plot(id, |p| {
+            let steps = p.tick();
+            FIRST_TICK.log("redstone", "native tick active");
+            i32::try_from(steps).unwrap_or(i32::MAX)
+        }) {
+            Ok(rc) => rc,
+            Err(e) => e,
+        }
+    }))
+    .unwrap_or(ERR_PANIC)
 }
 
 /// FFI: current wire/source power at a cell, 0..=15. `-11` on a bad handle.
@@ -199,7 +205,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstonePowerAt(
     z: i32,
 ) -> i32 {
     let _ = env;
-    with_plot(id, |p| p.power_at((x, y, z)) as i32).unwrap_or(ERR_BAD_ID - 1)
+    catch_unwind(AssertUnwindSafe(|| {
+        with_plot(id, |p| p.power_at((x, y, z)) as i32).unwrap_or(ERR_BAD_ID - 1)
+    }))
+    .unwrap_or(ERR_PANIC)
 }
 
 /// FFI: `1` when the cell is a lit lamp, `0` otherwise, `-11` on a bad handle.
@@ -216,7 +225,10 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneIsLit(
     z: i32,
 ) -> i32 {
     let _ = env;
-    with_plot(id, |p| p.is_lit((x, y, z)) as i32).unwrap_or(ERR_BAD_ID - 1)
+    catch_unwind(AssertUnwindSafe(|| {
+        with_plot(id, |p| p.is_lit((x, y, z)) as i32).unwrap_or(ERR_BAD_ID - 1)
+    }))
+    .unwrap_or(ERR_PANIC)
 }
 
 /// FFI: drops a plot. Its handle becomes permanently invalid (`ERR_BAD_ID`
@@ -232,13 +244,16 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_redstoneFree(
     id: i64,
 ) -> i32 {
     let _ = env;
-    let Ok(mut guard) = PLOTS.lock() else { return ERR_STATE };
-    let Some(plots) = guard.as_mut() else { return ERR_BAD_ID };
-    if plots.remove(&id).is_some() {
-        OK
-    } else {
-        ERR_BAD_ID
-    }
+    catch_unwind(AssertUnwindSafe(|| {
+        let Ok(mut guard) = PLOTS.lock() else { return ERR_STATE };
+        let Some(plots) = guard.as_mut() else { return ERR_BAD_ID };
+        if plots.remove(&id).is_some() {
+            OK
+        } else {
+            ERR_BAD_ID
+        }
+    }))
+    .unwrap_or(ERR_PANIC)
 }
 
 /// ABI witness. `build_mod.sh` refuses to pack any `.so` that does not export

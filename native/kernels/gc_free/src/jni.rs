@@ -44,23 +44,26 @@ pub unsafe extern "C" fn Java_ro_oxihybrid_core_NativeLibrary_gcPoolInit(
     block_bytes: i32,
 ) -> i32 {
     let _ = env;
-    if blocks <= 0 || block_bytes <= 0 {
-        return ERR_INIT;
-    }
-    let Ok(mut guard) = POOL.lock() else { return ERR_PANIC };
-    if let Some(p) = guard.as_ref() {
-        if p.blocks() as i64 == blocks && p.block_bytes() as i32 == block_bytes {
-            return 2;
+    catch_unwind(AssertUnwindSafe(|| {
+        if blocks <= 0 || block_bytes <= 0 {
+            return ERR_INIT;
         }
-        return ERR_INIT;
-    }
-    match GcFreePool::new(blocks as usize, block_bytes as usize) {
-        Ok(p) => {
-            *guard = Some(p);
-            OK
+        let Ok(mut guard) = POOL.lock() else { return ERR_PANIC };
+        if let Some(p) = guard.as_ref() {
+            if p.blocks() as i64 == blocks && p.block_bytes() as i32 == block_bytes {
+                return 2;
+            }
+            return ERR_INIT;
         }
-        Err(_) => ERR_INIT,
-    }
+        match GcFreePool::new(blocks as usize, block_bytes as usize) {
+            Ok(p) => {
+                *guard = Some(p);
+                OK
+            }
+            Err(_) => ERR_INIT,
+        }
+    }))
+    .unwrap_or(ERR_PANIC)
 }
 
 /// FFI: takes one block, returns its handle (> 0), or negative on
