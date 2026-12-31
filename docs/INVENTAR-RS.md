@@ -97,6 +97,7 @@ site (site.yml, site-pages.yml, update-about.yml).
 | TICK call-site | rs-239 | gc_pool: FAZA 1 sintetic (init+get/put per chunk tick prin GcPoolTickMixin, #296) |
 | REAL call-site | rs-244 | gc_free: pool de PRODUCTIE 256x32 KiB (8 MiB off-heap) armat la premain de GcPoolBoot (primul init din JVM ia marimea reala; receipt la boot); consumatorii vin cu FAZA 2 tracker |
 | CLEANUP | rs-243 | sinteticele rs-220..235 mutate de pe calea de save la boot (BootExercisers, 1x; #296 nu a atins calea de save) |
+| ABOUT+DOC | rs-245 | About deblocat cu tokenul NOU al ownerului (update-about rulat VERDE, string rs-244) + docs/RUST-PE-SCURT.md = inventarul celor 31 de nucleare pe intelesul tuturor |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |

@@ -20,7 +20,7 @@ jobs:
           # Horizon 16.3k, Valence 3.3k, FerrumC 2.5k, Paper 12.9k): descriere
           # SCURTA, o fraza, EN, identitate nu cifre; topics tehnice.
           gh api -X PATCH "repos/$GITHUB_REPOSITORY" \
-            -f description="The hybrid Minecraft server in Rust — your Forge mods and Bukkit plugins unchanged, 31 Rust kernels on the hot path (RUST-MAX 2026-12-31)." \
+            -f description="The hybrid Minecraft server in Rust — your Forge mods and Bukkit plugins unchanged, 31 Rust kernels, all wired to real data (rs-244)." \
             -F homepage="https://game-nation.github.io/horasio/" \
             --jq .description
           printf '%s\n' '{"names":["rust","minecraft","minecraft-server","minecraft-forge","forge","bukkit","performance","minecraft-performance","jni","hybrid-server","server-software","low-latency","game-server","networking","multiplayer","reimplementation"]}' > /tmp/topics.json
