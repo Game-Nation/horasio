@@ -400,6 +400,14 @@ public class TileEntityHopper extends TileEntity {
     public boolean func_145887_i() { return false; }
 }
 """,
+    "net/minecraft/tileentity/AbstractFurnaceTileEntity.java": """
+package net.minecraft.tileentity;
+
+public abstract class AbstractFurnaceTileEntity extends TileEntity {
+    // SRG ledger v17, motor self-validant: furnace.tick = func_73660_a.
+    public void func_73660_a() { }
+}
+""",
     "net/minecraft/world/World.java": """
 package net.minecraft.world;
 
