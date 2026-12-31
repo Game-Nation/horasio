@@ -36,7 +36,7 @@ native, 28 biblioteci .so în jar. rs-218: ReadbackHook (fail-open, contoare)
 === call-site real light_full pe copia nibble-ului din SectionShadow (save
 path) + verificare la boot în NativeSelfTest pentru toți 6 (răspunsuri
 comparate cu contractul kernelului). Restul (redstone/gc_free/multiversion/
-limbo/nbt_tape pe tick real) = pași următori. Următorul rs liber: rs-220.
+limbo/nbt_tape pe tick real) = pași următori. Următorul rs liber: rs-221.
 
 ## B. Unelte Python — verificatoare + bench (123 scripturi)
 
@@ -80,8 +80,9 @@ site (site.yml, site-pages.yml, update-about.yml).
 | Val 214..217 | rs-214..217 | clumps_xp WIRAT (SRG confirmat), 6 kerneli read-back cu JNI + cdylib (rs-215), stove_cook lot 256 (rs-216), hoppers sonde SRG (rs-217) |
 | Read-back call-sites | rs-218 | ReadbackHook: light_full real pe copie în SectionShadow + boot check 6/6 în NativeSelfTest, fail-open |
 | Read-back call-sites | rs-219 | nbt_tape: capturare CompoundNBT returnat din ChunkSerializer.write (ASM SaveGate) + validare bytes prin NBTIO serialize + ReadbackHook.nbtCheck (fail-open, cap 16) |
+| Read-back call-sites | rs-220 | gc_free: shadow call pe calea de save (gcPoolInit + get/put) — exercita pool-ul de buffere pe serverul real (fail-open) |
 
-Următorul număr liber: **rs-220**.
+Următorul număr liber: **rs-221**.
 
 ## E. Infra live (pe host, dovedită)
 
