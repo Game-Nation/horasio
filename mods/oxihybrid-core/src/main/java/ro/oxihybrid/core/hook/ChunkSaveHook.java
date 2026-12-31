@@ -176,6 +176,22 @@ public final class ChunkSaveHook {
                 ro.oxihybrid.core.NativeLibrary.storeGet(0x5EEDL, back, blob.length);
                 ro.oxihybrid.core.NativeLibrary.storeClear();
             } catch (Throwable t) { }
+            // rs-235: static_store extras shadow — entries/capacity/abi/remove (fail-open).
+            try {
+                ro.oxihybrid.core.NativeLibrary.storeInit(1L << 16);
+                byte[] blob = new byte[32];
+                for (int i = 0; i < blob.length; i++) blob[i] = (byte)(i * 11 + 5);
+                java.nio.ByteBuffer src = java.nio.ByteBuffer.allocateDirect(blob.length);
+                src.put(blob); src.flip();
+                ro.oxihybrid.core.NativeLibrary.storePut(0x5EEDL, src, blob.length);
+                int entries = ro.oxihybrid.core.NativeLibrary.storeEntries();
+                long cap = ro.oxihybrid.core.NativeLibrary.storeCapacity();
+                int abi = ro.oxihybrid.core.NativeLibrary.storeAbiVersion();
+                int used = (int) ro.oxihybrid.core.NativeLibrary.storeUsed();
+                ro.oxihybrid.core.NativeLibrary.storeRemove(0x5EEDL);
+                ro.oxihybrid.core.NativeLibrary.storeClear();
+                if (entries < 0 || cap <= 0 || abi < 0 || used < 0) { }
+            } catch (Throwable t) { }
         }
     }
 
