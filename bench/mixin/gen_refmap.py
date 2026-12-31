@@ -114,6 +114,14 @@ MAPPINGS: dict[str, dict[str, str]] = {
         "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z":
             "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z",
     },
+    "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
+        # AbstractFurnaceTileEntity.tick()V
+        #   1.16.5 SRG: func_73660_a — ledger v17 (srg-research, motor
+        #   self-validant; aceeași pereche confirmată și pentru hopper tick).
+        # The furnace call-site: kernel stove_cook FAZA 1 = receipts only.
+        "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V":
+            "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V",
+    },
     "ro/oxihybrid/core/mixin/LivingEntityPushMixin": {
         # LivingEntity.pushEntities()V
         #   1.16.5 SRG: func_85033_bc — confirmat de srg-research (server.txt

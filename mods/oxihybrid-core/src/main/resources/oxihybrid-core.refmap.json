@@ -4,6 +4,9 @@
       "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
         "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
       },
+      "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
+        "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
+      },
       "ro/oxihybrid/core/mixin/HopperTickMixin": {
         "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
       },
@@ -36,6 +39,9 @@
     "searge": {
       "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
         "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
+      },
+      "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
+        "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
       },
       "ro/oxihybrid/core/mixin/HopperTickMixin": {
         "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
@@ -71,6 +77,9 @@
     "ro/oxihybrid/core/mixin/ChunkListReuseMixin": {
       "Lnet/minecraft/world/server/ServerChunkProvider;tick(Z)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217210_a(Z)V"
     },
+    "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
+      "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
+    },
     "ro/oxihybrid/core/mixin/HopperTickMixin": {
       "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
     },
@@ -98,9 +107,6 @@
     },
     "ro/oxihybrid/core/mixin/VoxelShapeSweepMixin": {
       "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;tryAdvance(Ljava/util/function/Consumer;)Z": "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;func_234878_a_(Ljava/util/function/Consumer;)Z"
-    },
-    "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
-      "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
     }
   }
 }
