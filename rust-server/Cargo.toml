@@ -16,6 +16,10 @@ edition = "2021"
 # Kernel-ul nostru de compresie (rlib, acelasi workspace): zlib-rs in loc de
 # JDK Deflater, cu frame-cache. MIT, din census (pirut/horizon).
 oxihybrid-packet-zlib = { path = "../native/kernels/packet_zlib" }
+# rs-238: limbo hold in gate -- cind backendul e jos, poarta tine clientul in
+# limbo (join/keepalive/kick-reconnect) cu kernelul oxihybrid-limbo, nu cu
+# socketuri goale. Tot rlib din acelasi workspace: zero crates.io, zero deps.
+oxihybrid-limbo = { path = "../native/kernels/limbo" }
 
 [[bin]]
 name = "oxi-mc-server"

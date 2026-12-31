@@ -409,10 +409,11 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 45 de versiuni.
+      are 46 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-d5c381c">v0.54 — rs-243: redstone REAL (lipsă din #296) + save path curățat + limbo în gate</a></li>
       <li><a href="#rel-90df95b">v0.53 — RUST-MAX release + regula proiectelor mari</a></li>
       <li><a href="#rel-ff8b9d8">v0.52 — cutia de unelte (rs-235)</a></li>
       <li><a href="#rel-efcd6e5">v0.51 — census V2 (53 proiecte) + planul 5×</a></li>
@@ -452,6 +453,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-d5c381c">
+        <span>v0.54</span>
+        <b>rs-243 upgrade redstone la date REALE (era sintetic din #291), sinteticele rs-220..235 mutate la boot, limbo Session în gate, ledger-ul completat</b>
+        <code>d5c381c</code>
+      </a>
       <a class="cl-card" href="#rel-90df95b">
         <span>v0.53</span>
         <b>RUST-MAX release: README + About + tag rustmax-2026-12-31 — regula proiectelor mari</b>
@@ -732,6 +738,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-d5c381c" data-commit="d5c381c" data-date="2026-12-31">
+      <div class="rel-head">
+        <span class="rel-ver">v0.54</span>
+        <h3>rs-243 — completarea wirings după #296 (rs-238..242 al celuilalt agent): redstone pe DATE REALE (paleta din NBT-ul salvat → lume kernel → tick → sonde isLit/powerAt — upgrade peste mixin-ul sintetic din #291), exercitatorii sintetici rs-220..235 mutați de pe calea de save la boot, kernelul limbo Session legat în gate (hold flag-gated), ledger-ul (LOOP/INVENTAR) completat cu rândurile lipsă ale rs-238..242.</h3>
+        <code class="rel-sha">d5c381c</code>
+        <time>2026-12-31</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-243</code>: <code>NbtWalk</code> (reflexie pe TIPURI) + <code>RedstoneShadow</code> (paleta reală) + <code>BootExercisers</code> (boot, 1×) + hold limbo în <code>ping_gate.rs</code> (OXI_GATE_HOLD, default off) + ledger completat</li>
+        <li><span class="tag note">onest</span>: lampOk/lampBad = observații, nu verdict (surse din chunkuri vecine contează ca bad); limbo hold nu se activează singur pe serverul live; wirings-urile sintetice pe tick din #291/#296 rămân — upgrade-ul la date reale (mv/gc/nbt) = coada rs-244</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-90df95b" data-commit="90df95b" data-date="2026-12-31">
       <div class="rel-head">
         <span class="rel-ver">v0.53</span>

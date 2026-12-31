@@ -42,8 +42,11 @@ public final class OxiAgent {
             System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save + census gates)");
             // rs-207: boot receipts -- wired hooks print their counters once
             // at agent start, so every boot proves the wirings loaded.
+            // rs-243: umbra redstone pe date reale are contori proprii in acelasi
+            // rand de boot (call-site-ul lipsa din rs-238..242).
             System.out.println("OxiBoot receipts: " + ro.oxihybrid.core.hook.StoveCookHook.receipt()
-                    + " | " + ro.oxihybrid.core.hook.PluginBusHook.receipt());
+                    + " | " + ro.oxihybrid.core.hook.PluginBusHook.receipt()
+                    + " | " + ro.oxihybrid.core.redstone.RedstoneShadow.summary());
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
         }

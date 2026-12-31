@@ -87,6 +87,14 @@ site (site.yml, site-pages.yml, update-about.yml).
 | Read-back call-sites | rs-224 | light_propagate: shadow call pe calea de save (propagare bloc pe grila 3x3x3 reala) — exercita kernelul pe serverul real (fail-open) |
 | Read-back call-sites | rs-225 | static_store: shadow call pe calea de save (put/get 64 bytes reali off-heap) — exercita kernelul pe serverul real (fail-open) |
 | Read-back call-sites | rs-226 | light_full: shadow call pe calea de save (propagare completa 16x16x16 pe buffer real) — exercita kernelul pe serverul real (fail-open) |
+| TICK call-site | rs-238 | redstone: FAZA 1 sintetic (plot+torch+wire+lamp per tick, RedstoneTickMixin, #291) |
+| REAL call-site | rs-243 | redstone: paleta REALA din NBT-ul salvat (NbtWalk reflexie pe TIPURI, unpack 1.16.5 non-spanning) -> lume kernel -> tick -> sonde isLit/powerAt, cap 16 chunkuri/256 comps (ChunkSaveHook.onWriteReturn) |
+| TICK call-sites | rs-240 | multiversion: FAZA 1 sintetic (mvMapProtocol 754/578 per tick prin MultiversionTickMixin, #296); upgrade la protocolul REAL = rs-244 coadă |
+| COADA | rs-244 | multiversion REAL: HandshakeGate ASM (descriptor-matched, SRG-proof) + HandshakeHook cu protocolul REAL al clientului — cod scris si CI-verificat in #297 (inchis ca duplicat), recuperabil de la 61c403e | HandshakeGate (ASM, descriptor-matched pe ServerHandshakeNetHandler, SRG-proof) -> HandshakeHook citeste protocolul REAL (2 int-uri by-type, heuristica 107..1200, refuz la ambiguitate) -> mvMapProtocol |
+| TICK call-sites | rs-241 | limbo: FAZA 1 sintetic (encodere 754 per tick prin LimboTickMixin, #296) |
+| REAL call-site | rs-243 | limbo: kernelul Session legat DIRECT in ping_gate.rs (rlib, fara JNI); hold flag-gated OXI_GATE_HOLD (default OFF) la backend jos | kernelul Session (join/keepalive/kick-reconnect) legat DIRECT in ping_gate.rs (rlib, fara JNI); hold flag-gated OXI_GATE_HOLD (default OFF) la backend jos |
+| TICK call-site | rs-239 | gc_pool: FAZA 1 sintetic (init+get/put per chunk tick prin GcPoolTickMixin, #296) |
+| CLEANUP | rs-243 | sinteticele rs-220..235 mutate de pe calea de save la boot (BootExercisers, 1x; #296 nu a atins calea de save) |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |

@@ -107,6 +107,41 @@ MAPPINGS: dict[str, dict[str, str]] = {
             "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;func_234878_a_"
             "(Ljava/util/function/Consumer;)Z",
     },
+    # rs-238..242 (PR #291/#296, celalalt agent): 5 tick mixins pe
+    # ServerChunkProvider.tick(BooleanSupplier)V. Anotatiile folosesc numele
+    # MCP "tick" -- pe runtime SRG asta e func_217207_a; fara intrarea de
+    # refmap mixinul e un no-op silentios pe serverul real (require=0).
+    # rs-243 le inregistreaza, deci call-site-urile lor au inceput sa FIE.
+    "ro/oxihybrid/core/mixin/RedstoneTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick"
+        "(Ljava/util/function/BooleanSupplier;)V":
+            "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a"
+            "(Ljava/util/function/BooleanSupplier;)V",
+    },
+    "ro/oxihybrid/core/mixin/GcPoolTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick"
+        "(Ljava/util/function/BooleanSupplier;)V":
+            "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a"
+            "(Ljava/util/function/BooleanSupplier;)V",
+    },
+    "ro/oxihybrid/core/mixin/LimboTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick"
+        "(Ljava/util/function/BooleanSupplier;)V":
+            "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a"
+            "(Ljava/util/function/BooleanSupplier;)V",
+    },
+    "ro/oxihybrid/core/mixin/MultiversionTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick"
+        "(Ljava/util/function/BooleanSupplier;)V":
+            "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a"
+            "(Ljava/util/function/BooleanSupplier;)V",
+    },
+    "ro/oxihybrid/core/mixin/NbtTapeTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick"
+        "(Ljava/util/function/BooleanSupplier;)V":
+            "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a"
+            "(Ljava/util/function/BooleanSupplier;)V",
+    },
     "ro/oxihybrid/core/mixin/HopperTickMixin": {
         # TileEntityHopper.updateHopper()Z
         #   SRG: func_145887_i (continuitate 1.9-1.12 -> 1.16.5; trace AgriCraft #1241)
