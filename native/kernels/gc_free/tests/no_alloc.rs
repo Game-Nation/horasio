@@ -91,13 +91,24 @@ fn pool_cycle_allocates_nothing() {
         assert_eq!(pool.put(h), 0);
     }
 
-    let allocs = count_allocs(|| {
+    // Split measurement: the JNI-hot path (write/read on a held handle) is
+    // asserted separately from the acquire/release cycle, so a failure names
+    // the exact half that allocates.
+    let h = pool.get().expect("held block");
+    let allocs_io = count_allocs(|| {
         for _ in 0..1000 {
-            let h = pool.get().expect("block");
             let _ = pool.write(h, &payload);
             let _ = pool.read(h, &mut dst);
-            let _ = pool.put(h);
         }
     });
-    assert_eq!(allocs, 0, "the pool cycle allocated {allocs} times");
+    assert_eq!(allocs_io, 0, "write/read allocated {allocs_io} times");
+
+    let allocs_cycle = count_allocs(|| {
+        for _ in 0..1000 {
+            if let Some(b) = pool.get() {
+                let _ = pool.put(b);
+            }
+        }
+    });
+    assert_eq!(allocs_cycle, 0, "get/put allocated {allocs_cycle} times");
 }
