@@ -179,6 +179,7 @@ ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 
 | Ce | Cifra | Dovada |
 |---|---|---|
+| **RUST-MAX 2026-12-31**: main = **31 kerneli Rust** (read-back 6 piese verzi + gărzi JNI + teste no_alloc), **census 53 proiecte** Rust×MC cu licențe verificate via API, cutia de unelte (asprof 4.6, JFR, fast-anything 4.5.0) | **CI verde: kernel tests + mod jar în server real** | [release](https://github.com/Game-Nation/horasio/releases/tag/rustmax-2026-12-31) · [287](https://github.com/Game-Nation/horasio/pull/287) |
 | Serverul ține **100 jucători** cu jar-ul nostru + modurile owner + 6 pluginuri, config declarat (spacing 500, heap 3G) | **100/100, GC 3.2 s/2 min** | [50655143467](https://github.com/Game-Nation/horasio/actions/runs/50655143467) |
 | Cine câștigă hibrizii (aceeași sarcină, toate jarurile) | **oxihybrid 100% — câștigător** (catserver-rust 82%, forge 81%, catserver stock 58%) | [50613731364](https://github.com/Game-Nation/horasio/actions/runs/50613731364) |
 | A/B mod jar vs stock, 100 boti, sub proxy-compress | **tick p50 −50% (0.929 vs 1.874 ms), CPU −16%, boot −32%** | [50489938059](https://github.com/Game-Nation/horasio/actions/runs/50489938059) |
