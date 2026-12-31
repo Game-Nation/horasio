@@ -92,6 +92,15 @@ public final class ChunkSaveHook {
                 fo[17] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
             } catch (Throwable t) { }
+            // rs-233: afk_decide_all shadow — decizie AFK pe 4 jucatori (fail-open).
+            try {
+                long[] la = {100L, 200L, 300L, 400L};
+                byte[] na = {1, 1, 0, 1};
+                byte[] ca = {1, 0, 1, 0};
+                byte[] ke = {0, 0, 1, 0};
+                byte[] ao = new byte[4];
+                ro.oxihybrid.core.NativeLibrary.afkDecideAll(la, na, ca, ke, 500L, 300L, 600L, ao, 4);
+            } catch (Throwable t) { }
             // rs-232: plugin_bus_dispatch shadow — dispatch pe 2 sloturi (fail-open).
             try {
                 int[] abi = {1, 1};
