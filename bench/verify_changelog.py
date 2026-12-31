@@ -201,13 +201,14 @@ def main() -> int:
     #
     # So the distance is measured in commits that could have been a release.
     def ships_something(h: str) -> bool:
-        # `--first-parent`: pe un commit de merge, `git show --name-only` sin
-        # implicit returnează lista GOLĂ (combined diff), deci un merge de PR
-        # era clasificat „nu shipește nimic" — iar citarea lui de pe pagină
-        # făcea rank-ul `?` și check-ul roșu pentru totdeauna (2026-12-31,
-        # ci red pe 9359a814). Cu --first-parent merge-ul aduce fișierele
-        # PR-ului și se judecă ca orice alt commit.
-        files = git("show", "--first-parent", "--name-only", "--pretty=", h).split()
+        # `-m`: pe un commit de merge, `git show --name-only` implicit
+        # returnează lista GOLĂ (combined diff), deci un merge de PR era
+        # clasificat „nu shipește nimic" — iar citarea lui de pe pagină făcea
+        # rank-ul `?` sau un rank greșit, în funcție de istoricul de la care
+        # se pornește (full-log local vs preview-merge pe CI — 2026-12-31,
+        # ci red pe 748fb0c). Cu `-m` merge-ul aduce fișierele ambilor
+        # părinți — exact ce înseamnă „a shipește": PR-ul a ajuns în istorie.
+        files = git("show", "-m", "--name-only", "--pretty=", h).split()
         return any(not f.startswith((".live/", "bench/", "srv/")) for f in files)
 
     shipped = [h for h in order if ships_something(h)]
