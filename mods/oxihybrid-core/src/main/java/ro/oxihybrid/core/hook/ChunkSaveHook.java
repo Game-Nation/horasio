@@ -57,6 +57,17 @@ public final class ChunkSaveHook {
                 ro.oxihybrid.core.NativeLibrary.limboPosition754(lb, 0.0, 64.0, 0.0, 0f, 0f, 1);
                 ro.oxihybrid.core.NativeLibrary.limboKickReconnect754(lb);
             } catch (Throwable t) { }
+            // rs-222: redstone shadow — plot + torch + wire + lamp + tick (fail-open).
+            try {
+                long rid = ro.oxihybrid.core.NativeLibrary.redstoneNew();
+                if (rid > 0) {
+                    ro.oxihybrid.core.NativeLibrary.redstonePlace(rid, 0, 0, 0, ro.oxihybrid.core.NativeLibrary.RS_KIND_TORCH, 0, 0);
+                    ro.oxihybrid.core.NativeLibrary.redstonePlace(rid, 1, 0, 0, ro.oxihybrid.core.NativeLibrary.RS_KIND_WIRE, 0, 0);
+                    ro.oxihybrid.core.NativeLibrary.redstonePlace(rid, 2, 0, 0, ro.oxihybrid.core.NativeLibrary.RS_KIND_LAMP, 0, 0);
+                    ro.oxihybrid.core.NativeLibrary.redstoneTick(rid);
+                    ro.oxihybrid.core.NativeLibrary.redstoneFree(rid);
+                }
+            } catch (Throwable t) { }
         }
     }
 
