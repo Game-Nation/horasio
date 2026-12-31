@@ -17,21 +17,23 @@ Fiecare rând = piesă reală în repo, cu starea ei. Nimic „doar promis".
 | palette_codec | codec 1.16.5 (FerrumC MIT) | LIVE (parity 4096×7) |
 | tracker_delta | batch per-tracker | WIRAT FAZA 1.b (rs-205: datele V4 pleacă din hook) |
 | cramming | mob-vs-mob push | WIRAT FAZA 2 (rs-206: lotul real, verdict=receipts) |
-| stove_cook | cuptoare | WIRAT FAZA 1 (FurnaceTickMixin func_73660_a) |
+| stove_cook | cuptoare | WIRAT FAZA 2 (rs-216: lot 256 cuptoare/apel, zero alocări în regim stabil) |
 | plugin_bus | dispatch evenimente pluginuri | WIRAT FAZA 2 + call-site (rs-208 PluginGate) |
-| clumps_xp | grupare XP orb | COMPILED + hook stub (rs-205 blocker SRG → receipts endurance) |
+| clumps_xp | grupare XP orb | WIRAT (rs-214: XpMergeHook → NativePerf.pickOrRefuse, SRG 1.16.5 confirmat, fail-open) |
 | tick_loop / tick_budget | control TPS / anti-spike | COMPILED |
 | packet_admit | protecție flood la admitere | COMPILED |
 | light / long_map / spatial_hash | lumină / long-map / căutări O(1) | COMPILED |
 | host / heightmap_codec / worldgen_noise | host kernel / heightmap / zgomot teren | COMPILED (worldgen_noise = GPL carantinat, idees-only) |
 | ai_decide (#26) | decizii AI batch | WIRAT (rs-171) |
 | physics_decide (#28) | fizică batch | WIRAT (rs-171) |
-| hoppers (#27) | hopper batch | WIRAT FAZA 2 (rs-213: lotul real pe tick, verdict = receipts) |
+| hoppers (#27) | hopper batch | WIRAT FAZA 3a (rs-213 lot real pe tick; rs-217 sonde SRG inventoryFull/isEmpty, pass-through) |
 
 Read-back rs-211 (PR #256, 31 dec): cele 4 piese de mai sus + limbo + gc_free
 sunt ÎNAPOI în workspace și CI (cargo test + clippy pe toate; teste no_alloc
-noi; gărzi catch_unwind pe JNI). Java decls + call-sites pentru ele = pașii
-următori (fail-open până atunci). Următorul rs liber: rs-214.
+noi; gărzi catch_unwind pe JNI). rs-215 (PR #265): JNI + cdylib pentru toate
+6 (redstone, light_full, gc_free, nbt_tape, multiversion, limbo) — 21 metode
+native, 28 biblioteci .so în jar. Call-site-urile Java rămân fail-open.
+Următorul rs liber: rs-218.
 
 ## B. Unelte Python — verificatoare + bench (123 scripturi)
 
@@ -72,8 +74,9 @@ site (site.yml, site-pages.yml, update-about.yml).
 | FAZA 1 wirings | rs-197..204 | stove_cook + plugin_bus + disciplina rs + releases = spec |
 | FAZA 1 continuă | rs-205..209 | tracker V4-dati, cramming lot real, boot receipts, PluginGate call-site, sondă ChunkHolder |
 | Ferme FAZA 2 | rs-213 | hoppers: lotul real pe tick, 1 JNI/tick, verdict = receipts |
+| Val 214..217 | rs-214..217 | clumps_xp WIRAT (SRG confirmat), 6 kerneli read-back cu JNI + cdylib (rs-215), stove_cook lot 256 (rs-216), hoppers sonde SRG (rs-217) |
 
-Următorul număr liber: **rs-214**.
+Următorul număr liber: **rs-218**.
 
 ## E. Infra live (pe host, dovedită)
 
