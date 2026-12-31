@@ -1,0 +1,10 @@
+[package]
+name = "oxihybrid-gc-free"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "GC-free hot buffer pool: one allocation at init, zero allocations in steady state, proven by a counting global_allocator over 100k cycles. The JVM collector has nothing left to collect on this path."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_gc_free"

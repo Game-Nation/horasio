@@ -1,0 +1,11 @@
+[package]
+name = "oxihybrid-nbt-tape"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "NBT tape kernel: clean-room, stable-Rust, zero-alloc NBT validation walk (tape technique, full bounds checks) verifying chunk/level/entity payloads before Java builds its tree. simdnbt (4.30 GiB/s) is the faster tape parser but is nightly-only (E0554 proven in CI) — watch. Crash guard for the hybrid entity-tick-crash class (Mohist #1601)."
+
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_nbt_tape"

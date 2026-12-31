@@ -1,0 +1,12 @@
+[package]
+name = "oxihybrid-light-full"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Full light engine (sky+block), clean-room on public Starlight IDEAS (LGPL = idees-only, code written from scratch): sky-direct columns + bucketed BFS + Dijkstra oracle parity. Bytes in, bytes out."
+
+[lib]
+# cdylib so build_mod.sh packs liboxihybrid_light_full.so by glob; rlib so
+# `cargo test` runs the oracle parity suite here.
+crate-type = ["cdylib", "rlib"]
+name = "oxihybrid_light_full"
