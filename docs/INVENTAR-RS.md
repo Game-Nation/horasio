@@ -30,10 +30,13 @@ Fiecare rând = piesă reală în repo, cu starea ei. Nimic „doar promis".
 
 Read-back rs-211 (PR #256, 31 dec): cele 4 piese de mai sus + limbo + gc_free
 sunt ÎNAPOI în workspace și CI (cargo test + clippy pe toate; teste no_alloc
-noi; gărzi catch_unwind pe JNI). rs-215 (PR #265): JNI + cdylib pentru toate
+noi; gărzi catch_unwind pe JNI). rs-215 (PR #266): JNI + cdylib pentru toate
 6 (redstone, light_full, gc_free, nbt_tape, multiversion, limbo) — 21 metode
-native, 28 biblioteci .so în jar. Call-site-urile Java rămân fail-open.
-Următorul rs liber: rs-218.
+native, 28 biblioteci .so în jar. rs-218: ReadbackHook (fail-open, contoare)
+=== call-site real light_full pe copia nibble-ului din SectionShadow (save
+path) + verificare la boot în NativeSelfTest pentru toți 6 (răspunsuri
+comparate cu contractul kernelului). Restul (redstone/gc_free/multiversion/
+limbo/nbt_tape pe tick real) = pași următori. Următorul rs liber: rs-219.
 
 ## B. Unelte Python — verificatoare + bench (123 scripturi)
 
@@ -75,8 +78,9 @@ site (site.yml, site-pages.yml, update-about.yml).
 | FAZA 1 continuă | rs-205..209 | tracker V4-dati, cramming lot real, boot receipts, PluginGate call-site, sondă ChunkHolder |
 | Ferme FAZA 2 | rs-213 | hoppers: lotul real pe tick, 1 JNI/tick, verdict = receipts |
 | Val 214..217 | rs-214..217 | clumps_xp WIRAT (SRG confirmat), 6 kerneli read-back cu JNI + cdylib (rs-215), stove_cook lot 256 (rs-216), hoppers sonde SRG (rs-217) |
+| Read-back call-sites | rs-218 | ReadbackHook: light_full real pe copie în SectionShadow + boot check 6/6 în NativeSelfTest, fail-open |
 
-Următorul număr liber: **rs-218**.
+Următorul număr liber: **rs-219**.
 
 ## E. Infra live (pe host, dovedită)
 
