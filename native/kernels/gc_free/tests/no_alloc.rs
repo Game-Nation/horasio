@@ -77,13 +77,14 @@ use oxihybrid_gc_free::GcFreePool;
 /// nothing in steady state -- the pool owns one allocation, at init.
 #[test]
 fn pool_cycle_allocates_nothing() {
-    let mut pool = GcFreePool::new(16, 128).expect("pool init");
+    let mut pool = GcFreePool::new(4, 64).expect("pool init");
     let payload = [7u8; 64];
     let mut dst = [0u8; 64];
 
     // Warm-up outside the window: init and the first cycles settle any
-    // capacity the implementation keeps between calls.
-    for _ in 0..100 {
+    // capacity the implementation keeps between calls (mirror of the
+    // in-file main_suite steady-state block: pool 4, warm 64).
+    for _ in 0..64 {
         let h = pool.get().expect("block");
         assert_eq!(pool.write(h, &payload), 0);
         assert_eq!(pool.read(h, &mut dst), 0);
