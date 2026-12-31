@@ -28,8 +28,13 @@ public final class MultiversionHook {
         }
         try {
             hookCalls++;
-            int a = NativeLibrary.mvMapProtocol(754);
-            int b = NativeLibrary.mvMapProtocol(578);
+            // rs-244: feed the kernel the protocol a REAL client announced
+            // (captured by HandshakeHook on the handshake path). Until the
+            // first handshake lands, the synthetic pair keeps the receipts
+            // alive -- the same 754/578 this hook has always exercised.
+            int real = ro.oxihybrid.core.hook.HandshakeHook.lastProtocol();
+            int a = NativeLibrary.mvMapProtocol(real > 0 ? real : 754);
+            int b = real > 0 ? NativeLibrary.mvMapProtocol(754) : NativeLibrary.mvMapProtocol(578);
             byte[] body = {(byte) 0xF2, 0x05};
             int c = NativeLibrary.mvReadProtocol(body);
             lastRc = c;
