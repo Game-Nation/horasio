@@ -19,6 +19,7 @@ WHAT IT PINS, AND WHERE
 -----------------------
   fast-anything   tools/fast-anything/fetch.sh        FA_VERSION
   java-wasm       tools/java-wasm/fetch.sh            @live-codes/java-wasm
+  async-profiler  tools/ci/attach_profile.sh          AP_VERSION (GitHub releases)
   Arclight        .github/workflows/build.yml         the jar URL
 
 Anything added to `TOOLS` below is checked for free.
@@ -60,6 +61,20 @@ def pinned(path: str, pattern: str) -> str | None:
         return None
     m = re.search(pattern, f.read_text(encoding="utf-8"))
     return m.group(1) if m else None
+
+
+# async-profiler is pinned in a shell script and published as GitHub releases,
+# not npm -- its "newest" comes from the releases API, so it is checked by a
+# second pass in main() rather than inside TOOLS.
+AP_GITHUB_REPO = "async-profiler/async-profiler"
+
+
+def github_latest(repo: str) -> str | None:
+    try:
+        return get_json(f"https://api.github.com/repos/{repo}/releases/latest")["tag_name"]
+    except Exception as e:  # noqa: BLE001
+        print(f"  BLOCKED: github {repo}: {type(e).__name__}: {e}")
+        return None
 
 
 # package name on the registry, the file that pins it, how to read the pin,
@@ -116,6 +131,28 @@ def main() -> int:
         else:
             print(f"{name:<14} {p:<10} {newest:<10} BEHIND -- update {where}")
             bad += 1
+
+    # async-profiler: pinned in a shell script, published as GitHub releases.
+    # Same shape as the npm loop, but the "newest" comes from the releases API
+    # and the tag carries a leading `v` that the pin does not.
+    ap_pin = pinned("tools/ci/attach_profile.sh", r'AP_VERSION="\$\{AP_VERSION:-([0-9.]+)\}"')
+    if ap_pin is None:
+        print(f"{'asprof':<14} {'-':<10} {'-':<10} PIN NOT FOUND in tools/ci/attach_profile.sh")
+        bad += 1
+    elif offline:
+        print(f"{'asprof':<14} {ap_pin:<10} {'(offline)':<10} pin present")
+    else:
+        ap_newest = github_latest(AP_GITHUB_REPO)
+        if ap_newest is None:
+            print(f"{'asprof':<14} {ap_pin:<10} {'?':<10} registry unreachable -- skipped, not a failure")
+            skipped += 1
+        else:
+            ap_newest = ap_newest.removeprefix("v")
+            if ap_newest == ap_pin:
+                print(f"{'asprof':<14} {ap_pin:<10} {ap_newest:<10} current")
+            else:
+                print(f"{'asprof':<14} {ap_pin:<10} {ap_newest:<10} BEHIND -- update tools/ci/attach_profile.sh")
+                bad += 1
 
     # Arclight: not an npm package. Its pin is the URL in the workflow, and the
     # check is that the URL names a version and that the workflow uses one URL.
