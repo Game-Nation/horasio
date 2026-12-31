@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-4865f55">v0.48 — plugin_bus call-site + boot receipts</a></li>
       <li><a href="#rel-1a1a515">v0.47 — cramming FAZA 2 (rs-206): lotul real de pasageri</a></li>
       <li><a href="#rel-4e2b0d6">v0.46 — tracker V4 wiring data (rs-205)</a></li>
       <li><a href="#rel-a6a36d2">v0.45 — FAZA 1 wirings (stove_cook, plugin_bus FAZA 2) + lista nouă din releases</a></li>
@@ -446,6 +447,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-4865f55">
+        <span>v0.48</span>
+        <b>plugin_bus wirat la call-site (rs-208) + boot receipts (rs-207) + sondă ChunkHolder (rs-209)</b>
+        <code>4865f55</code>
+      </a>
       <a class="cl-card" href="#rel-1a1a515">
         <span>v0.47</span>
         <b>cramming FAZA 2 (rs-206): lotul REAL de pasageri la kernel; verdict = receipts, push rămâne vanilla</b>
@@ -696,6 +702,20 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-4865f55" data-commit="4865f55" data-date="2026-12-31">
+      <div class="rel-head">
+        <span class="rel-ver">v0.48</span>
+        <h3>Plugin_bus ajunge la call-site: ASM gate pe RegisteredListener.callEvent (HEAD/RETURN, receipts-only); boot receipts la fiecare pornire; sondă ChunkHolder pentru tracker V4.</h3>
+        <code class="rel-sha">4865f55</code>
+        <time>2026-12-31</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-208</code>: <code>OxiAgent.PluginGate</code> — injectare 2× INVOKESTATIC pe <code>callEvent</code> (fără locali noi, fără frame change); <code>PluginBusHook.busBegin/busEnd</code> = timing real per listener, slot = register→slot la primul eveniment; fail-open total</li>
+        <li><span class="tag add">adăugat</span><code>rs-207</code>: boot receipts în <code>premain</code> — StoveCookHook + PluginBusHook tipăresc contoarele la fiecare pornire a agentului</li>
+        <li><span class="tag add">adăugat</span><code>rs-209</code>: sondă <code>net/minecraft/world/ChunkHolder</code> în NamePrintGate — deblochează tracker V4 FAZA 2 (holder FULL func_219298_c)</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-1a1a515" data-commit="1a1a515" data-date="2026-12-31">
       <div class="rel-head">
         <span class="rel-ver">v0.47</span>
