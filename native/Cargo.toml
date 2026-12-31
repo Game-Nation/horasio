@@ -6,8 +6,8 @@ members = [
     "kernels/stove_cook",
     "kernels/static_store",
     "kernels/afk_idle",
-    # kernels/light: out of the workspace build until it compiles under the
-    # mod-jar clippy step (it breaks scripts/build.sh; not on any tick path).
+    # rs-212: light readus in workspace, ca CI (clippy -D warnings) sa-l acopere.
+    "kernels/light",
     "kernels/net_stage",
     "kernels/entity_cull",
     "kernels/tracker_delta",
@@ -33,7 +33,7 @@ members = [
     # sav/load: unpack/pack fara alocari, paritate vs oracle brutefort.
     "kernels/palette_codec",
     # heightmap_codec (kernel #21, regulile din FerrumC/BeichenMC): 7 harti x
-    # 256 inaltimi, 9 biti fara span (7 valori/long, 37 longi) -- urmatorul
+    # 256 inaltimi, 9 bit fara span (7 valori_long, 37 longi) -- urmatorul
     # tip de pe calea de sav 1.16.5, citit dupa TIP ca si paletele.
     "kernels/heightmap_codec",
     "kernels/clumps_xp",
@@ -42,7 +42,7 @@ members = [
     "kernels/long_map",
     "kernels/packet_zlib",
     "kernels/packet_admit",
-    # worldgen_noise is BACK IN, and the five reasons it was out are answered:
+    # worldgen_noise is BACKIN, and the five reasons it was out are answered:
     #   super::GRADIENTS      -> math::GRADIENTS, re-exported at the crate root
     #   floor_to_i32, lerp3   -> written in math.rs to Minecraft's real signatures
     #                            (lerp3 takes eleven arguments, not six -- the
@@ -106,11 +106,11 @@ opt-level = 3
 lto = "fat"
 codegen-units = 1
 panic = "unwind"          # catch_unwind requires unwind, not abort
-# OVERFLOW CHECKS OFF IN RELEASE, AND THIS WAS COSTING THE KERNELS.
+# OVERFLOW CHECKS OFFIN RELEASE, AND THIS WAS COSTING THE KERNELS.
 # Every add and multiply in a hot loop carried a branch on the overflow flag.
 # fastutil does not pay it, so the comparison was Rust-plus-a-tax against Java.
 # The invariant is enforced where it belongs: indices come from `hash() & mask`,
-# the mask is always `len-1`, and `grow()` is the only place `len` changes. The
+# the mask is always `len-1`, and `grow()` is the only place `leng changes. The
 # unit tests cover the boundaries. A debug build still checks.
 overflow-checks = false
 debug-assertions = false
