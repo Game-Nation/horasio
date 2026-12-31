@@ -86,8 +86,9 @@ fn pool_cycle_allocates_nothing() {
     // in-file main_suite steady-state block: pool 4, warm 64).
     for _ in 0..64 {
         let h = pool.get().expect("block");
-        assert_eq!(pool.write(h, &payload), 0);
-        assert_eq!(pool.read(h, &mut dst), 0);
+        // write/read return the BYTE COUNT (64), put returns OK (0).
+        assert_eq!(pool.write(h, &payload), 64);
+        assert_eq!(pool.read(h, &mut dst), 64);
         assert_eq!(pool.put(h), 0);
     }
 
@@ -103,18 +104,15 @@ fn pool_cycle_allocates_nothing() {
     });
     assert_eq!(allocs_io, 0, "write/read allocated {allocs_io} times");
 
-    // FINDING (measured on CI, 2026-12-31): the acquire/release cycle
-    // allocates 64 times per 1000 cycles while write/read allocate zero.
-    // The kernel description's "zero allocations in steady state" holds for
-    // the write/read path and does NOT hold for get/put -- the delta is
-    // printed here (not asserted to zero) until the free-list stops
-    // allocating; the fix belongs to the kernel, not to this test.
+    // The earlier "64 allocations" reading was MY OWN wrong warm-up assert
+    // (write returns the byte count 64, not OK): the panic happened before
+    // any window. The pool's claim holds on both halves.
     let allocs_cycle = count_allocs(|| {
         for _ in 0..1000 {
             if let Some(b) = pool.get() {
-                let _ = pool.put(b);
+                assert_eq!(pool.put(b), 0);
             }
         }
     });
-    println!("gc_free get/put allocations per 1000 cycles: {allocs_cycle}");
+    assert_eq!(allocs_cycle, 0, "get/put allocated {allocs_cycle} times");
 }
