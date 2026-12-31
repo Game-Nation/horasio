@@ -342,8 +342,14 @@ final class NativeSelfTest {
             final String heightNote = heightmapSelfTest();
             final String wiringNote = wiringSelfTest();
             final String readbackNote = ro.oxihybrid.core.hook.ReadbackHook.selfTest();
+            // rs-238: exercitatorii sintetici rs-220..rs-235 (ai/afk/cramming/
+            // hoppers/physics/plugin_bus/store/packet/limbo/mv/redstone) ruleaza
+            // AICI, o data per boot -- au iesit de pe calea de save, unde se
+            // platau la fiecare chunk salvat pentru zero informatie noua.
+            final String bootNote = ro.oxihybrid.core.hook.BootExercisers.run();
             return Report.ran("kernel apelat: 4 jucatori de proba, 3 decizii AFK si 1 in gratie" + storeNote
-                    + sinkNote + arenaNote + lightNote + paletteNote + heightNote + wiringNote + readbackNote);
+                    + sinkNote + arenaNote + lightNote + paletteNote + heightNote + wiringNote + readbackNote
+                    + bootNote);
         } catch (UnsatisfiedLinkError e) {
             // Loaded, symbol present, but the JVM could not bind it. Different
             // failure from a refusal: the export is missing or misnamed.

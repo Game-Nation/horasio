@@ -24,6 +24,12 @@ use std::sync::Arc;
 use std::thread;
 use std::time::Instant;
 
+// rs-238: the limbo kernel is the gate's holding pen. When the backend is
+// down and OXI_GATE_HOLD is set, the client is kept in a real limbo (join,
+// keepalives, reconnect kick) by the same Rust kernels the mod uses through
+// JNI -- here they are linked in directly, no JNI, no JVM.
+use oxihybrid_limbo::{kick_754, Session, RECONNECT_JSON};
+
 static ONLINE: AtomicUsize = AtomicUsize::new(0);
 
 /// VarInt off the wire, byte by byte. None = clean EOF before any byte.
@@ -200,7 +206,18 @@ fn handle_status(stream: &mut TcpStream, motd: &str, max: usize, protocol: i32) 
 /// both directions until either side closes. No parsing past this point —
 /// the backend (Mohist or OxiMC) sees exactly what the client sent.
 fn forward_game(client: TcpStream, backend_addr: &str, hs_raw: &[u8]) -> io::Result<()> {
-    let mut backend = TcpStream::connect(backend_addr)?;
+    let backend = TcpStream::connect(backend_addr)?;
+    forward_with(client, backend, hs_raw)
+}
+
+/// rs-238: the splice, split from the connect so the login branch can decide
+/// between forwarding and holding after ONE connect attempt. Same semantics
+/// as before: handshake bytes verbatim, then a two-direction copy.
+fn forward_with(
+    client: TcpStream,
+    mut backend: TcpStream,
+    hs_raw: &[u8],
+) -> io::Result<()> {
     backend.write_all(hs_raw)?;
     backend.flush()?;
     let mut client_r = client.try_clone()?;
@@ -216,6 +233,78 @@ fn forward_game(client: TcpStream, backend_addr: &str, hs_raw: &[u8]) -> io::Res
     let _ = io::copy(&mut client_r, &mut backend_r);
     let _ = up.join();
     Ok(())
+}
+
+/// Sessions currently held in limbo (backend down, flag on).
+static HELD: AtomicUsize = AtomicUsize::new(0);
+
+/// The hold flag: off unless OXI_GATE_HOLD is "1"/"true". Off is the shape
+/// this gate has always had -- the flag only changes the backend-down case.
+fn hold_flag(v: Option<&str>) -> bool {
+    match v {
+        Some(s) => s == "1" || s.eq_ignore_ascii_case("true"),
+        None => match std::env::var("OXI_GATE_HOLD") {
+            Ok(s) => hold_flag(Some(&s)),
+            Err(_) => false,
+        },
+    }
+}
+
+fn hold_enabled() -> bool {
+    hold_flag(None)
+}
+
+/// Hold duration cap: an outage longer than 5 minutes should end the hold,
+/// not keep a client for ever on a socket nobody owns.
+fn hold_secs(v: Option<&str>) -> u64 {
+    let raw = match v {
+        Some(s) => s.parse::<u64>().ok(),
+        None => std::env::var("OXI_GATE_HOLD_SECS").ok().and_then(|s| s.parse().ok()),
+    };
+    raw.unwrap_or(30).clamp(1, 300)
+}
+
+/// rs-238: the real limbo hold. The client gets a join, position, keepalives
+/// while the backend is down, and a reconnect kick when the hold expires.
+/// Any byte from the client counts as alive (pong) -- we never forward in
+/// this state, so consuming keepalive answers is harmless. Returns when the
+/// client goes away or the hold ends with the reconnect kick.
+fn hold_and_reconnect(mut client: TcpStream, secs: u64) -> io::Result<()> {
+    let mut session = Session::new(now_ms());
+    let deadline = now_ms() + secs * 1000;
+    let mut buf = [0u8; 512];
+    let _ = client.set_read_timeout(Some(std::time::Duration::from_millis(250)));
+    loop {
+        let now = now_ms();
+        // Client liveness: any byte is a pong. A closed socket ends the hold.
+        let mut probe = [0u8; 1];
+        match client.read(&mut probe) {
+            Ok(0) => return Ok(()),
+            Ok(_) => session.pong(now),
+            Err(ref e) if e.kind() == io::ErrorKind::WouldBlock => {}
+            Err(ref e) if e.kind() == io::ErrorKind::TimedOut => {}
+            Err(_) => return Ok(()),
+        }
+        if now >= deadline {
+            let n = kick_754(&mut buf, RECONNECT_JSON);
+            client.write_all(&buf[..n])?;
+            client.flush()?;
+            return Ok(());
+        }
+        let n = session.tick(now, &mut buf);
+        if n > 0 {
+            client.write_all(&buf[..n])?;
+            client.flush()?;
+        }
+        thread::sleep(std::time::Duration::from_millis(100));
+    }
+}
+
+fn now_ms() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0)
 }
 
 fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max: usize) {
@@ -254,9 +343,31 @@ fn handle_connection(mut stream: TcpStream, backend_addr: &str, motd: &str, max:
             let _ = handle_status(&mut stream, motd, max, protocol);
         }
         2 => {
-            eprintln!("[ping-gate] login state, forwarding to {}", backend_addr);
+            eprintln!("[ping-gate] login state, backend {}", backend_addr);
             ONLINE.fetch_add(1, Ordering::SeqCst);
-            let _ = forward_game(stream, backend_addr, &first.raw);
+            // rs-238: ONE connect attempt decides. Backend up -> forward
+            // exactly as before (behavior unchanged). Backend down -> hold
+            // the client in limbo when OXI_GATE_HOLD=1, close as before
+            // otherwise. Holding is opt-in, so today's gate keeps its
+            // behavior unless the owner turns the flag on.
+            match TcpStream::connect(backend_addr) {
+                Ok(backend) => {
+                    let _ = forward_with(stream, backend, &first.raw);
+                }
+                Err(e) => {
+                    if hold_enabled() {
+                        eprintln!(
+                            "[ping-gate] backend jos ({}), tin clientul in limbo {}s (OXI_GATE_HOLD)",
+                            e,
+                            hold_secs(None)
+                        );
+                        HELD.fetch_add(1, Ordering::SeqCst);
+                        let _ = hold_and_reconnect(stream, hold_secs(None));
+                    } else {
+                        eprintln!("[ping-gate] backend jos ({}), inchid", e);
+                    }
+                }
+            }
             ONLINE.fetch_sub(1, Ordering::SeqCst);
         }
         _ => eprintln!("[ping-gate] unknown next_state {} — closing", next),
@@ -281,7 +392,10 @@ fn main() -> io::Result<()> {
         backend,
         start.elapsed().as_millis()
     );
-    println!("[ping-gate] status pings answered in Rust; login connections forwarded raw");
+    println!(
+        "[ping-gate] status pings answered in Rust; login forwarded raw (limbo hold: {})",
+        if hold_enabled() { "ON" } else { "off" }
+    );
 
     for conn in listener.incoming() {
         match conn {
@@ -352,6 +466,50 @@ mod tests {
         let f = frame(0x00, b"{}");
         // inner len = 1 (id) + 2 (body) = 3
         assert_eq!(f, vec![0x03, 0x00, b'{', b'}']);
+    }
+
+    #[test]
+    fn hold_flag_defaults_off_and_accepts_1_or_true() {
+        // The default MUST stay off: today's gate closes backend-down
+        // connections, and the hold is an owner opt-in.
+        assert!(!hold_flag(None));
+        assert!(hold_flag(Some("1")));
+        assert!(hold_flag(Some("true")));
+        assert!(hold_flag(Some("TRUE")));
+        assert!(!hold_flag(Some("0")));
+        assert!(!hold_flag(Some("yes")));
+        assert!(!hold_flag(Some("")));
+    }
+
+    #[test]
+    fn hold_secs_is_clamped_to_one_to_three_hundred() {
+        assert_eq!(hold_secs(None), 30);
+        assert_eq!(hold_secs(Some("10")), 10);
+        assert_eq!(hold_secs(Some("0")), 1);
+        assert_eq!(hold_secs(Some("999999")), 300);
+        assert_eq!(hold_secs(Some("junk")), 30);
+    }
+
+    #[test]
+    fn limbo_kernel_is_linked_and_holds() {
+        // The dependency proof: the same Session the mod exercises through
+        // JNI is linked into this binary and produces a real join frame.
+        let mut session = Session::new(0);
+        let mut buf = [0u8; 512];
+        let n = session.tick(0, &mut buf);
+        assert!(n > 0, "primul tick = join game");
+        // Frame: varint len, then the packet id byte (0x25 join game 754).
+        let len = buf[0] as usize; // small frames: one-byte varint
+        assert_eq!(len + 1, n, "lungimea declara cadrul exact");
+        assert_eq!(buf[1], oxihybrid_limbo::PK_JOIN_GAME);
+        // A later tick is a keepalive with its own id.
+        let n2 = session.tick(oxihybrid_limbo::KEEPALIVE_MS, &mut buf);
+        assert!(n2 > 0);
+        assert_eq!(buf[1], oxihybrid_limbo::PK_KEEPALIVE);
+        // Silence beyond the timeout must become the reconnect kick.
+        let n3 = session.tick(oxihybrid_limbo::TIMEOUT_MS + 1_000, &mut buf);
+        assert!(n3 > 0);
+        assert_eq!(buf[1], oxihybrid_limbo::PK_KICK);
     }
 
     #[test]

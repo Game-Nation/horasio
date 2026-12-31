@@ -7,8 +7,14 @@
       "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
         "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
       },
+      "ro/oxihybrid/core/mixin/GcPoolTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
+      },
       "ro/oxihybrid/core/mixin/HopperTickMixin": {
         "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
+      },
+      "ro/oxihybrid/core/mixin/LimboTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
       },
       "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
@@ -18,6 +24,12 @@
       },
       "ro/oxihybrid/core/mixin/MobAiStepMixin": {
         "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
+      },
+      "ro/oxihybrid/core/mixin/MultiversionTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
+      },
+      "ro/oxihybrid/core/mixin/NbtTapeTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
       },
       "ro/oxihybrid/core/mixin/NetworkCompressMixin": {
         "Lnet/minecraft/network/NettyCompressionEncoder;": "Lnet/minecraft/network/NettyCompressionEncoder;",
@@ -31,6 +43,9 @@
       },
       "ro/oxihybrid/core/mixin/PlayerTrackingSetMixin": {
         "Lnet/minecraft/world/server/ChunkManager;": "Lnet/minecraft/world/server/ChunkManager;"
+      },
+      "ro/oxihybrid/core/mixin/RedstoneTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
       },
       "ro/oxihybrid/core/mixin/VoxelShapeSweepMixin": {
         "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;tryAdvance(Ljava/util/function/Consumer;)Z": "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;func_234878_a_(Ljava/util/function/Consumer;)Z"
@@ -43,8 +58,14 @@
       "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
         "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
       },
+      "ro/oxihybrid/core/mixin/GcPoolTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
+      },
       "ro/oxihybrid/core/mixin/HopperTickMixin": {
         "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
+      },
+      "ro/oxihybrid/core/mixin/LimboTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
       },
       "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
         "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
@@ -54,6 +75,12 @@
       },
       "ro/oxihybrid/core/mixin/MobAiStepMixin": {
         "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
+      },
+      "ro/oxihybrid/core/mixin/MultiversionTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
+      },
+      "ro/oxihybrid/core/mixin/NbtTapeTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
       },
       "ro/oxihybrid/core/mixin/NetworkCompressMixin": {
         "Lnet/minecraft/network/NettyCompressionEncoder;": "Lnet/minecraft/network/NettyCompressionEncoder;",
@@ -67,6 +94,9 @@
       },
       "ro/oxihybrid/core/mixin/PlayerTrackingSetMixin": {
         "Lnet/minecraft/world/server/ChunkManager;": "Lnet/minecraft/world/server/ChunkManager;"
+      },
+      "ro/oxihybrid/core/mixin/RedstoneTickMixin": {
+        "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
       },
       "ro/oxihybrid/core/mixin/VoxelShapeSweepMixin": {
         "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;tryAdvance(Ljava/util/function/Consumer;)Z": "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;func_234878_a_(Ljava/util/function/Consumer;)Z"
@@ -80,8 +110,14 @@
     "ro/oxihybrid/core/mixin/FurnaceTickMixin": {
       "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V": "Lnet/minecraft/tileentity/AbstractFurnaceTileEntity;func_73660_a()V"
     },
+    "ro/oxihybrid/core/mixin/GcPoolTickMixin": {
+      "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
+    },
     "ro/oxihybrid/core/mixin/HopperTickMixin": {
       "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z": "Lnet/minecraft/tileentity/TileEntityHopper;func_145887_i()Z"
+    },
+    "ro/oxihybrid/core/mixin/LimboTickMixin": {
+      "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
     },
     "ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin": {
       "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V": "Lnet/minecraft/entity/LivingEntity;func_213352_e(Lnet/minecraft/util/math/vector/Vector3d;)V"
@@ -91,6 +127,12 @@
     },
     "ro/oxihybrid/core/mixin/MobAiStepMixin": {
       "Lnet/minecraft/entity/MobEntity;func_70632_aY()V": "Lnet/minecraft/entity/MobEntity;func_70632_aY()V"
+    },
+    "ro/oxihybrid/core/mixin/MultiversionTickMixin": {
+      "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
+    },
+    "ro/oxihybrid/core/mixin/NbtTapeTickMixin": {
+      "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
     },
     "ro/oxihybrid/core/mixin/NetworkCompressMixin": {
       "Lnet/minecraft/network/NettyCompressionEncoder;": "Lnet/minecraft/network/NettyCompressionEncoder;",
@@ -104,6 +146,9 @@
     },
     "ro/oxihybrid/core/mixin/PlayerTrackingSetMixin": {
       "Lnet/minecraft/world/server/ChunkManager;": "Lnet/minecraft/world/server/ChunkManager;"
+    },
+    "ro/oxihybrid/core/mixin/RedstoneTickMixin": {
+      "Lnet/minecraft/world/server/ServerChunkProvider;tick(Ljava/util/function/BooleanSupplier;)V": "Lnet/minecraft/world/server/ServerChunkProvider;func_217207_a(Ljava/util/function/BooleanSupplier;)V"
     },
     "ro/oxihybrid/core/mixin/VoxelShapeSweepMixin": {
       "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;tryAdvance(Ljava/util/function/Consumer;)Z": "Lnet/minecraft/util/math/shapes/VoxelShapeSpliterator;func_234878_a_(Ljava/util/function/Consumer;)Z"
