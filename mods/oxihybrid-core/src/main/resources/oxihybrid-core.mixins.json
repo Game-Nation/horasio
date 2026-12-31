@@ -15,7 +15,8 @@
     "NetworkCompressMixin",
     "PacketDeflateMixin",
     "PlayerTrackingSetMixin",
-    "VoxelShapeSweepMixin"
+    "VoxelShapeSweepMixin",
+    "RedstoneTickMixin"
   ],
   "package": "ro.oxihybrid.core.mixin",
   "refmap": "oxihybrid-core.refmap.json",
