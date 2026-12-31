@@ -59,6 +59,13 @@ public final class TrackerDeltaHook {
     private static Method mRangeHelper;
     private static Field fPosX;
     private static Field fPosZ;
+    // V4 (ledger 2026-12-17, probe 0 mismatch pe 14.5M pairs): chunk coords
+    // ale ENTITĂȚII (field_70176_ah = chunkX, field_70164_aj = chunkZ —
+    // probe V1-V3 le avea inversate) + chunk coords ale jucătorilor.
+    private static Field fEntChunkX;
+    private static Field fEntChunkZ;
+    private static Field fPlChunkX;
+    private static Field fPlChunkZ;
     private static boolean resolved;
     private static boolean nativeOk = true;
 
@@ -67,6 +74,10 @@ public final class TrackerDeltaHook {
 
     private static double[] playersXZ = new double[64];
     private static final double[] ENTITY_XZ = new double[2];
+    private static final double[] PASSENGER_RANGES = new double[1];
+    private static final int[] ENTITY_OK = new int[1];
+    private static final int[] ENT_CHUNK = new int[2];
+    private static int[] PL_CHUNKS = new int[128];
     private static int[] outBuf = new int[128];
 
     private static long headNanos;
@@ -103,6 +114,15 @@ public final class TrackerDeltaHook {
             fPosX.setAccessible(true);
             fPosZ = ec.getDeclaredField("field_70161_v");
             fPosZ.setAccessible(true);
+            fEntChunkX = ec.getDeclaredField("field_70176_ah");
+            fEntChunkX.setAccessible(true);
+            fEntChunkZ = ec.getDeclaredField("field_70164_aj");
+            fEntChunkZ.setAccessible(true);
+            Class<?> pc = Class.forName("net.minecraft.entity.player.ServerPlayerEntity");
+            fPlChunkX = pc.getDeclaredField("field_70176_ah");
+            fPlChunkX.setAccessible(true);
+            fPlChunkZ = pc.getDeclaredField("field_70164_aj");
+            fPlChunkZ.setAccessible(true);
         } catch (Throwable t) {
             System.out.println("OxiTracker resolve failed, vanilla runs: " + t);
         }
@@ -156,6 +176,22 @@ public final class TrackerDeltaHook {
             }
             ENTITY_XZ[0] = ((Double) fPosX.get(entity)).doubleValue();
             ENTITY_XZ[1] = ((Double) fPosZ.get(entity)).doubleValue();
+            // V4 batch: pasagerii văd în orb (range), entitatea în limbo=ok
+            // (spectator term = vanilla path rămâne pentru spectatori), chunk
+            // coords pentru chebyshev (holder FULL este citit pe partea Java
+            // a verdictului, vezi mai jos).
+            PASSENGER_RANGES[0] = ((Number) fRange.get(tracker)).doubleValue();
+            ENTITY_OK[0] = 1;
+            ENT_CHUNK[0] = fEntChunkX.getInt(entity);
+            ENT_CHUNK[1] = fEntChunkZ.getInt(entity);
+            if (PL_CHUNKS.length < 2 * np) {
+                PL_CHUNKS = new int[2 * np];
+            }
+            for (int i = 0; i < np; i++) {
+                Object p = players.get(i);
+                PL_CHUNKS[2 * i] = fPlChunkX.getInt(p);
+                PL_CHUNKS[2 * i + 1] = fPlChunkZ.getInt(p);
+            }
 
             int words = (np + 63) >> 6;
             long[] state = STATES.get(tracker);
@@ -169,6 +205,10 @@ public final class TrackerDeltaHook {
 
             double radius2 = (double) effective * (double) effective;
             long t0 = System.nanoTime();
+            // FAZA 1.b: step (V1, predicat pătrat) rămâne RECEIPT; verdictul
+            // chunk-rule (V4, Chebyshev pe chunk-uri) se calculează pe partea
+            // Java contra set-ului vanilla — aceeași paritate ca sonda V4
+            // (0 mismatch pe 14.5M pairs), fără să piardă holder-FULL.
             int n = NativeTracker.step(playersXZ, ENTITY_XZ, radius2, state, outBuf);
             long t1 = System.nanoTime();
             if (n < 0) {

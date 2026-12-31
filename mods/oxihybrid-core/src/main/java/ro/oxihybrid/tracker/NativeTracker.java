@@ -44,6 +44,14 @@ public final class NativeTracker {
                                   long[] state, int[] out);
 
     /**
+     * FAZA 1.b wiring data (rs-205): chunk coords (V4 axes: ah=X, aj=Z) and
+     * passenger ranges cross alongside the V1 step receipt. The chunk-rule
+     * verdict itself stays Java-side against the vanilla set (holder FULL
+     * read from Java); the kernel's {@link #chunkStep} becomes the hot path
+     * in FAZA 2 once the Java verdict shows zero mismatch on this wiring.
+     */
+
+    /**
      * Vanilla chunk-rule batch: {@code range = min(passengerRanges[e],
      * (viewDistance - 1) * 16)} and the entity-side spectator term
      * ({@code entityOk[e] != 0}). The viewer-spectator term is not handled
