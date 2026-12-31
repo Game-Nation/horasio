@@ -416,8 +416,10 @@ public final class OxiAgent {
                             @Override
                             public void visitInsn(int opcode) {
                                 if (opcode == org.objectweb.asm.Opcodes.ARETURN) {
+                                    // rs-219: capture CompoundNBT return value for nbt_tape
+                                    visitInsn(org.objectweb.asm.Opcodes.DUP);
                                     visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
-                                            HOOK, "onWriteReturn", "()V", false);
+                                            HOOK, "onWriteReturn", "(Ljava/lang/Object;)V", false);
                                 }
                                 super.visitInsn(opcode);
                             }
