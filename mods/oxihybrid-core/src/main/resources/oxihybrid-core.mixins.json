@@ -16,7 +16,7 @@
     "PacketDeflateMixin",
     "PlayerTrackingSetMixin",
     "VoxelShapeSweepMixin",
-    "MultiversionTickMixin"
+    "LimboTickMixin"
   ],
   "package": "ro.oxihybrid.core.mixin",
   "refmap": "oxihybrid-core.refmap.json",
