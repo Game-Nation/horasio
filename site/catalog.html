@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-1a1a515">v0.47 — cramming FAZA 2 (rs-206): lotul real de pasageri</a></li>
       <li><a href="#rel-4e2b0d6">v0.46 — tracker V4 wiring data (rs-205)</a></li>
       <li><a href="#rel-a6a36d2">v0.45 — FAZA 1 wirings (stove_cook, plugin_bus FAZA 2) + lista nouă din releases</a></li>
       <li><a href="#rel-37cdae2">v0.43 — poarta ASM e vie, iar golul de 232% are nume</a></li>
@@ -445,6 +446,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-1a1a515">
+        <span>v0.47</span>
+        <b>cramming FAZA 2 (rs-206): lotul REAL de pasageri la kernel; verdict = receipts, push rămâne vanilla</b>
+        <code>1a1a515</code>
+      </a>
       <a class="cl-card" href="#rel-4e2b0d6">
         <span>v0.46</span>
         <b>tracker V4 wiring data (rs-205): chunk axes + passenger ranges la hook</b>
@@ -690,6 +696,18 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-1a1a515" data-commit="1a1a515" data-date="2026-12-31">
+      <div class="rel-head">
+        <span class="rel-ver">v0.47</span>
+        <h3>Cramming FAZA 2: lotul real (self + pasageri prin func_184196_z) traversează kernelul o dată; push-ul rămâne vanilla până la FAZA 3.</h3>
+        <code class="rel-sha">1a1a515</code>
+        <time>2026-12-31</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-206</code>: <code>CrammingDecideHook</code> colectează box-urile + pozițiile reale (AABB reflection, fail-open) și le trimite la <code>crammingTick</code> pe o singură traversare; FAZA 1 throttled synthetic batch = înlocuit</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-4e2b0d6" data-commit="4e2b0d6" data-date="2026-12-31">
       <div class="rel-head">
         <span class="rel-ver">v0.46</span>
