@@ -49,6 +49,14 @@ public final class ChunkSaveHook {
                     }
                 }
             } catch (Throwable t) { }
+            // rs-221: limbo shadow — encodere 754 pe buffer real (fail-open).
+            try {
+                byte[] lb = new byte[512];
+                ro.oxihybrid.core.NativeLibrary.limboKeepalive754(lb, 1L);
+                ro.oxihybrid.core.NativeLibrary.limboJoinGame754(lb, 1);
+                ro.oxihybrid.core.NativeLibrary.limboPosition754(lb, 0.0, 64.0, 0.0, 0f, 0f, 1);
+                ro.oxihybrid.core.NativeLibrary.limboKickReconnect754(lb);
+            } catch (Throwable t) { }
         }
     }
 
