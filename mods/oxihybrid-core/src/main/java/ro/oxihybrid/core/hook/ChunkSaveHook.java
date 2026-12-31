@@ -76,6 +76,14 @@ public final class ChunkSaveHook {
                 byte[] mvb = {(byte) 0xF2, 0x05};
                 ro.oxihybrid.core.NativeLibrary.mvReadProtocol(mvb);
             } catch (Throwable t) { }
+            // rs-224: light_propagate shadow — propagare bloc pe grila 3x3x3 reala (fail-open).
+            try {
+                byte[] opaque = new byte[27];
+                byte[] light = new byte[27];
+                light[0] = 15;
+                opaque[13] = 1;
+                ro.oxihybrid.core.NativeLibrary.lightPropagate(opaque, light, 3, 3, 3);
+            } catch (Throwable t) { }
         }
     }
 
