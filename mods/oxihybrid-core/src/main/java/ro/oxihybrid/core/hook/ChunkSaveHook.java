@@ -84,6 +84,18 @@ public final class ChunkSaveHook {
                 opaque[13] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightPropagate(opaque, light, 3, 3, 3);
             } catch (Throwable t) { }
+            // rs-225: static_store shadow — put/get pe 64 bytes reali (fail-open).
+            try {
+                ro.oxihybrid.core.NativeLibrary.storeInit(1L << 16);
+                byte[] blob = new byte[64];
+                for (int i = 0; i < blob.length; i++) blob[i] = (byte)(i * 7 + 3);
+                java.nio.ByteBuffer src = java.nio.ByteBuffer.allocateDirect(blob.length);
+                src.put(blob); src.flip();
+                ro.oxihybrid.core.NativeLibrary.storePut(0x5EEDL, src, blob.length);
+                java.nio.ByteBuffer back = java.nio.ByteBuffer.allocateDirect(blob.length);
+                ro.oxihybrid.core.NativeLibrary.storeGet(0x5EEDL, back, blob.length);
+                ro.oxihybrid.core.NativeLibrary.storeClear();
+            } catch (Throwable t) { }
         }
     }
 
