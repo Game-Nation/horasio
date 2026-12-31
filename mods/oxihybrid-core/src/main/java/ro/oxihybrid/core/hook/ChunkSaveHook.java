@@ -92,6 +92,16 @@ public final class ChunkSaveHook {
                 fo[17] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
             } catch (Throwable t) { }
+            // rs-232: plugin_bus_dispatch shadow — dispatch pe 2 sloturi (fail-open).
+            try {
+                int[] abi = {1, 1};
+                byte[] dis = {0, 0};
+                float[] bud = {1.0f, 1.0f};
+                float[] el = {0.1f, 0.2f};
+                byte[] canc = {0, 0};
+                byte[] pbo = new byte[2];
+                ro.oxihybrid.core.NativeLibrary.pluginBusDispatch(abi, dis, bud, 0, 0, el, canc, pbo, 2);
+            } catch (Throwable t) { }
             // rs-231: cramming_tick shadow — push pe 2 mobi (fail-open).
             try {
                 double[] cbox = {0,0,0,1,1,1, 2,0,0,3,1,1};
