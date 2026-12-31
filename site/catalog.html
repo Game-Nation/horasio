@@ -409,11 +409,12 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 46 de versiuni.
+      are 47 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
-      <li><a href="#rel-d5c381c">v0.54 — rs-243: redstone REAL (lipsă din #296) + save path curățat + limbo în gate</a></li>
+      <li><a href="#rel-0d1b3cc">v0.55 — rs-244: multiversion din handshake-ul real + gc pool de producție + regula proiectelor mari</a></li>
+      <li><a href="#rel-d5c381c">v0.54 — rs-243: redstone REAL (upgrade din #291) + save path curățat + limbo în gate</a></li>
       <li><a href="#rel-90df95b">v0.53 — RUST-MAX release + regula proiectelor mari</a></li>
       <li><a href="#rel-ff8b9d8">v0.52 — cutia de unelte (rs-235)</a></li>
       <li><a href="#rel-efcd6e5">v0.51 — census V2 (53 proiecte) + planul 5×</a></li>
@@ -453,6 +454,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-0d1b3cc">
+        <span>v0.55</span>
+        <b>rs-244: multiversion din handshake-ul REAL al clientului, gc_free pool de producție 8 MiB armat la boot, MultiversionTickMixin pe protocolul real, regula proiectelor mari (tag+release+README)</b>
+        <code>0d1b3cc</code>
+      </a>
       <a class="cl-card" href="#rel-d5c381c">
         <span>v0.54</span>
         <b>rs-243 upgrade redstone la date REALE (era sintetic din #291), sinteticele rs-220..235 mutate la boot, limbo Session în gate, ledger-ul completat</b>
@@ -738,6 +744,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-0d1b3cc" data-commit="0d1b3cc" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.55</span>
+        <h3>rs-244 — cadoul cel mare: wirings rămase urcate la DATE REALE (multiversion: HandshakeGate ASM + protocolul REAL al clientului cu refuz la ambiguitate; gc_free: pool de producție 256×32 KiB = 8 MiB off-heap armat la premain; nbt_tape deja real din rs-219) + MultiversionTickMixin hrănit cu ultimul protocol real + regula proiectelor mari (README, tag, release).</h3>
+        <code class="rel-sha">0d1b3cc</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-244</code>: <code>HandshakeGate</code> + <code>HandshakeHook</code> (lastProtocol) + <code>GcPoolBoot</code> + feed real în <code>MultiversionHook</code>; teste: GcPoolBootTest + HandshakeHookTest</li>
+        <li><span class="tag note">onest</span>: consumatorii pool-ului (FAZA 2 tracker) și măsurătorile pe server = rs-245+; About rămâne blocat de token (extern)</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-d5c381c" data-commit="d5c381c" data-date="2026-12-31">
       <div class="rel-head">
         <span class="rel-ver">v0.54</span>
