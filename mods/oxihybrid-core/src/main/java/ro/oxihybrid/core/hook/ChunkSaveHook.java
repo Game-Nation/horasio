@@ -92,6 +92,13 @@ public final class ChunkSaveHook {
                 fo[17] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
             } catch (Throwable t) { }
+            // rs-229: physics_decide_all shadow — decizie fizica pe 4 entitati (fail-open).
+            try {
+                byte[] phf = {1, 2, 4, 32};
+                int[] pha = {0, 1, 2, 0};
+                byte[] pho = new byte[4];
+                ro.oxihybrid.core.NativeLibrary.physicsDecideAll(phf, pha, 1L, pho, 4);
+            } catch (Throwable t) { }
             // rs-228: ai_decide_all shadow — decizie AI pe 4 mobi (fail-open).
             try {
                 int[] dist2 = {100, 900, 2304, 4};
