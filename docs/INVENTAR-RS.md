@@ -36,7 +36,7 @@ native, 28 biblioteci .so în jar. rs-218: ReadbackHook (fail-open, contoare)
 === call-site real light_full pe copia nibble-ului din SectionShadow (save
 path) + verificare la boot în NativeSelfTest pentru toți 6 (răspunsuri
 comparate cu contractul kernelului). Restul (redstone/gc_free/multiversion/
-limbo/nbt_tape pe tick real) = pași următori. Următorul rs liber: rs-233.
+limbo/nbt_tape pe tick real) = pași următori. Următorul rs liber: rs-234.
 
 ## B. Unelte Python — verificatoare + bench (123 scripturi)
 
@@ -94,8 +94,9 @@ site (site.yml, site-pages.yml, update-about.yml).
 | Read-back call-sites | rs-231 | cramming_tick: shadow push pe 2 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-232 | plugin_bus_dispatch: shadow pe 2 sloturi pe calea de save (fail-open) |
 | Read-back call-sites | rs-233 | afk_decide_all: shadow pe 4 jucatori pe calea de save (fail-open) |
+| Read-back call-sites | rs-234 | ai_decide_all_2: shadow pe 4 entitati cu alt dist2 pe calea de save (fail-open) |
 
-Următorul număr liber: **rs-234**.
+Următorul număr liber: **rs-235**.
 
 ## E. Infra live (pe host, dovedită)
 
