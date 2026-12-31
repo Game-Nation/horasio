@@ -1,5 +1,8 @@
 package ro.oxihybrid.core.hook;
 
+import java.io.ByteArrayOutputStream;
+import java.lang.reflect.Method;
+
 /**
  * Faza 1 a cablarii ASM pentru calea de salvare a chunkurilor (Loop76) —
  * perechea poartei {@code OxiAgent.SaveGate}.
@@ -12,6 +15,10 @@ package ro.oxihybrid.core.hook;
  * adică heap-ul dispare din calea de save exact cum a promis planul
  * ForgeRust SectionArena.
  *
+ * <p>rs-219: in plus, la RETURN capturam CompoundNBT-ul returnat si-l dam
+ * kernelului {@code nbt_tape} sa-l valideze pe o copie. Fail-open: orice
+ * eroare e numarata, nimic nu se schimba in flux.
+ *
  * <p>Fail-closed ca restul familiei: metodele nu aruncă nimic și nu schimbă
  * fluxul — o poartă care nu s-a aplicat lasă clasa vanilla exact.
  */
@@ -22,6 +29,8 @@ public final class ChunkSaveHook {
     private static volatile long saveStart;
     private static volatile long saveHits;
     private static volatile long saveNanos;
+    private static volatile long nbtChecked;
+    private static volatile long nbtRefused;
 
     /** Poartă la HEAD-ul {@code ChunkSerializer.write}. */
     public static void onWrite(Object world, Object chunk) {
@@ -33,13 +42,70 @@ public final class ChunkSaveHook {
         }
     }
 
-    /** Poartă la fiecare ARETURN din {@code ChunkSerializer.write}. */
-    public static void onWriteReturn() {
+    /** Poartă la ARETURN din {@code ChunkSerializer.write}: primeste CompoundNBT-ul returnat. */
+    public static void onWriteReturn(Object nbt) {
         long start = saveStart;
         if (start > 0) {
             saveNanos += System.nanoTime() - start;
             saveHits++;
             saveStart = 0;
+        }
+        // rs-219: nbt_tape pe bytes-ii serializati (fail-open, cap 16 chunkuri).
+        if (nbt != null && saveHits <= 16) {
+            try {
+                byte[] bytes = serializeNbt(nbt);
+                if (bytes != null && bytes.length > 0) {
+                    int r = ro.oxihybrid.core.hook.ReadbackHook.nbtCheck(bytes);
+                    if (r >= 0) {
+                        nbtChecked++;
+                    } else {
+                        nbtRefused++;
+                    }
+                }
+            } catch (Throwable t) {
+                nbtRefused++;
+            }
+        }
+    }
+
+    /** Back-compat: varianta fara argument (poarta veche). */
+    public static void onWriteReturn() {
+        onWriteReturn(null);
+    }
+
+    /** Serializeaza un CompoundNBT la bytes prin reflexie pe NBTIO (fail-open). */
+    private static byte[] serializeNbt(Object nbt) {
+        try {
+            // cauta NBTIO.write(CompoundNBT, OutputStream) sau writeCompressed
+            Class<?> nbtIo = Class.forName("net.minecraft.nbt.NBTIO");
+            ByteArrayOutputStream bos = new ByteArrayOutputStream();
+            Method m = null;
+            for (Method mm : nbtIo.getDeclaredMethods()) {
+                if (mm.getParameterCount() == 2
+                        && mm.getParameterTypes()[0].isInstance(nbt)
+                        && mm.getParameterTypes()[1].isAssignableFrom(ByteArrayOutputStream.class)) {
+                    m = mm;
+                    break;
+                }
+            }
+            if (m == null) {
+                // fallback: prima metoda cu 2 params unde primul e NBT
+                for (Method mm : nbtIo.getDeclaredMethods()) {
+                    if (mm.getParameterCount() == 2
+                            && mm.getParameterTypes()[0].isInstance(nbt)) {
+                        m = mm;
+                        break;
+                    }
+                }
+            }
+            if (m == null) {
+                return null;
+            }
+            m.setAccessible(true);
+            m.invoke(null, nbt, bos);
+            return bos.toByteArray();
+        } catch (Throwable t) {
+            return null;
         }
     }
 
@@ -49,5 +115,13 @@ public final class ChunkSaveHook {
 
     public static long saveNanos() {
         return saveNanos;
+    }
+
+    public static long nbtChecked() {
+        return nbtChecked;
+    }
+
+    public static long nbtRefused() {
+        return nbtRefused;
     }
 }
