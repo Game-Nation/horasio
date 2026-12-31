@@ -92,6 +92,14 @@ public final class ChunkSaveHook {
                 fo[17] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
             } catch (Throwable t) { }
+            // rs-228: ai_decide_all shadow — decizie AI pe 4 mobi (fail-open).
+            try {
+                int[] dist2 = {100, 900, 2304, 4};
+                byte[] flags = {1, 2, 4, 8};
+                int[] ids = {1, 2, 3, 4};
+                byte[] out = new byte[4];
+                ro.oxihybrid.core.NativeLibrary.aiDecideAll(dist2, flags, ids, 1L, out, 4);
+            } catch (Throwable t) { }
             // rs-227: packet deflate+inflate round-trip shadow pe buffer direct real (fail-open).
             try {
                 java.nio.ByteBuffer in = java.nio.ByteBuffer.allocateDirect(64);
