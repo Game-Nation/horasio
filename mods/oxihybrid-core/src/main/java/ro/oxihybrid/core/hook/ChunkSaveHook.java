@@ -92,6 +92,14 @@ public final class ChunkSaveHook {
                 fo[17] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
             } catch (Throwable t) { }
+            // rs-231: cramming_tick shadow — push pe 2 mobi (fail-open).
+            try {
+                double[] cbox = {0,0,0,1,1,1, 2,0,0,3,1,1};
+                double[] cpx = {0.5, 2.5};
+                double[] cpz = {0.5, 0.5};
+                double[] cout = new double[6];
+                ro.oxihybrid.core.NativeLibrary.crammingTick(cbox, cpx, cpz, cout, 2);
+            } catch (Throwable t) { }
             // rs-230: hoppers_decide_all shadow — decizie hopper pe 4 sloturi (fail-open).
             try {
                 int[] hcd = {0, 3, 7, 8};
