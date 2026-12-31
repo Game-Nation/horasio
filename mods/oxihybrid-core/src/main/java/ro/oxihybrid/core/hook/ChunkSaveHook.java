@@ -84,6 +84,14 @@ public final class ChunkSaveHook {
                 opaque[13] = 1;
                 ro.oxihybrid.core.NativeLibrary.lightPropagate(opaque, light, 3, 3, 3);
             } catch (Throwable t) { }
+            // rs-226: light_full shadow — propagare completa 16x16x16 pe buffer real (fail-open).
+            try {
+                byte[] fo = new byte[4096];
+                byte[] fl = new byte[4096];
+                fl[0] = 15;
+                fo[17] = 1;
+                ro.oxihybrid.core.NativeLibrary.lightFullPropagate(fo, fl, 16, 16, 16);
+            } catch (Throwable t) { }
             // rs-225: static_store shadow — put/get pe 64 bytes reali (fail-open).
             try {
                 ro.oxihybrid.core.NativeLibrary.storeInit(1L << 16);
