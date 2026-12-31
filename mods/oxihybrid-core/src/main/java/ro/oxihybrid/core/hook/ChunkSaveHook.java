@@ -39,6 +39,16 @@ public final class ChunkSaveHook {
             // Faza 2b-alfa: umbra pe date REALE (tipuri, nu nume => SRG-proof).
             // Nu arunca nimic; vanilla scrie chunkul indiferent de umbra.
             ro.oxihybrid.core.light.SectionShadow.shadowChunk(chunk);
+            // rs-220: gc_free shadow — exercita pool-ul de buffere (fail-open).
+            try {
+                int gi = ro.oxihybrid.core.NativeLibrary.gcPoolInit(4, 64);
+                if (gi == 0 || gi == 2) {
+                    long gh = ro.oxihybrid.core.NativeLibrary.gcPoolGet();
+                    if (gh > 0) {
+                        ro.oxihybrid.core.NativeLibrary.gcPoolPut(gh);
+                    }
+                }
+            } catch (Throwable t) { }
         }
     }
 
