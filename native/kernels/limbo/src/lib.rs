@@ -296,3 +296,5 @@ mod tests {
         assert_eq!(slen, "Player123".len());
     }
 }
+
+mod jni;

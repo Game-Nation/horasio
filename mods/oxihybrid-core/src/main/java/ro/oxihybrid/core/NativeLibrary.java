@@ -278,4 +278,56 @@ public final class NativeLibrary {
     public static native int pluginBusDispatch(int[] abi, byte[] disabled,
         float[] tickBudgetMs, int eventKind, int eventFlags,
         float[] elapsedMs, byte[] cancelled, byte[] out, int n);
+
+    // =====================================================================
+    // rs-215: JNI declarations for the 6 read-back kernels (fail-open).
+    // All symbols match native/kernels/{redstone,light_full,gc_free,
+    // nbt_tape,multiversion,limbo}/src/jni.rs and are checked by
+    // bench/verify_jni_names.py.
+    // =====================================================================
+
+    // Redstone (#21/#22, clean-room on MCHPRS MIT patterns).
+    public static final int RS_KIND_AIR = 0;
+    public static final int RS_KIND_TORCH = 1;
+    public static final int RS_KIND_WIRE = 2;
+    public static final int RS_KIND_LAMP = 3;
+    public static final int RS_KIND_REPEATER = 4;
+    public static final int RS_KIND_SOLID = 5;
+
+    public static native long redstoneNew();
+    public static native int redstonePlace(long id, int x, int y, int z,
+                                           int kind, int facing, int delay);
+    public static native int redstoneRemove(long id, int x, int y, int z);
+    public static native int redstoneTick(long id);
+    public static native int redstonePowerAt(long id, int x, int y, int z);
+    public static native int redstoneIsLit(long id, int x, int y, int z);
+    public static native int redstoneFree(long id);
+
+    // Full light engine (#23, sky + block, clean-room on Starlight ideas).
+    public static native int lightFullPropagate(byte[] opaque, byte[] light,
+                                                int dx, int dy, int dz);
+
+    // GC-free hot buffer pool (#24, zero steady-state allocations).
+    public static native int gcPoolInit(long blocks, int blockBytes);
+    public static native long gcPoolGet();
+    public static native int gcPoolPut(long handle);
+    public static native long gcPoolUsed();
+    public static native long gcPoolBlocks();
+    public static native int gcPoolBlockBytes();
+
+    // NBT tape validator (#30, clean-room simdnbt-style linear scan).
+    public static final int NBT_VALID = 1;
+    public static final int NBT_INVALID = 0;
+    public static native int nbtVerify(byte[] data, byte[] out);
+
+    // Multiversion handshake router (#29, PicoLimbo MIT + Soulshale ideas).
+    public static native int mvMapProtocol(int protocol);
+    public static native int mvReadProtocol(byte[] body);
+
+    // OxiLimbo packet encoders (#25, PicoLimbo MIT idea, zero-alloc).
+    public static native int limboKeepalive754(byte[] out, long token);
+    public static native int limboJoinGame754(byte[] out, int entityId);
+    public static native int limboPosition754(byte[] out, double x, double y, double z,
+                                              float yaw, float pitch, int tpId);
+    public static native int limboKickReconnect754(byte[] out);
 }
