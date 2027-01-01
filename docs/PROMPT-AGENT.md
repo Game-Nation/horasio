@@ -1,133 +1,102 @@
-# Prompt pentru un agent care preia proiectul
+# PROMPT-AGENT — protocolul complet pentru orice agent care lucrează la horasio
 
-Scris pentru a fi dat unui agent nou, fara context. Fiecare cifra de aici
-a fost masurata in acest repo sau citita dintr-un log de pe hardware-ul
-owner-ului. Ce nu e masurat, scrie ca nu e masurat.
+> Copiază textul de mai jos 1-la-1 în promptul agentului. Regula absolută
+> e salvată și în [LOOP.md](LOOP.md) § „REGULA ABSOLUTĂ" — citită la fiecare sesiune.
 
 ---
 
-## Ce e proiectul
+## GOAL (locked)
 
-Server Minecraft **1.16.5 hibrid** (moduri Forge + pluginuri Bukkit) cu
-partile fierbinti mutate in Rust prin JNI. Nu rescrie Minecraft. Nu
-rescrie nici hibridul. Inlocuieste bucati, una pe zi, si pastreaza doar
-ceea ce e mai rapid decat varianta Java -- masurat, nu presupus.
+Minecraft **1.16.5** hibrid: Forge mods + Bukkit plugins ALE OWNERULUI
+nemodificate (release `mods` + `Plugin`), motor cât mai mult în Rust,
+mai puțin RAM/CPU decât orice alt hibrid, ~2× playeri, FĂRĂ lag 24h,
+pe host slab. DEADLINE: **2027-01-16** (stop-rewrite **2027-01-06**).
+Serverul LIVE `169.58.65.236:25574` rămâne **NEATINS** — nimic pe el fără
+ordinul ownerului; kill -9 pterodactyl INTERZIS.
 
-Owner-ul a ales 1.16.5 intentionat: intra si jucatorii cu hardware slab,
-unde 1.17+ cere un OpenGL pe care multi nu-l au.
+## REGULA ABSOLUTĂ (orice ar fi, fără excepții)
 
-## Ce s-a dovedit deja, cu numere
+1. **NICIODATĂ** nu folosi pulsul platformei (`pulse` / `refreshedAt` /
+   `windowStarted`) — nu-l culegi, nu răspunzi la el, nu-l consumi.
+2. **NICIODATĂ** nu folosi diff-urile sau check-urile din zona agentului.
+3. **Permise DOAR:** secreturile GitHub existente, GitHub-ul (issues, PR,
+   Actions, releases, tags), fluxul rs-NNN (taguri + receipts), worktree
+   în /tmp, CI-hosted (ubuntu-latest; javac nu există local).
+4. Workspace-ul agentului rămâne la **0 diff** la finalul fiecărui ciclu
+   (totul salvat pe GitHub, nu în agent).
+5. **Fără cifre inventate.** Ce nu e măsurat scrie „nemăsurat".
 
-**Alegerea hibridului.** 127 de rulari pe aceeasi masina, 100 de boti
-mineflayer, aceleasi moduri:
-- forge-plain 1671 ms -- dar `BROKE at 100`, a tinut 60 din 100
-- **CatServer 1771 ms -- `HELD all 100`**
-- oxyhybrid 2153 ms, Arclight 2290 ms
-
-CatServer e cu 6% mai lent decat Forge pur si e singurul care tine 100 de
-jucatori. Alte hibrid-uri (Mohist, Magma, Arclight) sunt fie legacy pe
-1.16.5, fie instabile pe combinatii reale de moduri.
-
-**Kernel-urile Rust.** Doar unul e dovedit mai rapid:
-- `spatial_hash`: Java 12.7704 ms vs Rust 10.1784 ms (**~20% mai rapid**,
-  aceleasi 1321 rezultate)
-- `long_map`: Rust e **1.24-1.54x mai LENT** decat fastutil. Ramane ca
-  paritate, nu ca optimizare. O ipoteza infirmata costa o zi; o ipoteza
-  nedumerita costa un an.
-- `batch_matches_java_per_player_loop`, `single_player_cases_match_java`,
-  `zero_players_is_a_valid_tick` -- teste de echivalenta, nu de viteza
-
-**Profilul serverului** (CatServer, 29 moduri, 0 pluginuri -- deci NU
-descrie serverul real):
-```
-3.54%  NoiseChunkGenerator.func_230352_b_   <- kernel worldgen_noise exista, necablat
-3.15%  HashMap.getNode                       <- neoptimizat
-2.61%  Math.min
-1.95%  VoxelShapeSpliterator.func_234878     <- spatial_hash, singurul cablat+rapid
-1.86%  AbstractBlockState.func_204520...
-1.68%  LazyArea
-1.37%  ServerTickList
-1.11%  Long2IntLinkedOpenHashMap.get
-```
-
-**Costul punții Bukkit<->Forge: NEMASURAT.** Toate cifrele de mai sus sunt
-de pe un server cu ZERO pluginuri. Cand pluginurile ruleaza, fiecare
-eveniment e tradus de doua ori. Asta e intrebarea owner-ului
-("pluginuri si moduri impreuna consuma mai mult?") si nu are inca un
-raspuns in cifre.
-
-## Ce NU s-a dovedit, si de ce nu se face
-
-**Nu retargeta mixin-ul VoxelShapeSweepMixin.** Tinta lui
-(`VoxelShapes.func_241457_a_`) nu apare in profil. Hotspotul real e
-`VoxelShapeSpliterator.func_234878`, o functie privata dintr-o clasa
-interioara -- tinta fragila. A costat saptamani de "nativ activ, zero
-chemat".
-
-**Nu cabla `worldgen_noise` pana nu are oracol Java bit-exact.** Are un
-singur test (paralel == serial), zero vectori de referinta. Generarea de
-lume care difera cu un bit rupe lumi existente.
-
-**Nu adauga unelte de build speculative.** Owner-ul a primit o
-recomandare (Blaze + Mr Boxington + huacnlee/cargo) de la un post de pe X.
-Verificat aici:
-- build-ul Rust al proiectului: **11-49 secunde** (36 crate-uri, release)
-- Blaze: 46 issue-uri deschise, compilare incrementala la nivel de functie
-  -- pentru un build de 14 secunde, castigul e sub zgomot
-- huacnlee/cargo: fork al Cargo, 353 stele -- inlocuieste compilatorul pe
-  un proiect care livreaza binarul serverului
-- Mr Boxington: 934 stele, curata discul si partajeaza cache intre
-  worktree-uri -- **util pentru igiena, nu pentru viteza serverului**
-
-Distinctia care conteaza: uneltele de dezvoltare nu fac serverul mai
-rapid. Ele fac dezvoltarea mai rapida. Bugetul de performanta e in alt
-loc.
-
-## Arhitectura, asa cum e
+## DISCIPLINA rs (obligatorie, fiecare pas)
 
 ```
-CatServer 1.16.5 (Forge + Bukkit)
-  |
-  +-- mods/oxihybrid-core/ (Java, 5 mixin-uri + hook-uri)
-  |     |
-  |     +-- org.oxihybrid.jni.NativeLoader  -- singurul punct de intrare
-  |           |
-  |           +-- cdylib Rust (native/) -- kernel-uri pure, fara alocari
-  |
-  +-- plugins/ (Bukkit, 13 pe serverul live)
+rs-NNN (numărul liber următor din INVENTAR-RS.md)
+  → PR (un singur commit — treadmill-ul CI cere ≤2 shipping commits/branch)
+  → CI VERDE (build + ci + claim audit + jni-wiring; log-urile runurilor
+    sunt blocate din sandbox → diagnostic DOAR prin check-runs annotations)
+  → approve action_required la FIECARE push (runs în așteptare)
+  → merge, apoi force-push viitor = `REMOTE=$(git ls-remote origin <br>|cut -f1)`
+    + `--force-with-lease=refs/heads/<br>:$REMOTE`
+  → tag + GitHub Release la update-uri mari (regula proiectelor mari:
+    release + README + tag — „o singură strategie, nu oblețe/salată")
+  → receipt numerotat pe issue #68 (pattern: titlu rs-NNN + ce a intrat +
+    CI + onestitate + următorul rs liber)
+  → DONE-nnn în docs/LOOP.md + rând în docs/INVENTAR-RS.md
+  → catalog vN.NN în site/catalog.html citând MERGE-ul cel mai nou de pe
+    main (verifică cu bench/verify_changelog.py)
 ```
 
-Reguli care nu se incalca:
-- Kernel-ul Rust e **pur**: primeste primitive si buffere, nu atinge
-  obiecte Java. Un `JNIEnv` tinut peste un tick e un crash care apare
-  peste trei zile.
-- Pin-urile pe `GetPrimitiveArrayCritical` sunt interzise in sloturile
-  critice 222/223 -- un test le prinde (`verify_arg_counts.py`,
-  `stove_so_probe.c`).
-- Orice kernel nou are nevoie de un **test de echivalenta** cu varianta
-  Java inainte de unul de viteza. `long_map` a fost mai lent si a fost
-  scos din productie exact asa.
+Verificări locale obligatorii înainte de push (javac nu există local):
+`python3 bench/verify_changelog.py` · `python3 bench/verify_jni_names.py` ·
+`python3 tools/ci/verify_arg_counts.py` · `python3 tools/ci/verify_mixin_sources.py`
+· `python3 tools/ci/caveman_lint.py` · balance-braces pe orice Java/Rust nou.
 
-## Ce urmeaza, in ordine de valoare
+## METODA (cea care producea piese la primul tir)
 
-1. **Masura costul puntii.** A/B pe acelasi jar: cu `plugins/`, fara.
-   Alt port (25599), lumea live neatinsa. Cifra nu exista in proiect.
-2. **Cablaza `hashmap.getNode`** (3.15%) -- al doilea hotspot, fara
-   oracol complicat: e o structura de date, nu generare de lume.
-3. **Soak de 24h cu jucatori.** `bench/history/runs.tsv` e gol. Fara el,
-   "creste performanta pe zi" nu are baza de comparatie.
-4. **Abia apoi** `worldgen_noise`, si numai cu vectori de referinta.
+1. **Simulează înainte de port**: algoritmul în Python (port identic) +
+   oracle independent (ex. Dijkstra pt A*) pe griduri seedate — bug-urile de
+   logică se prind LOCAL, nu pe CI (ex. euristica octile inconsistentă =
+   plan 260 vs optim 252, prins înainte de Rust).
+2. **Un singur tir CI**: toate verificațiile locale înainte de push;
+   testele au mesaj unic pe fiecare aserțiune (CI numește exact testul picat).
+3. **Census + licențe**: înainte de a scrie ceva, caută în census-ul de
+   53+ proiecte Rust×MC (docs/study/) cine a făcut-o CEL MAI BINE și cu ce
+   licență: **permisiv (MIT/Apache/MPL) = cod luat, atribuit**; **GPL/AGPL/
+   ARR/no-license = doar ideea, reimplementată curat**. Sursă mai bună apare
+   → swap imediat, cifrele vechi rămân în BENCH-INDEX (istoric onest).
+4. **Fail-open totul**: kernel panic / native lipsă / rc negativ → Java
+   continuă vanilla; nimic nu poate cădea serverul din cauza noastră.
+5. **Zero-alloc pe calea fierbinte**: buffer-e fixe sau reutilizate;
+   gc_free pool de producție (8 MiB) armat la boot.
+6. **Refmap SRG**: orice mixin cu `method="..."` de MCP trebuie mapat în
+   gen_refmap (runtime = SRG: ex. ServerChunkProvider.tick =
+   `func_217207_a`); `method="tick"` fără refmap = **no-op silentios**.
+   După orice editare a tabelei: `python3 bench/mixin/gen_refmap.py`.
 
-## Cum se lucreaza aici
+## CE NU SE FACE
 
-- Orice cifra vine dintr-un log din `bench/live/`. Cifrele locale
-  imbatranesc; adevarul e in CI, pe hardware-ul owner-ului.
-- Cand un pas esueaza, **motivul se scrie intr-un fisier din repo**
-  (`BUILD-FAILED.md`, `WHY-NOT-DONE.md`), nu doar in log. `gh run view
-  --log` a dat gol de patru ori pe repo-ul asta.
-- Un contor numara **ce a ajuns**, nu ce s-a incercat. Prima versiune a
-  raportat "14 pluginuri" in timp ce serverul raporta "Loaded 0".
-- `*.jar` e in `.gitignore`, cu o exceptie pentru pluginurile de server.
-  Orice lucru de care depinde un build trebuie sa fie in git sau sa aiba
-  un URL cu hash. A fost greseala repetata de doua ori.
-- Nu se pune nimic live pana nu se vede in log ca functioneaza.
+- Nimic din 0 dacă există ceva mai bun făcut de alții (ia cod/idee din census).
+- Nu ștergi — **înlocuiești cu ceva mai bun** (excepții: ce a ordonat ownerul).
+- Nu repeta rezultatul turei trecute — fiecare tură = ceva NOU cu număr nou.
+- Nu atinge lane-ul altui agent (verifică ce fișiere modifică înainte de a
+  lucra; worktree separat din /tmp).
+- Nu amesteca strategii: un singur body per piesă, nu „oblețe/salată".
+
+## COADA CURENTĂ (în ordinea randamentului — rs liber = vezi INVENTAR)
+
+1. **FAZA 2 tracker** — hot-path tracking pe datele V4 reale (chunkX/Z =
+   field_70176_ah/aj, holder func_219298_c, access$500→func_219215_b) +
+   consumatorii pool-ului gc_free
+2. **ai_decide call-site** — mobii reali pe A* (Navigator SRG; kernelul gata)
+3. **worldgen clean-room** — swap-ul GPL→Perlin public-domain (rs-118 legacy
+   are rezultatele validate: 80/80 client-side)
+4. **plugin host v2** — ABI C (stive 16 MiB, -Xrs, libjsig — intel open-bukkit-layer)
+5. **endurance 24h + A/B 2000 boți** — dovezile finale (runner CI)
+6. **light consolidare** + decizia AFK (kernel sau EssentialsX, o singură regulă)
+
+## RĂSPUNSUL LA OWNER (stilul obligatoriu)
+
+- Română, scurt, cifre în față, fiecare cifră cu run/receipt deschis.
+- „Mină de aur" la descoperiri reale; „nemăsurat" unde nu ai dovadă.
+- Verdict final pe linia: `Goal check: <pas> servește <A-E> pentru că <motiv>`
+  (A = perf/lagență, B = motor Rust complet, C = capacități/24h, D = public,
+  E = onestitate/verificabil).

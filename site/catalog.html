@@ -409,10 +409,11 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 52 de versiuni.
+      are 53 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-66a74e9">v0.61 — rs-250: RS-INDEX (rs-1..249, o linie fiecare) + PROMPT-AGENT (protocolul pentru alți agenți)</a></li>
       <li><a href="#rel-0ae6d83">v0.60 — rs-249: AUDIT BEST-OF-BREED — verdict 1-la-1 pe cei 31 de kerneli (27 KEEP, 2 SWAP în coadă, 1 decizie owner)</a></li>
       <li><a href="#rel-46c9527">v0.59 — rs-248: ai_decide v2 — kernelul A* real (parity oracle + dominanță expansions, boot-exerciser)</a></li>
       <li><a href="#rel-91215e9">v0.58 — rs-247: TOTUL în 1 (pagina master pe înțelesul tuturor) + rândurile stricate din README reparate</a></li>
@@ -459,6 +460,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-66a74e9">
+        <span>v0.61</span>
+        <b>rs-250: RS-INDEX — fiecare pas rs-1..249 pe o linie (10 ere, receipts #68 + git log + releases ca sursă) + PROMPT-AGENT — protocolul complet pentru alți agenți (regula absolută inclusă)</b>
+        <code>66a74e9</code>
+      </a>
       <a class="cl-card" href="#rel-0ae6d83">
         <span>v0.60</span>
         <b>rs-249: AUDIT BEST-OF-BREED — fiecare kernel vs cel mai bun din census (53 proiecte): 27 KEEP, odonate găsite onest (worldgen GPL carantinat → clean-room, light dublet intern → consolidare, afk_idle dublet extern → decizie owner), regula de aur scrisă</b>
@@ -774,6 +780,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-66a74e9" data-commit="66a74e9" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.61</span>
+        <h3>rs-250 — cererea ownerului „fiecare tag rs de la 1 la ultimul + release cu toate + prompt pentru alți agenți": docs/RS-INDEX.md (249 de pași pe 10 ere, fiecare cu ce face / ce a înlocuit / ce e nou, sursă = receipts #68 + git log + releases, 235/249 acoperite direct, 15 marcate onest „neasignat") + docs/PROMPT-AGENT.md (GOAL locked, REGULA ABSOLUTĂ, disciplina rs, metoda, coada, stilul răspunsului cu Goal check).</h3>
+        <code class="rel-sha">66a74e9</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-250</code>: <code>docs/RS-INDEX.md</code> + <code>docs/PROMPT-AGENT.md</code> + ledger</li>
+        <li><span class="tag note">onest</span>: nimic șters — „scoți ce nu e nevoie" rămâne în coadă cu măsurătoare (worldgen GPL carantinat, light consolidare)</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-0ae6d83" data-commit="0ae6d83" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.60</span>
