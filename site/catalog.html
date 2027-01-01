@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-4a3d65f">v0.72 — rs-254h: diagnostic OOM/memorie/log + live-update verifică doar linii NOI la boot (fals pozitiv „Done” din boot-ul vechi)</a></li>
       <li><a href="#rel-5228061">v0.71 — rs-254g: live-join-test — login real 1.16.5 prin gate și direct pe backend, fără oprire</a></li>
       <li><a href="#rel-f07be04">v0.70 — rs-254f: gate-restart — repornește DOAR gate-ul de pe 25574 (confirmare tastată, verificare locală și publică)</a></li>
       <li><a href="#rel-d43e7fc">v0.69 — rs-254e: live-diag — diagnostic READ-ONLY al gate-ului public (ss, log, ping local și public)</a></li>
@@ -470,6 +471,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-4a3d65f">
+        <span>v0.72</span>
+        <b>rs-254h diagnostic memorie/OOM + corectură verificare boot</b>
+        <code>4a3d65f</code>
+      </a>
       <a class="cl-card" href="#rel-5228061">
         <span>v0.71</span>
         <b>rs-254g live-join-test — bot real care se loghează pe serverul live</b>
@@ -840,6 +846,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-4a3d65f" data-commit="4a3d65f" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.72</span>
+        <h3>rs-254h — diagnostic read-only extins (memorie, OOM, RSS procese, log de oprire) și corectură la update: verificarea de boot numără doar liniile noi din log, ca să nu ia „Done” dintr-un boot vechi. Serverul a căzut după update dintr-o cauză încă nedovedită.</h3>
+        <code class="rel-sha">4a3d65f</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-254h</code>: live-diag extins (READ-ONLY)</li>
+        <li><span class="tag fix">reparat</span>: live-update, verificarea de boot ignoră „Done” din boot-urile vechi</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-5228061" data-commit="5228061" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.71</span>
