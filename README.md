@@ -24,6 +24,8 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 **Motor Rust pur (OxiMC + ping gate) · 31 kerneluri în workspace · paritate vs oracle pe fiecare**
 **+ hibridul jar `oxihybrid-core` cu 19 biblioteci native (lane paralel, agentul-2)**
 
+👉 **TOTUL într-o singură pagină, pe înțelesul tuturor:** [docs/TOTUL-IN-1.md](docs/TOTUL-IN-1.md) — numerele mari, schița, kernelii pe grupe, istoria zi cu zi, cum verifici orice rând.
+
 ## Pornire în 30 de secunde (totul e gata ambalat)
 
 1. Descarcă release-ul **[`versiunea-finala-1.0`](https://github.com/Game-Nation/horasio/releases/tag/versiunea-finala-1.0)** — tot serverul în 1 arhivă: jar + mods + pluginuri + poartă Rust + kit de deploy.
@@ -46,7 +48,7 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 | Feedback la lovitură | **0.12–0.38 ms** | delay vizibil (clase raportate) | sub-ms garantat | rs-61 |
 | RAM la 100 jucători | **6.9 MB** | 3826 MB | **~590× mai puțin** | rs-35 |
 | RAM la odihnă | **3–4 MB** (mallopt+trim) | GB | — | rs-61 |
-| Cost per jucător adăugat | **0.162 MB · 0.042% CPU** (scade monoton) | — | 5 consumă ca 1 | rs-35/58 |
+| Cost per jucător adăugat | **0.162 MB · 0.042% CPU** (scade monoton) | — | 5 jucători consumă cât 1 | rs-35/58 |
 | Chunk salvat/încărcat | **byte-identic** după kill -9 (Anvil în Rust) | — | fără pierdere | rs-58 |
 | Streaming la mers | chunks la cerere, CPU <10% | TPS 5 la explorare | clasa rezolvată | rs-61 |
 | Sisteme la join | **4 write-syscalls** (batch Valence-style) | ~106 | **26×** | rs-58 |
@@ -189,9 +191,8 @@ ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 | Frame-cache SharedFrames (harvested din horizon) în `packet_zlib` | 1×deflate + N×(hash+memcmp+memcpy) la broadcast; 5 teste bit-parity | [50795707612](https://github.com/Game-Nation/horasio/actions/runs/50795707612) |
 | Toate suitele Rust | 20 kerneluri, `test result: ok`, zero upcall `Call*Method` (R-700) | [kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml) |
 | Mohist 1.16.5 swap (item7m) — build oficial, sha256 verificat | build **362**, 8 704 146 B, `fbc20c8f…` | [50812929768](https://github.com/Game-Nation/horasio/actions/runs/50812929768) |
-
 | **Release-ul `joc-20261223-1912`** — jarul complet cu toți kernelii Rust + poarta ASM, publicat pe GitHub | `oxihybrid-core-0.1.0.jar` **17 417 079 B** + sha256 | [release](https://github.com/Game-Nation/horasio/releases/tag/joc-20261223-1912) |
-| **ISTORIC: Mohist + rust = cel mai bun build AL ATUNCEI** (rețeta v7; AZI stack-ul câștigător = **Arclight + rust**, dovedit cu pachetul ownerului: boot 68s/100 boti, probes verzi) | **100/100 de6 ori** (hold #665/#668/#674), CPU25%, boot78s, login med4.1s | [674](https://github.com/Game-Nation/horasio/actions) + `docs/RUST-STATUS.md` §E |
+| **ISTORIC: Mohist + rust = cel mai bun build AL ATUNCEI** (rețeta v7; AZI stack-ul câștigător = **Arclight + rust**, dovedit cu pachetul ownerului: boot 68s/100 boti, probes verzi) | **100/100 de 6 ori** (hold #665/#668/#674), CPU 25%, boot 78 s, login med 4.1 s | [674](https://github.com/Game-Nation/horasio/actions) + `docs/RUST-STATUS.md` §E |
 | **Serverul live stă pornit singur** (cron resurrect + autoprotectie) | `169.58.65.236:25574`, `Done=yes`, watchdog da | runurile live n=39/n=49 |
 
 **Ce NU e dovedit încă:** un câștig de tick atribuit kernelurilor pe hold-ul complet
