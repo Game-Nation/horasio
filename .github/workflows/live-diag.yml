@@ -41,6 +41,20 @@ jobs:
           echo "::notice title=log-stop::$(grep -niE 'stopping server|watchdog|Stopping|shutting down|Exception in|FATAL' $L 2>/dev/null | tail -6 | tr -d '\033' | cut -c1-200 | tr '\n' '|')"
           echo "::notice title=log-end::$(tail -6 $L 2>/dev/null | tr -d '\033' | cut -c1-200 | tr '\n' '|')"
 
+      - name: crash report and the lines before the crash
+        run: |
+          set +e
+          C=$(ls -t $HOME/live-server/crash-reports/*.txt 2>/dev/null | head -1)
+          echo "::notice title=crash-file::$C"
+          if [ -n "$C" ]; then
+            echo "::notice title=crash-desc::$(grep -m4 -E 'Description|Caused by|Exception' "$C" | cut -c1-260 | tr '\n' '|')"
+            echo "::notice title=crash-stack::$(grep -m14 -E '^[[:space:]]+at |Caused by' "$C" | tr -s ' ' | cut -c1-200 | tr '\n' '|')"
+          fi
+          L=$(grep -n 'Preparing crash report' $HOME/live-server/live.log | tail -1 | cut -d: -f1)
+          if [ -n "$L" ]; then
+            echo "::notice title=before-crash::$(sed -n "$((L-80)),$((L))p" $HOME/live-server/live.log | tr -d '\033' | grep -E 'WARN|ERROR|Exception|Caused|logged in|lost connection|OxiBot|Bot' | cut -c1-220 | tail -12 | tr '\n' '|' | cut -c1-1300)"
+          fi
+
       - name: gate log tail
         run: |
           set +e
