@@ -93,6 +93,7 @@ jobs:
             for N in $ALL; do
               if grep -rqa "$N" /tmp/mc 2>/dev/null; then OK=$((OK+1)); else MISS="$MISS $N"; fi
             done
+            echo "::notice title=scan-sanity::classes=$(find /tmp/mc -name '*.class' | wc -l) entityEntity=$(find /tmp/mc -name 'Entity.class' | head -1) jarEntries=$(unzip -l "$MJ" | grep -c 'net/minecraft/entity/.*\.class') getX=$(grep -rla func_226277_ct_ /tmp/mc | wc -l) getY=$(grep -rla func_226278_cy_ /tmp/mc | wc -l) getZ=$(grep -rla func_226281_cx_ /tmp/mc | wc -l) getPlayers=$(grep -rla func_73033_a /tmp/mc | wc -l) unzipRC=$?"
             echo "::notice title=mixin-names-ok::$OK found"
             echo "::notice title=mixin-names-MISSING::${MISS:-none}"
           fi
