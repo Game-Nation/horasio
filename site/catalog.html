@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-f3f0282">v0.67 — rs-254c: live-update — backup tolerant la tar (fișiere schimbate în timp ce serverul rulează) + al doilea backup după oprire</a></li>
       <li><a href="#rel-3f6320b">v0.66 — rs-254b: live-update — workflow manual sigur pentru update (backup întâi, oprește doar procesul nostru, rollback)</a></li>
       <li><a href="#rel-f5983be">v0.65 — rs-254: CI unblock — mod jar green again (rustup + actions/cache instead of blocked third-party actions)</a></li>
       <li><a href="#rel-901c3e6">v0.64 — rs-253 worldgen clean-room — GPL kernel out, clean-room Perlin is the active worldgen, worldgen_bench performance benchmark</a></li>
@@ -465,6 +466,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-f3f0282">
+        <span>v0.67</span>
+        <b>rs-254c live-update — backup corectat (prima rulare a căzut la pasul backup, nimic oprit)</b>
+        <code>f3f0282</code>
+      </a>
       <a class="cl-card" href="#rel-3f6320b">
         <span>v0.66</span>
         <b>rs-254b live-update — update sigur al serverului (backup, doar procesul nostru, rollback)</b>
@@ -810,6 +816,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-f3f0282" data-commit="f3f0282" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.67</span>
+        <h3>rs-254c live-update — prima rulare (53143357490) a căzut la pasul backup înainte de orice oprire. tar întoarce 1 când un fișier se schimbă în timpul arhivării (normal pe un server pornit); acum e tolerat, iar după oprire se face un al doilea backup al lumii liniștite.</h3>
+        <code class="rel-sha">f3f0282</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-254c</code>: backup tolerant + backup2 după oprire</li>
+        <li><span class="tag note">dovadă</span>: 53143357490 failure la pasul backup, serverul neoprit</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-3f6320b" data-commit="3f6320b" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.66</span>
