@@ -227,7 +227,7 @@ def fetch_release_asset(tag: str, name: str, target: Path) -> str:
     import urllib.request
     api = f"https://api.github.com/repos/{os.environ.get('GH_REPO', 'Game-Nation/horasio')}/releases/tags/{tag}"
     req = urllib.request.Request(api, headers={
-        "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+        **_gh_auth(),
         "Accept": "application/vnd.github+json",
     })
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -237,7 +237,7 @@ def fetch_release_asset(tag: str, name: str, target: Path) -> str:
         raise SystemExit(f"release {tag}: asset {name} not found")
     target.parent.mkdir(parents=True, exist_ok=True)
     req2 = urllib.request.Request(asset["url"], headers={
-        "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+        **_gh_auth(),
         "Accept": "application/octet-stream",
     })
     tmp = target.with_suffix(target.suffix + ".tmp")
@@ -328,6 +328,17 @@ def plugins_from_modlist(path: Path) -> list[tuple[str, str]]:
     return out
 
 
+def _gh_auth():
+    """Header de autorizare doar cand exista un token.
+
+    `Authorization: token ` cu valoare goala e refuzat cu 401, iar in rapoarte
+    401 arata la fel ca „secretul lipseste”. Jarii de pe un release public nu
+    au nevoie de nici un token, deci lipseste capul cu desavarsire.
+    """
+    tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
+    return {"Authorization": "token " + tok} if tok else {}
+
+
 def cmd_check(a) -> int:
     """Validate the lists against the pack without touching the network.
 
@@ -382,7 +393,7 @@ def cmd_fetch_release(a) -> int:
     dest.mkdir(parents=True, exist_ok=True)
     api = f"https://api.github.com/repos/{os.environ.get('GH_REPO', 'Game-Nation/horasio')}/releases/tags/{tag}"
     req = urllib.request.Request(api, headers={
-        "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+        **_gh_auth(),
         "Accept": "application/vnd.github+json",
     })
     with urllib.request.urlopen(req, timeout=60) as r:
@@ -397,7 +408,7 @@ def cmd_fetch_release(a) -> int:
             got += 1
             continue
         req2 = urllib.request.Request(asset["url"], headers={
-            "Authorization": f"token {os.environ.get('GH_TOKEN', '')}",
+            **_gh_auth(),
             "Accept": "application/octet-stream",
         })
         tmp = target.with_suffix(target.suffix + ".tmp")
