@@ -234,6 +234,19 @@ public final class NativeLibrary {
     public static native int aiDecideAll(int[] dist2, byte[] flags, int[] ids,
                                          long tick, byte[] out, int n);
 
+    // THE A* PATH KERNEL (rs-248, ai_decide v2; idea + approach TickRust
+    // (MIT), bounded zero-alloc single-direction here): grid in — 0 =
+    // walkable, != 0 blocked; coords = {sx, sy, tx, ty} 0-based; integer
+    // costs 10 straight / 14 diagonal, no corner cutting; h = max(dx,dy)*10
+    // (consistent under the corner rule — octile settled non-optimal nodes
+    // in simulation, see path.rs). out: packed node indices (y*w+x), start
+    // first. Returns the node count (> 0); negative = Java paths for itself:
+    // ERR_LEN (-1) bad args, AI_ASTAR_ERR_NO_PATH (-4) unreachable,
+    // AI_ASTAR_ERR_BOUNDS (-5) grid > 4096 cells.
+    public static final int AI_ASTAR_ERR_NO_PATH = -4;
+    public static final int AI_ASTAR_ERR_BOUNDS = -5;
+    public static native int aiAstarPlan(int[] grid, int[] coords, int[] out, int w, int h);
+
     // THE PHYSICS DECISION KERNEL (#28, Paper-style "skip sleeping entities",
     // batched): flags in — 1 onGround, 2 velocity-0, 4 hurt(never sleeps),
     // 8 in fluid(never), 16 ridden(never), 32 far; asleepFor kept by Java

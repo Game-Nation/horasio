@@ -148,3 +148,8 @@ mod tests {
 /// into the `cdylib`; without this line the file is dead text and the `.so`
 /// exports nothing the JVM can bind to (the spatial_hash lesson).
 pub mod jni;
+
+/// The A* path planner (rs-248, kernel v2): the mobs the decision marks
+/// PATH_NOW get a real plan, not just a bit. Same house rules — integers
+/// in, packed indices out, zero allocation, fail-open on every bound.
+pub mod path;
