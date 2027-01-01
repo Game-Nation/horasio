@@ -56,8 +56,8 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 | **Scriere confirmată de server** | **place 100% confirmat (35/35), p50 = 2.0–2.5 ms, p95 = 10–15 ms; dig failed=0** — probes pe jarul cu 19 mods + pluginuri | — | sub-imperceptibil | [run 52419968643](https://github.com/Game-Nation/horasio/actions/runs/52419968643), tag `probe-final-20261229` |
 | **Multiversion la poartă** | clienți 1.12.1–1.16.4 → limbo politicos; 1.16.5 direct; viitoare = kick curat | o singură versiune | unic | kernel #29, rs-179 |
 
-**Status: ~99.9% funcțional** — 29 kerneluri Rust în workspace, fiecare cu CI verde; census
-Rust-MC închis 100% (23/23 proiecte; cod adaptat în stilul propriu: Valence batching,
+**Status: ~99.9% funcțional** — 31 kerneluri Rust în workspace, fiecare cu CI verde; census
+Rust-MC 53 proiecte cu licențe via API (rs-234/235; Valence batching,
 FerrumC palette, PicoLimbo limbo+multiversion, MCHPRS redstone; în coadă: Soulshale WASM v2;
 idei: horizon-ctl bot, minisign releases, gate router, event-guard). Botii de experimente au
 găsit și am rezolvat 3 buguri reale (ID-uri remapate modded, stopper, bigint) — dovezile în
@@ -73,15 +73,15 @@ găsit și am rezolvat 3 buguri reale (ID-uri remapate modded, stopper, bigint) 
 | Redstone (motor) | MCHPRS (MIT) | LIVE — paleta REALĂ din rs-243 (#298) |
 | AI + Fizică (decizii) | Pufferfish-idei (sleeping entities, dab) | **LIVE** (call-site-uri, hold 200 boti p99 21ms) |
 | NBT validation | tehnică tape (simdnbt = nightly-only → clean-room stable + fuzz 20k) | **LIVE** (#30) |
-| Plugin bus / WASM v2 | Soulshale (Apache) + **Qexed (MIT: fuel/epoch, capabilities, hot-reload)** + Pumpkin (GPL, idees) | în coadă |
-| Event bus nativ | **ember (MIT: stable C ABI, priorități, panic-isolation per mod)** | în coadă |
+| Plugin bus | Soulshale (Apache) + **Qexed (MIT: fuel/epoch, capabilities)** + ember (MIT: C ABI, panic-isolation) | **LIVE** (PluginGate rs-208; WASM v2 + host v2 în coadă) |
+| Event bus nativ | **ember (MIT: stable C ABI, priorități)** | **LIVE** prin plugin_bus; priorități extinse în coadă |
 | Poartă/limbo router | Infrarust (AGPL, idees-only) | în coadă |
 | Boti de test | mineflayer + protocol raw (idee horizon-ctl, LGPL) | **LIVE** |
 | Lumina | Starlight (LGPL, idees-only) | **LIVE** (#23) |
 
 ## Din ce ne „tragem" — 3 straturi clare (nu din Mohist!)
 
-1. **Codul nostru (cea mai mare parte)**: 29 kerneluri Rust, jarul `oxihybrid-core`, poarta
+1. **Codul nostru (cea mai mare parte)**: 31 kerneluri Rust, jarul `oxihybrid-core`, poarta
    Rust, limbo, multiversion, probes — scrise de noi sau adaptate din surse permisive
    (Valence/FerrumC/PicoLimbo/MCHPRS/Qexed/ember — fiecare atribuită mai sus și în cod).
 2. **Baza hibridă (schimbabilă, NU codul nostru)**: shell-ul care încarcă modurile tale —
@@ -106,7 +106,7 @@ Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 | **/spawn nativ** (bucata EssentialsSpawn pe motor) | 0x35 PRIMIT pe fir | [52167183606](https://github.com/Game-Nation/horasio/actions/runs/52167183606) |
 | **Setul final de pluginuri**: 76 → **49 jars**, zero duplicate, zero lag-audit (12 clase, fiecare cu plugin+motor) | docs/PLUGIN-SET-RP.md, docs/PLUGIN-PACK-DECISION.md, docs/LAG-AUDIT.md | rs-88..91 |
 | **Adăugate big-league**: FAWE, CoreProtect, DiscordSRV, Plan, Jobs Reborn + AutoPickup | docs/PLUGIN-FINAL.md | rs-81 |
-| **Baza hibridă AZI: Arclight 1.16.5 + jarul nostru** (29 kerneluri; pluginuri enable din log; probes confirmate) — Mohist vs CatServer a fost doar DECIZIA ISTORICĂ D-012 (ambele îndepărtate de bench-ul nostru) | docs/DECIZIE-FINALA.md, docs/PROVEN-SCARA-2026-12-29.md | rs-104+ |
+| **Baza hibridă AZI: Arclight 1.16.5 + jarul nostru** (31 kerneli; pluginuri enable din log; probes confirmate) — Mohist vs CatServer a fost doar DECIZIA ISTORICĂ D-012 (ambele îndepărtate de bench-ul nostru) | docs/DECIZIE-FINALA.md, docs/PROVEN-SCARA-2026-12-29.md | rs-104+ |
 | **Live 169.58.65.236:25574 DESCHIS** — JVM hibrid 1.16.5 + agentul nostru `oxihybrid-core` (baza: Arclight 1.0.25, migrarea de pe Mohist-legacy = recomandată, DECIZIE-FINALA §UPDATE) | recon pe runner | rs-96..102 |
 | **Motorul pur oximc = cel mai light**: 3–5 MB total, LEAK +0.012 MB/ciclu (best), CURVE 0.111 MB/cap | vs Mohist 3826 MB | rs-79/105 |
 
@@ -139,7 +139,7 @@ Ownerul a dat voie să iem cod de la proiectele Rust; numele lor rămân în rep
 - **[Valence](https://github.com/valence-rs/valence)** (MIT) — pattern-ul de batching al writerului (1 syscall la join)
 - **[FerrumC](https://github.com/Sewer56/ferrumc)** (MIT) — zero-alloc buffer reuse, stilul de store
 - **[Horizon / pirut](https://github.com/pirut)** (MIT) — zlib-rs + frame cache + contractul de reset
-- **census 23/23 proiecte MC-Rust + ForgeRust** — studiul complet: [docs/study/rust-mc-census-2026.md](docs/study/rust-mc-census-2026.md), [docs/study/RUST-ONE.md](docs/study/RUST-ONE.md)
+- **census 53 proiecte Rust×MC cu licențe verificate via API + ForgeRust decompilat** — studiul complet: [docs/study/rust-mc-census-2026.md](docs/study/rust-mc-census-2026.md), [docs/study/RUST-ONE.md](docs/study/RUST-ONE.md)
 
 Fiecare linie luată e atribuită în comment la locul ei în cod. Restul e reimplementat.
 
@@ -189,7 +189,7 @@ ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 | A/B mod jar vs stock, 100 boti, sub proxy-compress | **tick p50 −50% (0.929 vs 1.874 ms), CPU −16%, boot −32%** | [50489938059](https://github.com/Game-Nation/horasio/actions/runs/50489938059) |
 | SIMD (SSE2) în kernelul de culling — identic bit-cu-bit cu vanilla | **14.48 → 3.80 ns/box = 3.81×** (clippy 0/0) | [50795707612](https://github.com/Game-Nation/horasio/actions/runs/50795707612) |
 | Frame-cache SharedFrames (harvested din horizon) în `packet_zlib` | 1×deflate + N×(hash+memcmp+memcpy) la broadcast; 5 teste bit-parity | [50795707612](https://github.com/Game-Nation/horasio/actions/runs/50795707612) |
-| Toate suitele Rust | 20 kerneluri, `test result: ok`, zero upcall `Call*Method` (R-700) | [kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml) |
+| Toate suitele Rust | 31 kerneluri, `test result: ok`, zero upcall `Call*Method` (R-700) | [kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml) |
 | Mohist 1.16.5 swap (item7m) — build oficial, sha256 verificat | build **362**, 8 704 146 B, `fbc20c8f…` | [50812929768](https://github.com/Game-Nation/horasio/actions/runs/50812929768) |
 | **Release-ul `joc-20261223-1912`** — jarul complet cu toți kernelii Rust + poarta ASM, publicat pe GitHub | `oxihybrid-core-0.1.0.jar` **17 417 079 B** + sha256 | [release](https://github.com/Game-Nation/horasio/releases/tag/joc-20261223-1912) |
 | **ISTORIC: Mohist + rust = cel mai bun build AL ATUNCEI** (rețeta v7; AZI stack-ul câștigător = **Arclight + rust**, dovedit cu pachetul ownerului: boot 68s/100 boti, probes verzi) | **100/100 de 6 ori** (hold #665/#668/#674), CPU 25%, boot 78 s, login med 4.1 s | [674](https://github.com/Game-Nation/horasio/actions) + `docs/RUST-STATUS.md` §E |
@@ -210,13 +210,15 @@ extrasă: `NoSuchMethodError: ImmutableMap.toImmutableMap`, bisect pornit).
 | afk_idle | decizia AFK în 1 apel JNI/tick | **LIVE în jar** | self-test boot |
 | net_stage | staging bytes | **LIVE în jar** | −47% mem/tick |
 | static_store | store pe off-heap | **LIVE în jar** | self-test boot |
-| cramming | maxPlayersPerTick | măsurat 14ms→0.03ms | SRG-blocked la call-site |
-| tracker_delta | batch per-tracker | măsurat 4.3–5.1× | gate ASM pus (faza 1) |
+| cramming | maxPlayersPerTick | **WIRAT FAZA 2** (rs-206: lotul real) | măsurat 14ms→0.03ms |
+| tracker_delta | batch per-tracker | **FAZA 1 live** (receipts, rs-205) | 4.3–5.1×; FAZA 2 flip în coadă |
 | light_pool | propagare lumină/sectiune | **în jar + boot-proof** | 1.47 ms/tick, 2.05× |
 | section_arena | off-heap arena | **în jar + boot-proof** | 2.80–2.87× vs heap |
 | palette_codec | codecul 1.16.5 din FerrumC | **în jar + boot-proof** | paritate 4096×7 bitwidths |
 | umbra (SectionShadow) | kernelul citește lumea vie | **în jar** | contoare la primul boot verde |
-| spatial_hash · worldgen_noise · light · long_map · tick_budget · tick_loop · packet_admit · clumps_xp · stove_cook | compilate, nefire | COMPILED | cargo test ✓ |
+| long_map · packet_admit · clumps_xp · stove_cook · tick_budget · tick_loop | wirate/compilate | **LIVE sau exerciser la boot** (rs-211..235) | cargo test ✓ |
+| spatial_hash · heightmap_codec · host | compilate, call-site în coadă | COMPILED | cargo test ✓ |
+| worldgen_noise · light | swap/consolidare în coadă (audit rs-249) | CARANTINAT / FALLBACK | audit 1-la-1 |
 
 ## Arhitectura
 
@@ -230,12 +232,13 @@ hibrid 1.16.5  ──  oxihybrid / arclight / mohist / forge / catserver
 mods/oxihybrid-core  ──  mixin hooks (PacketCompressHook, CullHook, …)
         │                o singură traversare JNI pe pachet/tick
         ▼
-native/kernels/* (Rust, MIT)  ——  20 kerneluri:
-   packet_zlib (deflate + frame-cache) · entity_cull (SSE2) ·
-   cramming (14 ms → 0.03 ms) · net_stage (−47%/72% memorie per-tick) ·
-   light_pool (1.47 ms/tick, în jar cu boot-proof) · section_arena (2.80×) ·
-   palette_codec (codecul 1.16.5 din FerrumC MIT) · spatial_hash ·
-   worldgen_noise · light · …
+native/kernels/* (Rust, MIT)  ——  31 kerneli (grupele complete în docs/RUST-PE-SCURT.md):
+   LIVE: packet_zlib (5.24×) · entity_cull (SSE2 3.81×) · long_map · clumps_xp ·
+   tracker_delta (4.3–5.1×) · packet_admit · net_stage (−47%) · gc_free (8 MiB) ·
+   WIRAT: ai_decide + A* (rs-248) · physics · hoppers · cramming (0.03 ms) ·
+   stove_cook · afk_idle · plugin_bus · DATE REALE: redstone (paleta reală, rs-243) ·
+   multiversion (handshake, rs-244) · nbt_tape · limbo · COMPILATE: light_full (12–28×) ·
+   section_arena (2.80×) · palette_codec · spatial_hash · tick_budget/tick_loop · …
 ```
 
 Măsurătorile de sus vin din **bench hold** cu jucători reali pe aceeași mașină
@@ -257,7 +260,7 @@ o scoate maxim e scos din joc.** azi:
 
 ---
 
-## Studiu: 23/23 proiecte Minecraft-Rust + ForgeRust decompilat
+## Studiu: 53 proiecte Rust×MC (licențe via API) + ForgeRust decompilat
 
 Toate proiectele din cataloagele publice sunt clonate, licențiate și măpuite în
 [`docs/study/`](docs/study/) — inclusiv **ForgeRust decompilat** (jadx 1.5.7,

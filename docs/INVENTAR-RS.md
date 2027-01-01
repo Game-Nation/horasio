@@ -103,6 +103,7 @@ site (site.yml, site-pages.yml, update-about.yml).
 | KERNEL v2 | rs-248 | ai_decide v2: A* real (path.rs) cu h consistenta max(dx,dy)*10 (octile era inconsistenta sub regula de colt — prins prin simulare inainte de port), zero-alloc, export aiAstarPlan + exerciser boot; parity oracle Dijkstra 30 griduri + dominanta expansions pe suma; call-site mobi reali = rs-249 |
 | AUDIT | rs-249 | docs/AUDIT-BEST-OF-BREED.md = verdict 1-la-1 pe cei 31 kerneli vs census 53: 27 KEEP / 2 SWAP coada (worldgen GPL->clean-room, light->light_full consolidare) / 1 decizie owner (afk_idle vs EssentialsX live); clumps_xp curat; regula de aur scrisa |
 | INDEX+PROMPT | rs-250 | docs/RS-INDEX.md = rs-1..249 o linie fiecare (10 ere, 235/249 cu continut, restul neasignat onest) + docs/PROMPT-AGENT.md = protocolul complet pentru alti agenti (regula absoluta inclusa) |
+| README-TRUE-2 | rs-251 | README la adevărul rs-250: 31 kerneli (×3), census 53, cramming WIRAT FAZA 2, tracker FAZA 1 live, COMPILED spart în 3 rânduri reale, plugin bus LIVE, arhitectura cu grupele; pagina principală = 1:1 cu INVENTAR + audit |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |
