@@ -64,14 +64,8 @@ jobs:
       - name: 2. fetch the new hybrid jar from the main build and check it
         run: |
           set -euo pipefail
-          rm -rf /tmp/newjar && mkdir -p /tmp/newjar
-          gh run download "$SRC_RUN" -n oxihybrid-core-jar -D /tmp/newjar
-          JAR=$(find /tmp/newjar -name 'oxihybrid-core*.jar' | head -1)
-          test -n "$JAR" || { echo "::error::no jar in artifact"; exit 1; }
-          SO=$(unzip -l "$JAR" | grep -c '\.so$' || true)
-          test "$SO" -gt 0 || { echo "::error::jar has no native .so"; exit 1; }
-          echo "$JAR" > /tmp/newjar/PATH
-          echo "::notice title=newjar::$JAR sha256=$(sha256sum "$JAR" | cut -c1-16) so=$SO"
+          python3 "$GITHUB_WORKSPACE/scripts/fetch-newjar.py"
+          echo "::notice title=newjar::$(cat /tmp/newjar/PATH)"
 
       - name: 3. stop ONLY our gate and our java (others are not touched)
         run: |
