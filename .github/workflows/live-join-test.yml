@@ -1,0 +1,36 @@
+name: "live-join-test (self-hosted, real login, no kill)"
+
+# A real 1.16.5 login from the VPS runner, through the public gate and directly
+# to the backend. Connects, waits for Join Game, disconnects. Stops nothing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  join:
+    runs-on: self-hosted
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: join via the local gate 25574
+        run: |
+          set +e
+          R=$(JOIN_HOST=127.0.0.1 JOIN_PORT=25574 JOIN_NAME=OxiBotGate timeout 60 python3 scripts/live-join-test.py 2>&1 | tail -3 | tr '\n' '|' | cut -c1-400)
+          echo "::notice title=join-gate-25574::$R"
+
+      - name: join via the public address 25574 (from the runner)
+        run: |
+          set +e
+          R=$(JOIN_HOST=169.58.65.236 JOIN_PORT=25574 JOIN_NAME=OxiBotPub timeout 60 python3 scripts/live-join-test.py 2>&1 | tail -3 | tr '\n' '|' | cut -c1-400)
+          echo "::notice title=join-public-25574::$R"
+
+      - name: join directly to the backend 25575 (bypasses the gate)
+        run: |
+          set +e
+          R=$(JOIN_HOST=127.0.0.1 JOIN_PORT=25575 JOIN_NAME=OxiBotBack timeout 60 python3 scripts/live-join-test.py 2>&1 | tail -3 | tr '\n' '|' | cut -c1-400)
+          echo "::notice title=join-backend-25575::$R"
+          exit 0
