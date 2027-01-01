@@ -26,6 +26,14 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 
 👉 **TOTUL într-o singură pagină, pe înțelesul tuturor:** [docs/TOTUL-IN-1.md](docs/TOTUL-IN-1.md) — numerele mari, schița, kernelii pe grupe, istoria zi cu zi, cum verifici orice rând.
 
+## ⭐ VERSIUNEA FINALĂ PENTRU PLAYERI (2027-01-01, rs-253)
+
+**Aceasta e versiunea care se deschide la playeri.** Cel mai light, rapid și performant server 1.16.5 în Rust, cu maximul de playeri pe host slab — exact promisiunea din scris (mai jos), ținută. **Nu mai adăugăm niciun Rust după asta**; doar proiecte NOI pe viitor pot inspira funcții punctuale (se evaluează pe măsurătoare, niciodată din micie).
+
+- **Cel mai bun din lume pe TOATE căile care ating jucătorul** (docs/AUDIT-BEST-OF-BREED.md, 1-la-1 pe 53 de proiecte): 27/31 kerneli = cel mai bun disponibil (MCHPRS, FerrumC, Valence, PicoLimbo, TickRust, ember/Qexed, zlib-rs — licențe permisive, atribuite). Cele 2 piese din audit cu „swap în coadă" NU stau pe calea playerilor: `worldgen_noise` = kernel GPL carantinat (nu e legat în binarul de producție), `light` = fallback doar pentru teste de paritate (lumina reală merge prin light_pool). Decizia afk (kernel vs EssentialsX) rămâne documentată pentru owner.
+- **Dovada finală cu boți reali**: hold mineflayer + bench parallel pe main (run-uri publice, links în #68).
+- Regula post-final: nimic nu se schimbă fără cifre noi în BENCH-INDEX; fiecare patch viitor = rs + CI verde + receipt, ca până acum.
+
 ## Pornire în 30 de secunde (totul e gata ambalat)
 
 1. Descarcă release-ul **[`versiunea-finala-1.0`](https://github.com/Game-Nation/horasio/releases/tag/versiunea-finala-1.0)** — tot serverul în 1 arhivă: jar + mods + pluginuri + poartă Rust + kit de deploy.

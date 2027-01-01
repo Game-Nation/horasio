@@ -105,6 +105,7 @@ site (site.yml, site-pages.yml, update-about.yml).
 | INDEX+PROMPT | rs-250 | docs/RS-INDEX.md = rs-1..249 o linie fiecare (10 ere, 235/249 cu continut, restul neasignat onest) + docs/PROMPT-AGENT.md = protocolul complet pentru alti agenti (regula absoluta inclusa) |
 | README-TRUE-2 | rs-251 | README la adevărul rs-250: 31 kerneli (×3), census 53, cramming WIRAT FAZA 2, tracker FAZA 1 live, COMPILED spart în 3 rânduri reale, plugin bus LIVE, arhitectura cu grupele; pagina principală = 1:1 cu INVENTAR + audit |
 | FAZA 2 GATE | rs-252 | TrackerSkipGate ASM pe func_219400_b (per-pereche): pairGate skip doar TRACKED+UNCHANGED cu fereastra curata (min 100k perechi, max 1 mismatch/10k), flag OXI_TRACKER_FAZA2 default OFF, fail-open; 6 teste pure (decizie+fereastra+bitset); flip live = boot cu flagul cand receipts arata curat |
+| FINAL | rs-253 | VERSIUNEA FINALĂ pentru playeri: banner README (cel mai bun pe căile care ating jucătorul, onest), regula post-final, testele cu boti reali dispensate pe main (hold mineflayer + bench parallel), release FINAL cu tag dedicat |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |
