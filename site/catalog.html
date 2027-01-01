@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-7499c88">v0.75 — rs-254k: diagnostic read-only al numelor mixin vs serverul care rulează</a></li>
       <li><a href="#rel-d008dea">v0.74 — rs-254j: watchdog nu mai tratează crash-ul (rc=0) ca oprire curată; diagnostic raport crash</a></li>
       <li><a href="#rel-3f6f05e">v0.73 — rs-254i: diagnostic crash — raportul de crash și liniile dinainte (read-only)</a></li>
       <li><a href="#rel-4a3d65f">v0.72 — rs-254h: diagnostic OOM/memorie/log + live-update verifică doar linii NOI la boot (fals pozitiv „Done” din boot-ul vechi)</a></li>
@@ -473,6 +474,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-7499c88">
+        <span>v0.75</span>
+        <b>rs-254k cauza crash-ului: NoSuchMethodError în mixin</b>
+        <code>7499c88</code>
+      </a>
       <a class="cl-card" href="#rel-d008dea">
         <span>v0.74</span>
         <b>rs-254j watchdog: crash nu mai e oprire curată</b>
@@ -858,6 +864,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-7499c88" data-commit="7499c88" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.75</span>
+        <h3>rs-254k — cauza crash-ului (măsurată, nu presupusă): <code>java.lang.NoSuchMethodError: boolean LivingEntity.func_199227_a()</code> în mixin-ul LivingEntityPhysicsMixin. Numele nu există în serverul care rulează. Diagnosticul verifică acum fiecare nume al mixin-ului pe runner, read-only.</h3>
+        <code class="rel-sha">7499c88</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag note">constatat</span>crash-ul din raport: NoSuchMethodError, nu NPE (NPE-ul e doar din descrierea raportului)</li>
+        <li><span class="tag add">adăugat</span>live-diag: verificare read-only a numelor din LivingEntity</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-d008dea" data-commit="d008dea" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.74</span>
