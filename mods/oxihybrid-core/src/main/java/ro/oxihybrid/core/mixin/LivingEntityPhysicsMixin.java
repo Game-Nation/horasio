@@ -18,11 +18,31 @@ import ro.oxihybrid.core.hook.EntityDecideHook;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityPhysicsMixin {
 
+    /**
+     * Names checked against the running server's own classes (live-diag, run
+     * 53167824505): func_199227_a and func_70055_a are NOT in the 1.16.5 server
+     * this mixin runs on. Calling them threw NoSuchMethodError on every travel
+     * tick and crashed the server (rs-254k). The names below are the ones the
+     * server has. The body is also wrapped: any failure here fails open to
+     * vanilla travel, never to a crash.
+     */
+    private static boolean warned;
+
     @Inject(method = "func_213352_e", require = 0, at = @At("HEAD"), cancellable = true)
     private void oxihybrid$decideTravel(final Vector3d travelVector, final CallbackInfo ci) {
-        final LivingEntity self = (LivingEntity) (Object) this;
+        try {
+            decide((LivingEntity) (Object) this, ci);
+        } catch (final Throwable t) {
+            if (!warned) {
+                warned = true;
+                System.err.println("[oxihybrid] physics mixin fail-open to vanilla: " + t);
+            }
+        }
+    }
+
+    private static void decide(final LivingEntity self, final CallbackInfo ci) {
         int flags = EntityDecideHook.PH_FAR; // cleared below when a player is near
-        if (self.func_199227_a()) {
+        if (self.field_70122_E) {
             flags |= EntityDecideHook.PH_ON_GROUND;
         }
         if (self.func_213317_d().lengthSquared() == 0.0D) {
@@ -31,7 +51,7 @@ public abstract class LivingEntityPhysicsMixin {
         if (self.field_70737_aN > 0) {
             flags |= EntityDecideHook.PH_HURT;
         }
-        if (self.func_70055_a()) {
+        if (self.func_70090_H() || self.func_180799_ab()) {
             flags |= EntityDecideHook.PH_IN_FLUID;
         }
         if (self.func_184187_bx()) {

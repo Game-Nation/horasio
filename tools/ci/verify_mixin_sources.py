@@ -332,6 +332,7 @@ public class AxisAlignedBB {
 package net.minecraft.entity;
 
 public class Entity {
+    public boolean field_70122_E;
 }
 """,
     "net/minecraft/util/math/vector/Vector3d.java": """
@@ -369,9 +370,9 @@ public class LivingEntity extends Entity {
     public ServerWorld field_70170_p;
     public void func_85033_bc() { }
     public int field_70737_aN;
-    public boolean func_199227_a() { return true; }
     public Vector3d func_213317_d() { return null; }
-    public boolean func_70055_a() { return false; }
+    public boolean func_70090_H() { return false; }
+    public boolean func_180799_ab() { return false; }
     public boolean func_184187_bx() { return false; }
     public double func_226277_ct_() { return 0.0D; }
     public double func_226278_cy_() { return 0.0D; }
