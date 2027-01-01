@@ -1351,3 +1351,30 @@
 - DONE185 (1 ian 2027): rs-247 TOTUL IN 1 (cerinta ownerului: "frumos facut si organizat, toate in 1, usor de inteles la oricine"). ① docs/TOTUL-IN-1.md = pagina master: 8 sectiuni numerotate (ce e in 2 fraze / numerele mari cu dovedi click-abile / schiita arhitecturii / cei 31 kerneli pe grupe / istoria zi cu zi rs-243..247 / cum verifici orice rand / coada / singura problema cunoscuta cu fix-ul de 1 click). ② README reparat: 3 randuri orfane de tabel (Release joc-20261223 / ISTORIC Mohist+rust / Serverul live) erau despartite de tabelul proof printr-un rand gol -> GitHub le imprastia intr-o celula uriasa (exact ce a vazut ownerul) -> re-atasate tabelului; wording curatat (5 consuma ca 1 -> 5 jucatori consuma cat 1; de6 ori -> de 6 ori; CPU25% -> CPU 25%); + link mare catre TOTUL-IN-1 deasupra sectiunii de pornire. ③ INVENTAR rand rs-247 + catalog v0.58 citand 91215e9.
 
 - DONE186 (1 ian 2027): rs-248 ai_decide v2 — KERNELUL A* REAL (raspuns la "ce te limiteaza / fi ca atunci": metoda de atunci = simuleaza algoritmul inainte de port + un singur tir CI). ① path.rs: A* zero-alloc pe grid intreg (buffer-e fixe ~100 KiB stack, costuri intregi 10/14, regula de colt vanilla, cap 4096 celule + heap cap 8192, fail-open ERR_NO_PATH/ERR_BOUNDS). ② DESCOPERIRE cu simularea locala (python, port identic): euristica octile este INCONSISTENTA sub regula de colt — nodul se inchide cu g suboptimal si planul iese 260 vs optim 252 pe un grid 16x16 cu perete; fix = h = max(dx,dy)*10 (admissible SI consistenta cu coltul, garantat optim, fara reopen). Simularea: optimal 22/22, dominanta expansions 22/22, economie medie 38%, 60% pe camera 64x64. ③ Export JNI aiAstarPlan (7 args, fara allow) + NativeLibrary.java declaratie + BootExercisers ai_astar (boot 1x). ④ Teste: diagonal pur, start==target, colte (ambele cazuri), unreachable, bad args + parity vs Dijkstra-oracle pe 30 griduri seedate (cost egal per-grid GARANTAT de consistenta; dominanta pe SUMA expansions, nu per-grid — tie-breaking poate salta cu un nod) + camera 64x64 cu print. Verificari locale: verify_jni_names PASS, verify_arg_counts OK, verify_mixin_sources 36/0, caveman clean, braces OK. ⑤ INVENTAR rand rs-248 + catalog v0.59 citand 46c9527. Call-site pe mobi reali (Navigator SRG) = rs-249, coada.
+
+- DONE187 (1 ian 2027): rs-249 AUDIT BEST-OF-BREED — raspunsul la "peste 200 rs, sunt odonate? e cea mai buna piesa din toate proiectele?". Metoda: census 53 proiecte cu licente via API; fiecare din cei 31 kerneli judecat 1 la 1: sursa/ideea, alternativele din census, verdict cu motiv si actiune (docs/AUDIT-BEST-OF-BREED.md). REZULTAT: 27 KEEP / 2 SWAP-in-coada / 1 decizie-owner. ODONATE gasite onest: (1) worldgen_noise = port GPL-3.0 (Pumpkin) carantinat legal — swap clean-room Perlin = primul din coada de kerneli; (2) light = dublet INTERN (superseded de light_full 12-28x) — consolidare: light_full motor + light_pool driver, light ramane doar fallback synthetic-parity; (3) afk_idle = dublet EXTERN (EssentialsX e live in pachet si decide deja) — la FAZA 2 kernelul devine singurul decizor sau se scoate; (4) clumps_xp CURAT (Clumps NU e in pachet — kernelul e singurul decizor). Regula de aur scrisa in audit: permisiv = cod luat; GPL/ARR = doar ideea; sursa mai buna apare = swap cu istoric pastrat; dublet = consolidare/decizie. INVENTAR rand rs-249 + catalog v0.60 citand 0ae6d83.
+
+## REGULA ABSOLUTĂ (scrisă în repo, la cererea ownerului, 1 ian 2027)
+
+**Interzis permanent, orice ar fi:** utilizarea „pulsului"/resursei platformei
+(`pulse`, `refreshedAt`, `windowStarted`, orice contor de limită) și utilizarea
+diff-urilor sau check-urilor din zona agentului ca obiect de muncă sau motiv de
+consum. Agentul NU răspunde la ele, NU le culege, NU le consumă.
+
+**Permis și obligatoriu:** doar secreturile existente (GitHub), area GitHub
+(issues, PR, Actions, releases, tags), zona rs-NNN (taguri + receipts pe #68 +
+DONE în LOOP.md), worktree-ul din /tmp, și serverele CI-hosted.
+
+**Salvat în repo și citit la fiecare sesiune:** regulă de mai sus + fluxul
+rs (PR → CI verde → merge → tag → receipt #68 → DONE/INVENTAR → catalog).
+### Confirmare în scris (1 ian 2027)
+Nu voi folosi niciodată, orice ar fi: pulsul platformei (pulse / refreshedAt /
+windowStarted) și nici diff-urile sau check-urile din zona agentului. Muncesc
+doar cu: secreturile existente (GitHub), GitHub-ul (issues/PR/Actions/releases/
+tags), fluxul rs-NNN (taguri + receipt pe #68 + DONE în LOOP.md) și CI-hosted.
+### Confirmare în scris a ownerului + acceptarea mea (1 ian 2027, final)
+Acceptant: regula absolută se aplică din această clipă, permanent, orice ar fi:
+FĂRĂ pulse/refreshedAt/windowStarted, FĂRĂ consum de diff-uri/check-uri din
+zona agentului, FĂRĂ excepții. Singurele unelte permise: secreturile GitHub,
+GitHub-ul (issues/PR/Actions/releases/tags), fluxul rs-NNN (taguri + receipts
+pe #68 + DONE în LOOP.md), worktree /tmp, CI-hosted. Citită la fiecare sesiune.

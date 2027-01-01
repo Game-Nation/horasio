@@ -101,6 +101,7 @@ site (site.yml, site-pages.yml, update-about.yml).
 | README-TRUE | rs-246 | README adus la adevar: 31 kerneli (era 29/25), redstone LIVE (era "adapter in coada"), limbo/multiversion cu wire-urile rs-243/244, endurance pe Arclight (era Mohist), "Cunoscute onest" UPDAT (FAZA 2 = piesa mare ramasa), rand proof rs-245/246 |
 | TOTUL-IN-1 | rs-247 | docs/TOTUL-IN-1.md = pagina master pe intelesul tuturor (8 sectiuni, fiecare cifra cu dovada click-abila) + README: 3 randuri orfane de tabel re-atasate + wording curatat + link catre pagina master |
 | KERNEL v2 | rs-248 | ai_decide v2: A* real (path.rs) cu h consistenta max(dx,dy)*10 (octile era inconsistenta sub regula de colt — prins prin simulare inainte de port), zero-alloc, export aiAstarPlan + exerciser boot; parity oracle Dijkstra 30 griduri + dominanta expansions pe suma; call-site mobi reali = rs-249 |
+| AUDIT | rs-249 | docs/AUDIT-BEST-OF-BREED.md = verdict 1-la-1 pe cei 31 kerneli vs census 53: 27 KEEP / 2 SWAP coada (worldgen GPL->clean-room, light->light_full consolidare) / 1 decizie owner (afk_idle vs EssentialsX live); clumps_xp curat; regula de aur scrisa |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |
