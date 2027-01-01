@@ -99,6 +99,16 @@ public final class BootExercisers {
             byte[] out = new byte[4];
             NativeLibrary.aiDecideAll(dist2, flags, ids, 5L, out, 4);
         });
+        // rs-248: ai_decide v2 — A* plan on an 8x8 open grid (boot 1x).
+        ok += exerciser("ai_astar", () -> {
+            int[] grid = new int[64];
+            int[] coords = {1, 1, 6, 6};
+            int[] out = new int[64];
+            int rc = NativeLibrary.aiAstarPlan(grid, coords, out, 8, 8);
+            if (rc <= 0) {
+                throw new IllegalStateException("ai_astar rc=" + rc);
+            }
+        });
         // rs-233: afk_decide_all.
         ok += exerciser("afk_decide", () -> {
             long[] la = {100L, 200L, 300L, 400L};

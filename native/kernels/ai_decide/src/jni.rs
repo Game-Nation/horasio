@@ -91,3 +91,75 @@ pub unsafe extern "C" fn ohi_ai_decide_all(
     }
     rc
 }
+
+/// FFI: one A* plan over an int grid (rs-248).
+///
+/// `grid` — 0 = walkable, anything else = blocked; `coords` =
+/// `{sx, sy, tx, ty}` 0-based; `out` must hold at least `w * h` ints.
+/// Returns the node count (> 0), or a negative fail-open code: `ERR_LEN`
+/// (-1) bad shape, [`ERR_BOUNDS`] (-5) grid above the cell cap,
+/// `ERR_NO_PATH` (-4) unreachable, `ERR_PANIC` (-3) kernel panicked —
+/// in every negative case Java paths for itself with vanilla.
+///
+/// # Safety
+/// Called by the JVM with `env` and `clazz` first. Every array handle must
+/// be non-null, and `w * h` must not exceed the grid or out lengths.
+#[export_name = "Java_ro_oxihybrid_core_NativeLibrary_aiAstarPlan"]
+pub unsafe extern "C" fn ohi_ai_astar_plan(
+    env: JniEnv,
+    _clazz: JObject,
+    grid: JObject,
+    coords: JObject,
+    out: JObject,
+    w: i32,
+    h: i32,
+) -> i32 {
+    if w <= 0 || h <= 0 {
+        return crate::ERR_LEN;
+    }
+    let cells = w as usize * h as usize;
+    if cells > crate::path::ASTAR_MAX_CELLS {
+        return crate::path::ERR_BOUNDS;
+    }
+    let grid_arr = match jni_common::pin_int_array(env, grid) {
+        Ok(a) => a,
+        Err(e) => return e.code(),
+    };
+    let coords_arr = match jni_common::pin_int_array(env, coords) {
+        Ok(a) => a,
+        Err(e) => return e.code(),
+    };
+    let mut out = match jni_common::pin_int_array(env, out) {
+        Ok(a) => a,
+        Err(e) => return e.code(),
+    };
+    if grid_arr.len() < cells || coords_arr.len() < 4 || out.len() < cells {
+        return crate::ERR_LEN;
+    }
+
+    // SAFETY: lengths were just checked; the three arrays are distinct
+    // objects allocated by the Java side; no slice escapes.
+    let rc = unsafe {
+        match catch_unwind(AssertUnwindSafe(|| {
+            crate::path::astar_plan(
+                &grid_arr.as_slice()[..cells],
+                coords_arr.as_slice(),
+                &mut out.as_slice_mut()[..cells],
+                w as usize,
+                h as usize,
+            )
+        })) {
+            Ok(v) => v,
+            Err(_) => crate::ERR_PANIC,
+        }
+    };
+
+    if rc > 0 {
+        out.commit();
+        FIRST_CALL.log(
+            "ai_astar",
+            "kernel apelat: plan A* pe grid intreg, indici pachetati",
+        );
+    }
+    rc
+}

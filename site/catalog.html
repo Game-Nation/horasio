@@ -409,10 +409,11 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 50 de versiuni.
+      are 51 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-46c9527">v0.59 — rs-248: ai_decide v2 — kernelul A* real (parity oracle + dominanță expansions, boot-exerciser)</a></li>
       <li><a href="#rel-91215e9">v0.58 — rs-247: TOTUL în 1 (pagina master pe înțelesul tuturor) + rândurile stricate din README reparate</a></li>
       <li><a href="#rel-ef19cc0">v0.57 — rs-246: README la adevăr (31 kerneli, LIVE-urile rs-243/244 în tabel, endurance pe Arclight)</a></li>
       <li><a href="#rel-5821e7a">v0.56 — rs-245: About: diagnosticul exact (token lifetime &gt; 366 zile) + TOT RUSTUL PE SCURT (inventarul celor 31)</a></li>
@@ -457,6 +458,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-46c9527">
+        <span>v0.59</span>
+        <b>rs-248: ai_decide v2 — kernelul A* real: zero-alloc pe grid intreg, costuri intregi 10/14, regula de colt vanilla, euristica consistentă (octile era inconsistenta — prins prin simulare înainte de port), parity oracle Dijkstra + dominanță expansions, export aiAstarPlan + exerciser la boot</b>
+        <code>46c9527</code>
+      </a>
       <a class="cl-card" href="#rel-91215e9">
         <span>v0.58</span>
         <b>rs-247: TOTUL în 1 — docs/TOTUL-IN-1.md, pagina master pe înțelesul tuturor (numere mari cu dovezi, schiță, kerneli pe grupe, istorie zi cu zi, cum verifici orice rând) + README: 3 rânduri orfane de tabel re-atasate</b>
@@ -762,6 +768,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-46c9527" data-commit="46c9527" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.59</span>
+        <h3>rs-248 — ai_decide v2: kernelul A* real (ideea de la TickRust MIT, codul în stilul casei): zero-alloc pe grid intreg (buffer-e fixe), costuri intregi 10/14, regula de colt vanilla; euristica octile prinsă INCONSISTENTĂ prin simulare înainte de port (plan 260 vs optim 252) → h = max(dx,dy)·10, garantat optim; parity vs oracle Dijkstra pe 30 griduri seedate + dominanță expansions; export aiAstarPlan + exerciser la boot; call-site pe mobi reali = rs-249.</h3>
+        <code class="rel-sha">46c9527</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-248</code>: <code>path.rs</code> (A* bounded zero-alloc) + export JNI <code>aiAstarPlan</code> + declarație + exerciser <code>ai_astar</code></li>
+        <li><span class="tag note">onest</span>: mobii reali nu planifică încă prin A* — call-site pe Navigator = rs-249; numerele de dominanță vin din teste deterministe (expansions, nu timing)</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-91215e9" data-commit="91215e9" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.58</span>
