@@ -1402,7 +1402,7 @@ interzis în tura respectivă.
 
 ## PLANUL DE ÎNCHEIERE (rs-final — deschiderea la playeri)
 
-Terminarea COMPLETĂ, fără „amânări": ① worldgen clean-room (swap GPL) ②
+Terminarea COMPLETĂ, fără „amânări": ① worldgen clean-room (swap GPL→Perlin public-domain) — DONE rs-253: worldgen_noise (GPL-3.0 port of Pumpkin) REMOVED from the native workspace build so no GPL code reaches the Apache-2.0 binary; the motor's active worldgen is the clean-room improved-Perlin in rust-server/src/chunk.rs (public-domain Ken Perlin math + public spec, 3 octaves, hills 4..=32), with a self-contained clean-room worldgen performance benchmark (rust-server/src/bin/worldgen_bench.rs, zero deps) ②
 ai_decide call-site (Navigator SRG) ③ light_full call-site ④ endurance 24h pe
 runner + A/B 2000 boți ⑤ deploy pack + boot receipt pe server (cu flagul FAZA 2
 activat după fereastră) ⑥ README/About/TOTUL-IN-1 la starea finală. Fiecare pas

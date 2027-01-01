@@ -42,17 +42,13 @@ members = [
     "kernels/long_map",
     "kernels/packet_zlib",
     "kernels/packet_admit",
-    # worldgen_noise is BACKIN, and the five reasons it was out are answered:
-    #   super::GRADIENTS      -> math::GRADIENTS, re-exported at the crate root
-    #   floor_to_i32, lerp3   -> written in math.rs to Minecraft's real signatures
-    #                            (lerp3 takes eleven arguments, not six -- the
-    #                            first attempt used the name as a guess)
-    #   num_traits, md5       -> real dependencies in Cargo.toml
-    #   atomic_try_update     -> fetch_update, the stable spelling
-    # It stays OFF any tick path until bench/worldgen parity proves bit-equality
-    # on the owner's seed. Compiling is not the same as being correct, and wrong
-    # terrain is the one bug a player cannot report as a bug.
-    "kernels/worldgen_noise",
+    # worldgen_noise is OUT of the build (rs-253): it is a 1:1 port of Pumpkin
+    # (GPL-3.0) and the project ships Apache-2.0, so GPL code must not reach the
+    # binary. The motor's worldgen is the clean-room improved-Perlin in
+    # rust-server/src/chunk.rs (public-domain Ken Perlin math + public spec),
+    # already generating 4..=32 hills from 3 octaves and proven by the chunk
+    # round-trip tests. native/kernels/worldgen_noise is left in the tree as
+    # reference/quarantine only -- it is not a workspace member and is not built.
     # ai_decide / hoppers / physics_decide (#26/#27/#28): the three decide-all
     # declarations the jar has carried as fail-open debt since the hooks were
     # written. The call sites exist (EntityDecideHook, HopperDecideHook); the
