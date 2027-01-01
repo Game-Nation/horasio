@@ -102,6 +102,16 @@ jobs:
             echo "::notice title=javap::$(javap -p /tmp/LE.class 2>/dev/null | grep -iE 'ground|riding|Vehicle|getMotion|isInWater|travel' | tr -s ' ' | cut -c1-200 | head -12 | tr '\n' '|')"
           fi
 
+      - name: what is installed on the server (read-only listing)
+        run: |
+          set +e
+          cd $HOME/live-server 2>/dev/null || exit 0
+          echo "::notice title=mods-dir::$(ls -la mods 2>/dev/null | tail -n +2 | awk '{print $5, $9}' | tr '\n' '|' | cut -c1-1500)"
+          echo "::notice title=plugins-count::$(ls plugins 2>/dev/null | wc -l)"
+          echo "::notice title=jar-in-use::$(cat java.pid 2>/dev/null) $(ls -l /proc/$(cat java.pid 2>/dev/null)/cwd 2>/dev/null | awk '{print $NF}')"
+          echo "::notice title=java-cmdline::$(tr '\0' ' ' < /proc/$(pgrep -u mcrunner -f 'catserver.jar|mohist' | head -1)/cmdline 2>/dev/null | cut -c1-500)"
+          echo "::notice title=rust-libs::$(find . -maxdepth 3 \( -name '*.so' -o -name '*oxihybrid*' \) 2>/dev/null | head -10 | tr '\n' ' ')"
+
       - name: gate log tail
         run: |
           set +e
