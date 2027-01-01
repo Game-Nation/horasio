@@ -4,7 +4,7 @@
 
 # OxiHybrid — cel mai rapid server hibrid Minecraft: mods + plugins NEMODIFICATE, motor în Rust
 
-**Ca Paper, dar mai adânc: 29 de kerneluri Rust pe căile fierbinți (tick, rețea, fizică, AI,
+**Ca Paper, dar mai adânc: 31 de kerneluri Rust pe căile fierbinți (tick, rețea, fizică, AI,
 lumină, compresie) — mods Forge + pluginuri Bukkit rămân INTACTE. Zero schimbare de comportament,
 doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 
@@ -21,7 +21,7 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 
 <img src="site/img/hero-rust-server.png" alt="OxiHybrid — server Minecraft în Rust" width="100%">
 
-**Motor Rust pur (OxiMC + ping gate) · 25 kerneluri în workspace · paritate vs oracle pe fiecare**
+**Motor Rust pur (OxiMC + ping gate) · 31 kerneluri în workspace · paritate vs oracle pe fiecare**
 **+ hibridul jar `oxihybrid-core` cu 19 biblioteci native (lane paralel, agentul-2)**
 
 ## Pornire în 30 de secunde (totul e gata ambalat)
@@ -67,8 +67,8 @@ găsit și am rezolvat 3 buguri reale (ID-uri remapate modded, stopper, bigint) 
 | Batching pachete + frame-cache | Valence (MIT) | **LIVE** — 4 syscalls vs ~106 |
 | Palette codec | FerrumC (MIT) | **LIVE** |
 | Compresie | zlib-rs (Apache/MIT, stack standard) | **LIVE** |
-| Limbo + Multiversion | PicoLimbo (MIT) | **LIVE** (kerneluri #25/#29) |
-| Redstone (motor) | MCHPRS (MIT) | motor + probe; adapter în coadă |
+| Limbo + Multiversion | PicoLimbo (MIT) | **LIVE** — limbo în gate (rs-243), multiversion pe handshake-ul real (rs-244) |
+| Redstone (motor) | MCHPRS (MIT) | LIVE — paleta REALĂ din rs-243 (#298) |
 | AI + Fizică (decizii) | Pufferfish-idei (sleeping entities, dab) | **LIVE** (call-site-uri, hold 200 boti p99 21ms) |
 | NBT validation | tehnică tape (simdnbt = nightly-only → clean-room stable + fuzz 20k) | **LIVE** (#30) |
 | Plugin bus / WASM v2 | Soulshale (Apache) + **Qexed (MIT: fuel/epoch, capabilities, hot-reload)** + Pumpkin (GPL, idees) | în coadă |
@@ -108,7 +108,7 @@ Detaliile fiecărei măsurători: [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md).
 | **Live 169.58.65.236:25574 DESCHIS** — JVM hibrid 1.16.5 + agentul nostru `oxihybrid-core` (baza: Arclight 1.0.25, migrarea de pe Mohist-legacy = recomandată, DECIZIE-FINALA §UPDATE) | recon pe runner | rs-96..102 |
 | **Motorul pur oximc = cel mai light**: 3–5 MB total, LEAK +0.012 MB/ciclu (best), CURVE 0.111 MB/cap | vs Mohist 3826 MB | rs-79/105 |
 
-**Cunoscute onest** (2026-12-29, rs-197): call-site-urile kernelurilor de decizie (AI/fizică/
+**Cunoscute onest** (2026-12-29, rs-197; UPDAT rs-246): wirings-urile pe căi reale au intrat între timp (redstone pe paleta reală + multiversion pe handshake real + pool de producție = #298/#299; inventarul pe grupe: docs/RUST-PE-SCURT.md) — FAZA 2 tracker (consumatorii pool-ului) = piesa mare rămasă. Piesa veche (rs-197): call-site-urile kernelurilor de decizie (AI/fizică/
 hoppers/lumină pe căile reale de tick) = piesa mare rămasă; endurance 24h + A/B `native_off`
 = dovezile finale; startup = JVM+Forge+19 mods ~68–98 s măsurat (dominat de Java), dar poarta
 Rust arată MOTD de la secunda 1, watchdog repornește automat, iar join-ul e 3.3–4.1 ms.
@@ -123,7 +123,7 @@ client Forge 1.16.5
 [oxi-ping-gate]  Rust: răspunde ping sub ms, forward login brut     ← înlocuiește JVM-ul la poartă
    ▼
 [oxi-mc-server]  Rust: tick 20 TPS · compresie zlib-rs (frame cache)
-   │               lume: Anvil-NBT în Rust (salvare atomică)          ← 25 kerneluri în workspace
+   │               lume: Anvil-NBT în Rust (salvare atomică)          ← 31 kerneluri în workspace
    ▼
 [oxihybrid-core jar]  lane paralel: JNI către 19 .so — mods + 14 pluginuri Bukkit, nemodificate
 ```
@@ -162,7 +162,7 @@ cel mai light și cel mai performant, cu cât mai mulți jucatori și FĂRĂ lag
 - **Dovezile sunt publice**: fiecare afirmație de mai sus are run GitHub Actions,
   raport pe issue #68 și rând în docs/BENCH-INDEX.md. Nimic nu rămâne doar promis.
 - **Termen**: până la **2027-01-16**, cum a cerut ownerul. Starea de azi: motorul Rust
-  (OxiMC + gate + 25 kerneluri) are compresie kernel și salvarea lumii în Anvil-Rust
+  (OxiMC + gate + 31 kerneluri) are compresie kernel și salvarea lumii în Anvil-Rust
   funcționale end-to-end, dovedite cu client real.
 
 ---
@@ -179,6 +179,7 @@ ca run de GitHub Actions — linkurile de mai jos se deschid și se verifică.
 
 | Ce | Cifra | Dovada |
 |---|---|---|
+| **rs-245/246 (2027-01-01)**: About-ul repo blocat de politica organizației — diagnostic EXACT prins cu workflow-ul auto-diagnostic: „token lifetime > 366 days interzis" (run 53059212909; login iZentric, scopes OK) + tot README-ul adus la adevăr (31 kerneli, redstone LIVE, Arclight) + docs/RUST-PE-SCURT.md | diagnostic real, 0 pretenții neîndeplinite | [#301](https://github.com/Game-Nation/horasio/pull/301) · [#302](https://github.com/Game-Nation/horasio/pull/302) |
 | **rs-244 REAL wirings (2027-01-01)**: toate coada CADOU la date reale — multiversion din **handshake-ul real** (HandshakeGate ASM + protocolul clientului), gc_free **pool de producție 8 MiB off-heap armat la boot**, limbo Session în gate, redstone din **paleta reală** (rs-243), refmap rs-238..242 reparat (erau no-op pe runtime SRG) | **CI build + ci + jni-wiring verzi, 9 teste noi** | [#298](https://github.com/Game-Nation/horasio/pull/298) · [#299](https://github.com/Game-Nation/horasio/pull/299) |
 | **RUST-MAX 2026-12-31**: main = **31 kerneli Rust** (read-back 6 piese verzi + gărzi JNI + teste no_alloc), **census 53 proiecte** Rust×MC cu licențe verificate via API, cutia de unelte (asprof 4.6, JFR, fast-anything 4.5.0) | **CI verde: kernel tests + mod jar în server real** | [release](https://github.com/Game-Nation/horasio/releases/tag/rustmax-2026-12-31) · [287](https://github.com/Game-Nation/horasio/pull/287) |
 | Serverul ține **100 jucători** cu jar-ul nostru + modurile owner + 6 pluginuri, config declarat (spacing 500, heap 3G) | **100/100, GC 3.2 s/2 min** | [50655143467](https://github.com/Game-Nation/horasio/actions/runs/50655143467) |
@@ -304,7 +305,7 @@ comparații și pagina de benchmark (regenerate la fiecare run, verificabile:
    decide, vanilla verifică) doar după 0-mismatch pe fluxul real.
 3. **GC invizibil o zi întreagă:** section_arena pe calea reală de save/load
    + `trim_process_memory` — ținta „cel mai mic consum overall pe hybrid".
-4. **Endurance 24 h** pe stack-ul câștigător (Mohist + rust, 100/100 ×6
+4. **Endurance 24 h** pe stack-ul câștigător (Arclight + rust, 100/100 ×6
    deja dovedit) + endurance re-run cu poartele ASM active.
 
 ---
