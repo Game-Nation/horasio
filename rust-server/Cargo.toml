@@ -29,6 +29,13 @@ path = "src/main.rs"
 name = "oxi-ping-gate"
 path = "src/bin/ping_gate.rs"
 
+# rs-253: clean-room worldgen performance benchmark (zero deps, std only).
+# Measures the clean-room Perlin column-heights pipeline that is the motor's
+# active worldgen after the GPL worldgen_noise kernel was removed from the build.
+[[bin]]
+name = "worldgen_bench"
+path = "src/bin/worldgen_bench.rs"
+
 [[bin]]
 name = "oxi-gate-router"
 path = "src/bin/oxi-gate-router.rs"
