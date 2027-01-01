@@ -1,6 +1,6 @@
 """Minecraft status ping (read-only, no login) against 127.0.0.1:25574.
 Exit 0 only if the reply is a status JSON with version and players."""
-import socket, struct, sys
+import os, socket, struct, sys
 
 def vi(n):
     out = b''
@@ -11,9 +11,11 @@ def vi(n):
         if not n:
             return out
 
-host = b'127.0.0.1'
-hs = b'\x00' + vi(754) + vi(len(host)) + host + struct.pack('>H', 25574) + vi(1)
-s = socket.create_connection(('127.0.0.1', 25574), timeout=10)
+HOST = os.environ.get('PING_HOST', '127.0.0.1')
+PORT = int(os.environ.get('PING_PORT', '25574'))
+host = HOST.encode()
+hs = b'\x00' + vi(754) + vi(len(host)) + host + struct.pack('>H', PORT) + vi(1)
+s = socket.create_connection((HOST, PORT), timeout=10)
 s.sendall(vi(len(hs)) + hs + b'\x01\x00')
 buf = b''
 try:
