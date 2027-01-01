@@ -52,7 +52,11 @@ jobs:
           mkdir -p "$BK"
           STAMP=$(date +%Y%m%d-%H%M%S)
           echo "$STAMP" > "$BK/LAST_STAMP"
-          tar czf "$BK/live-$STAMP.tar.gz" -C "$HOME" live-server
+          # tar exit 1 = "file changed while reading" (normal for a running world). Only >1 is a real failure.
+          RC=0
+          tar czf "$BK/live-$STAMP.tar.gz" -C "$(dirname "$LIVE")" "$(basename "$LIVE")" 2>"$BK/tar-$STAMP.err" || RC=$?
+          head -5 "$BK/tar-$STAMP.err" || true
+          if [ "$RC" -gt 1 ]; then echo "::error::backup failed rc=$RC"; exit 1; fi
           tar tzf "$BK/live-$STAMP.tar.gz" > /dev/null
           echo "::notice title=backup::$BK/live-$STAMP.tar.gz $(du -m "$BK/live-$STAMP.tar.gz" | cut -f1) MB"
           df -m "$HOME" | tail -1
@@ -95,6 +99,16 @@ jobs:
             if [ "$(readlink /proc/$P/cwd 2>/dev/null || true)" = "$LIVE" ]; then echo "force $P"; kill -9 "$P" || true; fi
           done
           echo "::notice title=others::java not in $LIVE left alone: $(for P in $(pgrep -x java || true); do readlink /proc/$P/cwd; done | wc -l) procs"
+
+      - name: 3b. second backup now that the world is quiet (after stop, before any write)
+        run: |
+          set -euo pipefail
+          STAMP=$(cat "$BK/LAST_STAMP")
+          RC=0
+          tar czf "$BK/live-$STAMP-quiet.tar.gz" -C "$(dirname "$LIVE")" "$(basename "$LIVE")" 2>"$BK/tar-$STAMP-quiet.err" || RC=$?
+          if [ "$RC" -gt 1 ]; then echo "::error::quiet backup failed rc=$RC"; exit 1; fi
+          tar tzf "$BK/live-$STAMP-quiet.tar.gz" > /dev/null
+          echo "::notice title=backup2::$BK/live-$STAMP-quiet.tar.gz $(du -m "$BK/live-$STAMP-quiet.tar.gz" | cut -f1) MB"
 
       - name: 4. install the new hybrid jar (owner mods/plugins untouched)
         run: |

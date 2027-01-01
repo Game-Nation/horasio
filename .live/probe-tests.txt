@@ -6,35 +6,35 @@ exit=0
       Adding adler32furious v0.1.3 (requires Rust 1.89)
       Adding sirocco v0.4.3 (requires Rust 1.89)
    Compiling oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
-   Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
-   Compiling oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
-   Compiling oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
    Compiling oxihybrid-net-stage v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/net_stage)
+   Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
+   Compiling oxihybrid-packet-zlib v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_zlib)
    Compiling oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
-   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
+   Compiling oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
    Compiling oxihybrid-static-store v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/static_store)
+   Compiling oxihybrid-long-map v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/long_map)
    Compiling oxihybrid-afk-idle v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/afk_idle)
-   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
-   Compiling oxihybrid-multiversion v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/multiversion)
    Compiling oxihybrid-hoppers v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/hoppers)
-   Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
-   Compiling oxihybrid-gc-free v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/gc_free)
-   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
-   Compiling redstone v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/redstone)
+   Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
    Compiling oxihybrid-stove-cook v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/stove_cook)
-   Compiling oxihybrid-limbo v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/limbo)
+   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
+   Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
+   Compiling oxihybrid-multiversion v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/multiversion)
    Compiling oxihybrid-ai-decide v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/ai_decide)
-   Compiling oxihybrid-nbt-tape v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/nbt_tape)
    Compiling oxihybrid-plugin-bus v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/plugin_bus)
    Compiling oxihybrid-physics-decide v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/physics_decide)
-   Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
-   Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
-   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
+   Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
+   Compiling redstone v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/redstone)
+   Compiling oxihybrid-gc-free v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/gc_free)
+   Compiling oxihybrid-nbt-tape v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/nbt_tape)
+   Compiling oxihybrid-entity-cull v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/entity_cull)
+   Compiling oxihybrid-limbo v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/limbo)
    Compiling oxihybrid-light v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light)
-   Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
+   Compiling oxihybrid-light-full v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_full)
    Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
    Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
-   Compiling oxihybrid-light-full v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_full)
+   Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
+   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
 warning: unused variable: `i`
    --> kernels/plugin_bus/tests/no_alloc.rs:130:23
     |
@@ -62,7 +62,20 @@ warning: variable does not need to be mutable
     |             |
     |             help: remove this `mut`
 
+warning: unused return value of `inflate` that must be used
+  --> kernels/packet_zlib/tests/bytes_match.rs:27:5
+   |
+27 |     inflate(&compressed[..n], &mut out);
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_must_use)]` on by default
+help: use `let _ = ...` to ignore the resulting value
+   |
+27 |     let _ = inflate(&compressed[..n], &mut out);
+   |     +++++++
+
 warning: `oxihybrid-light-pool` (test "parity") generated 2 warnings (run `cargo fix --test "parity"` to apply 2 suggestions)
+warning: `oxihybrid-packet-zlib` (test "bytes_match") generated 1 warning
 warning: unused `Result` that must be used
    --> kernels/net_stage/tests/no_alloc.rs:102:17
     |
@@ -76,20 +89,7 @@ help: use `let _ = ...` to ignore the resulting value
 102 |                 let _ = std::hint::black_box(at);
     |                 +++++++
 
-warning: unused return value of `inflate` that must be used
-  --> kernels/packet_zlib/tests/bytes_match.rs:27:5
-   |
-27 |     inflate(&compressed[..n], &mut out);
-   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-   |
-   = note: `#[warn(unused_must_use)]` on by default
-help: use `let _ = ...` to ignore the resulting value
-   |
-27 |     let _ = inflate(&compressed[..n], &mut out);
-   |     +++++++
-
 warning: `oxihybrid-net-stage` (test "no_alloc") generated 1 warning
-warning: `oxihybrid-packet-zlib` (test "bytes_match") generated 1 warning
 warning: unused variable: `h0`
    --> kernels/packet_zlib/src/lib.rs:538:14
     |
@@ -108,7 +108,7 @@ warning: unused variable: `n`
     = note: `#[warn(unused_variables)]` on by default
 
 warning: `oxihybrid-limbo` (lib test) generated 1 warning
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.77s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5.95s
      Running unittests src/lib.rs (target/debug/deps/oxi_host-f50193c817186398)
 
 running 3 tests
@@ -126,11 +126,11 @@ test arena::tests::a_stale_buffer_past_n_is_never_returned ... ok
 test arena::tests::a_tick_writes_the_decisions_it_should ... ok
 test arena::tests::last_none_count_reflects_the_latest_tick ... ok
 test arena::tests::asking_for_more_players_than_capacity_is_refused_not_grown ... ok
-test arena::tests::the_kernel_error_path_leaves_the_arena_usable ... ok
 test arena::tests::zero_players_is_a_valid_tick ... ok
-test arena::tests::capacity_never_changes_after_construction ... ok
+test arena::tests::the_kernel_error_path_leaves_the_arena_usable ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test arena::tests::capacity_never_changes_after_construction ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
@@ -145,8 +145,8 @@ running 5 tests
 test batch_matches_java_per_player_loop ... ok
 test grace_is_inclusive ... ok
 test last_activity_zero_marks_afk_java_quirk ... ok
-test overflow_refused_before_write ... ok
 test single_player_cases_match_java ... ok
+test overflow_refused_before_write ... ok
 
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -165,13 +165,13 @@ test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 19 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-[OxiHybrid/native] test: first
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+[OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test path::tests::bad_args_refuse ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test path::tests::corner_rule_forbids_the_cut ... ok
 test path::tests::corner_rule_goes_around ... ok
 test path::tests::open_grid_diagonal ... ok
@@ -185,13 +185,13 @@ test tests::water_never_skips ... ok
 test path::tests::parity_with_dijkstra_and_expansion_dominance ... ok
 test path::tests::empty_room_expansion_win ... ok
 
-test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/no_alloc.rs (target/debug/deps/no_alloc-8fa3c5a90d3ac31b)
 
 running 3 tests
-test the_counter_actually_counts ... ok
 test a_fresh_vec_per_pass_allocates ... ok
+test the_counter_actually_counts ... ok
 test a_warm_batch_allocates_nothing ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
@@ -201,10 +201,10 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 11 tests
 test tests::dead_orb_is_never_the_absorber ... ok
 test tests::empty_batch_means_spawn_a_new_orb ... ok
-test tests::first_eligible_in_batch_order_wins ... ok
 test tests::null_pointers_are_refused ... ok
 test tests::orb_a_block_away_is_not_found ... ok
 test tests::orb_at_same_spot_is_absorbed ... ok
+test tests::first_eligible_in_batch_order_wins ... ok
 test tests::orb_exactly_on_the_upper_edge_is_outside ... ok
 test tests::orb_just_inside_the_box_is_found ... ok
 test tests::short_output_is_refused_not_truncated ... ok
@@ -218,24 +218,24 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 20 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+[OxiHybrid/native] test: first
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::a_close_pair_gets_the_clamp ... ok
-test tests::a_nan_is_refused_rather_than_propagated ... ok
-test tests::a_push_matches_vanilla_exactly ... ok
 test tests::a_wrong_slice_length_is_refused_and_writes_nothing ... ok
+test tests::a_push_matches_vanilla_exactly ... ok
+test tests::a_nan_is_refused_rather_than_propagated ... ok
 test tests::below_the_threshold_there_is_no_push ... ok
 test tests::each_pair_is_pushed_exactly_once_not_twice ... ok
-test tests::intersection_is_strict_on_both_sides ... ok
 test tests::mobs_across_cell_boundaries_are_not_dropped ... ok
-test tests::mobs_in_different_cells_still_pair_up ... ok
-test tests::mobs_two_blocks_apart_do_not_push ... ok
+test tests::intersection_is_strict_on_both_sides ... ok
 test tests::the_cell_key_orders_exactly_like_the_cell_coordinates ... ok
+test tests::mobs_in_different_cells_still_pair_up ... ok
 test tests::the_push_at_close_range_is_vanillas_not_this_file_s_old_formula ... ok
+test tests::mobs_two_blocks_apart_do_not_push ... ok
 test tests::the_window_edges_bracket_their_cell ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test tests::two_overlapping_mobs_push_apart_in_opposite_directions ... ok
 
 test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -249,29 +249,29 @@ test the_hashmap_shape_allocates ... ok
 test growth_allocates_once ... ok
 test a_full_cramming_tick_allocates_nothing ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.09s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_entity_cull-6cbe226d99a261a1)
 
 running 19 tests
-test cross_language_case::nine_boxes_five_visible ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test cross_language_case::nine_boxes_five_visible ... ok
 [OxiHybrid/native] test: first
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test simd::parity::parity_on_the_doc_fixtures ... ok
 test tests::a_batch_of_many_is_decided_correctly ... ok
-test tests::a_box_exactly_on_the_plane_is_kept ... ok
 test tests::a_box_at_the_origin_is_kept ... ok
+test tests::a_box_exactly_on_the_plane_is_kept ... ok
 test tests::a_box_far_behind_is_culled ... ok
-test tests::a_box_just_outside_that_plane_is_culled ... ok
 test simd::parity::parity_on_a_second_plane_set_culled_heavy ... ok
+test tests::a_box_just_outside_that_plane_is_culled ... ok
+test tests::a_ragged_box_buffer_is_refused ... ok
 test tests::a_short_output_is_an_error_not_a_partial_write ... ok
 test tests::nan_is_kept_not_culled ... ok
-test tests::a_ragged_box_buffer_is_refused ... ok
 test tests::pairs_avoided_counts_what_was_skipped ... ok
 test simd::parity::parity_on_random_batches_including_odd_counts_and_nan ... ok
 
@@ -282,7 +282,7 @@ test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 1 test
 test tests::main_suite ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
 
      Running tests/no_alloc.rs (target/debug/deps/no_alloc-87477e25b3636d45)
 
@@ -296,16 +296,16 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 11 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
-test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
-test tests::neither_is_idle_and_no_negative_decay ... ok
-test tests::pull_priority ... ok
-test tests::push_fallback ... ok
-test tests::short_inputs_refuse ... ok
-test tests::vanilla_cooldown_window ... ok
+[OxiHybrid/native] test: first
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
+test jni::jni_common::tests::once_log_flips_only_once ... ok
+test tests::push_fallback ... ok
+test tests::neither_is_idle_and_no_negative_decay ... ok
+test tests::short_inputs_refuse ... ok
+test tests::pull_priority ... ok
+test tests::vanilla_cooldown_window ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -316,7 +316,7 @@ test the_counter_actually_counts ... ok
 test a_fresh_vec_per_pass_allocates ... ok
 test a_warm_batch_allocates_nothing ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_light-b6e24b8a30c3474a)
 
@@ -325,12 +325,12 @@ test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::bad_dims_refused ... ok
 test tests::opaque_blocks_light ... ok
 test tests::single_source_open_line ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 
 test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -348,9 +348,9 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 6 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+[OxiHybrid/native] test: first
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
@@ -364,7 +364,7 @@ test the_counter_actually_counts ... ok
 test a_fresh_grid_per_update_allocates ... ok
 test a_warm_grid_update_allocates_nothing ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.55s
 
      Running tests/parity.rs (target/debug/deps/parity-c0172a1b5110a160)
 
@@ -376,11 +376,11 @@ test paralel_canta_cu_serial_cellula_cu_cellula ... ok
 test reciclarea_nu_lasa_munca_neterminata ... ok
 test drumul_nativ_canta_cu_oracle_pe_acelasi_byte_array ... ok
 test sursa_simplea_imprastie_cu_un_nivel_pe_bloc ... ok
-test formatul_real_nibble_din_java_pastreaza_paritatea ... ok
 test grila_canta_cu_oracle_pe_intrari_aleatorii ... ok
+test formatul_real_nibble_din_java_pastreaza_paritatea ... ok
 test sursa_mai_tare_dupa_propagare_tot_urca ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_limbo-195ba77a5cebc7ee)
 
@@ -394,9 +394,9 @@ test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_genera
 test tests::join_game_shape_754 ... ok
 test tests::keepalive_frame_exact_shape ... ok
 test tests::login_success_shape ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test tests::session_lifecycle_no_jvm ... ok
 test tests::varint_edges ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -450,8 +450,8 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_multiversion-7f7b7a401e45e1dc)
 
 running 11 tests
-test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
@@ -459,9 +459,9 @@ test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::future_and_ancient_kick_clean ... ok
 test tests::older_versions_route_limbo ... ok
-test tests::our_protocol_forwards_backend ... ok
 test tests::read_protocol_parses_varint_from_raw_body ... ok
 test tests::varint_5byte_max ... ok
+test tests::our_protocol_forwards_backend ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -477,23 +477,23 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 16 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
-test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::garbage_first_tag_refused ... ok
 test tests::list_of_ints_valid_and_truncated_invalid ... ok
 test tests::nested_compound_valid ... ok
-test tests::root_with_int_named_tag_is_valid ... ok
-test tests::string_truncated_refused ... ok
+[OxiHybrid/native] test: first
 test tests::out_too_short_is_a_contract_error ... ok
+test tests::root_with_int_named_tag_is_valid ... ok
+test jni::jni_common::tests::once_log_flips_only_once ... ok
+test tests::string_truncated_refused ... ok
+test tests::tiny_and_empty_input_refused ... ok
 test tests::truncated_root_refused ... ok
 test tests::valid_minimal_root_parses ... ok
-test tests::tiny_and_empty_input_refused ... ok
 test tests::fuzz_never_panics ... ok
 
-test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/no_alloc.rs (target/debug/deps/no_alloc-3cb8ebb32edc898b)
 
@@ -511,12 +511,11 @@ test codec::tests::a_two_byte_id_goes_first ... ok
 test codec::tests::decode_varint_boundaries_and_consumption ... ok
 test codec::tests::negative_ids_are_five_bytes_and_terminate ... ok
 test codec::tests::packets_are_laid_back_to_back ... ok
-test codec::tests::an_empty_body_is_still_a_packet ... ok
 test codec::tests::varint_boundaries ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+[OxiHybrid/native] test: first
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
@@ -526,6 +525,7 @@ test tests::an_empty_payload_is_a_valid_packet ... ok
 test tests::begin_tick_resets_the_cursor_and_keeps_the_capacity ... ok
 test tests::first_packet_reports_offset_zero_and_the_caller_needs_the_total ... ok
 test tests::one_packet_is_framed_length_payload_checksum ... ok
+test codec::tests::an_empty_body_is_still_a_packet ... ok
 test tests::several_packets_pack_back_to_back ... ok
 test tests::the_lifetime_packet_count_survives_begin_tick ... ok
 
@@ -539,7 +539,7 @@ test the_fresh_buffer_shape_allocates ... ok
 test the_empty_and_overflow_paths_do_not_allocate ... ok
 test a_full_tick_of_staging_allocates_nothing ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_packet_admit-df4807d365aacb1b)
 
@@ -548,7 +548,6 @@ test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::a_book_ban_frame_is_refused ... ok
@@ -558,6 +557,7 @@ test tests::a_normal_book_is_admitted ... ok
 test tests::a_zip_bomb_is_refused_on_ratio ... ok
 test tests::an_empty_frame_declaring_content_is_a_bomb ... ok
 test tests::an_empty_frame_declaring_nothing_is_admitted ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test tests::custom_limits_are_honoured_when_sane ... ok
 test tests::the_protocol_ceiling_is_its_own_code ... ok
 test tests::the_two_ceilings_are_independent ... ok
@@ -578,31 +578,31 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 23 tests
 test jni::alias_tests::rejects_partially_overlapping_views_and_overflow ... ok
-test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
+test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::frame_cache_collision_is_decided_by_the_memcmp_not_the_hash ... ok
-test tests::a_twelve_byte_stream_is_exactly_what_zlib_says ... ok
 test tests::frame_cache_evicts_oldest_entries_to_respect_the_cap ... ok
+test tests::a_twelve_byte_stream_is_exactly_what_zlib_says ... ok
 test tests::deflate_refuses_an_empty_buffer ... ok
 test tests::deflate_refuses_a_buffer_that_is_too_small ... ok
 test tests::inflate_says_bad_for_garbage ... ok
 test tests::inflate_returns_done_and_the_length ... ok
-test tests::inflate_says_full_when_the_buffer_is_too_small ... ok
 test tests::frame_cache_serves_the_second_broadcast_byte_for_byte ... ok
+test tests::inflate_says_full_when_the_buffer_is_too_small ... ok
 test tests::level_one_decodes_with_a_stock_reader ... ok
-test tests::frame_cache_never_serves_another_payload ... ok
 test tests::small_bodies_bypass_the_cache_and_still_compress ... ok
+test tests::frame_cache_never_serves_another_payload ... ok
 test tests::round_trips_through_any_zlib_reader ... ok
 test tests::the_second_call_works_because_of_the_reset ... ok
 test tests::packet_sizes_complete_and_roundtrip_in_reused_compressor ... ok
 test tests::successful_frame_after_unfinished_deflate_is_valid ... ok
 
-test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
 
      Running tests/bytes_match.rs (target/debug/deps/bytes_match-72fde92d20d60921)
 
@@ -625,18 +625,18 @@ test inflate_refusal_does_not_allocate ... ok
 test the_fresh_output_shape_allocates ... ok
 test compress_and_decompress_allocate_nothing ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_palette_codec-fb3c670cf2f62191)
 
 running 12 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-[OxiHybrid/native] test: first
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
+[OxiHybrid/native] test: first
+test jni::jni_common::tests::once_log_flips_only_once ... ok
 test tests::bits_for_respecta_regula_1_16 ... ok
 test tests::date_gresite_sunt_refuzate_fara_panica ... ok
 test tests::drumul_fara_span_niciodata ... ok
@@ -653,20 +653,20 @@ test the_counter_actually_counts ... ok
 test a_fresh_vec_per_section_allocates ... ok
 test a_warm_round_trip_allocates_nothing ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.79s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_physics_decide-1e0da3b893fd5c09)
 
 running 11 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
-[OxiHybrid/native] test: first
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
-test jni::jni_common::tests::once_log_flips_only_once ... ok
+[OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::moving_resets_rest ... ok
 test tests::resting_far_sleeps ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test tests::resting_near_integrates_but_counts_rest ... ok
 test tests::short_inputs_refuse ... ok
 test tests::urgent_integrates_now ... ok
@@ -680,20 +680,20 @@ test the_counter_actually_counts ... ok
 test a_fresh_vec_per_pass_allocates ... ok
 test a_warm_batch_allocates_nothing ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_plugin_bus-4482fb7bfc6a2948)
 
 running 12 tests
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::abi_load_rule ... ok
 test tests::cancellation_only_when_cancelable ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test tests::disabled_is_out_of_dispatch ... ok
 test tests::over_budget_is_refused_and_counted ... ok
 test tests::glob_grants ... ok
@@ -721,7 +721,7 @@ test tests::grow_and_read_back_all ... ok
 test tests::trim_shrinks_after_a_grow ... ok
 test bench::bench_arena_vs_heap_churn ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
 
      Running tests/no_alloc.rs (target/debug/deps/no_alloc-6ba85dbb4f52b3fa)
 
@@ -737,11 +737,11 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 6 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-test jni::jni_common::tests::log_int_formats_without_allocating ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 [OxiHybrid/native] test: first
-test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
+test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -754,7 +754,7 @@ test the_same_snapshot_on_eight_threads_gives_the_single_threaded_answer ... ok
 test different_snapshots_at_the_same_time_do_not_bleed_into_each_other ... ok
 test a_reused_scratch_gives_the_same_answer_as_a_fresh_one ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
      Running tests/no_alloc.rs (target/debug/deps/no_alloc-cbaca72e40635063)
 
@@ -765,7 +765,7 @@ test the_unscratch_shape_allocates ... ok
 test the_oracle_allocates_nothing ... ok
 test a_warm_call_allocates_nothing ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.46s
 
      Running tests/parity.rs (target/debug/deps/parity-69db313671cd3af0)
 
@@ -773,12 +773,12 @@ running 12 tests
 test empty_snapshot ... ok
 test identical_boxes_intersect ... ok
 test dense_stack_has_every_pair ... ok
-test large_spanning_box_pairs_with_every_small_box_it_overlaps ... ok
 test negative_coordinates_use_floor_division ... ok
 test reads_match_flat_layout ... ok
+test large_spanning_box_pairs_with_every_small_box_it_overlaps ... ok
 test rejects_bad_layout ... ok
-test touching_edges_do_not_intersect ... ok
 test single_box_has_no_pairs ... ok
+test touching_edges_do_not_intersect ... ok
 test zero_width_box_does_not_pair ... ok
 test per_axis_cells_agree_with_cubic_cells ... ok
 test realistic_mob_pen_matches_across_cell_sizes ... ok
@@ -805,7 +805,7 @@ test the_counter_actually_counts ... ok
 test a_put_stores_an_owned_copy_and_allocates ... ok
 test a_warm_read_allocates_nothing ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
 
      Running tests/store.rs (target/debug/deps/store-027c41f9626b39c8)
 
@@ -813,17 +813,17 @@ running 6 tests
 test fnv1a_matches_reference_vectors ... ok
 test missing_get_is_none_and_empty_value_is_legal ... ok
 test capacity_refuses_but_overwrite_within_budget_ok ... ok
+test overwrite_accounts_delta ... ok
 test remove_and_clear ... ok
 test roundtrip_put_get ... ok
-test overwrite_accounts_delta ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_stove_cook-d83ec664f0e8c029)
 
 running 6 tests
-test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
+test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
@@ -848,12 +848,12 @@ test tests::a_bad_mask_is_refused ... ok
 test tests::batch_advances_once_per_section ... ok
 test tests::batch_returns_the_state_the_caller_must_store ... ok
 test tests::empty_batch_returns_the_state_unchanged ... ok
+test tests::bit_layout_is_exactly_upstreams ... ok
 test tests::short_output_is_refused_not_truncated ... ok
 test tests::the_lcg_matches_java_int_overflow ... ok
 test tests::y_is_masked_by_the_section_height ... ok
 test tests::x_and_z_never_exceed_fifteen ... ok
 test tests::zero_state_still_advances ... ok
-test tests::bit_layout_is_exactly_upstreams ... ok
 
 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -863,14 +863,14 @@ running 11 tests
 test tests::a_long_overrun_triggers_the_vanilla_skip_gate ... ok
 test tests::a_zero_or_negative_rate_cannot_divide_by_zero ... ok
 test tests::an_on_time_tick_does_not_skip ... ok
-test tests::the_jni_entry_refuses_a_short_buffer ... ok
-test tests::early_finish_parks_for_the_remainder ... ok
 test tests::park_is_never_negative ... ok
+test tests::early_finish_parks_for_the_remainder ... ok
 test tests::sprint_mode_resets_instead_of_accumulating ... ok
+test tests::the_jni_entry_refuses_a_short_buffer ... ok
+test tests::the_jni_entry_reports_no_skip_as_minus_one ... ok
 test tests::the_warning_is_rate_limited ... ok
 test tests::twenty_ticks_of_clean_running_advance_exactly_one_second ... ok
 test tests::work_that_overruns_does_not_compound ... ok
-test tests::the_jni_entry_reports_no_skip_as_minus_one ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -880,13 +880,13 @@ running 18 tests
 test chunk_rule::tests::add_gate_truth_table ... ok
 test chunk_rule::tests::block_to_chunk_floors_negatives ... ok
 test chunk_rule::tests::chunk_distance_is_chebyshev ... ok
-test chunk_rule::tests::inside_is_square_and_respects_spectator_term ... ok
 test chunk_rule::tests::range_is_clamped_by_view_distance ... ok
-test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
+test chunk_rule::tests::inside_is_square_and_respects_spectator_term ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 [OxiHybrid/native] test: first
 test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::boundary_is_tracked_and_just_outside_is_not ... ok
@@ -897,7 +897,7 @@ test chunk_rule::tests::decide_batch_matches_reference_on_a_grid ... ok
 test tests::chunk_step_matches_naive_chunk_rule ... ok
 test tests::matches_naive_reference_over_moving_population ... ok
 
-test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_heightmap_codec-dc8662f4285aa7ca)
 
@@ -905,14 +905,14 @@ running 11 tests
 test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
 [OxiHybrid/native] test: first
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
-test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::exemplu_calculat_manual ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test tests::formatul_1_16_5_este_7_pe_long_37_longi ... ok
 test tests::paritate_bit_cu_bit_pe_256_cu_xorshift ... ok
 test tests::refuzuri_fara_panica ... ok
+test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
 test tests::toate_zero_raman_zero ... ok
 
 test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
@@ -924,28 +924,28 @@ test the_counter_actually_counts ... ok
 test a_fresh_vec_per_map_allocates ... ok
 test a_warm_round_trip_allocates_nothing ... ok
 
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
      Running unittests src/lib.rs (target/debug/deps/oxihybrid_redstone-f08ce940ab928f3a)
 
 running 16 tests
-test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
 test jni::jni_common::tests::index_table_matches_the_documented_order ... ok
-test jni::jni_common::tests::log_int_formats_without_allocating ... [OxiHybrid/native] test: first
-ok
+test jni::jni_common::tests::error_codes_are_negative_and_distinct ... ok
+[OxiHybrid/native] test: first
+test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
+test jni::jni_common::tests::log_int_formats_without_allocating ... ok
 test jni::jni_common::tests::once_log_flips_only_once ... ok
 test jni::jni_common::tests::the_critical_slots_are_the_ones_the_compiler_generated ... ok
-test jni::jni_common::tests::null_environment_is_not_dereferenced ... ok
 test jni::tests::kind_map_matches_java_constants ... ok
 test jni::tests::bad_ids_and_bad_kinds_are_codes_not_crashes ... ok
 [OxiHybrid/native] redstone: native tick active
 test jni::tests::registry_round_trip ... ok
-test jni::tests::remove_breaks_a_circuit ... ok
 test tests::lamp_turns_off ... ok
-test tests::torch_lamp_direct ... ok
+test jni::tests::remove_breaks_a_circuit ... ok
 test tests::queue_drains ... ok
-test tests::torch_blink_cooldown ... ok
 test tests::remove_clears_power_and_notifies_wire_neighbours ... ok
+test tests::torch_blink_cooldown ... ok
+test tests::torch_lamp_direct ... ok
 test tests::wire_attenuates_to_zero ... ok
 
 test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
