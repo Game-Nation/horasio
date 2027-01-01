@@ -10,6 +10,12 @@ name: "portita vie: tine un client 60 de secunde?"
 # (issue #318). Aici măsurăm cât stă, nu dacă a intrat.
 
 on:
+  # Workflowurile noi nu sunt dispatch-abile inainte sa fie inregistrate pe
+  # branch-ul implicit (HTTP 404 pe nume), deci triggers-ul principal e un tag:
+  # „git push origin refs/tags/live-stay-N” porneste proba pe box.
+  push:
+    tags:
+      - 'live-stay-*'
   workflow_dispatch:
     inputs:
       port:
