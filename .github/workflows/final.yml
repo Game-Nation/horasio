@@ -40,6 +40,19 @@ jobs:
           # e acelasi toolchain cu care a iesit jarul v-final-7.
           java-version: '17'
 
+      - name: 0. garda de sintaxa pentru unelte (clasa de bug care a facut owner-pack rosu 5 zile)
+        shell: bash
+        run: |
+          set +e
+          python3 -m pip install --quiet pyflakes 2>/dev/null
+          OUT=$(python3 -m pyflakes tools/ci/*.py tools/live/*.py 2>/dev/null | grep "undefined name")
+          if [ -n "$OUT" ]; then
+            echo "FISIERE CU NUME NEDINITE (Ruleaza scriptul -> NameError -> pasul CI pica inainte sa testeze orice):"
+            echo "$OUT" | head -20
+            exit 1
+          fi
+          echo "pyflakes: niciun nume nedefinit in uneltele de CI"
+
       - name: 1. nucleele Rust
         shell: bash
         run: |

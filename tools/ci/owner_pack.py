@@ -41,6 +41,7 @@ import urllib.request
 import shutil
 import zipfile
 from pathlib import Path
+import os
 
 ROOT = Path(__file__).resolve().parents[2]
 

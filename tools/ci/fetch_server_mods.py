@@ -73,6 +73,7 @@ import json
 import pathlib
 import sys
 import urllib.request
+from pathlib import Path
 
 MANIFEST = pathlib.Path("bench/lineup/modpack/CUANTIC-1.7.7.json")
 DEFAULT_OUT = pathlib.Path("bench/lineup/modpack/mods")
