@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-3f6f05e">v0.73 — rs-254i: diagnostic crash — raportul de crash și liniile dinainte (read-only)</a></li>
       <li><a href="#rel-4a3d65f">v0.72 — rs-254h: diagnostic OOM/memorie/log + live-update verifică doar linii NOI la boot (fals pozitiv „Done” din boot-ul vechi)</a></li>
       <li><a href="#rel-5228061">v0.71 — rs-254g: live-join-test — login real 1.16.5 prin gate și direct pe backend, fără oprire</a></li>
       <li><a href="#rel-f07be04">v0.70 — rs-254f: gate-restart — repornește DOAR gate-ul de pe 25574 (confirmare tastată, verificare locală și publică)</a></li>
@@ -471,6 +472,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-3f6f05e">
+        <span>v0.73</span>
+        <b>rs-254i diagnostic crash: de ce a căzut backend-ul după login</b>
+        <code>3f6f05e</code>
+      </a>
       <a class="cl-card" href="#rel-4a3d65f">
         <span>v0.72</span>
         <b>rs-254h diagnostic memorie/OOM + corectură verificare boot</b>
@@ -846,6 +852,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-3f6f05e" data-commit="3f6f05e" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.73</span>
+        <h3>rs-254i — diagnostic read-only: citește raportul de crash și liniile din log dinainte de „Preparing crash report”. Observație: backend-ul a căzut de două ori (16:29, 17:02) la ~2 secunde după „Done”, în timpul testelor de login.</h3>
+        <code class="rel-sha">3f6f05e</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-254i</code>: pas de crash în live-diag (READ-ONLY)</li>
+        <li><span class="tag note">observație</span>: testul de join (live-join-test) a fost urmat de căderi; nu se mai rulează până nu e găsită cauza</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-4a3d65f" data-commit="4a3d65f" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.72</span>
