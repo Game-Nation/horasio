@@ -1,0 +1,135 @@
+name: "portita vie: tine un client 60 de secunde?"
+
+# DOAR la cerere. Nu atinge nimic: nici restart, nici fișiere, nici oprire de
+# proces. Singurul lucru pe care îl face e să se conecteze la porta de 25574 ca
+# un jucător obișnuit, 1.16.5, offline, și să numere secundele.
+#
+# De ce există: întrebarea ownerului e binară — „serverul poate porni sau nu?” și
+# „doar un server, nu un mod de optimizare”. Răspunsul nu poate veni din bench,
+# pentru că pe serverul viu loginul ajunge la Join Game și apoi clientul iese
+# (issue #318). Aici măsurăm cât stă, nu dacă a intrat.
+
+on:
+  workflow_dispatch:
+    inputs:
+      port:
+        description: "portul porții locale (25574 = gate, 25575 = backend)"
+        required: false
+        default: "25574"
+      seconds:
+        description: "câte secunde stă clientul în joc"
+        required: false
+        default: "62"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-stay
+  cancel-in-progress: false
+
+jobs:
+  stay:
+    runs-on: self-hosted
+    timeout-minutes: 12
+    steps:
+      - name: 0. ce asculta pe port (fara nici o modificare)
+        shell: bash
+        run: |
+          set +e
+          P="${{ github.event.inputs.port }}"
+          S="${{ github.event.inputs.seconds }}"
+          {
+            echo "port $P:"
+            (command -v ss >/dev/null && ss -ltnp 2>/dev/null | grep -w ":$P") || \
+            (command -v netstat >/dev/null && netstat -ltnp 2>/dev/null | grep -w ":$P") || \
+            echo "  (nu am ss/netstat cu permisiuni)"
+            echo "raspuns la status ping:"
+            timeout 8 bash -c "exec 3<>/dev/tcp/127.0.0.1/$P; printf '\\x00\\x00' >&3; head -c 24 <&3 | xxd | head -2" 2>/dev/null || echo "  nu raspunde la status (posabil port inchis sau服务协议 diferit)"
+            ps -eo pid,etime,rss,cmd 2>/dev/null | grep -E "java|oxi-mc-server" | grep -v grep | head -4
+          } > /tmp/stare.txt 2>&1
+          cat /tmp/stare.txt
+
+      - name: 1. client 1.16.5 care sta S secunde
+        shell: bash
+        run: |
+          set +e
+          P="${{ github.event.inputs.port }}"
+          S="${{ github.event.inputs.seconds }}"
+          mkdir -p /tmp/staybot && cd /tmp/staybot
+          npm init -y >/dev/null 2>&1
+          npm install mineflayer@4 > /tmp/npm-stay.out 2>&1
+          echo "mineflayer: $(node -e "console.log(require('mineflayer/package.json').version)" 2>/dev/null || echo NUL)"
+          cat > stay.js <<'JS'
+          const mineflayer = require('mineflayer');
+          const t0 = Date.now();
+          let secunde = 0, miscari = 0, ultimul = null, intrat = false, clipe = null;
+          const log = [];
+          const bot = mineflayer.createBot({
+            host: '127.0.0.1',
+            port: process.argv[2] ? Number(process.argv[2]) : 25574,
+            username: 'ProbeRust2', version: '1.16.5', auth: 'offline',
+            checkTimeoutInterval: 30000,
+          });
+          bot.on('login', () => log.push('login ' + (Date.now() - t0) + 'ms'));
+          bot.on('spawn', () => {
+            intrat = true;
+            log.push('spawn ' + (Date.now() - t0) + 'ms');
+            clipe = setInterval(() => { secunde += 1; }, 1000);
+          });
+          bot.on('playerJoin', () => log.push('playerJoin'));
+          bot.on('move', () => { miscari += 1; });
+          const pleaca = (cod, extra) => {
+            if (clipe) clearInterval(clipe);
+            console.log('POARTA ' + JSON.stringify(Object.assign({
+              cod, secunde, miscari, intrat,
+              entitati: Object.keys(bot.entities || {}).length,
+              lume: bot.game ? bot.game.gameMode : null,
+              pozitie: ultimul, log, ms: Date.now() - t0
+            }, extra || {})));
+            process.exit(cod === 'RAMANE' ? 0 : 3);
+          };
+          bot.on('kicked', (r) => pleaca('DAT_AFARA', { motiv: String(r).slice(0, 200) }));
+          bot.on('error', (e) => pleaca('ESUAT', { eroare: String(e && e.message || e).slice(0, 300) }));
+          bot.on('end', (r) => pleaca(secunde >= 60 ? 'RAMANE' : 'CADE_LA_' + secunde + 's', {
+            motiv: String(r || 'fara motiv').slice(0, 160)
+          }));
+          setInterval(() => {
+            const p = bot.entity ? bot.entity.position : null;
+            if (p) ultimul = [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.z * 10) / 10];
+            if (secunde >= (process.argv[3] ? Number(process.argv[3]) : 62)) bot.quit('proba-finalizata');
+          }, 2000);
+          setTimeout(() => pleaca('TIMEOUT', { state: bot.client ? bot.client.state : 'fara client' }), 105000);
+          JS
+          node stay.js "$P" "$S" 2>&1 | tee /tmp/poarta.txt
+          RC=${PIPESTATUS[0]}
+          echo "node rc=$RC" >> /tmp/poarta.txt
+
+      - name: 2. rezultatul pe issue 68
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          set +e
+          {
+            echo "## PORTITA VIE — client 1.16.5, port ${{ github.event.inputs.port }}, ${{ github.event.inputs.seconds }} s"
+            echo
+            echo '```'
+            cat /tmp/stare.txt 2>/dev/null | head -14
+            echo '```'
+            echo '```'
+            grep -E "POARTA|node rc|mineflayer" /tmp/poarta.txt 2>/dev/null | head -6
+            echo '```'
+            if grep -q '"cod":"RAMANE"' /tmp/poarta.txt 2>/dev/null; then
+              echo "**VERDICT: DA, serverul ține un jucător 60 de secunde** cu login, spawn, poziție, fără să fie dat afară."
+            elif grep -q '"cod":"NU_ENTRA"\|"cod":"ESUAT"\|port ' /tmp/poarta.txt 2>/dev/null && ! grep -q '"intrat":true' /tmp/poarta.txt 2>/dev/null; then
+              echo "**VERDICT: serverul nu acceptă un client până la capăt** (nu a ajuns la spawn)."
+            else
+              echo "**VERDICT: clientul intră și iese** — ușa e deschisă, camera nu e primitoare. Caută motivul în logul de mai sus și în issue #323 (mixini cu nume de metode inexistente)."
+            fi
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > /tmp/stay-body.md
+          gh issue comment 68 --repo "$GITHUB_REPOSITORY" --body-file /tmp/stay-body.md 2>&1 | tail -2
+          cat /tmp/stay-body.md
