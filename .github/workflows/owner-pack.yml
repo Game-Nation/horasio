@@ -90,7 +90,29 @@ jobs:
       - name: fetch the owner's mods from the release `mods`
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
-        run: python3 tools/ci/owner_pack.py fetch-release --tag mods --dir srv-owner/mods
+        run: |
+          set +e
+          # Pasul asta a picat de trei ori la rand cu acelasi „exit code 2/1” si
+          # nici un motiv, pentru ca logul de job nu e citibil de afara. Acum
+          # salveaza iesirea intr-un fisier si, daca pica, o trimite pe issue 68.
+          python3 tools/ci/owner_pack.py fetch-release --tag mods --dir srv-owner/mods 2>&1 | tee /tmp/fetch-mods.log
+          RC=${PIPESTATUS[0]}
+          ls -l srv-owner/mods 2>/dev/null | tail -5 | tee -a /tmp/fetch-mods.log
+          exit $RC
+
+      - name: "trimite cauza esecului pe issue 68"
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "## owner-pack: de ce a picat fetch-ul de moduri (tag $GITHUB_REF_NAME, run $GITHUB_RUN_ID)"
+            echo '```'
+            tail -30 /tmp/fetch-mods.log 2>/dev/null || echo "(fara log — pasul nici nu a inceput: startup_failure)"
+            echo '```'
+            echo "token trimis: $([ -n \"$GH_TOKEN\" ] && echo DA || echo NU) | jari de incercat: 19 (release mods)"
+          } > /tmp/caza.md
+          gh issue comment 68 --repo "$GITHUB_REPOSITORY" --body-file /tmp/caza.md 2>&1 | tail -2
 
       - name: fetch the owner's plugins from the release `Plugin`
         env:
