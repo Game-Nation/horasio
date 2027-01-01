@@ -45,7 +45,7 @@ jobs:
             (command -v netstat >/dev/null && netstat -ltnp 2>/dev/null | grep -w ":$P") || \
             echo "  (nu am ss/netstat cu permisiuni)"
             echo "raspuns la status ping:"
-            timeout 8 bash -c "exec 3<>/dev/tcp/127.0.0.1/$P; printf '\\x00\\x00' >&3; head -c 24 <&3 | xxd | head -2" 2>/dev/null || echo "  nu raspunde la status (posabil port inchis sau服务协议 diferit)"
+            timeout 8 bash -c "exec 3<>/dev/tcp/127.0.0.1/$P; printf '\\x00\\x00' >&3; head -c 24 <&3 | xxd | head -2" 2>/dev/null || echo "  nu raspunde la status (posabil port inchis sauserviciu diferit)"
             ps -eo pid,etime,rss,cmd 2>/dev/null | grep -E "java|oxi-mc-server" | grep -v grep | head -4
           } > /tmp/stare.txt 2>&1
           cat /tmp/stare.txt
