@@ -65,12 +65,13 @@ jobs:
             if unzip -l "$J" 2>/dev/null | grep -q "net/minecraft/entity/LivingEntity.class"; then
               echo "::notice title=le-jar::$J"
               unzip -p "$J" net/minecraft/entity/LivingEntity.class > /tmp/LE.class 2>/dev/null
+              unzip -p "$J" net/minecraft/entity/Entity.class > /tmp/EN.class 2>/dev/null
               break
             fi
           done
           if [ -s /tmp/LE.class ]; then
             for N in func_199227_a func_213317_d func_70055_a func_184187_bx field_70737_aN field_70170_p func_70636_d func_213352_e func_70089_S func_82737_E field_70122_E func_70051_ag_; do
-              if grep -aq "$N" /tmp/LE.class; then r=present; else r=MISSING; fi
+              if grep -aq "$N" /tmp/LE.class; then r=present-in-LivingEntity; elif grep -aq "$N" /tmp/EN.class; then r=present-in-Entity; else r=MISSING-in-both; fi
               echo "::notice title=name-$N::$r"
             done
             echo "::notice title=le-strings::$(strings -n 6 /tmp/LE.class | grep -E '^(func_|field_)' | sort -u | head -60 | tr '\n' ' ' | cut -c1-1500)"
