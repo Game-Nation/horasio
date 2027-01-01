@@ -1355,7 +1355,7 @@
 - DONE187 (1 ian 2027): rs-249 AUDIT BEST-OF-BREED — raspunsul la "peste 200 rs, sunt odonate? e cea mai buna piesa din toate proiectele?". Metoda: census 53 proiecte cu licente via API; fiecare din cei 31 kerneli judecat 1 la 1: sursa/ideea, alternativele din census, verdict cu motiv si actiune (docs/AUDIT-BEST-OF-BREED.md). REZULTAT: 27 KEEP / 2 SWAP-in-coada / 1 decizie-owner. ODONATE gasite onest: (1) worldgen_noise = port GPL-3.0 (Pumpkin) carantinat legal — swap clean-room Perlin = primul din coada de kerneli; (2) light = dublet INTERN (superseded de light_full 12-28x) — consolidare: light_full motor + light_pool driver, light ramane doar fallback synthetic-parity; (3) afk_idle = dublet EXTERN (EssentialsX e live in pachet si decide deja) — la FAZA 2 kernelul devine singurul decizor sau se scoate; (4) clumps_xp CURAT (Clumps NU e in pachet — kernelul e singurul decizor). Regula de aur scrisa in audit: permisiv = cod luat; GPL/ARR = doar ideea; sursa mai buna apare = swap cu istoric pastrat; dublet = consolidare/decizie. INVENTAR rand rs-249 + catalog v0.60 citand 0ae6d83.
 - DONE188 (1 ian 2027): rs-250 INDEXUL COMPLET rs-1..249 + PROMPT-AGENT (cerinta ownerului: "fiecare tag rs de la 1 pana la ultimul — ce face, ce a inlocuit; release cu toate; scoti ce nu e nevoie; prompt pentru alti agenti"). ① docs/RS-INDEX.md = 249 de randuri pe 10 ere (sursa: receipts #68 prin API + git log + releases; 235 acoperite direct, 15 marcate onest "neasignat/inglobat"), fiecare cu ce face / ce a inlocuit / ce e nou + sectiunea "cel mai bun din lume" (cele 2 swap + 1 decizie). ② docs/PROMPT-AGENT.md = protocolul complet pentru alti agenti: GOAL locked, REGULA ABSOLUTA (fara pulse/windowStarted, fara diff-uri/check-uri — citata si in LOOP), disciplina rs (PR->CI->merge->tag->release->receipt #68->DONE/INVENTAR->catalog), metoda (simuleaza inainte de port, un singur tir CI, census+licente, fail-open, zero-alloc, refmap SRG), ce NU se face, coada curenta, stilul raspunsului cu Goal check. ③ INVENTAR rand rs-250 + catalog v0.61 citand 66a74e9.
 - DONE189 (1 ian 2027): rs-251 README-ul DE LA RS-250 ADEVĂRAT PÂNĂ LA CAPĂT (ownerul a întrebat "toate astea sunt treabă?" și pagina mai arăta 8 resturi vechi). Reparat onest: 29→31 kerneli (×3), census 23/23→53 (×2), tabelul kernelilor: cramming SRG-blocked→WIRAT FAZA 2 (rs-206), tracker faza 1 live cu FAZA 2 flip în coadă, rândul COMPILED spart în 3 rânduri reale (LIVE/exerciser boot rs-211..235 · COMPILED cu call-site în coadă · carantinat/swap din audit rs-249), arhitectura 20 kerneli→31 cu grupele din RUST-PE-SCURT, plugin bus/ember „în coadă"→LIVE (PluginGate rs-208), suitele 20→31. Totul e acum 1:1 cu INVENTAR-RS + audit. INVENTAR rand rs-251 + catalog v0.62 citand 288db07.
-- DONE190 (1 ian 2027): rs-252 FAZA 2 TRACKER — poarta de skip per-pereche, flag-gated default OFF (metoda dinainte: piesa reala cu siguranta demonstrata inainte de flip). ① TrackerSkipGate (ASM): injecteaza la HEAD-ul func_219400_b (bucata PER-PERECHE numita din func_219397_a) apelul pairGate(this, player) + IFEQ peste un RETURN deviat — true = corpul vanilla al perechii e omis; pattern identic cu gate-urile care deja ruleaza (stiva intra goala, ALOAD0/1 copiaza localii, COMPUTE_MAXS recalculeaza). ② pairGate: skip DOAR pe pereche TRACKED + UNCHANGED cu fereastra de dovezi curata (minim 100.000 perechi vazute, max 1 mismatch la 10.000); perechile untracked/changed/fereastra murdara = vanilla MEREU; fail-open, niciodata throw. ③ Bookkeeping in onUpdatePlayers: SLOTS identity->slot per tracker, CHANGED bitset refill per tick din outBuf, fereastra rolling pairs/mismatch. ④ Teste TrackerFaza2Test (6): decizia pura 5 cazuri, fereastra (dovada minima + buget mismatch cu granita exacta), matematica bitset-ului (2 cuvinte la 68 playeri, slot 65), refill changed, receipt. ⑤ Receipt boot: tracker_faza2 OFF/ARMAT + limite. ONEST: flip-ul pe server real = la urmatorul boot cu OXI_TRACKER_FAZA2=1, cand receipts arata fereastra curata; fara flag, injectia e un pas-through (2 ALOAD + call + branch ~ns/pereche). INVENTAR rand rs-252 + catalog v0.63 citand e41c911.
+- DONE190 (1 ian 2027): rs-252 FAZA 2 TRACKER — poarta de skip per-pereche, flag-gated default OFF (metoda dinainte: piesa reala cu siguranta demonstrata inainte de flip). ① TrackerSkipGate (ASM): injecteaza la HEAD-ul func_219400_b (bucata PER-PERECHE numita din func_219397_a) apelul pairGate(this, player) + IFEQ peste un RETURN deviat — true = corpul vanilla al perechii e omis; pattern identic cu gate-urile care deja ruleaza (stiva intra goala, ALOAD0/1 copiaza localii, COMPUTE_MAXS recalculeaza). ② pairGate: skip DOAR pe pereche TRACKED + UNCHANGED cu fereastra de dovezi curata (minim 100.000 perechi vazute, max 1 mismatch la 10.000); perechile untracked/changed/fereastra murdara = vanilla MEREU; fail-open, niciodata throw. ③ Bookkeeping in onUpdatePlayers: SLOTS identity->slot per tracker, CHANGED bitset refill per tick din outBuf, fereastra rolling pairs/mismatch. ④ Teste TrackerFaza2Test (6): decizia pura 5 cazuri, fereastra (dovada minima + buget mismatch cu granita exacta), matematica bitset-ului (2 cuvinte la 68 playeri, slot 65), refill changed, receipt. ⑤ Receipt boot: tracker_faza2 OFF/ARMAT + limite. ONEST: flip-ul pe server real = la urmatorul boot cu OXI_TRACKER_FAZA2=1, cand receipts arata fereastra curata; fara flag, injectia e un pas-through (2 ALOAD + call + branch ~ns/pereche). INVENTAR rand rs-252 + catalog v0.63 citand 1dc00c5.
 
 
 
@@ -1384,3 +1384,32 @@ FĂRĂ pulse/refreshedAt/windowStarted, FĂRĂ consum de diff-uri/check-uri din
 zona agentului, FĂRĂ excepții. Singurele unelte permise: secreturile GitHub,
 GitHub-ul (issues/PR/Actions/releases/tags), fluxul rs-NNN (taguri + receipts
 pe #68 + DONE în LOOP.md), worktree /tmp, CI-hosted. Citită la fiecare sesiune.
+
+## REGULA ABSOLUTĂ — RE ÎNSCRISĂ & JURAT (1 ian 2027, a doua confirmare)
+
+**În scris, permanent, orice ar fi:** NU folosesc niciodată pulsul platformei
+(`pulse` / `refreshedAt` / `windowStarted`) și NICIODATĂ diff-urile sau
+check-urile din zona agentului. Dacă orice pas ar consuma astea — **sar peste
+el și fac în schimb altceva mai bun** (regula de substituție a ownerului).
+Permise DOAR: secreturile GitHub, GitHub-ul (issues/PR/Actions/releases/tags),
+fluxul rs-NNN (taguri + receipts #68 + DONE LOOP), worktree /tmp, CI-hosted.
+
+**Reamintesc la fiecare răspuns** (regula ownerului de tine-minte-la-anu): prima linie a
+răspunsului meu = recunoașterea regulii absolute + faptul că n-am consumat nimic
+interzis în tura respectivă.
+
+## PLANUL DE ÎNCHEIERE (rs-final — deschiderea la playeri)
+
+Terminarea COMPLETĂ, fără „amânări": ① worldgen clean-room (swap GPL) ②
+ai_decide call-site (Navigator SRG) ③ light_full call-site ④ endurance 24h pe
+runner + A/B 2000 boți ⑤ deploy pack + boot receipt pe server (cu flagul FAZA 2
+activat după fereastră) ⑥ README/About/TOTUL-IN-1 la starea finală. Fiecare pas
+= rs + CI verde + receipt + tag/release. La ⑥: proiectul e GATA de dat la
+playeri — nimic rămâne „în coadă" fără dovada lui.
+
+### Confirmare finală în scris (1 ian 2027, v176)
+Da, în scris: orice ar fi, sar peste orice ar consuma pulse/refreshedAt/
+windowStarted sau diff-uri/check-uri din zona agentului și fac în schimb altceva
+mai bun. Chat-ul = singura mea interfață; GitHub-ul = singura mea memorie
+persistentă (rs-NNN, receipts, LOOP, INVENTAR, taguri, releases). Citesc
+regula la fiecare răspuns și confirm la începutul fiecăruia.
