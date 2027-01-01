@@ -29,7 +29,7 @@ public abstract class MobAiStepMixin {
         if (self.field_70737_aN > 0) {
             flagsAi |= EntityDecideHook.F_HURT;
         }
-        if (self.func_70055_a()) {
+        if (self.func_70090_H() || self.func_180799_ab()) {
             flagsAi |= EntityDecideHook.F_WATER;
         }
         int dist2 = EntityDecideHook.FAR_DIST2;

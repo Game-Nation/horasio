@@ -80,6 +80,23 @@ jobs:
           else
             echo "::notice title=le-jar::no jar with LivingEntity.class found under live-server"
           fi
+          # every func_/field_ name the mixins use, against the WHOLE server jar
+          # (net/minecraft classes). MISSING = the name does not exist at all here.
+          MJ=""
+          for J in $(find $HOME/live-server $HOME/live-server/libraries -name "*.jar" 2>/dev/null); do
+            if unzip -l "$J" 2>/dev/null | grep -q "net/minecraft/entity/LivingEntity.class"; then MJ="$J"; break; fi
+          done
+          if [ -n "$MJ" ]; then
+            rm -rf /tmp/mc && mkdir -p /tmp/mc && unzip -q "$MJ" 'net/*' -d /tmp/mc 2>/dev/null
+            ALL=$(grep -ohE '(func|field)_[0-9A-Za-z_]+' mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/mixin/*.java | sort -u)
+            MISS=""; OK=0
+            for N in $ALL; do
+              if grep -rqa "$N" /tmp/mc 2>/dev/null; then OK=$((OK+1)); else MISS="$MISS $N"; fi
+            done
+            echo "::notice title=mixin-names-ok::$OK found"
+            echo "::notice title=mixin-names-MISSING::${MISS:-none}"
+          fi
+
           if command -v javap >/dev/null && [ -s /tmp/LE.class ]; then
             echo "::notice title=javap::$(javap -p /tmp/LE.class 2>/dev/null | grep -iE 'ground|riding|Vehicle|getMotion|isInWater|travel' | tr -s ' ' | cut -c1-200 | head -12 | tr '\n' '|')"
           fi
