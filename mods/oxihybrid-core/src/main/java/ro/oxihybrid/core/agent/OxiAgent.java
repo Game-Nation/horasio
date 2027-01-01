@@ -40,7 +40,8 @@ public final class OxiAgent {
             inst.addTransformer(new NamePrintGate(), false);
             inst.addTransformer(new PluginGate(), false);
             inst.addTransformer(new HandshakeGate(), false);
-            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + light + save + census + handshake gates)");
+            inst.addTransformer(new TrackerSkipGate(), false);
+            System.out.println("OxiAgent: poarta ASM proprie inregistrata (encode + xp + tracker + trackerSkip + light + save + census + handshake gates)");
             // rs-207: boot receipts -- wired hooks print their counters once
             // at agent start, so every boot proves the wirings loaded.
             // rs-243: umbra redstone pe date reale are contori proprii in acelasi
@@ -52,6 +53,7 @@ public final class OxiAgent {
                     + " | " + ro.oxihybrid.core.hook.StoveCookHook.receipt()
                     + " | " + ro.oxihybrid.core.hook.PluginBusHook.receipt()
                     + " | " + ro.oxihybrid.core.hook.HandshakeHook.summary()
+                    + " | " + ro.oxihybrid.core.tracker.TrackerDeltaHook.faza2Receipt()
                     + " | " + ro.oxihybrid.core.redstone.RedstoneShadow.summary());
         } catch (Throwable t) {
             System.out.println("OxiAgent: inregistrare esuata, se ruleaza vanilla: " + t);
@@ -681,6 +683,82 @@ public final class OxiAgent {
                 return null;
             } catch (Throwable t) {
                 System.out.println("OxiAgent: handshake gate esuat, vanilla: " + t);
+                return null;
+            }
+        }
+    }
+
+    /**
+     * Poarta FAZA 2 (rs-252): {@code ChunkManager$EntityTracker.func_219400_b}
+     * -- bucla PER-PERECHE numita din {@code func_219397_a}. Injecteaza la HEAD
+     * un apel {@code TrackerDeltaHook.pairGate(this, player)}: daca intoarce
+     * {@code true}, corpul vanilla al perechii este OMIS (early return) -- doar
+     * perechile TRACKED + UNCHANGED cu fereastra de dovezi curata, totul
+     * controlat de OXI_TRACKER_FAZA2 (default OFF). Bytecode: gate call +
+     * IFEQ peste un RETURN deviat; stack-ul nu creste (parametrii deja pe
+     * stiva), dar COMPUTE_MAXS recalculeaza oricum.
+     */
+    static final class TrackerSkipGate implements ClassFileTransformer {
+        private static final String TARGET = "net/minecraft/world/server/ChunkManager$EntityTracker";
+        private static final String METHOD = "func_219400_b";
+        private static final String HOOK_OWNER = "ro/oxihybrid/core/tracker/TrackerDeltaHook";
+        private static volatile boolean announced = false;
+
+        @Override
+        public byte[] transform(ClassLoader loader, String className, Class<?> classBeingRedefined,
+                                ProtectionDomain protectionDomain, byte[] classfileBuffer) {
+            if (!TARGET.equals(className)) {
+                return null;
+            }
+            try {
+                org.objectweb.asm.ClassReader cr = new org.objectweb.asm.ClassReader(classfileBuffer);
+                org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(
+                        cr, org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+                final boolean[] hit = {false};
+                cr.accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9, cw) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String desc,
+                                                                       String signature, String[] exceptions) {
+                        org.objectweb.asm.MethodVisitor mv =
+                                super.visitMethod(access, name, desc, signature, exceptions);
+                        // updateTracking(EntityPlayerMP)V: nume fix, un singur
+                        // argument de referinta, intoarcere void.
+                        if (!METHOD.equals(name) || hit[0]
+                                || !(desc.startsWith("(L") && desc.endsWith(")V"))) {
+                            return mv;
+                        }
+                        hit[0] = true;
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9, mv) {
+                            @Override
+                            public void visitCode() {
+                                super.visitCode();
+                                org.objectweb.asm.Label run = new org.objectweb.asm.Label();
+                                // this, player -> pairGate(tracker, player): true = SKIP
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+                                visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 1);
+                                visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESTATIC,
+                                        HOOK_OWNER, "pairGate",
+                                        "(Ljava/lang/Object;Ljava/lang/Object;)Z", false);
+                                visitJumpInsn(org.objectweb.asm.Opcodes.IFEQ, run);
+                                visitInsn(org.objectweb.asm.Opcodes.RETURN);
+                                visitLabel(run);
+                                // corpul vanilla continua de aici, cu parametrii
+                                // originari inca pe stiva (ALOAD0/ALOAD1 consumati
+                                // de gate au fost duplicati conceptual de frame:
+                                // COMPUTE_MAXS+frame-uri recalculate de writer).
+                            }
+                        };
+                    }
+                }, 0);
+                byte[] out = cw.toByteArray();
+                if (hit[0] && !announced) {
+                    announced = true;
+                    System.out.println("OxiAgent: tracker skip gate injectat in " + METHOD
+                            + " (FAZA 2, gate flag-gated, default OFF)");
+                }
+                return out;
+            } catch (Throwable t) {
+                System.out.println("OxiAgent: tracker skip gate esuat, vanilla: " + t);
                 return null;
             }
         }
