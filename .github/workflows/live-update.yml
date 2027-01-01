@@ -121,11 +121,13 @@ jobs:
         run: |
           set -euo pipefail
           cd "$LIVE"
+          # count lines BEFORE this start: old "Done (" lines from earlier boots must not count
+          BEFORE=$(wc -l < live.log 2>/dev/null || echo 0)
           echo "=== live-update $(cat "$BK/LAST_STAMP") ===" >> live.log
           chmod +x run-live.sh 2>/dev/null || true
           nohup bash run-live.sh >> live.log 2>&1 < /dev/null &
           UP=0
-          for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          for i in $(seq 1 120); do tail -n +$((BEFORE+1)) live.log 2>/dev/null | grep -q "Done (" && UP=1 && break; sleep 10; done
           echo "::notice title=boot-done::$UP"
           if [ "$UP" = 1 ]; then
             setsid nohup "$HOME/oximc-bin/oxi-ping-gate" "0.0.0.0:25574" "127.0.0.1:25575" "OxiHybrid" 100 >> "$HOME/gate.log" 2>&1 < /dev/null &
