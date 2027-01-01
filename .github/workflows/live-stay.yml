@@ -137,5 +137,23 @@ jobs:
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > /tmp/stay-body.md
-          gh issue comment 68 --repo "$GITHUB_REPOSITORY" --body-file /tmp/stay-body.md 2>&1 | tail -2
-          cat /tmp/stay-body.md
+          # Daca job-ul e verde dar pe issue nu apare nimic, „portita vie” nu
+          # inseamna nimic. Asa ca postarea da cu sila afara din job: 1) cu gh,
+          # 2) cu curl pe aceeasi token, 3) esec, ca sa se vada in chip.
+          COMAND=$(command -v gh || echo NUL)
+          COMAND2=$(command -v node || echo NUL)
+          COMAND3=$(command -v npm || echo NUL)
+          {
+            echo "scule: gh=$COMAND node=$COMAND2 npm=$COMAND3"
+            echo "token: $([ -n \"$GH_TOKEN\" ] && echo prezent || echo ABSENT)"
+          } >> /tmp/stay-body.md
+          URL=$(gh issue comment 68 --repo "$GITHUB_REPOSITORY" --body-file /tmp/stay-body.md 2>/tmp/post.err | tail -1)
+          if [ -z "$URL" ]; then
+            URL=$(curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              -H "Content-Type: application/json" \
+              --data-binary @<(python3 -c "import json;print(json.dumps({'body':open('/tmp/stay-body.md',encoding='utf-8').read()}))") \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/issues/68/comments" | python3 -c "import sys,json;print(json.load(sys.stdin).get('html_url',''))" 2>/dev/null)
+          fi
+          echo "comment: ${URL:-NICIUNUL}"
+          cat /tmp/post.err 2>/dev/null | head -2
+          [ -n "$URL" ] || exit 7
