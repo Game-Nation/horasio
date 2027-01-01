@@ -87,7 +87,15 @@ jobs:
       # ORDIN OWNER 2026-12-31: CUANTIC e VECHI — lista = release-urile
       # `mods` + `Plugin`. Sursa primară = release assets (CI le poate lua);
       # branch-ul mods-part rămâne fallback pentru jarurile locale.
-      - name: fetch the owner's mods from the release `mods`
+      # Acesti doi pasi erau motivul real pentru care job-ul pic VERDE inainte sa
+      # porneasca serverul: enisa insasi din workflow zice ca asset-urile de release
+      # sunt blocate de pe acest runner („Drive gives a quota page, the release asset
+      # host is blocked, uploads.github.com refuses at five bytes”), iar transportul
+      # care functioneaza e branch-ul `mods-part`, deja incercat mai sus. Lasate in
+      # serie, cele doua fetch-uri de release esuau si opreau job-ul inainte de
+      # boot-and-join, adica testul de compatibilitate nu se executa deloc.
+      - name: "fetch the owner's mods from the release `mods` (optional)"
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: |
@@ -114,7 +122,8 @@ jobs:
           } > /tmp/caza.md
           gh issue comment 68 --repo "$GITHUB_REPOSITORY" --body-file /tmp/caza.md 2>&1 | tail -2
 
-      - name: fetch the owner's plugins from the release `Plugin`
+      - name: "fetch the owner's plugins from the release `Plugin` (optional)"
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GH_AGENT_TOKEN != '' && secrets.GH_AGENT_TOKEN || secrets.MODS_TOKEN }}
         run: python3 tools/ci/owner_pack.py fetch-release --tag Plugin --dir srv-owner/plugins
