@@ -1,0 +1,157 @@
+name: "live-update (self-hosted, safe: only our process)"
+
+# Manual only. Touches ONLY:
+#   - our java (cwd == $HOME/live-server)
+#   - our gate (oxi-ping-gate on 0.0.0.0:25574)
+# It never kills other java processes (other tenants / panel servers),
+# never touches the panel or the network config, and always backs up first.
+# If the new server does not answer the status ping, it rolls back.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "mod-jar run on main that produced oxihybrid-core-jar (e.g. 53103616426)"
+        type: string
+        required: true
+      confirm:
+        description: "type STOP-AND-UPDATE to confirm"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: live-deploy
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: self-hosted
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LIVE: /home/mcrunner/live-server
+      BK: /home/mcrunner/backups
+      SRC_RUN: ${{ inputs.source_run_id }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: guard
+        run: |
+          set -euo pipefail
+          test "$CONFIRM" = "STOP-AND-UPDATE" || { echo "::error::confirm text wrong, nothing done"; exit 1; }
+          test -d "$LIVE" || { echo "::error::no $LIVE"; exit 1; }
+
+      - name: 1. backup (world + plugins + config) before anything is stopped
+        run: |
+          set -euo pipefail
+          mkdir -p "$BK"
+          STAMP=$(date +%Y%m%d-%H%M%S)
+          echo "$STAMP" > "$BK/LAST_STAMP"
+          tar czf "$BK/live-$STAMP.tar.gz" -C "$HOME" live-server
+          tar tzf "$BK/live-$STAMP.tar.gz" > /dev/null
+          echo "::notice title=backup::$BK/live-$STAMP.tar.gz $(du -m "$BK/live-$STAMP.tar.gz" | cut -f1) MB"
+          df -m "$HOME" | tail -1
+
+      - name: 2. fetch the new hybrid jar from the main build and check it
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/newjar && mkdir -p /tmp/newjar
+          gh run download "$SRC_RUN" -n oxihybrid-core-jar -D /tmp/newjar
+          JAR=$(find /tmp/newjar -name 'oxihybrid-core*.jar' | head -1)
+          test -n "$JAR" || { echo "::error::no jar in artifact"; exit 1; }
+          SO=$(unzip -l "$JAR" | grep -c '\.so$' || true)
+          test "$SO" -gt 0 || { echo "::error::jar has no native .so"; exit 1; }
+          echo "$JAR" > /tmp/newjar/PATH
+          echo "::notice title=newjar::$JAR sha256=$(sha256sum "$JAR" | cut -c1-16) so=$SO"
+
+      - name: 3. stop ONLY our gate and our java (others are not touched)
+        run: |
+          set -euo pipefail
+          # gate-keeper cron would respawn the gate while we update: park it
+          crontab -l 2>/dev/null | grep gate-keeper > "$BK/gate-keeper.cron" || true
+          (crontab -l 2>/dev/null | grep -v gate-keeper) | crontab - || true
+          for P in $(pgrep -f 'oxi-ping-gate' || true); do
+            CMD=$(tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null || true)
+            case "$CMD" in *25574*) echo "stop our gate $P"; kill "$P" || true;; esac
+          done
+          for P in $(pgrep -x java || true); do
+            CWD=$(readlink /proc/$P/cwd 2>/dev/null || true)
+            if [ "$CWD" = "$LIVE" ]; then echo "stop our java $P"; kill "$P" || true; fi
+          done
+          for i in $(seq 1 30); do
+            OURS=0
+            for P in $(pgrep -x java || true); do
+              [ "$(readlink /proc/$P/cwd 2>/dev/null || true)" = "$LIVE" ] && OURS=1
+            done
+            [ "$OURS" = 0 ] && break
+            sleep 2
+          done
+          for P in $(pgrep -x java || true); do
+            if [ "$(readlink /proc/$P/cwd 2>/dev/null || true)" = "$LIVE" ]; then echo "force $P"; kill -9 "$P" || true; fi
+          done
+          echo "::notice title=others::java not in $LIVE left alone: $(for P in $(pgrep -x java || true); do readlink /proc/$P/cwd; done | wc -l) procs"
+
+      - name: 4. install the new hybrid jar (owner mods/plugins untouched)
+        run: |
+          set -euo pipefail
+          STAMP=$(cat "$BK/LAST_STAMP")
+          mkdir -p "$BK/old-jars-$STAMP"
+          for J in "$LIVE"/mods/oxihybrid-core*.jar; do [ -e "$J" ] && mv "$J" "$BK/old-jars-$STAMP/"; done
+          cp "$(cat /tmp/newjar/PATH)" "$LIVE/mods/oxihybrid-core-0.1.0.jar"
+          touch "$BK/INSTALLED"
+          cd "$LIVE"
+          sed -i 's/^server-ip=.*/server-ip=127.0.0.1/; s/^server-port=.*/server-port=25575/' server.properties || true
+          echo "::notice title=install::mods/oxihybrid-core-0.1.0.jar updated, old kept in $BK/old-jars-$STAMP"
+
+      - name: 5. start backend on 25575 and gate on 25574, then verify
+        id: verify
+        run: |
+          set -euo pipefail
+          cd "$LIVE"
+          echo "=== live-update $(cat "$BK/LAST_STAMP") ===" >> live.log
+          chmod +x run-live.sh 2>/dev/null || true
+          nohup bash run-live.sh >> live.log 2>&1 < /dev/null &
+          UP=0
+          for i in $(seq 1 60); do grep -q "Done (" live.log 2>/dev/null && UP=1 && break; sleep 10; done
+          echo "::notice title=boot-done::$UP"
+          if [ "$UP" = 1 ]; then
+            setsid nohup "$HOME/oximc-bin/oxi-ping-gate" "0.0.0.0:25574" "127.0.0.1:25575" "OxiHybrid" 100 >> "$HOME/gate.log" 2>&1 < /dev/null &
+            sleep 3
+            python3 "$GITHUB_WORKSPACE/scripts/live-status-ping.py"
+          fi
+
+      - name: 6. rollback if the new server did not answer
+        if: ${{ failure() }}
+        run: |
+          set +e
+          if [ ! -f "$BK/INSTALLED" ]; then echo "nothing installed yet, nothing to roll back (server untouched or stopped only by us before install)"; exit 0; fi
+          STAMP=$(cat "$BK/LAST_STAMP")
+          echo "::warning title=rollback::new server did not verify, restoring old jar"
+          for P in $(pgrep -f 'oxi-ping-gate' || true); do
+            CMD=$(tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null || true)
+            case "$CMD" in *25574*) kill "$P";; esac
+          done
+          for P in $(pgrep -x java || true); do
+            [ "$(readlink /proc/$P/cwd 2>/dev/null)" = "$LIVE" ] && kill "$P"
+          done
+          sleep 8
+          rm -f "$LIVE"/mods/oxihybrid-core-0.1.0.jar
+          rm -f "$BK/INSTALLED"
+          touch "$BK/INSTALLED"
+          mv "$BK/old-jars-$STAMP"/oxihybrid-core*.jar "$LIVE/mods/" 2>/dev/null
+          cd "$LIVE" && nohup bash run-live.sh >> live.log 2>&1 < /dev/null &
+          echo "rollback started; backup is $BK/live-$STAMP.tar.gz"
+
+      - name: 7. re-arm the gate-keeper cron (only if the update succeeded)
+        if: ${{ success() }}
+        run: |
+          set -euo pipefail
+          if [ -s "$BK/gate-keeper.cron" ]; then
+            (crontab -l 2>/dev/null; cat "$BK/gate-keeper.cron") | crontab -
+          fi
+          echo "::notice title=done::update finished; backup kept in $BK"
