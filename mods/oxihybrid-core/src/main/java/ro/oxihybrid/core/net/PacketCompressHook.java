@@ -1,6 +1,7 @@
 package ro.oxihybrid.core.net;
 
 import ro.oxihybrid.core.NativeLibrary;
+import ro.oxihybrid.core.RustThrottle;
 
 import java.nio.ByteBuffer;
 import java.util.zip.Deflater;
@@ -153,6 +154,13 @@ public final class PacketCompressHook {
      * once and is never asked again.
      */
     private static boolean ready() {
+        // Linia paralela a scris ready() fara sa stie ca Rust-ul poate fi mai
+        // lent decat Java pe servere mici. Aici se inchide toata calea de compresie
+        // nativa cand nu merita: returnarea false e chiar contractul existing
+        // „foloseste Deflater-ul din Java”, deci nu inventam o stare noua.
+        if (!RustThrottle.worth()) {
+            return false;
+        }
         int state = nativeState;
         // UNPROVEN still means the library IS loaded -- the proof below already
         // passed once. The recovery flag decides the other half, and it is tested

@@ -42,6 +42,11 @@ public final class OxiHybridCore {
     private static final Logger LOG = Logger.getLogger("OxiHybrid/Core");
 
     public OxiHybridCore() {
+        // CRITERIUL A, scris ca si cum ar fi un refuz de client: un mod de pe
+        // server apare in FML handshake si Forge 1.16.5 da „missing mod(s)” clientului
+        // care nu are modul, pana cand modul declara el singur ca e server-side.
+        // Linia aceasta de cod lipsea din 31-nucleu „FINAL pentru jucatori”.
+        ServerSideOnly.declare();
         // No event registration, no extension points: this class exists so Forge
         // can find the mod at all. The selector is built once from the real
         // system state, its decision is forced immediately (so the answer cannot

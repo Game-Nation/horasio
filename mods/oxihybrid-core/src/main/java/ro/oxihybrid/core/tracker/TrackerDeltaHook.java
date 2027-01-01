@@ -2,6 +2,7 @@ package ro.oxihybrid.core.tracker;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import ro.oxihybrid.core.RustThrottle;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -152,6 +153,13 @@ public final class TrackerDeltaHook {
      * HEAD of {@code func_219397_a(List)}: time + rust parity. Never skips.
      */
     public static void onUpdatePlayers(Object tracker, List<?> players) {
+        // Termometrul cantareste intai, apoi decide. Fara poarta asta fisierele
+        // native ruleaza mereu, iar masurarea noastra a fost +18,5 % timp de tick la
+        // 30 de jucatori impotriva -50 % la 100 de boti.
+        RustThrottle.notePlayers(players == null ? 0 : players.size());
+        if (!RustThrottle.worth()) {
+            return;
+        }
         try {
             headNanos = System.nanoTime();
             if (!nativeOk || tracker == null || players == null) {

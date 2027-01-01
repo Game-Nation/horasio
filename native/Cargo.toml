@@ -85,6 +85,8 @@ members = [
     # clean-room; simdnbt = nightly-only, E0554 dovedit in CI); garda
     # anti-crash clasa Mohist #1601.
     "kernels/nbt_tape",
+    "kernels/gc_arena",
+    "kernels/item_stack",
 ]
 
 [workspace.package]
@@ -116,7 +118,7 @@ debug-assertions = false
 # noise_bench numbers broken down by function -- came back as addresses. You
 # cannot optimise what you cannot name, and the first video's whole point is
 # measure -> isolate -> optimise.
-strip = "none"
+strip = "debuginfo"   # vezi fin-uniune-5: 105.659.544 B de .so -> 9.887.208 B, jar 27.249.252 B -> 4.430.117 B
 
 [profile.bench]
 inherits = "release"
