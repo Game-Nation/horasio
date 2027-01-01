@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-d43e7fc">v0.69 — rs-254e: live-diag — diagnostic READ-ONLY al gate-ului public (ss, log, ping local și public)</a></li>
       <li><a href="#rel-8bbb11d">v0.68 — rs-254d: live-update — jar-ul se ia prin REST + zipfile (runner-ul n-are gh și unzip)</a></li>
       <li><a href="#rel-f3f0282">v0.67 — rs-254c: live-update — backup tolerant la tar (fișiere schimbate în timp ce serverul rulează) + al doilea backup după oprire</a></li>
       <li><a href="#rel-3f6320b">v0.66 — rs-254b: live-update — workflow manual sigur pentru update (backup întâi, oprește doar procesul nostru, rollback)</a></li>
@@ -467,6 +468,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-d43e7fc">
+        <span>v0.69</span>
+        <b>rs-254e live-diag — READ-ONLY: de ce resetează gate-ul conexiunile din exterior</b>
+        <code>d43e7fc</code>
+      </a>
       <a class="cl-card" href="#rel-8bbb11d">
         <span>v0.68</span>
         <b>rs-254d live-update — pasul de descărcare a jar-ului fără gh (exit 127 pe runner)</b>
@@ -822,6 +828,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-d43e7fc" data-commit="d43e7fc" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.69</span>
+        <h3>rs-254e live-diag — workflow read-only (nu oprește, nu scrie): ascultători, procese gate, log gate, ping local și public din runner. Ping-ul primește PING_HOST/PING_PORT.</h3>
+        <code class="rel-sha">d43e7fc</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-254e</code>: .github/workflows/live-diag.yml (READ-ONLY)</li>
+        <li><span class="tag note">context</span>: update-ul pe 25575 a reușit (run 53149947063), dar conexiunea externă pe 25574 e resetată</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-8bbb11d" data-commit="8bbb11d" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.68</span>
