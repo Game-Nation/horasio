@@ -29,6 +29,11 @@ on:
 
 permissions:
   contents: read
+  # A doua cauza a job-ului verde-fara-dovezi: declarasem doar „contents: read”,
+  # deci GITHUB_TOKEN-ul primit de job nu are voie sa scrie pe issue, iar
+  # GH_AGENT_TOKEN poate lipsi pe acest runner. Fara voie de scriere, dovada
+  # dispare in tacere.
+  issues: write
 
 concurrency:
   group: live-stay
