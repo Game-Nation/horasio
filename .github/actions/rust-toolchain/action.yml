@@ -1,25 +1,35 @@
 name: rust toolchain
 description: >
-  Rust 1.88 plus clippy, and a rust-cache keyed on native/.
+  Rust 1.88 plus clippy, and a cargo cache keyed on native/Cargo.lock.
 
-# Why a composite action and not three copies of two steps:
-#
-#  1. `dtolnay/rust-toolchain@1.88` is not a branch name, and the action works
-#     by being the ref itself. Once more than one workflow used it, GitHub
-#     began naming the run after the workflow FILE (".github/workflows/build.yml")
-#     instead of after `name:`, which is what one of those broken runs showed.
-#  2. The pin and the cache key are the two things that must never drift
-#     between the job that tests the kernels and the job that calls the built
-#     .so. One copy cannot drift from itself.
+# rs-254 (CI unblock). The org now refuses third-party actions that are not
+# owned by Game-Nation, created by GitHub, or verified in the Marketplace, so
+# dtolnay/rust-toolchain and Swatinem/rust-cache are blocked ("not allowed in
+# Game-Nation/horasio"). This composite uses only rustup (preinstalled on the
+# GitHub-hosted Ubuntu runner) and actions/cache (created by GitHub), so the
+# pin is still 1.88 and the jar build can run again. Pin and cache key still
+# live in one place, so they cannot drift between the kernel tests and the
+# mod-jar build.
 
 runs:
   using: composite
   steps:
-    - uses: dtolnay/rust-toolchain@stable
-      with:
-        toolchain: "1.88"
-        components: clippy
+    - name: rustup 1.88 + clippy
+      shell: bash
+      run: |
+        set -euo pipefail
+        rustup toolchain install 1.88 --profile minimal --component clippy
+        rustup default 1.88
+        cargo --version
+        rustc --version
 
-    - uses: Swatinem/rust-cache@v2
+    - name: cargo cache (actions/cache, GitHub-created)
+      uses: actions/cache@v4
       with:
-        workspaces: native
+        path: |
+          ~/.cargo/registry
+          ~/.cargo/git
+          native/target
+        key: cargo-1.88-${{ runner.os }}-${{ hashFiles('native/Cargo.lock') }}
+        restore-keys: |
+          cargo-1.88-${{ runner.os }}-
