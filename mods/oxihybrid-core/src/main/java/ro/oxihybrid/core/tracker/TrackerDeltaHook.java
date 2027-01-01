@@ -5,6 +5,7 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.IdentityHashMap;
 import java.util.WeakHashMap;
 
 import ro.oxihybrid.tracker.NativeTracker;
@@ -72,6 +73,24 @@ public final class TrackerDeltaHook {
     /** Per-tracker bitset: one entity per tracker, one bit per player. */
     private static final Map<Object, long[]> STATES = new WeakHashMap<>();
 
+    // ---- FAZA 2 (rs-252): pair-skip, flag-gated, default OFF ----
+    /** Master switch: OXI_TRACKER_FAZA2=1 enables the per-pair skip gate. */
+    static final boolean FAZA2 =
+            "1".equals(System.getenv("OXI_TRACKER_FAZA2"));
+    /** Minimum observed pairs before the gate may skip anything. */
+    static final long MIN_EVIDENCE_PAIRS = 100_000L;
+    /** Mismatch budget: 1 mismatch per 10k pairs keeps the gate open. */
+    static final long MISMATCH_BUDGET = 10_000L;
+    /** Per-tracker: player identity -> slot (list position) for bitset lookups. */
+    private static final Map<Object, IdentityHashMap<Object, Integer>> SLOTS =
+            new WeakHashMap<>();
+    /** Per-tracker: bitset of pairs that CHANGED this tick (from outBuf). */
+    private static final Map<Object, long[]> CHANGED = new WeakHashMap<>();
+    /** Rolling evidence: total pairs seen and mismatches seen. */
+    private static volatile long windowPairs;
+    private static volatile long windowMismatch;
+    private static volatile long skippedPairs;
+
     private static double[] playersXZ = new double[64];
     private static final double[] ENTITY_XZ = new double[2];
     private static final double[] PASSENGER_RANGES = new double[1];
@@ -82,6 +101,7 @@ public final class TrackerDeltaHook {
 
     private static long headNanos;
     private static long calls;
+    private static long lastMismatch;
     private static long rustNanos;
     private static long vanillaNanos;
     private static long deltas;
@@ -238,11 +258,105 @@ public final class TrackerDeltaHook {
                     }
                 }
             }
+            // FAZA 2 bookkeeping: slots by identity + changed bits + window.
+            if (FAZA2) {
+                IdentityHashMap<Object, Integer> slots = SLOTS.get(tracker);
+                if (slots == null) {
+                    slots = new IdentityHashMap<>();
+                    SLOTS.put(tracker, slots);
+                }
+                slots.clear();
+                for (int i = 0; i < np; i++) {
+                    slots.put(players.get(i), i);
+                }
+                long[] changed = CHANGED.get(tracker);
+                if (changed == null || changed.length != words) {
+                    changed = new long[words];
+                    CHANGED.put(tracker, changed);
+                }
+                java.util.Arrays.fill(changed, 0L);
+                for (int k = 0; k < n; k++) {
+                    int pair = outBuf[2 * k + 1];
+                    int pIdx = pair >> 1;
+                    changed[pIdx >> 6] |= (1L << (pIdx & 63));
+                }
+                windowPairs += np;
+                windowMismatch += (mismatch - lastMismatch);
+                lastMismatch = mismatch;
+            }
             calls++;
         } catch (Throwable t) {
             nativeOk = false;
             System.out.println("OxiTracker hook error, vanilla runs: " + t);
         }
+    }
+
+    /**
+     * FAZA 2 (rs-252): the per-pair gate injected at the HEAD of
+     * {@code func_219400_b(player)} -- {@code true} = SKIP the vanilla body
+     * for this pair this tick. Skips ONLY pairs that are tracked AND had no
+     * delta this tick AND the evidence window is clean; everything else runs
+     * vanilla. Default OFF (OXI_TRACKER_FAZA2=1), never throws, fails open.
+     *
+     * @param tracker the EntityTracker instance ({@code this})
+     * @param player  the player argument of {@code func_219400_b}
+     */
+    public static boolean pairGate(Object tracker, Object player) {
+        try {
+            if (!FAZA2 || !nativeOk || tracker == null || player == null) {
+                return false;
+            }
+            IdentityHashMap<Object, Integer> slots = SLOTS.get(tracker);
+            long[] state = STATES.get(tracker);
+            long[] changed = CHANGED.get(tracker);
+            if (slots == null || state == null || changed == null) {
+                return false;
+            }
+            Integer slot = slots.get(player);
+            if (slot == null) {
+                return false;
+            }
+            int i = slot;
+            if (i >> 6 >= state.length || i >> 6 >= changed.length) {
+                return false;
+            }
+            boolean tracked = (state[i >> 6] & (1L << (i & 63))) != 0;
+            boolean changedNow = (changed[i >> 6] & (1L << (i & 63))) != 0;
+            boolean windowClean = windowClean(windowPairs, windowMismatch);
+            boolean skip = skipDecision(tracked, changedNow, windowClean);
+            if (skip) {
+                skippedPairs++;
+            }
+            return skip;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /**
+     * The pure FAZA 2 decision, unit-tested: skip only a TRACKED pair that
+     * did NOT change this tick while the evidence window is clean. An
+     * untracked pair, a changed pair, or a dirty window always runs vanilla.
+     */
+    static boolean skipDecision(boolean tracked, boolean changedNow, boolean windowClean) {
+        return tracked && !changedNow && windowClean;
+    }
+
+    /**
+     * The evidence window: at least {@link #MIN_EVIDENCE_PAIRS} pairs seen
+     * and at most 1 mismatch per {@link #MISMATCH_BUDGET} pairs.
+     */
+    static boolean windowClean(long pairs, long mismatches) {
+        return pairs >= MIN_EVIDENCE_PAIRS
+                && mismatches * MISMATCH_BUDGET <= pairs;
+    }
+
+    /** Boot receipt for the FAZA 2 switch (printed by OxiAgent premain). */
+    public static String faza2Receipt() {
+        return "tracker_faza2: " + (FAZA2 ? "ARMAT" : "OFF (default)")
+                + " | skip doar pe tracked+unchanged | minim " + MIN_EVIDENCE_PAIRS
+                + " perechi dovada | buget 1 mismatch/" + MISMATCH_BUDGET
+                + " | flag OXI_TRACKER_FAZA2=1";
     }
 
     /**
