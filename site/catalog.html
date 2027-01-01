@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-f5983be">v0.65 — rs-254: CI unblock — mod jar green again (rustup + actions/cache instead of blocked third-party actions)</a></li>
       <li><a href="#rel-901c3e6">v0.64 — rs-253 worldgen clean-room — GPL kernel out, clean-room Perlin is the active worldgen, worldgen_bench performance benchmark</a></li>
       <li><a href="#rel-e41c911">v0.63 — rs-252: FAZA 2 tracker — poarta de skip per-pereche (flag-gated, default OFF, 6 teste pure)</a></li>
       <li><a href="#rel-288db07">v0.62 — rs-251: README la adevărul complet (31 kerneli, cramming wirat, census 53, plugin bus LIVE)</a></li>
@@ -463,6 +464,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-f5983be">
+        <span>v0.65</span>
+        <b>rs-254 CI unblock — mod jar green again (rustup + actions/cache replace blocked third-party actions)</b>
+        <code>f5983be</code>
+      </a>
       <a class="cl-card" href="#rel-901c3e6">
         <span>v0.64</span>
         <b>rs-253 worldgen clean-room — GPL kernel out, clean-room Perlin is the active worldgen, worldgen_bench performance benchmark</b>
@@ -798,6 +804,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-f5983be" data-commit="f5983be" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.65</span>
+        <h3>rs-254 CI unblock — the mod jar was red since rs-253 because the org blocks dtolnay/rust-toolchain and Swatinem/rust-cache. The composite action now uses rustup (pin 1.88 + clippy) and actions/cache. No Rust code changed.</h3>
+        <code class="rel-sha">f5983be</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-254</code>: .github/actions/rust-toolchain without blocked actions</li>
+        <li><span class="tag note">dovadă</span>: mod jar (build it and load it in a real server) SUCCESS on the PR head, run 53094497939; before: run 53093675009 failed on the blocked action</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-901c3e6" data-commit="901c3e6" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.64</span>
