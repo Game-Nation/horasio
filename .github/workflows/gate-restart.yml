@@ -1,0 +1,75 @@
+name: "gate-restart (self-hosted, ONLY the 25574 gate)"
+
+# Restarts only the public gate process listening on 0.0.0.0:25574.
+# Does NOT touch the backend java, the 25580 gate, the panel or the network.
+# Needs the typed confirm RESTART-GATE-25574.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "type RESTART-GATE-25574 to confirm"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-deploy
+  cancel-in-progress: false
+
+jobs:
+  restart:
+    runs-on: self-hosted
+    timeout-minutes: 15
+    env:
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: guard
+        run: |
+          set -euo pipefail
+          test "$CONFIRM" = "RESTART-GATE-25574" || { echo "::error::confirm text wrong, nothing done"; exit 1; }
+          test -x "$HOME/oximc-bin/oxi-ping-gate" || { echo "::error::no gate binary"; exit 1; }
+
+      - name: 1 record the current gate and keep the log
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/backups"
+          STAMP=$(date +%Y%m%d-%H%M%S)
+          echo "$STAMP" > "$HOME/backups/GATE_LAST_STAMP"
+          { ss -tlnp 2>/dev/null; echo ---; for P in $(pgrep -f oxi-ping-gate || true); do tr '\0' ' ' < /proc/$P/cmdline; echo; done; } > "$HOME/backups/gate-before-$STAMP.txt" || true
+          cp "$HOME/gate.log" "$HOME/backups/gate-log-before-$STAMP.txt" 2>/dev/null || true
+          echo "::notice title=before::$(grep -c . "$HOME/backups/gate-before-$STAMP.txt") lines recorded"
+
+      - name: 2 stop ONLY the gate that listens on 25574
+        run: |
+          set -euo pipefail
+          for P in $(pgrep -f oxi-ping-gate || true); do
+            CMD=$(tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null || true)
+            case "$CMD" in *0.0.0.0:25574*) echo "stop gate $P"; kill "$P" || true;; esac
+          done
+          for i in $(seq 1 15); do
+            ss -tln 2>/dev/null | grep -q '0.0.0.0:25574' || break
+            sleep 1
+          done
+          if ss -tln 2>/dev/null | grep -q '0.0.0.0:25574'; then echo "::error::25574 still bound"; exit 1; fi
+
+      - name: 3 start the same gate again (same args as before)
+        run: |
+          set -euo pipefail
+          setsid nohup "$HOME/oximc-bin/oxi-ping-gate" "0.0.0.0:25574" "127.0.0.1:25575" "OxiRP RUST-MAX — Rust activ (30 kerneluri)" 100 >> "$HOME/gate.log" 2>&1 < /dev/null &
+          sleep 3
+          ss -tlnp 2>/dev/null | grep 25574 | cut -c1-200 | sed 's/^/::notice title=listen::/' || true
+
+      - name: 4 verify - local and public, from the runner
+        run: |
+          set +e
+          for T in "127.0.0.1 25574" "169.58.65.236 25574" "169.58.65.236 25580"; do
+            set -- $T
+            R=$(PING_HOST=$1 PING_PORT=$2 timeout 20 python3 scripts/live-status-ping.py 2>&1 | tail -1 | cut -c1-120)
+            echo "::notice title=ping-$1:$2::$R"
+          done
+          exit 0

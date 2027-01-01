@@ -413,6 +413,7 @@
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-f07be04">v0.70 — rs-254f: gate-restart — repornește DOAR gate-ul de pe 25574 (confirmare tastată, verificare locală și publică)</a></li>
       <li><a href="#rel-d43e7fc">v0.69 — rs-254e: live-diag — diagnostic READ-ONLY al gate-ului public (ss, log, ping local și public)</a></li>
       <li><a href="#rel-8bbb11d">v0.68 — rs-254d: live-update — jar-ul se ia prin REST + zipfile (runner-ul n-are gh și unzip)</a></li>
       <li><a href="#rel-f3f0282">v0.67 — rs-254c: live-update — backup tolerant la tar (fișiere schimbate în timp ce serverul rulează) + al doilea backup după oprire</a></li>
@@ -468,6 +469,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-f07be04">
+        <span>v0.70</span>
+        <b>rs-254f gate-restart — doar gate-ul 25574, nimic altceva</b>
+        <code>f07be04</code>
+      </a>
       <a class="cl-card" href="#rel-d43e7fc">
         <span>v0.69</span>
         <b>rs-254e live-diag — READ-ONLY: de ce resetează gate-ul conexiunile din exterior</b>
@@ -828,6 +834,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-f07be04" data-commit="f07be04" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.70</span>
+        <h3>rs-254f gate-restart — workflow manual: înregistrează configul, oprește doar procesul gate-ului care ascultă pe 0.0.0.0:25574, îl pornește din nou cu aceiași parametri și verifică local și public. Nu atinge backend-ul, gate-ul 25580, panoul sau rețeaua.</h3>
+        <code class="rel-sha">f07be04</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-254f</code>: .github/workflows/gate-restart.yml</li>
+        <li><span class="tag note">context</span>: diagnosticul (live-diag, run 53154411617) arată 25580 răspunde public, 25574 nu</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-d43e7fc" data-commit="d43e7fc" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.69</span>
