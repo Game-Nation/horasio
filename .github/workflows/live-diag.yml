@@ -22,12 +22,30 @@ jobs:
           echo "::notice title=listen::$(ss -tlnp 2>/dev/null | grep -E ':(25565|25574|25575|25580) ' | tr -s ' ' | cut -c1-200 | tr '\n' '|')"
           for P in $(pgrep -f oxi-ping-gate); do echo "::notice title=gate-pid-$P::$(tr '\0' ' ' < /proc/$P/cmdline 2>/dev/null | cut -c1-200)"; done
 
-      - name: gate log tail and backend log tail
+      - name: memory, load, kernel kills (why processes die)
         run: |
           set +e
-          echo "::notice title=gate-log::$(ls -la $HOME/gate.log 2>&1 | cut -c1-200) | $(tail -15 $HOME/gate.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-900)"
-          echo "::notice title=gate-keeper-log::$(tail -5 $HOME/gate-keeper.log 2>/dev/null | tr '\n' '|' | cut -c1-400)"
-          echo "::notice title=backend-tail::$(tail -4 $HOME/live-server/live.log 2>/dev/null | tr -d '\033' | tr '\n' '|' | cut -c1-600)"
+          echo "::notice title=mem::$(free -m 2>/dev/null | tr -s ' ' | tr '\n' '|' | cut -c1-300)"
+          echo "::notice title=load::$(uptime 2>/dev/null | cut -c1-200)"
+          echo "::notice title=oom::$(dmesg -T 2>/dev/null | grep -iE 'killed process|out of memory|oom' | tail -4 | cut -c1-220 | tr '\n' '|')"
+          echo "::notice title=journal-oom::$(journalctl -k --no-pager 2>/dev/null | grep -iE 'killed process|out of memory' | tail -3 | cut -c1-220 | tr '\n' '|')"
+          echo "::notice title=java-rss::$(ps -eo pid,rss,etime,args 2>/dev/null | grep -E '[j]ava|[o]xi-ping' | tr -s ' ' | cut -c1-140 | tr '\n' '|')"
+          echo "::notice title=mine::$(ps -u mcrunner -o pid,rss,etime,comm --no-headers 2>/dev/null | tr -s ' ' | tr '\n' '|' | cut -c1-400)"
+
+      - name: backend log - start, done, stops, errors
+        run: |
+          set +e
+          L=$HOME/live-server/live.log
+          echo "::notice title=log-size::$(wc -l < $L 2>/dev/null) lines"
+          echo "::notice title=log-done::$(grep -n 'Done (' $L 2>/dev/null | tail -3 | cut -c1-160 | tr '\n' '|')"
+          echo "::notice title=log-stop::$(grep -niE 'stopping server|watchdog|Stopping|shutting down|Exception in|FATAL' $L 2>/dev/null | tail -6 | tr -d '\033' | cut -c1-200 | tr '\n' '|')"
+          echo "::notice title=log-end::$(tail -6 $L 2>/dev/null | tr -d '\033' | cut -c1-200 | tr '\n' '|')"
+
+      - name: gate log tail
+        run: |
+          set +e
+          echo "::notice title=gate-log::$(tail -8 $HOME/gate.log 2>/dev/null | tr -d '\033' | cut -c1-160 | tr '\n' '|')"
+          echo "::notice title=gate-keeper-log::$(tail -4 $HOME/gate-keeper.log 2>/dev/null | cut -c1-200 | tr '\n' '|')"
 
       - name: status ping, local and on the public address from the runner
         run: |
@@ -37,8 +55,4 @@ jobs:
             R=$(PING_HOST=$1 PING_PORT=$2 timeout 20 python3 scripts/live-status-ping.py 2>&1 | tail -1 | cut -c1-200)
             echo "::notice title=ping-$1:$2::$R"
           done
-
-      - name: raw tcp connect, public address
-        run: |
-          set +e
-          timeout 6 bash -c '</dev/tcp/169.58.65.236/25574' 2>/dev/null && echo "::notice title=tcp-public-25574::OPEN" || echo "::notice title=tcp-public-25574::CLOSED-or-RESET"
+          exit 0
