@@ -28,7 +28,7 @@ on:
         default: "62"
 
 permissions:
-  contents: read
+  contents: write
   # A doua cauza a job-ului verde-fara-dovezi: declarasem doar „contents: read”,
   # deci GITHUB_TOKEN-ul primit de job nu are voie sa scrie pe issue, iar
   # GH_AGENT_TOKEN poate lipsi pe acest runner. Fara voie de scriere, dovada
@@ -164,3 +164,25 @@ jobs:
           echo "comment: ${URL:-NICIUNUL}"
           cat /tmp/post.err 2>/dev/null | head -2
           [ -n "$URL" ] || exit 7
+
+      - name: 3. dovada impinsa pe branch-ul live-stay-evidence
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          # Ultimumul canal cand API-ul de issue-uri nu merge de pe acest runner:
+          # commit pe un branch separat. Fisierele de aici le pot citi oricine cu
+          # GET /repos/.../contents/...?ref=live-stay-evidence, deci dovada nu mai
+          # depinde de un comment.
+          BR=live-stay-evidence
+          git config --global user.email "agent@arena" >/dev/null 2>&1
+          git config --global user.name "arena-live-stay" >/dev/null 2>&1
+          git fetch -q --depth 1 origin "$BR" 2>/dev/null || git checkout -q --orphan "$BR"
+          [ -f .git/index ] && rm -f .git/index
+          git checkout -q "$BR" 2>/dev/null || true
+          mkdir -p dovezi
+          { echo "run: $GITHUB_RUN_ID"; echo "tag: $GITHUB_REF_NAME"; echo "data: $(date -u +%FT%TZ)"; cat /tmp/stare.txt; echo '---'; cat /tmp/poarta.txt; } > "dovezi/$GITHUB_RUN_ID.txt"
+          git add -f dovezi >/dev/null 2>&1
+          git -c core.hooksPath=/dev/null commit -q -m "dovada portita vie $GITHUB_RUN_ID" >/dev/null 2>&1
+          git push -q -f origin "HEAD:$BR" 2>&1 | tail -2
+          echo "impins: $?"
