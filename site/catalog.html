@@ -409,10 +409,11 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 51 de versiuni.
+      are 52 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-0ae6d83">v0.60 — rs-249: AUDIT BEST-OF-BREED — verdict 1-la-1 pe cei 31 de kerneli (27 KEEP, 2 SWAP în coadă, 1 decizie owner)</a></li>
       <li><a href="#rel-46c9527">v0.59 — rs-248: ai_decide v2 — kernelul A* real (parity oracle + dominanță expansions, boot-exerciser)</a></li>
       <li><a href="#rel-91215e9">v0.58 — rs-247: TOTUL în 1 (pagina master pe înțelesul tuturor) + rândurile stricate din README reparate</a></li>
       <li><a href="#rel-ef19cc0">v0.57 — rs-246: README la adevăr (31 kerneli, LIVE-urile rs-243/244 în tabel, endurance pe Arclight)</a></li>
@@ -458,6 +459,11 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-0ae6d83">
+        <span>v0.60</span>
+        <b>rs-249: AUDIT BEST-OF-BREED — fiecare kernel vs cel mai bun din census (53 proiecte): 27 KEEP, odonate găsite onest (worldgen GPL carantinat → clean-room, light dublet intern → consolidare, afk_idle dublet extern → decizie owner), regula de aur scrisă</b>
+        <code>0ae6d83</code>
+      </a>
       <a class="cl-card" href="#rel-46c9527">
         <span>v0.59</span>
         <b>rs-248: ai_decide v2 — kernelul A* real: zero-alloc pe grid intreg, costuri intregi 10/14, regula de colt vanilla, euristica consistentă (octile era inconsistenta — prins prin simulare înainte de port), parity oracle Dijkstra + dominanță expansions, export aiAstarPlan + exerciser la boot</b>
@@ -768,6 +774,19 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-0ae6d83" data-commit="0ae6d83" data-date="2027-01-01">
+      <div class="rel-head">
+        <span class="rel-ver">v0.60</span>
+        <h3>rs-249 — răspunsul la „sunt odonate? e cea mai bună piesă din toate proiectele?": docs/AUDIT-BEST-OF-BREED.md — cei 31 de kerneli judecați 1-la-1 contra census-ului (53 proiecte, licențe via API). 27 KEEP (cel mai bun disponibil, cu sursa atribuită), 2 SWAP în coadă (worldgen_noise GPL carantinat → clean-room Perlin; light superseded → consolidare în light_full + light_pool), 1 decizie de owner (afk_idle duplică EssentialsX live), clumps_xp confirmat curat. Regula de aur: permisiv = cod luat, GPL/ARR = doar ideea, sursă mai bună = swap cu istoric păstrat, dublet = o singură regulă.</h3>
+        <code class="rel-sha">0ae6d83</code>
+        <time>2027-01-01</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>rs-249</code>: <code>docs/AUDIT-BEST-OF-BREED.md</code> (tabel 31 rânduri + odonate + regula de aur)</li>
+        <li><span class="tag note">onest</span>: nimic schimbat în cod în rs-249 — swap-urile sunt în coadă cu motivul lor, nu decide auditul singur</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-46c9527" data-commit="46c9527" data-date="2027-01-01">
       <div class="rel-head">
         <span class="rel-ver">v0.59</span>
