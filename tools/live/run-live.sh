@@ -37,6 +37,7 @@ while :; do
   # Java ruleaza acum in fundal ca sa-i putem scrie PID-ul, si `wait`
   # păstrează exact semantica de dinainte: bucla nu avanseaza pana nu iese.
   # shellcheck disable=SC2086 # FLAGS se imparte intentionat in argumente
+  START_LINE=$(wc -l < live.log 2>/dev/null || echo 0)
   if [ -n "${OXI_CP:-}" ] && [ -n "${OXI_MAIN:-}" ]; then
     # Calea v7: -cp explicit (guava31 primul) + main class, NU -jar —
     # exact lantul care a tinut100/100 in hold (recipe v7).
@@ -49,6 +50,15 @@ while :; do
   wait "$java_pid"
   rc=$?
   echo "[watchdog $(date -u +%FT%TZ)] exited rc=$rc after start #$n (java pid $java_pid)"
+
+  # rc=0 NU inseamna intotdeauna "stop cerut": un crash Forge/Minecraft iese
+  # tot cu 0 (rs-254i: 16:29, 17:02 si 17:14 au iesit cu rc=0 dupa
+  # "Preparing crash report", si watchdogul a zis "clean stop" si n-a mai
+  # pornit serverul). Daca linia de crash apare in acest start, e crash.
+  if [ "$rc" -eq 0 ] && tail -n +$((START_LINE + 1)) live.log 2>/dev/null | grep -q "Preparing crash report"; then
+    echo "[watchdog] rc=0 but a CRASH REPORT was written in this start -> treating as crash"
+    rc=1
+  fi
 
   # Iesire curata = cineva a cerut stop. Nu se reporneste.
   if [ "$rc" -eq 0 ]; then

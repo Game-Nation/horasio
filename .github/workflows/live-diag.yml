@@ -48,6 +48,7 @@ jobs:
           echo "::notice title=crash-file::$C"
           if [ -n "$C" ]; then
             echo "::notice title=crash-desc::$(grep -m4 -E 'Description|Caused by|Exception' "$C" | cut -c1-260 | tr '\n' '|')"
+            echo "::notice title=crash-head::$(sed -n 1,40p "$C" | cut -c1-200 | tr '\n' '|' | cut -c1-1800)"
             echo "::notice title=crash-stack::$(grep -m14 -E '^[[:space:]]+at |Caused by' "$C" | tr -s ' ' | cut -c1-200 | tr '\n' '|')"
           fi
           L=$(grep -n 'Preparing crash report' $HOME/live-server/live.log | tail -1 | cut -d: -f1)
