@@ -70,10 +70,12 @@ jobs:
             fi
           done
           if [ -s /tmp/LE.class ]; then
+            RES=""
             for N in func_199227_a func_213317_d func_70055_a func_184187_bx field_70737_aN field_70170_p func_70636_d func_213352_e func_70089_S func_82737_E field_70122_E func_70051_ag_ field_70171_ac func_70090_H func_180799_ab func_70072_I func_203005_aq func_70028_aH func_70067_B; do
               if grep -aq "$N" /tmp/LE.class; then r=present-in-LivingEntity; elif grep -aq "$N" /tmp/EN.class; then r=present-in-Entity; else r=MISSING-in-both; fi
-              echo "::notice title=name-$N::$r"
+              RES="$RES $N=$r"
             done
+            echo "::notice title=names::$RES"
             echo "::notice title=le-strings::$(strings -n 6 /tmp/LE.class | grep -E '^(func_|field_)' | sort -u | head -60 | tr '\n' ' ' | cut -c1-1500)"
           else
             echo "::notice title=le-jar::no jar with LivingEntity.class found under live-server"
