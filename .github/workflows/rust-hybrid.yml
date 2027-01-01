@@ -93,21 +93,40 @@ jobs:
             username: 'ProbeRust', version: '1.16.5', auth: 'offline',
             checkTimeoutInterval: 25000,
           });
+          let secunde = 0, clipe = null, miscari = 0, ultimul = null, intrat = false;
           bot.on('login', () => log.push('login'));
           bot.on('spawn', () => {
-            const p = bot.entity ? bot.entity.position : null;
-            done('JOIN', {
-              pozitie: p ? [p.x, p.y, p.z] : null,
-              lume: bot.game ? bot.game.gameMode : null,
-              entitati: Object.keys(bot.entities || {}).length,
-              chunk_uri: bot.client && bot.client.state,
-            });
+            intrat = true;
+            log.push('spawn');
+            clipe = setInterval(() => { secunde += 1; }, 1000);
           });
+          bot.on('move', () => { miscari += 1; });
           bot.on('playerJoin', () => log.push('playerJoin'));
-          bot.on('kicked', (r) => done('KICKED', { motiv: String(r).slice(0, 200) }));
-          bot.on('error', (e) => done('ERROR', { eroare: String(e && e.message || e).slice(0, 300) }));
-          bot.on('end', (r) => done('END', { motiv: String(r || 'fara motiv').slice(0, 200) }));
-          setTimeout(() => done('TIMEOUT', { state: bot.client ? bot.client.state : 'fara client' }), 45000);
+          const pleaca = (cod, extra) => {
+            if (clipe) clearInterval(clipe);
+            const p = bot.entity ? bot.entity.position : null;
+            console.log('PROBA ' + JSON.stringify(Object.assign({
+              cod, ms: Date.now() - t0, secunde, miscari, intrat,
+              pozitie: ultimul || (p ? [p.x, p.y, p.z] : null),
+              entitati: Object.keys(bot.entities || {}).length,
+              log
+            }, extra || {})));
+            process.exit(cod === 'RAMANE' ? 0 : 3);
+          };
+          bot.on('kicked', (r) => pleaca('CADE', { motiv: String(r).slice(0, 200) }));
+          bot.on('error', (e) => pleaca('CADE', { eroare: String(e && e.message || e).slice(0, 300) }));
+          bot.on('end', (r) => pleaca(secunde >= 60 ? 'RAMANE' : 'CADE', {
+            motiv: String(r || 'fara motiv').slice(0, 120)
+          }));
+          // Invarianta noua: nu ne mai multumim cu „a intrat”. Un server e un
+          // server doar daca un client ramane in el. 60 de secunde cu tick-uri
+          // de keepalive, cu pozitie citita din lume.
+          setInterval(() => {
+            const p = bot.entity ? bot.entity.position : null;
+            if (p) { ultimul = [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, Math.round(p.z * 10) / 10]; }
+            if (secunde >= 62) { bot.quit('proba-finalizata'); }
+          }, 2000);
+          setTimeout(() => pleaca('TIMEOUT', { state: bot.client ? bot.client.state : 'fara client' }), 95000);
           JS
           node proba.js "$PORT" 2>&1 | tee -a /tmp/proba.out
           RC=$?
