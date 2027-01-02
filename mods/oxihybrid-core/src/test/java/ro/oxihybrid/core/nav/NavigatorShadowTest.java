@@ -54,7 +54,7 @@ class NavigatorShadowTest {
                 walkable++;
             }
         }
-        assertEquals(4, walkable, "exact celulele drumului sunt mergabile");
+        assertEquals(3, walkable, "celulele UNICE ale drumului (dublul (6,11) conteaza o data)");
         assertEquals(4, grid.length, "fereastra 2x2 = 4 celule");
     }
 
