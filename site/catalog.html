@@ -409,7 +409,7 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 61 de versiuni.
+      are 62 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
@@ -417,6 +417,7 @@
       <li><a href="#rel-3e382d1">v0.79 — rs-257: poarta FAZA 2 lumina — fereastra 100.000 + buget 1/10000 + flag default OFF</a></li>
       <li><a href="#rel-9266675">v0.78 — rs-256: paleta reala kernel #20 vs oracol pur (bit-exact)</a></li>
       <li><a href="#rel-2658f6a">v0.81 — rs-259: call-sites asigurate — Navigator A* paritate pe drumuri reale + spatial_hash LIVRAT + tick_budget FAZA 1</a></li>
+      <li><a href="#rel-af609a0">v0.82 — rs-260: auditul închis la 31/31 COMPLETE — afk REZOLVAT (pod EssentialsX), light CONSOLIDAT, worldgen COMUTAT</a></li>
       <li><a href="#rel-748b7f7">v0.77 — rs-255: lumina FAZA 2 beta — integrity-shadow pe fluxul real (light_full nop-solid-box, spectator)</a></li>
       <li><a href="#rel-e61aaeb">v0.76 — rs-254l: cauza crash-ului confirmată (NoSuchMethodError); mixin fail-open; nume neverificate încă</a></li>
       <li><a href="#rel-7499c88">v0.75 — rs-254k: diagnostic read-only al numelor mixin vs serverul care rulează</a></li>
@@ -499,6 +500,11 @@
         <span>v0.81</span>
         <b>rs-259 call-sites asigurate: Navigator A* paritate pe drumuri reale (coridor unic) · spatial_hash LIVRAT · tick_budget FAZA 1 la poarta de tick</b>
         <code>2658f6a</code>
+      </a>
+      <a class="cl-card" href="#rel-af609a0">
+        <span>v0.82</span>
+        <b>rs-260 auditul închis la 31/31 COMPLETE: afk REZOLVAT (pod EssentialsX live, kernel decizor unic ABI 1) · light CONSOLIDAT (light_full singurul motor) · worldgen COMUTAT (rs-253)</b>
+        <code>af609a0</code>
       </a>
       <a class="cl-card" href="#rel-748b7f7">
         <span>v0.77</span>
@@ -951,6 +957,19 @@
         <li><span class="tag add">adăugat</span><code>NavigatorShadow</code> + ancoră în MobAiStepMixin: extracție după TIP (SRG-proof), coridor unic, comparare hard</li>
         <li><span class="tag add">adăugat</span><code>TickBudgetHook</code> + poartă HEAD+RETURN în GcPoolTickMixin</li>
         <li><span class="tag fix">corectat</span>audit rând 26: spatial_hash = LIVRAT (nu mai e „în coadă")</li>
+      </ul>
+    </div>
+    <div class="rel" id="rel-af609a0" data-commit="af609a0" data-date="2027-01-02">
+      <div class="rel-head">
+        <span class="rel-ver">v0.82</span>
+        <h3>rs-260 — AUDITUL ÎNCHIS LA 31/31 COMPLETE (cerința: „fă-l întreg"): afk_idle = REZOLVAT (podul EssentialsX e LIVE: ServiceLoader + Proxy, ABI 1 — kernelul = singurul decizor cu regulile EssentialsX, fallback corect-silențios) · light = CONSOLIDAT (light_full e singurul motor real; light rămâne doar suport de paritate, deprecated) · worldgen = COMUTAT (rs-253: clean-room Perlin legat, GPL scos). Summary: 27 KEEP + 2 COMUTATE + 1 REZOLVAT = 31/31 — nimic „în coadă", nimic mai bun de luat din lume (census refresh + licențe API).</h3>
+        <code class="rel-sha">af609a0</code>
+        <time>2027-01-02</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag fix">închis</span>rândurile 12/20/31 din audit — fiecare cu fapta lui (bridge live / consolidare / swap executat)</li>
+        <li><span class="tag note">verdict</span>31/31 COMPLETE — cel mai bun disponibil pe TOATE rândurile</li>
       </ul>
     </div>
     <div class="rel" id="rel-748b7f7" data-commit="748b7f7" data-date="2027-01-02">
