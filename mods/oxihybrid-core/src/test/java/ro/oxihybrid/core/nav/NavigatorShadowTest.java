@@ -44,8 +44,8 @@ class NavigatorShadowTest {
         int[] origin = new int[2];
         int[] grid = NavigatorShadow.corridorGrid(x, z, dims, origin);
         assertNotNull(grid);
-        assertEquals(3, dims[0]);
-        assertEquals(3, dims[1]);
+        assertEquals(2, dims[0]);
+        assertEquals(2, dims[1]);
         assertEquals(5, origin[0]);
         assertEquals(10, origin[1]);
         int walkable = 0;
@@ -55,7 +55,7 @@ class NavigatorShadowTest {
             }
         }
         assertEquals(4, walkable, "exact celulele drumului sunt mergabile");
-        assertEquals(9, grid.length, "fereastra 3x3 = 9 celule");
+        assertEquals(4, grid.length, "fereastra 2x2 = 4 celule");
     }
 
     @Test
@@ -75,12 +75,12 @@ class NavigatorShadowTest {
         int w = 2;
         int xmin = 3;
         int zmin = 7;
-        // packed row*w+col pentru (x,z): (3,7)=1*2+0=2, (4,7)=3, (4,8)=5
-        int[] route = {2, 3, 5};
+        // packed row*w+col pentru (x,z): (3,7)=0*2+0=0, (4,7)=1, (4,8)=3
+        int[] route = {0, 1, 3};
         assertTrue(NavigatorShadow.routeMatches(route, 3, x, z, w, xmin, zmin));
         assertFalse(NavigatorShadow.routeMatches(route, 2, x, z, w, xmin, zmin),
                 "lungime diferita = nu");
-        int[] routeWrong = {2, 5, 3};
+        int[] routeWrong = {0, 3, 1};
         assertFalse(NavigatorShadow.routeMatches(routeWrong, 3, x, z, w, xmin, zmin),
                 "ordine schimbata = nu");
     }
