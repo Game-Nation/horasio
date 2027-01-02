@@ -113,6 +113,7 @@ site (site.yml, site-pages.yml, update-about.yml).
 | CALL-SITES-ASIGURATE | rs-259 | Navigator FAZA 1 (A* vs coridor unic pe drumuri reale, spectator) + spatial_hash confirmat LIVRAT (sweep batched) + tick_budget FAZA 1 (masuratoare la poarta de tick, full la cens boot) |
 | AUDIT-31/31 | rs-260 | Auditul inchis COMPLETE: afk REZOLVAT (pod EssentialsX live, kernel decizor) + light CONSOLIDAT (light_full singurul motor) + worldgen COMUTAT (rs-253); 27 KEEP + 2 COMUTATE + 1 REZOLVAT = 31/31 |
 | REGULA-OP | rs-260b | Regula noua in scris: NU se baga nimic care nu e OP (cel mai bun din lume pe calea lui, dovedit cu cifre inainte de merge); README + LOOP |
+| VERDICT-FINAL | rs-261 | docs/FINAL-VERDICT.md: census 1.384 repo-uri exhaustiv, fiecare permisiv nou evaluat, verdict per 12 zone "NU SE POATE MAI MULT" (sursa+cifra); decizii: hibrid CatServer (masurat), GC invizibil, fara mod de continut; hold 4x SUCCESS |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |
