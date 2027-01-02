@@ -1,22 +1,19 @@
-   Compiling oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
-   Compiling oxihybrid-multiversion v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/multiversion)
-   Compiling oxihybrid-tick-loop v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_loop)
-   Compiling oxihybrid-light-pool v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_pool)
-   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
-   Compiling oxihybrid-gc-free v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/gc_free)
-   Compiling oxihybrid-plugin-bus v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/plugin_bus)
    Compiling oxihybrid-tracker-delta v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tracker_delta)
-   Compiling oxihybrid-palette-codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/palette_codec)
-   Compiling oxihybrid-static-store v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/static_store)
-   Compiling oxihybrid-physics-decide v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/physics_decide)
-   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
-   Compiling oxihybrid-cramming v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/cramming)
-   Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
-   Compiling oxihybrid-light-full v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/light_full)
-   Compiling oxihybrid-nbt-tape v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/nbt_tape)
-   Compiling oxi-host v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/host)
+   Compiling oxihybrid-gc-free v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/gc_free)
+   Compiling oxihybrid-multiversion v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/multiversion)
    Compiling oxihybrid-limbo v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/limbo)
-    Finished `release` profile [optimized] target(s) in 3.07s
+   Compiling oxihybrid-packet-admit v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/packet_admit)
+   Compiling oxihybrid-nbt-tape v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/nbt_tape)
+   Compiling oxihybrid-section-arena v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/section_arena)
+   Compiling oxihybrid-spatial-hash v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/spatial_hash)
+   Compiling oxihybrid-hoppers v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/hoppers)
+   Compiling oxihybrid-ai-decide v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/ai_decide)
+   Compiling oxihybrid-plugin-bus v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/plugin_bus)
+   Compiling oxihybrid-tick-budget v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/tick_budget)
+   Compiling redstone v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/redstone)
+   Compiling oxihybrid_heightmap_codec v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/heightmap_codec)
+   Compiling oxihybrid-clumps-xp v0.1.0 (/home/runner/work/horasio/horasio/native/kernels/clumps_xp)
+    Finished `release` profile [optimized] target(s) in 3.00s
 PASS  ABI_VERSION consistent: Rust=1, Java=1
 PASS  exportul 'ohi_abi_version' exista in Rust si e declarat in Java
 
@@ -30,7 +27,7 @@ the stub is compile-only; the shipped jar does not contain it, because at
 runtime Forge provides the real annotation and a duplicate class in a mod
 jar is how class-loading conflicts start
 sources include the mixin: 15 file(s)
-compiling 58 sources (decision layer)
+compiling 60 sources (decision layer)
 Note: mods/oxihybrid-core/src/main/java/ro/oxihybrid/core/hook/StoveCookHook.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 minecraft stubs only; the annotations come from the real jar
@@ -121,156 +118,159 @@ caution: excluded filename not matched:  module-info.class
 packed ASM: 37 class(es)
 packed the mixin config: oxihybrid-core.mixins.json
 packed the refmap the config names: oxihybrid-core.refmap.json
-jar will contain 179 entries, all named
+jar will contain 182 entries, all named
 jar carries 37 asm class(es) for the agent
 ok   the jar contains no net/minecraft, net/minecraftforge or com/mojang class
 ok   manifest names the mixin config: MixinConfigs: oxihybrid-core.mixins.json
-== built mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar (24058308 bytes)
+== built mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar (24064100 bytes)
 Archive:  mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
   Length      Date    Time    Name
 ---------  ---------- -----   ----
-     4746  2027-01-02 05:48   ro/oxihybrid/entity/NativeCull.class
-     1732  2027-01-02 05:48   ro/oxihybrid/entity/CullHook.class
-      294  2027-01-02 05:48   ro/oxihybrid/tracker/NativeTracker.class
-      874  2027-01-02 05:48   ro/oxihybrid/palette/BitsOracle.class
-      548  2027-01-02 05:48   ro/oxihybrid/palette/HeightMapCodec.class
-      722  2027-01-02 05:48   ro/oxihybrid/palette/PaletteCodec.class
-     8088  2027-01-02 05:48   ro/oxihybrid/core/tracker/TrackerDeltaHook.class
-     1382  2027-01-02 05:48   ro/oxihybrid/core/mixin/PlayerTrackingSetMixin.class
-     1003  2027-01-02 05:48   ro/oxihybrid/core/mixin/NetworkCompressMixin.class
-      806  2027-01-02 05:48   ro/oxihybrid/core/mixin/LimboTickMixin.class
-     1289  2027-01-02 05:48   ro/oxihybrid/core/mixin/HopperTickMixin.class
-      823  2027-01-02 05:48   ro/oxihybrid/core/mixin/FurnaceTickMixin.class
-     1953  2027-01-02 05:48   ro/oxihybrid/core/mixin/MobAiStepMixin.class
-      810  2027-01-02 05:48   ro/oxihybrid/core/mixin/GcPoolTickMixin.class
-      834  2027-01-02 05:48   ro/oxihybrid/core/mixin/MultiversionTickMixin.class
-     1230  2027-01-02 05:48   ro/oxihybrid/core/mixin/LivingEntityPushMixin.class
-     2859  2027-01-02 05:48   ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin.class
-      814  2027-01-02 05:48   ro/oxihybrid/core/mixin/NbtTapeTickMixin.class
-     1422  2027-01-02 05:48   ro/oxihybrid/core/mixin/PacketDeflateMixin.class
-     1931  2027-01-02 05:48   ro/oxihybrid/core/mixin/ChunkListReuseMixin.class
-     1687  2027-01-02 05:48   ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class
-      818  2027-01-02 05:48   ro/oxihybrid/core/mixin/RedstoneTickMixin.class
-     4156  2027-01-02 05:48   ro/oxihybrid/core/NativeLibrary.class
-     2695  2027-01-02 05:48   ro/oxihybrid/core/redstone/NbtWalk.class
-     5800  2027-01-02 05:48   ro/oxihybrid/core/redstone/RedstoneShadow.class
-      269  2027-01-02 05:48   ro/oxihybrid/core/essentials/EssentialsAfkProvider$1.class
-     1205  2027-01-02 05:48   ro/oxihybrid/core/essentials/EssentialsAfkProvider.class
-     2247  2027-01-02 05:48   ro/oxihybrid/core/essentials/EssentialsAfkProvider$Handler.class
-     1742  2027-01-02 05:48   ro/oxihybrid/core/hook/LimboHook.class
-     2577  2027-01-02 05:48   ro/oxihybrid/core/hook/HandshakeHook.class
-     1731  2027-01-02 05:48   ro/oxihybrid/core/hook/MultiversionHook.class
-     3188  2027-01-02 05:48   ro/oxihybrid/core/hook/CrammingDecideHook.class
-      370  2027-01-02 05:48   ro/oxihybrid/core/hook/BootExercisers$Exerciser.class
-     7040  2027-01-02 05:48   ro/oxihybrid/core/hook/BootExercisers.class
-     1755  2027-01-02 05:48   ro/oxihybrid/core/hook/GcPoolBoot.class
-     1865  2027-01-02 05:48   ro/oxihybrid/core/hook/RedstoneHook.class
-     2242  2027-01-02 05:48   ro/oxihybrid/core/hook/StoveCookHook.class
-     1633  2027-01-02 05:48   ro/oxihybrid/core/hook/NbtTapeHook.class
-     3766  2027-01-02 05:48   ro/oxihybrid/core/hook/CallEconomy.class
-     3610  2027-01-02 05:48   ro/oxihybrid/core/hook/SectionArenaHook.class
-     1292  2027-01-02 05:48   ro/oxihybrid/core/hook/EntityBoxHook.class
-     6271  2027-01-02 05:48   ro/oxihybrid/core/hook/ReadbackHook.class
-     1636  2027-01-02 05:48   ro/oxihybrid/core/hook/CallEconomy$Profile.class
-     3877  2027-01-02 05:48   ro/oxihybrid/core/hook/HopperDecideHook.class
-     2432  2027-01-02 05:48   ro/oxihybrid/core/hook/EntityDecideHook.class
-     5219  2027-01-02 05:48   ro/oxihybrid/core/hook/PluginBusHook.class
-     2650  2027-01-02 05:48   ro/oxihybrid/core/hook/ChunkSaveHook.class
-     1573  2027-01-02 05:48   ro/oxihybrid/core/hook/GcPoolHook.class
-     4499  2027-01-02 05:48   ro/oxihybrid/core/hook/SweepKernelHook.class
-     2013  2027-01-02 05:48   ro/oxihybrid/core/hook/CompressLevelHook.class
-     4470  2027-01-02 05:48   ro/oxihybrid/core/net/MethodProbe.class
-      615  2027-01-02 05:48   ro/oxihybrid/core/net/PacketCompressHook$1.class
-     1390  2027-01-02 05:48   ro/oxihybrid/core/net/PacketAdmit.class
-     4988  2027-01-02 05:48   ro/oxihybrid/core/net/PacketCompressProof.class
-     1997  2027-01-02 05:48   ro/oxihybrid/core/net/PacketBuffers.class
-      446  2027-01-02 05:48   ro/oxihybrid/core/net/DeflaterInput$Recovered.class
-     3325  2027-01-02 05:48   ro/oxihybrid/core/net/DeflaterInput.class
-     9689  2027-01-02 05:48   ro/oxihybrid/core/net/PacketCompressHook.class
-     2650  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$HandshakeGate.class
-     1627  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$XpGate$1.class
-     1685  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$SaveGate$1.class
-     2927  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$LightGate.class
-     2527  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$EncodeGate.class
-     1499  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$TrackerSkipGate$1.class
-     2480  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$XpGate.class
-     1436  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$TrackerSkipGate$1$1.class
-     2343  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$TrackerSkipGate.class
-     2436  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$PluginGate.class
-     1344  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$EncodeGate$1$1.class
-     1424  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$NamePrintGate$1.class
-     1168  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$HandshakeGate$1$1.class
-     1760  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$LightGate$1.class
-     1669  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$HandshakeGate$1.class
-     2479  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$TrackerGate.class
-     2447  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent.class
-     1117  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$XpGate$1$1.class
-     1418  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$EncodeGate$1.class
-     1342  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$LightGate$1$1.class
-     1355  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$SaveGate$1$1.class
-     2577  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$SaveGate.class
-     1399  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$TrackerGate$1.class
-     1322  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$PluginGate$1$1.class
-     1706  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$PluginGate$1.class
-     2825  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$NamePrintGate.class
-     1347  2027-01-02 05:48   ro/oxihybrid/core/agent/OxiAgent$TrackerGate$1$1.class
-     1146  2027-01-02 05:48   ro/oxihybrid/core/backend/Backend.class
-     1899  2027-01-02 05:48   ro/oxihybrid/core/backend/BackendSelector$Probe.class
-     3149  2027-01-02 05:48   ro/oxihybrid/core/backend/BackendSelector.class
-     1610  2027-01-02 05:48   ro/oxihybrid/core/NativePerf.class
-      607  2027-01-02 05:48   ro/oxihybrid/core/NativeSelfTest$Report.class
-      223  2027-01-02 05:48   ro/oxihybrid/core/xp/XpMergeHook$1.class
-     8715  2027-01-02 05:48   ro/oxihybrid/core/xp/XpMergeHook.class
-      881  2027-01-02 05:48   ro/oxihybrid/core/xp/XpMergeHook$Scratch.class
-      982  2027-01-02 05:48   ro/oxihybrid/core/BackendState.class
-    12030  2027-01-02 05:48   ro/oxihybrid/core/NativeSelfTest.class
-     6700  2027-01-02 05:48   ro/oxihybrid/core/light/LightParityShadow.class
-     3073  2027-01-02 05:48   ro/oxihybrid/core/light/HeightMapParityShadow.class
-     1051  2027-01-02 05:48   ro/oxihybrid/core/light/LightPoolHook.class
-     9765  2027-01-02 05:48   ro/oxihybrid/core/light/SectionShadow.class
-     1991  2027-01-02 05:48   ro/oxihybrid/core/light/LightFaza2Gate.class
-    10088  2027-01-02 05:48   ro/oxihybrid/core/OxiHybridCore.class
-     7777  2027-01-02 05:48   ro/oxihybrid/core/NativeProbe.class
-      604  2027-01-02 05:48   ro/oxihybrid/jni/NativeBindings.class
-     5790  2027-01-02 05:48   ro/oxihybrid/jni/NativeLoader.class
-     2477  2027-01-02 05:48   ro/oxihybrid/parity/CollisionKernel.class
-     1111  2027-01-02 05:48   ro/oxihybrid/parity/CollisionKernel$Codes.class
-     2189  2027-01-02 05:48   ro/oxihybrid/parity/PairSeam.class
-     3087  2027-01-02 05:48   ro/oxihybrid/parity/ParityOracle.class
-      567  2027-01-02 05:48   ro/oxihybrid/light/LightSpread.class
-     2382  2027-01-02 05:48   ro/oxihybrid/longmap/NativeLongMap.class
-     4179  2027-01-02 05:48   META-INF/mods.toml
-      425  2027-01-02 05:48   pack.mcmeta
-      635  2027-01-02 05:48   oxihybrid-core.mixins.json
-     2182  2027-01-02 05:48   oxihybrid-native.properties
-    11930  2027-01-02 05:48   oxihybrid-core.refmap.json
-  3645976  2027-01-02 05:48   natives/liboxihybrid_hoppers.so
-  3656592  2027-01-02 05:48   natives/liboxihybrid_net_stage.so
-  3691280  2027-01-02 05:48   natives/liboxihybrid_redstone.so
-  3268672  2027-01-02 05:48   natives/liboxihybrid_section_arena.so
-  3650880  2027-01-02 05:48   natives/liboxihybrid_ai_decide.so
-  3650728  2027-01-02 05:48   natives/liboxihybrid_stove_cook.so
-  3646264  2027-01-02 05:48   natives/liboxihybrid_nbt_tape.so
-  3263952  2027-01-02 05:48   natives/liboxihybrid_tick_loop.so
-  3681440  2027-01-02 05:48   natives/liboxihybrid_static_store.so
-  3263568  2027-01-02 05:48   natives/liboxihybrid_gc_free.so
-  3652248  2027-01-02 05:48   natives/liboxihybrid_light_pool.so
-  3660240  2027-01-02 05:48   natives/liboxihybrid_long_map.so
-  3263568  2027-01-02 05:48   natives/liboxihybrid_light_full.so
-  3645472  2027-01-02 05:48   natives/liboxihybrid_clumps_xp.so
-  3650776  2027-01-02 05:48   natives/liboxihybrid_plugin_bus.so
-  3650800  2027-01-02 05:48   natives/liboxihybrid_entity_cull.so
-  3844648  2027-01-02 05:48   natives/liboxihybrid_packet_zlib.so
-  3659800  2027-01-02 05:48   natives/liboxihybrid_tracker_delta.so
-  3664536  2027-01-02 05:48   natives/liboxihybrid_cramming.so
-  3650648  2027-01-02 05:48   natives/liboxihybrid_afk_idle.so
-  3650272  2027-01-02 05:48   natives/liboxihybrid_light.so
-  3263720  2027-01-02 05:48   natives/liboxihybrid_multiversion.so
-  3263712  2027-01-02 05:48   natives/liboxihybrid_packet_admit.so
-  3660576  2027-01-02 05:48   natives/liboxihybrid_spatial_hash.so
-  3263672  2027-01-02 05:48   natives/liboxihybrid_tick_budget.so
-  3646008  2027-01-02 05:48   natives/liboxihybrid_physics_decide.so
-  3646456  2027-01-02 05:48   natives/liboxihybrid_limbo.so
+     4746  2027-01-02 11:34   ro/oxihybrid/entity/NativeCull.class
+     1732  2027-01-02 11:34   ro/oxihybrid/entity/CullHook.class
+      294  2027-01-02 11:34   ro/oxihybrid/tracker/NativeTracker.class
+      874  2027-01-02 11:34   ro/oxihybrid/palette/BitsOracle.class
+      548  2027-01-02 11:34   ro/oxihybrid/palette/HeightMapCodec.class
+      722  2027-01-02 11:34   ro/oxihybrid/palette/PaletteCodec.class
+     8088  2027-01-02 11:34   ro/oxihybrid/core/tracker/TrackerDeltaHook.class
+     1382  2027-01-02 11:34   ro/oxihybrid/core/mixin/PlayerTrackingSetMixin.class
+     1003  2027-01-02 11:34   ro/oxihybrid/core/mixin/NetworkCompressMixin.class
+      806  2027-01-02 11:34   ro/oxihybrid/core/mixin/LimboTickMixin.class
+     1289  2027-01-02 11:34   ro/oxihybrid/core/mixin/HopperTickMixin.class
+      823  2027-01-02 11:34   ro/oxihybrid/core/mixin/FurnaceTickMixin.class
+     2105  2027-01-02 11:34   ro/oxihybrid/core/mixin/MobAiStepMixin.class
+     1134  2027-01-02 11:34   ro/oxihybrid/core/mixin/GcPoolTickMixin.class
+      834  2027-01-02 11:34   ro/oxihybrid/core/mixin/MultiversionTickMixin.class
+     1230  2027-01-02 11:34   ro/oxihybrid/core/mixin/LivingEntityPushMixin.class
+     2859  2027-01-02 11:34   ro/oxihybrid/core/mixin/LivingEntityPhysicsMixin.class
+      814  2027-01-02 11:34   ro/oxihybrid/core/mixin/NbtTapeTickMixin.class
+     1422  2027-01-02 11:34   ro/oxihybrid/core/mixin/PacketDeflateMixin.class
+     1931  2027-01-02 11:34   ro/oxihybrid/core/mixin/ChunkListReuseMixin.class
+     1687  2027-01-02 11:34   ro/oxihybrid/core/mixin/VoxelShapeSweepMixin.class
+      818  2027-01-02 11:34   ro/oxihybrid/core/mixin/RedstoneTickMixin.class
+     4156  2027-01-02 11:34   ro/oxihybrid/core/NativeLibrary.class
+     2695  2027-01-02 11:34   ro/oxihybrid/core/redstone/NbtWalk.class
+     5800  2027-01-02 11:34   ro/oxihybrid/core/redstone/RedstoneShadow.class
+      269  2027-01-02 11:34   ro/oxihybrid/core/essentials/EssentialsAfkProvider$1.class
+     1205  2027-01-02 11:34   ro/oxihybrid/core/essentials/EssentialsAfkProvider.class
+     2247  2027-01-02 11:34   ro/oxihybrid/core/essentials/EssentialsAfkProvider$Handler.class
+     1742  2027-01-02 11:34   ro/oxihybrid/core/hook/LimboHook.class
+     2577  2027-01-02 11:34   ro/oxihybrid/core/hook/HandshakeHook.class
+     1731  2027-01-02 11:34   ro/oxihybrid/core/hook/MultiversionHook.class
+     3188  2027-01-02 11:34   ro/oxihybrid/core/hook/CrammingDecideHook.class
+      370  2027-01-02 11:34   ro/oxihybrid/core/hook/BootExercisers$Exerciser.class
+     7040  2027-01-02 11:34   ro/oxihybrid/core/hook/BootExercisers.class
+     1755  2027-01-02 11:34   ro/oxihybrid/core/hook/GcPoolBoot.class
+     1865  2027-01-02 11:34   ro/oxihybrid/core/hook/RedstoneHook.class
+     2242  2027-01-02 11:34   ro/oxihybrid/core/hook/StoveCookHook.class
+     1633  2027-01-02 11:34   ro/oxihybrid/core/hook/NbtTapeHook.class
+     3766  2027-01-02 11:34   ro/oxihybrid/core/hook/CallEconomy.class
+     3610  2027-01-02 11:34   ro/oxihybrid/core/hook/SectionArenaHook.class
+     1292  2027-01-02 11:34   ro/oxihybrid/core/hook/EntityBoxHook.class
+     6271  2027-01-02 11:34   ro/oxihybrid/core/hook/ReadbackHook.class
+     1636  2027-01-02 11:34   ro/oxihybrid/core/hook/CallEconomy$Profile.class
+     3877  2027-01-02 11:34   ro/oxihybrid/core/hook/HopperDecideHook.class
+     1302  2027-01-02 11:34   ro/oxihybrid/core/hook/TickBudgetHook.class
+     2432  2027-01-02 11:34   ro/oxihybrid/core/hook/EntityDecideHook.class
+     5219  2027-01-02 11:34   ro/oxihybrid/core/hook/PluginBusHook.class
+     2650  2027-01-02 11:34   ro/oxihybrid/core/hook/ChunkSaveHook.class
+     1573  2027-01-02 11:34   ro/oxihybrid/core/hook/GcPoolHook.class
+     4499  2027-01-02 11:34   ro/oxihybrid/core/hook/SweepKernelHook.class
+     2013  2027-01-02 11:34   ro/oxihybrid/core/hook/CompressLevelHook.class
+     4470  2027-01-02 11:34   ro/oxihybrid/core/net/MethodProbe.class
+      615  2027-01-02 11:34   ro/oxihybrid/core/net/PacketCompressHook$1.class
+     1390  2027-01-02 11:34   ro/oxihybrid/core/net/PacketAdmit.class
+     4988  2027-01-02 11:34   ro/oxihybrid/core/net/PacketCompressProof.class
+     1997  2027-01-02 11:34   ro/oxihybrid/core/net/PacketBuffers.class
+      446  2027-01-02 11:34   ro/oxihybrid/core/net/DeflaterInput$Recovered.class
+     3325  2027-01-02 11:34   ro/oxihybrid/core/net/DeflaterInput.class
+     9689  2027-01-02 11:34   ro/oxihybrid/core/net/PacketCompressHook.class
+     6592  2027-01-02 11:34   ro/oxihybrid/core/nav/NavigatorShadow.class
+      496  2027-01-02 11:34   ro/oxihybrid/core/nav/NavigatorShadow$PathPointData.class
+     2650  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$HandshakeGate.class
+     1627  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$XpGate$1.class
+     1685  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$SaveGate$1.class
+     2927  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$LightGate.class
+     2527  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$EncodeGate.class
+     1499  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$TrackerSkipGate$1.class
+     2480  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$XpGate.class
+     1436  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$TrackerSkipGate$1$1.class
+     2343  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$TrackerSkipGate.class
+     2436  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$PluginGate.class
+     1344  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$EncodeGate$1$1.class
+     1424  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$NamePrintGate$1.class
+     1168  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$HandshakeGate$1$1.class
+     1760  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$LightGate$1.class
+     1669  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$HandshakeGate$1.class
+     2479  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$TrackerGate.class
+     2447  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent.class
+     1117  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$XpGate$1$1.class
+     1418  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$EncodeGate$1.class
+     1342  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$LightGate$1$1.class
+     1355  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$SaveGate$1$1.class
+     2577  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$SaveGate.class
+     1399  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$TrackerGate$1.class
+     1322  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$PluginGate$1$1.class
+     1706  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$PluginGate$1.class
+     2825  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$NamePrintGate.class
+     1347  2027-01-02 11:34   ro/oxihybrid/core/agent/OxiAgent$TrackerGate$1$1.class
+     1146  2027-01-02 11:34   ro/oxihybrid/core/backend/Backend.class
+     1899  2027-01-02 11:34   ro/oxihybrid/core/backend/BackendSelector$Probe.class
+     3149  2027-01-02 11:34   ro/oxihybrid/core/backend/BackendSelector.class
+     1610  2027-01-02 11:34   ro/oxihybrid/core/NativePerf.class
+      607  2027-01-02 11:34   ro/oxihybrid/core/NativeSelfTest$Report.class
+      223  2027-01-02 11:34   ro/oxihybrid/core/xp/XpMergeHook$1.class
+     8715  2027-01-02 11:34   ro/oxihybrid/core/xp/XpMergeHook.class
+      881  2027-01-02 11:34   ro/oxihybrid/core/xp/XpMergeHook$Scratch.class
+      982  2027-01-02 11:34   ro/oxihybrid/core/BackendState.class
+    12030  2027-01-02 11:34   ro/oxihybrid/core/NativeSelfTest.class
+     6700  2027-01-02 11:34   ro/oxihybrid/core/light/LightParityShadow.class
+     3073  2027-01-02 11:34   ro/oxihybrid/core/light/HeightMapParityShadow.class
+     1051  2027-01-02 11:34   ro/oxihybrid/core/light/LightPoolHook.class
+     9765  2027-01-02 11:34   ro/oxihybrid/core/light/SectionShadow.class
+     1991  2027-01-02 11:34   ro/oxihybrid/core/light/LightFaza2Gate.class
+    10088  2027-01-02 11:34   ro/oxihybrid/core/OxiHybridCore.class
+     7777  2027-01-02 11:34   ro/oxihybrid/core/NativeProbe.class
+      604  2027-01-02 11:34   ro/oxihybrid/jni/NativeBindings.class
+     5790  2027-01-02 11:34   ro/oxihybrid/jni/NativeLoader.class
+     2477  2027-01-02 11:34   ro/oxihybrid/parity/CollisionKernel.class
+     1111  2027-01-02 11:34   ro/oxihybrid/parity/CollisionKernel$Codes.class
+     2189  2027-01-02 11:34   ro/oxihybrid/parity/PairSeam.class
+     3087  2027-01-02 11:34   ro/oxihybrid/parity/ParityOracle.class
+      567  2027-01-02 11:34   ro/oxihybrid/light/LightSpread.class
+     2382  2027-01-02 11:34   ro/oxihybrid/longmap/NativeLongMap.class
+     4179  2027-01-02 11:34   META-INF/mods.toml
+      425  2027-01-02 11:34   pack.mcmeta
+      635  2027-01-02 11:34   oxihybrid-core.mixins.json
+     2182  2027-01-02 11:34   oxihybrid-native.properties
+    11930  2027-01-02 11:34   oxihybrid-core.refmap.json
+  3645976  2027-01-02 11:34   natives/liboxihybrid_hoppers.so
+  3656592  2027-01-02 11:34   natives/liboxihybrid_net_stage.so
+  3691280  2027-01-02 11:34   natives/liboxihybrid_redstone.so
+  3268672  2027-01-02 11:34   natives/liboxihybrid_section_arena.so
+  3650880  2027-01-02 11:34   natives/liboxihybrid_ai_decide.so
+  3650728  2027-01-02 11:34   natives/liboxihybrid_stove_cook.so
+  3646264  2027-01-02 11:34   natives/liboxihybrid_nbt_tape.so
+  3263952  2027-01-02 11:34   natives/liboxihybrid_tick_loop.so
+  3681440  2027-01-02 11:34   natives/liboxihybrid_static_store.so
+  3263568  2027-01-02 11:34   natives/liboxihybrid_gc_free.so
+  3652248  2027-01-02 11:34   natives/liboxihybrid_light_pool.so
+  3660240  2027-01-02 11:34   natives/liboxihybrid_long_map.so
+  3263568  2027-01-02 11:34   natives/liboxihybrid_light_full.so
+  3645472  2027-01-02 11:34   natives/liboxihybrid_clumps_xp.so
+  3650776  2027-01-02 11:34   natives/liboxihybrid_plugin_bus.so
+  3650800  2027-01-02 11:34   natives/liboxihybrid_entity_cull.so
+  3844648  2027-01-02 11:34   natives/liboxihybrid_packet_zlib.so
+  3659800  2027-01-02 11:34   natives/liboxihybrid_tracker_delta.so
+  3664536  2027-01-02 11:34   natives/liboxihybrid_cramming.so
+  3650648  2027-01-02 11:34   natives/liboxihybrid_afk_idle.so
+  3650272  2027-01-02 11:34   natives/liboxihybrid_light.so
+  3263720  2027-01-02 11:34   natives/liboxihybrid_multiversion.so
+  3263712  2027-01-02 11:34   natives/liboxihybrid_packet_admit.so
+  3660576  2027-01-02 11:34   natives/liboxihybrid_spatial_hash.so
+  3263672  2027-01-02 11:34   natives/liboxihybrid_tick_budget.so
+  3646008  2027-01-02 11:34   natives/liboxihybrid_physics_decide.so
+  3646456  2027-01-02 11:34   natives/liboxihybrid_limbo.so
      1261  1980-02-01 00:00   org/objectweb/asm/MethodTooLargeException.class
     17166  1980-02-01 00:00   org/objectweb/asm/ClassWriter.class
     18866  1980-02-01 00:00   org/objectweb/asm/SymbolTable.class
@@ -308,9 +308,9 @@ Archive:  mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
      2059  1980-02-01 00:00   org/objectweb/asm/Handle.class
       952  1980-02-01 00:00   org/objectweb/asm/ClassTooLargeException.class
      3972  1980-02-01 00:00   org/objectweb/asm/Attribute.class
-      281  2027-01-02 05:48   META-INF/MANIFEST.MF
+      281  2027-01-02 11:34   META-INF/MANIFEST.MF
 ---------                     -------
- 96702748                     180 files
+ 96711614                     183 files
 == checks
 ok   META-INF/mods.toml
 ok   pack.mcmeta
@@ -390,8 +390,8 @@ all required entries present
 
 == local artifact ==
 path:   /home/runner/work/horasio/horasio/mods/oxihybrid-core/build/libs/oxihybrid-core-0.1.0.jar
-size:   24058308 bytes
-sha256: 49111f0397c1805fd7079214711115a6954a139771d10a496369387675211111
+size:   24064100 bytes
+sha256: 1dd8784208bce71377a73a24f93c7325677878d3367c167a1ba2995fe2e97514
 
 BUILD PASS: Rust kernels and OxiHybrid mod jar built and inspected.
 NOT TESTED: a full hybrid server, private owner pack, real Forge client,
