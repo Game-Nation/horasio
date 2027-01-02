@@ -416,7 +416,7 @@
       <li><a href="#rel-1bd5b81">v0.80 — rs-258: heightmap FAZA 2 — kernel unpackMap vs oracol pur, bit-exact pe hartile reale</a></li>
       <li><a href="#rel-3e382d1">v0.79 — rs-257: poarta FAZA 2 lumina — fereastra 100.000 + buget 1/10000 + flag default OFF</a></li>
       <li><a href="#rel-9266675">v0.78 — rs-256: paleta reala kernel #20 vs oracol pur (bit-exact)</a></li>
-      <li><a href="#rel-b3d98a0">v0.81 — rs-259: call-sites asigurate — Navigator A* paritate pe drumuri reale + spatial_hash LIVRAT + tick_budget FAZA 1</a></li>
+      <li><a href="#rel-2658f6a">v0.81 — rs-259: call-sites asigurate — Navigator A* paritate pe drumuri reale + spatial_hash LIVRAT + tick_budget FAZA 1</a></li>
       <li><a href="#rel-748b7f7">v0.77 — rs-255: lumina FAZA 2 beta — integrity-shadow pe fluxul real (light_full nop-solid-box, spectator)</a></li>
       <li><a href="#rel-e61aaeb">v0.76 — rs-254l: cauza crash-ului confirmată (NoSuchMethodError); mixin fail-open; nume neverificate încă</a></li>
       <li><a href="#rel-7499c88">v0.75 — rs-254k: diagnostic read-only al numelor mixin vs serverul care rulează</a></li>
@@ -495,10 +495,10 @@
         <b>rs-256 paleta reală: kernel #20 vs oracol pur bit-exact pe stocarea reală (64 intrări/secțiune)</b>
         <code>9266675</code>
       </a>
-      <a class="cl-card" href="#rel-b3d98a0">
+      <a class="cl-card" href="#rel-2658f6a">
         <span>v0.81</span>
         <b>rs-259 call-sites asigurate: Navigator A* paritate pe drumuri reale (coridor unic) · spatial_hash LIVRAT · tick_budget FAZA 1 la poarta de tick</b>
-        <code>b3d98a0</code>
+        <code>2658f6a</code>
       </a>
       <a class="cl-card" href="#rel-748b7f7">
         <span>v0.77</span>
@@ -939,11 +939,11 @@
         <li><span class="tag add">adăugat</span><code>checkPalette</code> în LightParityShadow + contoare + receipt</li>
       </ul>
     </div>
-    <div class="rel" id="rel-b3d98a0" data-commit="b3d98a0" data-date="2027-01-02">
+    <div class="rel" id="rel-2658f6a" data-commit="2658f6a" data-date="2027-01-02">
       <div class="rel-head">
         <span class="rel-ver">v0.81</span>
         <h3>rs-259 — call-sites asigurate: ① Navigator FAZA 1: paritatea A* HARD pe drumurile REALE — grila unde singurele celule mergeable sunt celulele drumului vanilla (coridor unic pur-ortogonal) → kernelul aiAstarPlan trebuie să reproducă ruta identic; diagonalele sarite onest; cap 64, sample 1/16; ancorat în MobAiStepMixin (poarta dovedită); spectator, fail-open. ② spatial_hash = call-site LIVRAT confirmat (SweepKernelHook, boxuri reale batched). ③ tick_budget FAZA 1: masuratoarea reală a tick-ului (durată + verdict buget 50 ms) la GcPoolTickMixin HEAD+RETURN; call-site full random-tick LCG = la cens boot (disciplina sweep).</h3>
-        <code class="rel-sha">b3d98a0</code>
+        <code class="rel-sha">2658f6a</code>
         <time>2027-01-02</time>
       </div>
       <h4 class="rel-group">ce a intrat</h4>
