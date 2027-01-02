@@ -102,11 +102,13 @@ class LightFaza2Test {
 
     @Test
     void shadowsAreSilentAndHonestWithoutNatives() throws Exception {
-        long hc = (long) LightParityShadow.class.getDeclaredField("chunksSeen").getLong(null);
+        Field cs = LightParityShadow.class.getDeclaredField("chunksSeen");
+        cs.setAccessible(true);
+        long hc = cs.getLong(null);
         LightParityShadow.onChunkSave(null);
         HeightMapParityShadow.onChunkSave(null);
         HeightMapParityShadow.onChunkSave(new Object());
-        long hc2 = (long) LightParityShadow.class.getDeclaredField("chunksSeen").getLong(null);
+        long hc2 = cs.getLong(null);
         assertEquals(hc, hc2, "null chunk nu misora contoarele");
         String h = HeightMapParityShadow.receipt();
         assertTrue(h.contains("spectator"), "heightmap: spectator in receipt");
