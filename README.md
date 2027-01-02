@@ -42,6 +42,7 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 - **Dovada finală cu boți reali**: hold mineflayer + bench parallel pe main (run-uri publice, links în #68).
 - **REGULA DE ACUM (2 ian 2027, rs-260, cerută de owner): NU se bagă nimic care NU e OP.** Orice piesă nouă trebuie să demonstreze, ÎNAINTE de merge, că e cel mai bun din lume pe calea ei (census + licență curată + cifre măsurate pe date reale) SAU nu intră. Auditul e 31/31 COMPLETE — statul quo = OP pe fiecare rând.
 - Regula post-final: nimic nu se schimbă fără cifre noi în BENCH-INDEX; fiecare patch viitor = rs + CI verde + receipt, ca până acum.
+- **VERDICTUL FINAL pe zone** („nu se poate mai mult aici" + cine e sursa + cifra): [docs/FINAL-VERDICT.md](docs/FINAL-VERDICT.md) — census exhaustiv 1.384 repo-uri, fiecare permisiv evaluat individual.
 
 ## Pornire în 30 de secunde (totul e gata ambalat)
 
