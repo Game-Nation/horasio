@@ -8,23 +8,31 @@
 lumină, compresie) — mods Forge + pluginuri Bukkit rămân INTACTE. Zero schimbare de comportament,
 doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 
-[![kernel-tests](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml)
-[![kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml)
-[![ci](https://github.com/Game-Nation/horasio/actions/workflows/ci.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/ci.yml)
-[![hold](https://github.com/Game-Nation/horasio/actions/workflows/hold.yml/badge.svg?branch=arena/3d03ff18-horasio)](https://github.com/Game-Nation/horasio/actions/workflows/hold.yml)
+[![kernel-tests](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml/badge.svg?branch=main)](https://github.com/Game-Nation/horasio/actions/workflows/kernel-tests.yml)
+[![kernels-matrix](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml/badge.svg?branch=main)](https://github.com/Game-Nation/horasio/actions/workflows/kernels-matrix.yml)
+[![ci](https://github.com/Game-Nation/horasio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Game-Nation/horasio/actions/workflows/ci.yml)
+[![hold](https://github.com/Game-Nation/horasio/actions/workflows/hold.yml/badge.svg?branch=main)](https://github.com/Game-Nation/horasio/actions/workflows/hold.yml)
 ![MC](https://img.shields.io/badge/Minecraft-1.16.5-brightgreen)
 ![Forge](https://img.shields.io/badge/Forge-36.2.42-orange)
 ![Rust](https://img.shields.io/badge/Rust-kernels%20via%20JNI-blue)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-![deadline](https://img.shields.io/badge/deadline-2027--01--16-red)
-![status](https://img.shields.io/badge/status-Loop159_capacitate_2000_probes_verzi-success)
-
+![status](https://img.shields.io/badge/status-FINAL_1.0_GATA_DE_PLAYERI-success)
 <img src="site/img/hero-rust-server.png" alt="OxiHybrid — server Minecraft în Rust" width="100%">
 
 **Motor Rust pur (OxiMC + ping gate) · 31 kerneluri în workspace · paritate vs oracle pe fiecare**
 **+ hibridul jar `oxihybrid-core` cu 19 biblioteci native (lane paralel, agentul-2)**
 
 👉 **TOTUL într-o singură pagină, pe înțelesul tuturor:** [docs/TOTUL-IN-1.md](docs/TOTUL-IN-1.md) — numerele mari, schița, kernelii pe grupe, istoria zi cu zi, cum verifici orice rând.
+
+| 🗺️ Harta proiectului | |
+|---|---|
+| **Joc? Joacă.** | release [FINAL-playeri-1.0](https://github.com/Game-Nation/horasio/releases/tag/FINAL-playeri-1.0-2027-01-01) + [Pornire în 30 de secunde](#pornire-în-30-de-secunde-totul-e-gata-ambalat) |
+| **Ce știe să facă?** | [docs/TOTUL-IN-1.md](docs/TOTUL-IN-1.md) — totul pe înțelesul tuturor |
+| **Toate kernelii, pe scurt** | [docs/RUST-PE-SCURT.md](docs/RUST-PE-SCURT.md) — fiecare din 31, ca la proști |
+| **De ce e cel mai bun?** | [docs/AUDIT-BEST-OF-BREED.md](docs/AUDIT-BEST-OF-BREED.md) — 1-la-1 vs toate proiectele din lume |
+| **Toate cifrele** | [docs/BENCH-INDEX.md](docs/BENCH-INDEX.md) — nimic fără măsurătoare |
+| **Istoria pas cu pas** | [docs/RS-INDEX.md](docs/RS-INDEX.md) + [catalogul vizual](site/catalog.html) (76 versiuni) |
+| **Every release** | [Releases](https://github.com/Game-Nation/horasio/releases) · receipts pe [issue #68](https://github.com/Game-Nation/horasio/issues/68) |
 
 ## ⭐ VERSIUNEA FINALĂ PENTRU PLAYERI (2027-01-01, rs-253)
 
