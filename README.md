@@ -40,6 +40,7 @@ doar viteza. Fail-open: dacă Rust greșește, Java preia cu motorul vanilla.**
 
 - **Cel mai bun din lume pe TOATE căile care ating jucătorul** (docs/AUDIT-BEST-OF-BREED.md, 1-la-1 pe 53 de proiecte): 27/31 kerneli = cel mai bun disponibil (MCHPRS, FerrumC, Valence, PicoLimbo, TickRust, ember/Qexed, zlib-rs — licențe permisive, atribuite). Cele 2 piese din audit cu „swap în coadă" NU stau pe calea playerilor: `worldgen_noise` = kernel GPL carantinat (nu e legat în binarul de producție), `light` = fallback doar pentru teste de paritate (lumina reală merge prin light_pool). Decizia afk (kernel vs EssentialsX) rămâne documentată pentru owner.
 - **Dovada finală cu boți reali**: hold mineflayer + bench parallel pe main (run-uri publice, links în #68).
+- **REGULA DE ACUM (2 ian 2027, rs-260, cerută de owner): NU se bagă nimic care NU e OP.** Orice piesă nouă trebuie să demonstreze, ÎNAINTE de merge, că e cel mai bun din lume pe calea ei (census + licență curată + cifre măsurate pe date reale) SAU nu intră. Auditul e 31/31 COMPLETE — statul quo = OP pe fiecare rând.
 - Regula post-final: nimic nu se schimbă fără cifre noi în BENCH-INDEX; fiecare patch viitor = rs + CI verde + receipt, ca până acum.
 
 ## Pornire în 30 de secunde (totul e gata ambalat)
