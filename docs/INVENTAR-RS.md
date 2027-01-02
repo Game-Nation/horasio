@@ -107,6 +107,9 @@ site (site.yml, site-pages.yml, update-about.yml).
 | FAZA 2 GATE | rs-252 | TrackerSkipGate ASM pe func_219400_b (per-pereche): pairGate skip doar TRACKED+UNCHANGED cu fereastra curata (min 100k perechi, max 1 mismatch/10k), flag OXI_TRACKER_FAZA2 default OFF, fail-open; 6 teste pure (decizie+fereastra+bitset); flip live = boot cu flagul cand receipts arata curat |
 | FINAL | rs-253 | VERSIUNEA FINALĂ pentru playeri: banner README (cel mai bun pe căile care ating jucătorul, onest), regula post-final, testele cu boti reali dispensate pe main (hold mineflayer + bench parallel), release FINAL cu tag dedicat |
 | LUMINA-FAZA2 | rs-255 | LightParityShadow: integrity-shadow pe fluxul real la sav — toate nibble-urile reale prin light_full, cutie solida (NOP identity byte-identic); spectator, fail-open, cap 8x4; 6 teste pure; rs-256=opacitate reala, rs-257=fereastra+flip |
+| PALETA-REALA | rs-256 | Intrarile reale de paleta: kernel #20 vs oracol pur BitsOracle bit-exact (64/sectiune, latime rezolvata cu candidati+proba kernel) |
+| LUMINA-GATE | rs-257 | LightFaza2Gate: fereastra 100.000 + buget 1/10000 + flag OXI_LIGHT_FAZA2 default OFF; flip la boot dupa fereastra |
+| HEIGHTMAP-FAZA2 | rs-258 | HeightMapParityShadow: kernel unpackMap (256/un apel) vs oracol pur, bit-exact pe hartile reale; cap 8x2; spectator |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |

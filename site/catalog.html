@@ -409,10 +409,13 @@
     </p>
     <p>
       Înainte: <b>v0.42</b>, compresia a devenit standardul rulărilor. Catalogul
-      are 57 de versiuni.
+      are 60 de versiuni.
     </p>
     <p class="cl-kicker">Cuprins</p>
     <ul class="cl-toc">
+      <li><a href="#rel-1bd5b81">v0.80 — rs-258: heightmap FAZA 2 — kernel unpackMap vs oracol pur, bit-exact pe hartile reale</a></li>
+      <li><a href="#rel-3e382d1">v0.79 — rs-257: poarta FAZA 2 lumina — fereastra 100.000 + buget 1/10000 + flag default OFF</a></li>
+      <li><a href="#rel-9266675">v0.78 — rs-256: paleta reala kernel #20 vs oracol pur (bit-exact)</a></li>
       <li><a href="#rel-748b7f7">v0.77 — rs-255: lumina FAZA 2 beta — integrity-shadow pe fluxul real (light_full nop-solid-box, spectator)</a></li>
       <li><a href="#rel-e61aaeb">v0.76 — rs-254l: cauza crash-ului confirmată (NoSuchMethodError); mixin fail-open; nume neverificate încă</a></li>
       <li><a href="#rel-7499c88">v0.75 — rs-254k: diagnostic read-only al numelor mixin vs serverul care rulează</a></li>
@@ -476,6 +479,21 @@
 </div>
 <section class="tight"><div class="wrap">
 <div class="cl-grid">
+      <a class="cl-card" href="#rel-1bd5b81">
+        <span>v0.80</span>
+        <b>rs-258 heightmap FAZA 2: kernel unpackMap vs oracol pur BitsOracle, bit-exact pe hartile reale (cap 8×2)</b>
+        <code>1bd5b81</code>
+      </a>
+      <a class="cl-card" href="#rel-3e382d1">
+        <span>v0.79</span>
+        <b>rs-257 poarta FAZA 2 lumina: fereastra 100.000 comparări + buget 1/10000 + flag OXI_LIGHT_FAZA2 default OFF (flip la boot)</b>
+        <code>3e382d1</code>
+      </a>
+      <a class="cl-card" href="#rel-9266675">
+        <span>v0.78</span>
+        <b>rs-256 paleta reală: kernel #20 vs oracol pur bit-exact pe stocarea reală (64 intrări/secțiune)</b>
+        <code>9266675</code>
+      </a>
       <a class="cl-card" href="#rel-748b7f7">
         <span>v0.77</span>
         <b>rs-255 lumina FAZA 2 beta: integrity-shadow pe fluxul real (light_full nop-solid-box, spectator, cap 8×4)</b>
@@ -876,6 +894,45 @@
       <button type="button" data-filter="dec" aria-pressed="false">hotărât</button>
     </div>
 
+    <div class="rel" id="rel-1bd5b81" data-commit="1bd5b81" data-date="2027-01-02">
+      <div class="rel-head">
+        <span class="rel-ver">v0.80</span>
+        <h3>rs-258 — heightmap FAZA 2: pentru fiecare hartă reală găsită după TIP (long[37], SRG-proof), kernelul #21 desface toate 256 înăltimile într-un singur apel JNI (unpackMap), oracolul pur BitsOracle le desface independent (9 biți fără span), comparare bit-exact; spectator, fail-open, cap 8 chunkuri × 2 hărți.</h3>
+        <code class="rel-sha">1bd5b81</code>
+        <time>2027-01-02</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>HeightMapParityShadow</code> + chemare din ChunkSaveHook (fail-open)</li>
+        <li><span class="tag add">adăugat</span>teste pur pentru oracolul 9-bit + vectori cunoscuți</li>
+      </ul>
+    </div>
+    <div class="rel" id="rel-3e382d1" data-commit="3e382d1" data-date="2027-01-02">
+      <div class="rel-head">
+        <span class="rel-ver">v0.79</span>
+        <h3>rs-257 — poarta FAZA 2 lumina: logica pură de flip (ca FAZA 2 tracker): minim 100.000 comparări (nibble-uri + paletă + înălțimi), buget 1 mismatch/10.000, flag OXI_LIGHT_FAZA2 default OFF, fail-open. Flip-ul REAL la boot-ul serverului, după fereastra curată — niciodată din CI.</h3>
+        <code class="rel-sha">3e382d1</code>
+        <time>2027-01-02</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>LightFaza2Gate</code>: windowClean/canFlip/receipt + agregare contoare din ambele umbre</li>
+        <li><span class="tag note">onest</span>: flag default OFF — flip doar la boot, după fereastră</li>
+      </ul>
+    </div>
+    <div class="rel" id="rel-9266675" data-commit="9266675" data-date="2027-01-02">
+      <div class="rel-head">
+        <span class="rel-ver">v0.78</span>
+        <h3>rs-256 — paleta reală: pentru fiecare secțiune reală cu lumină, stocarea long[] e citită prin kernelul #20 (palette_codec) ȘI independent prin oracolul pur BitsOracle (matematica BitArray 1.16.5 de la zero), comparare bit-exact pe 64 intrări/sectiune; latimea de biți rezolvată din lungime + citire kernel de probă (ambiguitatea 11/12); spectator.</h3>
+        <code class="rel-sha">9266675</code>
+        <time>2027-01-02</time>
+      </div>
+      <h4 class="rel-group">ce a intrat</h4>
+      <ul class="rel-list">
+        <li><span class="tag add">adăugat</span><code>BitsOracle</code>: oracol pur pentru paletă (4..13 biți) + heightmap (9 biți), zero alocări</li>
+        <li><span class="tag add">adăugat</span><code>checkPalette</code> în LightParityShadow + contoare + receipt</li>
+      </ul>
+    </div>
     <div class="rel" id="rel-748b7f7" data-commit="748b7f7" data-date="2027-01-02">
       <div class="rel-head">
         <span class="rel-ver">v0.77</span>

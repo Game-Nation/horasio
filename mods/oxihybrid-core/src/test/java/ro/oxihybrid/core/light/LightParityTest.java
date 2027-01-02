@@ -95,7 +95,8 @@ class LightParityTest {
         assertTrue(r.contains("spectator"), "promisiunea: nimic nu se intoarce in world");
         assertTrue(r.contains("byte-identic"), "verificarea hard: nop-solid-box");
         assertTrue(r.contains("cap 8 chunkuri x 4 sectiuni"), "limitele reale in receipt");
-        assertTrue(r.contains("rs-256/257"), "urmatorul pas numit, nu ascuns");
+        assertTrue(r.contains("rs-257"), "urmatorul pas numit, nu ascuns");
+        assertTrue(r.contains("oracol pur"), "rs-256: paleta prin kernel vs oracol, in receipt");
         assertFalse(r.contains("null"), "niciun null scapat in text");
     }
 

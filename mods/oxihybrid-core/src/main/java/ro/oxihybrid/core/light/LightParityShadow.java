@@ -37,6 +37,9 @@ public final class LightParityShadow {
     /** cate sectiuni cu nibble-uri reale verificam maximum per chunk. */
     public static final int SECTIONS_PER_CHUNK = 4;
 
+    /** cate intrari de paleta comparam maximum per sectiune (rs-256). */
+    public static final int PALETTE_ENTRIES_PER_SECTION = 64;
+
     /** Stingem discutia "pornit/oprit": parsat o singura data. */
     private static final boolean ENABLED =
             Boolean.parseBoolean(System.getProperty("oxi.light.parity", "true"));
@@ -52,6 +55,10 @@ public final class LightParityShadow {
     private static volatile long bytesMatched;
     private static volatile long mismatches;
     private static volatile long kernelRefused;
+    private static volatile long paletteCompared;
+    private static volatile long paletteMatched;
+    private static volatile long paletteMismatches;
+    private static volatile long paletteRefused;
     private static volatile long fails;
     private static volatile long nanos;
 
@@ -204,12 +211,105 @@ public final class LightParityShadow {
                 }
                 if (sectionReal) {
                     realSections++;
+                    // rs-256: si PALETA REALA a aceleiasi sectiuni — intrari
+                    // citite prin kernelul #20 vs oracolul pur BitsOracle,
+                    // bit-exact pe aceeasi stocare long[] (spectator).
+                    checkPalette(s);
                 }
             }
         } catch (Throwable t) {
             noteFail(t);
         } finally {
             nanos += System.nanoTime() - t0;
+        }
+    }
+
+    /** contoare pentru poarta FAZA 2 (PUR citire). */
+    public static long bytesCompared() {
+        return bytesCompared;
+    }
+
+    public static long mismatches() {
+        return mismatches;
+    }
+
+    public static long paletteCompared() {
+        return paletteCompared;
+    }
+
+    public static long paletteMismatches() {
+        return paletteMismatches;
+    }
+
+    /**
+     * rs-256 — paleta reala: gaseste stocarea long[] (adancime 2, dupa TIP),
+     * rezolva latimea de biti (candidati de la lungime, dezastru 11/12
+     * rezolvat cu o citire kernel de proba), si compara pana la
+     * {@value #PALETTE_ENTRIES_PER_SECTION} intrari: kernel #20 vs oracol
+     * pur {@link ro.oxihybrid.palette.BitsOracle#readPaletteEntry}.
+     */
+    static void checkPalette(Object section) {
+        try {
+            for (Field f1 : section.getClass().getDeclaredFields()) {
+                Object holder;
+                try {
+                    f1.setAccessible(true);
+                    holder = f1.get(section);
+                } catch (Throwable t) {
+                    continue;
+                }
+                if (holder == null) {
+                    continue;
+                }
+                for (Field f2 : holder.getClass().getDeclaredFields()) {
+                    if (f2.getType() != long[].class) {
+                        continue;
+                    }
+                    f2.setAccessible(true);
+                    Object v = f2.get(holder);
+                    if (!(v instanceof long[])) {
+                        continue;
+                    }
+                    long[] storage = (long[]) v;
+                    if (storage.length == 0) {
+                        continue;
+                    }
+                    int[] candidates = ro.oxihybrid.palette.BitsOracle.candidateBits(storage.length);
+                    if (candidates.length == 0) {
+                        continue;
+                    }
+                    int bits = -1;
+                    for (int c : candidates) {
+                        if (ro.oxihybrid.palette.PaletteCodec.tryGetEntry(storage, c, 0) >= 0) {
+                            bits = c;
+                            break;
+                        }
+                        paletteRefused++;
+                    }
+                    if (bits < 0) {
+                        return;
+                    }
+                    int vpl = 64 / bits;
+                    int maxIdx = Math.min(PALETTE_ENTRIES_PER_SECTION, vpl * storage.length);
+                    for (int idx = 0; idx < maxIdx; idx++) {
+                        int k = ro.oxihybrid.palette.PaletteCodec.tryGetEntry(storage, bits, idx);
+                        if (k < 0) {
+                            paletteRefused++;
+                            continue;
+                        }
+                        int o = ro.oxihybrid.palette.BitsOracle.readPaletteEntry(storage, bits, idx);
+                        paletteCompared++;
+                        if (k == o) {
+                            paletteMatched++;
+                        } else {
+                            paletteMismatches++;
+                        }
+                    }
+                    return;
+                }
+            }
+        } catch (Throwable t) {
+            noteFail(t);
         }
     }
 
@@ -224,7 +324,10 @@ public final class LightParityShadow {
                 + " | nop-solid-box: campul vanilla trebuie sa ramana byte-identic"
                 + " | nibble-uri " + nibblesChecked + " | bytes " + bytesCompared
                 + " | match " + bytesMatched + " | mismatch " + mismatches
-                + " | refuzuri kernel " + kernelRefused + " | erori " + fails
-                + " | opacitatea reala si flip-ul = rs-256/257";
+                + " | paleta: intrari " + paletteCompared + " match " + paletteMatched
+                + " mismatch " + paletteMismatches + " refuzuri " + paletteRefused
+                + " (kernel #20 vs oracol pur, rs-256)"
+                + " | refuzuri light " + kernelRefused + " | erori " + fails
+                + " | fereastra+flip = LightFaza2Gate (rs-257)";
     }
 }

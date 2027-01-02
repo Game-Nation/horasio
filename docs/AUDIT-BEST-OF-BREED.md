@@ -43,7 +43,7 @@
 | 22 | `light_full` | Starlight-idei (**LGPL citit**), clean-room | Horizon light | **KEEP** — 12–28× kernel-level; cel mai complet din census pentru 1.16.5 ; rs-255: integrity-shadow live pe toate nibble-urile reale (nop-solid-box), rs-256 opacitate reala, rs-257 fereastra+flip |
 | 23 | `section_arena` | ForgeRust-idei (ARR), reimplementat | FerrumC arena (MIT) | **KEEP** — 2.80×; FerrumC confirmă abordarea |
 | 24 | `palette_codec` | **FerrumC MIT** (cod luat direct) | BeichenMC reguli | **KEEP** — bit-exact, paritate 4096×7 |
-| 25 | `heightmap_codec` | FerrumC-idei | — | **KEEP** — ABI curat; call-site în coadă |
+| 25 | `heightmap_codec` | FerrumC-idei | — | **KEEP** — ABI curat; rs-258: paritate kernel-vs-oracol pe hartile reale la sav (call-site LIVRAT) |
 | 26 | `spatial_hash` | casă | — | **KEEP** — call-site (coliziuni) în coadă |
 | 27 | `static_store` | ForgeRust-idei (ARR) | MCHPRS store | **KEEP** — 0.11 MB/200 cicluri; eviction LRU→disc în coadă |
 | 28 | `tick_budget` | Pumpkin-idei (GPL citit) | Hyperion scheduler | **KEEP** — call-site în coadă |
