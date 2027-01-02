@@ -40,7 +40,7 @@
 | 19 | `limbo` | PicoLimbo (**MIT**), cod de la 0 | Soulshale | **KEEP** — în gate (rs-243), hold 73–98 s |
 | 20 | `light` | casă, BFS bucketed | — | **CONSOLIDARE** — superseded de light_full (aceleași BFS + sky + Dijkstra); se topește în light_full, rămâne doar ca fallback synthetic-parity |
 | 21 | `light_pool` | casă (workers persistenti) | — | **KEEP** — 2.02×; devine driverul paralel al lui light_full |
-| 22 | `light_full` | Starlight-idei (**LGPL citit**), clean-room | Horizon light | **KEEP** — 12–28× kernel-level; cel mai complet din census pentru 1.16.5 |
+| 22 | `light_full` | Starlight-idei (**LGPL citit**), clean-room | Horizon light | **KEEP** — 12–28× kernel-level; cel mai complet din census pentru 1.16.5 ; rs-255: integrity-shadow live pe toate nibble-urile reale (nop-solid-box), rs-256 opacitate reala, rs-257 fereastra+flip |
 | 23 | `section_arena` | ForgeRust-idei (ARR), reimplementat | FerrumC arena (MIT) | **KEEP** — 2.80×; FerrumC confirmă abordarea |
 | 24 | `palette_codec` | **FerrumC MIT** (cod luat direct) | BeichenMC reguli | **KEEP** — bit-exact, paritate 4096×7 |
 | 25 | `heightmap_codec` | FerrumC-idei | — | **KEEP** — ABI curat; call-site în coadă |

@@ -46,6 +46,14 @@ public final class ChunkSaveHook {
             // Nu arunca nimic; vanilla scrie chunkul indiferent de umbra.
             ro.oxihybrid.core.light.SectionShadow.shadowChunk(chunk);
 
+            // rs-255: FAZA 2 beta — integrity-shadow light_full pe TOATE
+            // nibble-urile reale (solid-box nop identity). Spectator,
+            // fail-open, cap propriu; vanilla nu primeste nimic inapoi.
+            try {
+                ro.oxihybrid.core.light.LightParityShadow.onChunkSave(chunk);
+            } catch (Throwable t) {
+                // numarat in clasa; sav-ul vanilla continua indiferent
+            }
         }
     }
 
