@@ -54,6 +54,14 @@ public final class ChunkSaveHook {
             } catch (Throwable t) {
                 // numarat in clasa; sav-ul vanilla continua indiferent
             }
+
+            // rs-258: FAZA 2 heightmap — kernel unpackMap vs oracol pur pe
+            // hartile reale (bit-exact). Spectator, fail-open, cap propriu.
+            try {
+                ro.oxihybrid.core.light.HeightMapParityShadow.onChunkSave(chunk);
+            } catch (Throwable t) {
+                // numarat in clasa; sav-ul vanilla continua indiferent
+            }
         }
     }
 
