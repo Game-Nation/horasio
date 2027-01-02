@@ -1935,6 +1935,7 @@ def main() -> int:
                   own / "core/backend/BackendSelector.java"]
                + sorted((own / "jni").glob("*.java"))
                + sorted((own / "core" / "light").glob("*.java"))
+               + sorted((own / "core" / "nav").glob("*.java"))
                + sorted((own / "core" / "redstone").glob("*.java"))
                + sorted((own / "light").glob("*.java"))
                + sorted((own / "entity").glob("*.java"))
