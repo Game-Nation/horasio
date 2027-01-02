@@ -44,9 +44,9 @@
 | 23 | `section_arena` | ForgeRust-idei (ARR), reimplementat | FerrumC arena (MIT) | **KEEP** — 2.80×; FerrumC confirmă abordarea |
 | 24 | `palette_codec` | **FerrumC MIT** (cod luat direct) | BeichenMC reguli | **KEEP** — bit-exact, paritate 4096×7 |
 | 25 | `heightmap_codec` | FerrumC-idei | — | **KEEP** — ABI curat; rs-258: paritate kernel-vs-oracol pe hartile reale la sav (call-site LIVRAT) |
-| 26 | `spatial_hash` | casă | — | **KEEP** — call-site (coliziuni) în coadă |
+| 26 | `spatial_hash` | casă | — | **KEEP** — call-site LIVRAT: SweepKernelHook cu boxuri REALE batched (sweep 1/256, poison-on-loss) |
 | 27 | `static_store` | ForgeRust-idei (ARR) | MCHPRS store | **KEEP** — 0.11 MB/200 cicluri; eviction LRU→disc în coadă |
-| 28 | `tick_budget` | Pumpkin-idei (GPL citit) | Hyperion scheduler | **KEEP** — call-site în coadă |
+| 28 | `tick_budget` | Pumpkin-idei (GPL citit) | Hyperion scheduler | **KEEP** — FAZA 1 live (masuratoare la poarta de tick); call-site full random-tick = la cens boot |
 | 29 | `tick_loop` | **Pumpkin citit** (GPL→idee reimplementată) | — | **KEEP** — deadline math pur |
 | 30 | `host` | casă | — | **KEEP** — granita JNI comună |
 | 31 | `worldgen_noise` | port 1:1 Pumpkin = **GPL-3.0** | Horizon MIT (worldgen parity!) | **SWAP ÎN COADĂ** — kernelul GPL e CARANTINAT (nu poate fi legat în binar); clean-room (Perlin math = public domain + spec vanilla) de scris — optimizările deja validate există în istoric (rs-118 legacy: dealuri 3 octave, 80/80 client-side) |

@@ -51,6 +51,15 @@ public abstract class MobAiStepMixin {
         if (EntityDecideHook.aiSkip(flagsAi, dist2,
                 self.field_70170_p.func_82737_E())) {
             ci.cancel();
+            return;
+        }
+        // rs-259: FAZA 1 Navigator — paritatea A* pe drumurile reale
+        // (coridor unic, spectator, fail-open, cap). Un pas de AI poate
+        // duce un drum; umbra nu decide nimic.
+        try {
+            ro.oxihybrid.core.nav.NavigatorShadow.onAiStep(self);
+        } catch (Throwable t) {
+            // numarat in clasa; pasul de AI continua vanilla
         }
     }
 }

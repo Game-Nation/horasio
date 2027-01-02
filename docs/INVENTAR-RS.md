@@ -110,6 +110,7 @@ site (site.yml, site-pages.yml, update-about.yml).
 | PALETA-REALA | rs-256 | Intrarile reale de paleta: kernel #20 vs oracol pur BitsOracle bit-exact (64/sectiune, latime rezolvata cu candidati+proba kernel) |
 | LUMINA-GATE | rs-257 | LightFaza2Gate: fereastra 100.000 + buget 1/10000 + flag OXI_LIGHT_FAZA2 default OFF; flip la boot dupa fereastra |
 | HEIGHTMAP-FAZA2 | rs-258 | HeightMapParityShadow: kernel unpackMap (256/un apel) vs oracol pur, bit-exact pe hartile reale; cap 8x2; spectator |
+| CALL-SITES-ASIGURATE | rs-259 | Navigator FAZA 1 (A* vs coridor unic pe drumuri reale, spectator) + spatial_hash confirmat LIVRAT (sweep batched) + tick_budget FAZA 1 (masuratoare la poarta de tick, full la cens boot) |
 | Read-back call-sites | rs-227 | packet deflate+inflate: shadow round-trip pe buffer direct real pe calea de save (fail-open) |
 | Read-back call-sites | rs-228 | ai_decide_all: shadow pe 4 mobi pe calea de save (fail-open) |
 | Read-back call-sites | rs-229 | physics_decide_all: shadow pe 4 entitati pe calea de save (fail-open) |

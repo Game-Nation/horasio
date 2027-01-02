@@ -1361,6 +1361,8 @@
 - DONE193 (2 ian 2027): rs-256 PALETA REALA prin kernel #20 vs oracol pur BitsOracle (bit-exact pe stocarea long[] reala, 64 intrari/sectiune, rezolvare latime biti cu candidati + proba kernel; dezastru 11/12 rezolvat). INVENTAR rs-256 + catalog v0.78.
 - DONE194 (2 ian 2027): rs-257 LightFaza2Gate — fereastra FAZA 2 lumina (minim 100.000 comparari, buget 1/10000, flag OXI_LIGHT_FAZA2 default OFF, fail-open), IDENTICA ca forma cu FAZA 2 tracker; flip real DOAR la boot dupa fereastra curata. INVENTAR rs-257 + catalog v0.79.
 - DONE195 (2 ian 2027): rs-258 HeightMapParityShadow — paritatea kernel-vs-oracol pe hartile REALE de inaltime (unpackMap = 256 valori intr-un apel JNI, vs BitsOracle 9-bit pur, bit-exact; cap 8 chunkuri x 2 harti; spectator; fail-open). INVENTAR rs-258 + catalog v0.80 + audit rand 25.
+- DONE196 (2 ian 2027): rs-259 CALL-SITES ASIGURATE — ① Navigator FAZA 1: paritate A* HARD pe drumurile reale (coridor unic pur-ortogonal, kernel aiAstarPlan trebuie sa reproduca identic ruta vanilla; diagonalele sarite onest; cap 64, sample 1/16; ancorat in MobAiStepMixin poarta dovedita) ② spatial_hash = call-site LIVRAT confirmat (SweepKernelHook mananca boxuri reale batched — audit rand 26 corectat) ③ tick_budget FAZA 1: masuratoarea reala a tick-ului (durata + verdict buget 50 ms) la poarta GcPoolTickMixin HEAD+RETURN; call-site full random-tick LCG = la cens boot (disciplina sweep: de 2 ori am platit pentru nume inventate). INVENTAR rs-259 + audit randuri 26/28 + catalog v0.81.
+
 
 
 
